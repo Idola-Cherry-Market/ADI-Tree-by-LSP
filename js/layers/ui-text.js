@@ -64,6 +64,9 @@ function ADL_ui_text_a() {
 		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br><br>" +
 		"<b>ADMult（维度倍率）</b><br>" +
 		"A[n]Dmult = MultpP^effpcs<br><br>" +
+		"<b>数量</b><br>" +
+		"A[n]D数量 = A[n]Deffpcs + 上一维度生产出来的数量<br>" +
+		"（A8D 没有上一维度，就是 A8D 的 effpcs）<br><br>" +
 		"<b>产量</b><br>" +
 		"A1D→反物质 = A1D数量 × A1Dmult × Tkspd<br>" +
 		"A(n)D→A(n−1)D = A(n)D数量 × A(n)Dmult × Tkspd<br>" +
@@ -76,7 +79,7 @@ function ADL_ui_text_a() {
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
 		"每维参数（MultpP / Startcost / Basecost / Basescale）见代码，一维一组、不共用。<br><br>" +
 		"<b>数量口径</b><br>" +
-		"生产读「数量」（amt）；价格读「价格购买数」（pricePcs）；倍率读「有效购买数」（effPcs）。" +
+		"生产读「数量」（= effPcs + 生产累积）；价格读「价格购买数」（pricePcs）；倍率读「有效购买数」（effPcs）。" +
 		"</div>"
 }
 

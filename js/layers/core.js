@@ -382,15 +382,22 @@ function ADL_A8Dmult() {
 }
 
 // —— ④ 数量 ——
-// 数量存 player.a.amt1…amt8（**不是** buyables 等级：买一次会同时 +1，生产会继续累积）
-function ADL_dimAmt(i) {
+// 数量 = 有效购买数 + 上一维度生产出来的数量（YG 2026-11-27 定）
+//   · 有效购买数（effPcs）：买一次涨一点，带挑战/升级效果
+//   · 生产累积：上一维度按产量持续灌进来的，存 player.a.prod1…prod8
+//   注意：**数量不单独存储**，每次现算；买维度只涨购买次数（→ 有效购买数 → 数量）。
+function ADL_dimProdAmt(i) {
 	if (!player.a) return new Decimal(0)
-	const v = player.a["amt" + i]
+	const v = player.a["prod" + i]
 	return v === undefined ? new Decimal(0) : new Decimal(v)
 }
-function ADL_addDimAmt(i, x) {
+function ADL_addProdAmt(i, x) {
 	if (!player.a) return
-	player.a["amt" + i] = ADL_dimAmt(i).add(x)
+	player.a["prod" + i] = ADL_dimProdAmt(i).add(x)
+}
+function ADL_dimAmt(i) {
+	if (i < 1 || i > ADL_DIM_COUNT) return new Decimal(0)
+	return ADL_effPcs("a", ADL_dimBuyableId(i)).add(ADL_dimProdAmt(i))
 }
 
 // —— 计数频率（Tkspd）——
@@ -476,13 +483,14 @@ function ADL_pointGen() {
 // 维度链：A2D→A1D … A8D→A7D。
 // 每个维度的产量都吃自己的 ADMult 与计数频率；同一 tick 内先算完全部增量再统一累加，
 // 避免"同 tick 连锁加速"（A8D 的产出不会在同一 tick 里又被 A7D 拿去生产）。
+// 产出累加进**下一维的生产累积**（数量 = 有效购买数 + 生产累积，见 ADL_dimAmt）。
 function ADL_produceDims(diff) {
 	const step = new Decimal(diff)
 	const gains = []
 	for (let i = 2; i <= ADL_DIM_COUNT; i++) {
 		gains.push([i - 1, ADL_dimProd(i).times(step)])
 	}
-	for (let k = 0; k < gains.length; k++) ADL_addDimAmt(gains[k][0], gains[k][1])
+	for (let k = 0; k < gains.length; k++) ADL_addProdAmt(gains[k][0], gains[k][1])
 }
 
 // —— 价格分发 ——
@@ -507,14 +515,13 @@ function ADL_canBuyDim(i) {
 	return player.points.gte(cost)
 }
 
-// 买一次维度：扣钱 → 购买次数 +1（原生 addBuyables）→ 数量 +1
-// ⚠️ "买一次数量 +1" 待 YG 确认。
+// 买一次维度：扣钱 → 购买次数 +1（原生 addBuyables）。
+// 数量不单独加：数量 = 有效购买数 + 生产累积，购买次数涨了，数量自然跟着涨。
 function ADL_buyDim(i) {
 	const cost = ADL_dimCost(i)
 	if (cost === null || !ADL_canBuyDim(i)) return
 	player.points = player.points.sub(cost)
 	addBuyables("a", ADL_dimBuyableId(i), new Decimal(1))
-	ADL_addDimAmt(i, new Decimal(1))
 	updateBuyableTemp("a")
 }
 

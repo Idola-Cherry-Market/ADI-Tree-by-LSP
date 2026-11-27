@@ -146,50 +146,56 @@ if (gameLayers.length === 0) {
   console.log("写法自检（变化项不包函数 + 加减→乘除→乘方 三段式）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));
 }
 
-// 机制自测（v0.1.7）：验证维度链、主资源产量与价格公式。
-// 这里用的数量只是测试夹具，不是配置数值；配置数值一律在 core.js 里逐维度声明。
+// 机制自测：维度链、数量口径、产量（含倍率与 Tkspd）、价格。
+// 这里用的数值只是测试夹具，不是配置数值；配置数值一律在 core.js 里逐维度声明。
 {
   const p = sandbox.player;
   const fails = [];
-  for (let i = 1; i <= 8; i++) p.a["amt" + i] = new Decimal(0);
+  const resetDims = () => {
+    for (let i = 1; i <= 8; i++) p.a["prod" + i] = new Decimal(0);
+    for (const id in p.a.buyables) p.a.buyables[id] = new Decimal(0);
+  };
+  resetDims();
 
-  p.a.amt8 = new Decimal(1);                    // 放 1 个 A8D
-  sandbox.ADL_produceDims(1);                   // 跑 1 秒
-  if (!p.a.amt7.eq(1)) fails.push("A8D→A7D 应为 1，实为 " + p.a.amt7.toString());
-  if (!p.a.amt1.eq(0)) fails.push("A1D 不该凭空涨，实为 " + p.a.amt1.toString());
+  // ① 数量 = 有效购买数 + 生产累积
+  p.a.buyables[11] = new Decimal(3);            // A1D 买了 3 次
+  p.a.prod1 = new Decimal(5);                   // A2D 累计生产了 5 个
+  if (!sandbox.ADL_dimAmt(1).eq(8)) fails.push("数量应为 3+5=8，实为 " + sandbox.ADL_dimAmt(1).toString());
 
-  p.a.amt1 = new Decimal(2);                    // A1D 2 个
-  if (!sandbox.ADL_pointGen().eq(2)) fails.push("A1D 产量应为 2/s，实为 " + sandbox.ADL_pointGen().toString());
+  // ② 维度链：A8D 有 1 个数量 → 1 秒后 A7D 生产累积 +1
+  resetDims();
+  p.a.prod8 = new Decimal(1);
+  sandbox.ADL_produceDims(1);
+  if (!p.a.prod7.eq(1)) fails.push("A8D→A7D 应为 1，实为 " + p.a.prod7.toString());
+  if (!sandbox.ADL_dimAmt(1).eq(0)) fails.push("A1D 不该凭空涨，实为 " + sandbox.ADL_dimAmt(1).toString());
 
-  // 价格：首次 = Startcost；A1D 第 2 次 = Startcost × Basecost × Basescale^((1/5)^1.7)
-  for (const id in p.a.buyables) p.a.buyables[id] = new Decimal(0);
+  // ③ 价格：首次 = Startcost；A1D 第 2 次 = Startcost × Basecost × Basescale^((1/5)^1.7)
+  resetDims();
   const c0 = sandbox.ADL_A1Dcost();
   if (!c0.eq(10)) fails.push("A1D 首次价格应为 10，实为 " + c0.toString());
   p.a.buyables[11] = new Decimal(1);
   const c1 = sandbox.ADL_A1Dcost();
   const expect1 = new Decimal(10).times(100).times(new Decimal(2).pow(new Decimal(0.2).pow(1.7)));
   if (!c1.eq(expect1)) fails.push("A1D 第 2 次价格应为 " + expect1.toString() + "，实为 " + c1.toString());
-  p.a.buyables[11] = new Decimal(0);
 
-  // 倍率：ADMult = MultpP^effpcs；产量 = 数量 × 倍率 × Tkspd
-  p.a.buyables[11] = new Decimal(2);
+  // ④ 倍率：ADMult = MultpP^effpcs；产量 = 数量 × 倍率 × Tkspd
+  p.a.buyables[11] = new Decimal(2);            // 数量 = 2（生产累积为 0）
   const expectM = new Decimal(2.125).pow(2);
   const m = sandbox.ADL_A1Dmult();
   if (!m.eq(expectM)) fails.push("A1D 倍率应为 " + expectM.toString() + "，实为 " + m.toString());
-  p.a.amt1 = new Decimal(1);
-  if (!sandbox.ADL_dimProd(1).eq(expectM)) fails.push("A1D 产量应为 数量×倍率，实为 " + sandbox.ADL_dimProd(1).toString());
+  const expectProd = new Decimal(2).times(expectM);
+  if (!sandbox.ADL_dimProd(1).eq(expectProd)) fails.push("A1D 产量应为 数量×倍率，实为 " + sandbox.ADL_dimProd(1).toString());
 
-  // Tkspd：效果 = 1.13^effpcs；首次价格 = Startcost（1）
+  // ⑤ Tkspd：效果 = 1.13^effpcs；首次价格 = Startcost（1）
   p.a.buyables[31] = new Decimal(1);
   if (!sandbox.ADL_tsMult().eq(new Decimal(1.13))) fails.push("Tkspd 1 级效果应为 1.13，实为 " + sandbox.ADL_tsMult().toString());
   const prodWithTs = sandbox.ADL_dimProd(1);
-  if (!prodWithTs.eq(expectM.times(new Decimal(1.13)))) fails.push("Tkspd 未乘进产量，实为 " + prodWithTs.toString());
+  if (!prodWithTs.eq(expectProd.times(new Decimal(1.13)))) fails.push("Tkspd 未乘进产量，实为 " + prodWithTs.toString());
   p.a.buyables[31] = new Decimal(0);
   if (!sandbox.ADL_tsCost().eq(1)) fails.push("Tkspd 首次价格应为 1，实为 " + sandbox.ADL_tsCost().toString());
-  p.a.buyables[11] = new Decimal(0);
 
-  for (let i = 1; i <= 8; i++) p.a["amt" + i] = new Decimal(0);
-  console.log("机制自测（维度链 / 产量×倍率×Tkspd / 维度价格 / Tkspd 价格）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  resetDims();
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
@@ -211,7 +217,7 @@ function snapshot() {
   const p = sandbox.player;
   if (!p.a) return "";
   const out = [];
-  for (let i = 1; i <= 8; i++) out.push("A" + i + "D=" + (p.a["amt" + i] ? p.a["amt" + i].toString() : "0"));
+  for (let i = 1; i <= 8; i++) out.push("A" + i + "D=" + sandbox.ADL_dimAmt(i).toString());
   return out.join("  ");
 }
 

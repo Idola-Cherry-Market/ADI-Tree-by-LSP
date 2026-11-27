@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.9`**（层骨架 + 四类数量口径 + 维度倍率/计数频率）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.10`**（层骨架 + 四类数量口径 + 维度数量/倍率/计数频率）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -76,7 +76,8 @@
   | A8D | 3 | 1e25 | 1e20 | 9 |
 
 - 维度链在同一 tick 内**先算完全部增量再统一累加**（`ADL_produceDims`），避免同 tick 连锁加速。
-- 数量存 `player.a.amt1…amt8`（**不是** buyables 等级）；买一次维度 = 扣钱 + 购买次数 +1 + 数量 +1（**此条待 YG 确认**）。
+- **数量（v0.1.10，YG 定）= 有效购买数 + 上一维度生产出来的数量**：`ADL_dimAmt(i) = ADL_effPcs(i) + player.a.prodN`。
+  数量**不单独存储**，每次现算；生产累积存 `player.a.prod1…prod8`；买维度只扣钱 + 购买次数 +1（→ effPcs → 数量）。
 - 维度按钮 id：A1D–A4D = 11–14，A5D–A8D = 21–24（`ADL_dimBuyableId`）。
 - **待 YG 给的数值**：暂无（维度价格、倍率、Tkspd 价格与效果都已接上）。
 

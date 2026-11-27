@@ -50,9 +50,9 @@ addLayer("a", {
 	layerShown() { return true },
 
 	startData() {
-		// 数量存 amt1…amt8（不是 buyables 等级）；初值 0
+		// 生产累积存 prod1…prod8；数量不单独存（= 有效购买数 + 生产累积，见 core.js 的 ADL_dimAmt）
 		const d = { unlocked: true }
-		for (let i = 1; i <= 8; i++) d["amt" + i] = new Decimal(0)
+		for (let i = 1; i <= 8; i++) d["prod" + i] = new Decimal(0)
 		return d
 	},
 

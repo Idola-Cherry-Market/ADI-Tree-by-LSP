@@ -64,7 +64,7 @@
 | ① | 购买次数 | purchase (count) | `pcs` | `player[layer].buyables[id]` | 只表示「买到第几个」，不直接进价格/效果公式 | `ADL_pcs(layer, id)` |
 | ② | 有效购买数 | effective purchase | `effPcs` | 派生（pcs + 增益） | **升级 / 效果计算**（效果公式只认它） | `ADL_effPcs(layer, id)` |
 | ③ | 价格购买数 | price purchase | `pricePcs` | 派生（pcs − 减项） | **价格增长**（价格公式只认它） | `ADL_pricePcs(layer, id)` |
-| ④ | 数量 | amount | `amt` | 各层自存（如 `player.a.amt1…`） | **维度生产**（生产公式只认它） | 各层自取 |
+| ④ | 数量 | amount | `amt` | **派生**：有效购买数 + 生产累积（`player.a.prod1…`） | **维度生产**（生产公式只认它） | `ADL_dimAmt(i)` |
 
 - **初始状态**：`effPcs = pcs`、`pricePcs = pcs`；`amt` 由生产累积（起始值由 YG 定）。
 - **变化来源**：以后会有「增加有效购买数」的效果（只动 `effPcs`）和「降低价格购买数」的效果（只动 `pricePcs`）；`pcs` 本身只由购买/重置改变。
