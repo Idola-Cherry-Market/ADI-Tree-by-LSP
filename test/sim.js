@@ -171,8 +171,25 @@ if (gameLayers.length === 0) {
   if (!c1.eq(expect1)) fails.push("A1D 第 2 次价格应为 " + expect1.toString() + "，实为 " + c1.toString());
   p.a.buyables[11] = new Decimal(0);
 
+  // 倍率：ADMult = MultpP^effpcs；产量 = 数量 × 倍率 × Tkspd
+  p.a.buyables[11] = new Decimal(2);
+  const expectM = new Decimal(2.125).pow(2);
+  const m = sandbox.ADL_A1Dmult();
+  if (!m.eq(expectM)) fails.push("A1D 倍率应为 " + expectM.toString() + "，实为 " + m.toString());
+  p.a.amt1 = new Decimal(1);
+  if (!sandbox.ADL_dimProd(1).eq(expectM)) fails.push("A1D 产量应为 数量×倍率，实为 " + sandbox.ADL_dimProd(1).toString());
+
+  // Tkspd：效果 = 1.13^effpcs；首次价格 = Startcost（1）
+  p.a.buyables[31] = new Decimal(1);
+  if (!sandbox.ADL_tsMult().eq(new Decimal(1.13))) fails.push("Tkspd 1 级效果应为 1.13，实为 " + sandbox.ADL_tsMult().toString());
+  const prodWithTs = sandbox.ADL_dimProd(1);
+  if (!prodWithTs.eq(expectM.times(new Decimal(1.13)))) fails.push("Tkspd 未乘进产量，实为 " + prodWithTs.toString());
+  p.a.buyables[31] = new Decimal(0);
+  if (!sandbox.ADL_tsCost().eq(1)) fails.push("Tkspd 首次价格应为 1，实为 " + sandbox.ADL_tsCost().toString());
+  p.a.buyables[11] = new Decimal(0);
+
   for (let i = 1; i <= 8; i++) p.a["amt" + i] = new Decimal(0);
-  console.log("机制自测（维度链 / 主资源产量 / 维度价格）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  console.log("机制自测（维度链 / 产量×倍率×Tkspd / 维度价格 / Tkspd 价格）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
@@ -186,6 +203,8 @@ function autoBuy() {
     let guard = 0;
     while (sandbox.ADL_canBuyDim(i) && guard++ < 100) sandbox.ADL_buyDim(i);
   }
+  let guardTs = 0;
+  while (sandbox.ADL_canBuyTs() && guardTs++ < 100) sandbox.ADL_buyTs();
 }
 
 function snapshot() {

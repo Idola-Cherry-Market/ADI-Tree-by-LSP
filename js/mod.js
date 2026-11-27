@@ -27,11 +27,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.8",
+	num: "0.1.9",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.9</h3><br>
+		- 维度倍率 ADMult = MultpP^effpcs；产量 = 数量 × ADMult × Tkspd。<br>
+		- 计数频率实装：MultpP 1.13 / 价格 1 × 20^costpcs × 2.5^((costpcs÷5)^1.7)，效果 1.13^effpcs。<br>
 	<h3>v0.1.8</h3><br>
 		- 维度价格实装：A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)。<br>
 		- 每维的 MultpP / Startcost / Basecost / Basescale 与价格函数各自单列（A1D–A8D 共 8 组），不共用参数表。<br>

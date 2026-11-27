@@ -129,6 +129,20 @@ function ADL_A1Dcost() {
 	return v
 }
 
+// ADMult（第 1 维）= MultpP^effpcs
+function ADL_A1Dmult() {
+	const effpcs = ADL_effPcs("a", 11)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	let v = ADL_A1D_MultpP.pow(effpcs)
+
+	return v
+}
+
 // ---------------- A2D ----------------
 const ADL_A2D_MultpP = new Decimal(2.25)
 const ADL_A2D_Startcost = new Decimal(100)
@@ -145,6 +159,20 @@ function ADL_A2Dcost() {
 
 	// —— 第三步：乘方 ——
 	v = v.times(ADL_A2D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
+}
+
+// ADMult（第 2 维）= MultpP^effpcs
+function ADL_A2Dmult() {
+	const effpcs = ADL_effPcs("a", 12)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	let v = ADL_A2D_MultpP.pow(effpcs)
 
 	return v
 }
@@ -169,6 +197,20 @@ function ADL_A3Dcost() {
 	return v
 }
 
+// ADMult（第 3 维）= MultpP^effpcs
+function ADL_A3Dmult() {
+	const effpcs = ADL_effPcs("a", 13)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	let v = ADL_A3D_MultpP.pow(effpcs)
+
+	return v
+}
+
 // ---------------- A4D ----------------
 const ADL_A4D_MultpP = new Decimal(2.5)
 const ADL_A4D_Startcost = new Decimal("1e7")
@@ -185,6 +227,20 @@ function ADL_A4Dcost() {
 
 	// —— 第三步：乘方 ——
 	v = v.times(ADL_A4D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
+}
+
+// ADMult（第 4 维）= MultpP^effpcs
+function ADL_A4Dmult() {
+	const effpcs = ADL_effPcs("a", 14)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	let v = ADL_A4D_MultpP.pow(effpcs)
 
 	return v
 }
@@ -209,6 +265,20 @@ function ADL_A5Dcost() {
 	return v
 }
 
+// ADMult（第 5 维）= MultpP^effpcs
+function ADL_A5Dmult() {
+	const effpcs = ADL_effPcs("a", 21)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	let v = ADL_A5D_MultpP.pow(effpcs)
+
+	return v
+}
+
 // ---------------- A6D ----------------
 const ADL_A6D_MultpP = new Decimal(2.75)
 const ADL_A6D_Startcost = new Decimal("1e15")
@@ -225,6 +295,20 @@ function ADL_A6Dcost() {
 
 	// —— 第三步：乘方 ——
 	v = v.times(ADL_A6D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
+}
+
+// ADMult（第 6 维）= MultpP^effpcs
+function ADL_A6Dmult() {
+	const effpcs = ADL_effPcs("a", 22)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	let v = ADL_A6D_MultpP.pow(effpcs)
 
 	return v
 }
@@ -249,6 +333,20 @@ function ADL_A7Dcost() {
 	return v
 }
 
+// ADMult（第 7 维）= MultpP^effpcs
+function ADL_A7Dmult() {
+	const effpcs = ADL_effPcs("a", 23)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	let v = ADL_A7D_MultpP.pow(effpcs)
+
+	return v
+}
+
 // ---------------- A8D ----------------
 const ADL_A8D_MultpP = new Decimal(3)
 const ADL_A8D_Startcost = new Decimal("1e25")
@@ -269,6 +367,20 @@ function ADL_A8Dcost() {
 	return v
 }
 
+// ADMult（第 8 维）= MultpP^effpcs
+function ADL_A8Dmult() {
+	const effpcs = ADL_effPcs("a", 24)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	let v = ADL_A8D_MultpP.pow(effpcs)
+
+	return v
+}
+
 // —— ④ 数量 ——
 // 数量存 player.a.amt1…amt8（**不是** buyables 等级：买一次会同时 +1，生产会继续累积）
 function ADL_dimAmt(i) {
@@ -282,21 +394,78 @@ function ADL_addDimAmt(i, x) {
 }
 
 // —— 计数频率（Tkspd）——
+// 与维度同构：MultpP = 1.13，价格 Startcost 1 / Basecost 20 / Basescale 2.5
+const ADL_Tkspd_MultpP = new Decimal(1.13)
+const ADL_Tkspd_Startcost = new Decimal(1)
+const ADL_Tkspd_Basecost = new Decimal(20)
+const ADL_Tkspd_Basescale = new Decimal(2.5)
+
 function ADL_tsPcs() {
 	return ADL_pcs("a", 31)
 }
 
-// 计数频率效果：直接乘在 8 个维度的产量上
-// ⚠️ 每级效果公式待 YG 给定；未给时恒 ×1（不凭空造数值）
+// Tkspd 效果 = MultpP^effpcs（与维度倍率同构）
 function ADL_tsMult() {
+	const effpcs = ADL_effPcs("a", 31)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	let v = ADL_Tkspd_MultpP.pow(effpcs)
+
+	return v
+}
+
+// Tkspd 价格 = Startcost × Basecost^costpcs × Basescale^((costpcs/5)^1.7)
+function ADL_tsCost() {
+	const costpcs = ADL_pricePcs("a", 31)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	let v = ADL_Tkspd_Startcost.times(ADL_Tkspd_Basecost.pow(costpcs))
+
+	// —— 第三步：乘方 ——
+	v = v.times(ADL_Tkspd_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
+}
+
+function ADL_canBuyTs() {
+	return player.points.gte(ADL_tsCost())
+}
+
+// 买一次 Tkspd：扣钱 → 购买次数 +1（Tkspd 只加等级，不加任何"数量"）
+function ADL_buyTs() {
+	const cost = ADL_tsCost()
+	if (!ADL_canBuyTs()) return
+	player.points = player.points.sub(cost)
+	addBuyables("a", 31, new Decimal(1))
+	updateBuyableTemp("a")
+}
+
+// 维度倍率分发：1..8 → 各自的 ADMult 函数
+function ADL_dimMult(i) {
+	switch (i) {
+		case 1: return ADL_A1Dmult()
+		case 2: return ADL_A2Dmult()
+		case 3: return ADL_A3Dmult()
+		case 4: return ADL_A4Dmult()
+		case 5: return ADL_A5Dmult()
+		case 6: return ADL_A6Dmult()
+		case 7: return ADL_A7Dmult()
+		case 8: return ADL_A8Dmult()
+	}
 	return new Decimal(1)
 }
 
 // —— 产量 ——
-// 单维产量（每秒）= 该维数量 × 计数频率
+// 单维产量（每秒）= 该维数量 × 该维 ADMult × 计数频率
 function ADL_dimProd(i) {
 	if (i < 1 || i > ADL_DIM_COUNT) return new Decimal(0)
-	return ADL_dimAmt(i).times(ADL_tsMult())
+	return ADL_dimAmt(i).times(ADL_dimMult(i)).times(ADL_tsMult())
 }
 
 // 主资源产量：A1D 生产反物质（mod.js 的 getPointGen 调它）
@@ -305,12 +474,14 @@ function ADL_pointGen() {
 }
 
 // 维度链：A2D→A1D … A8D→A7D。
-// 同一 tick 内先算完全部增量再统一累加，避免"同 tick 连锁加速"（A8D 的产出不会在同一 tick 里
-// 又被 A7D 拿去生产）。
+// 每个维度的产量都吃自己的 ADMult 与计数频率；同一 tick 内先算完全部增量再统一累加，
+// 避免"同 tick 连锁加速"（A8D 的产出不会在同一 tick 里又被 A7D 拿去生产）。
 function ADL_produceDims(diff) {
-	const step = ADL_tsMult().times(new Decimal(diff))
+	const step = new Decimal(diff)
 	const gains = []
-	for (let i = 2; i <= ADL_DIM_COUNT; i++) gains.push([i - 1, ADL_dimAmt(i).times(step)])
+	for (let i = 2; i <= ADL_DIM_COUNT; i++) {
+		gains.push([i - 1, ADL_dimProd(i).times(step)])
+	}
 	for (let k = 0; k < gains.length; k++) ADL_addDimAmt(gains[k][0], gains[k][1])
 }
 

@@ -27,6 +27,7 @@ for (let i = 1; i <= 8; i++) {
 		display: function () {
 			const cost = ADL_dimCost(dim)
 			return "数量 " + format(ADL_dimAmt(dim)) +
+				"\n倍率 ×" + format(ADL_dimMult(dim)) +
 				"\n产量 " + format(ADL_dimProd(dim)) + "/s" +
 				"\n价格 " + (cost === null ? "待定" : format(cost))
 		},
@@ -64,14 +65,16 @@ addLayer("a", {
 		// 计数频率：买等级，效果乘在 8 个维度的产量上（价格与每级效果待 YG）
 		31: {
 			title: "Tkspd 计数频率",
-			tooltip: "A1D–A8D 的产量 × 计数频率",
-			cost: function () { return null },        // 价格待 YG
-			canAfford: function () { return false },  // 价格未给 → 不可买
-			buy: function () { },
+			tooltip: function () {
+				return "A1D–A8D 的产量 × 计数频率 · 已购 " + formatWhole(ADL_tsPcs()) + " 次"
+			},
+			cost: function () { return ADL_tsCost() },
+			canAfford: function () { return ADL_canBuyTs() },
+			buy: function () { ADL_buyTs() },
 			display: function () {
 				return "等级 " + formatWhole(ADL_tsPcs()) +
 					"\n效果 ×" + format(ADL_tsMult()) +
-					"\n价格 待定"
+					"\n价格 " + format(ADL_tsCost())
 			},
 		},
 	}),

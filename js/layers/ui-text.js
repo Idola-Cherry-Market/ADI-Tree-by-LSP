@@ -62,20 +62,21 @@ function ADL_ui_text_a() {
 	return '<div class="side-note">' +
 		"<h3>反物质（AM）</h3>" +
 		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br><br>" +
+		"<b>ADMult（维度倍率）</b><br>" +
+		"A[n]Dmult = MultpP^effpcs<br><br>" +
 		"<b>产量</b><br>" +
-		"A1D→反物质 = A1D数量 × Tkspd<br>" +
-		"A(n)D→A(n−1)D = A(n)D数量 × Tkspd<br>" +
+		"A1D→反物质 = A1D数量 × A1Dmult × Tkspd<br>" +
+		"A(n)D→A(n−1)D = A(n)D数量 × A(n)Dmult × Tkspd<br>" +
 		"（同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速）<br><br>" +
 		"<b>Tkspd（计数频率）</b><br>" +
-		"A1D–A8D 的产量都 × Tkspd<br>" +
-		"Tkspd 效果 = 待定（当前 ×1）<br><br>" +
+		"Tkspd 效果 = 1.13^effpcs（A1D–A8D 的产量都乘它）<br>" +
+		"Tkspdcost = 1 × 20^costpcs × 2.5^((costpcs ÷ 5)^1.7)<br><br>" +
 		"<b>价格</b><br>" +
 		"A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
-		"costpcs = 价格购买数（pricePcs）<br>" +
-		"每维参数（MultpP / Startcost / Basecost / Basescale）见代码，一维一组、不共用。<br>" +
-		"Tkspd 价格 = 待定<br><br>" +
+		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
+		"每维参数（MultpP / Startcost / Basecost / Basescale）见代码，一维一组、不共用。<br><br>" +
 		"<b>数量口径</b><br>" +
-		"生产读「数量」（amt）；价格将读「价格购买数」（pricePcs，现等于购买次数）。" +
+		"生产读「数量」（amt）；价格读「价格购买数」（pricePcs）；倍率读「有效购买数」（effPcs）。" +
 		"</div>"
 }
 
