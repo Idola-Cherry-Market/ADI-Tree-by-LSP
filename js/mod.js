@@ -27,11 +27,16 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.27",
+	num: "0.1.28",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.28</h3><br>
+		- 新增 <b>TB（Tickspeed Boost / 计数频率强化）</b>：花 A8D 购买，按钮排在 DB 与星系之间。<br>
+		- 解锁条件：<b>1 NG 点里程碑</b>；价格 = 2 + 2×costpcs + (1 + 0.1×costpcs)^2。<br>
+		- 重置 <b>DB 及 DB 之前</b>的一切（维度 / Tkspd / DS / DB / 反物质），保留 TB 与星系；<b>星系会重置 TB</b>。<br>
+		- 没有 MultpP；效果加在 Tkspd 的有效购买数上：第一效果 +8×TB，第二效果 +20×TB^0.5，按钮显示总效果。<br>
 	<h3>v0.1.27</h3><br>
 		- 无限（I）层实装：重置<b>反物质层（AM）的所有内容</b>（维度购买次数与生产累积、Tkspd、DS、DB、星系、反物质归 0），<b>不重置挑战层</b>。<br>
 		- IP 收益 = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))，即 Nerf1.2 的公式（NG 点越多 IP 越少）。<br>

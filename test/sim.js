@@ -603,6 +603,58 @@ if (gameLayers.length === 0) {
   p.ng.ngPoints = new Decimal(0);
   p.inf.points = new Decimal(0);
 
+  // ⑮ 计数频率强化 TB：价格 / 解锁（NG1）/ 效果加在 Tkspd 有效数量 / 重置范围（DB 及之前，被 G 清）
+  resetDims();
+  p.a.buyables[34] = new Decimal(0);
+  if (!sandbox.ADL_tbCost().eq(3)) fails.push("TB 首价应为 3（2+0+(1+0)^2），实为 " + sandbox.ADL_tbCost().toString());
+  p.a.buyables[34] = new Decimal(1);
+  const tbCost1 = new Decimal(2).add(new Decimal(2)).add(new Decimal(1.1).pow(2));   // 5.21
+  if (!sandbox.ADL_tbCost().sub(tbCost1).abs().lt(1e-9)) fails.push("TB 第 2 个价格应为 5.21，实为 " + sandbox.ADL_tbCost().toString());
+  p.a.buyables[34] = new Decimal(0);
+
+  p.a.buyables[24] = new Decimal(100);            // A8D 给够
+  if (sandbox.ADL_canBuyTB()) fails.push("0 NG 点时不该能买 TB（应锁在 NG1 之后）");
+  p.ng.ngPoints = new Decimal(1);
+  if (!sandbox.ADL_canBuyTB()) fails.push("1 NG 点 + A8D 充足时应能买 TB");
+
+  // 效果：tb = 4 → 8×4 = 32、20×4^0.5 = 40 → 总 +72
+  p.a.buyables[34] = new Decimal(4);
+  if (!sandbox.ADL_tbEff1().eq(32)) fails.push("TB 第一效果应为 32，实为 " + sandbox.ADL_tbEff1().toString());
+  if (!sandbox.ADL_tbEff2().sub(40).abs().lt(1e-9)) fails.push("TB 第二效果应为 40，实为 " + sandbox.ADL_tbEff2().toString());
+  if (!sandbox.ADL_tbEffect().sub(72).abs().lt(1e-9)) fails.push("TB 总效果应为 72，实为 " + sandbox.ADL_tbEffect().toString());
+  p.a.buyables[31] = new Decimal(2);
+  if (!sandbox.ADL_tsEffPcs().sub(74).abs().lt(1e-9)) fails.push("Tkspd 效果指数应为 2+72=74，实为 " + sandbox.ADL_tsEffPcs().toString());
+  const tsBaseTB = sandbox.ADL_tsUpgEffect();
+  if (!sandbox.ADL_tsMult().sub(tsBaseTB.pow(74)).abs().lt(1e-6)) fails.push("Tkspd 效果应为 底数^74，实为 " + sandbox.ADL_tsMult().toString());
+
+  // 购买：重置 DB 及 DB 之前的一切；保留 TB、星系
+  p.a.buyables[34] = new Decimal(0);
+  p.a.buyables[32] = new Decimal(3);              // DB
+  p.a.buyables[33] = new Decimal(2);              // 星系
+  p.a.buyables[11] = new Decimal(5);
+  p.a.buyables[31] = new Decimal(4);
+  p.a.prod1 = new Decimal(9);
+  p.a.dsMult = new Decimal(2);
+  p.points = new Decimal("1e50");
+  p.a.buyables[24] = new Decimal(100);
+  sandbox.ADL_buyTB();
+  if (!p.a.buyables[34].eq(1)) fails.push("买 TB 后 TB 次数应为 1，实为 " + p.a.buyables[34].toString());
+  if (!p.a.buyables[32].eq(0)) fails.push("TB 重置应清掉 DB 次数，实为 " + p.a.buyables[32].toString());
+  if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.prod1.eq(0)) fails.push("TB 重置应清维度 / Tkspd / 生产累积");
+  if (!p.a.dsMult.eq(1)) fails.push("TB 重置应把 DSMult 归 1，实为 " + p.a.dsMult.toString());
+  if (!p.points.eq(0)) fails.push("TB 重置应把反物质归 0，实为 " + p.points.toString());
+  if (!p.a.buyables[33].eq(2)) fails.push("TB 重置不该清星系，实为 " + p.a.buyables[33].toString());
+
+  // 星系重置会连 TB 一起清
+  p.a.buyables[24] = new Decimal(1000);
+  sandbox.ADL_buyG();
+  if (!p.a.buyables[34].eq(0)) fails.push("星系重置应清掉 TB，实为 " + p.a.buyables[34].toString());
+
+  p.ng.ngPoints = new Decimal(0);
+  p.a.buyables[34] = new Decimal(0);
+  p.a.buyables[32] = new Decimal(0);
+  p.a.buyables[33] = new Decimal(0);
+
   resetDims();
   p.pu.upgrades = [];
   p.maxPoints = new Decimal(0);
@@ -613,7 +665,7 @@ if (gameLayers.length === 0) {
   p.a.dsCount = new Decimal(0);
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[33] = new Decimal(0);
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / 永久升级 / 新游戏 NG / 无限）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);

@@ -99,7 +99,8 @@ function ADL_ui_text_a() {
 		"PU0.2倍率 = (log10(历史最高反物质))^0.5<br><br>" +
 		"<b>Tkspd（计数频率）</b><br>" +
 		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
-		"Tkspd 效果 = Tkspd_upg_effect^effpcs（每买 1 个有效购买数 ×Tkspd_upg_effect）<br>" +
+		"Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效购买数 + TB第一效果 + TB第二效果)<br>" +
+		"　（每买 1 个「有效购买数」×Tkspd_upg_effect 一次；TB 的效果就是往上加有效购买数）<br>" +
 		"Tkspdcost = 1 × 20^costpcs × 2.5^((costpcs ÷ 5)^1.7)<br><br>" +
 		"<b>数量</b><br>" +
 		"A[n]D数量 = A[n]Deffpcs + 上一维度生产出来的数量<br>" +
@@ -118,8 +119,17 @@ function ADL_ui_text_a() {
 		"保留：DB、献祭次数<br>" +
 		"DBMult = 2.5^effpcs<br>" +
 		"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br><br>" +
+		"<b>计数频率强化（TB）</b>　<b>解锁：1 NG 点里程碑</b><br>" +
+		"花费：<b>A8D</b>，A8D 数量 ≥ TBcost 才能买<br>" +
+		"TBcost = 2 + 2 × costpcs + (1 + 0.1 × costpcs)^2<br>" +
+		"重置：<b>DB 及 DB 之前</b>的一切（维度 / Tkspd / DS / DB 次数 / 反物质）；保留 TB、星系、献祭次数<br>" +
+		"会被<b>星系</b>重置（G 清掉 TB）<br>" +
+		"没有 MultpP；效果直接加在 Tkspd 的有效购买数上：<br>" +
+		"　第一效果 = 8 × TB有效购买数<br>" +
+		"　第二效果 = 20 × (TB有效购买数)^0.5<br>" +
+		"　按钮上显示两者之和（总效果）<br><br>" +
 		"<b>星系（G）</b><br>" +
-		"花费：A8D；重置之前所有内容</b><br>" +
+		"花费：A8D；重置之前所有内容（含 TB）<br>" +
 		"Gcost = 5 + 3 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
 		"Geffect1 = 0.01 × G^1.25（加进 Tkspd 的底数）<br>" +
 		"Geffect2 = 1.01^G（再乘一次）" +"<br><br>" +

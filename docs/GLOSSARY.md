@@ -55,7 +55,8 @@
 |---|---|---|---|---|---|
 | 维度献祭 | Dimensional Sacrifice | DS | 反物质 `a` | A1D–A7D 的**生产累积**（购买次数保留，数量降到 effPcs） | `DSMult = (log10(A1D数量) ÷ 10)^2`，乘在 A8D 倍率上 |
 | 维度提升 | Dimension Boost | DB | 反物质 `a` | 所有维度（购买次数+生产累积）、Tkspd、反物质（归 0）、DSMult（归 1） | 花费 **A8D**；`DBMult = 2.5^effpcs`，乘在**所有**维度倍率上 |
-| 星系 | Galaxy | G | 反物质 `a` | 所有维度、Tkspd、DS（归 1）、DB（归 0）、反物质（归 0） | 花费 **A8D**；`Geffect1 = 0.01×G^1.25`、`Geffect2 = 1.01^G`，只抬 Tkspd 底数（无 MultpP） |
+| 计数频率强化 | Tickspeed Boost | TB | 反物质 `a` | **DB 及 DB 之前的一切**：维度（购买次数+生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数 | 花费 **A8D**；`TBcost = 2 + 2×costpcs + (1 + 0.1×costpcs)^2`；效果加在 **Tkspd 有效购买数**上：第一效果 `8×TB`、第二效果 `20×TB^0.5`；**NG1 解锁**；被星系重置 |
+| 星系 | Galaxy | G | 反物质 `a` | 所有维度、Tkspd、DS（归 1）、DB（归 0）、**TB（归 0）**、反物质（归 0） | 花费 **A8D**；`Geffect1 = 0.01×G^1.25`、`Geffect2 = 1.01^G`，只抬 Tkspd 底数（无 MultpP） |
 | 保底 | Anti-stall | — | 反物质 `a` | 不重置 | 没有 A1D 又买不起 A1D 时，把反物质补到 1 个 A1D 的价格 |
 | 新游戏 | New Game | NG | 新游戏 `ng` | **除 stat / pu / ng 以外的所有层**：反物质层全部内容（维度购买次数+生产累积、Tkspd、DS、DB、星系、反物质归 0）、挑战、无限、复制品、无限挑战、自动化 | 不花资源；每次 **+1 NG 点** |
 | 无限 | Infinity | I | 无限 `inf` | 反物质层（`a`）的**全部内容**（维度购买次数 + 生产累积、Tkspd、DS、DB、星系、反物质归 0）；**不重置挑战层**，其余层也不动 | 不花资源；得 IP = `10^(log10(当前反物质) ÷ (300 + 20 × NG点))` |
@@ -100,6 +101,7 @@
 | 反物质 | Antimatter | AM | `player.points`（主资源） | A1D 生产 |
 | 反物质维度 | Antimatter Dimension | A1D–A8D | 数量 `player.a.amt1…amt8`；购买次数 `player.a.buyables[11–24]` | A1D→反物质，A(n)D→A(n−1)D |
 | 计数频率 | Tickspeed | Tkspd | `player.a.buyables[31]` | 8 个维度的产量都乘它 |
+| 计数频率强化 | Tickspeed Boost | TB | `player.a.buyables[34]` | 不产出、没有 MultpP；效果把 Tkspd 的**有效购买数**加上 `8×TB + 20×TB^0.5` |
 | 新游戏点 | New Game Point | NG | `player.ng.ngPoints` | NG 重置的产物，每次 +1；**永不减少**（用途待 YG 给定） |
 | 无限点数 | Infinity Point | IP | `player.inf.points` | 无限重置的产物 = `10^(log10(当前反物质) ÷ (300+20×NG点))`；**NG 会清掉**（层级链 NG > I > AM）；用途待 YG 给定 |
 
@@ -157,6 +159,10 @@
 | `ADL_infGain()` | 本次无限可得 IP（= `ADL_infIPGain()`） | `js/layers/core.js` |
 | `ADL_canInf()` | 无限门槛（当前无条件） | `js/layers/core.js` |
 | `ADL_doInfReset()` | 执行无限重置：`layerDataReset("a")` + 反物质归 0 → IP 入账 | `js/layers/core.js` |
+| `ADL_tbCost()` | TB 价格 = `2 + 2×costpcs + (1 + 0.1×costpcs)^2` | `js/layers/core.js` |
+| `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` | TB 第一效果 `8×TB` / 第二效果 `20×TB^0.5` / 两者之和（按钮显示的就是它） | `js/layers/core.js` |
+| `ADL_tsEffPcs()` | Tkspd 的效果指数 = 自己的 effPcs + TB 总效果 | `js/layers/core.js` |
+| `ADL_canBuyTB()` / `ADL_buyTB()` / `ADL_doTBReset()` | TB 判定（NG1 解锁 + A8D 够）/ 购买 / 重置（DB 及之前） | `js/layers/core.js` |
 
 约定：
 - 一律写全名（如 `ADL_dimMult(i)`），不说「那个倍率函数」。

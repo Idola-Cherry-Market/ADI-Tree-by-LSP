@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.27`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf1.1·Nerf1.2）+ 无限 I（IP 收益）+ 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 = 验证工具链（`tools/gates.ps1`）；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 1 NG 点里程碑；v0.1.26 = PU 重新编号 + Nerf1.1/Nerf1.2；**v0.1.27 = 无限层（重置 AM 层、不重置挑战层、IP 收益接 Nerf1.2 公式）**。
+> 当前版本 **`v0.1.28`**（层骨架 + 四类数量口径 + 维度/Tkspd/**TB 计数频率强化**/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；**v0.1.28 = TB（计数频率强化）**。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -138,6 +138,18 @@
   统计页把这两个标了「（永不重置）」。
 - **待 YG 给的数值**：暂无（维度价格、倍率、Tkspd、献祭、提升都已接上）。
 
+- **计数频率强化 TB（v0.1.28，YG 定）**：AM 层第 4 个重置项，页面排在 **DB 与星系之间**（buyable id **34**）。
+  - **解锁**：达成「1 NG 点」里程碑后才出现（buyable `unlocked: () => ADL_ngMilestone1()`）。
+  - **花费 A8D**：`TBcost = 2 + 2×costpcs + (1 + 0.1×costpcs)^2`（Startcost 2 / Basecost 2 / Scalebase 0.1，与 DB / 星系同一套公式）。
+  - **重置范围**：**DB 及 DB 之前的一切** —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数。
+    层级顺序：`DS < DB < TB < 星系`。**会被星系重置**（G 的重置范围含 TB）。
+  - **没有 MultpP**；效果直接加在 **Tkspd 的有效购买数**上：
+    `第一效果 = 8 × TB有效购买数`、`第二效果 = 20 × (TB有效购买数)^0.5`，
+    所以 `Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd有效购买数 + 第一效果 + 第二效果)`（见 `ADL_tsEffPcs` / `ADL_tsMult`）。
+  - **按钮上显示总效果**（`ADL_tbEffect()` = 第一 + 第二效果），另显示等级与价格。
+  - 函数：`ADL_tbPcs()` / `ADL_tbEffPcs()` / `ADL_tbCost()` / `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` / `ADL_tsEffPcs()` / `ADL_canBuyTB()` / `ADL_buyTB()` / `ADL_doTBReset()`；
+    常量 `ADL_TB_BUYABLE_ID`(34) / `_Startcost`(2) / `_Basecost`(2) / `_Scalebase`(0.1) / `_Eff1Coef`(8) / `_Eff2Coef`(20) / `_Eff2Exp`(0.5)。
+
 ### 2.2 新游戏 NG（v0.1.24 建，v0.1.25 加门槛与里程碑）
 
 - **定位（YG）**：NG 是贯穿整个游戏的重要机制——解锁**新层级**、**新削弱（Nerf）**、**新 PU**。判定一切的开关是 **NG 点里程碑**。
@@ -260,6 +272,10 @@ NG 点只增不减 → 里程碑永久。
 | DB 与星系的重置范围（共用） | `ADL_resetLayerA(keepBuyableIds)` | 719 |
 | 星系六个参数 | `ADL_G_Startcost`(5) / `_Basecost`(3) / `_Scalebase`(0.2) / `_Eff1Coef`(0.01) / `_Eff1Exp`(1.25) / `_Eff2Base`(1.01) | 772–777 |
 | 星系价格 / 两个效果 | `ADL_gCost()` / `ADL_geffect1()` / `ADL_geffect2()` | 785 / 798 / 810 |
+| **TB 三个参数** | `ADL_TB_Startcost`(2) / `_Basecost`(2) / `_Scalebase`(0.1) | core.js TB 段 |
+| **TB 两个效果的系数** | `ADL_TB_Eff1Coef`(8) / `ADL_TB_Eff2Coef`(20) / `_Eff2Exp`(0.5) | core.js TB 段 |
+| **TB 价格 / 效果 / 重置** | `ADL_tbCost()` · `ADL_tbEff1()` · `ADL_tbEff2()` · `ADL_tbEffect()` · `ADL_doTBReset()` | core.js TB 段 |
+| **Tkspd 效果指数（含 TB）** | `ADL_tsEffPcs()`（被 `ADL_tsMult()` 使用） | core.js TB 段 / Tkspd 段 |
 | Tkspd 底数（星系加成后） | `ADL_tsUpgEffect()` | 824 |
 | 保底（没有 A1D 时补钱） | `ADL_antiStall()` | 866 |
 | **测试倍速档位**（调试，非玩法数值） | `ADL_SPEED_PRESETS` = 1/2/5/10/20/50/100/1000 | core.js 末尾 |
@@ -294,6 +310,8 @@ NG 点只增不减 → 里程碑永久。
 | Tkspd 卡 标题 / 提示 / 正文 | `row1.js:81` / `84–86` / `91–95` |
 | DB 卡 标题 / 提示 / 正文 | `row1.js:99` / `100–106` / `110–114` |
 | 星系卡 标题 / 提示 / 正文 | `row1.js:118` / `119–128` / `132–136` |
+| **TB 卡 标题 / 提示 / 正文（总效果）** | `row1.js` 的 a 层 `buyables` 34 |
+| **TB 说明（a 层说明页）** | `js/layers/ui-text.js` `ADL_ui_text_a()` 的「计数频率强化（TB）」段 |
 | 一键买满按钮 标题 / 提示 / 正文 | `row1.js:145` / `146–148` / `149–151` |
 | 维度献祭 DS 按钮 标题 / 提示 / 正文 | `row1.js:156` / `157–161` / `162–165` |
 | 主页顶部数据行（反物质/产量/…） | `row1.js:174–185` |

@@ -115,7 +115,30 @@ addLayer("a", {
 					"\n花费 " + format(ADL_dbCost()) + " A8D"
 			},
 		},
-		// 星系：买一次重置维度 / Tkspd / DS / DB（反物质保留），提升 Tkspd 的底数
+		// 计数频率强化（TB）：NG1 解锁；花 A8D；重置 DB 及 DB 之前的一切；效果加在 Tkspd 有效数量上
+		// 页面位置排在 DB(32) 与星系(33) 之间，所以 id 用 34
+		34: {
+			title: "TB 计数频率强化",
+			unlocked: function () { return ADL_ngMilestone1() },
+			tooltip: function () {
+				return "解锁：达成「1 NG 点」里程碑<br>" +
+					"花费 A8D；重置 <b>DB 及 DB 之前</b>的一切（维度 / Tkspd / DS / DB 次数 / 反物质）<br>" +
+					"会被星系重置<br>" +
+					"TBcost = 2 + 2 × costpcs + (1 + 0.1 × costpcs)^2<br>" +
+					"第一效果：Tkspd 有效数量 +8 × TB 有效数量<br>" +
+					"第二效果：Tkspd 有效数量 +20 × TB 有效数量^0.5<br>" +
+					"已买 " + formatWhole(ADL_tbPcs()) + " 次"
+			},
+			cost: function () { return ADL_tbCost() },
+			canAfford: function () { return ADL_canBuyTB() },
+			buy: function () { ADL_buyTB() },
+			display: function () {
+				return "等级 " + formatWhole(ADL_tbPcs()) +
+					"\n总效果 +" + format(ADL_tbEffect()) + " Tkspd有效数" +
+					"\n花费 " + format(ADL_tbCost()) + " A8D"
+			},
+		},
+		// 星系：买一次重置维度 / Tkspd / DS / DB / TB（反物质保留），提升 Tkspd 的底数
 		33: {
 			title: "G 星系",
 			tooltip: function () {
@@ -190,9 +213,9 @@ addLayer("a", {
 				// 8 个维度：4 列 × 2 行
 				["row", [["buyable", 11], ["buyable", 12], ["buyable", 13], ["buyable", 14]]],
 				["row", [["buyable", 21], ["buyable", 22], ["buyable", 23], ["buyable", 24]]],
-				// 与维度隔开：DS / DB / 星系 三个重置项单独一行
+				// 与维度隔开：DS / DB / TB / 星系 四个重置项单独一行（TB 夹在 DB 与星系之间）
 				["blank", 26],
-				["row", [["clickable", 11], ["buyable", 32], ["buyable", 33]]],
+				["row", [["clickable", 11], ["buyable", 32], ["buyable", 34], ["buyable", 33]]],
 			],
 		},
 		"说明": {

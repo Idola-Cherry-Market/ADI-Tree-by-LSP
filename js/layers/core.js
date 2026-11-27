@@ -468,7 +468,7 @@ function ADL_tsPcs() {
 // Tkspd 效果 = Tkspd_upg_effect^effpcs（v0.1.15：底数不再是纯 MultpP，而是星系加成后的 Tkspd_upg_effect）
 // 星系为 0 时 Tkspd_upg_effect = (MultpP + 0) × 1 = MultpP，与 v0.1.9 完全一致
 function ADL_tsMult() {
-	const effpcs = ADL_effPcs("a", 31)
+	const effpcs = ADL_tsEffPcs()   // = 自己买的 Tkspd 有效购买数 + TB 的总效果（v0.1.28）
 
 	// —— 第一步：加减 / 第二步：乘除（在 ADL_tsUpgEffect 里：MultpP + Geffect1，再 × Geffect2）——
 
@@ -868,7 +868,7 @@ function ADL_doGalaxyReset() {
 	ADL_resetLayerA([ADL_G_BUYABLE_ID])
 }
 
-// 买一次星系：扣 A8D → 星系次数 +1 → 重置维度 / Tkspd / DS / DB（反物质与星系次数保留）
+// 买一次星系：扣 A8D → 星系次数 +1 → 重置维度 / Tkspd / DS / DB / **TB**（反物质与星系次数保留）
 function ADL_buyG() {
 	if (!ADL_canBuyG()) return
 	const cost = ADL_gCost()
@@ -876,6 +876,114 @@ function ADL_buyG() {
 	addBuyables("a", ADL_G_BUYABLE_ID, new Decimal(1))
 	updateBuyableTemp("a")
 	ADL_doGalaxyReset()
+}
+
+// ============================================================
+// 计数频率强化 / Tickspeed Boost / TB（YG 2026-11-28 定）
+//
+//   · 解锁：达成「1 NG 点」里程碑后才出现（ADL_ngMilestone1()）
+//   · 花费：**A8D**（数量 ≥ TBcost），与 DB / 星系同一套重置价格公式
+//       TBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
+//       Startcost 2 / Basecost 2 / Scalebase 0.1
+//   · 重置范围：**DB 及 DB 之前的一切** —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB 次数、反物质归 0；
+//       保留 TB 自己、星系、献祭次数。→ 层级顺序：DS < DB < TB < 星系
+//   · **会被星系（G）重置**（G 的重置范围含 TB）
+//   · **没有 MultpP**；效果直接加在「Tkspd 的有效购买数」上：
+//       第一效果 = 8 × TB 有效购买数
+//       第二效果 = 20 × (TB 有效购买数)^0.5
+//       Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd 有效购买数 + 第一效果 + 第二效果)
+// ============================================================
+
+const ADL_TB_BUYABLE_ID = 34          // 购买项 id（页面排在 DB 32 与星系 33 之间）
+const ADL_TB_Startcost = new Decimal(2)
+const ADL_TB_Basecost = new Decimal(2)
+const ADL_TB_Scalebase = new Decimal(0.1)
+const ADL_TB_Eff1Coef = new Decimal(8)     // 第一效果系数
+const ADL_TB_Eff2Coef = new Decimal(20)    // 第二效果系数
+const ADL_TB_Eff2Exp = new Decimal(0.5)    // 第二效果的指数
+
+function ADL_tbPcs() {
+	return ADL_pcs("a", ADL_TB_BUYABLE_ID)
+}
+
+// TB 有效购买数（效果读它；当前 = pcs）
+function ADL_tbEffPcs() {
+	return ADL_effPcs("a", ADL_TB_BUYABLE_ID)
+}
+
+// TBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
+function ADL_tbCost() {
+	const costpcs = ADL_pricePcs("a", ADL_TB_BUYABLE_ID)
+
+	// —— 第一步：加减 / 第二步：乘除 ——
+	let v = ADL_TB_Startcost.add(ADL_TB_Basecost.times(costpcs))
+
+	// —— 第三步：乘方 ——
+	v = v.add(new Decimal(1).add(ADL_TB_Scalebase.times(costpcs)).pow(2))
+
+	return v
+}
+
+// 第一效果 = 8 × TB 有效购买数
+function ADL_tbEff1() {
+	const tb = ADL_tbEffPcs()
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	let v = ADL_TB_Eff1Coef.times(tb)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// 第二效果 = 20 × (TB 有效购买数)^0.5
+function ADL_tbEff2() {
+	const tb = ADL_tbEffPcs()
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（系数 20 乘在开方结果上）——
+
+	// —— 第三步：乘方 ——
+	let v = ADL_TB_Eff2Coef.times(tb.pow(ADL_TB_Eff2Exp))
+
+	return v
+}
+
+// 总效果（按钮上显示的就是它）：第一效果 + 第二效果 = 加给 Tkspd 有效购买数的量
+function ADL_tbEffect() {
+	return ADL_tbEff1().add(ADL_tbEff2())
+}
+
+// Tkspd 的效果指数 = 自己买的数量 + TB 的总效果
+function ADL_tsEffPcs() {
+	return ADL_effPcs("a", 31).add(ADL_tbEffect())
+}
+
+function ADL_canBuyTB() {
+	if (!ADL_ngMilestone1()) return false
+	return ADL_dimAmt(8).gte(ADL_tbCost())
+}
+
+// 单次购买（不刷 tmp）：扣 A8D → TB 次数 +1
+function ADL_buyTBOnce() {
+	if (!ADL_canBuyTB()) return false
+	setBuyableAmount("a", ADL_dimBuyableId(8), ADL_dimAmt(8).sub(ADL_tbCost()))
+	addBuyables("a", ADL_TB_BUYABLE_ID, new Decimal(1))
+	return true
+}
+
+function ADL_buyTB() {
+	if (!ADL_buyTBOnce()) return
+	updateBuyableTemp("a")
+	ADL_doTBReset()
+}
+
+// TB 的重置范围：DB 及 DB 之前的一切；保留 TB 自己、星系、献祭次数
+function ADL_doTBReset() {
+	ADL_resetLayerA([ADL_TB_BUYABLE_ID, ADL_G_BUYABLE_ID])
 }
 
 // ============================================================
