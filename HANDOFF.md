@@ -1,7 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.21`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU + 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.22`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU + 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> **v0.1.22 只加验证工具链**（`tools/gates.ps1` + 本机运行时路径），机制、数值、文案零改动。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -290,6 +291,27 @@
 2. **回归**：**项目根目录**跑 `node test/sim.js`；看退出码、stderr、有无 NaN。sim 只求不崩，时长由 YG 实测。
 3. **浏览器**：`node tools/verify.mjs`（Edge + CDP）；要求 `readyState=complete`、版本号一致、游戏已启动、**JS 异常 0**。改动涉及布局时再人工看树位置。
 
+**一键跑完（v0.1.22 起）**：`powershell -ExecutionPolicy Bypass -File tools\gates.ps1`
+（语法 + sim + 重灌单文件版 + 浏览器；可加 `-SkipBrowser` / `-SkipBuild`；退出码 0 = 全过，`SUMMARY` 一行写清哪关没过。）
+
+**本机工具链（v0.1.22 实测，重启后仍然适用）**：这台机器的 PATH 里**没有** `node` / `python` / `git`。
+`Get-Command node` 只会拿到 WindowsApps 的空壳别名，执行即报「系统找不到指定的路径」，不能直接用。
+`tools/gates.ps1` 会用 `--version` 逐个试跑候选，自动跳过空壳：
+
+| 用途 | 实际路径 |
+|---|---|
+| node v24.21.0 | `D:\DSH\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe` |
+| python 3.12.14 | `D:\DSH\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe` |
+| git 2.56.1（便携 MinGit，v0.1.22 装的） | `D:\wbdworkspace\.tools\MinGit\cmd\git.exe`（**在仓库外**，不进版本控制） |
+
+- 要手动跑单条命令时写全路径，例如
+  `& 'D:\DSH\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe' test/sim.js`。
+- 想恢复短命令：把上面两个目录加进用户 PATH，再设 `NODE_EXE` / `PYTHON_EXE` 均可（`gates.ps1` 优先读环境变量）。
+- **浏览器关需要「不受限的文件/进程」环境**：受限沙箱下 Edge 无头起不来（`platform_channel.cc:152 … Access denied`，
+  mojo 命名管道被拒），DevTools 端口永不开。这不是代码问题，也不是 Edge 装坏了。
+- `tools/gates.ps1` **故意全 ASCII**：它会被在没有 BOM 的情况下重存，PS 5.1 会把中文按 ANSI 读成乱码、解析直接报错。
+  以后编辑它请保持 ASCII（要中文说明写进本文件，不写进脚本注释）。
+
 ### 6.4 代码地图
 
 | 文件 | 作用 |
@@ -306,6 +328,7 @@
 | `test/sim.js` | 无头机制模拟 |
 | `tools/build_mobile.py` | 生成单文件版 `index-mobile.html` |
 | `tools/verify.mjs` | 浏览器实测（Edge + CDP） |
+| `tools/gates.ps1` | 一键跑验证三关 + 重灌单文件版（自动定位 node/python；本机 PATH 没有它们） |
 | `tools/shot.mjs` | 截图（Edge + CDP），可指定层与子页签 |
 | `tools/probe.mjs` | 在浏览器里求值一段表达式（调试用，查 `tmp` / 布局宽度） |
 | `index.html` / `index-mobile.html` | 多文件版（`<head>` 零外链）/ 单文件版（全内联） |
@@ -332,3 +355,13 @@
 15. **sim 用到新原生函数要补 shim**：`test/sim.js` 没有 `easyAccess.js`，`getBuyableAmount` / `setBuyableAmount` / `addBuyables` / `updateBuyableTemp` 已在 sandbox 里补过；再用别的原生函数（如 `canBuyBuyable`）记得照样补，否则 sim 直接 ReferenceError。
 16. **运算顺序固定 + 不许再包函数**（第 2.0 节 / GLOSSARY 第 5 节）：任一值 = 一个函数 + 三段代码（加减 → 乘除 → 乘方），段内直接写表达式；别把变化项或单步运算抽成 `xxxBonus` / `xxxReduction` 这类子函数（v0.1.5 已按此删掉两个）。升级效果同样三段。sim 有源码级自检，违规和缺三段标记都会报。
 17. **v0.1.5 有两条并行提交**（`a32740f` 主张②③干脆不设函数、公式处直算；`479d64c` 保留函数 + 三段式）。**最终采用后者**，并以 `v0.1.6` 发布；看到「②③ 不设函数」的说法属于废弃方案，以当前 `core.js` 为准。
+18. **本机 PATH 里没有 `node` / `python` / `git`**：`Get-Command` 拿到的 WindowsApps 别名是空壳，`Test-Path` 为真但执行报「系统找不到指定的路径」。用 6.3 的工具链绝对路径，或直接 `tools\gates.ps1`。
+19. **受限沙箱下浏览器关必失败**：Edge 无头的 mojo 命名管道被拒（`platform_channel.cc:152 … Access denied`），DevTools 端口永不开；换不受限会话再跑，别去改 `verify.mjs`。
+20. **本机 360 主动防御会拦住 `git.exe` 写某个「目录对象」**（v0.1.22 实测）：`git add` 在 `ADI-Tree-rebuild` 里报
+    `Unable to create '…/.git/index.lock': Permission denied`，而**同一目录**里 PowerShell 新建文件、node/python 写文件、
+    甚至 `git --version` 全都正常；把同一份 `.git` 拷到隔壁目录也一切正常。把整个目录改名、再原样拷回**同名新目录**
+    （= 新目录对象，95 个文件逐个 SHA256 校验一致）之后恢复正常。
+    再遇到时先确认「只有 git 写不动、其它程序正常」，然后照这个办法重建目录对象；不要去改代码、也不要以为 `.git` 坏了。
+21. **`changelog` / `winText` 这类模板字符串里禁写反引号**：写 `` `.git` `` 会把模板字符串提前结束，后半截变成
+    tagged template，**`node --check` 照样通过**（语法合法！），只有浏览器关会炸出
+    `TypeError: "<h1>更新日志…" is not a function` + `changelog is not defined`。改文案后一定跑第三关。

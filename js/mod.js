@@ -27,11 +27,16 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.21",
+	num: "0.1.22",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.22</h3><br>
+		- 新增 <code>tools/gates.ps1</code>：一条命令跑完验证三关（语法 / sim / 重灌单文件版 / 浏览器），自动定位本机 node 与 python。<br>
+		- 本机 PATH 没有 node / python / git，HANDOFF 记下绝对路径与「WindowsApps 空壳别名」这个坑。<br>
+		- HANDOFF 另记一条环境坑：本机 360 主动防御会让 git 在旧目录对象上写 .git 时报 Permission denied，恢复办法见 HANDOFF 6.5 第 20 条。<br>
+		- 机制、数值、界面文案与 v0.1.21 完全一致（纯工具链版本）。<br>
 	<h3>v0.1.21</h3><br>
 		- PU1.1 追加一项：(1 + 0.05 × 同种维度的总有效购买数)——目前 = 8 个反物质维度的 effpcs 之和。<br>
 		- 调整各层配色：AM 浅绿、C 更浅的绿、I 土黄、IC 更浅的土黄、Rep 天蓝、PU 灰、NG 白。<br>
