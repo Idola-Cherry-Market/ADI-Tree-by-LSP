@@ -138,16 +138,13 @@ function ADL_A1Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除（其他来源的倍率全在这里，直接连乘）——
+	let v = ADL_dbMult()                                  // DBMult：所有维度共用
+		.times(ADL_pu11Mult(1))                            // PU0.1：读该维自己的 effpcs
+		.times(ADL_pu12Mult())                               // PU0.2：全体
 
-	// —— 第三步：乘方 ——
-	let v = ADL_A1D_MultpP.pow(effpcs)
-
-	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
-	v = v.times(ADL_dbMult())
-
-	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
-	v = v.times(ADL_pu11Mult(1)).times(ADL_pu12Mult())
+	// —— 第三步：乘方（只有「对整个 ADMult 的乘方」算乘方步：MultpP^effpcs）——
+	v = v.times(ADL_A1D_MultpP.pow(effpcs))
 
 	return v
 }
@@ -178,16 +175,13 @@ function ADL_A2Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除（其他来源的倍率全在这里，直接连乘）——
+	let v = ADL_dbMult()                                  // DBMult：所有维度共用
+		.times(ADL_pu11Mult(2))                            // PU0.1：读该维自己的 effpcs
+		.times(ADL_pu12Mult())                               // PU0.2：全体
 
-	// —— 第三步：乘方 ——
-	let v = ADL_A2D_MultpP.pow(effpcs)
-
-	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
-	v = v.times(ADL_dbMult())
-
-	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
-	v = v.times(ADL_pu11Mult(2)).times(ADL_pu12Mult())
+	// —— 第三步：乘方（只有「对整个 ADMult 的乘方」算乘方步：MultpP^effpcs）——
+	v = v.times(ADL_A2D_MultpP.pow(effpcs))
 
 	return v
 }
@@ -218,16 +212,13 @@ function ADL_A3Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除（其他来源的倍率全在这里，直接连乘）——
+	let v = ADL_dbMult()                                  // DBMult：所有维度共用
+		.times(ADL_pu11Mult(3))                            // PU0.1：读该维自己的 effpcs
+		.times(ADL_pu12Mult())                               // PU0.2：全体
 
-	// —— 第三步：乘方 ——
-	let v = ADL_A3D_MultpP.pow(effpcs)
-
-	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
-	v = v.times(ADL_dbMult())
-
-	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
-	v = v.times(ADL_pu11Mult(3)).times(ADL_pu12Mult())
+	// —— 第三步：乘方（只有「对整个 ADMult 的乘方」算乘方步：MultpP^effpcs）——
+	v = v.times(ADL_A3D_MultpP.pow(effpcs))
 
 	return v
 }
@@ -258,16 +249,13 @@ function ADL_A4Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除（其他来源的倍率全在这里，直接连乘）——
+	let v = ADL_dbMult()                                  // DBMult：所有维度共用
+		.times(ADL_pu11Mult(4))                            // PU0.1：读该维自己的 effpcs
+		.times(ADL_pu12Mult())                               // PU0.2：全体
 
-	// —— 第三步：乘方 ——
-	let v = ADL_A4D_MultpP.pow(effpcs)
-
-	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
-	v = v.times(ADL_dbMult())
-
-	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
-	v = v.times(ADL_pu11Mult(4)).times(ADL_pu12Mult())
+	// —— 第三步：乘方（只有「对整个 ADMult 的乘方」算乘方步：MultpP^effpcs）——
+	v = v.times(ADL_A4D_MultpP.pow(effpcs))
 
 	return v
 }
@@ -298,16 +286,13 @@ function ADL_A5Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除（其他来源的倍率全在这里，直接连乘）——
+	let v = ADL_dbMult()                                  // DBMult：所有维度共用
+		.times(ADL_pu11Mult(5))                            // PU0.1：读该维自己的 effpcs
+		.times(ADL_pu12Mult())                               // PU0.2：全体
 
-	// —— 第三步：乘方 ——
-	let v = ADL_A5D_MultpP.pow(effpcs)
-
-	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
-	v = v.times(ADL_dbMult())
-
-	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
-	v = v.times(ADL_pu11Mult(5)).times(ADL_pu12Mult())
+	// —— 第三步：乘方（只有「对整个 ADMult 的乘方」算乘方步：MultpP^effpcs）——
+	v = v.times(ADL_A5D_MultpP.pow(effpcs))
 
 	return v
 }
@@ -338,16 +323,13 @@ function ADL_A6Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除（其他来源的倍率全在这里，直接连乘）——
+	let v = ADL_dbMult()                                  // DBMult：所有维度共用
+		.times(ADL_pu11Mult(6))                            // PU0.1：读该维自己的 effpcs
+		.times(ADL_pu12Mult())                               // PU0.2：全体
 
-	// —— 第三步：乘方 ——
-	let v = ADL_A6D_MultpP.pow(effpcs)
-
-	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
-	v = v.times(ADL_dbMult())
-
-	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
-	v = v.times(ADL_pu11Mult(6)).times(ADL_pu12Mult())
+	// —— 第三步：乘方（只有「对整个 ADMult 的乘方」算乘方步：MultpP^effpcs）——
+	v = v.times(ADL_A6D_MultpP.pow(effpcs))
 
 	return v
 }
@@ -378,16 +360,13 @@ function ADL_A7Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除（其他来源的倍率全在这里，直接连乘）——
+	let v = ADL_dbMult()                                  // DBMult：所有维度共用
+		.times(ADL_pu11Mult(7))                            // PU0.1：读该维自己的 effpcs
+		.times(ADL_pu12Mult())                               // PU0.2：全体
 
-	// —— 第三步：乘方 ——
-	let v = ADL_A7D_MultpP.pow(effpcs)
-
-	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
-	v = v.times(ADL_dbMult())
-
-	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
-	v = v.times(ADL_pu11Mult(7)).times(ADL_pu12Mult())
+	// —— 第三步：乘方（只有「对整个 ADMult 的乘方」算乘方步：MultpP^effpcs）——
+	v = v.times(ADL_A7D_MultpP.pow(effpcs))
 
 	return v
 }
@@ -418,19 +397,14 @@ function ADL_A8Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除（其他来源的倍率全在这里，直接连乘）——
+	let v = ADL_dsMult()                                  // DSMult：只乘 A8D
+		.times(ADL_dbMult())                                 // DBMult：所有维度共用
+		.times(ADL_pu11Mult(8))                              // PU0.1：读该维自己的 effpcs
+		.times(ADL_pu12Mult())                               // PU0.2：全体
 
-	// —— 第三步：乘方 ——
-	let v = ADL_A8D_MultpP.pow(effpcs)
-
-	// —— 维度献祭倍率（DSMult 乘在 A8Dmult 上，v0.1.11）——
-	v = v.times(ADL_dsMult())
-
-	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
-	v = v.times(ADL_dbMult())
-
-	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
-	v = v.times(ADL_pu11Mult(8)).times(ADL_pu12Mult())
+	// —— 第三步：乘方（只有「对整个 ADMult 的乘方」算乘方步：MultpP^effpcs）——
+	v = v.times(ADL_A8D_MultpP.pow(effpcs))
 
 	return v
 }

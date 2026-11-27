@@ -174,7 +174,18 @@ if (gameLayers.length === 0) {
   for (const marker of ["第一步：加减", "第二步：乘除", "第三步：乘方"]) {
     if (!coreSrc.includes(marker)) bad.push("core.js:缺三段标记「" + marker + "」");
   }
-  console.log("写法自检（变化项不包函数 + 加减→乘除→乘方 三段式）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));
+  // YG 2026-11-28：ADMult 里「对整个 ADMult 的乘方」才算乘方步（= MultpP^effpcs），
+  // 其他所有来源的倍率（DBMult / PU / DS）一律属于乘除步。这里守住这条。
+  for (let i = 1; i <= 8; i++) {
+    const head = "function ADL_A" + i + "Dmult()";
+    const at = coreSrc.indexOf(head);
+    if (at < 0) { bad.push("找不到 " + head); continue; }
+    const body = coreSrc.slice(at, coreSrc.indexOf("\n}", at));
+    const powCount = body.split(".pow(").length - 1;
+    if (powCount !== 1) bad.push("A" + i + "Dmult 的乘方次数 = " + powCount + "（应只有 MultpP^effpcs 一处）");
+    if (body.indexOf("_MultpP.pow(effpcs)") < 0) bad.push("A" + i + "Dmult 的乘方不是 MultpP^effpcs");
+  }
+  console.log("写法自检（变化项不包函数 + 加减→乘除→乘方 三段 + ADMult 的乘方只有 MultpP^effpcs）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));
 }
 
 // 机制自测：维度链、数量口径、产量（含倍率与 Tkspd）、价格。

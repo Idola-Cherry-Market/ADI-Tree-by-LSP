@@ -27,11 +27,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.28",
+	num: "0.1.29",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.29</h3><br>
+		- 按 YG 的解释重排 ADMult：<b>乘方步只放「对整个 ADMult 的乘方」= MultpP^effpcs</b>；DBMult / PU0.1 / PU0.2 / DSMult 全部归入<b>乘除步</b>连乘（数值不变，乘法可交换）。<br>
+		- sim 增加源码级自检：ADMult 里 .pow( 只允许出现一次，且必须是 _MultpP.pow(effpcs)。<br>
 	<h3>v0.1.28</h3><br>
 		- 新增 <b>TB（Tickspeed Boost / 计数频率强化）</b>：花 A8D 购买，按钮排在 DB 与星系之间。<br>
 		- 解锁条件：<b>1 NG 点里程碑</b>；价格 = 2 + 2×costpcs + (1 + 0.1×costpcs)^2。<br>
