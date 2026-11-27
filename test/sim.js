@@ -194,8 +194,55 @@ if (gameLayers.length === 0) {
   p.a.buyables[31] = new Decimal(0);
   if (!sandbox.ADL_tsCost().eq(1)) fails.push("Tkspd 首次价格应为 1，实为 " + sandbox.ADL_tsCost().toString());
 
+  // ⑥ 维度献祭 DS：DSMult = (log10(A1D数量) ÷ 10)^2；清 A1D–A7D 数量，A8D 不动
   resetDims();
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  p.a.dsMult = new Decimal(1);                  // 初始倍率 1（未献祭）
+  p.a.dsCount = new Decimal(0);
+
+  // 纯公式：A1D 数量 1e10 → log10 = 10 → (10/10)^2 = 1
+  p.a.prod1 = new Decimal("1e10");
+  if (!sandbox.ADL_dsMultGain().eq(1)) fails.push("DS 倍率应为 1，实为 " + sandbox.ADL_dsMultGain().toString());
+  if (sandbox.ADL_canSacrifice()) fails.push("没有 A8D 时不该能献祭");
+
+  p.a.prod8 = new Decimal(1);                   // 有 A8D 了
+  if (sandbox.ADL_canSacrifice()) fails.push("倍率（1）不高于上次（1）时不该能献祭");
+
+  // 1e11 → log10 = 11 → (11/10)^2 = 1.21，这一次够格
+  p.a.prod1 = new Decimal("1e11");
+  const gain = sandbox.ADL_dsMultGain();
+  if (!gain.sub(1.21).abs().lt(1e-9)) fails.push("DS 倍率应为 1.21，实为 " + gain.toString());
+  if (!sandbox.ADL_canSacrifice()) fails.push("有 A8D 且倍率更高时应能献祭");
+
+  p.a.buyables[11] = new Decimal(5);            // A1D 买过 5 次（会被清）
+  p.a.buyables[21] = new Decimal(7);            // A4D 买过 7 次（会被清）
+  p.a.buyables[24] = new Decimal(2);            // A8D 买过 2 次（不该被清）
+  p.a.prod7 = new Decimal(3);                   // A7D 生产累积（会被清）
+  const gainNow = sandbox.ADL_dsMultGain();     // pcs 也算进 A1D 数量，取实际的
+  sandbox.ADL_doSacrifice();
+  if (!sandbox.ADL_dsMult().eq(gainNow)) fails.push("献祭后 DSMult 应为 " + gainNow.toString() + "，实为 " + sandbox.ADL_dsMult().toString());
+  for (let i = 1; i <= 7; i++) {
+    const id = i <= 4 ? 10 + i : 20 + (i - 4);
+    if (!p.a["prod" + i].eq(0)) fails.push("献祭后 prod" + i + " 应清零");
+    if (!p.a.buyables[id].eq(0)) fails.push("献祭后 A" + i + "D 购买次数应清零，实为 " + p.a.buyables[id].toString());
+  }
+  if (!p.a.prod8.eq(1)) fails.push("献祭不该动 A8D 数量");
+  if (!p.a.buyables[24].eq(2)) fails.push("献祭不该动 A8D 购买次数");
+  if (!p.a.dsCount.eq(1)) fails.push("献祭次数应为 1，实为 " + p.a.dsCount.toString());
+
+  // 门槛：本次倍率不高于上次 → 不能再献祭（清空后 A1D 数量 0，倍率必然更低）
+  if (sandbox.ADL_canSacrifice()) fails.push("倍率不高于上次时不该能献祭");
+
+  // ⑦ DSMult 乘在 A8D 倍率上
+  p.a.dsMult = new Decimal(4);
+  p.a.buyables[24] = new Decimal(0);
+  if (!sandbox.ADL_dimMult(8).eq(4)) fails.push("A8D 倍率应含 DSMult（4×3^0=4），实为 " + sandbox.ADL_dimMult(8).toString());
+  p.a.buyables[24] = new Decimal(1);
+  if (!sandbox.ADL_dimMult(8).eq(12)) fails.push("A8D 倍率应为 4×3=12，实为 " + sandbox.ADL_dimMult(8).toString());
+
+  resetDims();
+  p.a.dsMult = new Decimal(1);
+  p.a.dsCount = new Decimal(0);
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
@@ -204,6 +251,7 @@ let t = 0;
 let nanAt = null;
 
 // 简化策略：从 A1D 到 A8D 依次尽量买（每 tick 每个维度最多 100 次，防止死循环）
+// 献祭：本次倍率 ≥ 上次 ×2 时才献（模拟只求不崩，不追求最优策略）
 function autoBuy() {
   for (let i = 1; i <= 8; i++) {
     let guard = 0;
@@ -211,6 +259,7 @@ function autoBuy() {
   }
   let guardTs = 0;
   while (sandbox.ADL_canBuyTs() && guardTs++ < 100) sandbox.ADL_buyTs();
+  if (sandbox.ADL_canSacrifice() && sandbox.ADL_dsMultGain().gte(sandbox.ADL_dsMult().times(2))) sandbox.ADL_doSacrifice();
 }
 
 function snapshot() {
@@ -218,6 +267,7 @@ function snapshot() {
   if (!p.a) return "";
   const out = [];
   for (let i = 1; i <= 8; i++) out.push("A" + i + "D=" + sandbox.ADL_dimAmt(i).toString());
+  out.push("DSMult=×" + sandbox.ADL_dsMult().toString() + "（献祭 " + p.a.dsCount.toString() + " 次）");
   return out.join("  ");
 }
 

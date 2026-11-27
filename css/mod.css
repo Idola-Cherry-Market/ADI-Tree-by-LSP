@@ -45,3 +45,18 @@
 	line-height: 1.15;
 	margin: 0 0 3px 0;
 }
+
+/* 维度献祭按钮（a 层的 clickable 11）：引擎默认 120×120 / 圆角 25%，四行文字装不下；
+   拉成 300×118 的横条，字号压到 11px */
+#clickable-a-11 {
+	width: 300px;
+	min-height: 118px;
+	border-radius: 16px;
+	font-size: 11px;
+	padding: 6px 10px;
+}
+
+#clickable-a-11 > h2 {
+	font-size: 15px !important;
+	margin: 0 0 4px 0;
+}

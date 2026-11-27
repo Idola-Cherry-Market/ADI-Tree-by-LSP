@@ -935,6 +935,21 @@ a {
 	margin: 0 0 3px 0;
 }
 
+/* 维度献祭按钮（a 层的 clickable 11）：引擎默认 120×120 / 圆角 25%，四行文字装不下；
+   拉成 300×118 的横条，字号压到 11px */
+#clickable-a-11 {
+	width: 300px;
+	min-height: 118px;
+	border-radius: 16px;
+	font-size: 11px;
+	padding: 6px 10px;
+}
+
+#clickable-a-11 > h2 {
+	font-size: 15px !important;
+	margin: 0 0 4px 0;
+}
+
 </style>
 
 	<!-- 已移除 Google Fonts 外链：它是渲染阻塞资源，国内网络下会挂起导致整个页面白屏（Edge/夸克打不开）。
@@ -4546,11 +4561,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.10",
+	num: "0.1.11",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.11</h3><br>
+		- 新机制：维度献祭 DS —— 清 A1D–A7D 数量，获得 DSMult = (log10(A1D数量) ÷ 10)^2，乘在 A8D 倍率上。<br>
+		- DS 条件：有 A8D 且本次倍率高于上次；存档 player.a.dsMult（初值 1）/ dsCount。<br>
 	<h3>v0.1.10</h3><br>
 		- 数量口径定案：A[n]D数量 = effpcs + 上一维度生产出来的数量；数量不再单独存储（生产累积存 prod1–8），买维度只涨购买次数。<br>
 	<h3>v0.1.9</h3><br>
@@ -5007,6 +5025,9 @@ function ADL_A8Dmult() {
 	// —— 第三步：乘方 ——
 	let v = ADL_A8D_MultpP.pow(effpcs)
 
+	// —— 维度献祭倍率（DSMult 乘在 A8Dmult 上，v0.1.11）——
+	v = v.times(ADL_dsMult())
+
 	return v
 }
 
@@ -5154,6 +5175,72 @@ function ADL_buyDim(i) {
 	updateBuyableTemp("a")
 }
 
+// ============================================================
+// 维度献祭 / Dimensional Sacrifice / DS（YG 2026-11-27 定）
+//
+//   · 效果：把第 1–7 反物质维度的**数量清零**（A8D 不受影响）
+//   · 代价：A1D–A7D 的数量 = 有效购买数 + 生产累积，两者都要清
+//           → 购买次数归零（价格回到起始价）+ 生产累积归零
+//   · 收益：DSMult = ( log10(A1D数量) ÷ 10 )^2，取献祭**前**的 A1D 数量
+//   · 生效：A8Dmult × DSMult（只乘第 8 维倍率，见 ADL_A8Dmult）
+//   · 条件：有 A8D（数量 > 0）且本次 DSMult > 上一次的 DSMult
+//
+//   DSMult 存 player.a.dsMult（上次献祭拿到的值，初值 **1**）；
+//   初值必须为 1：DSMult 是乘在 A8Dmult 上的因子，若初值 0，A8D 在首次献祭前产量恒为 0，
+//   而首次献祭又要求「倍率高于上次」，会死锁。取 1 也等价于"倍率 <1 的献祭永远不会被允许"。
+//   A8D 上一维不存在，prod8 永远为 0，数量只由自己的有效购买数决定。
+// ============================================================
+
+const ADL_DS_LogDivisor = new Decimal(10)   // 公式里的 ÷10
+const ADL_DS_Exponent = new Decimal(2)      // 公式里的 ^2
+
+// 当前生效的献祭倍率（上一次献祭得到的值；没献祭过是 1）
+function ADL_dsMult() {
+	if (!player.a) return new Decimal(1)
+	const v = player.a.dsMult
+	return v === undefined ? new Decimal(1) : new Decimal(v)
+}
+
+// 本次献祭能拿到的倍率 = (log10(A1D数量) ÷ 10)^2
+// 用献祭前的 A1D 数量算；A1D 数量为 0 时 log10 无意义，直接返回 0
+function ADL_dsMultGain() {
+	const amt = ADL_dimAmt(1)
+	if (amt.lte(0)) return new Decimal(0)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	const q = amt.log10().div(ADL_DS_LogDivisor)
+
+	// —— 第三步：乘方 ——
+	const v = q.pow(ADL_DS_Exponent)
+
+	return v
+}
+
+// 能否献祭：要有 A8D，且本次倍率严格高于上次
+function ADL_canSacrifice() {
+	if (ADL_dimAmt(8).lte(0)) return false
+	return ADL_dsMultGain().gt(ADL_dsMult())
+}
+// 执行献祭：记下新倍率 → 清空 A1D–A7D 的数量
+function ADL_doSacrifice() {
+	if (!ADL_canSacrifice()) return
+
+	const gain = ADL_dsMultGain()
+
+	// 清数量 = 有效购买数（pcs）清零 + 生产累积（prod）清零
+	for (let i = 1; i <= 7; i++) {
+		setBuyableAmount("a", ADL_dimBuyableId(i), new Decimal(0))
+		if (player.a) player.a["prod" + i] = new Decimal(0)
+	}
+
+	player.a.dsMult = gain
+	player.a.dsCount = new Decimal(player.a.dsCount || 0).add(1)
+
+	updateBuyableTemp("a")
+}
+
 
 
 </script>
@@ -5239,6 +5326,12 @@ function ADL_ui_text_a() {
 		"A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
 		"每维参数（MultpP / Startcost / Basecost / Basescale）见代码，一维一组、不共用。<br><br>" +
+		"<b>维度献祭（DS）</b><br>" +
+		"效果：A1D–A7D 的数量清零（A8D 不受影响）<br>" +
+		"DSMult = (log10(A1D数量) ÷ 10)^2（取献祭前的 A1D 数量）<br>" +
+		"A8Dmult = MultpP^effpcs × DSMult<br>" +
+		"条件：有 A8D，且本次 DSMult 高于上一次的 DSMult（初值 1）<br>" +
+		"「数量清零」= 有效购买数归零（价格回到起始价）+ 生产累积归零<br><br>" +
 		"<b>数量口径</b><br>" +
 		"生产读「数量」（= effPcs + 生产累积）；价格读「价格购买数」（pricePcs）；倍率读「有效购买数」（effPcs）。" +
 		"</div>"
@@ -5531,7 +5624,9 @@ addLayer("a", {
 
 	startData() {
 		// 生产累积存 prod1…prod8；数量不单独存（= 有效购买数 + 生产累积，见 core.js 的 ADL_dimAmt）
-		const d = { unlocked: true }
+		// dsMult = 上一次维度献祭拿到的倍率（初值 1 = 未献祭；0 会让 A8D 停产，见 core.js 注释）
+		// dsCount = 献祭次数（只做统计）
+		const d = { unlocked: true, dsMult: new Decimal(1), dsCount: new Decimal(0) }
 		for (let i = 1; i <= 8; i++) d["prod" + i] = new Decimal(0)
 		return d
 	},
@@ -5559,6 +5654,27 @@ addLayer("a", {
 		},
 	}),
 
+	// 维度献祭（DS）：清 A1D–A7D 数量，换 A8D 倍率（公式见 core.js 的 ADL_dsMultGain）
+	clickables: {
+		11: {
+			title: "维度献祭 DS",
+			tooltip: function () {
+				return "清零 A1D–A7D 的数量，获得 DSMult 乘在 A8D 倍率上<br>" +
+					"DSMult = (log10(A1D数量) ÷ 10)^2<br>" +
+					"条件：有 A8D 且本次倍率高于上次（上次 ×" + format(ADL_dsMult()) + "）"
+			},
+			display: function () {
+				const gain = ADL_dsMultGain()
+				if (ADL_dimAmt(8).lte(0)) return "需要 1 个 A8D\n才能献祭"
+				if (!ADL_canSacrifice()) return "本次 ×" + format(gain) + "\n不高于上次 ×" + format(ADL_dsMult())
+				return "本次 ×" + format(gain) + "\n上次 ×" + format(ADL_dsMult()) +
+					(gain.lt(1) ? "\n⚠ 倍率 < 1" : "")
+			},
+			canClick: function () { return ADL_canSacrifice() },
+			onClick: function () { ADL_doSacrifice() },
+		},
+	},
+
 	tabFormat: {
 		"主页": {
 			content: [
@@ -5566,11 +5682,14 @@ addLayer("a", {
 					return '<div class="side-note">' +
 						"反物质：" + format(player.points) + "<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
-						"计数频率效果：×" + format(ADL_tsMult()) +
+						"计数频率效果：×" + format(ADL_tsMult()) + "<br>" +
+						"献祭倍率 DSMult：×" + format(ADL_dsMult()) +
 						"</div>"
 				}],
 				"blank",
 				"buyables",
+				"blank",
+				"clickables",
 			],
 		},
 		"说明": {

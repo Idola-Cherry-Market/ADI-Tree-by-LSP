@@ -27,11 +27,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.10",
+	num: "0.1.11",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.11</h3><br>
+		- 新机制：维度献祭 DS —— 清 A1D–A7D 数量，获得 DSMult = (log10(A1D数量) ÷ 10)^2，乘在 A8D 倍率上。<br>
+		- DS 条件：有 A8D 且本次倍率高于上次；存档 player.a.dsMult（初值 1）/ dsCount。<br>
 	<h3>v0.1.10</h3><br>
 		- 数量口径定案：A[n]D数量 = effpcs + 上一维度生产出来的数量；数量不再单独存储（生产累积存 prod1–8），买维度只涨购买次数。<br>
 	<h3>v0.1.9</h3><br>

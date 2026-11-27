@@ -378,6 +378,9 @@ function ADL_A8Dmult() {
 	// —— 第三步：乘方 ——
 	let v = ADL_A8D_MultpP.pow(effpcs)
 
+	// —— 维度献祭倍率（DSMult 乘在 A8Dmult 上，v0.1.11）——
+	v = v.times(ADL_dsMult())
+
 	return v
 }
 
@@ -522,6 +525,72 @@ function ADL_buyDim(i) {
 	if (cost === null || !ADL_canBuyDim(i)) return
 	player.points = player.points.sub(cost)
 	addBuyables("a", ADL_dimBuyableId(i), new Decimal(1))
+	updateBuyableTemp("a")
+}
+
+// ============================================================
+// 维度献祭 / Dimensional Sacrifice / DS（YG 2026-11-27 定）
+//
+//   · 效果：把第 1–7 反物质维度的**数量清零**（A8D 不受影响）
+//   · 代价：A1D–A7D 的数量 = 有效购买数 + 生产累积，两者都要清
+//           → 购买次数归零（价格回到起始价）+ 生产累积归零
+//   · 收益：DSMult = ( log10(A1D数量) ÷ 10 )^2，取献祭**前**的 A1D 数量
+//   · 生效：A8Dmult × DSMult（只乘第 8 维倍率，见 ADL_A8Dmult）
+//   · 条件：有 A8D（数量 > 0）且本次 DSMult > 上一次的 DSMult
+//
+//   DSMult 存 player.a.dsMult（上次献祭拿到的值，初值 **1**）；
+//   初值必须为 1：DSMult 是乘在 A8Dmult 上的因子，若初值 0，A8D 在首次献祭前产量恒为 0，
+//   而首次献祭又要求「倍率高于上次」，会死锁。取 1 也等价于"倍率 <1 的献祭永远不会被允许"。
+//   A8D 上一维不存在，prod8 永远为 0，数量只由自己的有效购买数决定。
+// ============================================================
+
+const ADL_DS_LogDivisor = new Decimal(10)   // 公式里的 ÷10
+const ADL_DS_Exponent = new Decimal(2)      // 公式里的 ^2
+
+// 当前生效的献祭倍率（上一次献祭得到的值；没献祭过是 1）
+function ADL_dsMult() {
+	if (!player.a) return new Decimal(1)
+	const v = player.a.dsMult
+	return v === undefined ? new Decimal(1) : new Decimal(v)
+}
+
+// 本次献祭能拿到的倍率 = (log10(A1D数量) ÷ 10)^2
+// 用献祭前的 A1D 数量算；A1D 数量为 0 时 log10 无意义，直接返回 0
+function ADL_dsMultGain() {
+	const amt = ADL_dimAmt(1)
+	if (amt.lte(0)) return new Decimal(0)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	const q = amt.log10().div(ADL_DS_LogDivisor)
+
+	// —— 第三步：乘方 ——
+	const v = q.pow(ADL_DS_Exponent)
+
+	return v
+}
+
+// 能否献祭：要有 A8D，且本次倍率严格高于上次
+function ADL_canSacrifice() {
+	if (ADL_dimAmt(8).lte(0)) return false
+	return ADL_dsMultGain().gt(ADL_dsMult())
+}
+// 执行献祭：记下新倍率 → 清空 A1D–A7D 的数量
+function ADL_doSacrifice() {
+	if (!ADL_canSacrifice()) return
+
+	const gain = ADL_dsMultGain()
+
+	// 清数量 = 有效购买数（pcs）清零 + 生产累积（prod）清零
+	for (let i = 1; i <= 7; i++) {
+		setBuyableAmount("a", ADL_dimBuyableId(i), new Decimal(0))
+		if (player.a) player.a["prod" + i] = new Decimal(0)
+	}
+
+	player.a.dsMult = gain
+	player.a.dsCount = new Decimal(player.a.dsCount || 0).add(1)
+
 	updateBuyableTemp("a")
 }
 

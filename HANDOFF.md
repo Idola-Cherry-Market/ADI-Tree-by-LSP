@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.10`**（层骨架 + 四类数量口径 + 维度数量/倍率/计数频率）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.11`**（层骨架 + 四类数量口径 + 维度数量/倍率/计数频率 + 维度献祭 DS）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -28,10 +28,10 @@
 
 ## 1. 当前状态
 
-**能跑、能点：侧边栏 4 层 + 树 2 行 5 层都可进；机制内容为零**，主资源产量 0。
+**反物质层已可玩**（8 维 + 计数频率 + 维度献祭），其余层仍是页面骨架。
 
 - `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`），每层「主页 + 说明」两个页签，主页只有标题与占位说明（统计页是真的只读数据：反物质 / 每秒产量 / 游玩时间）。无按钮、无数值、无公式。
-- `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层，主页显示反物质与产量）、挑战 `ch`（C，挑战清单待定）。
+- `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层；主页 = 数据行 + A1D–A8D/Tkspd 购买网格 + 维度献祭按钮）、挑战 `ch`（C，挑战清单待定）。
 - `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）、无限挑战 `ic`（IC），都是占位说明。
 - `js/layers/row3.js`：空（第 3 行未定）。
 - `js/layers/core.js`：只有**四类数量的取值函数**（`ADL_pcs` 走原生 `getBuyableAmount`；`ADL_effPcs` / `ADL_pricePcs` 是「pcs + 三段顺序」的空壳），**没有常量也没有公式**（等 YG）；口径见第 2.0 节。
@@ -79,7 +79,15 @@
 - **数量（v0.1.10，YG 定）= 有效购买数 + 上一维度生产出来的数量**：`ADL_dimAmt(i) = ADL_effPcs(i) + player.a.prodN`。
   数量**不单独存储**，每次现算；生产累积存 `player.a.prod1…prod8`；买维度只扣钱 + 购买次数 +1（→ effPcs → 数量）。
 - 维度按钮 id：A1D–A4D = 11–14，A5D–A8D = 21–24（`ADL_dimBuyableId`）。
-- **待 YG 给的数值**：暂无（维度价格、倍率、Tkspd 价格与效果都已接上）。
+- **维度献祭 DS（v0.1.11，YG 定）**：
+  - 效果：**A1D–A7D 的数量清零**（A8D 不动）。数量是派生的，所以 = 购买次数归零（价格回到 Startcost）+ 生产累积 `prod1–7` 归零。
+  - 收益：`DSMult = (log10(A1D数量) ÷ 10)^2`，A1D 数量取**献祭前**的值。
+  - 生效：`A8Dmult = MultpP^effpcs × DSMult`（只乘第 8 维；其它维的倍率不含 DSMult）。
+  - 条件：有 A8D（数量 > 0）**且**本次 DSMult 严格高于上一次；否则按钮不可点。
+  - 存档：`player.a.dsMult`（上次倍率，**初值 1**）、`player.a.dsCount`（次数，只统计）。
+  - 初值为什么是 1 不是 0：DSMult 是乘在 A8Dmult 上的因子，0 会让 A8D 在首次献祭前产量恒为 0；而首次献祭又要求「高于上次」，会死锁。取 1 顺带等价于"倍率 < 1 的献祭永远不被允许"。
+  - 函数：`ADL_dsMult()` / `ADL_dsMultGain()` / `ADL_canSacrifice()` / `ADL_doSacrifice()`；常量 `ADL_DS_LogDivisor = 10`、`ADL_DS_Exponent = 2`。
+- **待 YG 给的数值**：暂无（维度价格、倍率、Tkspd、献祭都已接上）。
 
 （暂无其它公式）
 

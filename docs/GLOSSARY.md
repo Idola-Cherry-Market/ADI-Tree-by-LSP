@@ -45,6 +45,17 @@
 - 挑战用 `C<n>`（普通挑战）/ `IC<n>`（无限挑战），**不许写** `c13`、`13挑战` 这类混用形式。
 - 效果标注四者不可互换：`C[n]B`（完成奖励，永久）/ `C[n]C`（进行中限制）/ `IC[n]B` / `IC[n]C`。
 
+### 2.1 重置（reset）
+
+| 中文名 | 英文名 | 简称 | 所属层 | 清什么 | 收益 |
+|---|---|---|---|---|---|
+| 维度献祭 | Dimensional Sacrifice | DS | 反物质 `a` | A1D–A7D 的**数量**（= 购买次数 + 生产累积） | `DSMult = (log10(A1D数量) ÷ 10)^2`，乘在 A8D 倍率上 |
+| （待 YG 定） | | | | | |
+
+约定：
+- 重置的「清什么」必须写到口径一级（清数量 / 清购买次数 / 清点数），不许只写「清空该维度」。
+- 重置收益要写明乘在谁身上（DS 只乘 A8Dmult，不是全层产量）。
+
 ## 3. 资源
 
 | 中文名 | 英文名 | 简称 | 存档字段 | 说明 |
@@ -91,6 +102,11 @@
 | `ADL_pcs(layer, id)` | ① 购买次数（走原生 `getBuyableAmount`） | `js/layers/core.js` |
 | `ADL_effPcs(layer, id)` | ② 有效购买数（pcs 起算，三段顺序） | `js/layers/core.js` |
 | `ADL_pricePcs(layer, id)` | ③ 价格购买数（pcs 起算，三段顺序） | `js/layers/core.js` |
+| `ADL_dimAmt(i)` | ④ 维度数量 = effPcs + 生产累积 | `js/layers/core.js` |
+| `ADL_dimProd(i)` / `ADL_dimMult(i)` / `ADL_dimCost(i)` | 维度产量 / 倍率 / 价格（i = 1…8，转发到各自的单列函数） | `js/layers/core.js` |
+| `ADL_dsMult()` | 当前生效的献祭倍率（上次 DS 拿到的值，初值 1） | `js/layers/core.js` |
+| `ADL_dsMultGain()` | 本次献祭可得倍率 = `(log10(A1D数量) ÷ 10)^2` | `js/layers/core.js` |
+| `ADL_canSacrifice()` / `ADL_doSacrifice()` | 献祭条件（有 A8D 且倍率更高）/ 执行献祭 | `js/layers/core.js` |
 
 约定：
 - 一律写全名（如 `ADL_dimMult(i)`），不说「那个倍率函数」。

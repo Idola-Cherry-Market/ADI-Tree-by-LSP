@@ -78,6 +78,12 @@ function ADL_ui_text_a() {
 		"A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
 		"每维参数（MultpP / Startcost / Basecost / Basescale）见代码，一维一组、不共用。<br><br>" +
+		"<b>维度献祭（DS）</b><br>" +
+		"效果：A1D–A7D 的数量清零（A8D 不受影响）<br>" +
+		"DSMult = (log10(A1D数量) ÷ 10)^2（取献祭前的 A1D 数量）<br>" +
+		"A8Dmult = MultpP^effpcs × DSMult<br>" +
+		"条件：有 A8D，且本次 DSMult 高于上一次的 DSMult（初值 1）<br>" +
+		"「数量清零」= 有效购买数归零（价格回到起始价）+ 生产累积归零<br><br>" +
 		"<b>数量口径</b><br>" +
 		"生产读「数量」（= effPcs + 生产累积）；价格读「价格购买数」（pricePcs）；倍率读「有效购买数」（effPcs）。" +
 		"</div>"
