@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.2`**（侧边栏 4 层 + 树 2 行 5 层，全是骨架）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.3`**（层骨架 + 四类数量口径）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -34,7 +34,7 @@
 - `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层，主页显示反物质与产量）、挑战 `ch`（C，挑战清单待定）。
 - `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）、无限挑战 `ic`（IC），都是占位说明。
 - `js/layers/row3.js`：空（第 3 行未定）。
-- `js/layers/core.js`：只有分组注释，**没有常量也没有公式**（等 YG）。
+- `js/layers/core.js`：只有**四类数量的取值函数**（`ADL_pcs / ADL_effPcs / ADL_pricePcs` + 增益/减项空实现），**没有常量也没有公式**（等 YG）；口径见第 2.0 节。
 - `js/layers/ui-text.js`：9 个 `ADL_ui_text_<id>()`（4 侧边栏 + 5 树层）「说明」页，内容都是「待 YG 给定」。
 - `js/tree.js`：`layoutInfo`（`treeLayout:""` → 用自动排布 `TREE_LAYERS`）+ `tree-tab`；v0.1.2 去掉了没用的 ghost `blank` 节点。
 - `js/mod.js`：`modInfo`（`name:"ADI-Tree-by-LSP"`、`id:"adi-tree-by-lsp"`、`modFiles` 7 项）、`VERSION.num`、`getPointGen()`（调 `ADL_pointGen()`，未实现时返回 0）。
@@ -42,9 +42,20 @@
 
 ## 2. 公式清单
 
-> 空。每实现一条机制，在这里加一行「机制名 = 公式」，并与 `core.js` 实现、`ui-text.js` 说明页三处同步。
+### 2.0 四类数量口径（YG 2026-11-27 定，先读这条再写任何公式）
 
-（暂无）
+| 口径 | 简称 | 用于 | 取值 |
+|---|---|---|---|
+| 购买次数 | `pcs` | 只表示买到第几个，不进公式 | `ADL_pcs(layer,id)`（引擎 `buyables[id]`） |
+| 有效购买数 | `effPcs` | **升级 / 效果**（效果公式只认它） | `ADL_effPcs(layer,id)` = pcs + 增益 |
+| 价格购买数 | `pricePcs` | **价格增长**（价格公式只认它） | `ADL_pricePcs(layer,id)` = pcs − 减项 |
+| 数量 | `amt` | **维度生产**（生产公式只认它） | 各层自存字段（如 `player.a.amt1…`） |
+
+- 初始：`effPcs = pcs`、`pricePcs = pcs`（增益/减项现恒 0）。
+- 增益只写在 `ADL_effPcsBonus`、减项只写在 `ADL_pricePcsReduction`；新增「增加有效购买数 / 降低价格购买数」的效果只改这两个函数。
+- 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
+
+（暂无其它公式）
 
 ## 4. 已知问题 / 待办
 
@@ -114,3 +125,4 @@
 9. **侧边栏 `type:"none"` 层必须自带 `tooltip`**：节点默认文案是 `points + resource`，none 层两者都没有，侧边栏会显示「0 undefined」。
 10. **侧边栏节点简称不能超过 3 个字符还留默认字号**：引擎 `.smallNode` 是 60×60 / 字号 30px，`Stat` `Auto` 会被圆裁掉；已在 `css/mod.css` 改成 72×72 / 17px。
 11. **层页签长文本必须包 `<div class="side-note">`**：引擎列布局按 max-content 撑宽，纯文本不换行、会被面板右边缘裁掉（`mod.css` 给了 `width:min(520px,82vw)` + 换行）。
+12. **四类数量不要混用**（第 2.0 节）：价格只读 `pricePcs`、效果只读 `effPcs`、生产只读 `amt`；`pcs` 只用来定位"买到第几个"。增益/减项只写在 `ADL_effPcsBonus` / `ADL_pricePcsReduction` 两个函数里。

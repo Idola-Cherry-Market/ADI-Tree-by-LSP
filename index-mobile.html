@@ -4529,11 +4529,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.2",
+	num: "0.1.3",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.3</h3><br>
+		- 四类数量定口径：购买次数（pcs）/ 有效购买数（effPcs）/ 价格购买数（pricePcs）/ 数量（amt）。<br>
+		- 价格只读 pricePcs、效果只读 effPcs、生产只读 amt；增益/减项分别写在 ADL_effPcsBonus / ADL_pricePcsReduction。<br>
 	<h3>v0.1.2</h3><br>
 		- 树层：第 1 行 反物质（AM）/ 挑战（C）；第 2 行 无限（I）/ 复制品（Rep）/ 无限挑战（IC）。<br>
 		- 五层均为页面骨架（占位说明），机制与数值待定；树连线 AM→C、AM→I、I→Rep、Rep→IC。<br>
@@ -4595,17 +4598,57 @@ function fixOldSave(oldVersion) {
  *   2. 一个公式只在这一个地方实现；ui-text.js 的说明页文字、HANDOFF.md 的公式清单都必须与这里一致。
  *   3. 公式改了，说明页同步改（以代码为准，不反问「以哪个为准」）。
  *
- * 当前状态：骨架，无任何机制内容。等 YG 给出第一批数值/公式后按下面分组填入。
+ * 当前状态：只有四类数量的取值函数（v0.1.3），还没有任何常量与公式。
  *
  * 规划分组（按需启用，不要留空壳函数）：
  *   0. 全局常量           —— 目标值 / 速度倍率 / tick 长度 / 价格表参数
  *   1. 主资源             —— ADL_pointGen()（mod.js 的 getPointGen 调它）
- *   2. 维度               —— 数量、有效数量、倍率、价格、生产
+ *   2. 维度               —— 数量、倍率、价格、生产
  *   3. 前置重置链         —— 维度提升 / 星系 / Tickspeed 等
  *   4. 挑战               —— ADL_c(n) / 挑战元数据 / 奖励函数
  *   5. 后续层资源         —— 按 YG 定的层树逐个加
  *   6. 重置函数           —— 各层 clean 与全量重置
  */
+
+// ============================================================
+// 四类数量（YG 2026-11-27 定，命名与用途不可混用）
+//
+//   ① 购买次数   purchase  / pcs       买了几次。引擎字段 player[layer].buyables[id]，只增不减（重置清零）。
+//                                      只用来定位"买到第几个"，不直接进价格或效果公式。
+//   ② 有效购买数 effective / effPcs    = pcs + 增益项。**用于升级 / 效果计算**（效果公式只认它）。
+//   ③ 价格购买数 price     / pricePcs  = pcs − 减项。**用于价格增长**（价格公式只认它）。
+//   ④ 数量       amount    / amt       维度实际持有数量。**用于维度生产**（生产公式只认它）。
+//
+// 初始：effPcs = pcs、pricePcs = pcs；amt 由生产累积。
+// 三个 pcs 系现在恒等，但**必须分开取**——以后会加"增加有效购买数"和"降低价格购买数"的效果，
+// 那时只需在下面两个增益/减项函数里实现，所有调用点自动跟着变。
+// ============================================================
+
+// ① 购买次数：直接读引擎字段
+function ADL_pcs(layer, id) {
+	const b = player[layer] && player[layer].buyables
+	if (!b || b[id] === undefined) return new Decimal(0)
+	return new Decimal(b[id])
+}
+
+// ② 有效购买数 = 购买次数 + 增益项（增益项待 YG 给效果，现在恒 0）
+function ADL_effPcsBonus(layer, id) {
+	return new Decimal(0)
+}
+function ADL_effPcs(layer, id) {
+	return ADL_pcs(layer, id).add(ADL_effPcsBonus(layer, id))
+}
+
+// ③ 价格购买数 = 购买次数 − 减项（减项待 YG 给效果，现在恒 0）
+function ADL_pricePcsReduction(layer, id) {
+	return new Decimal(0)
+}
+function ADL_pricePcs(layer, id) {
+	return ADL_pcs(layer, id).sub(ADL_pricePcsReduction(layer, id))
+}
+
+// ④ 数量：各层自己在 startData 里存字段（如 player.a.amt1…amt8），
+//    生产公式必须读数量，不能拿 pcs 当数量用。等 YG 给维度数据后再加取值函数。
 
 </script>
 <script>
@@ -4617,6 +4660,7 @@ function fixOldSave(oldVersion) {
  * 写法约定（YG 指定）：
  *   - 一条一行：`机制名 = 公式`
  *   - 来源一律用简称（见 docs/GLOSSARY.md）；条件取值写成 `(来源 → 值)`
+ *   - 四类数量一律标口径：`pcs`（购买次数）/ `effPcs`（有效购买数，进效果）/ `pricePcs`（价格购买数，进价格）/ `amt`（数量，进生产）
  *   - 幂用 `^`、乘 `×`、除 `÷`；失效写成 `× (CnC → 0)`
  *   - 运算顺序「先加减 → 后乘除 → 最后乘方」，必要时用中间变量拆层
  *   - 只描述当前代码，不改任何数值

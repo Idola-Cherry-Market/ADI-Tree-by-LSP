@@ -101,6 +101,21 @@ if (gameLayers.length === 0) {
   process.exit(0);
 }
 
+// 口径自检：没有「增益有效购买数 / 降低价格购买数」的效果时，三者必须完全相等。
+// 以后加了这类效果，这里会报出来——那是预期差异，届时改成按效果判定。
+{
+  const bad = [];
+  for (const id of gameLayers) {
+    const def = layers[id];
+    if (!def.buyables) continue;
+    for (const b in def.buyables) {
+      const a = sandbox.ADL_pcs(id, b);
+      if (!a.eq(sandbox.ADL_effPcs(id, b)) || !a.eq(sandbox.ADL_pricePcs(id, b))) bad.push(id + "/" + b);
+    }
+  }
+  console.log("数量口径自检（effPcs = pricePcs = pcs）：" + (bad.length ? "不一致 " + bad.join(", ") : "通过"));
+}
+
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
 const dt = 0.5;
 let t = 0;

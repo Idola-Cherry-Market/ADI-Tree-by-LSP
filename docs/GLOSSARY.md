@@ -52,14 +52,33 @@
 | （待 YG 定） | | | | |
 
 约定：
-- 简称不得跨实体混用（旧项目教训：IP / IT / IPW 是三个不同资源；`costPcs` / `effectPcs` / 维度数量三者不同）。
-- 说「数量」时必须指明是「价格数量」「效果数量」还是「真实数量」。
+- 简称不得跨实体混用。
+- 说「数量」时必须指明是哪一类——本项目的数量有四类，见 3.1，不许只说「数量」不谈口径。
+
+### 3.1 四类数量（YG 2026-11-27 定，最高优先级口径）
+
+| # | 中文名 | 英文名 | 简称 | 存档位置 | 用途（只在这一处用） | 取值函数 |
+|---|---|---|---|---|---|---|
+| ① | 购买次数 | purchase (count) | `pcs` | `player[layer].buyables[id]` | 只表示「买到第几个」，不直接进价格/效果公式 | `ADL_pcs(layer, id)` |
+| ② | 有效购买数 | effective purchase | `effPcs` | 派生（pcs + 增益） | **升级 / 效果计算**（效果公式只认它） | `ADL_effPcs(layer, id)` |
+| ③ | 价格购买数 | price purchase | `pricePcs` | 派生（pcs − 减项） | **价格增长**（价格公式只认它） | `ADL_pricePcs(layer, id)` |
+| ④ | 数量 | amount | `amt` | 各层自存（如 `player.a.amt1…`） | **维度生产**（生产公式只认它） | 各层自取 |
+
+- **初始状态**：`effPcs = pcs`、`pricePcs = pcs`；`amt` 由生产累积（起始值由 YG 定）。
+- **变化来源**：以后会有「增加有效购买数」的效果（只动 `effPcs`）和「降低价格购买数」的效果（只动 `pricePcs`）；`pcs` 本身只由购买/重置改变。
+- **唯一实现点**：增益/减项写在 `core.js` 的 `ADL_effPcsBonus` / `ADL_pricePcsReduction`（现在恒 0）。新增这类效果只改这两个函数，**不许在各调用点另算**。
+- **写公式时必须标口径**：说明页里写 `价格 = start × base^pricePcs × …`、`效果 = …^effPcs`、`产量 = amt × …`。
+- **禁写**：`数量^pcs`、`价格用 effPcs`、`效果用 amt` 这类跨口径写法；也不许用「数量」这个裸词指代其中任何一个。
 
 ## 4. 函数
 
 | 函数名 | 用途 | 所在文件 |
 |---|---|---|
-| （待实现后登记） | | `js/layers/core.js` |
+| `ADL_pcs(layer, id)` | ① 购买次数（直读引擎 `buyables` 字段） | `js/layers/core.js` |
+| `ADL_effPcs(layer, id)` | ② 有效购买数 = 购买次数 + 增益 | `js/layers/core.js` |
+| `ADL_effPcsBonus(layer, id)` | 有效购买数的增益项（现恒 0，待 YG 给效果） | `js/layers/core.js` |
+| `ADL_pricePcs(layer, id)` | ③ 价格购买数 = 购买次数 − 减项 | `js/layers/core.js` |
+| `ADL_pricePcsReduction(layer, id)` | 价格购买数的减项（现恒 0，待 YG 给效果） | `js/layers/core.js` |
 
 约定：
 - 一律写全名（如 `ADL_dimMult(i)`），不说「那个倍率函数」。

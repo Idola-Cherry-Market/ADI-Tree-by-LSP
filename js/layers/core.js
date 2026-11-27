@@ -7,14 +7,54 @@
  *   2. 一个公式只在这一个地方实现；ui-text.js 的说明页文字、HANDOFF.md 的公式清单都必须与这里一致。
  *   3. 公式改了，说明页同步改（以代码为准，不反问「以哪个为准」）。
  *
- * 当前状态：骨架，无任何机制内容。等 YG 给出第一批数值/公式后按下面分组填入。
+ * 当前状态：只有四类数量的取值函数（v0.1.3），还没有任何常量与公式。
  *
  * 规划分组（按需启用，不要留空壳函数）：
  *   0. 全局常量           —— 目标值 / 速度倍率 / tick 长度 / 价格表参数
  *   1. 主资源             —— ADL_pointGen()（mod.js 的 getPointGen 调它）
- *   2. 维度               —— 数量、有效数量、倍率、价格、生产
+ *   2. 维度               —— 数量、倍率、价格、生产
  *   3. 前置重置链         —— 维度提升 / 星系 / Tickspeed 等
  *   4. 挑战               —— ADL_c(n) / 挑战元数据 / 奖励函数
  *   5. 后续层资源         —— 按 YG 定的层树逐个加
  *   6. 重置函数           —— 各层 clean 与全量重置
  */
+
+// ============================================================
+// 四类数量（YG 2026-11-27 定，命名与用途不可混用）
+//
+//   ① 购买次数   purchase  / pcs       买了几次。引擎字段 player[layer].buyables[id]，只增不减（重置清零）。
+//                                      只用来定位"买到第几个"，不直接进价格或效果公式。
+//   ② 有效购买数 effective / effPcs    = pcs + 增益项。**用于升级 / 效果计算**（效果公式只认它）。
+//   ③ 价格购买数 price     / pricePcs  = pcs − 减项。**用于价格增长**（价格公式只认它）。
+//   ④ 数量       amount    / amt       维度实际持有数量。**用于维度生产**（生产公式只认它）。
+//
+// 初始：effPcs = pcs、pricePcs = pcs；amt 由生产累积。
+// 三个 pcs 系现在恒等，但**必须分开取**——以后会加"增加有效购买数"和"降低价格购买数"的效果，
+// 那时只需在下面两个增益/减项函数里实现，所有调用点自动跟着变。
+// ============================================================
+
+// ① 购买次数：直接读引擎字段
+function ADL_pcs(layer, id) {
+	const b = player[layer] && player[layer].buyables
+	if (!b || b[id] === undefined) return new Decimal(0)
+	return new Decimal(b[id])
+}
+
+// ② 有效购买数 = 购买次数 + 增益项（增益项待 YG 给效果，现在恒 0）
+function ADL_effPcsBonus(layer, id) {
+	return new Decimal(0)
+}
+function ADL_effPcs(layer, id) {
+	return ADL_pcs(layer, id).add(ADL_effPcsBonus(layer, id))
+}
+
+// ③ 价格购买数 = 购买次数 − 减项（减项待 YG 给效果，现在恒 0）
+function ADL_pricePcsReduction(layer, id) {
+	return new Decimal(0)
+}
+function ADL_pricePcs(layer, id) {
+	return ADL_pcs(layer, id).sub(ADL_pricePcsReduction(layer, id))
+}
+
+// ④ 数量：各层自己在 startData 里存字段（如 player.a.amt1…amt8），
+//    生产公式必须读数量，不能拿 pcs 当数量用。等 YG 给维度数据后再加取值函数。
