@@ -57,16 +57,20 @@
 
 ### 3.1 四类数量（YG 2026-11-27 定，最高优先级口径）
 
-| # | 中文名 | 英文名 | 简称 | 存档位置 | 用途（只在这一处用） | 取值函数 |
+| # | 中文名 | 英文名 | 简称 | 存档位置 | 用途（只在这一处用） | 代码里怎么取 |
 |---|---|---|---|---|---|---|
-| ① | 购买次数 | purchase (count) | `pcs` | `player[layer].buyables[id]` | 只表示「买到第几个」，不直接进价格/效果公式 | `ADL_pcs(layer, id)` |
-| ② | 有效购买数 | effective purchase | `effPcs` | 派生（pcs + 增益） | **升级 / 效果计算**（效果公式只认它） | `ADL_effPcs(layer, id)` |
-| ③ | 价格购买数 | price purchase | `pricePcs` | 派生（pcs − 减项） | **价格增长**（价格公式只认它） | `ADL_pricePcs(layer, id)` |
+| ① | 购买次数 | purchase (count) | `pcs` | `player[layer].buyables[id]` | 只表示「买到第几个」，不直接进价格/效果公式 | `ADL_pcs(layer, id)`（原生 `getBuyableAmount` 薄包装） |
+| ② | 有效购买数 | effective purchase | `effPcs` | 派生（pcs 与各效果项算出） | **升级 / 效果计算**（效果公式只认它） | **无函数**，在使用处直接写算式 |
+| ③ | 价格购买数 | price purchase | `pricePcs` | 派生（pcs 与各减项算出） | **价格增长**（价格公式只认它） | **无函数**，在使用处直接写算式 |
 | ④ | 数量 | amount | `amt` | 各层自存（如 `player.a.amt1…`） | **维度生产**（生产公式只认它） | 各层自取 |
 
 - **初始状态**：`effPcs = pcs`、`pricePcs = pcs`；`amt` 由生产累积（起始值由 YG 定）。
 - **变化来源**：以后会有「增加有效购买数」的效果（只动 `effPcs`）和「降低价格购买数」的效果（只动 `pricePcs`）；`pcs` 本身只由购买/重置改变。
-- **唯一实现点**：增益/减项写在 `core.js` 的 `ADL_effPcsBonus` / `ADL_pricePcsReduction`（现在恒 0）。新增这类效果只改这两个函数，**不许在各调用点另算**。
+- **②③ 不设取值函数**（YG 2026-11-27 明确要求）：后续效果会出现加减乘除与乘方，包成函数会把公式锁死在函数体里，所以**一律在使用处直接写表达式**，例如
+  - 价格：`start × base^(pcs − 减项) × scale^(…)^1.7`
+  - 效果：`base^(pcs + 增益 × 系数)`
+  - 组合：`(pcs + 增益1) × 折扣 × 某倍率`、`(pcs − 减项)^0.75`
+  `effPcs` / `pricePcs` 只作为**公式里的名字**（说明页照写），代码里没有同名函数；sim 里有源码级自检禁止它们被包成函数。
 - **写公式时必须标口径**：说明页里写 `价格 = start × base^pricePcs × …`、`效果 = …^effPcs`、`产量 = amt × …`。
 - **禁写**：`数量^pcs`、`价格用 effPcs`、`效果用 amt` 这类跨口径写法；也不许用「数量」这个裸词指代其中任何一个。
 - **TMT 原生对应（查过引擎，别再手写）**：
@@ -80,17 +84,15 @@
   | 买一次 / 买满 | `buyBuyable` / `buyMaxBuyable` —— **只转发层里的 `buy()` / `buyMax()`，不代扣费、没有买满数学** | `js/utils.js` |
   | 等级上限 | 购买项的 `purchaseLimit` 字段（默认 `Infinity`） | `js/technical/layerSupport.js` |
   | 价格/效果里取等级 | `cost(x)` / `effect(x)` 不传参时 `x` 自动 = 当前 `pcs`（`setupBuyables` 注入） | `js/technical/temp.js` |
-  - 结论：① 用原生读写；②③ 引擎没有等价物，是本项目唯一自造的部分（只在 `ADL_effPcsBonus` / `ADL_pricePcsReduction` 里加项）；④ 数量不是 buyable 等级，**不能塞进 `buyables` 字段**，各层自存。
+  - 结论：① 用原生读写；②③ 引擎没有等价物，**也不包函数**——直接拿 `pcs` 写算式；④ 数量不是 buyable 等级，**不能塞进 `buyables` 字段**，各层自存。
 
 ## 4. 函数
 
 | 函数名 | 用途 | 所在文件 |
 |---|---|---|
-| `ADL_pcs(layer, id)` | ① 购买次数（走原生 `getBuyableAmount`） | `js/layers/core.js` |
-| `ADL_effPcs(layer, id)` | ② 有效购买数 = 购买次数 + 增益 | `js/layers/core.js` |
-| `ADL_effPcsBonus(layer, id)` | 有效购买数的增益项（现恒 0，待 YG 给效果） | `js/layers/core.js` |
-| `ADL_pricePcs(layer, id)` | ③ 价格购买数 = 购买次数 − 减项 | `js/layers/core.js` |
-| `ADL_pricePcsReduction(layer, id)` | 价格购买数的减项（现恒 0，待 YG 给效果） | `js/layers/core.js` |
+| `ADL_pcs(layer, id)` | ① 购买次数（原生 `getBuyableAmount` 薄包装 + undefined 兜底） | `js/layers/core.js` |
+
+> ② `effPcs` / ③ `pricePcs` **没有取值函数**，见 3.1：在使用的公式处直接写表达式。
 
 约定：
 - 一律写全名（如 `ADL_dimMult(i)`），不说「那个倍率函数」。

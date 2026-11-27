@@ -34,7 +34,7 @@
 - `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层，主页显示反物质与产量）、挑战 `ch`（C，挑战清单待定）。
 - `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）、无限挑战 `ic`（IC），都是占位说明。
 - `js/layers/row3.js`：空（第 3 行未定）。
-- `js/layers/core.js`：只有**四类数量的取值函数**（`ADL_pcs / ADL_effPcs / ADL_pricePcs` + 增益/减项空实现），**没有常量也没有公式**（等 YG）；口径见第 2.0 节。
+- `js/layers/core.js`：只有**购买次数的取值包装**（`ADL_pcs`，原生 `getBuyableAmount` 薄包装），**没有常量也没有公式**（等 YG）；① `pcs` 是函数，②③ `effPcs`/`pricePcs` 在公式处直算，口径见第 2.0 节。
 - `js/layers/ui-text.js`：9 个 `ADL_ui_text_<id>()`（4 侧边栏 + 5 树层）「说明」页，内容都是「待 YG 给定」。
 - `js/tree.js`：`layoutInfo`（`treeLayout:""` → 用自动排布 `TREE_LAYERS`）+ `tree-tab`；v0.1.2 去掉了没用的 ghost `blank` 节点。
 - `js/mod.js`：`modInfo`（`name:"ADI-Tree-by-LSP"`、`id:"adi-tree-by-lsp"`、`modFiles` 7 项）、`VERSION.num`、`getPointGen()`（调 `ADL_pointGen()`，未实现时返回 0）。
@@ -44,17 +44,17 @@
 
 ### 2.0 四类数量口径（YG 2026-11-27 定，先读这条再写任何公式）
 
-| 口径 | 简称 | 用于 | 取值 |
+| 口径 | 简称 | 用于 | 代码里怎么取 |
 |---|---|---|---|
-| 购买次数 | `pcs` | 只表示买到第几个，不进公式 | `ADL_pcs(layer,id)`（引擎 `buyables[id]`） |
-| 有效购买数 | `effPcs` | **升级 / 效果**（效果公式只认它） | `ADL_effPcs(layer,id)` = pcs + 增益 |
-| 价格购买数 | `pricePcs` | **价格增长**（价格公式只认它） | `ADL_pricePcs(layer,id)` = pcs − 减项 |
+| 购买次数 | `pcs` | 只表示买到第几个，不进公式 | `ADL_pcs(layer,id)`（原生 `getBuyableAmount` 薄包装） |
+| 有效购买数 | `effPcs` | **升级 / 效果**（效果公式只认它） | **无函数**，在使用处直接写算式 |
+| 价格购买数 | `pricePcs` | **价格增长**（价格公式只认它） | **无函数**，在使用处直接写算式 |
 | 数量 | `amt` | **维度生产**（生产公式只认它） | 各层自存字段（如 `player.a.amt1…`） |
 
-- 初始：`effPcs = pcs`、`pricePcs = pcs`（增益/减项现恒 0）。
-- 增益只写在 `ADL_effPcsBonus`、减项只写在 `ADL_pricePcsReduction`；新增「增加有效购买数 / 降低价格购买数」的效果只改这两个函数。
+- 初始：`effPcs = pcs`、`pricePcs = pcs`。
+- **②③ 不设函数**（YG 2026-11-27 要求）：后续效果有加减乘除和乘方，一律在公式处直算，例：`start × base^(pcs − 减项)`、`base^(pcs + 增益 × 系数)`、`(pcs − 减项)^0.75`。`effPcs` / `pricePcs` 只作为公式里的名字；sim 有源码级自检，禁止它们被包成函数。
 - 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
-- **原生能力对照（v0.1.4 查证，优先用引擎的）**：① `pcs` 读 `getBuyableAmount`、写 `setBuyableAmount`/`addBuyables`（写完 `updateBuyableTemp(layer)` 刷 `tmp`）；效果读 `buyableEffect`；判定买得起 `canBuyBuyable`（含 `canAfford` 钩子 + `purchaseLimit`）；`buyBuyable`/`buyMaxBuyable` **只转发层里的 `buy`/`buyMax`，不代扣费、无买满数学**；`cost(x)`/`effect(x)` 不传参时 `x` 自动 = 当前 `pcs`。②③ 无原生等价，必须自造；④ 数量不是 buyable 等级，不能塞进 `buyables`。
+- **原生能力对照（v0.1.4 查证，优先用引擎的）**：① `pcs` 读 `getBuyableAmount`、写 `setBuyableAmount`/`addBuyables`（写完 `updateBuyableTemp(layer)` 刷 `tmp`）；效果读 `buyableEffect`；判定买得起 `canBuyBuyable`（含 `canAfford` 钩子 + `purchaseLimit`）；`buyBuyable`/`buyMaxBuyable` **只转发层里的 `buy`/`buyMax`，不代扣费、无买满数学**；`cost(x)`/`effect(x)` 不传参时 `x` 自动 = 当前 `pcs`。②③ 无原生等价也不需要函数；④ 数量不是 buyable 等级，不能塞进 `buyables`。
 
 （暂无其它公式）
 
@@ -126,7 +126,7 @@
 9. **侧边栏 `type:"none"` 层必须自带 `tooltip`**：节点默认文案是 `points + resource`，none 层两者都没有，侧边栏会显示「0 undefined」。
 10. **侧边栏节点简称不能超过 3 个字符还留默认字号**：引擎 `.smallNode` 是 60×60 / 字号 30px，`Stat` `Auto` 会被圆裁掉；已在 `css/mod.css` 改成 72×72 / 17px。
 11. **层页签长文本必须包 `<div class="side-note">`**：引擎列布局按 max-content 撑宽，纯文本不换行、会被面板右边缘裁掉（`mod.css` 给了 `width:min(520px,82vw)` + 换行）。
-12. **四类数量不要混用**（第 2.0 节）：价格只读 `pricePcs`、效果只读 `effPcs`、生产只读 `amt`；`pcs` 只用来定位"买到第几个"。增益/减项只写在 `ADL_effPcsBonus` / `ADL_pricePcsReduction` 两个函数里。
+12. **四类数量不要混用**（第 2.0 节）：价格只读 `pricePcs`、效果只读 `effPcs`、生产只读 `amt`；`pcs` 只用来定位"买到第几个"。**②③ 不设取值函数**，直接在公式处写算式（加减乘除乘方都行），sim 会检查有没有人把它们包成函数。
 13. **手改 `pcs` 后必须 `updateBuyableTemp(layer)`**：`tmp[layer].buyables[id]` 里存的是算好的 cost/effect，不刷就还是旧等级的数（面板显示/判定都会滞后一档）。
 14. **`buyBuyable` / `buyMaxBuyable` 不扣费**：引擎只 `run()` 层里的 `buy()`/`buyMax()`，扣钱、加等级、`buyMax` 的循环数学都要自己写在层里。
 15. **sim 用到新原生函数要补 shim**：`test/sim.js` 没有 `easyAccess.js`，`getBuyableAmount` / `setBuyableAmount` / `addBuyables` / `updateBuyableTemp` 已在 sandbox 里补过；再用别的原生函数（如 `canBuyBuyable`）记得照样补，否则 sim 直接 ReferenceError。
