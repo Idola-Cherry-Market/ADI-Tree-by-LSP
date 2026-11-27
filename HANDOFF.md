@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.20`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.21`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU + 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -116,8 +116,11 @@
 - **永久升级 PU（v0.1.20，YG 定）**：侧边栏 `pu` 层，引擎原生 `upgrades`（id 11 = PU1.1、12 = PU1.2）；
   买断制，存档在 `player.pu.upgrades`，任何重置（DB / 星系 / 以后的新游戏）都不清。
   花费走原生 `currencyInternalName: "points"`（= `player.points` 反物质），界面价格由引擎的 `formatWhole(cost)` 显示。
-  - **PU1.1**（1e67 反物质）：`所有维度的倍率 × (1 + 0.2 × 自己的 effpcs)^2` —— 「自己的」= 该维度自己的 effPcs，
-    A1D 用 A1D 的、A8D 用 A8D 的，各自乘在自己那 8 个 `ADL_A<n>Dmult` 上。函数 `ADL_pu11Mult(i)`。
+  - **PU1.1**（1e67 反物质）：`所有维度的倍率 × (1 + 0.2 × 自己的 effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)`
+    —— 「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）；
+    「同种维度的总有效购买数」= `ADL_dimTotalEffPcs()`，目前只有反物质维度一种 → A1D–A8D 的 effPcs 全部相加（8 维共用同一个数）。
+    函数：`ADL_pu11Mult(i)`（= 自己那项^2 × 全体那项）、`ADL_pu11AllFactor()`（全体那项，未购买也能算，供界面显示）。
+    系数 `ADL_PU11_Coef` = 0.2、`ADL_PU11_TotalCoef` = 0.05、`ADL_PU11_Exp` = 2。
   - **PU1.2**（1.79e308 反物质）：`所有反物质维度的倍率 × log10(历史最高反物质)`。
     函数 `ADL_pu12Effect()`（纯效果值 = log10，按钮上显示它）与 `ADL_pu12Mult()`（没买时 ×1，买了 = 效果值）。
   - 挂载点：8 个 `ADL_A<n>Dmult` 末尾统一 `v = v.times(ADL_pu11Mult(i)).times(ADL_pu12Mult())`
@@ -207,7 +210,8 @@
 | **测试倍速档位**（调试，非玩法数值） | `ADL_SPEED_PRESETS` = 1/2/5/10/20/50/100/1000 | core.js 末尾 |
 | 测试倍速 读 / 写 / 步进 / 按钮 | `ADL_devSpeed()` · `ADL_setDevSpeed(x)` · `ADL_stepDevSpeed(dir)` · `ADL_speedClickable(i)` | core.js 末尾 |
 | **PU 价格 / 系数** | `ADL_PU11_Price`(1e67) · `ADL_PU12_Price`(1.79e308) · `ADL_PU11_Coef`(0.2) · `ADL_PU11_Exp`(2) | core.js PU 段 |
-| PU 效果函数 | `ADL_pu11Mult(i)` / `ADL_pu12Effect()` / `ADL_pu12Mult()` / `ADL_puHas(id)` | core.js PU 段 |
+| PU 效果函数 | `ADL_pu11Mult(i)` / `ADL_pu11AllFactor()` / `ADL_pu12Effect()` / `ADL_pu12Mult()` / `ADL_puHas(id)` | core.js PU 段 |
+| 同种维度总有效购买数 | `ADL_dimTotalEffPcs()`（目前 = A1D–A8D 的 effpcs 之和） | core.js PU 段 |
 | 历史最高反物质 | `ADL_maxPoints()` / `ADL_trackMaxPoints()`；字段在 `mod.js` 的 `addedPlayerData()` | core.js / mod.js |
 | 初始反物质 / 离线时长 | `modInfo.initialStartPoints` / `offlineLimit` | `js/mod.js:24–25` |
 
@@ -239,6 +243,7 @@
 | 反物质页「测试倍速」提示（值 ≠ 1 才显示） | `js/layers/row1.js` 的 a 层主页数据行 |
 | 永久升级页（两个升级卡：标题/描述/价格） | `js/layers/side.js` 的 `pu` 层 `upgrades` 11/12 + `tabFormat` |
 | 升级卡片尺寸/字号 | `css/mod.css` 的 `#upgrade-pu-11/12` |
+| **各层节点颜色** | 各层定义的 `color:` 字段：`row1.js`（AM 浅绿 / C 更浅的绿）、`row2.js`（I 土黄 / Rep 天蓝 / IC 更浅的土黄）、`side.js`（NG 白 / PU 灰；Stat、Auto 未改） |
 | 侧边栏层名、节点 tooltip | `js/layers/side.js`（每层的 `name` / `tooltip`） |
 | 卡片尺寸/字号/间距等排版 | `css/mod.css`（只有排版，没有玩法数值） |
 

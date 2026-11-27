@@ -4642,11 +4642,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.20",
+	num: "0.1.21",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.21</h3><br>
+		- PU1.1 追加一项：(1 + 0.05 × 同种维度的总有效购买数)——目前 = 8 个反物质维度的 effpcs 之和。<br>
+		- 调整各层配色：AM 浅绿、C 更浅的绿、I 土黄、IC 更浅的土黄、Rep 天蓝、PU 灰、NG 白。<br>
 	<h3>v0.1.20</h3><br>
 		- 永久升级 PU1.1（1e67 反物质）：所有维度倍率 ×(1 + 0.2 × 自己的 effpcs)^2。<br>
 		- 永久升级 PU1.2（1.79e308 反物质）：所有反物质维度倍率 × log10(历史最高反物质)，倍率显示在按钮上。<br>
@@ -5665,6 +5668,7 @@ const ADL_PU11_Price = new Decimal("1e67")
 const ADL_PU12_Price = new Decimal("1.79e308")
 const ADL_PU11_Coef = new Decimal(0.2)     // (1 + 0.2 × effpcs)
 const ADL_PU11_Exp = new Decimal(2)        // ^2
+const ADL_PU11_TotalCoef = new Decimal(0.05)  // 1 + 0.05 × 同种维度的总有效购买数
 
 // 买过某个 PU 没有（存档里可能是数字也可能是字符串，统一按字符串比）
 function ADL_puHas(id) {
@@ -5687,19 +5691,41 @@ function ADL_trackMaxPoints() {
 	if (player.points.gt(ADL_maxPoints())) player.maxPoints = new Decimal(player.points)
 }
 
-// PU1.1：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2
+// 同种维度的总有效购买数（「有效」= effPcs）
+// 目前只有反物质维度这一种 → A1D–A8D 的 effPcs 全部相加；以后有了别的维度族再加分支
+function ADL_dimTotalEffPcs() {
+	let total = new Decimal(0)
+	for (let i = 1; i <= ADL_DIM_COUNT; i++) {
+		total = total.add(ADL_effPcs("a", ADL_dimBuyableId(i)))
+	}
+	return total
+}
+
+// PU1.1 的第二项：1 + 0.05 × 同种维度的总有效购买数
+// （8 个反物质维度共用这一项；没买 PU1.1 时也要能算，供界面显示用）
+function ADL_pu11AllFactor() {
+	const total = ADL_dimTotalEffPcs()
+
+	// —— 第一步：加减（1 + 0.05 × 总有效数，乘法在加数里）——
+	const v = new Decimal(1).add(ADL_PU11_TotalCoef.times(total))
+
+	return v
+}
+
+// PU1.1：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 同种维度的总有效购买数)
 function ADL_pu11Mult(i) {
 	if (!ADL_puHas(ADL_PU_UPG_PU11)) return new Decimal(1)
 
 	const effpcs = ADL_effPcs("a", ADL_dimBuyableId(i))
 
-	// —— 第一步：加减（1 + 0.2 × effpcs，乘法在加数里）——
-	let v = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
+	// —— 第一步：加减（自己那项：1 + 0.2 × 自己的 effpcs）——
+	const selfBase = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除（最后乘上全体那项 ADL_pu11AllFactor）——
 
 	// —— 第三步：乘方 ——
-	v = v.pow(ADL_PU11_Exp)
+	let v = selfBase.pow(ADL_PU11_Exp)
+	v = v.times(ADL_pu11AllFactor())
 
 	return v
 }
@@ -5866,8 +5892,9 @@ function ADL_ui_text_pu() {
 		"花<b>反物质</b>一次买断，效果永久生效：DB、星系等重置都不会清。<br>" +
 		"（价格本身会被重置掉，但买到的倍率不会丢。）<br><br>" +
 		"<b>PU1.1 维度自强</b>　价格 1e67 反物质<br>" +
-		"所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)^2<br>" +
-		"「自己的」= 每个维度各用自己的 effpcs：A1D 用 A1D 的、A8D 用 A8D 的。<br><br>" +
+		"所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
+		"「自己的」= 每个维度各用自己的 effpcs：A1D 用 A1D 的、A8D 用 A8D 的。<br>" +
+		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加；目前只有反物质维度，即 A1D–A8D 之和。<br><br>" +
 		"<b>PU1.2 历史之力</b>　价格 1.79e308 反物质<br>" +
 		"所有反物质维度的倍率 × log10(历史最高反物质)<br>" +
 		"按钮上显示当前倍率；历史最高反物质永不重置，所以这个倍率只涨不跌。<br><br>" +
@@ -5886,7 +5913,8 @@ function ADL_ui_text_a() {
 		"<b>ADMult（维度倍率）</b><br>" +
 		"A[n]Dmult = MultpP^effpcs × DBMult × PU1.1倍率 × PU1.2倍率<br>" +
 		"A8D 再额外 × DSMult<br>" +
-		"PU1.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2；PU1.2倍率 = log10(历史最高反物质)<br><br>" +
+		"PU1.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
+		"PU1.2倍率 = log10(历史最高反物质)<br><br>" +
 		"<b>Tkspd（计数频率）</b><br>" +
 		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
 		"Tkspd 效果 = Tkspd_upg_effect^effpcs<br>" +
@@ -6106,7 +6134,7 @@ addLayer("auto", {
 addLayer("ng", {
 	name: "新游戏",
 	symbol: "NG",
-	color: "#3fb98f",
+	color: "#ffffff",   // 白（YG 2026-11-27 指定）
 	row: "side",
 	position: 3,
 	type: "none",   // 待内容确定后改 static/prestige（需要 baseResource + requires/nextAt 数值）
@@ -6153,7 +6181,7 @@ addLayer("ng", {
 addLayer("pu", {
 	name: "永久升级",
 	symbol: "PU",
-	color: "#d8a93f",
+	color: "#9a9a9a",   // 灰（YG 指定）
 	row: "side",
 	position: 4,
 	type: "none",
@@ -6169,11 +6197,14 @@ addLayer("pu", {
 		// PU1.1：所有维度倍率 × (1 + 0.2 × 自己的有效购买数)^2，1e67 反物质
 		11: {
 			title: "PU1.1 维度自强",
-			description: "所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)<sup>2</sup>",
+			description: "所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)<sup>2</sup>" +
+				"<br>×(1 + 0.05 × 同种维度的总有效购买数)",
 			tooltip: function () {
-				return "每个维度按<b>自己</b>的有效购买数（effpcs）分别算：<br>" +
-					"A1D 用 A1D 的、A8D 用 A8D 的，各乘在自己的倍率上。<br>" +
-					"倍率 = (1 + 0.2 × 该维度的有效购买数)^2"
+				return "两项相乘：<br>" +
+					"① (1 + 0.2 × 该维度<b>自己</b>的 effpcs)^2 —— A1D 用 A1D 的、A8D 用 A8D 的<br>" +
+					"② 1 + 0.05 × 同种维度的总有效购买数（目前 = 8 个反物质维度的 effpcs 之和）<br><br>" +
+					"当前总有效数：" + format(ADL_dimTotalEffPcs()) +
+					" → ② 项 ×" + format(ADL_pu11AllFactor())
 			},
 			cost: ADL_PU11_Price,
 			currencyInternalName: "points",   // 花 player.points（反物质）
@@ -6272,7 +6303,7 @@ for (let i = 1; i <= 8; i++) {
 addLayer("a", {
 	name: "反物质",
 	symbol: "AM",
-	color: "#b9a8ff",
+	color: "#8fd97a",   // 浅绿（YG 2026-11-27 指定）
 	row: 0,
 	displayRow: 0,
 	position: 0,
@@ -6438,7 +6469,7 @@ addLayer("a", {
 addLayer("ch", {
 	name: "挑战",
 	symbol: "C",
-	color: "#d17b7b",
+	color: "#b8e8a6",   // 比 AM 更浅的绿（YG 指定）
 	row: 0,
 	displayRow: 0,
 	position: 1,
@@ -6497,7 +6528,7 @@ addLayer("ch", {
 addLayer("inf", {
 	name: "无限",
 	symbol: "I",
-	color: "#6fd8c0",
+	color: "#c9a34e",   // 土黄（YG 2026-11-27 指定）
 	row: 1,
 	displayRow: 1,
 	position: 0,
@@ -6540,7 +6571,7 @@ addLayer("inf", {
 addLayer("rep", {
 	name: "复制品",
 	symbol: "Rep",
-	color: "#b887e8",
+	color: "#87ceeb",   // 天蓝（YG 指定）
 	row: 1,
 	displayRow: 1,
 	position: 1,
@@ -6584,7 +6615,7 @@ addLayer("rep", {
 addLayer("ic", {
 	name: "无限挑战",
 	symbol: "IC",
-	color: "#e0b04b",
+	color: "#e2c57f",   // 比 I 更浅的土黄（YG 指定）
 	row: 1,
 	displayRow: 1,
 	position: 2,

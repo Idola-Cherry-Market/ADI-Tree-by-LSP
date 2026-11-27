@@ -901,6 +901,7 @@ const ADL_PU11_Price = new Decimal("1e67")
 const ADL_PU12_Price = new Decimal("1.79e308")
 const ADL_PU11_Coef = new Decimal(0.2)     // (1 + 0.2 × effpcs)
 const ADL_PU11_Exp = new Decimal(2)        // ^2
+const ADL_PU11_TotalCoef = new Decimal(0.05)  // 1 + 0.05 × 同种维度的总有效购买数
 
 // 买过某个 PU 没有（存档里可能是数字也可能是字符串，统一按字符串比）
 function ADL_puHas(id) {
@@ -923,19 +924,41 @@ function ADL_trackMaxPoints() {
 	if (player.points.gt(ADL_maxPoints())) player.maxPoints = new Decimal(player.points)
 }
 
-// PU1.1：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2
+// 同种维度的总有效购买数（「有效」= effPcs）
+// 目前只有反物质维度这一种 → A1D–A8D 的 effPcs 全部相加；以后有了别的维度族再加分支
+function ADL_dimTotalEffPcs() {
+	let total = new Decimal(0)
+	for (let i = 1; i <= ADL_DIM_COUNT; i++) {
+		total = total.add(ADL_effPcs("a", ADL_dimBuyableId(i)))
+	}
+	return total
+}
+
+// PU1.1 的第二项：1 + 0.05 × 同种维度的总有效购买数
+// （8 个反物质维度共用这一项；没买 PU1.1 时也要能算，供界面显示用）
+function ADL_pu11AllFactor() {
+	const total = ADL_dimTotalEffPcs()
+
+	// —— 第一步：加减（1 + 0.05 × 总有效数，乘法在加数里）——
+	const v = new Decimal(1).add(ADL_PU11_TotalCoef.times(total))
+
+	return v
+}
+
+// PU1.1：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 同种维度的总有效购买数)
 function ADL_pu11Mult(i) {
 	if (!ADL_puHas(ADL_PU_UPG_PU11)) return new Decimal(1)
 
 	const effpcs = ADL_effPcs("a", ADL_dimBuyableId(i))
 
-	// —— 第一步：加减（1 + 0.2 × effpcs，乘法在加数里）——
-	let v = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
+	// —— 第一步：加减（自己那项：1 + 0.2 × 自己的 effpcs）——
+	const selfBase = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除（最后乘上全体那项 ADL_pu11AllFactor）——
 
 	// —— 第三步：乘方 ——
-	v = v.pow(ADL_PU11_Exp)
+	let v = selfBase.pow(ADL_PU11_Exp)
+	v = v.times(ADL_pu11AllFactor())
 
 	return v
 }

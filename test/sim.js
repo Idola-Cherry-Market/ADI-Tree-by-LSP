@@ -412,13 +412,25 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_pu11Mult(1).eq(1)) fails.push("没买 PU1.1 时应 ×1，实为 " + sandbox.ADL_pu11Mult(1).toString());
   if (!sandbox.ADL_pu12Mult().eq(1)) fails.push("没买 PU1.2 时应 ×1，实为 " + sandbox.ADL_pu12Mult().toString());
 
-  // PU1.1：A1D effpcs = 3 → (1 + 0.6)^2 = 2.56；只作用在自己身上
+  // PU1.1 = (1 + 0.2 × 自己的 effpcs)^2 × (1 + 0.05 × 同种维度总有效数)
+  // A1D effpcs = 3、其余维度 0 → 自己那项 1.6^2 = 2.56，全体那项 1 + 0.05×3 = 1.15 → 2.944
   p.pu.upgrades = [11];
   p.a.buyables[11] = new Decimal(3);
   p.a.buyables[12] = new Decimal(0);
-  if (!sandbox.ADL_pu11Mult(1).eq(new Decimal(2.56))) fails.push("PU1.1 A1D 倍率应为 2.56，实为 " + sandbox.ADL_pu11Mult(1).toString());
-  if (!sandbox.ADL_pu11Mult(2).eq(1)) fails.push("PU1.1 不该影响没买过的 A2D，实为 " + sandbox.ADL_pu11Mult(2).toString());
-  const m1 = new Decimal(2.125).pow(3).times(2.56);       // MultpP^3 × PU1.1（DB=1、PU1.2=1）
+  if (!sandbox.ADL_dimTotalEffPcs().eq(3)) fails.push("同种维度总有效数应为 3，实为 " + sandbox.ADL_dimTotalEffPcs().toString());
+  const pu11a = new Decimal(1.6).pow(2).times(new Decimal(1.15));   // 2.944
+  if (!sandbox.ADL_pu11Mult(1).eq(pu11a)) fails.push("PU1.1 A1D 倍率应为 " + pu11a.toString() + "，实为 " + sandbox.ADL_pu11Mult(1).toString());
+  // A2D 自己没买过 → 只有全体那项 1.15（不是 1）
+  if (!sandbox.ADL_pu11Mult(2).eq(new Decimal(1.15))) fails.push("PU1.1 A2D 应只吃全体那项 ×1.15，实为 " + sandbox.ADL_pu11Mult(2).toString());
+
+  // 总有效数确实是「全部反物质维度相加」：再给 A2D 买 5 次 → 总 8 → 全体那项 1.4
+  // A2D 自己 effpcs 也变成 5 → 自己那项 (1 + 1)^2 = 4 → 合计 4 × 1.4 = 5.6
+  p.a.buyables[12] = new Decimal(5);
+  if (!sandbox.ADL_dimTotalEffPcs().eq(8)) fails.push("同种维度总有效数应为 8，实为 " + sandbox.ADL_dimTotalEffPcs().toString());
+  if (!sandbox.ADL_pu11Mult(2).sub(5.6).abs().lt(1e-9)) fails.push("A2D 倍率应为 5.6（4 × 1.4），实为 " + sandbox.ADL_pu11Mult(2).toString());
+  p.a.buyables[12] = new Decimal(0);
+
+  const m1 = new Decimal(2.125).pow(3).times(pu11a);       // MultpP^3 × PU1.1（DB=1、PU1.2=1）
   if (!sandbox.ADL_dimMult(1).eq(m1)) fails.push("A1D 倍率应含 PU1.1（" + m1.toString() + "），实为 " + sandbox.ADL_dimMult(1).toString());
 
   // PU1.2：历史最高 1e100 → ×100，乘到所有维度
@@ -427,7 +439,8 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_pu12Mult().eq(100)) fails.push("PU1.2 倍率应为 100，实为 " + sandbox.ADL_pu12Mult().toString());
   if (!sandbox.ADL_dimMult(1).eq(m1.times(100))) fails.push("A1D 倍率应含 PU1.2，实为 " + sandbox.ADL_dimMult(1).toString());
   p.a.buyables[21] = new Decimal(0);
-  if (!sandbox.ADL_dimMult(4).eq(100)) fails.push("A4D 倍率应为 ×100（PU1.2 全体生效），实为 " + sandbox.ADL_dimMult(4).toString());
+  // A4D：自己没买过 → PU1.1 只剩全体那项 1.15；再 × PU1.2 的 100 = 115
+  if (!sandbox.ADL_dimMult(4).sub(115).abs().lt(1e-9)) fails.push("A4D 倍率应为 115（1.15 × 100），实为 " + sandbox.ADL_dimMult(4).toString());
 
   // 重置不清：DB 把维度清干净，但 PU 购买状态与历史最高反物质都保留
   p.a.buyables[24] = new Decimal(5);

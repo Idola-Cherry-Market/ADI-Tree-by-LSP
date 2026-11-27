@@ -138,7 +138,7 @@ addLayer("auto", {
 addLayer("ng", {
 	name: "新游戏",
 	symbol: "NG",
-	color: "#3fb98f",
+	color: "#ffffff",   // 白（YG 2026-11-27 指定）
 	row: "side",
 	position: 3,
 	type: "none",   // 待内容确定后改 static/prestige（需要 baseResource + requires/nextAt 数值）
@@ -185,7 +185,7 @@ addLayer("ng", {
 addLayer("pu", {
 	name: "永久升级",
 	symbol: "PU",
-	color: "#d8a93f",
+	color: "#9a9a9a",   // 灰（YG 指定）
 	row: "side",
 	position: 4,
 	type: "none",
@@ -201,11 +201,14 @@ addLayer("pu", {
 		// PU1.1：所有维度倍率 × (1 + 0.2 × 自己的有效购买数)^2，1e67 反物质
 		11: {
 			title: "PU1.1 维度自强",
-			description: "所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)<sup>2</sup>",
+			description: "所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)<sup>2</sup>" +
+				"<br>×(1 + 0.05 × 同种维度的总有效购买数)",
 			tooltip: function () {
-				return "每个维度按<b>自己</b>的有效购买数（effpcs）分别算：<br>" +
-					"A1D 用 A1D 的、A8D 用 A8D 的，各乘在自己的倍率上。<br>" +
-					"倍率 = (1 + 0.2 × 该维度的有效购买数)^2"
+				return "两项相乘：<br>" +
+					"① (1 + 0.2 × 该维度<b>自己</b>的 effpcs)^2 —— A1D 用 A1D 的、A8D 用 A8D 的<br>" +
+					"② 1 + 0.05 × 同种维度的总有效购买数（目前 = 8 个反物质维度的 effpcs 之和）<br><br>" +
+					"当前总有效数：" + format(ADL_dimTotalEffPcs()) +
+					" → ② 项 ×" + format(ADL_pu11AllFactor())
 			},
 			cost: ADL_PU11_Price,
 			currencyInternalName: "points",   // 花 player.points（反物质）

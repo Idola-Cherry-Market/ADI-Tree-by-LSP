@@ -11,7 +11,7 @@
 addLayer("inf", {
 	name: "无限",
 	symbol: "I",
-	color: "#6fd8c0",
+	color: "#c9a34e",   // 土黄（YG 2026-11-27 指定）
 	row: 1,
 	displayRow: 1,
 	position: 0,
@@ -54,7 +54,7 @@ addLayer("inf", {
 addLayer("rep", {
 	name: "复制品",
 	symbol: "Rep",
-	color: "#b887e8",
+	color: "#87ceeb",   // 天蓝（YG 指定）
 	row: 1,
 	displayRow: 1,
 	position: 1,
@@ -98,7 +98,7 @@ addLayer("rep", {
 addLayer("ic", {
 	name: "无限挑战",
 	symbol: "IC",
-	color: "#e0b04b",
+	color: "#e2c57f",   // 比 I 更浅的土黄（YG 指定）
 	row: 1,
 	displayRow: 1,
 	position: 2,

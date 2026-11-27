@@ -39,7 +39,7 @@ for (let i = 1; i <= 8; i++) {
 addLayer("a", {
 	name: "反物质",
 	symbol: "AM",
-	color: "#b9a8ff",
+	color: "#8fd97a",   // 浅绿（YG 2026-11-27 指定）
 	row: 0,
 	displayRow: 0,
 	position: 0,
@@ -205,7 +205,7 @@ addLayer("a", {
 addLayer("ch", {
 	name: "挑战",
 	symbol: "C",
-	color: "#d17b7b",
+	color: "#b8e8a6",   // 比 AM 更浅的绿（YG 指定）
 	row: 0,
 	displayRow: 0,
 	position: 1,
