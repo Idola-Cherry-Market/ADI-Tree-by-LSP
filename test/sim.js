@@ -66,6 +66,26 @@ const sandbox = {
   },
   format(x) { return String(x); },
   formatWhole(x) { return String(x); },
+
+  // ---- 引擎 game.js:140 的 layerDataReset 等价实现 ----
+  // sim 不加载 game.js，所以这里按同样语义补一个：
+  //   startData() 的字段复原 + buyables/clickables 归零 + keep 列出的字段保留 + unlocked 始终保留
+  Vue: { set(obj, key, val) { obj[key] = val; } },
+  layerDataReset(layer, keep = []) {
+    const p = playerRef[layer];
+    const def = layers[layer];
+    if (!p) return;
+    const saved = { unlocked: p.unlocked };
+    for (const k of keep) if (p[k] !== undefined) saved[k] = p[k];
+
+    const st = (typeof def.startData === "function") ? (def.startData() || {}) : {};
+    for (const k in st) p[k] = st[k] instanceof Decimal ? new Decimal(st[k]) : st[k];
+
+    if (p.buyables) for (const id in p.buyables) p.buyables[id] = new Decimal(0);
+    if (p.clickables) for (const id in p.clickables) p.clickables[id] = 0;
+
+    for (const k in saved) p[k] = saved[k];
+  },
 };
 vm.createContext(sandbox);
 
@@ -329,7 +349,9 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_canBuyG()) fails.push("A8D 充足时应能买星系");
   sandbox.ADL_buyG();
   if (!p.a.buyables[33].eq(2)) fails.push("买星系后次数应为 2，实为 " + p.a.buyables[33].toString());
-  if (!p.points.eq("1e12")) fails.push("买星系不该动反物质，实为 " + p.points.toString());
+  if (!p.points.eq(0)) fails.push("买星系后反物质应归 0，实为 " + p.points.toString());
+  sandbox.ADL_antiStall();                     // 保底应该把反物质补回 1 个 A1D 的价
+  if (!p.points.eq(10)) fails.push("星系后保底应补到 10，实为 " + p.points.toString());
   for (let i = 1; i <= 8; i++) {
     const id = i <= 4 ? 10 + i : 20 + (i - 4);
     if (!p.a.buyables[id].eq(0)) fails.push("买星系后 A" + i + "D 购买次数应清零");

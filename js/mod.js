@@ -27,12 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.15",
+	num: "0.1.16",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
-	<h3>v0.1.15</h3><br>
+	<h3>v0.1.16</h3><br>
+		- 星系也重置反物质（归 0，由保底补回）。<br>
+		- DB 与星系的重置改用引擎原生 layerDataReset（保留 DB/星系次数与献祭次数）；附全量原生函数审查表。<br>
+<h3>v0.1.15</h3><br>
 		- 新机制：星系 G —— 花 A8D，重置所有维度/Tkspd/DS/DB（反物质保留）。<br>
 		- Geffect1 = 0.01×G^1.25，Geffect2 = 1.01^G；Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2。<br>
 		- Tkspd 效果由 1.13^effpcs 改为 Tkspd_upg_effect^effpcs（G=0 时数值不变）。<br>

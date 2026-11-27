@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.15`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.16`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -97,7 +97,7 @@
   - 函数：`ADL_dbCost()` / `ADL_dbMult()` / `ADL_canBuyDB()` / `ADL_doDBReset()` / `ADL_buyDB()`；常量 `ADL_DB_BUYABLE_ID` / `_MultpP` / `_Startcost` / `_Basecost` / `_Scalebase`。
 - **星系 G（v0.1.15，YG 定）**：
   - 花费 **A8D**：`A8D 数量 ≥ Gcost`。
-  - 重置范围：**所有维度（A1D–A8D） + Tkspd + DS（dsMult 归 1） + DB（购买次数归 0 → DBMult 归 1）**；**反物质保留**（YG 原文未列反物质，所以星系后能立刻用现有反物质重买维度）；星系自身次数与 dsCount 保留。
+  - 重置范围：**所有维度（A1D–A8D） + Tkspd + DS（dsMult 归 1） + DB（购买次数归 0 → DBMult 归 1） + 反物质（归 0）**；星系自身次数与 dsCount 保留。（v0.1.16 起反物质也归 0，靠 `ADL_antiStall` 补回 1 个 A1D 的钱。）
   - 价格：`Gcost = 5 + 3 × costpcs + (1 + 0.2 × costpcs)^2`（两项都用价格购买数，与 DB 同口径）。
   - 效果（**没有 MultpP**）：`Geffect1 = 0.01 × G^1.25`、`Geffect2 = 1.01^G`、`Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2`，只影响 Tkspd 底数，不影响维度倍率。
   - G 取 `effPcs(33)`（效果读有效购买数；当前 = pcs）。
@@ -109,6 +109,39 @@
 - **待 YG 给的数值**：暂无（维度价格、倍率、Tkspd、献祭、提升都已接上）。
 
 （暂无其它公式）
+
+## 3.5 原生函数使用清单（v0.1.16 全量审查）
+
+已确认**正在使用**的引擎原生能力（不要再手写一遍）：
+
+| 用途 | 原生 | 位置 |
+|---|---|---|
+| 读购买次数 | `getBuyableAmount`（`ADL_pcs` 内） | `js/utils/easyAccess.js` |
+| 写购买次数 | `setBuyableAmount` / `addBuyables` | 同上 |
+| 刷新 cost/effect 缓存 | `updateBuyableTemp(layer)` | `js/technical/temp.js` |
+| 整层数据重置（保留若干字段） | **`layerDataReset(layer, keep)`** | `js/game.js:140` |
+| 主资源产量钩子 | `getPointGen()`（mod.js 实现） | `js/game.js` |
+| 价格/效果取当前等级 | 购买项 `cost(x)` / `effect(x)` 不传参时 x = pcs | `js/technical/temp.js` |
+| 买得起判定 | 购买项 `canAfford` + 引擎 `buyBuyable` 前置检查 | `js/utils.js:103` |
+| 显示函数调用约定 | `run(fn, target)` → 函数内 `this` = 购买项对象（可用 `this.id`） | `js/utils.js:396` |
+| 数字格式化 | `format` / `formatWhole` | `js/utils.js` |
+| 存档容错 | `ADL_getItem` / `ADL_setItem` | `js/utils/save.js` |
+
+`ADL_resetLayerA(keepBuyableIds)` 就是 `layerDataReset` 的薄封装：DS 次数放 `keep`，购买项次数先存后写回，
+反物质手动归 0（本层 `startData()` 没有 `points`，引擎不会动它）。DB 与星系共用它。
+
+**原生存在但故意不用**（再看到不要"优化"回去）：
+
+| 原生 | 为什么不用 |
+|---|---|
+| `doReset(layer)` | `type:"none"` 层会直接 `return`（`game.js:176`）；而且它会重置整层，粒度太粗 |
+| `canBuyBuyable(layer,id)` | 它读 `tmp[layer].buyables[id].unlocked`，sim 的 sandbox 没有 tmp 树会 ReferenceError；我们的 `ADL_canBuyX` 直接重算价格，在 sim/probe 里也能用 |
+| `buyableEffect(layer,id)` | 依赖 `tmp` 缓存，sim 里没有；效果函数（`ADL_A<n>Dmult` 等）要保持纯函数才能在无头模拟里跑 |
+| `respecBuyables` / `masterButtonPress` | 目前没有"洗点""一键"需求 |
+| `automate` / `autoPrestige` / `autoUpgrade` | 留给"自动化（Auto）"层，届时优先用原生 hook，别写 `setInterval` |
+
+**只能手写**（引擎没有对应物）：四类数量里的 `effPcs` / `pricePcs` / `amt`、各层价格与倍率公式、
+同 tick 快照式维度链（`ADL_produceDims`）、保底（`ADL_antiStall`）、献祭的局部重置（只清 prod1–7）。
 
 ## 4. 已知问题 / 待办
 

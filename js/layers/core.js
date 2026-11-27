@@ -669,24 +669,32 @@ function ADL_canBuyDB() {
 	return ADL_dimAmt(8).gte(ADL_dbCost())
 }
 
-// DB 的重置范围：所有维度 + Tkspd + 反物质 + DSMult（保留 DB 次数、dsCount）
-function ADL_doDBReset() {
-	// 所有维度：购买次数清零 + 生产累积清零
-	for (let i = 1; i <= ADL_DIM_COUNT; i++) {
-		setBuyableAmount("a", ADL_dimBuyableId(i), new Decimal(0))
-		if (player.a) player.a["prod" + i] = new Decimal(0)
+// —— a 层的重置（DB / 星系共用）——
+// 用引擎原生 `layerDataReset(layer, keep)`（js/game.js:140）：
+//   它按 startData() 把本层数据复原（prod1–8、dsMult、dsCount…），并把 buyables / clickables 全部归零；
+//   keep 里列的字段保留，`unlocked` 之类始终保留。
+// 我们的三个"保留项"（DB 次数、星系次数、献祭次数）都不是普通字段而是 buyable 计数 / startData 字段，
+// 所以：dsCount 直接放进 keep；buyable 计数先取出来、重置完再写回。
+// 反物质不归 layerDataReset 管（本层 startData 没有 points），手动归 0，由 ADL_antiStall 兜底补回。
+function ADL_resetLayerA(keepBuyableIds) {
+	const saved = {}
+	for (let i = 0; i < keepBuyableIds.length; i++) {
+		const id = keepBuyableIds[i]
+		saved[id] = ADL_pcs("a", id)
 	}
 
-	// 计数频率：购买次数清零
-	setBuyableAmount("a", 31, new Decimal(0))
+	layerDataReset("a", ["dsCount"])
 
-	// 反物质：归 0（ADL_antiStall 会把它补回到能买 1 个 A1D，不会死锁）
+	for (const id in saved) setBuyableAmount("a", id, saved[id])
+
 	player.points = new Decimal(0)
-
-	// 献祭倍率：回到初值 1（跨 DB 不保留）
-	if (player.a) player.a.dsMult = new Decimal(1)
-
 	updateBuyableTemp("a")
+}
+
+// DB 的重置范围：所有维度 + Tkspd + 反物质 + DSMult
+// 保留：DB 自己的次数（32）、星系次数（33）、献祭次数（dsCount）
+function ADL_doDBReset() {
+	ADL_resetLayerA([ADL_DB_BUYABLE_ID, ADL_G_BUYABLE_ID])
 }
 
 // 买一次 DB：扣 A8D → DB 购买次数 +1（→ DBMult）→ 重置所有维度 / Tkspd / 反物质 / DSMult
@@ -707,7 +715,7 @@ function ADL_buyDB() {
 //   · 重置范围：**反物质维度（A1D–A8D，购买次数 + 生产累积） + Tickspeed + DS + DB**
 //       DS：dsMult 归 1（献祭次数 dsCount 只统计，保留）
 //       DB：购买次数归 0 → DBMult 归 1
-//       ⚠️ **反物质不重置**（YG 原文未列），所以星系后可以立刻用现有反物质重买维度
+//       反物质：归 0（由 ADL_antiStall 补回能买 1 个 A1D 的钱，不会死锁）
 //   · 保留：星系自己的购买次数、反物质
 //   · 花费：**A8D**（与 DB 同）；A8D 数量 ≥ Gcost 才能买
 //   · 价格：Gcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
@@ -790,24 +798,10 @@ function ADL_canBuyG() {
 	return ADL_dimAmt(8).gte(ADL_gCost())
 }
 
-// 星系的重置范围：所有维度 + Tkspd + DS + DB（反物质保留）
+// 星系的重置范围：所有维度 + Tkspd + DS + DB + 反物质
+// 保留：星系自己的次数（33）、献祭次数（dsCount）
 function ADL_doGalaxyReset() {
-	// 反物质维度：购买次数 + 生产累积清零
-	for (let i = 1; i <= ADL_DIM_COUNT; i++) {
-		setBuyableAmount("a", ADL_dimBuyableId(i), new Decimal(0))
-		if (player.a) player.a["prod" + i] = new Decimal(0)
-	}
-
-	// Tickspeed
-	setBuyableAmount("a", 31, new Decimal(0))
-
-	// DB：购买次数清零 → DBMult 归 1
-	setBuyableAmount("a", ADL_DB_BUYABLE_ID, new Decimal(0))
-
-	// DS：倍率归 1（次数保留作统计）
-	if (player.a) player.a.dsMult = new Decimal(1)
-
-	updateBuyableTemp("a")
+	ADL_resetLayerA([ADL_G_BUYABLE_ID])
 }
 
 // 买一次星系：扣 A8D → 星系次数 +1 → 重置维度 / Tkspd / DS / DB（反物质与星系次数保留）

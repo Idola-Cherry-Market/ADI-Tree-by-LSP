@@ -4561,12 +4561,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.15",
+	num: "0.1.16",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
-	<h3>v0.1.15</h3><br>
+	<h3>v0.1.16</h3><br>
+		- 星系也重置反物质（归 0，由保底补回）。<br>
+		- DB 与星系的重置改用引擎原生 layerDataReset（保留 DB/星系次数与献祭次数）；附全量原生函数审查表。<br>
+<h3>v0.1.15</h3><br>
 		- 新机制：星系 G —— 花 A8D，重置所有维度/Tkspd/DS/DB（反物质保留）。<br>
 		- Geffect1 = 0.01×G^1.25，Geffect2 = 1.01^G；Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2。<br>
 		- Tkspd 效果由 1.13^effpcs 改为 Tkspd_upg_effect^effpcs（G=0 时数值不变）。<br>
@@ -5330,24 +5333,32 @@ function ADL_canBuyDB() {
 	return ADL_dimAmt(8).gte(ADL_dbCost())
 }
 
-// DB 的重置范围：所有维度 + Tkspd + 反物质 + DSMult（保留 DB 次数、dsCount）
-function ADL_doDBReset() {
-	// 所有维度：购买次数清零 + 生产累积清零
-	for (let i = 1; i <= ADL_DIM_COUNT; i++) {
-		setBuyableAmount("a", ADL_dimBuyableId(i), new Decimal(0))
-		if (player.a) player.a["prod" + i] = new Decimal(0)
+// —— a 层的重置（DB / 星系共用）——
+// 用引擎原生 `layerDataReset(layer, keep)`（js/game.js:140）：
+//   它按 startData() 把本层数据复原（prod1–8、dsMult、dsCount…），并把 buyables / clickables 全部归零；
+//   keep 里列的字段保留，`unlocked` 之类始终保留。
+// 我们的三个"保留项"（DB 次数、星系次数、献祭次数）都不是普通字段而是 buyable 计数 / startData 字段，
+// 所以：dsCount 直接放进 keep；buyable 计数先取出来、重置完再写回。
+// 反物质不归 layerDataReset 管（本层 startData 没有 points），手动归 0，由 ADL_antiStall 兜底补回。
+function ADL_resetLayerA(keepBuyableIds) {
+	const saved = {}
+	for (let i = 0; i < keepBuyableIds.length; i++) {
+		const id = keepBuyableIds[i]
+		saved[id] = ADL_pcs("a", id)
 	}
 
-	// 计数频率：购买次数清零
-	setBuyableAmount("a", 31, new Decimal(0))
+	layerDataReset("a", ["dsCount"])
 
-	// 反物质：归 0（ADL_antiStall 会把它补回到能买 1 个 A1D，不会死锁）
+	for (const id in saved) setBuyableAmount("a", id, saved[id])
+
 	player.points = new Decimal(0)
-
-	// 献祭倍率：回到初值 1（跨 DB 不保留）
-	if (player.a) player.a.dsMult = new Decimal(1)
-
 	updateBuyableTemp("a")
+}
+
+// DB 的重置范围：所有维度 + Tkspd + 反物质 + DSMult
+// 保留：DB 自己的次数（32）、星系次数（33）、献祭次数（dsCount）
+function ADL_doDBReset() {
+	ADL_resetLayerA([ADL_DB_BUYABLE_ID, ADL_G_BUYABLE_ID])
 }
 
 // 买一次 DB：扣 A8D → DB 购买次数 +1（→ DBMult）→ 重置所有维度 / Tkspd / 反物质 / DSMult
@@ -5368,7 +5379,7 @@ function ADL_buyDB() {
 //   · 重置范围：**反物质维度（A1D–A8D，购买次数 + 生产累积） + Tickspeed + DS + DB**
 //       DS：dsMult 归 1（献祭次数 dsCount 只统计，保留）
 //       DB：购买次数归 0 → DBMult 归 1
-//       ⚠️ **反物质不重置**（YG 原文未列），所以星系后可以立刻用现有反物质重买维度
+//       反物质：归 0（由 ADL_antiStall 补回能买 1 个 A1D 的钱，不会死锁）
 //   · 保留：星系自己的购买次数、反物质
 //   · 花费：**A8D**（与 DB 同）；A8D 数量 ≥ Gcost 才能买
 //   · 价格：Gcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
@@ -5451,24 +5462,10 @@ function ADL_canBuyG() {
 	return ADL_dimAmt(8).gte(ADL_gCost())
 }
 
-// 星系的重置范围：所有维度 + Tkspd + DS + DB（反物质保留）
+// 星系的重置范围：所有维度 + Tkspd + DS + DB + 反物质
+// 保留：星系自己的次数（33）、献祭次数（dsCount）
 function ADL_doGalaxyReset() {
-	// 反物质维度：购买次数 + 生产累积清零
-	for (let i = 1; i <= ADL_DIM_COUNT; i++) {
-		setBuyableAmount("a", ADL_dimBuyableId(i), new Decimal(0))
-		if (player.a) player.a["prod" + i] = new Decimal(0)
-	}
-
-	// Tickspeed
-	setBuyableAmount("a", 31, new Decimal(0))
-
-	// DB：购买次数清零 → DBMult 归 1
-	setBuyableAmount("a", ADL_DB_BUYABLE_ID, new Decimal(0))
-
-	// DS：倍率归 1（次数保留作统计）
-	if (player.a) player.a.dsMult = new Decimal(1)
-
-	updateBuyableTemp("a")
+	ADL_resetLayerA([ADL_G_BUYABLE_ID])
 }
 
 // 买一次星系：扣 A8D → 星系次数 +1 → 重置维度 / Tkspd / DS / DB（反物质与星系次数保留）
@@ -5591,11 +5588,12 @@ function ADL_ui_text_a() {
 		"DBMult = 2.5^effpcs（乘在所有维度倍率上）<br>" +
 		"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br><br>" +
 		"<b>星系（G）</b><br>" +
-		"花费：A8D；重置范围：所有维度、Tkspd、DS（归 1）、DB（归 0）——<b>反物质保留</b><br>" +
+		"花费：A8D；重置范围：所有维度、Tkspd、DS（归 1）、DB（归 0）、<b>反物质（归 0）</b><br>" +
 		"Gcost = 5 + 3 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
 		"Geffect1 = 0.01 × G^1.25（加进 Tkspd 的底数）<br>" +
 		"Geffect2 = 1.01^G（再乘一次）<br>" +
-		"没有 MultpP —— 星系只改 Tkspd 的底数，不改维度倍率<br><br>" +
+		"没有 MultpP —— 星系只改 Tkspd 的底数，不改维度倍率<br>" +
+		"（反物质归 0 后会由保底补回 1 个 A1D 的钱）<br><br>" +
 		"<b>保底（防死锁）</b><br>" +
 		"没有 A1D（数量 0）且反物质不足以买 1 个 A1D 时，自动把反物质补到 1 个 A1D 的价格。<br>" +
 		"（每 tick 检查；补的是「正好能买 1 个」，仍要自己点购买）<br><br>" +

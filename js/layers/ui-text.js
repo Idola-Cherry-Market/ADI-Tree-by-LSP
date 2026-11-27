@@ -87,11 +87,12 @@ function ADL_ui_text_a() {
 		"DBMult = 2.5^effpcs（乘在所有维度倍率上）<br>" +
 		"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br><br>" +
 		"<b>星系（G）</b><br>" +
-		"花费：A8D；重置范围：所有维度、Tkspd、DS（归 1）、DB（归 0）——<b>反物质保留</b><br>" +
+		"花费：A8D；重置范围：所有维度、Tkspd、DS（归 1）、DB（归 0）、<b>反物质（归 0）</b><br>" +
 		"Gcost = 5 + 3 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
 		"Geffect1 = 0.01 × G^1.25（加进 Tkspd 的底数）<br>" +
 		"Geffect2 = 1.01^G（再乘一次）<br>" +
-		"没有 MultpP —— 星系只改 Tkspd 的底数，不改维度倍率<br><br>" +
+		"没有 MultpP —— 星系只改 Tkspd 的底数，不改维度倍率<br>" +
+		"（反物质归 0 后会由保底补回 1 个 A1D 的钱）<br><br>" +
 		"<b>保底（防死锁）</b><br>" +
 		"没有 A1D（数量 0）且反物质不足以买 1 个 A1D 时，自动把反物质补到 1 个 A1D 的价格。<br>" +
 		"（每 tick 检查；补的是「正好能买 1 个」，仍要自己点购买）<br><br>" +
