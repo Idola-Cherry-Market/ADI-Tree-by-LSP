@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.6`**（层骨架 + 四类数量口径 + 运算顺序规则）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.7`**（层骨架 + 四类数量口径 + 反物质维度结构）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -56,12 +56,20 @@
 - 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
 - **原生能力对照（v0.1.4 查证，优先用引擎的）**：① `pcs` 读 `getBuyableAmount`、写 `setBuyableAmount`/`addBuyables`（写完 `updateBuyableTemp(layer)` 刷 `tmp`）；效果读 `buyableEffect`；判定买得起 `canBuyBuyable`（含 `canAfford` 钩子 + `purchaseLimit`）；`buyBuyable`/`buyMaxBuyable` **只转发层里的 `buy`/`buyMax`，不代扣费、无买满数学**；`cost(x)`/`effect(x)` 不传参时 `x` 自动 = 当前 `pcs`。②③ 无原生等价，必须自造；④ 数量不是 buyable 等级，不能塞进 `buyables`。
 
+### 2.1 反物质层（v0.1.7 建结构，数值待 YG）
+
+- 维度：A1D–A8D。**A1D 生产反物质；A(n)D 生产 A(n−1)D**（A2D→A1D … A8D→A7D）。
+- **产量 = 数量 × Tkspd**（8 个维度全都乘计数频率）。主资源产量 `getPointGen()` = A1D 的产量。
+- 维度链在同一 tick 内**先算完全部增量再统一累加**（`ADL_produceDims`），避免同 tick 连锁加速。
+- 数量存 `player.a.amt1…amt8`（**不是** buyables 等级）；买一次维度 = 扣钱 + 购买次数 +1 + 数量 +1（**此条待 YG 确认**）。
+- **待 YG 给的数值**：① 每个维度的价格参数与价格公式形式（`ADL_DIM_DATA`，现在全 null）；② Tkspd 的价格与每级效果（`ADL_tsMult()` 现在恒 ×1）。未给时按钮禁用、界面显示「待定」。
+
 （暂无其它公式）
 
 ## 4. 已知问题 / 待办
 
-- **等 YG 给下一批内容**：五层的机制数值（反物质产量/购买项、挑战清单与目标、无限重置与 IP、复制品、IC），以及侧边栏四层的实际内容（自动化开关、NG 重置需求/范围/收益、PU 升级清单）。
-- 9 个层现在全是 `type:"none"`；拿到数值后按机制改成原生 `normal`/`static`/`prestige`（`type:"none"` 的 `doReset` 引擎会早退）。
+- **等 YG 给下一批内容**：反物质层的价格参数 + Tkspd 的价格/效果（当前这两处为空，维度买不了）；以及挑战清单、无限重置与 IP、复制品、IC、侧边栏四层的实际内容。
+- 9 个层仍全是 `type:"none"`；拿到数值后按机制改成原生 `normal`/`static`/`prestige`（`type:"none"` 的 `doReset` 引擎会早退）。
 - 骨架阶段的占位项（等 YG 给内容后替换）：`winText`、`changelog`。
 - 旧项目的已知问题（NG 第 3 次卡住、PU2.x 无效果、C13 文本占位等）**不属于本项目**——重建后按 YG 新给的机制重新判定。
 
@@ -108,6 +116,7 @@
 | `tools/build_mobile.py` | 生成单文件版 `index-mobile.html` |
 | `tools/verify.mjs` | 浏览器实测（Edge + CDP） |
 | `tools/shot.mjs` | 截图（Edge + CDP），可指定层与子页签 |
+| `tools/probe.mjs` | 在浏览器里求值一段表达式（调试用，查 `tmp` / 布局宽度） |
 | `index.html` / `index-mobile.html` | 多文件版（`<head>` 零外链）/ 单文件版（全内联） |
 | `docs/GLOSSARY.md` | 命名唯一真相源 |
 | `docs/PROMPT-rebuild.md` | 开发规则全文（重建提示词） |

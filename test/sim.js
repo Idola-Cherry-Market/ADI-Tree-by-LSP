@@ -146,6 +146,25 @@ if (gameLayers.length === 0) {
   console.log("写法自检（变化项不包函数 + 加减→乘除→乘方 三段式）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));
 }
 
+// 机制自测（v0.1.7）：验证维度链与主资源产量。
+// 这里用的数量只是测试夹具，不是配置数值；配置数值一律在 core.js 的 ADL_DIM_DATA 里等 YG 给。
+{
+  const p = sandbox.player;
+  const fails = [];
+  for (let i = 1; i <= 8; i++) p.a["amt" + i] = new Decimal(0);
+
+  p.a.amt8 = new Decimal(1);                    // 放 1 个 A8D
+  sandbox.ADL_produceDims(1);                   // 跑 1 秒
+  if (!p.a.amt7.eq(1)) fails.push("A8D→A7D 应为 1，实为 " + p.a.amt7.toString());
+  if (!p.a.amt1.eq(0)) fails.push("A1D 不该凭空涨，实为 " + p.a.amt1.toString());
+
+  p.a.amt1 = new Decimal(2);                    // A1D 2 个
+  if (!sandbox.ADL_pointGen().eq(2)) fails.push("A1D 产量应为 2/s，实为 " + sandbox.ADL_pointGen().toString());
+
+  for (let i = 1; i <= 8; i++) p.a["amt" + i] = new Decimal(0);
+  console.log("机制自测（A1D→反物质 / AnD→A(n-1)D / ×Tkspd）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+}
+
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
 const dt = 0.5;
 let t = 0;

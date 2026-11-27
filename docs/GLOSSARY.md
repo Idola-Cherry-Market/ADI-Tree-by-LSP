@@ -49,7 +49,9 @@
 
 | 中文名 | 英文名 | 简称 | 存档字段 | 说明 |
 |---|---|---|---|---|
-| （待 YG 定） | | | | |
+| 反物质 | Antimatter | AM | `player.points`（主资源） | A1D 生产 |
+| 反物质维度 | Antimatter Dimension | A1D–A8D | 数量 `player.a.amt1…amt8`；购买次数 `player.a.buyables[11–24]` | A1D→反物质，A(n)D→A(n−1)D |
+| 计数频率 | Tickspeed | Tkspd | `player.a.buyables[31]` | 8 个维度的产量都乘它 |
 
 约定：
 - 简称不得跨实体混用。

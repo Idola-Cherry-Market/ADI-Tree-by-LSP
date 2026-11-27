@@ -1,12 +1,37 @@
 /* row1.js —— 树第 1 行：反物质 AM / 挑战 C
  *
- * 结构（v0.1.2）：
+ * 结构：
  *   displayRow 0：position 0 反物质 `a` / position 1 挑战 `ch`
  *   `a` 是主资源层（反物质 = player.points），`ch` 是挑战层（挑战挂在这里）
  *
- * 机制内容尚为零：产量、目标值、限制、奖励都待 YG 给定。
+ * v0.1.7：反物质层有了内容 —— 8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。
+ *   产量：A1D 产反物质，A2D→A1D … A8D→A7D；全部 × 计数频率。
+ *   价格与计数频率效果的**数值仍待 YG 给定**，未给时按钮禁用、界面显示「待定」。
  * type:"none" 的层节点不带 points/resource，节点提示必须自带 tooltip（否则会显示「0 undefined」）。
  */
+
+// 维度按钮：id = 11/12/13/14（第 1 行）+ 21/22/23/24（第 2 行）
+const ADL_DIM_BUYABLES = {}
+for (let i = 1; i <= 8; i++) {
+	const dim = i
+	const id = i <= 4 ? 10 + i : 20 + (i - 4)
+	ADL_DIM_BUYABLES[id] = {
+		title: "A" + dim + "D",
+		tooltip: function () {
+			const to = dim === 1 ? "反物质" : "A" + (dim - 1) + "D"
+			return "A" + dim + "D：生产 " + to + " · 已购 " + formatWhole(ADL_pcs("a", id)) + " 次"
+		},
+		cost: function () { return ADL_dimCost(dim) },
+		canAfford: function () { return ADL_canBuyDim(dim) },
+		buy: function () { ADL_buyDim(dim) },
+		display: function () {
+			const cost = ADL_dimCost(dim)
+			return "数量 " + format(ADL_dimAmt(dim)) +
+				"\n产量 " + format(ADL_dimProd(dim)) + "/s" +
+				"\n价格 " + (cost === null ? "待定" : format(cost))
+		},
+	}
+}
 
 // ---------------- 反物质 / Antimatter / AM ----------------
 addLayer("a", {
@@ -19,34 +44,50 @@ addLayer("a", {
 	// 树连线（引擎 canvas 按 branches 画直线，纯视觉，可随时改）
 	branches: ["ch", "inf"],
 	type: "none",
-	tooltip: "反物质 · 主资源层（机制待定）",
+	tooltip: "反物质 · 主资源层",
 
 	layerShown() { return true },
 
 	startData() {
-		return { unlocked: true }
+		// 数量存 amt1…amt8（不是 buyables 等级）；初值 0
+		const d = { unlocked: true }
+		for (let i = 1; i <= 8; i++) d["amt" + i] = new Decimal(0)
+		return d
 	},
+
+	// 维度链生产：A2D→A1D … A8D→A7D（A1D 产反物质走 getPointGen）
+	update(diff) {
+		ADL_produceDims(diff)
+	},
+
+	buyables: Object.assign(ADL_DIM_BUYABLES, {
+		// 计数频率：买等级，效果乘在 8 个维度的产量上（价格与每级效果待 YG）
+		31: {
+			title: "Tkspd 计数频率",
+			tooltip: "A1D–A8D 的产量 × 计数频率",
+			cost: function () { return null },        // 价格待 YG
+			canAfford: function () { return false },  // 价格未给 → 不可买
+			buy: function () { },
+			display: function () {
+				return "等级 " + formatWhole(ADL_tsPcs()) +
+					"\n效果 ×" + format(ADL_tsMult()) +
+					"\n价格 待定"
+			},
+		},
+	}),
 
 	tabFormat: {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>反物质</h2></div>'
-				}],
-				"blank",
-				["display-text", function () {
 					return '<div class="side-note">' +
 						"反物质：" + format(player.points) + "<br>" +
-						"每秒产量：" + format(getPointGen()) + " / 秒" +
+						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
+						"计数频率效果：×" + format(ADL_tsMult()) +
 						"</div>"
 				}],
 				"blank",
-				["display-text", function () {
-					return '<div class="side-note">待 YG 给定：<br>' +
-						"· 反物质产量公式<br>" +
-						"· 本层的购买项 / 重置项（价格、效果）" +
-						"</div>"
-				}],
+				"buyables",
 			],
 		},
 		"说明": {

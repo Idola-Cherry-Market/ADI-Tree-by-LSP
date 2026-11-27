@@ -918,6 +918,23 @@ a {
 	line-height: 1.5;
 }
 
+/* 维度按钮：引擎默认 200×200，一排放不下 4 个；压到 150×134 / 10px 字号，
+   使 A1D–A8D 排成 4 列 × 2 行（窄窗口会自动换行，可接受） */
+.buyable {
+	width: 150px;
+	height: 134px;
+	border-radius: 18%;
+	padding: 5px 6px;
+	font-size: 10px;
+	line-height: 1.3;
+}
+
+.buyable > h2 {
+	font-size: 13px !important;
+	line-height: 1.15;
+	margin: 0 0 3px 0;
+}
+
 </style>
 
 	<!-- 已移除 Google Fonts 外链：它是渲染阻塞资源，国内网络下会挂起导致整个页面白屏（Edge/夸克打不开）。
@@ -4529,11 +4546,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.6",
+	num: "0.1.7",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.7</h3><br>
+		- 反物质层实装结构：8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。<br>
+		- 产量：A1D→反物质，A(n)D→A(n−1)D，8 个维度都 × Tkspd；数量存 amt1…amt8。<br>
+		- 价格与 Tkspd 效果数值待定：未给时按钮禁用、显示「待定」。<br>
 	<h3>v0.1.6</h3><br>
 		- 定稿：② effPcs / ③ pricePcs 保留取值函数（YG 允许自造），变化项一律写在函数体内，按「先加减 → 后乘除 → 再乘方」三段写；升级效果同规则。<br>
 		- sim 增加写法自检：禁止把变化项包成 xxxBonus / xxxReduction，三段标记缺失即报。<br>
@@ -4685,7 +4706,99 @@ function ADL_pricePcs(layer, id) {
 }
 
 // ④ 数量：各层自己在 startData 里存字段（如 player.a.amt1…amt8），
-//    生产公式必须读数量，不能拿 pcs 当数量用。等 YG 给维度数据后再加取值函数。
+//    生产公式必须读数量，不能拿 pcs 当数量用。
+
+// ============================================================
+// 反物质层：8 个反物质维度（AM / A1D–A8D）+ 计数频率（Tkspd）
+//
+// 已定（YG 2026-11-27）：
+//   · A1D 生产反物质；A2D→A1D、A3D→A2D … A8D→A7D（每个维度只生产前一个）
+//   · 8 个维度的产量都 × 计数频率（Tkspd）
+// 待 YG 给定（下面用 null 占位，缺项时按钮禁用、显示「待定」）：
+//   · 每个维度的价格参数与价格公式形式
+//   · 计数频率的价格与每级效果
+// ============================================================
+
+const ADL_DIM_COUNT = 8
+
+// 维度价格参数（待 YG 给）：start = 起始价格，base = 价格增长，scale = 规模项
+// 全部为 null 时视为"数值未给"，ADL_dimCost 返回 null，按钮不可买。
+const ADL_DIM_DATA = {}
+for (let i = 1; i <= ADL_DIM_COUNT; i++) {
+	ADL_DIM_DATA[i] = { start: null, base: null, scale: null }
+}
+
+// —— ④ 数量 ——
+// 数量存 player.a.amt1…amt8（**不是** buyables 等级：买一次会同时 +1，生产会继续累积）
+function ADL_dimAmt(i) {
+	if (!player.a) return new Decimal(0)
+	const v = player.a["amt" + i]
+	return v === undefined ? new Decimal(0) : new Decimal(v)
+}
+function ADL_addDimAmt(i, x) {
+	if (!player.a) return
+	player.a["amt" + i] = ADL_dimAmt(i).add(x)
+}
+
+// —— 计数频率（Tkspd）——
+function ADL_tsPcs() {
+	return ADL_pcs("a", 31)
+}
+
+// 计数频率效果：直接乘在 8 个维度的产量上
+// ⚠️ 每级效果公式待 YG 给定；未给时恒 ×1（不凭空造数值）
+function ADL_tsMult() {
+	return new Decimal(1)
+}
+
+// —— 产量 ——
+// 单维产量（每秒）= 该维数量 × 计数频率
+function ADL_dimProd(i) {
+	if (i < 1 || i > ADL_DIM_COUNT) return new Decimal(0)
+	return ADL_dimAmt(i).times(ADL_tsMult())
+}
+
+// 主资源产量：A1D 生产反物质（mod.js 的 getPointGen 调它）
+function ADL_pointGen() {
+	return ADL_dimProd(1)
+}
+
+// 维度链：A2D→A1D … A8D→A7D。
+// 同一 tick 内先算完全部增量再统一累加，避免"同 tick 连锁加速"（A8D 的产出不会在同一 tick 里
+// 又被 A7D 拿去生产）。
+function ADL_produceDims(diff) {
+	const step = ADL_tsMult().times(new Decimal(diff))
+	const gains = []
+	for (let i = 2; i <= ADL_DIM_COUNT; i++) gains.push([i - 1, ADL_dimAmt(i).times(step)])
+	for (let k = 0; k < gains.length; k++) ADL_addDimAmt(gains[k][0], gains[k][1])
+}
+
+// —— 价格 / 购买 ——
+// 价格公式形式与参数均待 YG 给定；未给时返回 null（按钮禁用、界面显示「待定」）
+function ADL_dimCost(i) {
+	const d = ADL_DIM_DATA[i]
+	if (!d || d.start === null) return null
+	// TODO(YG)：参数到位后在这里实现价格公式
+	return null
+}
+
+function ADL_canBuyDim(i) {
+	const cost = ADL_dimCost(i)
+	if (cost === null) return false
+	return player.points.gte(cost)
+}
+
+// 买一次维度：扣钱 → 购买次数 +1（原生 addBuyables）→ 数量 +1
+// ⚠️ "买一次数量 +1" 是按经典 AD 的默认行为先这么写，待 YG 确认。
+function ADL_buyDim(i) {
+	const cost = ADL_dimCost(i)
+	if (cost === null || !ADL_canBuyDim(i)) return
+	player.points = player.points.sub(cost)
+	addBuyables("a", 10 + i, new Decimal(1))
+	ADL_addDimAmt(i, new Decimal(1))
+	updateBuyableTemp("a")
+}
+
 
 </script>
 <script>
@@ -4753,10 +4866,19 @@ function ADL_ui_text_pu() {
 function ADL_ui_text_a() {
 	return '<div class="side-note">' +
 		"<h3>反物质（AM）</h3>" +
-		"暂无内容。<br>" +
-		"待 YG 给定：<br>" +
-		"· 反物质产量公式<br>" +
-		"· 维度 / 购买项 / 重置项的价格与效果" +
+		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br><br>" +
+		"<b>产量</b><br>" +
+		"A1D→反物质 = A1D数量 × Tkspd<br>" +
+		"A(n)D→A(n−1)D = A(n)D数量 × Tkspd<br>" +
+		"（同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速）<br><br>" +
+		"<b>Tkspd（计数频率）</b><br>" +
+		"A1D–A8D 的产量都 × Tkspd<br>" +
+		"Tkspd 效果 = 待定（当前 ×1）<br><br>" +
+		"<b>价格</b><br>" +
+		"维度价格 = 待定<br>" +
+		"Tkspd 价格 = 待定<br><br>" +
+		"<b>数量口径</b><br>" +
+		"生产读「数量」（amt）；价格将读「价格购买数」（pricePcs，现等于购买次数）。" +
 		"</div>"
 }
 
@@ -4996,13 +5118,38 @@ addLayer("pu", {
 /* ==== js/layers/row1.js ==== */
 /* row1.js —— 树第 1 行：反物质 AM / 挑战 C
  *
- * 结构（v0.1.2）：
+ * 结构：
  *   displayRow 0：position 0 反物质 `a` / position 1 挑战 `ch`
  *   `a` 是主资源层（反物质 = player.points），`ch` 是挑战层（挑战挂在这里）
  *
- * 机制内容尚为零：产量、目标值、限制、奖励都待 YG 给定。
+ * v0.1.7：反物质层有了内容 —— 8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。
+ *   产量：A1D 产反物质，A2D→A1D … A8D→A7D；全部 × 计数频率。
+ *   价格与计数频率效果的**数值仍待 YG 给定**，未给时按钮禁用、界面显示「待定」。
  * type:"none" 的层节点不带 points/resource，节点提示必须自带 tooltip（否则会显示「0 undefined」）。
  */
+
+// 维度按钮：id = 11/12/13/14（第 1 行）+ 21/22/23/24（第 2 行）
+const ADL_DIM_BUYABLES = {}
+for (let i = 1; i <= 8; i++) {
+	const dim = i
+	const id = i <= 4 ? 10 + i : 20 + (i - 4)
+	ADL_DIM_BUYABLES[id] = {
+		title: "A" + dim + "D",
+		tooltip: function () {
+			const to = dim === 1 ? "反物质" : "A" + (dim - 1) + "D"
+			return "A" + dim + "D：生产 " + to + " · 已购 " + formatWhole(ADL_pcs("a", id)) + " 次"
+		},
+		cost: function () { return ADL_dimCost(dim) },
+		canAfford: function () { return ADL_canBuyDim(dim) },
+		buy: function () { ADL_buyDim(dim) },
+		display: function () {
+			const cost = ADL_dimCost(dim)
+			return "数量 " + format(ADL_dimAmt(dim)) +
+				"\n产量 " + format(ADL_dimProd(dim)) + "/s" +
+				"\n价格 " + (cost === null ? "待定" : format(cost))
+		},
+	}
+}
 
 // ---------------- 反物质 / Antimatter / AM ----------------
 addLayer("a", {
@@ -5015,34 +5162,50 @@ addLayer("a", {
 	// 树连线（引擎 canvas 按 branches 画直线，纯视觉，可随时改）
 	branches: ["ch", "inf"],
 	type: "none",
-	tooltip: "反物质 · 主资源层（机制待定）",
+	tooltip: "反物质 · 主资源层",
 
 	layerShown() { return true },
 
 	startData() {
-		return { unlocked: true }
+		// 数量存 amt1…amt8（不是 buyables 等级）；初值 0
+		const d = { unlocked: true }
+		for (let i = 1; i <= 8; i++) d["amt" + i] = new Decimal(0)
+		return d
 	},
+
+	// 维度链生产：A2D→A1D … A8D→A7D（A1D 产反物质走 getPointGen）
+	update(diff) {
+		ADL_produceDims(diff)
+	},
+
+	buyables: Object.assign(ADL_DIM_BUYABLES, {
+		// 计数频率：买等级，效果乘在 8 个维度的产量上（价格与每级效果待 YG）
+		31: {
+			title: "Tkspd 计数频率",
+			tooltip: "A1D–A8D 的产量 × 计数频率",
+			cost: function () { return null },        // 价格待 YG
+			canAfford: function () { return false },  // 价格未给 → 不可买
+			buy: function () { },
+			display: function () {
+				return "等级 " + formatWhole(ADL_tsPcs()) +
+					"\n效果 ×" + format(ADL_tsMult()) +
+					"\n价格 待定"
+			},
+		},
+	}),
 
 	tabFormat: {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>反物质</h2></div>'
-				}],
-				"blank",
-				["display-text", function () {
 					return '<div class="side-note">' +
 						"反物质：" + format(player.points) + "<br>" +
-						"每秒产量：" + format(getPointGen()) + " / 秒" +
+						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
+						"计数频率效果：×" + format(ADL_tsMult()) +
 						"</div>"
 				}],
 				"blank",
-				["display-text", function () {
-					return '<div class="side-note">待 YG 给定：<br>' +
-						"· 反物质产量公式<br>" +
-						"· 本层的购买项 / 重置项（价格、效果）" +
-						"</div>"
-				}],
+				"buyables",
 			],
 		},
 		"说明": {

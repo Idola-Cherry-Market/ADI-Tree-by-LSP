@@ -28,3 +28,20 @@
 	margin: 0 auto;
 	line-height: 1.5;
 }
+
+/* 维度按钮：引擎默认 200×200，一排放不下 4 个；压到 150×134 / 10px 字号，
+   使 A1D–A8D 排成 4 列 × 2 行（窄窗口会自动换行，可接受） */
+.buyable {
+	width: 150px;
+	height: 134px;
+	border-radius: 18%;
+	padding: 5px 6px;
+	font-size: 10px;
+	line-height: 1.3;
+}
+
+.buyable > h2 {
+	font-size: 13px !important;
+	line-height: 1.15;
+	margin: 0 0 3px 0;
+}

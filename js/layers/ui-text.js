@@ -61,10 +61,19 @@ function ADL_ui_text_pu() {
 function ADL_ui_text_a() {
 	return '<div class="side-note">' +
 		"<h3>反物质（AM）</h3>" +
-		"暂无内容。<br>" +
-		"待 YG 给定：<br>" +
-		"· 反物质产量公式<br>" +
-		"· 维度 / 购买项 / 重置项的价格与效果" +
+		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br><br>" +
+		"<b>产量</b><br>" +
+		"A1D→反物质 = A1D数量 × Tkspd<br>" +
+		"A(n)D→A(n−1)D = A(n)D数量 × Tkspd<br>" +
+		"（同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速）<br><br>" +
+		"<b>Tkspd（计数频率）</b><br>" +
+		"A1D–A8D 的产量都 × Tkspd<br>" +
+		"Tkspd 效果 = 待定（当前 ×1）<br><br>" +
+		"<b>价格</b><br>" +
+		"维度价格 = 待定<br>" +
+		"Tkspd 价格 = 待定<br><br>" +
+		"<b>数量口径</b><br>" +
+		"生产读「数量」（amt）；价格将读「价格购买数」（pricePcs，现等于购买次数）。" +
 		"</div>"
 }
 

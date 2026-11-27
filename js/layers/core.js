@@ -85,4 +85,96 @@ function ADL_pricePcs(layer, id) {
 }
 
 // ④ 数量：各层自己在 startData 里存字段（如 player.a.amt1…amt8），
-//    生产公式必须读数量，不能拿 pcs 当数量用。等 YG 给维度数据后再加取值函数。
+//    生产公式必须读数量，不能拿 pcs 当数量用。
+
+// ============================================================
+// 反物质层：8 个反物质维度（AM / A1D–A8D）+ 计数频率（Tkspd）
+//
+// 已定（YG 2026-11-27）：
+//   · A1D 生产反物质；A2D→A1D、A3D→A2D … A8D→A7D（每个维度只生产前一个）
+//   · 8 个维度的产量都 × 计数频率（Tkspd）
+// 待 YG 给定（下面用 null 占位，缺项时按钮禁用、显示「待定」）：
+//   · 每个维度的价格参数与价格公式形式
+//   · 计数频率的价格与每级效果
+// ============================================================
+
+const ADL_DIM_COUNT = 8
+
+// 维度价格参数（待 YG 给）：start = 起始价格，base = 价格增长，scale = 规模项
+// 全部为 null 时视为"数值未给"，ADL_dimCost 返回 null，按钮不可买。
+const ADL_DIM_DATA = {}
+for (let i = 1; i <= ADL_DIM_COUNT; i++) {
+	ADL_DIM_DATA[i] = { start: null, base: null, scale: null }
+}
+
+// —— ④ 数量 ——
+// 数量存 player.a.amt1…amt8（**不是** buyables 等级：买一次会同时 +1，生产会继续累积）
+function ADL_dimAmt(i) {
+	if (!player.a) return new Decimal(0)
+	const v = player.a["amt" + i]
+	return v === undefined ? new Decimal(0) : new Decimal(v)
+}
+function ADL_addDimAmt(i, x) {
+	if (!player.a) return
+	player.a["amt" + i] = ADL_dimAmt(i).add(x)
+}
+
+// —— 计数频率（Tkspd）——
+function ADL_tsPcs() {
+	return ADL_pcs("a", 31)
+}
+
+// 计数频率效果：直接乘在 8 个维度的产量上
+// ⚠️ 每级效果公式待 YG 给定；未给时恒 ×1（不凭空造数值）
+function ADL_tsMult() {
+	return new Decimal(1)
+}
+
+// —— 产量 ——
+// 单维产量（每秒）= 该维数量 × 计数频率
+function ADL_dimProd(i) {
+	if (i < 1 || i > ADL_DIM_COUNT) return new Decimal(0)
+	return ADL_dimAmt(i).times(ADL_tsMult())
+}
+
+// 主资源产量：A1D 生产反物质（mod.js 的 getPointGen 调它）
+function ADL_pointGen() {
+	return ADL_dimProd(1)
+}
+
+// 维度链：A2D→A1D … A8D→A7D。
+// 同一 tick 内先算完全部增量再统一累加，避免"同 tick 连锁加速"（A8D 的产出不会在同一 tick 里
+// 又被 A7D 拿去生产）。
+function ADL_produceDims(diff) {
+	const step = ADL_tsMult().times(new Decimal(diff))
+	const gains = []
+	for (let i = 2; i <= ADL_DIM_COUNT; i++) gains.push([i - 1, ADL_dimAmt(i).times(step)])
+	for (let k = 0; k < gains.length; k++) ADL_addDimAmt(gains[k][0], gains[k][1])
+}
+
+// —— 价格 / 购买 ——
+// 价格公式形式与参数均待 YG 给定；未给时返回 null（按钮禁用、界面显示「待定」）
+function ADL_dimCost(i) {
+	const d = ADL_DIM_DATA[i]
+	if (!d || d.start === null) return null
+	// TODO(YG)：参数到位后在这里实现价格公式
+	return null
+}
+
+function ADL_canBuyDim(i) {
+	const cost = ADL_dimCost(i)
+	if (cost === null) return false
+	return player.points.gte(cost)
+}
+
+// 买一次维度：扣钱 → 购买次数 +1（原生 addBuyables）→ 数量 +1
+// ⚠️ "买一次数量 +1" 是按经典 AD 的默认行为先这么写，待 YG 确认。
+function ADL_buyDim(i) {
+	const cost = ADL_dimCost(i)
+	if (cost === null || !ADL_canBuyDim(i)) return
+	player.points = player.points.sub(cost)
+	addBuyables("a", 10 + i, new Decimal(1))
+	ADL_addDimAmt(i, new Decimal(1))
+	updateBuyableTemp("a")
+}
+

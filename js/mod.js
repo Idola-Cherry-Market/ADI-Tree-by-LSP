@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.6",
+	num: "0.1.7",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.7</h3><br>
+		- 反物质层实装结构：8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。<br>
+		- 产量：A1D→反物质，A(n)D→A(n−1)D，8 个维度都 × Tkspd；数量存 amt1…amt8。<br>
+		- 价格与 Tkspd 效果数值待定：未给时按钮禁用、显示「待定」。<br>
 	<h3>v0.1.6</h3><br>
 		- 定稿：② effPcs / ③ pricePcs 保留取值函数（YG 允许自造），变化项一律写在函数体内，按「先加减 → 后乘除 → 再乘方」三段写；升级效果同规则。<br>
 		- sim 增加写法自检：禁止把变化项包成 xxxBonus / xxxReduction，三段标记缺失即报。<br>
