@@ -27,12 +27,16 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.14",
+	num: "0.1.15",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
-	<h3>v0.1.14</h3><br>
+	<h3>v0.1.15</h3><br>
+		- 新机制：星系 G —— 花 A8D，重置所有维度/Tkspd/DS/DB（反物质保留）。<br>
+		- Geffect1 = 0.01×G^1.25，Geffect2 = 1.01^G；Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2。<br>
+		- Tkspd 效果由 1.13^effpcs 改为 Tkspd_upg_effect^effpcs（G=0 时数值不变）。<br>
+<h3>v0.1.14</h3><br>
 		- DB 改为花费 A8D（不是反物质），线性项与平方项统一用价格购买数 costpcs。<br>
 		- DB 也重置 DSMult（归 1）；反物质归 0。<br>
 		- 新增保底：没有 A1D 又买不起 A1D 时，自动把反物质补到 1 个 A1D 的价格。<br>

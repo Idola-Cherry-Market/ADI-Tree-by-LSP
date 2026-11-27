@@ -438,16 +438,15 @@ function ADL_tsPcs() {
 	return ADL_pcs("a", 31)
 }
 
-// Tkspd 效果 = MultpP^effpcs（与维度倍率同构）
+// Tkspd 效果 = Tkspd_upg_effect^effpcs（v0.1.15：底数不再是纯 MultpP，而是星系加成后的 Tkspd_upg_effect）
+// 星系为 0 时 Tkspd_upg_effect = (MultpP + 0) × 1 = MultpP，与 v0.1.9 完全一致
 function ADL_tsMult() {
 	const effpcs = ADL_effPcs("a", 31)
 
-	// —— 第一步：加减（暂无）——
-
-	// —— 第二步：乘除（暂无）——
+	// —— 第一步：加减 / 第二步：乘除（在 ADL_tsUpgEffect 里：MultpP + Geffect1，再 × Geffect2）——
 
 	// —— 第三步：乘方 ——
-	let v = ADL_Tkspd_MultpP.pow(effpcs)
+	let v = ADL_tsUpgEffect().pow(effpcs)
 
 	return v
 }
@@ -700,6 +699,125 @@ function ADL_buyDB() {
 	addBuyables("a", ADL_DB_BUYABLE_ID, new Decimal(1))
 	updateBuyableTemp("a")
 	ADL_doDBReset()
+}
+
+// ============================================================
+// 星系 / Galaxy / G（YG 2026-11-27 定）
+//
+//   · 重置范围：**反物质维度（A1D–A8D，购买次数 + 生产累积） + Tickspeed + DS + DB**
+//       DS：dsMult 归 1（献祭次数 dsCount 只统计，保留）
+//       DB：购买次数归 0 → DBMult 归 1
+//       ⚠️ **反物质不重置**（YG 原文未列），所以星系后可以立刻用现有反物质重买维度
+//   · 保留：星系自己的购买次数、反物质
+//   · 花费：**A8D**（与 DB 同）；A8D 数量 ≥ Gcost 才能买
+//   · 价格：Gcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
+//       1 + 3 × costpcs + (1 + 0.2 × costpcs)^2  (Startcost 5 / Basecost 3 / Scalebase 0.2)
+//       两项都用**价格购买数**（与 DB 同口径；当前 pricePcs = pcs，数值无差别）
+//   · 效果（没有 MultpP）：
+//       Geffect1 = 0.01 × G^1.25
+//       Geffect2 = 1.01^G
+//       Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2     ← TkspdMultP = 1.13
+//       Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd 的有效购买数)
+// ============================================================
+
+const ADL_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32 DB / 33 星系）
+const ADL_G_Startcost = new Decimal(5)
+const ADL_G_Basecost = new Decimal(3)
+const ADL_G_Scalebase = new Decimal(0.2)
+const ADL_G_Eff1Coef = new Decimal(0.01)   // Geffect1 的系数
+const ADL_G_Eff1Exp = new Decimal(1.25)    // Geffect1 的指数
+const ADL_G_Eff2Base = new Decimal(1.01)   // Geffect2 的底数
+
+// 星系数量（效果读有效购买数；当前 effPcs = pcs）
+function ADL_gPcs() {
+	return ADL_effPcs("a", ADL_G_BUYABLE_ID)
+}
+
+// Gcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
+function ADL_gCost() {
+	const costpcs = ADL_pricePcs("a", ADL_G_BUYABLE_ID)
+
+	// —— 第一步：加减 / 第二步：乘除 ——
+	let v = ADL_G_Startcost.add(ADL_G_Basecost.times(costpcs))
+
+	// —— 第三步：乘方 ——
+	v = v.add(new Decimal(1).add(ADL_G_Scalebase.times(costpcs)).pow(2))
+
+	return v
+}
+
+// Geffect1 = 0.01 × G^1.25
+function ADL_geffect1() {
+	const G = ADL_gPcs()
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	let v = ADL_G_Eff1Coef.times(G.pow(ADL_G_Eff1Exp))
+
+	return v
+}
+
+// Geffect2 = 1.01^G
+function ADL_geffect2() {
+	const G = ADL_gPcs()
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	let v = ADL_G_Eff2Base.pow(G)
+
+	return v
+}
+
+// Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2
+function ADL_tsUpgEffect() {
+	// —— 第一步：加减 ——
+	let v = ADL_Tkspd_MultpP.add(ADL_geffect1())
+
+	// —— 第二步：乘除 ——
+	v = v.times(ADL_geffect2())
+
+	// —— 第三步：乘方（在 ADL_tsMult 里对 effpcs 做）——
+
+	return v
+}
+
+// 花的是 A8D：A8D 数量 ≥ Gcost 才能买
+function ADL_canBuyG() {
+	return ADL_dimAmt(8).gte(ADL_gCost())
+}
+
+// 星系的重置范围：所有维度 + Tkspd + DS + DB（反物质保留）
+function ADL_doGalaxyReset() {
+	// 反物质维度：购买次数 + 生产累积清零
+	for (let i = 1; i <= ADL_DIM_COUNT; i++) {
+		setBuyableAmount("a", ADL_dimBuyableId(i), new Decimal(0))
+		if (player.a) player.a["prod" + i] = new Decimal(0)
+	}
+
+	// Tickspeed
+	setBuyableAmount("a", 31, new Decimal(0))
+
+	// DB：购买次数清零 → DBMult 归 1
+	setBuyableAmount("a", ADL_DB_BUYABLE_ID, new Decimal(0))
+
+	// DS：倍率归 1（次数保留作统计）
+	if (player.a) player.a.dsMult = new Decimal(1)
+
+	updateBuyableTemp("a")
+}
+
+// 买一次星系：扣 A8D → 星系次数 +1 → 重置维度 / Tkspd / DS / DB（反物质与星系次数保留）
+function ADL_buyG() {
+	if (!ADL_canBuyG()) return
+	const cost = ADL_gCost()
+	setBuyableAmount("a", ADL_dimBuyableId(8), ADL_dimAmt(8).sub(cost))
+	addBuyables("a", ADL_G_BUYABLE_ID, new Decimal(1))
+	updateBuyableTemp("a")
+	ADL_doGalaxyReset()
 }
 
 // ============================================================

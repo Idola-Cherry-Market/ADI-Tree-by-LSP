@@ -99,6 +99,28 @@ addLayer("a", {
 					"\n花费 " + format(ADL_dbCost()) + " A8D"
 			},
 		},
+		// 星系：买一次重置维度 / Tkspd / DS / DB（反物质保留），提升 Tkspd 的底数
+		33: {
+			title: "G 星系",
+			tooltip: function () {
+				return "花费 A8D（不是反物质）<br>" +
+					"重置所有维度、Tickspeed、DS、DB（<b>反物质保留</b>）<br>" +
+					"Geffect1 = 0.01 × G^1.25<br>" +
+					"Geffect2 = 1.01^G<br>" +
+					"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
+					"Tkspd 效果 = Tkspd_upg_effect^effpcs<br>" +
+					"Gcost = 5 + 3 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
+					"已有 " + formatWhole(ADL_gPcs()) + " 个星系"
+			},
+			cost: function () { return ADL_gCost() },
+			canAfford: function () { return ADL_canBuyG() },
+			buy: function () { ADL_buyG() },
+			display: function () {
+				return "等级 " + formatWhole(ADL_gPcs()) +
+					"\n花费 " + format(ADL_gCost()) + " A8D" +
+					"\nTkspd底 ×" + format(ADL_tsUpgEffect())
+			},
+		},
 	}),
 
 	// 维度献祭（DS）：清 A1D–A7D 生产累积，换 A8D 倍率（公式见 core.js 的 ADL_dsMultGain）
@@ -129,7 +151,8 @@ addLayer("a", {
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
 						"计数频率效果：×" + format(ADL_tsMult()) + "<br>" +
 						"维度提升倍率 DBMult：×" + format(ADL_dbMult()) + "<br>" +
-						"献祭倍率 DSMult：×" + format(ADL_dsMult()) +
+						"献祭倍率 DSMult：×" + format(ADL_dsMult()) + "<br>" +
+						"星系：" + formatWhole(ADL_gPcs()) + " 个" +
 						"</div>"
 				}],
 				"blank",

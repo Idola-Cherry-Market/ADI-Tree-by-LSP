@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.14`**（层骨架 + 四类数量口径 + 维度/计数频率/献祭 DS/提升 DB + 保底）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.15`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -60,7 +60,7 @@
 
 - 维度：A1D–A8D。**A1D 生产反物质；A(n)D 生产 A(n−1)D**（A2D→A1D … A8D→A7D）。
 - **ADMult（维度倍率）= MultpP^effpcs**（v0.1.9，YG 给定）；**产量 = 数量 × ADMult × Tkspd**。主资源产量 `getPointGen()` = A1D 的产量。
-- **Tkspd（v0.1.9 实装）**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 2.5；效果 = `1.13^effpcs`，价格 = `1 × 20^costpcs × 2.5^((costpcs÷5)^1.7)`。
+- **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 2.5；**效果（v0.1.15 改）= `Tkspd_upg_effect^effpcs`**，其中 `Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2`（星系为 0 时就是 1.13，与原行为一致）；价格 = `1 × 20^costpcs × 2.5^((costpcs÷5)^1.7)`。
 - **价格（v0.1.8，YG 给定）**：`A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)`，`costpcs` = 价格购买数（`ADL_pricePcs`）。
   每维**单独声明**常量 + 单独价格函数（`ADL_A1Dcost` … `ADL_A8Dcost`），不共用参数表；`ADL_dimCost(i)` 只做转发。
 
@@ -95,6 +95,14 @@
   - 价格：`DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2` = `1 + 1.2×costpcs + (1 + 0.05×costpcs)^2`（**线性项与平方项都用价格购买数**，v0.1.14 按 YG 统一）。
   - 按钮是 buyable **id 32**（与 Tkspd 的 31 同一行）；存档直接用 `player.a.buyables[32]`。
   - 函数：`ADL_dbCost()` / `ADL_dbMult()` / `ADL_canBuyDB()` / `ADL_doDBReset()` / `ADL_buyDB()`；常量 `ADL_DB_BUYABLE_ID` / `_MultpP` / `_Startcost` / `_Basecost` / `_Scalebase`。
+- **星系 G（v0.1.15，YG 定）**：
+  - 花费 **A8D**：`A8D 数量 ≥ Gcost`。
+  - 重置范围：**所有维度（A1D–A8D） + Tkspd + DS（dsMult 归 1） + DB（购买次数归 0 → DBMult 归 1）**；**反物质保留**（YG 原文未列反物质，所以星系后能立刻用现有反物质重买维度）；星系自身次数与 dsCount 保留。
+  - 价格：`Gcost = 5 + 3 × costpcs + (1 + 0.2 × costpcs)^2`（两项都用价格购买数，与 DB 同口径）。
+  - 效果（**没有 MultpP**）：`Geffect1 = 0.01 × G^1.25`、`Geffect2 = 1.01^G`、`Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2`，只影响 Tkspd 底数，不影响维度倍率。
+  - G 取 `effPcs(33)`（效果读有效购买数；当前 = pcs）。
+  - 按钮是 buyable **id 33**（第 3 行：31 Tkspd / 32 DB / 33 星系）。
+  - 函数：`ADL_gPcs()` / `ADL_gCost()` / `ADL_geffect1()` / `ADL_geffect2()` / `ADL_tsUpgEffect()` / `ADL_canBuyG()` / `ADL_doGalaxyReset()` / `ADL_buyG()`；常量 `ADL_G_BUYABLE_ID` / `_Startcost` / `_Basecost` / `_Scalebase` / `_Eff1Coef` / `_Eff1Exp` / `_Eff2Base`。
 - **保底（v0.1.14，YG 定）**：`ADL_antiStall()`，在 a 层 `update()` 里**每 tick 先跑**。
   条件「A1D 数量 = 0 且反物质 < A1D 单价」→ 把反物质补到**正好 1 个 A1D 的价格**（只补钱，不代替玩家点购买）。
   DB 把反物质归 0 之后靠它在下一 tick 恢复，避免"没钱也没产量"的死锁；sim 里也有独立断言。

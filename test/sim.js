@@ -290,11 +290,62 @@ if (gameLayers.length === 0) {
   sandbox.ADL_antiStall();
   if (!p.points.eq(0)) fails.push("已有 A1D 时不该补反物质，实为 " + p.points.toString());
 
+  // ⑩ 星系 G：Gcost = 5 + 3×costpcs + (1 + 0.2×costpcs)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
+  resetDims();
+  p.a.buyables[33] = new Decimal(0);
+  p.a.buyables[31] = new Decimal(0);
+  if (!sandbox.ADL_gCost().eq(6)) fails.push("星系首价应为 6（5+1），实为 " + sandbox.ADL_gCost().toString());
+  p.a.buyables[33] = new Decimal(1);
+  const gC1 = new Decimal(5).add(new Decimal(3)).add(new Decimal(1.2).pow(2));   // 9.44
+  if (!sandbox.ADL_gCost().eq(gC1)) fails.push("星系第 2 个价格应为 " + gC1.toString() + "，实为 " + sandbox.ADL_gCost().toString());
+
+  // 星系为 0 时 Tkspd 底数仍 = 1.13（与 v0.1.14 行为一致）
+  p.a.buyables[33] = new Decimal(0);
+  if (!sandbox.ADL_tsUpgEffect().eq(new Decimal(1.13))) fails.push("G=0 时 Tkspd 底数应为 1.13，实为 " + sandbox.ADL_tsUpgEffect().toString());
+
+  // G=1：Geffect1 = 0.01，Geffect2 = 1.01 → 底数 (1.13+0.01)×1.01 = 1.1514
+  p.a.buyables[33] = new Decimal(1);
+  const g1 = new Decimal(0.01);
+  const g2 = new Decimal(1.01);
+  if (!sandbox.ADL_geffect1().eq(g1)) fails.push("Geffect1(G=1) 应为 0.01，实为 " + sandbox.ADL_geffect1().toString());
+  if (!sandbox.ADL_geffect2().eq(g2)) fails.push("Geffect2(G=1) 应为 1.01，实为 " + sandbox.ADL_geffect2().toString());
+  const tsBase = new Decimal(1.13).add(g1).times(g2);                            // 1.1514
+  if (!sandbox.ADL_tsUpgEffect().eq(tsBase)) fails.push("Tkspd_upg_effect 应为 (1.13+0.01)×1.01，实为 " + sandbox.ADL_tsUpgEffect().toString());
+
+  // Tkspd 效果 = 底数^effpcs（Tkspd 1 级 → 底数本身）
+  p.a.buyables[31] = new Decimal(1);
+  if (!sandbox.ADL_tsMult().eq(tsBase)) fails.push("Tkspd 1 级效果应为底数本身，实为 " + sandbox.ADL_tsMult().toString());
+  p.a.buyables[31] = new Decimal(2);
+  if (!sandbox.ADL_tsMult().eq(tsBase.pow(2))) fails.push("Tkspd 2 级效果应为底数^2，实为 " + sandbox.ADL_tsMult().toString());
+
+  // 卖/买星系的重置范围：维度 + Tkspd + DS + DB 全清，反物质与星系次数保留
+  p.a.buyables[11] = new Decimal(4);
+  p.a.prod2 = new Decimal(3);
+  p.a.buyables[24] = new Decimal(7);            // A8D 数量 7 ≥ 9.44? 不够，先给够
+  p.a.buyables[24] = new Decimal(20);
+  p.a.buyables[32] = new Decimal(3);            // DB 3 级
+  p.a.dsMult = new Decimal(2.5);
+  p.points = new Decimal("1e12");
+  if (!sandbox.ADL_canBuyG()) fails.push("A8D 充足时应能买星系");
+  sandbox.ADL_buyG();
+  if (!p.a.buyables[33].eq(2)) fails.push("买星系后次数应为 2，实为 " + p.a.buyables[33].toString());
+  if (!p.points.eq("1e12")) fails.push("买星系不该动反物质，实为 " + p.points.toString());
+  for (let i = 1; i <= 8; i++) {
+    const id = i <= 4 ? 10 + i : 20 + (i - 4);
+    if (!p.a.buyables[id].eq(0)) fails.push("买星系后 A" + i + "D 购买次数应清零");
+    if (!p.a["prod" + i].eq(0)) fails.push("买星系后 prod" + i + " 应清零");
+  }
+  if (!p.a.buyables[31].eq(0)) fails.push("买星系后 Tkspd 应清零");
+  if (!p.a.buyables[32].eq(0)) fails.push("买星系后 DB 次数应清零，实为 " + p.a.buyables[32].toString());
+  if (!sandbox.ADL_dbMult().eq(1)) fails.push("买星系后 DBMult 应归 1，实为 " + sandbox.ADL_dbMult().toString());
+  if (!p.a.dsMult.eq(1)) fails.push("买星系后 DSMult 应回到 1，实为 " + p.a.dsMult.toString());
+
   resetDims();
   p.a.dsMult = new Decimal(1);
   p.a.dsCount = new Decimal(0);
   p.a.buyables[32] = new Decimal(0);
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  p.a.buyables[33] = new Decimal(0);
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
@@ -315,6 +366,9 @@ function autoBuy() {
   // 维度提升：花 A8D，凑够就买（贪心策略，模拟只求不崩）
   let guardDb = 0;
   while (sandbox.ADL_canBuyDB() && guardDb++ < 10) sandbox.ADL_buyDB();
+  // 星系：同样是花 A8D，凑够就买（当前数值下 600s 内一般到不了，留给长跑用）
+  let guardG = 0;
+  while (sandbox.ADL_canBuyG() && guardG++ < 10) sandbox.ADL_buyG();
 }
 
 function snapshot() {
@@ -323,6 +377,7 @@ function snapshot() {
   const out = [];
   for (let i = 1; i <= 8; i++) out.push("A" + i + "D=" + sandbox.ADL_dimAmt(i).toString());
   out.push("DB=×" + sandbox.ADL_dbMult().toString() + "（" + p.a.buyables[32].toString() + " 次）");
+  out.push("星系 " + p.a.buyables[33].toString() + " 个（Tkspd底 ×" + sandbox.ADL_tsUpgEffect().toString() + "）");
   out.push("DSMult=×" + sandbox.ADL_dsMult().toString() + "（献祭 " + p.a.dsCount.toString() + " 次）");
   return out.join("  ");
 }
