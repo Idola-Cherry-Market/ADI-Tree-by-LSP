@@ -4565,12 +4565,16 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.17",
+	num: "0.1.18",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
-	<h3>v0.1.17</h3><br>
+	<h3>v0.1.18</h3><br>
+		- 快捷键 M = 一键买满（引擎原生 hotkeys，输入框内不会触发）。<br>
+		- 修正星系卡提示里过期的「反物质保留」文字。<br>
+		- HANDOFF 新增「数值 / 公式 / 文本位置索引」，方便手动调平衡与改文案。<br>
+<h3>v0.1.17</h3><br>
 		- 新增「一键买满」：用引擎 buyMaxBuyable 把 8 个维度和 Tkspd 各买到买不起为止。<br>
 		- 反物质页重排：Tkspd 加宽独立一行（右侧一键买满），8 个维度 4×2，DS/DB/星系隔开单独一行。<br>
 <h3>v0.1.16</h3><br>
@@ -5610,7 +5614,7 @@ function ADL_ui_text_a() {
 	return '<div class="side-note">' +
 		"<h3>反物质（AM）</h3>" +
 		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br>" +
-		"【一键买满】把 8 个维度与 Tkspd 各买到买不起为止（不含 DB / 星系这两个重置项）。<br><br>" +
+		"【一键买满】把 8 个维度与 Tkspd 各买到买不起为止（不含 DB / 星系这两个重置项）。快捷键 <b>M</b>。<br><br>" +
 		"<b>ADMult（维度倍率）</b><br>" +
 		"A[n]Dmult = MultpP^effpcs × DBMult<br>" +
 		"（A8D 再额外 × DSMult：A8Dmult = MultpP^effpcs × DBMult × DSMult）<br><br>" +
@@ -5942,6 +5946,16 @@ addLayer("a", {
 
 	layerShown() { return true },
 
+	// 快捷键：M = 一键买满（引擎原生 hotkeys，按键处理在 js/utils.js 的 document.onkeydown）
+	// 说明文字会出现在「信息 → 快捷键」里；在输入框打字时引擎会自动屏蔽
+	hotkeys: [
+		{
+			key: "m",
+			description: "M：一键买满（所有维度 + Tickspeed）",
+			onPress() { ADL_buyMaxAll() },
+		},
+	],
+
 	startData() {
 		// 生产累积存 prod1…prod8；数量不单独存（= 有效购买数 + 生产累积，见 core.js 的 ADL_dimAmt）
 		// dsMult = 上一次维度献祭拿到的倍率（初值 1 = 未献祭；0 会让 A8D 停产，见 core.js 注释）
@@ -6000,7 +6014,7 @@ addLayer("a", {
 			title: "G 星系",
 			tooltip: function () {
 				return "花费 A8D（不是反物质）<br>" +
-					"重置所有维度、Tickspeed、DS、DB（<b>反物质保留</b>）<br>" +
+					"重置所有维度、Tickspeed、DS、DB、<b>反物质（归 0）</b><br>" +
 					"Geffect1 = 0.01 × G^1.25<br>" +
 					"Geffect2 = 1.01^G<br>" +
 					"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +

@@ -50,6 +50,16 @@ addLayer("a", {
 
 	layerShown() { return true },
 
+	// 快捷键：M = 一键买满（引擎原生 hotkeys，按键处理在 js/utils.js 的 document.onkeydown）
+	// 说明文字会出现在「信息 → 快捷键」里；在输入框打字时引擎会自动屏蔽
+	hotkeys: [
+		{
+			key: "m",
+			description: "M：一键买满（所有维度 + Tickspeed）",
+			onPress() { ADL_buyMaxAll() },
+		},
+	],
+
 	startData() {
 		// 生产累积存 prod1…prod8；数量不单独存（= 有效购买数 + 生产累积，见 core.js 的 ADL_dimAmt）
 		// dsMult = 上一次维度献祭拿到的倍率（初值 1 = 未献祭；0 会让 A8D 停产，见 core.js 注释）
@@ -108,7 +118,7 @@ addLayer("a", {
 			title: "G 星系",
 			tooltip: function () {
 				return "花费 A8D（不是反物质）<br>" +
-					"重置所有维度、Tickspeed、DS、DB（<b>反物质保留</b>）<br>" +
+					"重置所有维度、Tickspeed、DS、DB、<b>反物质（归 0）</b><br>" +
 					"Geffect1 = 0.01 × G^1.25<br>" +
 					"Geffect2 = 1.01^G<br>" +
 					"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +

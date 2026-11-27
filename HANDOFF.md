@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.17`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.18`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -150,6 +150,78 @@
 
 **只能手写**（引擎没有对应物）：四类数量里的 `effPcs` / `pricePcs` / `amt`、各层价格与倍率公式、
 同 tick 快照式维度链（`ADL_produceDims`）、保底（`ADL_antiStall`）、献祭的局部重置（只清 prod1–7）。
+
+## 3.6 数值 / 公式 / 文本 位置索引（YG 亲自调平衡用）
+
+> 行号以 v0.1.18 为准，改过代码后会漂移；**以「函数名 / 常量名」为准搜索**最稳（VSCode 里 Ctrl+F 直接搜名字）。
+
+### 3.6.1 数值与公式——全在 `js/layers/core.js`
+
+| 要调的东西 | 常量 / 函数 | 行号 |
+|---|---|---|
+| 维度个数 | `ADL_DIM_COUNT` | 104 |
+| 买满循环上限（防死循环，非玩法数值） | `ADL_BUYMAX_LIMIT` | 107 |
+| 维度 ↔ 按钮 id 映射 | `ADL_dimBuyableId(i)` | 110 |
+| A1D 四个参数 | `ADL_A1D_MultpP`(2.125) / `_Startcost`(10) / `_Basecost`(1e2) / `_Basescale`(2) | 115–118 |
+| A1D 价格公式 | `ADL_A1Dcost()` | 121 |
+| A1D 倍率公式 | `ADL_A1Dmult()` | 136 |
+| A2D–A8D | 每组同构：4 个常量 + `ADL_A<n>Dcost()` + `ADL_A<n>Dmult()` | A2D 153 / A3D 190 / A4D 227 / A5D 264 / A6D 301 / A7D 338 / A8D 375 |
+| Tkspd 四个参数 | `ADL_Tkspd_MultpP`(1.13) / `_Startcost`(1) / `_Basecost`(20) / `_Basescale`(2.5) | 435–438 |
+| Tkspd 效果 | `ADL_tsMult()` = `Tkspd_upg_effect^effpcs` | 446 |
+| Tkspd 价格 | `ADL_tsCost()` | 458 |
+| 维度数量 = effPcs + 生产累积 | `ADL_dimAmt(i)` | 428 |
+| 产量 = 数量 × ADMult × Tkspd | `ADL_dimProd(i)` | 512 |
+| 主资源产量 | `ADL_pointGen()`（`mod.js` 的 `getPointGen` 调它） | 518 |
+| 维度链（同 tick 快照累加） | `ADL_produceDims(diff)` | 526 |
+| 价格 / 倍率分发（1–8 → 各自的函数） | `ADL_dimCost(i)` / `ADL_dimMult(i)` | 537 / 496 |
+| DS 两个常量 | `ADL_DS_LogDivisor`(10) / `ADL_DS_Exponent`(2) | 610–611 |
+| DS 倍率公式 | `ADL_dsMultGain()` = `(log10(A1D数量) ÷ 10)^2` | 622 |
+| DS 条件 / 执行（清哪些） | `ADL_canSacrifice()` / `ADL_doSacrifice()` | 638 / 644 |
+| DB 四个参数 | `ADL_DB_MultpP`(2.5) / `_Startcost`(1) / `_Basecost`(1.2) / `_Scalebase`(0.05) | 675–678 |
+| DB 价格 / 倍率 | `ADL_dbCost()` / `ADL_dbMult()` | 681 / 694 |
+| DB 与星系的重置范围（共用） | `ADL_resetLayerA(keepBuyableIds)` | 719 |
+| 星系六个参数 | `ADL_G_Startcost`(5) / `_Basecost`(3) / `_Scalebase`(0.2) / `_Eff1Coef`(0.01) / `_Eff1Exp`(1.25) / `_Eff2Base`(1.01) | 772–777 |
+| 星系价格 / 两个效果 | `ADL_gCost()` / `ADL_geffect1()` / `ADL_geffect2()` | 785 / 798 / 810 |
+| Tkspd 底数（星系加成后） | `ADL_tsUpgEffect()` | 824 |
+| 保底（没有 A1D 时补钱） | `ADL_antiStall()` | 866 |
+| 初始反物质 / 离线时长 | `modInfo.initialStartPoints` / `offlineLimit` | `js/mod.js:24–25` |
+
+**改「某一个维度」时只动它自己那组**：例如想把 A3D 变贵，只改 `ADL_A3D_Startcost/Basecost/Basescale` 和（需要时）`ADL_A3Dcost()` 的公式体，不会影响别的维度。
+
+### 3.6.2 文本（玩家能看到的字）
+
+| 玩家看到的字 | 位置 |
+|---|---|
+| 游戏名（浏览器标题 + 页顶） | `js/mod.js:6` `modInfo.name`（`js/utils.js:343` 赋给 document.title） |
+| 资源名「反物质」 | `js/mod.js:9` `pointsName` |
+| 作者 | `js/mod.js:8` |
+| 版本号 / 更新日志 | `js/mod.js:28` / `js/mod.js:34` |
+| 维度卡标题（A1D…A8D） | `js/layers/row1.js:19` |
+| 维度卡悬停提示 | `row1.js:20–23` |
+| 维度卡正文（数量/倍率/产量/价格） | `row1.js:28–35` |
+| Tkspd 卡 标题 / 提示 / 正文 | `row1.js:81` / `84–86` / `91–95` |
+| DB 卡 标题 / 提示 / 正文 | `row1.js:99` / `100–106` / `110–114` |
+| 星系卡 标题 / 提示 / 正文 | `row1.js:118` / `119–128` / `132–136` |
+| 一键买满按钮 标题 / 提示 / 正文 | `row1.js:145` / `146–148` / `149–151` |
+| 维度献祭 DS 按钮 标题 / 提示 / 正文 | `row1.js:156` / `157–161` / `162–165` |
+| 主页顶部数据行（反物质/产量/…） | `row1.js:174–185` |
+| 快捷键说明（M） | `row1.js:55–62` |
+| 反物质层「说明」页整页 | `js/layers/ui-text.js:61` `ADL_ui_text_a()` |
+| 侧边栏四层说明（Stat/Auto/NG/PU） | `ui-text.js:19 / 27 / 38 / 50` |
+| 树层说明（C/I/Rep/IC） | `ui-text.js:111 / 121 / 130 / 139` |
+| 统计页（反物质/每秒/游玩时间） | `js/layers/side.js:41–43` |
+| 侧边栏层名、节点 tooltip | `js/layers/side.js`（每层的 `name` / `tooltip`） |
+| 卡片尺寸/字号/间距等排版 | `css/mod.css`（只有排版，没有玩法数值） |
+
+### 3.6.3 改完必做
+
+1. `node --check <改过的文件>` —— 语法（引号写错会在这里被抓出来）
+2. `node test/sim.js` —— 三条自检 + 600s 无 NaN + 机制断言
+3. `python tools/build_mobile.py` —— **重新生成 `index-mobile.html`**，否则手机单文件版还是旧逻辑
+4. `node tools/verify.mjs` —— 浏览器冒烟（版本号自动读 mod.js）
+5. `git add -A && git commit` + 打 tag（版本号在 `js/mod.js:28`）
+
+**同步规则**：一条公式同时存在于三处——`core.js`（实现，唯一真相）→ `ui-text.js` 说明页（给玩家看）→ 本文件第 2 节（给下一位 AI 看）。数值冲突时以 `core.js` 的公式为准。
 
 ## 4. 已知问题 / 待办
 

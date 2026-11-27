@@ -27,12 +27,16 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.17",
+	num: "0.1.18",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
-	<h3>v0.1.17</h3><br>
+	<h3>v0.1.18</h3><br>
+		- 快捷键 M = 一键买满（引擎原生 hotkeys，输入框内不会触发）。<br>
+		- 修正星系卡提示里过期的「反物质保留」文字。<br>
+		- HANDOFF 新增「数值 / 公式 / 文本位置索引」，方便手动调平衡与改文案。<br>
+<h3>v0.1.17</h3><br>
 		- 新增「一键买满」：用引擎 buyMaxBuyable 把 8 个维度和 Tkspd 各买到买不起为止。<br>
 		- 反物质页重排：Tkspd 加宽独立一行（右侧一键买满），8 个维度 4×2，DS/DB/星系隔开单独一行。<br>
 <h3>v0.1.16</h3><br>
