@@ -203,6 +203,13 @@ if (gameLayers.length === 0) {
     const msg = tailBad(fn);
     if (msg) bad.push(msg);
   }
+  // MultpP^effpcs / Tkspd_upg_effect^effpcs 都是「来源倍率的幂」，归乘除步；
+  // ADMult 与 Tkspd 效果本身没有「对最终结果的乘方」→ 乘方步必须是空的。
+  for (const fn of ["ADL_A1Dmult", "ADL_A2Dmult", "ADL_A3Dmult", "ADL_A4Dmult",
+                    "ADL_A5Dmult", "ADL_A6Dmult", "ADL_A7Dmult", "ADL_A8Dmult", "ADL_tsMult"]) {
+    const msg = tailBad(fn);
+    if (msg) bad.push(msg);
+  }
   console.log("写法自检（变化项不包函数 + 加减→乘除→乘方 三段 + ADMult 的乘方只有 MultpP^effpcs）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));}
 
 // 机制自测：维度链、数量口径、产量（含倍率与 Tkspd）、价格。

@@ -27,11 +27,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.30",
+	num: "0.1.31",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.31</h3><br>
+		- 按 YG 的纠正再归位：<b>MultpP^effpcs 与 Tkspd_upg_effect^effpcs 都是「来源倍率的幂」，归入乘除步</b>（ADMult / Tkspd 效果本身没有对最终结果的乘方，乘方步留空）。数值不变。<br>
+		- sim 写法自检扩展到 8 个 ADMult 与 ADL_tsMult：第三步里不得出现幂运算，且乘除步必须含该幂。<br>
 	<h3>v0.1.30</h3><br>
 		- 按「作用域归位」重排：乘方作用于某个乘除来源时归<b>乘除</b>步，只有「对最终结果的乘方」留在乘方步（数值全部不变）。<br>
 		- 价格（8 个维度 + Tkspd）的 Basecost^pcs / Basescale^(…) 全部移到乘除步，乘方步留空；PU0.1 的 (…)²、TB 的 20×TB^0.5、Geffect1 的 0.01×G^1.25 同样归乘除。<br>
