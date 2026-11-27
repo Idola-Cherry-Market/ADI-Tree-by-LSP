@@ -152,11 +152,24 @@ addLayer("ng", {
 		return { unlocked: true, ngPoints: new Decimal(0) }
 	},
 
+	// NG 点是里程碑的解锁条件（YG 2026-11-27）。里程碑只增不减 → 达成后永久生效
+	milestones: {
+		11: {
+			requirementDescription: "1 NG 点",
+			effectDescription: "<br>无限（I）/ 复制品（Rep）/ 无限挑战（IC）开始显示<br>" +
+				"Nerf1.1、Nerf1.2 开始生效（效果待定）<br>" +
+				"PU2.1、PU2.2 开始显示（价格/效果待定）",
+			tooltip: "NG 点是里程碑的解锁条件，里程碑决定新内容是否生效。",
+			done() { return ADL_ngMilestone1() },
+		},
+	},
+
 	clickables: {
 		11: {
 			title: "NG 重置",
 			tooltip: function () {
-				return "清空 <b>stat / pu / ng 以外</b>的所有层级（反物质、挑战、无限、复制品、无限挑战、自动化）<br>" +
+				return "条件：<b>已购买当前所有 PU</b><br>" +
+					"清空 <b>stat / pu / ng 以外</b>的所有层级（反物质、挑战、无限、复制品、无限挑战、自动化）<br>" +
 					"获得 +" + formatWhole(ADL_NG_GAIN) + " NG 点<br>" +
 					"保留：游玩时间、历史最高反物质、已买的 PU、NG 点"
 			},
@@ -179,11 +192,21 @@ addLayer("ng", {
 					return '<div class="side-note">' +
 						"<b>NG 点：" + formatWhole(ADL_ngPoints()) + "</b><br>" +
 						"每次 NG 重置 +" + formatWhole(ADL_NG_GAIN) + " 个<br>" +
-						"<i>NG 点的用途待 YG 给定（目前只累计，不产生倍率）</i>" +
+						"<i>NG 点是里程碑的解锁条件（见下方里程碑）</i>" +
 						"</div>"
 				}],
 				"blank",
 				["clickable", 11],
+				"blank",
+				["display-text", function () {
+					if (ADL_canNG()) {
+						return '<div class="side-note"><b>条件已满足</b>：当前所有 PU 都已购买。</div>'
+					}
+					const miss = ADL_ngMissingPUs()
+					return '<div class="side-note"><b>条件未满足</b>：需要买完当前所有 PU' +
+						(miss.length ? "（还差 " + miss.length + " 个：PU" + miss.join(" / PU") + "）" : "") +
+						"</div>"
+				}],
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note">' +
@@ -195,8 +218,11 @@ addLayer("ng", {
 				}],
 				"blank",
 				["display-text", function () {
-					return '<div class="side-note"><i>门槛待 YG 给定：目前无条件可重置。</i></div>'
+					return '<div class="side-note"><h3>NG 里程碑</h3></div>'
 				}],
+				// 注意：tabFormat 里"无数据的组件"要写成裸字符串（如 "blank"），
+				// 写成 ["milestones"] 会被 column 当成"长度为 1 的数组"→ 什么都不渲染
+				"milestones",
 			],
 		},
 		"说明": {
@@ -259,6 +285,30 @@ addLayer("pu", {
 			currencyInternalName: "points",
 			currencyDisplayName: "反物质",
 		},
+		// PU2.1 / PU2.2：1 NG 点里程碑后**才开始显示**（YG 2026-11-27）。
+		// 价格与效果 YG 尚未给定：cost 用 Infinity 表示"待定"（买不了），
+		// 用 fullDisplay 自己排版，避免界面出现「Cost: Infinity」这种唬人的数字。
+		// 它们在 ADL_puGateIds() 里被 "cost 非有限 → 不参与 NG 门槛" 跳过，不会卡住 NG。
+		21: {
+			fullDisplay: function () {
+				return "<h3>PU2.1</h3><br>效果待定<br>价格待定"
+			},
+			tooltip: "PU2.1：达成「1 NG 点」里程碑后显示；价格与效果待 YG 给定",
+			cost: new Decimal(Infinity),
+			currencyInternalName: "points",
+			currencyDisplayName: "反物质",
+			unlocked: function () { return ADL_ngMilestone1() },
+		},
+		22: {
+			fullDisplay: function () {
+				return "<h3>PU2.2</h3><br>效果待定<br>价格待定"
+			},
+			tooltip: "PU2.2：达成「1 NG 点」里程碑后显示；价格与效果待 YG 给定",
+			cost: new Decimal(Infinity),
+			currencyInternalName: "points",
+			currencyDisplayName: "反物质",
+			unlocked: function () { return ADL_ngMilestone1() },
+		},
 	},
 
 	tabFormat: {
@@ -277,9 +327,13 @@ addLayer("pu", {
 				}],
 				"blank",
 				["row", [["upgrade", 11], ["upgrade", 12]]],
+				["row", [["upgrade", 21], ["upgrade", 22]]],
 				"blank",
 				["display-text", function () {
-					return '<div class="side-note"><i>价格是反物质（会被 DB / 星系重置），但买到的效果不会丢。</i></div>'
+					return '<div class="side-note">' +
+						"<i>价格是反物质（会被 DB / 星系重置），但买到的效果不会丢。</i>" +
+						(ADL_ngMilestone1() ? "<br><i>PU2.1 / PU2.2 已显示，价格与效果待 YG 给定。</i>" : "") +
+						"</div>"
 				}],
 			],
 		},

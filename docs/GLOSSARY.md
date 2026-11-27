@@ -36,12 +36,14 @@
 - 层 id、节点字母一经确定**不改名**（存档字段与兼容性绑定）；改显示名只改 `name`。
 - 侧边栏层的顺序由 `position` 决定（1→4）；树层的横排位置同样由 `position` 决定（0 起）。
 - 树连线由 `branches` 决定（纯视觉）：当前 `a → C / I`、`inf → Rep`、`rep → IC`。
+- **显示条件（v0.1.25）**：`inf` / `rep` / `ic` 三层在 **1 NG 点里程碑**达成前 `layerShown()` 返回 false（树上看不见、点不进去）；
+  `stat` / `auto` / `ng` / `pu` / `a` / `ch` 始终显示。
 
 ## 2. 挑战 / 里程碑
 
 | 中文名 | 英文名 | 简称 | 所属层 | 说明 |
 |---|---|---|---|---|
-| （待 YG 定） | | | | |
+| NG 里程碑 1 | NG Milestone 1 | NG1 | 新游戏 `ng` | 达成条件 **1 NG 点**；解锁：无限 / 复制品 / 无限挑战 三层显示、Nerf1.1 + Nerf1.2 生效、PU2.1 + PU2.2 显示 |
 
 约定：
 - 挑战用 `C<n>`（普通挑战）/ `IC<n>`（无限挑战），**不许写** `c13`、`13挑战` 这类混用形式。
@@ -67,11 +69,23 @@
 |---|---|---|---|
 | PU1.1 | 维度自强 | 1e67 反物质 | 所有维度的倍率 ×(1 + 0.2 × **自己的** effpcs)^2 × (1 + 0.05 × **同种维度的总有效购买数**)（目前 = A1D–A8D 的 effpcs 之和） |
 | PU1.2 | 历史之力 | 1.79e308 反物质 | 所有反物质维度的倍率 × (log10(历史最高反物质))^0.5，倍率显示在按钮上 |
+| PU2.1 | （待 YG 定） | （待定） | 效果待 YG 给定；**1 NG 点里程碑后显示**（现在卡片是占位，价格待定 → 不可购买） |
+| PU2.2 | （待 YG 定） | （待定） | 同上 |
 
 约定：
-- PU 编号 = 行×10+列（`11` = PU1.1、`12` = PU1.2）；id 一经确定不改（存档字段 `player.pu.upgrades`）。
-- 买断制：买一次永久生效；DB / 星系 / 后续新游戏都不清 `player.pu.upgrades`。
+- PU 编号 = 行×10+列（`11` = PU1.1、`12` = PU1.2、`21` = PU2.1、`22` = PU2.2）；id 一经确定不改（存档字段 `player.pu.upgrades`）。
+- 买断制：买一次永久生效；DB / 星系 / 新游戏 NG 都不清 `player.pu.upgrades`。
 - 花费走引擎原生 `currencyInternalName: "points"`（反物质），价格本身会被重置掉，效果不会。
+- **NG 门槛口径**：NG 要求「已购买当前所有 PU」= 当前**已显示且已定价**的 PU（价格待定的 PU2.x 用 `cost = Infinity` 表示，不参与门槛，否则会死锁）。
+
+### 2.3 削弱（Nerf）
+
+| 编号 | 简称 | 生效条件 | 削弱对象 / 效果 |
+|---|---|---|---|
+| Nerf1.1 | Nerf1.1 | **1 NG 点里程碑** | **待 YG 给定**（现在 `ADL_nerf11Mult()` 恒返回 ×1，未挂载到任何公式） |
+| Nerf1.2 | Nerf1.2 | **1 NG 点里程碑** | **待 YG 给定**（现在 `ADL_nerf12Mult()` 恒返回 ×1，未挂载到任何公式） |
+
+约定：Nerf 是「NG 解锁的削弱」，编号与 PU 同形（`1.1` = 第 1 批第 1 个）；YG 给出对象与公式后，只改 core.js 里对应函数体 + 把结果乘进被削弱的公式。
 - **永久统计项**（不属于任何层，`layerDataReset` 碰不到，永远不重置）：
   `player.timePlayed`（游玩时间）、`player.maxPoints`（历史最高反物质，由 `addedPlayerData` 建字段）。
 
@@ -131,6 +145,9 @@
 | `ADL_ngResetLayers()` | NG 要清哪些层（所有层 − stat/pu/ng − 树页） | `js/layers/core.js` |
 | `ADL_canNG()` | NG 重置门槛（当前无条件） | `js/layers/core.js` |
 | `ADL_doNGReset()` | 执行 NG 重置：NG 点 +1 → 逐层 `layerDataReset` → 反物质归 0 | `js/layers/core.js` |
+| `ADL_ngMilestone1()` | 是否达成「1 NG 点」里程碑（= NG 点 ≥ 1） | `js/layers/core.js` |
+| `ADL_puGateIds()` / `ADL_ngMissingPUs()` | NG 门槛要买哪些 PU / 还差哪些 | `js/layers/core.js` |
+| `ADL_nerf11Mult()` / `ADL_nerf12Mult()` | Nerf1.1 / Nerf1.2 的乘数（未给效果，现在恒 ×1） | `js/layers/core.js` |
 
 约定：
 - 一律写全名（如 `ADL_dimMult(i)`），不说「那个倍率函数」。

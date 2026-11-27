@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.24",
+	num: "0.1.25",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.25</h3><br>
+		- NG 门槛实装：<b>已购买当前所有 PU</b> 才能 NG；价格待定的 PU 不计入门槛（避免死锁），NG 页会写出还差哪几个。<br>
+		- NG 里程碑上线：<b>1 NG 点</b> → 无限 / 复制品 / 无限挑战 三层开始显示，Nerf1.1、Nerf1.2 开始生效，PU2.1、PU2.2 开始显示。<br>
+		- Nerf1.1 / Nerf1.2 与 PU2.1 / PU2.2 先做占位（效果/价格待 YG 给定），Nerf 现为 ×1 且未挂载到任何公式。<br>
 	<h3>v0.1.24</h3><br>
 		- 新游戏（NG）层实装：每次 NG 重置 <b>+1 NG 点</b>；重置 stat / pu / ng 之外的所有层级（反物质全部内容、挑战、无限、复制品、无限挑战、自动化），反物质归 0 由保底补回。<br>
 		- 保留项：游玩时间、历史最高反物质、已买的 PU、NG 点；NG 点存在 player.ng.ngPoints，任何重置都不减少。<br>

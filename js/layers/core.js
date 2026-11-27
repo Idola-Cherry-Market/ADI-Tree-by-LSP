@@ -1034,8 +1034,44 @@ function ADL_ngResetLayers() {
 	return out
 }
 
-// NG 门槛：YG 尚未给定 → 无条件可点（要加条件只改这里，按钮会自动跟着灰显/点亮）
+// NG 门槛（YG 2026-11-27 定）：**已购买当前所有 PU** 才能 NG。
+//   「当前所有 PU」= 现在已解锁、且**已定价**的 PU。用动态枚举而不是写死 11/12，
+//   以后 NG 解锁出 PU2.x（价格给定后）会自动被算进门槛。
+//   价格还没给的 PU（cost = Infinity，界面上标"待定"）不参与门槛 —— 否则会永久卡住无法 NG。
+function ADL_puGateIds() {
+	const out = []
+	const upg = layers.pu && layers.pu.upgrades
+	if (!upg) return out
+	for (const id in upg) {
+		const u = upg[id]
+		const visible = (typeof u.unlocked === "function") ? !!u.unlocked() : (u.unlocked !== false)
+		if (!visible) continue
+		const cost = (typeof u.cost === "function") ? u.cost() : u.cost
+		if (cost === undefined || cost === null) continue
+		if (!isFinite(Number(cost.toString()))) continue     // Infinity = 价格待定 → 不参与门槛
+		out.push(id)
+	}
+	return out
+}
+
+// 还差哪些 PU 没买（界面提示用；空数组 = 门槛已满足）
+function ADL_ngMissingPUs() {
+	const ids = ADL_puGateIds()
+	const out = []
+	for (let i = 0; i < ids.length; i++) {
+		if (!ADL_puHas(ids[i])) out.push(ids[i])
+	}
+	return out
+}
+
+// NG 门槛：当前所有（已定价的）PU 都买过了吗
 function ADL_canNG() {
+	if (!player.ng) return false
+	const ids = ADL_puGateIds()
+	if (ids.length === 0) return false
+	for (let i = 0; i < ids.length; i++) {
+		if (!ADL_puHas(ids[i])) return false
+	}
 	return true
 }
 
@@ -1058,6 +1094,32 @@ function ADL_doNGReset() {
 	updateBuyableTemp("a")
 
 	return true
+}
+
+// —— NG 里程碑（YG 2026-11-27）——
+// NG 点是里程碑的解锁条件，里程碑决定新内容是否生效；NG 点永不减少 → 里程碑只增不减。
+// 【里程碑 1】1 NG 点：
+//     · 无限（inf）/ 复制品（rep）/ 无限挑战（ic）三个层级开始显示
+//     · Nerf1.1 / Nerf1.2 开始生效
+//     · PU2.1 / PU2.2 开始显示
+const ADL_NG_MILESTONE_1 = new Decimal(1)
+
+function ADL_ngMilestone1() {
+	return ADL_ngPoints().gte(ADL_NG_MILESTONE_1)
+}
+
+// —— Nerf（削弱）——
+// YG：Nerf1.1 / Nerf1.2 在「1 NG 点」后开始生效；**削弱对象与效果 YG 尚未给定**。
+// 现在两个函数恒返回 ×1，且**没有挂载到任何公式**（= 达成里程碑目前不改变任何数值）。
+// YG 给出效果后：只改下面两个 return，再把它们乘进被削弱的那条公式里。
+function ADL_nerf11Mult() {
+	if (!ADL_ngMilestone1()) return new Decimal(1)
+	return new Decimal(1)      // ← 待 YG 给定效果
+}
+
+function ADL_nerf12Mult() {
+	if (!ADL_ngMilestone1()) return new Decimal(1)
+	return new Decimal(1)      // ← 待 YG 给定效果
 }
 
 // ============================================================

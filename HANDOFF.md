@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.24`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU + 新游戏 NG + 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 只加验证工具链（`tools/gates.ps1` + 本机运行时路径）；v0.1.23 = Tkspd 按钮显示每级倍率 + PU1.2 改成开平方；v0.1.24 = NG 层。
+> 当前版本 **`v0.1.25`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU + 新游戏 NG（门槛 / 里程碑 / Nerf·PU2 占位）+ 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 = 验证工具链（`tools/gates.ps1`）；v0.1.23 = Tkspd 每级倍率 + PU1.2 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛（买完所有 PU）+ 1 NG 点里程碑（解锁 inf/rep/ic 显示、Nerf1.x 生效占位、PU2.x 显示占位）。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -31,7 +31,7 @@
 
 **反物质层已可玩**（8 维 + 计数频率 + 维度献祭），其余层仍是页面骨架。
 
-- `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`）。统计页 = 只读数据（含永不重置的游玩时间 / 历史最高反物质）+ **测试倍速**按钮组；永久升级页 = **两个可买的升级**（PU1.1 / PU1.2，引擎原生 upgrades）；**新游戏页 = NG 点 + NG 重置按钮**（机制见 2.2）；自动化仍是占位页。
+- `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`）。统计页 = 只读数据（含永不重置的游玩时间 / 历史最高反物质）+ **测试倍速**按钮组；永久升级页 = PU1.1 / PU1.2 两个可买升级 + PU2.1 / PU2.2 占位卡（1 NG 点后出现）；**新游戏页 = NG 点 + NG 重置按钮 + NG 里程碑**（机制见 2.2）；自动化仍是占位页。
 - `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层；主页 = 数据行 + A1D–A8D/Tkspd 购买网格 + 维度献祭按钮）、挑战 `ch`（C，挑战清单待定）。
 - `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）、无限挑战 `ic`（IC），都是占位说明。
 - `js/layers/row3.js`：空（第 3 行未定）。
@@ -135,9 +135,14 @@
   统计页把这两个标了「（永不重置）」。
 - **待 YG 给的数值**：暂无（维度价格、倍率、Tkspd、献祭、提升都已接上）。
 
-### 2.2 新游戏 NG（v0.1.24，YG 定范围）
+### 2.2 新游戏 NG（v0.1.24 建，v0.1.25 加门槛与里程碑）
 
+- **定位（YG）**：NG 是贯穿整个游戏的重要机制——解锁**新层级**、**新削弱（Nerf）**、**新 PU**。判定一切的开关是 **NG 点里程碑**。
 - 触发：侧边栏「新游戏（`ng`）」页的 **NG 重置** 按钮（clickable id 11）；`type:"none"`，重置逻辑自己写在 `ADL_doNGReset`。
+- **门槛（v0.1.25）**：**已购买当前所有 PU** 才能重置。
+  - 「当前所有 PU」= 当前**已显示且已定价**的 PU，由 `ADL_puGateIds()` 动态枚举（不写死 11/12，以后 PU2.x 定价后自动计入）。
+  - **价格待定**的 PU（`cost = Infinity`，界面标"待定"）**不参与门槛**；否则「要 NG 点才显示 PU2」+「买完 PU2 才能 NG」会死锁。
+  - 还差哪几个由 `ADL_ngMissingPUs()` 给出，NG 页会写「还差 N 个：PU11 / PU12」。
 - 收益：**每次 +1 NG 点**（`ADL_NG_GAIN = 1`，定值不是公式）。NG 点存 `player.ng.ngPoints`，**永不减少**。
 - 重置范围：**只保留 stat / pu / ng**，其余**所有已注册层**逐层 `layerDataReset`（回到各自 `startData()`）——
   反物质层 `a`（维度购买次数 + 生产累积 + Tkspd + DS 的 dsMult/dsCount + DB 次数 + 星系次数）、
@@ -146,8 +151,20 @@
 - 反物质 `player.points` 不归任何层管 → 手动归 0，下一 tick 由保底补回 1 个 A1D 的价钱（与 DB / 星系同口径）。
 - 天然保留（不是层数据）：`player.timePlayed`、`player.maxPoints`、调试用的 `player.devSpeed`。
 - 每层重置后额外把 `activeChallenge` 置 null（引擎只在 `rowReset` 里做，`layerDataReset` 不管），避免以后实装挑战后卡在挑战里。
-- 函数：`ADL_ngPoints()` / `ADL_ngResetLayers()` / `ADL_canNG()` / `ADL_doNGReset()`；常量 `ADL_NG_GAIN` / `ADL_NG_KEEP_LAYERS`。
-- **YG 尚未给定**：NG 点的用途（目前只累计 + 显示，不产生任何倍率）、重置门槛（`ADL_canNG()` 现在恒为 true，即无条件可点）。
+- 函数：`ADL_ngPoints()` / `ADL_ngResetLayers()` / `ADL_canNG()` / `ADL_doNGReset()` / `ADL_puGateIds()` / `ADL_ngMissingPUs()` / `ADL_ngMilestone1()`；
+  常量 `ADL_NG_GAIN` / `ADL_NG_KEEP_LAYERS` / `ADL_NG_MILESTONE_1`。
+
+#### NG 里程碑（YG 2026-11-27）
+
+引擎原生 `milestones`（ng 层 `milestones` 11 + tabFormat 里的裸字符串 `"milestones"`）。
+NG 点只增不减 → 里程碑永久。
+
+| 里程碑 | 条件 | 解锁 |
+|---|---|---|
+| 1 | **1 NG 点** | ① `inf` / `rep` / `ic` 三层开始显示（`layerShown()` 接 `ADL_ngMilestone1()`）<br>② **Nerf1.1 / Nerf1.2 开始生效**<br>③ **PU2.1 / PU2.2 开始显示**（`unlocked: () => ADL_ngMilestone1()`） |
+
+- **Nerf 占位**：`ADL_nerf11Mult()` / `ADL_nerf12Mult()` 现在**恒返回 ×1 且未挂载到任何公式**——YG 尚未给削弱对象与效果，所以达成里程碑目前不改变任何数值。给效果后：改函数体 + 把结果乘进目标公式。
+- **PU2 占位**：`pu` 层 upgrades 21 / 22，`fullDisplay` 自绘（"效果待定 / 价格待定"），`cost = new Decimal(Infinity)` → 买不了、也不挡 NG 门槛。
 
 （暂无其它公式）
 
@@ -231,6 +248,9 @@
 | 历史最高反物质 | `ADL_maxPoints()` / `ADL_trackMaxPoints()`；字段在 `mod.js` 的 `addedPlayerData()` | core.js / mod.js |
 | **NG 每次获得的点数** | `ADL_NG_GAIN`(1) / `ADL_NG_KEEP_LAYERS`(["stat","pu","ng"]) | core.js NG 段 |
 | NG 点 / 重置范围 / 门槛 / 执行 | `ADL_ngPoints()` · `ADL_ngResetLayers()` · `ADL_canNG()` · `ADL_doNGReset()` | core.js NG 段 |
+| NG 门槛要买哪些 PU / 还差哪些 | `ADL_puGateIds()` · `ADL_ngMissingPUs()` | core.js NG 段 |
+| NG 里程碑 1 判定 | `ADL_ngMilestone1()`（常量 `ADL_NG_MILESTONE_1` = 1 NG 点） | core.js NG 段 |
+| Nerf1.1 / Nerf1.2 乘数（现恒 ×1，未挂载） | `ADL_nerf11Mult()` · `ADL_nerf12Mult()` | core.js NG 段 |
 | 初始反物质 / 离线时长 | `modInfo.initialStartPoints` / `offlineLimit` | `js/mod.js:24–25` |
 
 **改「某一个维度」时只动它自己那组**：例如想把 A3D 变贵，只改 `ADL_A3D_Startcost/Basecost/Basescale` 和（需要时）`ADL_A3Dcost()` 的公式体，不会影响别的维度。
@@ -261,6 +281,8 @@
 | 反物质页「测试倍速」提示（值 ≠ 1 才显示） | `js/layers/row1.js` 的 a 层主页数据行 |
 | 永久升级页（两个升级卡：标题/描述/价格） | `js/layers/side.js` 的 `pu` 层 `upgrades` 11/12 + `tabFormat` |
 | 新游戏页（NG 点显示 / 重置按钮 / 范围说明） | `js/layers/side.js` 的 `ng` 层 `clickables` 11 + `tabFormat` |
+| 新游戏里程碑卡（1 NG 点：解锁什么） | `js/layers/side.js` 的 `ng` 层 `milestones` 11 |
+| PU2.1 / PU2.2 占位卡（"效果待定 / 价格待定"） | `js/layers/side.js` 的 `pu` 层 `upgrades` 21 / 22 的 `fullDisplay` |
 | 新游戏「说明」页整页 | `js/layers/ui-text.js` `ADL_ui_text_ng()` |
 | 升级卡片尺寸/字号 | `css/mod.css` 的 `#upgrade-pu-11/12` |
 | **各层节点颜色** | 各层定义的 `color:` 字段：`row1.js`（AM 浅绿 / C 更浅的绿）、`row2.js`（I 土黄 / Rep 天蓝 / IC 更浅的土黄）、`side.js`（NG 白 / PU 灰；Stat、Auto 未改） |
@@ -280,7 +302,7 @@
 ## 4. 已知问题 / 待办
 
 - **等 YG 给下一批内容**：挑战清单（C）、无限重置与 IP（I）、复制品（Rep）、无限挑战（IC）、自动化开关（Auto）。
-- **NG 还差两块 YG 输入**：NG 点的用途（现在只累计、不产生倍率）、重置门槛（现在无条件可点）。
+- **NG 这条链还差 YG 三块**：① Nerf1.1 / Nerf1.2 的削弱对象与效果（现恒 ×1、未挂载）；② PU2.1 / PU2.2 的价格与效果（现为占位卡，`cost = Infinity`）；③ 后续 NG 点里程碑档位（现只有 1 点这一档）。
 - 9 个层仍全是 `type:"none"`；拿到数值后按机制改成原生 `normal`/`static`/`prestige`（`type:"none"` 的 `doReset` 引擎会早退）。
 - 骨架阶段的占位项（等 YG 给内容后替换）：`winText`、`changelog`。
 - 旧项目的已知问题（NG 第 3 次卡住、PU2.x 无效果、C13 文本占位等）**不属于本项目**——重建后按 YG 新给的机制重新判定。
@@ -385,3 +407,6 @@
 21. **`changelog` / `winText` 这类模板字符串里禁写反引号**：写 `` `.git` `` 会把模板字符串提前结束，后半截变成
     tagged template，**`node --check` 照样通过**（语法合法！），只有浏览器关会炸出
     `TypeError: "<h1>更新日志…" is not a function` + `changelog is not defined`。改文案后一定跑第三关。
+22. **`tabFormat` 里「无数据的组件」必须写成裸字符串**：`"milestones"` / `"blank"` 对，写成 `["milestones"]` 会被
+    `column` 组件当成「长度为 1 的数组」→ **什么都不渲染、也不报错**（v0.1.25 踩过：NG 里程碑区一片空白）。
+    带数据的才写 `[组件名, 数据]` 或 `[组件名, 数据, 样式]`。

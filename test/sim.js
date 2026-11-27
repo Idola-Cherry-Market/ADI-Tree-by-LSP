@@ -481,7 +481,35 @@ if (gameLayers.length === 0) {
     fails.push("NG 重置范围不该包含 stat/pu/ng：" + ngIds.join(","));
   }
 
+  // 门槛：必须买完「当前所有 PU」
+  p.pu.upgrades = [11];
+  if (sandbox.ADL_canNG()) fails.push("只买 PU1.1 时不该允许 NG");
+  if (sandbox.ADL_ngMissingPUs().join(",") !== "12") fails.push("还差的 PU 应只有 12，实为 " + sandbox.ADL_ngMissingPUs().join(","));
+  p.pu.upgrades = [11, 12];
+  if (!sandbox.ADL_canNG()) fails.push("PU1.1 + PU1.2 全买后应允许 NG");
+  if (sandbox.ADL_ngMissingPUs().length !== 0) fails.push("PU 全买后不该还有缺的 PU");
+  // 价格待定（cost = Infinity）的 PU2.x 不参与门槛，否则会永久卡住 NG
+  if (sandbox.ADL_puGateIds().indexOf("21") >= 0 || sandbox.ADL_puGateIds().indexOf("22") >= 0) {
+    fails.push("价格待定的 PU2.x 不该参与 NG 门槛：" + sandbox.ADL_puGateIds().join(","));
+  }
+
+  // 里程碑 1：0 NG 点时不显示 inf/rep/ic、PU2.x 不出现、Nerf 占位恒 ×1
+  if (sandbox.ADL_ngMilestone1()) fails.push("0 NG 点不该达成里程碑 1");
+  if (layers.inf.layerShown() || layers.rep.layerShown() || layers.ic.layerShown()) {
+    fails.push("0 NG 点时 inf/rep/ic 不该显示");
+  }
+  if (layers.pu.upgrades[21].unlocked()) fails.push("0 NG 点时 PU2.1 不该显示");
+  if (!sandbox.ADL_nerf11Mult().eq(1) || !sandbox.ADL_nerf12Mult().eq(1)) fails.push("Nerf1.1/1.2 占位应恒为 ×1");
+
   sandbox.ADL_doNGReset();
+  // 1 NG 点里程碑：三层开始显示 + PU2.x 卡片出现
+  if (!sandbox.ADL_ngMilestone1()) fails.push("1 NG 点应达成里程碑 1");
+  if (!layers.inf.layerShown() || !layers.rep.layerShown() || !layers.ic.layerShown()) {
+    fails.push("1 NG 点后 inf/rep/ic 应显示");
+  }
+  if (!layers.pu.upgrades[21].unlocked() || !layers.pu.upgrades[22].unlocked()) {
+    fails.push("1 NG 点后 PU2.1/PU2.2 应显示");
+  }
   if (!sandbox.ADL_ngPoints().eq(1)) fails.push("首次 NG 重置后 NG 点应为 1，实为 " + sandbox.ADL_ngPoints().toString());
   if (!p.points.eq(0)) fails.push("NG 重置后反物质应归 0，实为 " + p.points.toString());
   if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.buyables[32].eq(0) || !p.a.buyables[33].eq(0)) {

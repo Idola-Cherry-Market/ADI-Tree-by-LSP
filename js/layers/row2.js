@@ -19,7 +19,8 @@ addLayer("inf", {
 	type: "none",
 	tooltip: "无限 · 机制待定",
 
-	layerShown() { return true },
+	// 1 NG 点里程碑后才显示（YG 2026-11-27）
+	layerShown() { return ADL_ngMilestone1() },
 
 	startData() {
 		return { unlocked: true }
@@ -64,7 +65,8 @@ addLayer("rep", {
 	// "Rep" 三个字母在 100px 圆里贴着边，略缩字号（纯排版）
 	nodeStyle: { "font-size": "30px" },
 
-	layerShown() { return true },
+	// 1 NG 点里程碑后才显示（YG 2026-11-27）
+	layerShown() { return ADL_ngMilestone1() },
 
 	startData() {
 		return { unlocked: true }
@@ -105,7 +107,8 @@ addLayer("ic", {
 	type: "none",
 	tooltip: "无限挑战 · 清单待定",
 
-	layerShown() { return true },
+	// 1 NG 点里程碑后才显示（YG 2026-11-27）
+	layerShown() { return ADL_ngMilestone1() },
 
 	startData() {
 		return { unlocked: true }
