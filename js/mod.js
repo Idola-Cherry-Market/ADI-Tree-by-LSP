@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.23",
+	num: "0.1.24",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.24</h3><br>
+		- 新游戏（NG）层实装：每次 NG 重置 <b>+1 NG 点</b>；重置 stat / pu / ng 之外的所有层级（反物质全部内容、挑战、无限、复制品、无限挑战、自动化），反物质归 0 由保底补回。<br>
+		- 保留项：游玩时间、历史最高反物质、已买的 PU、NG 点；NG 点存在 player.ng.ngPoints，任何重置都不减少。<br>
+		- NG 点的用途与重置门槛 YG 尚未给定——目前只累计显示、无条件可点。<br>
 	<h3>v0.1.23</h3><br>
 		- Tickspeed 按钮新增一行「每个有效购买数 ×Tkspd_upg_effect」，悬停提示同步说明每级倍率。<br>
 		- PU1.2 效果改为 (log10(历史最高反物质))^0.5（原来直接取 log10）。<br>

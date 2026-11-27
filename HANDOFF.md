@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.23`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU + 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 只加验证工具链（`tools/gates.ps1` + 本机运行时路径）；v0.1.23 = Tkspd 按钮显示每级倍率 + PU1.2 改成开平方。
+> 当前版本 **`v0.1.24`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU + 新游戏 NG + 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 只加验证工具链（`tools/gates.ps1` + 本机运行时路径）；v0.1.23 = Tkspd 按钮显示每级倍率 + PU1.2 改成开平方；v0.1.24 = NG 层。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -31,7 +31,7 @@
 
 **反物质层已可玩**（8 维 + 计数频率 + 维度献祭），其余层仍是页面骨架。
 
-- `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`）。统计页 = 只读数据（含永不重置的游玩时间 / 历史最高反物质）+ **测试倍速**按钮组；永久升级页 = **两个可买的升级**（PU1.1 / PU1.2，引擎原生 upgrades）；自动化与新游戏仍是占位页。
+- `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`）。统计页 = 只读数据（含永不重置的游玩时间 / 历史最高反物质）+ **测试倍速**按钮组；永久升级页 = **两个可买的升级**（PU1.1 / PU1.2，引擎原生 upgrades）；**新游戏页 = NG 点 + NG 重置按钮**（机制见 2.2）；自动化仍是占位页。
 - `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层；主页 = 数据行 + A1D–A8D/Tkspd 购买网格 + 维度献祭按钮）、挑战 `ch`（C，挑战清单待定）。
 - `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）、无限挑战 `ic`（IC），都是占位说明。
 - `js/layers/row3.js`：空（第 3 行未定）。
@@ -135,6 +135,20 @@
   统计页把这两个标了「（永不重置）」。
 - **待 YG 给的数值**：暂无（维度价格、倍率、Tkspd、献祭、提升都已接上）。
 
+### 2.2 新游戏 NG（v0.1.24，YG 定范围）
+
+- 触发：侧边栏「新游戏（`ng`）」页的 **NG 重置** 按钮（clickable id 11）；`type:"none"`，重置逻辑自己写在 `ADL_doNGReset`。
+- 收益：**每次 +1 NG 点**（`ADL_NG_GAIN = 1`，定值不是公式）。NG 点存 `player.ng.ngPoints`，**永不减少**。
+- 重置范围：**只保留 stat / pu / ng**，其余**所有已注册层**逐层 `layerDataReset`（回到各自 `startData()`）——
+  反物质层 `a`（维度购买次数 + 生产累积 + Tkspd + DS 的 dsMult/dsCount + DB 次数 + 星系次数）、
+  挑战 `ch`、无限 `inf`、复制品 `rep`、无限挑战 `ic`、自动化 `auto`。
+  判据是「除保留层以外全部」，所以**以后新加的层会自动进 NG 重置范围**（`ADL_ngResetLayers()`）。
+- 反物质 `player.points` 不归任何层管 → 手动归 0，下一 tick 由保底补回 1 个 A1D 的价钱（与 DB / 星系同口径）。
+- 天然保留（不是层数据）：`player.timePlayed`、`player.maxPoints`、调试用的 `player.devSpeed`。
+- 每层重置后额外把 `activeChallenge` 置 null（引擎只在 `rowReset` 里做，`layerDataReset` 不管），避免以后实装挑战后卡在挑战里。
+- 函数：`ADL_ngPoints()` / `ADL_ngResetLayers()` / `ADL_canNG()` / `ADL_doNGReset()`；常量 `ADL_NG_GAIN` / `ADL_NG_KEEP_LAYERS`。
+- **YG 尚未给定**：NG 点的用途（目前只累计 + 显示，不产生任何倍率）、重置门槛（`ADL_canNG()` 现在恒为 true，即无条件可点）。
+
 （暂无其它公式）
 
 ## 3.5 原生函数使用清单（v0.1.16 全量审查）
@@ -215,6 +229,8 @@
 | PU 效果函数 | `ADL_pu11Mult(i)` / `ADL_pu11AllFactor()` / `ADL_pu12Effect()` / `ADL_pu12Mult()` / `ADL_puHas(id)` | core.js PU 段 |
 | 同种维度总有效购买数 | `ADL_dimTotalEffPcs()`（目前 = A1D–A8D 的 effpcs 之和） | core.js PU 段 |
 | 历史最高反物质 | `ADL_maxPoints()` / `ADL_trackMaxPoints()`；字段在 `mod.js` 的 `addedPlayerData()` | core.js / mod.js |
+| **NG 每次获得的点数** | `ADL_NG_GAIN`(1) / `ADL_NG_KEEP_LAYERS`(["stat","pu","ng"]) | core.js NG 段 |
+| NG 点 / 重置范围 / 门槛 / 执行 | `ADL_ngPoints()` · `ADL_ngResetLayers()` · `ADL_canNG()` · `ADL_doNGReset()` | core.js NG 段 |
 | 初始反物质 / 离线时长 | `modInfo.initialStartPoints` / `offlineLimit` | `js/mod.js:24–25` |
 
 **改「某一个维度」时只动它自己那组**：例如想把 A3D 变贵，只改 `ADL_A3D_Startcost/Basecost/Basescale` 和（需要时）`ADL_A3Dcost()` 的公式体，不会影响别的维度。
@@ -244,6 +260,8 @@
 | 统计页倍速区（按钮 11–18 + 文案 + 快捷键） | `js/layers/side.js` 的 stat 层 `clickables` / `hotkeys` / `tabFormat` |
 | 反物质页「测试倍速」提示（值 ≠ 1 才显示） | `js/layers/row1.js` 的 a 层主页数据行 |
 | 永久升级页（两个升级卡：标题/描述/价格） | `js/layers/side.js` 的 `pu` 层 `upgrades` 11/12 + `tabFormat` |
+| 新游戏页（NG 点显示 / 重置按钮 / 范围说明） | `js/layers/side.js` 的 `ng` 层 `clickables` 11 + `tabFormat` |
+| 新游戏「说明」页整页 | `js/layers/ui-text.js` `ADL_ui_text_ng()` |
 | 升级卡片尺寸/字号 | `css/mod.css` 的 `#upgrade-pu-11/12` |
 | **各层节点颜色** | 各层定义的 `color:` 字段：`row1.js`（AM 浅绿 / C 更浅的绿）、`row2.js`（I 土黄 / Rep 天蓝 / IC 更浅的土黄）、`side.js`（NG 白 / PU 灰；Stat、Auto 未改） |
 | 侧边栏层名、节点 tooltip | `js/layers/side.js`（每层的 `name` / `tooltip`） |
@@ -261,7 +279,8 @@
 
 ## 4. 已知问题 / 待办
 
-- **等 YG 给下一批内容**：挑战清单、无限重置与 IP、复制品、IC、侧边栏四层；以及挑战清单、无限重置与 IP、复制品、IC、侧边栏四层的实际内容。
+- **等 YG 给下一批内容**：挑战清单（C）、无限重置与 IP（I）、复制品（Rep）、无限挑战（IC）、自动化开关（Auto）。
+- **NG 还差两块 YG 输入**：NG 点的用途（现在只累计、不产生倍率）、重置门槛（现在无条件可点）。
 - 9 个层仍全是 `type:"none"`；拿到数值后按机制改成原生 `normal`/`static`/`prestige`（`type:"none"` 的 `doReset` 引擎会早退）。
 - 骨架阶段的占位项（等 YG 给内容后替换）：`winText`、`changelog`。
 - 旧项目的已知问题（NG 第 3 次卡住、PU2.x 无效果、C13 文本占位等）**不属于本项目**——重建后按 YG 新给的机制重新判定。

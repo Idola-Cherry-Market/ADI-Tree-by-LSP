@@ -27,6 +27,7 @@ let playerRef = null;
 const sandbox = {
   Decimal, console, Math, Number, Object, Array, JSON, String, Boolean,
   addLayer(id, def) { layers[id] = def; },
+  layers,      // 引擎里 layers 是全局（js/layers.js）；层代码要枚举层级（如 NG 重置）时得能拿到它
   tmp: {},
   player: null,
 
@@ -89,6 +90,10 @@ const sandbox = {
 
     if (p.buyables) for (const id in p.buyables) p.buyables[id] = new Decimal(0);
     if (p.clickables) for (const id in p.clickables) p.clickables[id] = 0;
+    // 引擎还会清这三样（game.js:154–156），sim 跟着对齐，NG 重置才测得出"挑战/升级被清干净"
+    p.upgrades = [];
+    p.milestones = [];
+    p.achievements = [];
 
     for (const k in saved) p[k] = saved[k];
   },
@@ -454,6 +459,46 @@ if (gameLayers.length === 0) {
   if (!p.timePlayed) { /* 游玩时间由引擎 addTime 累加，这里只确认字段存在 */ }
   if (p.timePlayed === undefined) fails.push("游玩时间字段不该被删掉");
 
+  // ⑬ 新游戏 NG：每次 +1 NG 点；只保留 stat / pu / ng，其余层全部回到初始状态
+  resetDims();
+  p.a.buyables[11] = new Decimal(4);
+  p.a.buyables[24] = new Decimal(9);
+  p.a.buyables[31] = new Decimal(5);          // Tkspd
+  p.a.buyables[32] = new Decimal(2);          // DB
+  p.a.buyables[33] = new Decimal(1);          // 星系
+  p.a.prod3 = new Decimal(7);
+  p.a.dsMult = new Decimal(3.5);
+  p.a.dsCount = new Decimal(2);
+  p.pu.upgrades = [11, 12];
+  p.maxPoints = new Decimal("1e100");
+  p.timePlayed = 1234;
+  p.ng.ngPoints = new Decimal(0);
+  p.points = new Decimal("1e30");
+
+  const ngIds = sandbox.ADL_ngResetLayers();
+  if (ngIds.indexOf("a") < 0) fails.push("NG 重置范围应包含反物质层 a");
+  if (ngIds.indexOf("pu") >= 0 || ngIds.indexOf("ng") >= 0 || ngIds.indexOf("stat") >= 0) {
+    fails.push("NG 重置范围不该包含 stat/pu/ng：" + ngIds.join(","));
+  }
+
+  sandbox.ADL_doNGReset();
+  if (!sandbox.ADL_ngPoints().eq(1)) fails.push("首次 NG 重置后 NG 点应为 1，实为 " + sandbox.ADL_ngPoints().toString());
+  if (!p.points.eq(0)) fails.push("NG 重置后反物质应归 0，实为 " + p.points.toString());
+  if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.buyables[32].eq(0) || !p.a.buyables[33].eq(0)) {
+    fails.push("NG 重置后 a 层购买次数应全为 0");
+  }
+  if (!p.a.prod3.eq(0)) fails.push("NG 重置后生产累积应归 0，实为 " + p.a.prod3.toString());
+  if (!p.a.dsMult.eq(1)) fails.push("NG 重置后 DSMult 应回 1，实为 " + p.a.dsMult.toString());
+  if (!p.a.dsCount.eq(0)) fails.push("NG 重置后献祭次数应归 0，实为 " + p.a.dsCount.toString());
+  if (!p.pu.upgrades.includes(11) || !p.pu.upgrades.includes(12)) fails.push("NG 重置不该清 PU 的购买记录");
+  if (!sandbox.ADL_maxPoints().eq("1e100")) fails.push("NG 重置不该清历史最高反物质，实为 " + sandbox.ADL_maxPoints().toString());
+  if (p.timePlayed !== 1234) fails.push("NG 重置不该清游玩时间，实为 " + p.timePlayed);
+  if (!sandbox.ADL_pu12Mult().eq(10)) fails.push("NG 重置后 PU1.2 应仍生效（×10），实为 " + sandbox.ADL_pu12Mult().toString());
+
+  sandbox.ADL_doNGReset();
+  if (!sandbox.ADL_ngPoints().eq(2)) fails.push("第二次 NG 重置后 NG 点应为 2，实为 " + sandbox.ADL_ngPoints().toString());
+  p.ng.ngPoints = new Decimal(0);
+
   resetDims();
   p.pu.upgrades = [];
   p.maxPoints = new Decimal(0);
@@ -464,7 +509,7 @@ if (gameLayers.length === 0) {
   p.a.dsCount = new Decimal(0);
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[33] = new Decimal(0);
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / 永久升级）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / 永久升级 / 新游戏 NG）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);

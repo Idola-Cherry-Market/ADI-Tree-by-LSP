@@ -4642,11 +4642,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.23",
+	num: "0.1.24",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.24</h3><br>
+		- 新游戏（NG）层实装：每次 NG 重置 <b>+1 NG 点</b>；重置 stat / pu / ng 之外的所有层级（反物质全部内容、挑战、无限、复制品、无限挑战、自动化），反物质归 0 由保底补回。<br>
+		- 保留项：游玩时间、历史最高反物质、已买的 PU、NG 点；NG 点存在 player.ng.ngPoints，任何重置都不减少。<br>
+		- NG 点的用途与重置门槛 YG 尚未给定——目前只累计显示、无条件可点。<br>
 	<h3>v0.1.23</h3><br>
 		- Tickspeed 按钮新增一行「每个有效购买数 ×Tkspd_upg_effect」，悬停提示同步说明每级倍率。<br>
 		- PU1.2 效果改为 (log10(历史最高反物质))^0.5（原来直接取 log10）。<br>
@@ -5775,6 +5779,67 @@ function ADL_antiStall() {
 }
 
 // ============================================================
+// 新游戏 / New Game / NG（YG 2026-11-27 定）
+//
+//   收益：每次 NG 重置 **+1 个 NG 点**（ADL_NG_GAIN = 1，不是公式；YG 原话「获得一个NG点」）
+//   重置范围：**只保留** 统计（stat）/ 永久升级（pu）/ 新游戏（ng），
+//             其余所有已注册层（反物质 a、挑战 ch、无限 inf、复制品 rep、无限挑战 ic、自动化 auto）
+//             一律用引擎原生 `layerDataReset` 复原到各自 startData()。
+//   反物质 player.points 不属于任何层数据，单独归 0；下一 tick 由 ADL_antiStall 补回 1 个 A1D 的价钱。
+//   player 根字段（timePlayed / maxPoints）与调试用的 player.devSpeed 不归任何层管 → 天然保留。
+//
+//   NG 点存在 player.ng.ngPoints（不放进任何被重置的层，所以重置碰不到它）。
+//   **NG 点的用途 YG 尚未给定** → 目前只累计 + 显示，不接任何倍率。
+//   **门槛 YG 尚未给定** → 目前无条件可点（要加条件只改 ADL_canNG）。
+// ============================================================
+
+const ADL_NG_GAIN = new Decimal(1)                       // 每次 NG 重置获得的 NG 点
+const ADL_NG_KEEP_LAYERS = ["stat", "pu", "ng"]          // 只保留这三层
+
+// NG 点（player.ng.ngPoints，初值 0；永不因任何重置减少）
+function ADL_ngPoints() {
+	if (!player.ng || player.ng.ngPoints === undefined) return new Decimal(0)
+	return new Decimal(player.ng.ngPoints)
+}
+
+// 会被 NG 重置清空的层：所有已注册层 − 保留层 − 树页（tree-tab 不是玩法层）
+function ADL_ngResetLayers() {
+	const out = []
+	for (const id in layers) {
+		if (ADL_NG_KEEP_LAYERS.indexOf(id) >= 0) continue
+		if (id.indexOf("tree") === 0) continue
+		out.push(id)
+	}
+	return out
+}
+
+// NG 门槛：YG 尚未给定 → 无条件可点（要加条件只改这里，按钮会自动跟着灰显/点亮）
+function ADL_canNG() {
+	return true
+}
+
+// 执行 NG 重置：先加 NG 点（点存在不会被重置的 ng 层里），再逐层复原，最后清反物质
+function ADL_doNGReset() {
+	if (!player.ng) return false
+
+	player.ng.ngPoints = ADL_ngPoints().add(ADL_NG_GAIN)
+
+	const ids = ADL_ngResetLayers()
+	for (let i = 0; i < ids.length; i++) {
+		layerDataReset(ids[i])
+		// 层数据复原不会清 activeChallenge（引擎只在 rowReset 里清），这里跟着清，避免重置后卡在挑战里
+		if (player[ids[i]] && player[ids[i]].activeChallenge !== undefined) {
+			player[ids[i]].activeChallenge = null
+		}
+	}
+
+	player.points = new Decimal(0)     // 反物质归 0（下一 tick 保底补回 1 个 A1D 的价钱）
+	updateBuyableTemp("a")
+
+	return true
+}
+
+// ============================================================
 // 测试用 · 游戏倍速 / Game Speed（调试工具，不是玩法内容，不计入平衡）
 //
 //   直接复用引擎原生 `player.devSpeed`（js/game.js:419：`if (player.devSpeed) diff *= player.devSpeed`），
@@ -5886,12 +5951,15 @@ function ADL_ui_text_auto() {
 function ADL_ui_text_ng() {
 	return '<div class="side-note">' +
 		"<h3>新游戏（NG）</h3>" +
-		"暂无内容。<br>" +
-		"待 YG 给定：<br>" +
-		"· 重置需求<br>" +
-		"· 重置范围（清哪些层 / 保留哪些）<br>" +
-		"· NG 点收益<br>" +
-		"· 里程碑" +
+		"每次 NG 重置获得 <b>+1 NG 点</b>（定值，不是公式）。<br><br>" +
+		"<b>重置</b>：反物质（a）的所有内容、挑战（ch）、无限（inf）、复制品（rep）、无限挑战（ic）、自动化（auto）<br>" +
+		"即「除 stat / pu / ng 之外的一切」，逐层回到各自的初始状态。<br>" +
+		"<b>保留</b>：统计（stat）、永久升级（pu）、新游戏（ng）<br>" +
+		"— 具体保留项：游玩时间、历史最高反物质、已买的 PU、NG 点<br>" +
+		"反物质本身归 0，下一 tick 由保底补回 1 个 A1D 的价钱。<br>" +
+		"测试倍速（player.devSpeed）是调试工具，不在重置范围内。<br><br>" +
+		"<b>NG 点的用途</b>：待 YG 给定 —— 目前只累计与显示，不产生任何倍率。<br>" +
+		"<b>门槛</b>：待 YG 给定 —— 目前无条件可点。" +
 		"</div>"
 }
 
@@ -6140,19 +6208,37 @@ addLayer("auto", {
 })
 
 // ---------------- 新游戏 / New Game / NG ----------------
+// 每次 NG 重置 +1 NG 点；除 统计 / PU / NG 以外的所有层全清（公式与范围见 core.js 的 NG 段）
 addLayer("ng", {
 	name: "新游戏",
 	symbol: "NG",
 	color: "#ffffff",   // 白（YG 2026-11-27 指定）
 	row: "side",
 	position: 3,
-	type: "none",   // 待内容确定后改 static/prestige（需要 baseResource + requires/nextAt 数值）
-	tooltip: "新游戏 · 重置链待定",
+	type: "none",   // 侧边栏层，不吃引擎的 prestige 自动重置；重置逻辑自己写在 core.js 的 ADL_doNGReset
+	tooltip: "新游戏 · 重置一切，换 1 个 NG 点",
 
 	layerShown() { return true },
 
 	startData() {
-		return { unlocked: true }
+		// ngPoints = NG 点（唯一被这一层持有的资源）；它不在任何被重置的层里，所以永不减少
+		return { unlocked: true, ngPoints: new Decimal(0) }
+	},
+
+	clickables: {
+		11: {
+			title: "NG 重置",
+			tooltip: function () {
+				return "清空 <b>stat / pu / ng 以外</b>的所有层级（反物质、挑战、无限、复制品、无限挑战、自动化）<br>" +
+					"获得 +" + formatWhole(ADL_NG_GAIN) + " NG 点<br>" +
+					"保留：游玩时间、历史最高反物质、已买的 PU、NG 点"
+			},
+			display: function () {
+				return "+" + formatWhole(ADL_NG_GAIN) + " NG 点\n保留 Stat / PU / NG"
+			},
+			canClick: function () { return ADL_canNG() },
+			onClick: function () { ADL_doNGReset() },
+		},
 	},
 
 	tabFormat: {
@@ -6164,15 +6250,25 @@ addLayer("ng", {
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note">' +
-						"待 YG 给定：<br>" +
-						"重置需求（需要多少 PU / 多少反物质）<br>" +
-						"重置范围（清哪些层、保留哪些）<br>" +
-						"NG 点收益、里程碑" +
+						"<b>NG 点：" + formatWhole(ADL_ngPoints()) + "</b><br>" +
+						"每次 NG 重置 +" + formatWhole(ADL_NG_GAIN) + " 个<br>" +
+						"<i>NG 点的用途待 YG 给定（目前只累计，不产生倍率）</i>" +
+						"</div>"
+				}],
+				"blank",
+				["clickable", 11],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">' +
+						"<b>重置</b>：反物质（AM）/ 挑战（C）/ 无限（I）/ 复制品（Rep）/ 无限挑战（IC）/ 自动化（Auto）<br>" +
+						"<b>保留</b>：统计（Stat）/ 永久升级（PU）/ 新游戏（NG）<br>" +
+						"— 具体保留：游玩时间、历史最高反物质、已买的 PU、NG 点<br>" +
+						"重置后反物质归 0，下一 tick 由保底补回 1 个 A1D 的价钱。" +
 						"</div>"
 				}],
 				"blank",
 				["display-text", function () {
-					return '<div class="side-note"><i>数值定了再决定类型：static / prestige，重置链交给引擎原生 doReset。</i></div>'
+					return '<div class="side-note"><i>门槛待 YG 给定：目前无条件可重置。</i></div>'
 				}],
 			],
 		},

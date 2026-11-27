@@ -135,19 +135,37 @@ addLayer("auto", {
 })
 
 // ---------------- 新游戏 / New Game / NG ----------------
+// 每次 NG 重置 +1 NG 点；除 统计 / PU / NG 以外的所有层全清（公式与范围见 core.js 的 NG 段）
 addLayer("ng", {
 	name: "新游戏",
 	symbol: "NG",
 	color: "#ffffff",   // 白（YG 2026-11-27 指定）
 	row: "side",
 	position: 3,
-	type: "none",   // 待内容确定后改 static/prestige（需要 baseResource + requires/nextAt 数值）
-	tooltip: "新游戏 · 重置链待定",
+	type: "none",   // 侧边栏层，不吃引擎的 prestige 自动重置；重置逻辑自己写在 core.js 的 ADL_doNGReset
+	tooltip: "新游戏 · 重置一切，换 1 个 NG 点",
 
 	layerShown() { return true },
 
 	startData() {
-		return { unlocked: true }
+		// ngPoints = NG 点（唯一被这一层持有的资源）；它不在任何被重置的层里，所以永不减少
+		return { unlocked: true, ngPoints: new Decimal(0) }
+	},
+
+	clickables: {
+		11: {
+			title: "NG 重置",
+			tooltip: function () {
+				return "清空 <b>stat / pu / ng 以外</b>的所有层级（反物质、挑战、无限、复制品、无限挑战、自动化）<br>" +
+					"获得 +" + formatWhole(ADL_NG_GAIN) + " NG 点<br>" +
+					"保留：游玩时间、历史最高反物质、已买的 PU、NG 点"
+			},
+			display: function () {
+				return "+" + formatWhole(ADL_NG_GAIN) + " NG 点\n保留 Stat / PU / NG"
+			},
+			canClick: function () { return ADL_canNG() },
+			onClick: function () { ADL_doNGReset() },
+		},
 	},
 
 	tabFormat: {
@@ -159,15 +177,25 @@ addLayer("ng", {
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note">' +
-						"待 YG 给定：<br>" +
-						"重置需求（需要多少 PU / 多少反物质）<br>" +
-						"重置范围（清哪些层、保留哪些）<br>" +
-						"NG 点收益、里程碑" +
+						"<b>NG 点：" + formatWhole(ADL_ngPoints()) + "</b><br>" +
+						"每次 NG 重置 +" + formatWhole(ADL_NG_GAIN) + " 个<br>" +
+						"<i>NG 点的用途待 YG 给定（目前只累计，不产生倍率）</i>" +
+						"</div>"
+				}],
+				"blank",
+				["clickable", 11],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">' +
+						"<b>重置</b>：反物质（AM）/ 挑战（C）/ 无限（I）/ 复制品（Rep）/ 无限挑战（IC）/ 自动化（Auto）<br>" +
+						"<b>保留</b>：统计（Stat）/ 永久升级（PU）/ 新游戏（NG）<br>" +
+						"— 具体保留：游玩时间、历史最高反物质、已买的 PU、NG 点<br>" +
+						"重置后反物质归 0，下一 tick 由保底补回 1 个 A1D 的价钱。" +
 						"</div>"
 				}],
 				"blank",
 				["display-text", function () {
-					return '<div class="side-note"><i>数值定了再决定类型：static / prestige，重置链交给引擎原生 doReset。</i></div>'
+					return '<div class="side-note"><i>门槛待 YG 给定：目前无条件可重置。</i></div>'
 				}],
 			],
 		},

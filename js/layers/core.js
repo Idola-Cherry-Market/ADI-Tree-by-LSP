@@ -1000,6 +1000,67 @@ function ADL_antiStall() {
 }
 
 // ============================================================
+// 新游戏 / New Game / NG（YG 2026-11-27 定）
+//
+//   收益：每次 NG 重置 **+1 个 NG 点**（ADL_NG_GAIN = 1，不是公式；YG 原话「获得一个NG点」）
+//   重置范围：**只保留** 统计（stat）/ 永久升级（pu）/ 新游戏（ng），
+//             其余所有已注册层（反物质 a、挑战 ch、无限 inf、复制品 rep、无限挑战 ic、自动化 auto）
+//             一律用引擎原生 `layerDataReset` 复原到各自 startData()。
+//   反物质 player.points 不属于任何层数据，单独归 0；下一 tick 由 ADL_antiStall 补回 1 个 A1D 的价钱。
+//   player 根字段（timePlayed / maxPoints）与调试用的 player.devSpeed 不归任何层管 → 天然保留。
+//
+//   NG 点存在 player.ng.ngPoints（不放进任何被重置的层，所以重置碰不到它）。
+//   **NG 点的用途 YG 尚未给定** → 目前只累计 + 显示，不接任何倍率。
+//   **门槛 YG 尚未给定** → 目前无条件可点（要加条件只改 ADL_canNG）。
+// ============================================================
+
+const ADL_NG_GAIN = new Decimal(1)                       // 每次 NG 重置获得的 NG 点
+const ADL_NG_KEEP_LAYERS = ["stat", "pu", "ng"]          // 只保留这三层
+
+// NG 点（player.ng.ngPoints，初值 0；永不因任何重置减少）
+function ADL_ngPoints() {
+	if (!player.ng || player.ng.ngPoints === undefined) return new Decimal(0)
+	return new Decimal(player.ng.ngPoints)
+}
+
+// 会被 NG 重置清空的层：所有已注册层 − 保留层 − 树页（tree-tab 不是玩法层）
+function ADL_ngResetLayers() {
+	const out = []
+	for (const id in layers) {
+		if (ADL_NG_KEEP_LAYERS.indexOf(id) >= 0) continue
+		if (id.indexOf("tree") === 0) continue
+		out.push(id)
+	}
+	return out
+}
+
+// NG 门槛：YG 尚未给定 → 无条件可点（要加条件只改这里，按钮会自动跟着灰显/点亮）
+function ADL_canNG() {
+	return true
+}
+
+// 执行 NG 重置：先加 NG 点（点存在不会被重置的 ng 层里），再逐层复原，最后清反物质
+function ADL_doNGReset() {
+	if (!player.ng) return false
+
+	player.ng.ngPoints = ADL_ngPoints().add(ADL_NG_GAIN)
+
+	const ids = ADL_ngResetLayers()
+	for (let i = 0; i < ids.length; i++) {
+		layerDataReset(ids[i])
+		// 层数据复原不会清 activeChallenge（引擎只在 rowReset 里清），这里跟着清，避免重置后卡在挑战里
+		if (player[ids[i]] && player[ids[i]].activeChallenge !== undefined) {
+			player[ids[i]].activeChallenge = null
+		}
+	}
+
+	player.points = new Decimal(0)     // 反物质归 0（下一 tick 保底补回 1 个 A1D 的价钱）
+	updateBuyableTemp("a")
+
+	return true
+}
+
+// ============================================================
 // 测试用 · 游戏倍速 / Game Speed（调试工具，不是玩法内容，不计入平衡）
 //
 //   直接复用引擎原生 `player.devSpeed`（js/game.js:419：`if (player.devSpeed) diff *= player.devSpeed`），
