@@ -179,6 +179,8 @@ addLayer("a", {
 						"维度提升倍率 DBMult：×" + format(ADL_dbMult()) + "<br>" +
 						"献祭倍率 DSMult：×" + format(ADL_dsMult()) + "<br>" +
 						"星系：" + formatWhole(ADL_gPcs()) + " 个" +
+						// 只有开了测试倍速才显示，平时不占地方
+						(ADL_devSpeed() !== 1 ? "<br><b>测试倍速：×" + format(ADL_devSpeed()) + "</b>" : "") +
 						"</div>"
 				}],
 				"blank",

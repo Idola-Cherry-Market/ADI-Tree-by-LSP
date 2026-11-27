@@ -1,8 +1,9 @@
 /* 截图（Edge + CDP）——用来肉眼确认布局
  *
- * 用法：node tools/shot.mjs [页面] [输出png] [要打开的层id] [子页签名]
+ * 用法：node tools/shot.mjs [页面] [输出png] [要打开的层id] [子页签名] [截图前执行的 JS]
  *   node tools/shot.mjs index.html shot.png stat
  *   node tools/shot.mjs index.html shot.png stat 说明
+ *   node tools/shot.mjs index.html shot.png stat 主页 "ADL_setDevSpeed(100)"
  *   默认：index.html → shot.png → 不切页（停在树上）
  */
 import { spawn } from 'node:child_process';
@@ -20,6 +21,7 @@ const page = process.argv[2] || 'index.html';
 const out = resolve(process.argv[3] || 'shot.png');
 const tab = process.argv[4] || '';
 const subtab = process.argv[5] || '';
+const preEval = process.argv[6] || '';
 const profile = mkdtempSync(join(tmpdir(), 'adi-shot-'));
 
 const proc = spawn(EDGE, [
@@ -73,6 +75,10 @@ if (tab && subtab) {
   await send('Runtime.evaluate', {
     expression: `player.subtabs[${JSON.stringify(tab)}].mainTabs = ${JSON.stringify(subtab)}; updateTemp();`,
   });
+  await sleep(800);
+}
+if (preEval) {
+  await send('Runtime.evaluate', { expression: preEval, awaitPromise: true });
   await sleep(800);
 }
 const shot = await send('Page.captureScreenshot', { format: 'png' });

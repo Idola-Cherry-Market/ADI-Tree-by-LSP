@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.18`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.19`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -30,7 +30,7 @@
 
 **反物质层已可玩**（8 维 + 计数频率 + 维度献祭），其余层仍是页面骨架。
 
-- `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`），每层「主页 + 说明」两个页签，主页只有标题与占位说明（统计页是真的只读数据：反物质 / 每秒产量 / 游玩时间）。无按钮、无数值、无公式。
+- `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`），每层「主页 + 说明」两个页签，主页只有标题与占位说明（统计页 = 只读数据 + **测试倍速**按钮组）。除测试倍速外无按钮、无数值、无公式。
 - `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层；主页 = 数据行 + A1D–A8D/Tkspd 购买网格 + 维度献祭按钮）、挑战 `ch`（C，挑战清单待定）。
 - `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）、无限挑战 `ic`（IC），都是占位说明。
 - `js/layers/row3.js`：空（第 3 行未定）。
@@ -133,6 +133,7 @@
 | **买满单个购买项** | **`buyMaxBuyable(layer, id)`**（只转发到购买项的 `buyMax`，末尾刷 tmp） | `js/utils.js:93` |
 | 显示函数调用约定 | `run(fn, target)` → 函数内 `this` = 购买项对象（可用 `this.id`） | `js/utils.js:396` |
 | 数字格式化 | `format` / `formatWhole` | `js/utils.js` |
+| **整局倍速** | **`player.devSpeed`**（`if (player.devSpeed) diff *= player.devSpeed`）+ 右上角自动显示 `Dev Speed: Nx` | `js/game.js:419` / `systemComponents.js:108` |
 | 存档容错 | `ADL_getItem` / `ADL_setItem` | `js/utils/save.js` |
 
 `ADL_resetLayerA(keepBuyableIds)` 就是 `layerDataReset` 的薄封装：DS 次数放 `keep`，购买项次数先存后写回，
@@ -151,9 +152,11 @@
 **只能手写**（引擎没有对应物）：四类数量里的 `effPcs` / `pricePcs` / `amt`、各层价格与倍率公式、
 同 tick 快照式维度链（`ADL_produceDims`）、保底（`ADL_antiStall`）、献祭的局部重置（只清 prod1–7）。
 
+**测试倍速（v0.1.19）**不改主循环、不改产量公式，只是读写原生 `player.devSpeed`：整帧 diff 被乘上倍速，所以维度链 / DS / DB / 星系 / 保底全走同一套代码，测试结果与正常速度一致。注意它会被存进存档，也会同时加速「游玩时间」；0 倍无效（引擎把 0 当假值）。
+
 ## 3.6 数值 / 公式 / 文本 位置索引（YG 亲自调平衡用）
 
-> 行号以 v0.1.18 为准，改过代码后会漂移；**以「函数名 / 常量名」为准搜索**最稳（VSCode 里 Ctrl+F 直接搜名字）。
+> 行号以 v0.1.19 为准，改过代码后会漂移；**以「函数名 / 常量名」为准搜索**最稳（VSCode 里 Ctrl+F 直接搜名字）。
 
 ### 3.6.1 数值与公式——全在 `js/layers/core.js`
 
@@ -184,6 +187,8 @@
 | 星系价格 / 两个效果 | `ADL_gCost()` / `ADL_geffect1()` / `ADL_geffect2()` | 785 / 798 / 810 |
 | Tkspd 底数（星系加成后） | `ADL_tsUpgEffect()` | 824 |
 | 保底（没有 A1D 时补钱） | `ADL_antiStall()` | 866 |
+| **测试倍速档位**（调试，非玩法数值） | `ADL_SPEED_PRESETS` = 1/2/5/10/20/50/100/1000 | core.js 末尾 |
+| 测试倍速 读 / 写 / 步进 / 按钮 | `ADL_devSpeed()` · `ADL_setDevSpeed(x)` · `ADL_stepDevSpeed(dir)` · `ADL_speedClickable(i)` | core.js 末尾 |
 | 初始反物质 / 离线时长 | `modInfo.initialStartPoints` / `offlineLimit` | `js/mod.js:24–25` |
 
 **改「某一个维度」时只动它自己那组**：例如想把 A3D 变贵，只改 `ADL_A3D_Startcost/Basecost/Basescale` 和（需要时）`ADL_A3Dcost()` 的公式体，不会影响别的维度。
@@ -210,6 +215,8 @@
 | 侧边栏四层说明（Stat/Auto/NG/PU） | `ui-text.js:19 / 27 / 38 / 50` |
 | 树层说明（C/I/Rep/IC） | `ui-text.js:111 / 121 / 130 / 139` |
 | 统计页（反物质/每秒/游玩时间） | `js/layers/side.js:41–43` |
+| 统计页倍速区（按钮 11–18 + 文案 + 快捷键） | `js/layers/side.js` 的 stat 层 `clickables` / `hotkeys` / `tabFormat` |
+| 反物质页「测试倍速」提示（值 ≠ 1 才显示） | `js/layers/row1.js` 的 a 层主页数据行 |
 | 侧边栏层名、节点 tooltip | `js/layers/side.js`（每层的 `name` / `tooltip`） |
 | 卡片尺寸/字号/间距等排版 | `css/mod.css`（只有排版，没有玩法数值） |
 

@@ -58,9 +58,67 @@
 	padding: 5px 6px;
 }
 
-#clickable-a-11 > h2,
-#clickable-a-12 > h2 {
+#clickable-a-11 h2,
+#clickable-a-12 h2 {
 	font-size: 13px !important;
 	line-height: 1.15;
 	margin: 0 0 3px 0;
+}
+
+/* 统计页的「测试倍速」按钮（stat 层 clickable 11–18）：
+   引擎默认 120×120 太大，8 个放不下；压成 74×56 的小方块，一排 4 个 */
+#clickable-stat-11,
+#clickable-stat-12,
+#clickable-stat-13,
+#clickable-stat-14,
+#clickable-stat-15,
+#clickable-stat-16,
+#clickable-stat-17,
+#clickable-stat-18 {
+	width: 74px;
+	min-height: 58px;
+	border-radius: 14px;
+	padding: 4px 2px;
+	font-size: 12px;
+	line-height: 1.2;
+}
+
+#clickable-stat-11 h2,
+#clickable-stat-12 h2,
+#clickable-stat-13 h2,
+#clickable-stat-14 h2,
+#clickable-stat-15 h2,
+#clickable-stat-16 h2,
+#clickable-stat-17 h2,
+#clickable-stat-18 h2 {
+	font-size: 14px !important;
+	line-height: 1.1;
+	margin: 0;
+	white-space: nowrap;   /* 当前档位会多一个 ✓，别让它折行把按钮撑高 */
+}
+
+/* 窄屏（手机）：8 个倍速按钮按 62px 一排 4 个，避免 4×(74+14) 撑出面板 */
+@media (max-width: 480px) {
+	#clickable-stat-11,
+	#clickable-stat-12,
+	#clickable-stat-13,
+	#clickable-stat-14,
+	#clickable-stat-15,
+	#clickable-stat-16,
+	#clickable-stat-17,
+	#clickable-stat-18 {
+		width: 62px;
+		font-size: 11px;
+	}
+
+	#clickable-stat-11 h2,
+	#clickable-stat-12 h2,
+	#clickable-stat-13 h2,
+	#clickable-stat-14 h2,
+	#clickable-stat-15 h2,
+	#clickable-stat-16 h2,
+	#clickable-stat-17 h2,
+	#clickable-stat-18 h2 {
+		font-size: 12px !important;
+	}
 }

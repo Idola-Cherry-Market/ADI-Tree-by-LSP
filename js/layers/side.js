@@ -25,6 +25,27 @@ addLayer("stat", {
 
 	layerShown() { return true },
 
+	// 统计页下方是「测试倍速」按钮组（调试用）：这一组快捷键也挂在这里
+	// 引擎按键处理见 js/utils.js 的 document.onkeydown；输入框聚焦时自动屏蔽
+	hotkeys: [
+		{ key: "[", description: "[：降一档游戏倍速（测试用）", onPress() { ADL_stepDevSpeed(-1) } },
+		{ key: "]", description: "]：升一档游戏倍速（测试用）", onPress() { ADL_stepDevSpeed(1) } },
+		{ key: "0", description: "0：游戏倍速复位 1×（测试用）", onPress() { ADL_setDevSpeed(1) } },
+	],
+
+	// 测试倍速按钮：id 与 ADL_SPEED_PRESETS 一一对应（11 → 档位 0，18 → 档位 7）
+	// 当前档位把 canClick 置 false → 引擎按 locked 灰显，一眼看出选中哪一个
+	clickables: {
+		11: ADL_speedClickable(0),
+		12: ADL_speedClickable(1),
+		13: ADL_speedClickable(2),
+		14: ADL_speedClickable(3),
+		15: ADL_speedClickable(4),
+		16: ADL_speedClickable(5),
+		17: ADL_speedClickable(6),
+		18: ADL_speedClickable(7),
+	},
+
 	startData() {
 		return { unlocked: true }
 	},
@@ -45,7 +66,19 @@ addLayer("stat", {
 				}],
 				"blank",
 				["display-text", function () {
-					return '<div class="side-note"><i>本页只读展示，不含机制。</i></div>'
+					const cur = ADL_devSpeed()
+					return '<div class="side-note">' +
+						"<b>测试倍速：×" + format(cur) + "</b>" +
+						(cur !== 1 ? "（<b>已开启</b>，会写进存档）" : "") + "<br>" +
+						"调试工具，不计入平衡；快捷键 [ 减速 / ] 加速 / 0 复位。<br>" +
+						"倍速会同时加速「游玩时间」统计。" +
+						"</div>"
+				}],
+				["row", [["clickable", 11], ["clickable", 12], ["clickable", 13], ["clickable", 14]]],
+				["row", [["clickable", 15], ["clickable", 16], ["clickable", 17], ["clickable", 18]]],
+				["blank", 10],
+				["display-text", function () {
+					return '<div class="side-note"><i>统计本身只读；上方倍速是测试工具，不是玩法内容。</i></div>'
 				}],
 			],
 		},
