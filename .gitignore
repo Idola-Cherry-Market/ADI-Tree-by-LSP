@@ -15,3 +15,7 @@ node_modules/
 
 # 说明：saves/（测试存档）、.workbuddy/memory/（项目记忆）、screenshots/（示例图）
 # 均纳入版本控制，作为完整备份保留。
+
+# �༭�� / �������ߵ��Զ�����Ŀ¼����Ҫ���汾�⣩
+*_backup/
+*.bak

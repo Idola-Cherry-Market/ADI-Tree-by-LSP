@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.31",
+	num: "0.1.32",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.32</h3><br>
+		- 按「有底数的幂都归乘除」定稿：DBMult 2.5^effpcs、Geffect2 1.01^G、DS (log10÷10)^2、PU0.2 (log10)^0.5、IP 10^(…)、Nerf1.1 的幂全部移入乘除步（数值不变）。<br>
+		- DB / 星系 / TB 价格里的 (1 + Scalebase×costpcs)^2 是加数内部构成 → 整条价格归加减步。<br>
+		- 结果：所有「第三步：乘方」都空着（乘方步只留给「没有底数、对最终结果生效」的乘方，当前项目没有）。sim 自检改为全文件扫描：乘方标记之后不得出现幂。<br>
 	<h3>v0.1.31</h3><br>
 		- 按 YG 的纠正再归位：<b>MultpP^effpcs 与 Tkspd_upg_effect^effpcs 都是「来源倍率的幂」，归入乘除步</b>（ADMult / Tkspd 效果本身没有对最终结果的乘方，乘方步留空）。数值不变。<br>
 		- sim 写法自检扩展到 8 个 ADMult 与 ADL_tsMult：第三步里不得出现幂运算，且乘除步必须含该幂。<br>

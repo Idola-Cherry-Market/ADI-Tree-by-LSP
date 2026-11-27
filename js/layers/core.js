@@ -633,11 +633,11 @@ function ADL_dsMultGain() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除 ——
+	// —— 第二步：乘除（q^2 —— 有底数 q、指数是常量 2 → 归乘除）——
 	const q = amt.log10().div(ADL_DS_LogDivisor)
-
-	// —— 第三步：乘方 ——
 	const v = q.pow(ADL_DS_Exponent)
+
+	// —— 第三步：乘方（暂无）——
 
 	return v
 }
@@ -689,11 +689,13 @@ const ADL_DB_Scalebase = new Decimal(0.05)
 function ADL_dbCost() {
 	const costpcs = ADL_pricePcs("a", ADL_DB_BUYABLE_ID)
 
-	// —— 第一步：加减 / 第二步：乘除 ——
+	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = ADL_DB_Startcost.add(ADL_DB_Basecost.times(costpcs))
-
-	// —— 第三步：乘方 ——
 	v = v.add(new Decimal(1).add(ADL_DB_Scalebase.times(costpcs)).pow(2))
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方（暂无）——
 
 	return v
 }
@@ -704,10 +706,10 @@ function ADL_dbMult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（暂无）——
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（MultpP^effpcs —— 有底数 2.5、指数是有效购买数 → 归乘除）——
 	let v = ADL_DB_MultpP.pow(effpcs)
+
+	// —— 第三步：乘方（暂无）——
 
 	return v
 }
@@ -793,11 +795,13 @@ function ADL_gPcs() {
 function ADL_gCost() {
 	const costpcs = ADL_pricePcs("a", ADL_G_BUYABLE_ID)
 
-	// —— 第一步：加减 / 第二步：乘除 ——
+	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = ADL_G_Startcost.add(ADL_G_Basecost.times(costpcs))
-
-	// —— 第三步：乘方 ——
 	v = v.add(new Decimal(1).add(ADL_G_Scalebase.times(costpcs)).pow(2))
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方（暂无）——
 
 	return v
 }
@@ -822,10 +826,10 @@ function ADL_geffect2() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（暂无）——
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（1.01^G —— 有底数 1.01、指数是星系数 → 归乘除）——
 	let v = ADL_G_Eff2Base.pow(G)
+
+	// —— 第三步：乘方（暂无）——
 
 	return v
 }
@@ -901,11 +905,13 @@ function ADL_tbEffPcs() {
 function ADL_tbCost() {
 	const costpcs = ADL_pricePcs("a", ADL_TB_BUYABLE_ID)
 
-	// —— 第一步：加减 / 第二步：乘除 ——
+	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = ADL_TB_Startcost.add(ADL_TB_Basecost.times(costpcs))
-
-	// —— 第三步：乘方 ——
 	v = v.add(new Decimal(1).add(ADL_TB_Scalebase.times(costpcs)).pow(2))
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方（暂无）——
 
 	return v
 }
@@ -1077,9 +1083,11 @@ function ADL_pu12Effect() {
 	if (best.lte(0)) return new Decimal(0)
 
 	// —— 第一步：加减（暂无）——
-	// —— 第二步：乘除（暂无）——
-	// —— 第三步：乘方（先取对数 log10，再对结果开平方 ADL_PU12_Exp = 0.5）——
+
+	// —— 第二步：乘除（(log10(历史最高反物质))^0.5 —— 有底数（log10 的结果）、指数 0.5 → 归乘除）——
 	const v = best.log10().pow(ADL_PU12_Exp)
+
+	// —— 第三步：乘方（暂无）——
 
 	return v
 }
@@ -1229,10 +1237,10 @@ function ADL_nerf11Mult(i) {
 	// —— 第一步：加减（2 + 序号^2）——
 	let v = new Decimal(2).add(new Decimal(i).pow(2))
 
-	// —— 第二步：乘除（暂无）——
-
-	// —— 第三步：乘方（指数 = 1 + NG 点）——
+	// —— 第二步：乘除（底数 v、指数 1 + NG 点 —— 有底数的幂归乘除）——
 	v = v.pow(new Decimal(1).add(ADL_ngPoints()))
+
+	// —— 第三步：乘方（暂无）——
 
 	return v
 }
@@ -1252,11 +1260,11 @@ function ADL_infIPGain() {
 	// —— 第一步：加减（分母 = 300 + 20 × NG 点）——
 	const divisor = ADL_INF_IPGainBase.add(ADL_INF_IPGainNGCoef.times(ADL_ngPoints()))
 
-	// —— 第二步：乘除（log10(当前反物质) ÷ 分母）——
+	// —— 第二步：乘除（10^指数 —— 有底数 10、指数是算出来的值 → 归乘除）——
 	const exp = am.log10().div(divisor)
-
-	// —— 第三步：乘方（10^指数）——
 	const v = new Decimal(10).pow(exp)
+
+	// —— 第三步：乘方（暂无）——
 
 	return v
 }
