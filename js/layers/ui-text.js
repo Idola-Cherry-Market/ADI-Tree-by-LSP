@@ -62,7 +62,7 @@ function ADL_ui_text_pu() {
 		"「自己的」= 每个维度各用自己的 effpcs：A1D 用 A1D 的、A8D 用 A8D 的。<br>" +
 		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加；目前只有反物质维度，即 A1D–A8D 之和。<br><br>" +
 		"<b>PU1.2 历史之力</b>　价格 1.79e308 反物质<br>" +
-		"所有反物质维度的倍率 × log10(历史最高反物质)<br>" +
+		"所有反物质维度的倍率 × (log10(历史最高反物质))^0.5<br>" +
 		"按钮上显示当前倍率；历史最高反物质永不重置，所以这个倍率只涨不跌。<br><br>" +
 		"<b>统计项</b><br>" +
 		"游玩时间与历史最高反物质<b>永远不重置</b>（不随 DB / 星系 / 以后的新游戏清零）。" +
@@ -80,10 +80,10 @@ function ADL_ui_text_a() {
 		"A[n]Dmult = MultpP^effpcs × DBMult × PU1.1倍率 × PU1.2倍率<br>" +
 		"A8D 再额外 × DSMult<br>" +
 		"PU1.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
-		"PU1.2倍率 = log10(历史最高反物质)<br><br>" +
+		"PU1.2倍率 = (log10(历史最高反物质))^0.5<br><br>" +
 		"<b>Tkspd（计数频率）</b><br>" +
 		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
-		"Tkspd 效果 = Tkspd_upg_effect^effpcs<br>" +
+		"Tkspd 效果 = Tkspd_upg_effect^effpcs（每买 1 个有效购买数 ×Tkspd_upg_effect）<br>" +
 		"Tkspdcost = 1 × 20^costpcs × 2.5^((costpcs ÷ 5)^1.7)<br><br>" +
 		"<b>数量</b><br>" +
 		"A[n]D数量 = A[n]Deffpcs + 上一维度生产出来的数量<br>" +

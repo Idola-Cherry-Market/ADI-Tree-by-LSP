@@ -214,17 +214,17 @@ addLayer("pu", {
 			currencyInternalName: "points",   // 花 player.points（反物质）
 			currencyDisplayName: "反物质",
 		},
-		// PU1.2：所有反物质维度倍率 × log10(历史最高反物质)，1.79e308 反物质
+		// PU1.2：所有反物质维度倍率 × (log10(历史最高反物质))^0.5，1.79e308 反物质
 		12: {
 			title: "PU1.2 历史之力",
 			description: function () {
-				return "所有反物质维度的倍率 × log10(历史最高反物质)" +
+				return "所有反物质维度的倍率 × (log10(历史最高反物质))<sup>0.5</sup>" +
 					"<br><b>倍率 ×" + format(ADL_pu12Effect()) + "</b>" +
 					(ADL_puHas(ADL_PU_UPG_PU12) ? "（生效中）" : "")
 			},
 			tooltip: function () {
 				return "历史最高反物质：" + format(ADL_maxPoints()) + "<br>" +
-					"log10 后就是倍率：×" + format(ADL_pu12Effect()) + "<br>" +
+					"先取 log10，再开平方（^0.5）就是倍率：×" + format(ADL_pu12Effect()) + "<br>" +
 					"这个值永不重置，所以倍率只涨不跌。"
 			},
 			cost: ADL_PU12_Price,

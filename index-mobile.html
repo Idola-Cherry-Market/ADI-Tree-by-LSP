@@ -4642,11 +4642,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.22",
+	num: "0.1.23",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.23</h3><br>
+		- Tickspeed 按钮新增一行「每个有效购买数 ×Tkspd_upg_effect」，悬停提示同步说明每级倍率。<br>
+		- PU1.2 效果改为 (log10(历史最高反物质))^0.5（原来直接取 log10）。<br>
 	<h3>v0.1.22</h3><br>
 		- 新增 <code>tools/gates.ps1</code>：一条命令跑完验证三关（语法 / sim / 重灌单文件版 / 浏览器），自动定位本机 node 与 python。<br>
 		- 本机 PATH 没有 node / python / git，HANDOFF 记下绝对路径与「WindowsApps 空壳别名」这个坑。<br>
@@ -5657,7 +5660,7 @@ function ADL_buyG() {
 //       效果：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2
 //       「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）
 //   PU1.2（升级 id 12，价格 1.79e308 反物质）
-//       效果：所有反物质维度的倍率 × log10(历史最高反物质)
+//       效果：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5（v0.1.23 起开平方）
 //       倍率写在按钮描述里（随历史最高反物质实时变）
 //
 //   买一次永久生效：存档在 player.pu.upgrades（引擎原生 upgrades 数组），
@@ -5674,6 +5677,7 @@ const ADL_PU12_Price = new Decimal("1.79e308")
 const ADL_PU11_Coef = new Decimal(0.2)     // (1 + 0.2 × effpcs)
 const ADL_PU11_Exp = new Decimal(2)        // ^2
 const ADL_PU11_TotalCoef = new Decimal(0.05)  // 1 + 0.05 × 同种维度的总有效购买数
+const ADL_PU12_Exp = new Decimal(0.5)      // (log10(历史最高反物质))^0.5（v0.1.23）
 
 // 买过某个 PU 没有（存档里可能是数字也可能是字符串，统一按字符串比）
 function ADL_puHas(id) {
@@ -5735,20 +5739,20 @@ function ADL_pu11Mult(i) {
 	return v
 }
 
-// PU1.2 的「效果值」= log10(历史最高反物质)（不管买没买，按钮上显示的就是这个数）
+// PU1.2 的「效果值」= (log10(历史最高反物质))^0.5（不管买没买，按钮上显示的就是这个数）
 function ADL_pu12Effect() {
 	const best = ADL_maxPoints()
 	if (best.lte(0)) return new Decimal(0)
 
 	// —— 第一步：加减（暂无）——
 	// —— 第二步：乘除（暂无）——
-	// —— 第三步：乘方（这里是对数：log10，不是乘方）——
-	const v = best.log10()
+	// —— 第三步：乘方（先取对数 log10，再对结果开平方 ADL_PU12_Exp = 0.5）——
+	const v = best.log10().pow(ADL_PU12_Exp)
 
 	return v
 }
 
-// PU1.2：所有反物质维度的倍率 × log10(历史最高反物质)（没买则 ×1）
+// PU1.2：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5（没买则 ×1）
 function ADL_pu12Mult() {
 	if (!ADL_puHas(ADL_PU_UPG_PU12)) return new Decimal(1)
 	return ADL_pu12Effect()
@@ -5901,7 +5905,7 @@ function ADL_ui_text_pu() {
 		"「自己的」= 每个维度各用自己的 effpcs：A1D 用 A1D 的、A8D 用 A8D 的。<br>" +
 		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加；目前只有反物质维度，即 A1D–A8D 之和。<br><br>" +
 		"<b>PU1.2 历史之力</b>　价格 1.79e308 反物质<br>" +
-		"所有反物质维度的倍率 × log10(历史最高反物质)<br>" +
+		"所有反物质维度的倍率 × (log10(历史最高反物质))^0.5<br>" +
 		"按钮上显示当前倍率；历史最高反物质永不重置，所以这个倍率只涨不跌。<br><br>" +
 		"<b>统计项</b><br>" +
 		"游玩时间与历史最高反物质<b>永远不重置</b>（不随 DB / 星系 / 以后的新游戏清零）。" +
@@ -5919,10 +5923,10 @@ function ADL_ui_text_a() {
 		"A[n]Dmult = MultpP^effpcs × DBMult × PU1.1倍率 × PU1.2倍率<br>" +
 		"A8D 再额外 × DSMult<br>" +
 		"PU1.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
-		"PU1.2倍率 = log10(历史最高反物质)<br><br>" +
+		"PU1.2倍率 = (log10(历史最高反物质))^0.5<br><br>" +
 		"<b>Tkspd（计数频率）</b><br>" +
 		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
-		"Tkspd 效果 = Tkspd_upg_effect^effpcs<br>" +
+		"Tkspd 效果 = Tkspd_upg_effect^effpcs（每买 1 个有效购买数 ×Tkspd_upg_effect）<br>" +
 		"Tkspdcost = 1 × 20^costpcs × 2.5^((costpcs ÷ 5)^1.7)<br><br>" +
 		"<b>数量</b><br>" +
 		"A[n]D数量 = A[n]Deffpcs + 上一维度生产出来的数量<br>" +
@@ -6215,17 +6219,17 @@ addLayer("pu", {
 			currencyInternalName: "points",   // 花 player.points（反物质）
 			currencyDisplayName: "反物质",
 		},
-		// PU1.2：所有反物质维度倍率 × log10(历史最高反物质)，1.79e308 反物质
+		// PU1.2：所有反物质维度倍率 × (log10(历史最高反物质))^0.5，1.79e308 反物质
 		12: {
 			title: "PU1.2 历史之力",
 			description: function () {
-				return "所有反物质维度的倍率 × log10(历史最高反物质)" +
+				return "所有反物质维度的倍率 × (log10(历史最高反物质))<sup>0.5</sup>" +
 					"<br><b>倍率 ×" + format(ADL_pu12Effect()) + "</b>" +
 					(ADL_puHas(ADL_PU_UPG_PU12) ? "（生效中）" : "")
 			},
 			tooltip: function () {
 				return "历史最高反物质：" + format(ADL_maxPoints()) + "<br>" +
-					"log10 后就是倍率：×" + format(ADL_pu12Effect()) + "<br>" +
+					"先取 log10，再开平方（^0.5）就是倍率：×" + format(ADL_pu12Effect()) + "<br>" +
 					"这个值永不重置，所以倍率只涨不跌。"
 			},
 			cost: ADL_PU12_Price,
@@ -6352,7 +6356,8 @@ addLayer("a", {
 			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
 			style: { width: "330px" },
 			tooltip: function () {
-				return "A1D–A8D 的产量 × 计数频率 · 已购 " + formatWhole(ADL_tsPcs()) + " 次"
+				return "A1D–A8D 的产量 × 计数频率 · 已购 " + formatWhole(ADL_tsPcs()) + " 次<br>" +
+					"每买 1 个有效购买数 ×Tkspd_upg_effect = ×" + format(ADL_tsUpgEffect())
 			},
 			cost: function () { return ADL_tsCost() },
 			canAfford: function () { return ADL_canBuyTs() },
@@ -6360,6 +6365,7 @@ addLayer("a", {
 			buyMax: function () { ADL_buyMaxTs() },
 			display: function () {
 				return "等级 " + formatWhole(ADL_tsPcs()) +
+					"\n每个有效购买数 ×" + format(ADL_tsUpgEffect()) +
 					"\n当前计数频率 ×" + format(ADL_tsMult()) +
 					"\n价格 " + format(ADL_tsCost())
 			},

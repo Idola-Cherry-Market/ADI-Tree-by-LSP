@@ -83,7 +83,8 @@ addLayer("a", {
 			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
 			style: { width: "330px" },
 			tooltip: function () {
-				return "A1D–A8D 的产量 × 计数频率 · 已购 " + formatWhole(ADL_tsPcs()) + " 次"
+				return "A1D–A8D 的产量 × 计数频率 · 已购 " + formatWhole(ADL_tsPcs()) + " 次<br>" +
+					"每买 1 个有效购买数 ×Tkspd_upg_effect = ×" + format(ADL_tsUpgEffect())
 			},
 			cost: function () { return ADL_tsCost() },
 			canAfford: function () { return ADL_canBuyTs() },
@@ -91,6 +92,7 @@ addLayer("a", {
 			buyMax: function () { ADL_buyMaxTs() },
 			display: function () {
 				return "等级 " + formatWhole(ADL_tsPcs()) +
+					"\n每个有效购买数 ×" + format(ADL_tsUpgEffect()) +
 					"\n当前计数频率 ×" + format(ADL_tsMult()) +
 					"\n价格 " + format(ADL_tsCost())
 			},

@@ -885,7 +885,7 @@ function ADL_buyG() {
 //       效果：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2
 //       「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）
 //   PU1.2（升级 id 12，价格 1.79e308 反物质）
-//       效果：所有反物质维度的倍率 × log10(历史最高反物质)
+//       效果：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5（v0.1.23 起开平方）
 //       倍率写在按钮描述里（随历史最高反物质实时变）
 //
 //   买一次永久生效：存档在 player.pu.upgrades（引擎原生 upgrades 数组），
@@ -902,6 +902,7 @@ const ADL_PU12_Price = new Decimal("1.79e308")
 const ADL_PU11_Coef = new Decimal(0.2)     // (1 + 0.2 × effpcs)
 const ADL_PU11_Exp = new Decimal(2)        // ^2
 const ADL_PU11_TotalCoef = new Decimal(0.05)  // 1 + 0.05 × 同种维度的总有效购买数
+const ADL_PU12_Exp = new Decimal(0.5)      // (log10(历史最高反物质))^0.5（v0.1.23）
 
 // 买过某个 PU 没有（存档里可能是数字也可能是字符串，统一按字符串比）
 function ADL_puHas(id) {
@@ -963,20 +964,20 @@ function ADL_pu11Mult(i) {
 	return v
 }
 
-// PU1.2 的「效果值」= log10(历史最高反物质)（不管买没买，按钮上显示的就是这个数）
+// PU1.2 的「效果值」= (log10(历史最高反物质))^0.5（不管买没买，按钮上显示的就是这个数）
 function ADL_pu12Effect() {
 	const best = ADL_maxPoints()
 	if (best.lte(0)) return new Decimal(0)
 
 	// —— 第一步：加减（暂无）——
 	// —— 第二步：乘除（暂无）——
-	// —— 第三步：乘方（这里是对数：log10，不是乘方）——
-	const v = best.log10()
+	// —— 第三步：乘方（先取对数 log10，再对结果开平方 ADL_PU12_Exp = 0.5）——
+	const v = best.log10().pow(ADL_PU12_Exp)
 
 	return v
 }
 
-// PU1.2：所有反物质维度的倍率 × log10(历史最高反物质)（没买则 ×1）
+// PU1.2：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5（没买则 ×1）
 function ADL_pu12Mult() {
 	if (!ADL_puHas(ADL_PU_UPG_PU12)) return new Decimal(1)
 	return ADL_pu12Effect()

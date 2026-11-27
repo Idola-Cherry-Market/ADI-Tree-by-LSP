@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.22`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU + 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> **v0.1.22 只加验证工具链**（`tools/gates.ps1` + 本机运行时路径），机制、数值、文案零改动。
+> 当前版本 **`v0.1.23`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU + 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 只加验证工具链（`tools/gates.ps1` + 本机运行时路径）；v0.1.23 = Tkspd 按钮显示每级倍率 + PU1.2 改成开平方。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -62,6 +62,7 @@
 - 维度：A1D–A8D。**A1D 生产反物质；A(n)D 生产 A(n−1)D**（A2D→A1D … A8D→A7D）。
 - **ADMult（维度倍率）= MultpP^effpcs**（v0.1.9，YG 给定）；**产量 = 数量 × ADMult × Tkspd**。主资源产量 `getPointGen()` = A1D 的产量。
 - **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 2.5；**效果（v0.1.15 改）= `Tkspd_upg_effect^effpcs`**，其中 `Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2`（星系为 0 时就是 1.13，与原行为一致）；价格 = `1 × 20^costpcs × 2.5^((costpcs÷5)^1.7)`。
+  **按钮正文（v0.1.23）**多显示一行「每个有效购买数 ×`ADL_tsUpgEffect()`」——即每买 1 个 effPcs 乘一次的倍率；下一行仍是当前合计 `ADL_tsMult()`。
 - **价格（v0.1.8，YG 给定）**：`A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)`，`costpcs` = 价格购买数（`ADL_pricePcs`）。
   每维**单独声明**常量 + 单独价格函数（`ADL_A1Dcost` … `ADL_A8Dcost`），不共用参数表；`ADL_dimCost(i)` 只做转发。
 
@@ -122,8 +123,8 @@
     「同种维度的总有效购买数」= `ADL_dimTotalEffPcs()`，目前只有反物质维度一种 → A1D–A8D 的 effPcs 全部相加（8 维共用同一个数）。
     函数：`ADL_pu11Mult(i)`（= 自己那项^2 × 全体那项）、`ADL_pu11AllFactor()`（全体那项，未购买也能算，供界面显示）。
     系数 `ADL_PU11_Coef` = 0.2、`ADL_PU11_TotalCoef` = 0.05、`ADL_PU11_Exp` = 2。
-  - **PU1.2**（1.79e308 反物质）：`所有反物质维度的倍率 × log10(历史最高反物质)`。
-    函数 `ADL_pu12Effect()`（纯效果值 = log10，按钮上显示它）与 `ADL_pu12Mult()`（没买时 ×1，买了 = 效果值）。
+  - **PU1.2**（1.79e308 反物质）：`所有反物质维度的倍率 × (log10(历史最高反物质))^0.5`（**v0.1.23 起开平方**，原来是直接取 log10）。
+    函数 `ADL_pu12Effect()`（纯效果值 = log10 再 ^0.5，按钮上显示它）与 `ADL_pu12Mult()`（没买时 ×1，买了 = 效果值）；常量 `ADL_PU12_Exp` = 0.5。
   - 挂载点：8 个 `ADL_A<n>Dmult` 末尾统一 `v = v.times(ADL_pu11Mult(i)).times(ADL_pu12Mult())`
     （在 DBMult 之后；A8D 的顺序是 DSMult → DBMult → PU1.1 → PU1.2，乘法可交换）。
   - 常量：`ADL_PU11_Price` / `ADL_PU12_Price` / `ADL_PU11_Coef`(0.2) / `ADL_PU11_Exp`(2) / `ADL_PU_UPG_PU11` / `ADL_PU_UPG_PU12`。
@@ -210,7 +211,7 @@
 | 保底（没有 A1D 时补钱） | `ADL_antiStall()` | 866 |
 | **测试倍速档位**（调试，非玩法数值） | `ADL_SPEED_PRESETS` = 1/2/5/10/20/50/100/1000 | core.js 末尾 |
 | 测试倍速 读 / 写 / 步进 / 按钮 | `ADL_devSpeed()` · `ADL_setDevSpeed(x)` · `ADL_stepDevSpeed(dir)` · `ADL_speedClickable(i)` | core.js 末尾 |
-| **PU 价格 / 系数** | `ADL_PU11_Price`(1e67) · `ADL_PU12_Price`(1.79e308) · `ADL_PU11_Coef`(0.2) · `ADL_PU11_Exp`(2) | core.js PU 段 |
+| **PU 价格 / 系数** | `ADL_PU11_Price`(1e67) · `ADL_PU12_Price`(1.79e308) · `ADL_PU11_Coef`(0.2) · `ADL_PU11_Exp`(2) · `ADL_PU11_TotalCoef`(0.05) · `ADL_PU12_Exp`(0.5) | core.js PU 段 |
 | PU 效果函数 | `ADL_pu11Mult(i)` / `ADL_pu11AllFactor()` / `ADL_pu12Effect()` / `ADL_pu12Mult()` / `ADL_puHas(id)` | core.js PU 段 |
 | 同种维度总有效购买数 | `ADL_dimTotalEffPcs()`（目前 = A1D–A8D 的 effpcs 之和） | core.js PU 段 |
 | 历史最高反物质 | `ADL_maxPoints()` / `ADL_trackMaxPoints()`；字段在 `mod.js` 的 `addedPlayerData()` | core.js / mod.js |

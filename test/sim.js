@@ -397,7 +397,7 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_dbMult().eq(1)) fails.push("买星系后 DBMult 应归 1，实为 " + sandbox.ADL_dbMult().toString());
   if (!p.a.dsMult.eq(1)) fails.push("买星系后 DSMult 应回到 1，实为 " + p.a.dsMult.toString());
 
-  // ⑫ 永久升级 PU：PU1.1 = (1 + 0.2 × 自己的 effpcs)^2；PU1.2 = log10(历史最高反物质)
+  // ⑫ 永久升级 PU：PU1.1 = (1 + 0.2 × 自己的 effpcs)^2；PU1.2 = (log10(历史最高反物质))^0.5
   resetDims();
   p.pu.upgrades = [];
   p.maxPoints = new Decimal(0);
@@ -433,14 +433,18 @@ if (gameLayers.length === 0) {
   const m1 = new Decimal(2.125).pow(3).times(pu11a);       // MultpP^3 × PU1.1（DB=1、PU1.2=1）
   if (!sandbox.ADL_dimMult(1).eq(m1)) fails.push("A1D 倍率应含 PU1.1（" + m1.toString() + "），实为 " + sandbox.ADL_dimMult(1).toString());
 
-  // PU1.2：历史最高 1e100 → ×100，乘到所有维度
+  // PU1.2：历史最高 1e100 → log10 = 100 → ^0.5 = ×10，乘到所有维度
   p.pu.upgrades = [11, 12];
   p.maxPoints = new Decimal("1e100");
-  if (!sandbox.ADL_pu12Mult().eq(100)) fails.push("PU1.2 倍率应为 100，实为 " + sandbox.ADL_pu12Mult().toString());
-  if (!sandbox.ADL_dimMult(1).eq(m1.times(100))) fails.push("A1D 倍率应含 PU1.2，实为 " + sandbox.ADL_dimMult(1).toString());
+  if (!sandbox.ADL_pu12Mult().eq(10)) fails.push("PU1.2 倍率应为 10（log10(1e100)^0.5），实为 " + sandbox.ADL_pu12Mult().toString());
+  // 非完全平方：1e9 → log10 = 9 → ^0.5 = 3（证明真的开了平方）
+  p.maxPoints = new Decimal("1e9");
+  if (!sandbox.ADL_pu12Effect().sub(3).abs().lt(1e-9)) fails.push("PU1.2 效果应为 3（log10(1e9)^0.5），实为 " + sandbox.ADL_pu12Effect().toString());
+  p.maxPoints = new Decimal("1e100");
+  if (!sandbox.ADL_dimMult(1).eq(m1.times(10))) fails.push("A1D 倍率应含 PU1.2，实为 " + sandbox.ADL_dimMult(1).toString());
   p.a.buyables[21] = new Decimal(0);
-  // A4D：自己没买过 → PU1.1 只剩全体那项 1.15；再 × PU1.2 的 100 = 115
-  if (!sandbox.ADL_dimMult(4).sub(115).abs().lt(1e-9)) fails.push("A4D 倍率应为 115（1.15 × 100），实为 " + sandbox.ADL_dimMult(4).toString());
+  // A4D：自己没买过 → PU1.1 只剩全体那项 1.15；再 × PU1.2 的 10 = 11.5
+  if (!sandbox.ADL_dimMult(4).sub(11.5).abs().lt(1e-9)) fails.push("A4D 倍率应为 11.5（1.15 × 10），实为 " + sandbox.ADL_dimMult(4).toString());
 
   // 重置不清：DB 把维度清干净，但 PU 购买状态与历史最高反物质都保留
   p.a.buyables[24] = new Decimal(5);

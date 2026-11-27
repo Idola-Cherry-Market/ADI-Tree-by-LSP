@@ -27,11 +27,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.22",
+	num: "0.1.23",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.23</h3><br>
+		- Tickspeed 按钮新增一行「每个有效购买数 ×Tkspd_upg_effect」，悬停提示同步说明每级倍率。<br>
+		- PU1.2 效果改为 (log10(历史最高反物质))^0.5（原来直接取 log10）。<br>
 	<h3>v0.1.22</h3><br>
 		- 新增 <code>tools/gates.ps1</code>：一条命令跑完验证三关（语法 / sim / 重灌单文件版 / 浏览器），自动定位本机 node 与 python。<br>
 		- 本机 PATH 没有 node / python / git，HANDOFF 记下绝对路径与「WindowsApps 空壳别名」这个坑。<br>
