@@ -4529,14 +4529,17 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.5",
+	num: "0.1.6",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.6</h3><br>
+		- 定稿：② effPcs / ③ pricePcs 保留取值函数（YG 允许自造），变化项一律写在函数体内，按「先加减 → 后乘除 → 再乘方」三段写；升级效果同规则。<br>
+		- sim 增加写法自检：禁止把变化项包成 xxxBonus / xxxReduction，三段标记缺失即报。<br>
 	<h3>v0.1.5</h3><br>
 		- 运算顺序定死：先加减 → 后乘除 → 最后乘方（升级效果同规则）。<br>
-		- 变化项不再包函数：删掉 ADL_effPcsBonus / ADL_pricePcsReduction，加减乘除乘方直接写进 ADL_effPcs / ADL_pricePcs 的函数体。<br>
+		- 变化项不再包函数：删掉 ADL_effPcsBonus / ADL_pricePcsReduction，算式直接写进 ADL_effPcs / ADL_pricePcs 的函数体。<br>
 	<h3>v0.1.4</h3><br>
 		- 查证 TMT 原生能力：购买次数改用原生 getBuyableAmount；数量口径文档补「原生对应」表。<br>
 		- sim 补 getBuyableAmount / setBuyableAmount / addBuyables / updateBuyableTemp 四个 shim。<br>

@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.5`**（层骨架 + 四类数量口径 + 运算顺序规则）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.6`**（层骨架 + 四类数量口径 + 运算顺序规则）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -130,4 +130,5 @@
 13. **手改 `pcs` 后必须 `updateBuyableTemp(layer)`**：`tmp[layer].buyables[id]` 里存的是算好的 cost/effect，不刷就还是旧等级的数（面板显示/判定都会滞后一档）。
 14. **`buyBuyable` / `buyMaxBuyable` 不扣费**：引擎只 `run()` 层里的 `buy()`/`buyMax()`，扣钱、加等级、`buyMax` 的循环数学都要自己写在层里。
 15. **sim 用到新原生函数要补 shim**：`test/sim.js` 没有 `easyAccess.js`，`getBuyableAmount` / `setBuyableAmount` / `addBuyables` / `updateBuyableTemp` 已在 sandbox 里补过；再用别的原生函数（如 `canBuyBuyable`）记得照样补，否则 sim 直接 ReferenceError。
-16. **运算顺序固定 + 不许再包函数**（第 2.0 节 / GLOSSARY 第 5 节）：任一值 = 一个函数 + 三段代码（加减 → 乘除 → 乘方），段内直接写表达式；别把变化项或单步运算抽成 `xxxBonus` / `xxxReduction` 这类子函数（v0.1.5 已按此删掉两个）。升级效果同样三段。
+16. **运算顺序固定 + 不许再包函数**（第 2.0 节 / GLOSSARY 第 5 节）：任一值 = 一个函数 + 三段代码（加减 → 乘除 → 乘方），段内直接写表达式；别把变化项或单步运算抽成 `xxxBonus` / `xxxReduction` 这类子函数（v0.1.5 已按此删掉两个）。升级效果同样三段。sim 有源码级自检，违规和缺三段标记都会报。
+17. **v0.1.5 有两条并行提交**（`a32740f` 主张②③干脆不设函数、公式处直算；`479d64c` 保留函数 + 三段式）。**最终采用后者**，并以 `v0.1.6` 发布；看到「②③ 不设函数」的说法属于废弃方案，以当前 `core.js` 为准。

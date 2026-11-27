@@ -131,6 +131,21 @@ if (gameLayers.length === 0) {
   console.log("数量口径自检（effPcs = pricePcs = pcs）：" + (bad.length ? "不一致 " + bad.join(", ") : "通过"));
 }
 
+// 口径自检 B：变化项不许再包函数（YG 2026-11-27）。
+// 扫一遍层源码：出现 xxxBonus / xxxReduction 这类"变化项子函数"，或三段顺序标记缺失，都报出来。
+{
+  const bad = [];
+  for (const f of LAYER_FILES) {
+    const src = fs.readFileSync(path.join(root, "js", "layers", f), "utf8");
+    if (/function\s+ADL_\w*(Bonus|Reduction)\s*\(/.test(src)) bad.push(f + ":变化项被包成函数");
+  }
+  const coreSrc = fs.readFileSync(path.join(root, "js", "layers", "core.js"), "utf8");
+  for (const marker of ["第一步：加减", "第二步：乘除", "第三步：乘方"]) {
+    if (!coreSrc.includes(marker)) bad.push("core.js:缺三段标记「" + marker + "」");
+  }
+  console.log("写法自检（变化项不包函数 + 加减→乘除→乘方 三段式）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));
+}
+
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
 const dt = 0.5;
 let t = 0;
