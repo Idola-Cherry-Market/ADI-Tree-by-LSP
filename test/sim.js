@@ -402,7 +402,7 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_dbMult().eq(1)) fails.push("买星系后 DBMult 应归 1，实为 " + sandbox.ADL_dbMult().toString());
   if (!p.a.dsMult.eq(1)) fails.push("买星系后 DSMult 应回到 1，实为 " + p.a.dsMult.toString());
 
-  // ⑫ 永久升级 PU：PU1.1 = (1 + 0.2 × 自己的 effpcs)^2；PU1.2 = (log10(历史最高反物质))^0.5
+  // ⑫ 永久升级 PU：PU0.1 = (1 + 0.2 × 自己的 effpcs)^2；PU0.2 = (log10(历史最高反物质))^0.5
   resetDims();
   p.pu.upgrades = [];
   p.maxPoints = new Decimal(0);
@@ -414,19 +414,19 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_maxPoints().eq("1e5")) fails.push("历史最高反物质不该跌到 5，实为 " + sandbox.ADL_maxPoints().toString());
 
   // 没买时两个 PU 都是 ×1
-  if (!sandbox.ADL_pu11Mult(1).eq(1)) fails.push("没买 PU1.1 时应 ×1，实为 " + sandbox.ADL_pu11Mult(1).toString());
-  if (!sandbox.ADL_pu12Mult().eq(1)) fails.push("没买 PU1.2 时应 ×1，实为 " + sandbox.ADL_pu12Mult().toString());
+  if (!sandbox.ADL_pu11Mult(1).eq(1)) fails.push("没买 PU0.1 时应 ×1，实为 " + sandbox.ADL_pu11Mult(1).toString());
+  if (!sandbox.ADL_pu12Mult().eq(1)) fails.push("没买 PU0.2 时应 ×1，实为 " + sandbox.ADL_pu12Mult().toString());
 
-  // PU1.1 = (1 + 0.2 × 自己的 effpcs)^2 × (1 + 0.05 × 同种维度总有效数)
+  // PU0.1 = (1 + 0.2 × 自己的 effpcs)^2 × (1 + 0.05 × 同种维度总有效数)
   // A1D effpcs = 3、其余维度 0 → 自己那项 1.6^2 = 2.56，全体那项 1 + 0.05×3 = 1.15 → 2.944
   p.pu.upgrades = [11];
   p.a.buyables[11] = new Decimal(3);
   p.a.buyables[12] = new Decimal(0);
   if (!sandbox.ADL_dimTotalEffPcs().eq(3)) fails.push("同种维度总有效数应为 3，实为 " + sandbox.ADL_dimTotalEffPcs().toString());
   const pu11a = new Decimal(1.6).pow(2).times(new Decimal(1.15));   // 2.944
-  if (!sandbox.ADL_pu11Mult(1).eq(pu11a)) fails.push("PU1.1 A1D 倍率应为 " + pu11a.toString() + "，实为 " + sandbox.ADL_pu11Mult(1).toString());
+  if (!sandbox.ADL_pu11Mult(1).eq(pu11a)) fails.push("PU0.1 A1D 倍率应为 " + pu11a.toString() + "，实为 " + sandbox.ADL_pu11Mult(1).toString());
   // A2D 自己没买过 → 只有全体那项 1.15（不是 1）
-  if (!sandbox.ADL_pu11Mult(2).eq(new Decimal(1.15))) fails.push("PU1.1 A2D 应只吃全体那项 ×1.15，实为 " + sandbox.ADL_pu11Mult(2).toString());
+  if (!sandbox.ADL_pu11Mult(2).eq(new Decimal(1.15))) fails.push("PU0.1 A2D 应只吃全体那项 ×1.15，实为 " + sandbox.ADL_pu11Mult(2).toString());
 
   // 总有效数确实是「全部反物质维度相加」：再给 A2D 买 5 次 → 总 8 → 全体那项 1.4
   // A2D 自己 effpcs 也变成 5 → 自己那项 (1 + 1)^2 = 4 → 合计 4 × 1.4 = 5.6
@@ -435,20 +435,20 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_pu11Mult(2).sub(5.6).abs().lt(1e-9)) fails.push("A2D 倍率应为 5.6（4 × 1.4），实为 " + sandbox.ADL_pu11Mult(2).toString());
   p.a.buyables[12] = new Decimal(0);
 
-  const m1 = new Decimal(2.125).pow(3).times(pu11a);       // MultpP^3 × PU1.1（DB=1、PU1.2=1）
-  if (!sandbox.ADL_dimMult(1).eq(m1)) fails.push("A1D 倍率应含 PU1.1（" + m1.toString() + "），实为 " + sandbox.ADL_dimMult(1).toString());
+  const m1 = new Decimal(2.125).pow(3).times(pu11a);       // MultpP^3 × PU0.1（DB=1、PU0.2=1）
+  if (!sandbox.ADL_dimMult(1).eq(m1)) fails.push("A1D 倍率应含 PU0.1（" + m1.toString() + "），实为 " + sandbox.ADL_dimMult(1).toString());
 
-  // PU1.2：历史最高 1e100 → log10 = 100 → ^0.5 = ×10，乘到所有维度
+  // PU0.2：历史最高 1e100 → log10 = 100 → ^0.5 = ×10，乘到所有维度
   p.pu.upgrades = [11, 12];
   p.maxPoints = new Decimal("1e100");
-  if (!sandbox.ADL_pu12Mult().eq(10)) fails.push("PU1.2 倍率应为 10（log10(1e100)^0.5），实为 " + sandbox.ADL_pu12Mult().toString());
+  if (!sandbox.ADL_pu12Mult().eq(10)) fails.push("PU0.2 倍率应为 10（log10(1e100)^0.5），实为 " + sandbox.ADL_pu12Mult().toString());
   // 非完全平方：1e9 → log10 = 9 → ^0.5 = 3（证明真的开了平方）
   p.maxPoints = new Decimal("1e9");
-  if (!sandbox.ADL_pu12Effect().sub(3).abs().lt(1e-9)) fails.push("PU1.2 效果应为 3（log10(1e9)^0.5），实为 " + sandbox.ADL_pu12Effect().toString());
+  if (!sandbox.ADL_pu12Effect().sub(3).abs().lt(1e-9)) fails.push("PU0.2 效果应为 3（log10(1e9)^0.5），实为 " + sandbox.ADL_pu12Effect().toString());
   p.maxPoints = new Decimal("1e100");
-  if (!sandbox.ADL_dimMult(1).eq(m1.times(10))) fails.push("A1D 倍率应含 PU1.2，实为 " + sandbox.ADL_dimMult(1).toString());
+  if (!sandbox.ADL_dimMult(1).eq(m1.times(10))) fails.push("A1D 倍率应含 PU0.2，实为 " + sandbox.ADL_dimMult(1).toString());
   p.a.buyables[21] = new Decimal(0);
-  // A4D：自己没买过 → PU1.1 只剩全体那项 1.15；再 × PU1.2 的 10 = 11.5
+  // A4D：自己没买过 → PU0.1 只剩全体那项 1.15；再 × PU0.2 的 10 = 11.5
   if (!sandbox.ADL_dimMult(4).sub(11.5).abs().lt(1e-9)) fails.push("A4D 倍率应为 11.5（1.15 × 10），实为 " + sandbox.ADL_dimMult(4).toString());
 
   // 重置不清：DB 把维度清干净，但 PU 购买状态与历史最高反物质都保留
@@ -483,10 +483,10 @@ if (gameLayers.length === 0) {
 
   // 门槛：必须买完「当前所有 PU」
   p.pu.upgrades = [11];
-  if (sandbox.ADL_canNG()) fails.push("只买 PU1.1 时不该允许 NG");
+  if (sandbox.ADL_canNG()) fails.push("只买 PU0.1 时不该允许 NG");
   if (sandbox.ADL_ngMissingPUs().join(",") !== "12") fails.push("还差的 PU 应只有 12，实为 " + sandbox.ADL_ngMissingPUs().join(","));
   p.pu.upgrades = [11, 12];
-  if (!sandbox.ADL_canNG()) fails.push("PU1.1 + PU1.2 全买后应允许 NG");
+  if (!sandbox.ADL_canNG()) fails.push("PU0.1 + PU0.2 全买后应允许 NG");
   if (sandbox.ADL_ngMissingPUs().length !== 0) fails.push("PU 全买后不该还有缺的 PU");
   // 价格待定（cost = Infinity）的 PU2.x 不参与门槛，否则会永久卡住 NG
   if (sandbox.ADL_puGateIds().indexOf("21") >= 0 || sandbox.ADL_puGateIds().indexOf("22") >= 0) {
@@ -498,8 +498,17 @@ if (gameLayers.length === 0) {
   if (layers.inf.layerShown() || layers.rep.layerShown() || layers.ic.layerShown()) {
     fails.push("0 NG 点时 inf/rep/ic 不该显示");
   }
-  if (layers.pu.upgrades[21].unlocked()) fails.push("0 NG 点时 PU2.1 不该显示");
-  if (!sandbox.ADL_nerf11Mult().eq(1) || !sandbox.ADL_nerf12Mult().eq(1)) fails.push("Nerf1.1/1.2 占位应恒为 ×1");
+  if (layers.pu.upgrades[21].unlocked()) fails.push("0 NG 点时 PU1.1 不该显示");
+  // Nerf 未达成里程碑时不生效
+  if (!sandbox.ADL_nerf11Mult(1).eq(1) || !sandbox.ADL_nerf11Mult(8).eq(1)) {
+    fails.push("0 NG 点时 Nerf1.1 应为 ×1，实为 " + sandbox.ADL_nerf11Mult(1).toString());
+  }
+  // Nerf1.2：NG=0 时 IP gain = 10^(log10(AM) ÷ 300)，AM=1e300 → 10
+  p.points = new Decimal("1e300");
+  const ipNoNerf = new Decimal(10).pow(new Decimal(300).div(300));
+  if (!sandbox.ADL_infIPGain().sub(ipNoNerf).abs().lt(1e-9)) {
+    fails.push("NG=0、AM=1e300 时 IP gain 应为 10，实为 " + sandbox.ADL_infIPGain().toString());
+  }
 
   sandbox.ADL_doNGReset();
   // 1 NG 点里程碑：三层开始显示 + PU2.x 卡片出现
@@ -508,8 +517,32 @@ if (gameLayers.length === 0) {
     fails.push("1 NG 点后 inf/rep/ic 应显示");
   }
   if (!layers.pu.upgrades[21].unlocked() || !layers.pu.upgrades[22].unlocked()) {
-    fails.push("1 NG 点后 PU2.1/PU2.2 应显示");
+    fails.push("1 NG 点后 PU1.1/PU1.2 应显示");
   }
+
+  // Nerf1.1：1 NG 点时序号 n 的倍率 = (2 + n²)^(1+1) = (2+n²)²
+  if (!sandbox.ADL_nerf11Mult(1).eq(9)) fails.push("Nerf1.1 序号 1（NG=1）应为 9，实为 " + sandbox.ADL_nerf11Mult(1).toString());
+  if (!sandbox.ADL_nerf11Mult(8).sub(4356).abs().lt(1e-6)) {
+    fails.push("Nerf1.1 序号 8（NG=1）应为 4356，实为 " + sandbox.ADL_nerf11Mult(8).toString());
+  }
+  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 9)^2 × 2^((2÷5)^1.7)
+  p.a.buyables[11] = new Decimal(2);
+  const nerfA1 = new Decimal(10)
+    .times(new Decimal(100).times(9).pow(2))
+    .times(new Decimal(2).pow(new Decimal(2).div(5).pow(1.7)));
+  if (!sandbox.ADL_A1Dcost().sub(nerfA1).abs().lt(1e-6)) {
+    fails.push("Nerf1.1 生效后 A1D 价格应为 " + nerfA1.toString() + "，实为 " + sandbox.ADL_A1Dcost().toString());
+  }
+  p.a.buyables[11] = new Decimal(0);
+
+  // Nerf1.2：NG=1 时 IP gain = 10^(log10(1e300) ÷ 320)，比 NG=0 时低（= 削弱）
+  p.points = new Decimal("1e300");
+  const ipNerf = new Decimal(10).pow(new Decimal(300).div(new Decimal(300).add(20)));
+  if (!sandbox.ADL_infIPGain().sub(ipNerf).abs().lt(1e-9)) {
+    fails.push("NG=1、AM=1e300 时 IP gain 应为 " + ipNerf.toString() + "，实为 " + sandbox.ADL_infIPGain().toString());
+  }
+  if (!sandbox.ADL_infIPGain().lt(ipNoNerf)) fails.push("Nerf1.2 生效后 IP gain 应低于未生效时");
+  p.points = new Decimal(0);   // 复原：后面还要断言"NG 重置后反物质归 0"
   if (!sandbox.ADL_ngPoints().eq(1)) fails.push("首次 NG 重置后 NG 点应为 1，实为 " + sandbox.ADL_ngPoints().toString());
   if (!p.points.eq(0)) fails.push("NG 重置后反物质应归 0，实为 " + p.points.toString());
   if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.buyables[32].eq(0) || !p.a.buyables[33].eq(0)) {
@@ -521,7 +554,7 @@ if (gameLayers.length === 0) {
   if (!p.pu.upgrades.includes(11) || !p.pu.upgrades.includes(12)) fails.push("NG 重置不该清 PU 的购买记录");
   if (!sandbox.ADL_maxPoints().eq("1e100")) fails.push("NG 重置不该清历史最高反物质，实为 " + sandbox.ADL_maxPoints().toString());
   if (p.timePlayed !== 1234) fails.push("NG 重置不该清游玩时间，实为 " + p.timePlayed);
-  if (!sandbox.ADL_pu12Mult().eq(10)) fails.push("NG 重置后 PU1.2 应仍生效（×10），实为 " + sandbox.ADL_pu12Mult().toString());
+  if (!sandbox.ADL_pu12Mult().eq(10)) fails.push("NG 重置后 PU0.2 应仍生效（×10），实为 " + sandbox.ADL_pu12Mult().toString());
 
   sandbox.ADL_doNGReset();
   if (!sandbox.ADL_ngPoints().eq(2)) fails.push("第二次 NG 重置后 NG 点应为 2，实为 " + sandbox.ADL_ngPoints().toString());

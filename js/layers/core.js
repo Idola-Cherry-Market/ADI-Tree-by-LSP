@@ -124,7 +124,7 @@ function ADL_A1Dcost() {
 	// —— 第一步：加减（暂无）——
 
 	// —— 第二步：乘除 ——
-	let v = ADL_A1D_Startcost.times(ADL_A1D_Basecost.pow(costpcs))
+	let v = ADL_A1D_Startcost.times(ADL_A1D_Basecost.times(ADL_nerf11Mult(1)).pow(costpcs))
 
 	// —— 第三步：乘方 ——
 	v = v.times(ADL_A1D_Basescale.pow(costpcs.div(5).pow(1.7)))
@@ -146,7 +146,7 @@ function ADL_A1Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
-	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
 	v = v.times(ADL_pu11Mult(1)).times(ADL_pu12Mult())
 
 	return v
@@ -164,7 +164,7 @@ function ADL_A2Dcost() {
 	// —— 第一步：加减（暂无）——
 
 	// —— 第二步：乘除 ——
-	let v = ADL_A2D_Startcost.times(ADL_A2D_Basecost.pow(costpcs))
+	let v = ADL_A2D_Startcost.times(ADL_A2D_Basecost.times(ADL_nerf11Mult(2)).pow(costpcs))
 
 	// —— 第三步：乘方 ——
 	v = v.times(ADL_A2D_Basescale.pow(costpcs.div(5).pow(1.7)))
@@ -186,7 +186,7 @@ function ADL_A2Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
-	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
 	v = v.times(ADL_pu11Mult(2)).times(ADL_pu12Mult())
 
 	return v
@@ -204,7 +204,7 @@ function ADL_A3Dcost() {
 	// —— 第一步：加减（暂无）——
 
 	// —— 第二步：乘除 ——
-	let v = ADL_A3D_Startcost.times(ADL_A3D_Basecost.pow(costpcs))
+	let v = ADL_A3D_Startcost.times(ADL_A3D_Basecost.times(ADL_nerf11Mult(3)).pow(costpcs))
 
 	// —— 第三步：乘方 ——
 	v = v.times(ADL_A3D_Basescale.pow(costpcs.div(5).pow(1.7)))
@@ -226,7 +226,7 @@ function ADL_A3Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
-	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
 	v = v.times(ADL_pu11Mult(3)).times(ADL_pu12Mult())
 
 	return v
@@ -244,7 +244,7 @@ function ADL_A4Dcost() {
 	// —— 第一步：加减（暂无）——
 
 	// —— 第二步：乘除 ——
-	let v = ADL_A4D_Startcost.times(ADL_A4D_Basecost.pow(costpcs))
+	let v = ADL_A4D_Startcost.times(ADL_A4D_Basecost.times(ADL_nerf11Mult(4)).pow(costpcs))
 
 	// —— 第三步：乘方 ——
 	v = v.times(ADL_A4D_Basescale.pow(costpcs.div(5).pow(1.7)))
@@ -266,7 +266,7 @@ function ADL_A4Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
-	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
 	v = v.times(ADL_pu11Mult(4)).times(ADL_pu12Mult())
 
 	return v
@@ -284,7 +284,7 @@ function ADL_A5Dcost() {
 	// —— 第一步：加减（暂无）——
 
 	// —— 第二步：乘除 ——
-	let v = ADL_A5D_Startcost.times(ADL_A5D_Basecost.pow(costpcs))
+	let v = ADL_A5D_Startcost.times(ADL_A5D_Basecost.times(ADL_nerf11Mult(5)).pow(costpcs))
 
 	// —— 第三步：乘方 ——
 	v = v.times(ADL_A5D_Basescale.pow(costpcs.div(5).pow(1.7)))
@@ -306,7 +306,7 @@ function ADL_A5Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
-	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
 	v = v.times(ADL_pu11Mult(5)).times(ADL_pu12Mult())
 
 	return v
@@ -324,7 +324,7 @@ function ADL_A6Dcost() {
 	// —— 第一步：加减（暂无）——
 
 	// —— 第二步：乘除 ——
-	let v = ADL_A6D_Startcost.times(ADL_A6D_Basecost.pow(costpcs))
+	let v = ADL_A6D_Startcost.times(ADL_A6D_Basecost.times(ADL_nerf11Mult(6)).pow(costpcs))
 
 	// —— 第三步：乘方 ——
 	v = v.times(ADL_A6D_Basescale.pow(costpcs.div(5).pow(1.7)))
@@ -346,7 +346,7 @@ function ADL_A6Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
-	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
 	v = v.times(ADL_pu11Mult(6)).times(ADL_pu12Mult())
 
 	return v
@@ -364,7 +364,7 @@ function ADL_A7Dcost() {
 	// —— 第一步：加减（暂无）——
 
 	// —— 第二步：乘除 ——
-	let v = ADL_A7D_Startcost.times(ADL_A7D_Basecost.pow(costpcs))
+	let v = ADL_A7D_Startcost.times(ADL_A7D_Basecost.times(ADL_nerf11Mult(7)).pow(costpcs))
 
 	// —— 第三步：乘方 ——
 	v = v.times(ADL_A7D_Basescale.pow(costpcs.div(5).pow(1.7)))
@@ -386,7 +386,7 @@ function ADL_A7Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
-	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
 	v = v.times(ADL_pu11Mult(7)).times(ADL_pu12Mult())
 
 	return v
@@ -404,7 +404,7 @@ function ADL_A8Dcost() {
 	// —— 第一步：加减（暂无）——
 
 	// —— 第二步：乘除 ——
-	let v = ADL_A8D_Startcost.times(ADL_A8D_Basecost.pow(costpcs))
+	let v = ADL_A8D_Startcost.times(ADL_A8D_Basecost.times(ADL_nerf11Mult(8)).pow(costpcs))
 
 	// —— 第三步：乘方 ——
 	v = v.times(ADL_A8D_Basescale.pow(costpcs.div(5).pow(1.7)))
@@ -429,7 +429,7 @@ function ADL_A8Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
-	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	// —— 永久升级倍率（PU0.1 逐维、PU0.2 全体，v0.1.20）——
 	v = v.times(ADL_pu11Mult(8)).times(ADL_pu12Mult())
 
 	return v
@@ -881,10 +881,10 @@ function ADL_buyG() {
 // ============================================================
 // 永久升级 / Permanent Upgrade / PU（YG 2026-11-27 定）
 //
-//   PU1.1（升级 id 11，价格 1e67 反物质）
+//   PU0.1（升级 id 11，价格 1e67 反物质）
 //       效果：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2
 //       「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）
-//   PU1.2（升级 id 12，价格 1.79e308 反物质）
+//   PU0.2（升级 id 12，价格 1.79e308 反物质）
 //       效果：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5（v0.1.23 起开平方）
 //       倍率写在按钮描述里（随历史最高反物质实时变）
 //
@@ -903,6 +903,19 @@ const ADL_PU11_Coef = new Decimal(0.2)     // (1 + 0.2 × effpcs)
 const ADL_PU11_Exp = new Decimal(2)        // ^2
 const ADL_PU11_TotalCoef = new Decimal(0.05)  // 1 + 0.05 × 同种维度的总有效购买数
 const ADL_PU12_Exp = new Decimal(0.5)      // (log10(历史最高反物质))^0.5（v0.1.23）
+
+// —— PU 显示名（YG 2026-11-27 重新编号：PU1.1/1.2 → PU0.1/0.2，PU2.1/2.2 → PU1.1/1.2）——
+// 只改显示名，**存档 id 与函数名一律不动**（player.pu.upgrades 里存的是 11/12/21/22）：
+//   id 11 = PU0.1（原名 PU1.1，效果函数 ADL_pu11Mult）  ← 函数名保留历史命名，勿改，会牵连 8 个维度倍率
+//   id 12 = PU0.2（原名 PU1.2，效果函数 ADL_pu12Effect / ADL_pu12Mult）
+//   id 21 = PU0.1（占位，价格/效果待 YG 给定）
+//   id 22 = PU0.2（占位，价格/效果待 YG 给定）
+const ADL_PU_DISPLAY_NAMES = { "11": "PU0.1", "12": "PU0.2", "21": "PU1.1", "22": "PU1.2" }
+
+function ADL_puDisplayName(id) {
+	const k = String(id)
+	return ADL_PU_DISPLAY_NAMES[k] || ("PU" + k)
+}
 
 // 买过某个 PU 没有（存档里可能是数字也可能是字符串，统一按字符串比）
 function ADL_puHas(id) {
@@ -935,8 +948,8 @@ function ADL_dimTotalEffPcs() {
 	return total
 }
 
-// PU1.1 的第二项：1 + 0.05 × 同种维度的总有效购买数
-// （8 个反物质维度共用这一项；没买 PU1.1 时也要能算，供界面显示用）
+// PU0.1 的第二项：1 + 0.05 × 同种维度的总有效购买数
+// （8 个反物质维度共用这一项；没买 PU0.1 时也要能算，供界面显示用）
 function ADL_pu11AllFactor() {
 	const total = ADL_dimTotalEffPcs()
 
@@ -946,7 +959,7 @@ function ADL_pu11AllFactor() {
 	return v
 }
 
-// PU1.1：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 同种维度的总有效购买数)
+// PU0.1：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 同种维度的总有效购买数)
 function ADL_pu11Mult(i) {
 	if (!ADL_puHas(ADL_PU_UPG_PU11)) return new Decimal(1)
 
@@ -964,7 +977,7 @@ function ADL_pu11Mult(i) {
 	return v
 }
 
-// PU1.2 的「效果值」= (log10(历史最高反物质))^0.5（不管买没买，按钮上显示的就是这个数）
+// PU0.2 的「效果值」= (log10(历史最高反物质))^0.5（不管买没买，按钮上显示的就是这个数）
 function ADL_pu12Effect() {
 	const best = ADL_maxPoints()
 	if (best.lte(0)) return new Decimal(0)
@@ -977,7 +990,7 @@ function ADL_pu12Effect() {
 	return v
 }
 
-// PU1.2：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5（没买则 ×1）
+// PU0.2：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5（没买则 ×1）
 function ADL_pu12Mult() {
 	if (!ADL_puHas(ADL_PU_UPG_PU12)) return new Decimal(1)
 	return ADL_pu12Effect()
@@ -1101,25 +1114,58 @@ function ADL_doNGReset() {
 // 【里程碑 1】1 NG 点：
 //     · 无限（inf）/ 复制品（rep）/ 无限挑战（ic）三个层级开始显示
 //     · Nerf1.1 / Nerf1.2 开始生效
-//     · PU2.1 / PU2.2 开始显示
+//     · PU1.1 / PU1.2 开始显示
 const ADL_NG_MILESTONE_1 = new Decimal(1)
 
 function ADL_ngMilestone1() {
 	return ADL_ngPoints().gte(ADL_NG_MILESTONE_1)
 }
 
-// —— Nerf（削弱）——
-// YG：Nerf1.1 / Nerf1.2 在「1 NG 点」后开始生效；**削弱对象与效果 YG 尚未给定**。
-// 现在两个函数恒返回 ×1，且**没有挂载到任何公式**（= 达成里程碑目前不改变任何数值）。
-// YG 给出效果后：只改下面两个 return，再把它们乘进被削弱的那条公式里。
-function ADL_nerf11Mult() {
+// —— Nerf（削弱）：NG 解锁的反向效果，达成「1 NG 点」里程碑后开始生效 ——
+// 注意：Nerf 编号与 PU 编号是两套东西（Nerf1.1 ≠ PU1.1）。
+
+// Nerf1.1（YG 2026-11-27 定）：**AD 的 Basecost 变大**（涨价 = 削弱）
+//   Basecost' = Basecost × (2 + 序号^2)^(1 + NG 点)
+//   「序号」= 反物质维度的序号（A1D = 1 … A8D = 8）
+//   返回值 = Basecost 要乘的倍率，被 8 个 ADL_A<n>Dcost 各用一次（被多处共用的中间量 → 抽函数）
+//   未达成里程碑 → ×1（= Nerf 未生效，价格与原来完全一致）
+function ADL_nerf11Mult(i) {
 	if (!ADL_ngMilestone1()) return new Decimal(1)
-	return new Decimal(1)      // ← 待 YG 给定效果
+
+	// —— 第一步：加减（2 + 序号^2）——
+	let v = new Decimal(2).add(new Decimal(i).pow(2))
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方（指数 = 1 + NG 点）——
+	v = v.pow(new Decimal(1).add(ADL_ngPoints()))
+
+	return v
 }
 
-function ADL_nerf12Mult() {
-	if (!ADL_ngMilestone1()) return new Decimal(1)
-	return new Decimal(1)      // ← 待 YG 给定效果
+// Nerf1.2（YG 2026-11-27 定）：**降低 IP 获取**
+//   IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG 点))
+//   分母越大 → 指数越小 → 一次无限拿到的 IP 越少（这就是"降低"）
+//   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
+//   ⚠️ 无限层（inf）尚未实装（IP 门槛/收益流程待 YG 给），所以本函数**目前没有调用点**；
+//      实装无限重置时直接拿它当 IP 收益即可。
+const ADL_INF_IPGainBase = new Decimal(300)      // 分母底数
+const ADL_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母
+
+function ADL_infIPGain() {
+	const am = (player && player.points) ? player.points : new Decimal(0)
+	if (am.lte(0)) return new Decimal(0)
+
+	// —— 第一步：加减（分母 = 300 + 20 × NG 点）——
+	const divisor = ADL_INF_IPGainBase.add(ADL_INF_IPGainNGCoef.times(ADL_ngPoints()))
+
+	// —— 第二步：乘除（log10(当前反物质) ÷ 分母）——
+	const exp = am.log10().div(divisor)
+
+	// —— 第三步：乘方（10^指数）——
+	const v = new Decimal(10).pow(exp)
+
+	return v
 }
 
 // ============================================================

@@ -55,9 +55,14 @@ function ADL_ui_text_ng() {
 		"测试倍速（player.devSpeed）是调试工具，不在重置范围内。<br><br>" +
 		"<b>NG 里程碑</b>（NG 点是解锁条件，里程碑决定新内容是否生效；NG 点永不减少 → 里程碑只增不减）<br>" +
 		"· <b>1 NG 点</b>：无限（I）/ 复制品（Rep）/ 无限挑战（IC）开始显示；" +
-		"Nerf1.1、Nerf1.2 开始生效；PU2.1、PU2.2 开始显示。<br><br>" +
-		"<b>待 YG 给定</b>：Nerf1.1 / Nerf1.2 的削弱对象与效果（现在恒为 ×1，未改变任何数值）；" +
-		"PU2.1 / PU2.2 的价格与效果；后续里程碑档位。" +
+		"Nerf1.1、Nerf1.2 开始生效；PU1.1、PU1.2 开始显示。<br><br>" +
+		"<b>Nerf（削弱）</b><br>" +
+		"Nerf1.1：AD 的 Basecost × (2 + 序号²)^(1 + NG点)<br>" +
+		"　—— 序号 = 维度序号（A1D = 1 … A8D = 8），Basecost 变大 → 维度变贵<br>" +
+		"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
+		"　—— 分母随 NG 点变大 → 同一次无限拿到的 IP 变少<br>" +
+		"两者都在「1 NG 点」里程碑后生效；Nerf1.2 依赖无限层（尚未实装）。<br><br>" +
+		"<b>待 YG 给定</b>：PU1.1 / PU1.2 的价格与效果；后续里程碑档位。" +
 		"</div>"
 }
 
@@ -66,14 +71,14 @@ function ADL_ui_text_pu() {
 		"<h3>永久升级（PU）</h3>" +
 		"花<b>反物质</b>一次买断，效果永久生效：DB、星系等重置都不会清。<br>" +
 		"（价格本身会被重置掉，但买到的倍率不会丢。）<br><br>" +
-		"<b>PU1.1 维度自强</b>　价格 1e67 反物质<br>" +
+		"<b>PU0.1 维度自强</b>　价格 1e67 反物质<br>" +
 		"所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
 		"「自己的」= 每个维度各用自己的 effpcs：A1D 用 A1D 的、A8D 用 A8D 的。<br>" +
 		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加；目前只有反物质维度，即 A1D–A8D 之和。<br><br>" +
-		"<b>PU1.2 历史之力</b>　价格 1.79e308 反物质<br>" +
+		"<b>PU0.2 历史之力</b>　价格 1.79e308 反物质<br>" +
 		"所有反物质维度的倍率 × (log10(历史最高反物质))^0.5<br>" +
 		"按钮上显示当前倍率；历史最高反物质永不重置，所以这个倍率只涨不跌。<br><br>" +
-		"<b>PU2.1 / PU2.2</b>　价格与效果待 YG 给定<br>" +
+		"<b>PU1.1 / PU1.2</b>　价格与效果待 YG 给定<br>" +
 		"达成「1 NG 点」里程碑后才出现（见新游戏页的里程碑）。<br><br>" +
 		"<b>统计项</b><br>" +
 		"游玩时间与历史最高反物质<b>永远不重置</b>（不随 DB / 星系 / 以后的新游戏清零）。" +
@@ -88,10 +93,10 @@ function ADL_ui_text_a() {
 		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br>" +
 		"【一键买满】把 8 个维度与 Tkspd 各买到买不起为止。快捷键 <b>M</b>。<br><br>" +
 		"<b>ADMult（维度倍率）</b><br>" +
-		"A[n]Dmult = MultpP^effpcs × DBMult × PU1.1倍率 × PU1.2倍率<br>" +
+		"A[n]Dmult = MultpP^effpcs × DBMult × PU0.1倍率 × PU0.2倍率<br>" +
 		"A8D 再额外 × DSMult<br>" +
-		"PU1.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
-		"PU1.2倍率 = (log10(历史最高反物质))^0.5<br><br>" +
+		"PU0.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
+		"PU0.2倍率 = (log10(历史最高反物质))^0.5<br><br>" +
 		"<b>Tkspd（计数频率）</b><br>" +
 		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
 		"Tkspd 效果 = Tkspd_upg_effect^effpcs（每买 1 个有效购买数 ×Tkspd_upg_effect）<br>" +
@@ -104,7 +109,8 @@ function ADL_ui_text_a() {
 		"A(n)D→A(n−1)D = A(n)D数量 × A(n)Dmult × Tkspd<br>" +
 		"（同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速）<br><br>" +
 		"<b>价格</b><br>" +
-		"A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
+		"A[n]Dcost = Startcost × (Basecost × Nerf1.1倍率)^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
+		"Nerf1.1倍率 = (2 + 序号²)^(1 + NG点)（1 NG 点里程碑后生效；未生效时 = ×1）<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
 		"<b>维度提升（DB）</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +

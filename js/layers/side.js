@@ -158,7 +158,7 @@ addLayer("ng", {
 			requirementDescription: "1 NG 点",
 			effectDescription: "<br>无限（I）/ 复制品（Rep）/ 无限挑战（IC）开始显示<br>" +
 				"Nerf1.1、Nerf1.2 开始生效（效果待定）<br>" +
-				"PU2.1、PU2.2 开始显示（价格/效果待定）",
+				"PU1.1、PU1.2 开始显示（价格/效果待定）",
 			tooltip: "NG 点是里程碑的解锁条件，里程碑决定新内容是否生效。",
 			done() { return ADL_ngMilestone1() },
 		},
@@ -203,8 +203,10 @@ addLayer("ng", {
 						return '<div class="side-note"><b>条件已满足</b>：当前所有 PU 都已购买。</div>'
 					}
 					const miss = ADL_ngMissingPUs()
+					const names = []
+					for (let i = 0; i < miss.length; i++) names.push(ADL_puDisplayName(miss[i]))
 					return '<div class="side-note"><b>条件未满足</b>：需要买完当前所有 PU' +
-						(miss.length ? "（还差 " + miss.length + " 个：PU" + miss.join(" / PU") + "）" : "") +
+						(names.length ? "（还差 " + names.length + " 个：" + names.join(" / ") + "）" : "") +
 						"</div>"
 				}],
 				"blank",
@@ -235,7 +237,7 @@ addLayer("ng", {
 
 // ---------------- 永久升级 / Permanent Upgrade / PU ----------------
 // 花反物质的一次性升级，买完永久生效（存档在 player.pu.upgrades，任何重置都不清）
-// 编号 = 行×10+列：11 = PU1.1、12 = PU1.2；公式全部在 core.js，这里只放界面
+// 编号 = 行×10+列：11 = PU0.1、12 = PU0.2；公式全部在 core.js，这里只放界面
 addLayer("pu", {
 	name: "永久升级",
 	symbol: "PU",
@@ -252,9 +254,9 @@ addLayer("pu", {
 	},
 
 	upgrades: {
-		// PU1.1：所有维度倍率 × (1 + 0.2 × 自己的有效购买数)^2，1e67 反物质
+		// PU0.1：所有维度倍率 × (1 + 0.2 × 自己的有效购买数)^2，1e67 反物质
 		11: {
-			title: "PU1.1 维度自强",
+			title: "PU0.1 维度自强",
 			description: "所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)<sup>2</sup>" +
 				"<br>×(1 + 0.05 × 同种维度的总有效购买数)",
 			tooltip: function () {
@@ -268,9 +270,9 @@ addLayer("pu", {
 			currencyInternalName: "points",   // 花 player.points（反物质）
 			currencyDisplayName: "反物质",
 		},
-		// PU1.2：所有反物质维度倍率 × (log10(历史最高反物质))^0.5，1.79e308 反物质
+		// PU0.2：所有反物质维度倍率 × (log10(历史最高反物质))^0.5，1.79e308 反物质
 		12: {
-			title: "PU1.2 历史之力",
+			title: "PU0.2 历史之力",
 			description: function () {
 				return "所有反物质维度的倍率 × (log10(历史最高反物质))<sup>0.5</sup>" +
 					"<br><b>倍率 ×" + format(ADL_pu12Effect()) + "</b>" +
@@ -285,15 +287,15 @@ addLayer("pu", {
 			currencyInternalName: "points",
 			currencyDisplayName: "反物质",
 		},
-		// PU2.1 / PU2.2：1 NG 点里程碑后**才开始显示**（YG 2026-11-27）。
+		// PU1.1 / PU1.2：1 NG 点里程碑后**才开始显示**（YG 2026-11-27）。
 		// 价格与效果 YG 尚未给定：cost 用 Infinity 表示"待定"（买不了），
 		// 用 fullDisplay 自己排版，避免界面出现「Cost: Infinity」这种唬人的数字。
 		// 它们在 ADL_puGateIds() 里被 "cost 非有限 → 不参与 NG 门槛" 跳过，不会卡住 NG。
 		21: {
 			fullDisplay: function () {
-				return "<h3>PU2.1</h3><br>效果待定<br>价格待定"
+				return "<h3>PU1.1</h3><br>效果待定<br>价格待定"
 			},
-			tooltip: "PU2.1：达成「1 NG 点」里程碑后显示；价格与效果待 YG 给定",
+			tooltip: "PU1.1：达成「1 NG 点」里程碑后显示；价格与效果待 YG 给定",
 			cost: new Decimal(Infinity),
 			currencyInternalName: "points",
 			currencyDisplayName: "反物质",
@@ -301,9 +303,9 @@ addLayer("pu", {
 		},
 		22: {
 			fullDisplay: function () {
-				return "<h3>PU2.2</h3><br>效果待定<br>价格待定"
+				return "<h3>PU1.2</h3><br>效果待定<br>价格待定"
 			},
-			tooltip: "PU2.2：达成「1 NG 点」里程碑后显示；价格与效果待 YG 给定",
+			tooltip: "PU1.2：达成「1 NG 点」里程碑后显示；价格与效果待 YG 给定",
 			cost: new Decimal(Infinity),
 			currencyInternalName: "points",
 			currencyDisplayName: "反物质",
@@ -332,7 +334,7 @@ addLayer("pu", {
 				["display-text", function () {
 					return '<div class="side-note">' +
 						"<i>价格是反物质（会被 DB / 星系重置），但买到的效果不会丢。</i>" +
-						(ADL_ngMilestone1() ? "<br><i>PU2.1 / PU2.2 已显示，价格与效果待 YG 给定。</i>" : "") +
+						(ADL_ngMilestone1() ? "<br><i>PU1.1 / PU1.2 已显示，价格与效果待 YG 给定。</i>" : "") +
 						"</div>"
 				}],
 			],
