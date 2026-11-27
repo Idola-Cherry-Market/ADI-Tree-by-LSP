@@ -61,7 +61,8 @@ addLayer("stat", {
 					return '<div class="side-note">' +
 						"反物质：" + format(player.points) + "<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
-						"游玩时间：" + formatTime(player.timePlayed) +
+						"历史最高反物质：" + format(ADL_maxPoints()) + "　<i>（永不重置）</i><br>" +
+						"游玩时间：" + formatTime(player.timePlayed) + "　<i>（永不重置）</i>" +
 						"</div>"
 				}],
 				"blank",
@@ -179,6 +180,8 @@ addLayer("ng", {
 })
 
 // ---------------- 永久升级 / Permanent Upgrade / PU ----------------
+// 花反物质的一次性升级，买完永久生效（存档在 player.pu.upgrades，任何重置都不清）
+// 编号 = 行×10+列：11 = PU1.1、12 = PU1.2；公式全部在 core.js，这里只放界面
 addLayer("pu", {
 	name: "永久升级",
 	symbol: "PU",
@@ -186,12 +189,45 @@ addLayer("pu", {
 	row: "side",
 	position: 4,
 	type: "none",
-	tooltip: "永久升级 · 清单待定",
+	tooltip: "永久升级 · 花反物质，买完永久生效",
 
 	layerShown() { return true },
 
 	startData() {
 		return { unlocked: true }
+	},
+
+	upgrades: {
+		// PU1.1：所有维度倍率 × (1 + 0.2 × 自己的有效购买数)^2，1e67 反物质
+		11: {
+			title: "PU1.1 维度自强",
+			description: "所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)<sup>2</sup>",
+			tooltip: function () {
+				return "每个维度按<b>自己</b>的有效购买数（effpcs）分别算：<br>" +
+					"A1D 用 A1D 的、A8D 用 A8D 的，各乘在自己的倍率上。<br>" +
+					"倍率 = (1 + 0.2 × 该维度的有效购买数)^2"
+			},
+			cost: ADL_PU11_Price,
+			currencyInternalName: "points",   // 花 player.points（反物质）
+			currencyDisplayName: "反物质",
+		},
+		// PU1.2：所有反物质维度倍率 × log10(历史最高反物质)，1.79e308 反物质
+		12: {
+			title: "PU1.2 历史之力",
+			description: function () {
+				return "所有反物质维度的倍率 × log10(历史最高反物质)" +
+					"<br><b>倍率 ×" + format(ADL_pu12Effect()) + "</b>" +
+					(ADL_puHas(ADL_PU_UPG_PU12) ? "（生效中）" : "")
+			},
+			tooltip: function () {
+				return "历史最高反物质：" + format(ADL_maxPoints()) + "<br>" +
+					"log10 后就是倍率：×" + format(ADL_pu12Effect()) + "<br>" +
+					"这个值永不重置，所以倍率只涨不跌。"
+			},
+			cost: ADL_PU12_Price,
+			currencyInternalName: "points",
+			currencyDisplayName: "反物质",
+		},
 	},
 
 	tabFormat: {
@@ -203,14 +239,16 @@ addLayer("pu", {
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note">' +
-						"待 YG 给定：升级清单，一格一个升级——<br>" +
-						"编号、标题、价格、货币层、效果公式。" +
+						"花反物质买断，效果永久生效——DB、星系等重置都不会清掉。<br>" +
+						"历史最高反物质：" + format(ADL_maxPoints()) +
+						"<br>当前反物质：" + format(player.points) +
 						"</div>"
 				}],
 				"blank",
+				["row", [["upgrade", 11], ["upgrade", 12]]],
+				"blank",
 				["display-text", function () {
-					return '<div class="side-note"><i>编号用 PU&lt;行&gt;.&lt;列&gt;（如 PU1.1），id = 行×10+列；<br>' +
-						"效果写进 core.js，说明页同步。</i></div>"
+					return '<div class="side-note"><i>价格是反物质（会被 DB / 星系重置），但买到的效果不会丢。</i></div>'
 				}],
 			],
 		},

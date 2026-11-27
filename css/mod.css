@@ -122,3 +122,22 @@
 		font-size: 12px !important;
 	}
 }
+
+/* 永久升级按钮（pu 层 upgrades 11/12）：引擎默认 .upg 120×120 装不下两行描述 + 价格，
+   放宽到 210×150、字号 10px（h3 是标题，要单独压小） */
+#upgrade-pu-11,
+#upgrade-pu-12 {
+	width: 210px;
+	min-height: 122px;
+	border-radius: 18px;
+	padding: 8px 10px;
+	font-size: 11px;
+	line-height: 1.4;
+}
+
+#upgrade-pu-11 h3,
+#upgrade-pu-12 h3 {
+	font-size: 14px !important;
+	line-height: 1.2;
+	margin: 0 0 4px 0;
+}

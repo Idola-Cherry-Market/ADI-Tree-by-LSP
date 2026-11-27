@@ -16,7 +16,7 @@ for (let i = 1; i <= 8; i++) {
 	const dim = i
 	const id = i <= 4 ? 10 + i : 20 + (i - 4)
 	ADL_DIM_BUYABLES[id] = {
-		title: "A" + dim + "D",
+		title: "第" + dim + "反物质维度",
 		tooltip: function () {
 			const to = dim === 1 ? "反物质" : "A" + (dim - 1) + "D"
 			return "A" + dim + "D：生产 " + to + " · 已购 " + formatWhole(ADL_pcs("a", id)) + " 次"
@@ -46,7 +46,7 @@ addLayer("a", {
 	// 树连线（引擎 canvas 按 branches 画直线，纯视觉，可随时改）
 	branches: ["ch", "inf"],
 	type: "none",
-	tooltip: "反物质 · 主资源层",
+	tooltip: "反物质",
 
 	layerShown() { return true },
 
@@ -71,6 +71,7 @@ addLayer("a", {
 
 	// 维度链生产：A2D→A1D … A8D→A7D（A1D 产反物质走 getPointGen）
 	update(diff) {
+		ADL_trackMaxPoints()     // 历史最高反物质（PU1.2 与统计页用；先记，避免把保底补的钱算进历史）
 		ADL_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
 		ADL_produceDims(diff)
 	},
@@ -78,7 +79,7 @@ addLayer("a", {
 	buyables: Object.assign(ADL_DIM_BUYABLES, {
 		// 计数频率：买等级，效果乘在 8 个维度的产量上（价格与每级效果待 YG）
 		31: {
-			title: "Tkspd 计数频率",
+			title: "Tickspeed 计数频率",
 			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
 			style: { width: "330px" },
 			tooltip: function () {
@@ -90,17 +91,17 @@ addLayer("a", {
 			buyMax: function () { ADL_buyMaxTs() },
 			display: function () {
 				return "等级 " + formatWhole(ADL_tsPcs()) +
-					"\n效果 ×" + format(ADL_tsMult()) +
+					"\n当前计数频率 ×" + format(ADL_tsMult()) +
 					"\n价格 " + format(ADL_tsCost())
 			},
 		},
 		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质 / DSMult，换来 DBMult（乘在所有维度倍率上）
 		32: {
-			title: "DB 维度提升",
+			title: "维度提升",
 			tooltip: function () {
-				return "花费 A8D（不是反物质）<br>" +
-					"重置所有维度、Tickspeed、反物质、DSMult<br>" +
-					"DBMult = 2.5^effpcs，乘在 A1D–A8D 的倍率上<br>" +
+				return "花费 A8D<br>" +
+					"重置之前所有内容<br>" +
+					"增强所有维度<br>" +
 					"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br>" +
 					"已提升 " + formatWhole(ADL_pcs("a", 32)) + " 次"
 			},
@@ -109,7 +110,6 @@ addLayer("a", {
 			buy: function () { ADL_buyDB() },
 			display: function () {
 				return "等级 " + formatWhole(ADL_pcs("a", 32)) +
-					"\n倍率 ×" + format(ADL_dbMult()) +
 					"\n花费 " + format(ADL_dbCost()) + " A8D"
 			},
 		},
@@ -117,12 +117,12 @@ addLayer("a", {
 		33: {
 			title: "G 星系",
 			tooltip: function () {
-				return "花费 A8D（不是反物质）<br>" +
-					"重置所有维度、Tickspeed、DS、DB、<b>反物质（归 0）</b><br>" +
+				return "花费 A8D<br>" +
+					"重置之前所有内容</b><br>" +
 					"Geffect1 = 0.01 × G^1.25<br>" +
 					"Geffect2 = 1.01^G<br>" +
 					"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
-					"Tkspd 效果 = Tkspd_upg_effect^effpcs<br>" +
+					"Tkspd 效果 = Tkspd_upg_effect ^ effpcs<br>" +
 					"Gcost = 5 + 3 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
 					"已有 " + formatWhole(ADL_gPcs()) + " 个星系"
 			},
@@ -131,8 +131,7 @@ addLayer("a", {
 			buy: function () { ADL_buyG() },
 			display: function () {
 				return "等级 " + formatWhole(ADL_gPcs()) +
-					"\n花费 " + format(ADL_gCost()) + " A8D" +
-					"\nTkspd底 ×" + format(ADL_tsUpgEffect())
+					"\n花费 " + format(ADL_gCost()) + " A8D" 
 			},
 		},
 	}),
@@ -144,7 +143,7 @@ addLayer("a", {
 		12: {
 			title: "一键买满",
 			tooltip: function () {
-				return "把所有反物质维度和 Tickspeed 一键买到买不起为止<br>（不含 DB / 星系这两个重置项）"
+				return "把所有反物质维度和 Tickspeed 一键买到买不起为止<br>"
 			},
 			display: function () {
 				return "维度 + Tkspd\n买到买不起"
@@ -155,7 +154,7 @@ addLayer("a", {
 		11: {
 			title: "维度献祭 DS",
 			tooltip: function () {
-				return "清零 A1D–A7D 的生产累积（购买次数保留），获得 DSMult 乘在 A8D 倍率上<br>" +
+				return "清零 A1D–A7D 的生产累积（购买次数保留），获得 DSMult<br>" +
 					"DSMult = (log10(A1D数量) ÷ 10)^2<br>" +
 					"条件：有 A8D 且本次倍率高于当前倍率"
 			},
@@ -175,7 +174,6 @@ addLayer("a", {
 					return '<div class="side-note">' +
 						"反物质：" + format(player.points) + "<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
-						"计数频率效果：×" + format(ADL_tsMult()) + "<br>" +
 						"维度提升倍率 DBMult：×" + format(ADL_dbMult()) + "<br>" +
 						"献祭倍率 DSMult：×" + format(ADL_dsMult()) + "<br>" +
 						"星系：" + formatWhole(ADL_gPcs()) + " 个" +

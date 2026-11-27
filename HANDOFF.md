@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.19`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.20`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -30,7 +30,7 @@
 
 **反物质层已可玩**（8 维 + 计数频率 + 维度献祭），其余层仍是页面骨架。
 
-- `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`），每层「主页 + 说明」两个页签，主页只有标题与占位说明（统计页 = 只读数据 + **测试倍速**按钮组）。除测试倍速外无按钮、无数值、无公式。
+- `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`）。统计页 = 只读数据（含永不重置的游玩时间 / 历史最高反物质）+ **测试倍速**按钮组；永久升级页 = **两个可买的升级**（PU1.1 / PU1.2，引擎原生 upgrades）；自动化与新游戏仍是占位页。
 - `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层；主页 = 数据行 + A1D–A8D/Tkspd 购买网格 + 维度献祭按钮）、挑战 `ch`（C，挑战清单待定）。
 - `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）、无限挑战 `ic`（IC），都是占位说明。
 - `js/layers/row3.js`：空（第 3 行未定）。
@@ -113,6 +113,21 @@
 - **一键买满（v0.1.17）**：`ADL_buyMaxAll()` 对 8 个维度和 Tkspd 逐个调引擎 `buyMaxBuyable`；
   各购买项的 `buyMax` → `ADL_buyMaxDim(i)` / `ADL_buyMaxTs()`，内部循环 `ADL_buyDimOnce` / `ADL_buyTsOnce`
   （不刷 tmp 的单次购买），最后统一刷一次；`ADL_BUYMAX_LIMIT = 2000` 只是防死循环，不是玩法数值。
+- **永久升级 PU（v0.1.20，YG 定）**：侧边栏 `pu` 层，引擎原生 `upgrades`（id 11 = PU1.1、12 = PU1.2）；
+  买断制，存档在 `player.pu.upgrades`，任何重置（DB / 星系 / 以后的新游戏）都不清。
+  花费走原生 `currencyInternalName: "points"`（= `player.points` 反物质），界面价格由引擎的 `formatWhole(cost)` 显示。
+  - **PU1.1**（1e67 反物质）：`所有维度的倍率 × (1 + 0.2 × 自己的 effpcs)^2` —— 「自己的」= 该维度自己的 effPcs，
+    A1D 用 A1D 的、A8D 用 A8D 的，各自乘在自己那 8 个 `ADL_A<n>Dmult` 上。函数 `ADL_pu11Mult(i)`。
+  - **PU1.2**（1.79e308 反物质）：`所有反物质维度的倍率 × log10(历史最高反物质)`。
+    函数 `ADL_pu12Effect()`（纯效果值 = log10，按钮上显示它）与 `ADL_pu12Mult()`（没买时 ×1，买了 = 效果值）。
+  - 挂载点：8 个 `ADL_A<n>Dmult` 末尾统一 `v = v.times(ADL_pu11Mult(i)).times(ADL_pu12Mult())`
+    （在 DBMult 之后；A8D 的顺序是 DSMult → DBMult → PU1.1 → PU1.2，乘法可交换）。
+  - 常量：`ADL_PU11_Price` / `ADL_PU12_Price` / `ADL_PU11_Coef`(0.2) / `ADL_PU11_Exp`(2) / `ADL_PU_UPG_PU11` / `ADL_PU_UPG_PU12`。
+- **历史最高反物质（v0.1.20）**：`player.maxPoints`，**player 根字段**（`mod.js` 的 `addedPlayerData` 里声明成 Decimal，
+  这样读档时 `fixSave → fixData` 才会把字符串转回 Decimal）。a 层 `update()` **每 tick 先跑** `ADL_trackMaxPoints()`，只涨不跌。
+  因为它不属于任何层，`layerDataReset("a")` / DB / 星系 / 以后的新游戏都碰不到它。
+- **永久统计项**：`player.timePlayed`（游玩时间，引擎 `addTime` 累加，没有任何重置链路会清）与 `player.maxPoints`。
+  统计页把这两个标了「（永不重置）」。
 - **待 YG 给的数值**：暂无（维度价格、倍率、Tkspd、献祭、提升都已接上）。
 
 （暂无其它公式）
@@ -134,6 +149,8 @@
 | 显示函数调用约定 | `run(fn, target)` → 函数内 `this` = 购买项对象（可用 `this.id`） | `js/utils.js:396` |
 | 数字格式化 | `format` / `formatWhole` | `js/utils.js` |
 | **整局倍速** | **`player.devSpeed`**（`if (player.devSpeed) diff *= player.devSpeed`）+ 右上角自动显示 `Dev Speed: Nx` | `js/game.js:419` / `systemComponents.js:108` |
+| **一次性升级 + 任意货币支付** | 引擎原生 `upgrades`：`currencyInternalName` / `currencyLayer` / `currencyLocation` + `cost`；`buyUpg` 自动扣款并 push 到 `player[layer].upgrades` | `js/utils.js:30` / `:53` |
+| **player 根字段（自定义全局存档数据）** | **`addedPlayerData()`**（mod.js 里返回对象，值写成 Decimal 才会在读档时被 `fixData` 转换） | `js/utils/save.js:54` |
 | 存档容错 | `ADL_getItem` / `ADL_setItem` | `js/utils/save.js` |
 
 `ADL_resetLayerA(keepBuyableIds)` 就是 `layerDataReset` 的薄封装：DS 次数放 `keep`，购买项次数先存后写回，
@@ -189,6 +206,9 @@
 | 保底（没有 A1D 时补钱） | `ADL_antiStall()` | 866 |
 | **测试倍速档位**（调试，非玩法数值） | `ADL_SPEED_PRESETS` = 1/2/5/10/20/50/100/1000 | core.js 末尾 |
 | 测试倍速 读 / 写 / 步进 / 按钮 | `ADL_devSpeed()` · `ADL_setDevSpeed(x)` · `ADL_stepDevSpeed(dir)` · `ADL_speedClickable(i)` | core.js 末尾 |
+| **PU 价格 / 系数** | `ADL_PU11_Price`(1e67) · `ADL_PU12_Price`(1.79e308) · `ADL_PU11_Coef`(0.2) · `ADL_PU11_Exp`(2) | core.js PU 段 |
+| PU 效果函数 | `ADL_pu11Mult(i)` / `ADL_pu12Effect()` / `ADL_pu12Mult()` / `ADL_puHas(id)` | core.js PU 段 |
+| 历史最高反物质 | `ADL_maxPoints()` / `ADL_trackMaxPoints()`；字段在 `mod.js` 的 `addedPlayerData()` | core.js / mod.js |
 | 初始反物质 / 离线时长 | `modInfo.initialStartPoints` / `offlineLimit` | `js/mod.js:24–25` |
 
 **改「某一个维度」时只动它自己那组**：例如想把 A3D 变贵，只改 `ADL_A3D_Startcost/Basecost/Basescale` 和（需要时）`ADL_A3Dcost()` 的公式体，不会影响别的维度。
@@ -217,6 +237,8 @@
 | 统计页（反物质/每秒/游玩时间） | `js/layers/side.js:41–43` |
 | 统计页倍速区（按钮 11–18 + 文案 + 快捷键） | `js/layers/side.js` 的 stat 层 `clickables` / `hotkeys` / `tabFormat` |
 | 反物质页「测试倍速」提示（值 ≠ 1 才显示） | `js/layers/row1.js` 的 a 层主页数据行 |
+| 永久升级页（两个升级卡：标题/描述/价格） | `js/layers/side.js` 的 `pu` 层 `upgrades` 11/12 + `tabFormat` |
+| 升级卡片尺寸/字号 | `css/mod.css` 的 `#upgrade-pu-11/12` |
 | 侧边栏层名、节点 tooltip | `js/layers/side.js`（每层的 `name` / `tooltip`） |
 | 卡片尺寸/字号/间距等排版 | `css/mod.css`（只有排版，没有玩法数值） |
 

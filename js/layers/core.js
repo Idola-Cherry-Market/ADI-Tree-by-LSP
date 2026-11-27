@@ -146,6 +146,9 @@ function ADL_A1Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(1)).times(ADL_pu12Mult())
+
 	return v
 }
 
@@ -182,6 +185,9 @@ function ADL_A2Dmult() {
 
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
+
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(2)).times(ADL_pu12Mult())
 
 	return v
 }
@@ -220,6 +226,9 @@ function ADL_A3Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(3)).times(ADL_pu12Mult())
+
 	return v
 }
 
@@ -256,6 +265,9 @@ function ADL_A4Dmult() {
 
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
+
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(4)).times(ADL_pu12Mult())
 
 	return v
 }
@@ -294,6 +306,9 @@ function ADL_A5Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(5)).times(ADL_pu12Mult())
+
 	return v
 }
 
@@ -331,6 +346,9 @@ function ADL_A6Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(6)).times(ADL_pu12Mult())
+
 	return v
 }
 
@@ -367,6 +385,9 @@ function ADL_A7Dmult() {
 
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
+
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(7)).times(ADL_pu12Mult())
 
 	return v
 }
@@ -407,6 +428,9 @@ function ADL_A8Dmult() {
 
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
+
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(8)).times(ADL_pu12Mult())
 
 	return v
 }
@@ -852,6 +876,87 @@ function ADL_buyG() {
 	addBuyables("a", ADL_G_BUYABLE_ID, new Decimal(1))
 	updateBuyableTemp("a")
 	ADL_doGalaxyReset()
+}
+
+// ============================================================
+// 永久升级 / Permanent Upgrade / PU（YG 2026-11-27 定）
+//
+//   PU1.1（升级 id 11，价格 1e67 反物质）
+//       效果：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2
+//       「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）
+//   PU1.2（升级 id 12，价格 1.79e308 反物质）
+//       效果：所有反物质维度的倍率 × log10(历史最高反物质)
+//       倍率写在按钮描述里（随历史最高反物质实时变）
+//
+//   买一次永久生效：存档在 player.pu.upgrades（引擎原生 upgrades 数组），
+//   而 DB / 星系等重置只动 a 层（layerDataReset("a")）→ PU 的购买状态不会被清。
+//   花费走引擎原生 currencyInternalName: "points"，即 player.points（反物质）。
+//   历史最高反物质存 player.maxPoints —— player 根字段（mod.js 的 addedPlayerData），
+//   不属于任何层，所以任何 layerDataReset 都碰不到它。
+// ============================================================
+
+const ADL_PU_UPG_PU11 = 11
+const ADL_PU_UPG_PU12 = 12
+const ADL_PU11_Price = new Decimal("1e67")
+const ADL_PU12_Price = new Decimal("1.79e308")
+const ADL_PU11_Coef = new Decimal(0.2)     // (1 + 0.2 × effpcs)
+const ADL_PU11_Exp = new Decimal(2)        // ^2
+
+// 买过某个 PU 没有（存档里可能是数字也可能是字符串，统一按字符串比）
+function ADL_puHas(id) {
+	if (!player.pu || !Array.isArray(player.pu.upgrades)) return false
+	for (let i = 0; i < player.pu.upgrades.length; i++) {
+		if (String(player.pu.upgrades[i]) === String(id)) return true
+	}
+	return false
+}
+
+// —— 历史最高反物质（player 根字段，永不重置）——
+function ADL_maxPoints() {
+	if (!player || player.maxPoints === undefined) return new Decimal(0)
+	return new Decimal(player.maxPoints)
+}
+
+// 每 tick 在 a 层 update() 里调用：只涨不跌
+function ADL_trackMaxPoints() {
+	if (!player || !player.points) return
+	if (player.points.gt(ADL_maxPoints())) player.maxPoints = new Decimal(player.points)
+}
+
+// PU1.1：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2
+function ADL_pu11Mult(i) {
+	if (!ADL_puHas(ADL_PU_UPG_PU11)) return new Decimal(1)
+
+	const effpcs = ADL_effPcs("a", ADL_dimBuyableId(i))
+
+	// —— 第一步：加减（1 + 0.2 × effpcs，乘法在加数里）——
+	let v = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	v = v.pow(ADL_PU11_Exp)
+
+	return v
+}
+
+// PU1.2 的「效果值」= log10(历史最高反物质)（不管买没买，按钮上显示的就是这个数）
+function ADL_pu12Effect() {
+	const best = ADL_maxPoints()
+	if (best.lte(0)) return new Decimal(0)
+
+	// —— 第一步：加减（暂无）——
+	// —— 第二步：乘除（暂无）——
+	// —— 第三步：乘方（这里是对数：log10，不是乘方）——
+	const v = best.log10()
+
+	return v
+}
+
+// PU1.2：所有反物质维度的倍率 × log10(历史最高反物质)（没买则 ×1）
+function ADL_pu12Mult() {
+	if (!ADL_puHas(ADL_PU_UPG_PU12)) return new Decimal(1)
+	return ADL_pu12Effect()
 }
 
 // ============================================================

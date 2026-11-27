@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.19",
+	num: "0.1.20",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.20</h3><br>
+		- 永久升级 PU1.1（1e67 反物质）：所有维度倍率 ×(1 + 0.2 × 自己的 effpcs)^2。<br>
+		- 永久升级 PU1.2（1.79e308 反物质）：所有反物质维度倍率 × log10(历史最高反物质)，倍率显示在按钮上。<br>
+		- 新增 player.maxPoints（历史最高反物质）；它和游玩时间永不重置，统计页已标出。<br>
 	<h3>v0.1.19</h3><br>
 		- 新增测试工具「游戏倍速」：统计页 8 档按钮（1–1000）+ 快捷键 [ 减速 / ] 加速 / 0 复位，走引擎原生 devSpeed。<br>
 		- 反物质页在倍速 ≠ 1 时显示「测试倍速 ×N」提示；统计说明页补原理与注意事项。<br>
@@ -116,7 +120,12 @@ function getPointGen() {
 }
 
 function addedPlayerData() {
-	return {}
+	// player 根字段（不属于任何层 → 任何 layerDataReset 都不会清）
+	// maxPoints = 历史最高反物质：PU1.2 的效果读它，统计页展示它；只涨不跌
+	// ⚠️ 要写成 Decimal，getStartPlayer → fixSave → fixData 才会在读档时把字符串转回 Decimal
+	return {
+		maxPoints: new Decimal(0),
+	}
 }
 
 var displayThings = []

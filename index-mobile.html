@@ -1012,6 +1012,25 @@ a {
 	}
 }
 
+/* 永久升级按钮（pu 层 upgrades 11/12）：引擎默认 .upg 120×120 装不下两行描述 + 价格，
+   放宽到 210×150、字号 10px（h3 是标题，要单独压小） */
+#upgrade-pu-11,
+#upgrade-pu-12 {
+	width: 210px;
+	min-height: 122px;
+	border-radius: 18px;
+	padding: 8px 10px;
+	font-size: 11px;
+	line-height: 1.4;
+}
+
+#upgrade-pu-11 h3,
+#upgrade-pu-12 h3 {
+	font-size: 14px !important;
+	line-height: 1.2;
+	margin: 0 0 4px 0;
+}
+
 </style>
 
 	<!-- 已移除 Google Fonts 外链：它是渲染阻塞资源，国内网络下会挂起导致整个页面白屏（Edge/夸克打不开）。
@@ -4623,11 +4642,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.19",
+	num: "0.1.20",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.20</h3><br>
+		- 永久升级 PU1.1（1e67 反物质）：所有维度倍率 ×(1 + 0.2 × 自己的 effpcs)^2。<br>
+		- 永久升级 PU1.2（1.79e308 反物质）：所有反物质维度倍率 × log10(历史最高反物质)，倍率显示在按钮上。<br>
+		- 新增 player.maxPoints（历史最高反物质）；它和游玩时间永不重置，统计页已标出。<br>
 	<h3>v0.1.19</h3><br>
 		- 新增测试工具「游戏倍速」：统计页 8 档按钮（1–1000）+ 快捷键 [ 减速 / ] 加速 / 0 复位，走引擎原生 devSpeed。<br>
 		- 反物质页在倍速 ≠ 1 时显示「测试倍速 ×N」提示；统计说明页补原理与注意事项。<br>
@@ -4712,7 +4735,12 @@ function getPointGen() {
 }
 
 function addedPlayerData() {
-	return {}
+	// player 根字段（不属于任何层 → 任何 layerDataReset 都不会清）
+	// maxPoints = 历史最高反物质：PU1.2 的效果读它，统计页展示它；只涨不跌
+	// ⚠️ 要写成 Decimal，getStartPlayer → fixSave → fixData 才会在读档时把字符串转回 Decimal
+	return {
+		maxPoints: new Decimal(0),
+	}
 }
 
 var displayThings = []
@@ -4882,6 +4910,9 @@ function ADL_A1Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(1)).times(ADL_pu12Mult())
+
 	return v
 }
 
@@ -4918,6 +4949,9 @@ function ADL_A2Dmult() {
 
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
+
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(2)).times(ADL_pu12Mult())
 
 	return v
 }
@@ -4956,6 +4990,9 @@ function ADL_A3Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(3)).times(ADL_pu12Mult())
+
 	return v
 }
 
@@ -4992,6 +5029,9 @@ function ADL_A4Dmult() {
 
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
+
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(4)).times(ADL_pu12Mult())
 
 	return v
 }
@@ -5030,6 +5070,9 @@ function ADL_A5Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(5)).times(ADL_pu12Mult())
+
 	return v
 }
 
@@ -5067,6 +5110,9 @@ function ADL_A6Dmult() {
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
 
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(6)).times(ADL_pu12Mult())
+
 	return v
 }
 
@@ -5103,6 +5149,9 @@ function ADL_A7Dmult() {
 
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
+
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(7)).times(ADL_pu12Mult())
 
 	return v
 }
@@ -5143,6 +5192,9 @@ function ADL_A8Dmult() {
 
 	// —— 维度提升倍率（DBMult 乘在所有维度倍率上，v0.1.13）——
 	v = v.times(ADL_dbMult())
+
+	// —— 永久升级倍率（PU1.1 逐维、PU1.2 全体，v0.1.20）——
+	v = v.times(ADL_pu11Mult(8)).times(ADL_pu12Mult())
 
 	return v
 }
@@ -5591,6 +5643,87 @@ function ADL_buyG() {
 }
 
 // ============================================================
+// 永久升级 / Permanent Upgrade / PU（YG 2026-11-27 定）
+//
+//   PU1.1（升级 id 11，价格 1e67 反物质）
+//       效果：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2
+//       「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）
+//   PU1.2（升级 id 12，价格 1.79e308 反物质）
+//       效果：所有反物质维度的倍率 × log10(历史最高反物质)
+//       倍率写在按钮描述里（随历史最高反物质实时变）
+//
+//   买一次永久生效：存档在 player.pu.upgrades（引擎原生 upgrades 数组），
+//   而 DB / 星系等重置只动 a 层（layerDataReset("a")）→ PU 的购买状态不会被清。
+//   花费走引擎原生 currencyInternalName: "points"，即 player.points（反物质）。
+//   历史最高反物质存 player.maxPoints —— player 根字段（mod.js 的 addedPlayerData），
+//   不属于任何层，所以任何 layerDataReset 都碰不到它。
+// ============================================================
+
+const ADL_PU_UPG_PU11 = 11
+const ADL_PU_UPG_PU12 = 12
+const ADL_PU11_Price = new Decimal("1e67")
+const ADL_PU12_Price = new Decimal("1.79e308")
+const ADL_PU11_Coef = new Decimal(0.2)     // (1 + 0.2 × effpcs)
+const ADL_PU11_Exp = new Decimal(2)        // ^2
+
+// 买过某个 PU 没有（存档里可能是数字也可能是字符串，统一按字符串比）
+function ADL_puHas(id) {
+	if (!player.pu || !Array.isArray(player.pu.upgrades)) return false
+	for (let i = 0; i < player.pu.upgrades.length; i++) {
+		if (String(player.pu.upgrades[i]) === String(id)) return true
+	}
+	return false
+}
+
+// —— 历史最高反物质（player 根字段，永不重置）——
+function ADL_maxPoints() {
+	if (!player || player.maxPoints === undefined) return new Decimal(0)
+	return new Decimal(player.maxPoints)
+}
+
+// 每 tick 在 a 层 update() 里调用：只涨不跌
+function ADL_trackMaxPoints() {
+	if (!player || !player.points) return
+	if (player.points.gt(ADL_maxPoints())) player.maxPoints = new Decimal(player.points)
+}
+
+// PU1.1：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2
+function ADL_pu11Mult(i) {
+	if (!ADL_puHas(ADL_PU_UPG_PU11)) return new Decimal(1)
+
+	const effpcs = ADL_effPcs("a", ADL_dimBuyableId(i))
+
+	// —— 第一步：加减（1 + 0.2 × effpcs，乘法在加数里）——
+	let v = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方 ——
+	v = v.pow(ADL_PU11_Exp)
+
+	return v
+}
+
+// PU1.2 的「效果值」= log10(历史最高反物质)（不管买没买，按钮上显示的就是这个数）
+function ADL_pu12Effect() {
+	const best = ADL_maxPoints()
+	if (best.lte(0)) return new Decimal(0)
+
+	// —— 第一步：加减（暂无）——
+	// —— 第二步：乘除（暂无）——
+	// —— 第三步：乘方（这里是对数：log10，不是乘方）——
+	const v = best.log10()
+
+	return v
+}
+
+// PU1.2：所有反物质维度的倍率 × log10(历史最高反物质)（没买则 ×1）
+function ADL_pu12Mult() {
+	if (!ADL_puHas(ADL_PU_UPG_PU12)) return new Decimal(1)
+	return ADL_pu12Effect()
+}
+
+// ============================================================
 // 保底 / Anti-stall（YG 2026-11-27 定）
 //
 //   条件：**没有 A1D（数量 = 0）且反物质不足以买 1 个 A1D**
@@ -5730,9 +5863,16 @@ function ADL_ui_text_ng() {
 function ADL_ui_text_pu() {
 	return '<div class="side-note">' +
 		"<h3>永久升级（PU）</h3>" +
-		"暂无内容。<br>" +
-		"待 YG 给定：升级清单（编号 / 价格 / 货币 / 效果公式）。<br>" +
-		"永久升级跨 NG 保留。" +
+		"花<b>反物质</b>一次买断，效果永久生效：DB、星系等重置都不会清。<br>" +
+		"（价格本身会被重置掉，但买到的倍率不会丢。）<br><br>" +
+		"<b>PU1.1 维度自强</b>　价格 1e67 反物质<br>" +
+		"所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)^2<br>" +
+		"「自己的」= 每个维度各用自己的 effpcs：A1D 用 A1D 的、A8D 用 A8D 的。<br><br>" +
+		"<b>PU1.2 历史之力</b>　价格 1.79e308 反物质<br>" +
+		"所有反物质维度的倍率 × log10(历史最高反物质)<br>" +
+		"按钮上显示当前倍率；历史最高反物质永不重置，所以这个倍率只涨不跌。<br><br>" +
+		"<b>统计项</b><br>" +
+		"游玩时间与历史最高反物质<b>永远不重置</b>（不随 DB / 星系 / 以后的新游戏清零）。" +
 		"</div>"
 }
 
@@ -5742,46 +5882,44 @@ function ADL_ui_text_a() {
 	return '<div class="side-note">' +
 		"<h3>反物质（AM）</h3>" +
 		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br>" +
-		"【一键买满】把 8 个维度与 Tkspd 各买到买不起为止（不含 DB / 星系这两个重置项）。快捷键 <b>M</b>。<br><br>" +
+		"【一键买满】把 8 个维度与 Tkspd 各买到买不起为止。快捷键 <b>M</b>。<br><br>" +
 		"<b>ADMult（维度倍率）</b><br>" +
-		"A[n]Dmult = MultpP^effpcs × DBMult<br>" +
-		"（A8D 再额外 × DSMult：A8Dmult = MultpP^effpcs × DBMult × DSMult）<br><br>" +
+		"A[n]Dmult = MultpP^effpcs × DBMult × PU1.1倍率 × PU1.2倍率<br>" +
+		"A8D 再额外 × DSMult<br>" +
+		"PU1.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2；PU1.2倍率 = log10(历史最高反物质)<br><br>" +
+		"<b>Tkspd（计数频率）</b><br>" +
+		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
+		"Tkspd 效果 = Tkspd_upg_effect^effpcs<br>" +
+		"Tkspdcost = 1 × 20^costpcs × 2.5^((costpcs ÷ 5)^1.7)<br><br>" +
 		"<b>数量</b><br>" +
 		"A[n]D数量 = A[n]Deffpcs + 上一维度生产出来的数量<br>" +
-		"（A8D 没有上一维度，就是 A8D 的 effpcs）<br><br>" +
+		"<br>" +
 		"<b>产量</b><br>" +
 		"A1D→反物质 = A1D数量 × A1Dmult × Tkspd<br>" +
 		"A(n)D→A(n−1)D = A(n)D数量 × A(n)Dmult × Tkspd<br>" +
 		"（同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速）<br><br>" +
-		"<b>Tkspd（计数频率）</b><br>" +
-		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
-		"Tkspd 效果 = Tkspd_upg_effect^effpcs（A1D–A8D 的产量都乘它）<br>" +
-		"Tkspdcost = 1 × 20^costpcs × 2.5^((costpcs ÷ 5)^1.7)<br><br>" +
 		"<b>价格</b><br>" +
 		"A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
-		"每维参数（MultpP / Startcost / Basecost / Basescale）见代码，一维一组、不共用。<br><br>" +
 		"<b>维度提升（DB）</b><br>" +
-		"花费：<b>A8D</b>（不是反物质），A8D 数量 ≥ DBcost 才能买<br>" +
-		"重置范围：所有维度（购买次数 + 生产累积）、Tkspd、反物质（归 0）、DSMult（归 1）<br>" +
-		"保留：DB 自己的购买次数、献祭次数<br>" +
-		"DBMult = 2.5^effpcs（乘在所有维度倍率上）<br>" +
+		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +
+		"重置之前所有东西<br>" +
+		"保留：DB、献祭次数<br>" +
+		"DBMult = 2.5^effpcs<br>" +
 		"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br><br>" +
 		"<b>星系（G）</b><br>" +
-		"花费：A8D；重置范围：所有维度、Tkspd、DS（归 1）、DB（归 0）、<b>反物质（归 0）</b><br>" +
+		"花费：A8D；重置之前所有内容</b><br>" +
 		"Gcost = 5 + 3 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
 		"Geffect1 = 0.01 × G^1.25（加进 Tkspd 的底数）<br>" +
-		"Geffect2 = 1.01^G（再乘一次）<br>" +
-		"没有 MultpP —— 星系只改 Tkspd 的底数，不改维度倍率<br>" +
-		"（反物质归 0 后会由保底补回 1 个 A1D 的钱）<br><br>" +
-		"<b>保底（防死锁）</b><br>" +
-		"没有 A1D（数量 0）且反物质不足以买 1 个 A1D 时，自动把反物质补到 1 个 A1D 的价格。<br>" +
-		"（每 tick 检查；补的是「正好能买 1 个」，仍要自己点购买）<br><br>" +
+		"Geffect2 = 1.01^G（再乘一次）" +"<br><br>" +
+		"<b>保底</b><br>" +
+		"没有 A1D且反物质不足以买 1 个 A1D 时，自动把反物质补到 1 个 A1D 的价格。" +
+		"<br><br>" +
 		"<b>维度献祭（DS）</b><br>" +
 		"效果：A1D–A7D 的<b>生产累积清零</b>（A8D 不受影响）<br>" +
-		"保留：A1D–A7D 的购买次数不动（价格不回落）；数量因此降到「有效购买数」<br>" +
+		"保留：A1D–A7D 的购买次数不动；数量降到「有效购买数」<br>" +
 		"DSMult = (log10(A1D数量) ÷ 10)^2（取献祭前的 A1D 数量）<br>" +
-		"A8Dmult = MultpP^effpcs × DSMult<br>" +
+		"A8Dmult × DSMult<br>" +
 		"条件：有 A8D，且本次 DSMult 高于当前 DSMult（初值 1）；不满足时按钮不可点<br><br>" +
 		"<b>数量口径</b><br>" +
 		"生产读「数量」（= effPcs + 生产累积）；价格读「价格购买数」（pricePcs）；倍率读「有效购买数」（effPcs）。" +
@@ -5891,7 +6029,8 @@ addLayer("stat", {
 					return '<div class="side-note">' +
 						"反物质：" + format(player.points) + "<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
-						"游玩时间：" + formatTime(player.timePlayed) +
+						"历史最高反物质：" + format(ADL_maxPoints()) + "　<i>（永不重置）</i><br>" +
+						"游玩时间：" + formatTime(player.timePlayed) + "　<i>（永不重置）</i>" +
 						"</div>"
 				}],
 				"blank",
@@ -6009,6 +6148,8 @@ addLayer("ng", {
 })
 
 // ---------------- 永久升级 / Permanent Upgrade / PU ----------------
+// 花反物质的一次性升级，买完永久生效（存档在 player.pu.upgrades，任何重置都不清）
+// 编号 = 行×10+列：11 = PU1.1、12 = PU1.2；公式全部在 core.js，这里只放界面
 addLayer("pu", {
 	name: "永久升级",
 	symbol: "PU",
@@ -6016,12 +6157,45 @@ addLayer("pu", {
 	row: "side",
 	position: 4,
 	type: "none",
-	tooltip: "永久升级 · 清单待定",
+	tooltip: "永久升级 · 花反物质，买完永久生效",
 
 	layerShown() { return true },
 
 	startData() {
 		return { unlocked: true }
+	},
+
+	upgrades: {
+		// PU1.1：所有维度倍率 × (1 + 0.2 × 自己的有效购买数)^2，1e67 反物质
+		11: {
+			title: "PU1.1 维度自强",
+			description: "所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)<sup>2</sup>",
+			tooltip: function () {
+				return "每个维度按<b>自己</b>的有效购买数（effpcs）分别算：<br>" +
+					"A1D 用 A1D 的、A8D 用 A8D 的，各乘在自己的倍率上。<br>" +
+					"倍率 = (1 + 0.2 × 该维度的有效购买数)^2"
+			},
+			cost: ADL_PU11_Price,
+			currencyInternalName: "points",   // 花 player.points（反物质）
+			currencyDisplayName: "反物质",
+		},
+		// PU1.2：所有反物质维度倍率 × log10(历史最高反物质)，1.79e308 反物质
+		12: {
+			title: "PU1.2 历史之力",
+			description: function () {
+				return "所有反物质维度的倍率 × log10(历史最高反物质)" +
+					"<br><b>倍率 ×" + format(ADL_pu12Effect()) + "</b>" +
+					(ADL_puHas(ADL_PU_UPG_PU12) ? "（生效中）" : "")
+			},
+			tooltip: function () {
+				return "历史最高反物质：" + format(ADL_maxPoints()) + "<br>" +
+					"log10 后就是倍率：×" + format(ADL_pu12Effect()) + "<br>" +
+					"这个值永不重置，所以倍率只涨不跌。"
+			},
+			cost: ADL_PU12_Price,
+			currencyInternalName: "points",
+			currencyDisplayName: "反物质",
+		},
 	},
 
 	tabFormat: {
@@ -6033,14 +6207,16 @@ addLayer("pu", {
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note">' +
-						"待 YG 给定：升级清单，一格一个升级——<br>" +
-						"编号、标题、价格、货币层、效果公式。" +
+						"花反物质买断，效果永久生效——DB、星系等重置都不会清掉。<br>" +
+						"历史最高反物质：" + format(ADL_maxPoints()) +
+						"<br>当前反物质：" + format(player.points) +
 						"</div>"
 				}],
 				"blank",
+				["row", [["upgrade", 11], ["upgrade", 12]]],
+				"blank",
 				["display-text", function () {
-					return '<div class="side-note"><i>编号用 PU&lt;行&gt;.&lt;列&gt;（如 PU1.1），id = 行×10+列；<br>' +
-						"效果写进 core.js，说明页同步。</i></div>"
+					return '<div class="side-note"><i>价格是反物质（会被 DB / 星系重置），但买到的效果不会丢。</i></div>'
 				}],
 			],
 		},
@@ -6073,7 +6249,7 @@ for (let i = 1; i <= 8; i++) {
 	const dim = i
 	const id = i <= 4 ? 10 + i : 20 + (i - 4)
 	ADL_DIM_BUYABLES[id] = {
-		title: "A" + dim + "D",
+		title: "第" + dim + "反物质维度",
 		tooltip: function () {
 			const to = dim === 1 ? "反物质" : "A" + (dim - 1) + "D"
 			return "A" + dim + "D：生产 " + to + " · 已购 " + formatWhole(ADL_pcs("a", id)) + " 次"
@@ -6103,7 +6279,7 @@ addLayer("a", {
 	// 树连线（引擎 canvas 按 branches 画直线，纯视觉，可随时改）
 	branches: ["ch", "inf"],
 	type: "none",
-	tooltip: "反物质 · 主资源层",
+	tooltip: "反物质",
 
 	layerShown() { return true },
 
@@ -6128,6 +6304,7 @@ addLayer("a", {
 
 	// 维度链生产：A2D→A1D … A8D→A7D（A1D 产反物质走 getPointGen）
 	update(diff) {
+		ADL_trackMaxPoints()     // 历史最高反物质（PU1.2 与统计页用；先记，避免把保底补的钱算进历史）
 		ADL_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
 		ADL_produceDims(diff)
 	},
@@ -6135,7 +6312,7 @@ addLayer("a", {
 	buyables: Object.assign(ADL_DIM_BUYABLES, {
 		// 计数频率：买等级，效果乘在 8 个维度的产量上（价格与每级效果待 YG）
 		31: {
-			title: "Tkspd 计数频率",
+			title: "Tickspeed 计数频率",
 			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
 			style: { width: "330px" },
 			tooltip: function () {
@@ -6147,17 +6324,17 @@ addLayer("a", {
 			buyMax: function () { ADL_buyMaxTs() },
 			display: function () {
 				return "等级 " + formatWhole(ADL_tsPcs()) +
-					"\n效果 ×" + format(ADL_tsMult()) +
+					"\n当前计数频率 ×" + format(ADL_tsMult()) +
 					"\n价格 " + format(ADL_tsCost())
 			},
 		},
 		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质 / DSMult，换来 DBMult（乘在所有维度倍率上）
 		32: {
-			title: "DB 维度提升",
+			title: "维度提升",
 			tooltip: function () {
-				return "花费 A8D（不是反物质）<br>" +
-					"重置所有维度、Tickspeed、反物质、DSMult<br>" +
-					"DBMult = 2.5^effpcs，乘在 A1D–A8D 的倍率上<br>" +
+				return "花费 A8D<br>" +
+					"重置之前所有内容<br>" +
+					"增强所有维度<br>" +
 					"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br>" +
 					"已提升 " + formatWhole(ADL_pcs("a", 32)) + " 次"
 			},
@@ -6166,7 +6343,6 @@ addLayer("a", {
 			buy: function () { ADL_buyDB() },
 			display: function () {
 				return "等级 " + formatWhole(ADL_pcs("a", 32)) +
-					"\n倍率 ×" + format(ADL_dbMult()) +
 					"\n花费 " + format(ADL_dbCost()) + " A8D"
 			},
 		},
@@ -6174,12 +6350,12 @@ addLayer("a", {
 		33: {
 			title: "G 星系",
 			tooltip: function () {
-				return "花费 A8D（不是反物质）<br>" +
-					"重置所有维度、Tickspeed、DS、DB、<b>反物质（归 0）</b><br>" +
+				return "花费 A8D<br>" +
+					"重置之前所有内容</b><br>" +
 					"Geffect1 = 0.01 × G^1.25<br>" +
 					"Geffect2 = 1.01^G<br>" +
 					"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
-					"Tkspd 效果 = Tkspd_upg_effect^effpcs<br>" +
+					"Tkspd 效果 = Tkspd_upg_effect ^ effpcs<br>" +
 					"Gcost = 5 + 3 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
 					"已有 " + formatWhole(ADL_gPcs()) + " 个星系"
 			},
@@ -6188,8 +6364,7 @@ addLayer("a", {
 			buy: function () { ADL_buyG() },
 			display: function () {
 				return "等级 " + formatWhole(ADL_gPcs()) +
-					"\n花费 " + format(ADL_gCost()) + " A8D" +
-					"\nTkspd底 ×" + format(ADL_tsUpgEffect())
+					"\n花费 " + format(ADL_gCost()) + " A8D" 
 			},
 		},
 	}),
@@ -6201,7 +6376,7 @@ addLayer("a", {
 		12: {
 			title: "一键买满",
 			tooltip: function () {
-				return "把所有反物质维度和 Tickspeed 一键买到买不起为止<br>（不含 DB / 星系这两个重置项）"
+				return "把所有反物质维度和 Tickspeed 一键买到买不起为止<br>"
 			},
 			display: function () {
 				return "维度 + Tkspd\n买到买不起"
@@ -6212,7 +6387,7 @@ addLayer("a", {
 		11: {
 			title: "维度献祭 DS",
 			tooltip: function () {
-				return "清零 A1D–A7D 的生产累积（购买次数保留），获得 DSMult 乘在 A8D 倍率上<br>" +
+				return "清零 A1D–A7D 的生产累积（购买次数保留），获得 DSMult<br>" +
 					"DSMult = (log10(A1D数量) ÷ 10)^2<br>" +
 					"条件：有 A8D 且本次倍率高于当前倍率"
 			},
@@ -6232,7 +6407,6 @@ addLayer("a", {
 					return '<div class="side-note">' +
 						"反物质：" + format(player.points) + "<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
-						"计数频率效果：×" + format(ADL_tsMult()) + "<br>" +
 						"维度提升倍率 DBMult：×" + format(ADL_dbMult()) + "<br>" +
 						"献祭倍率 DSMult：×" + format(ADL_dsMult()) + "<br>" +
 						"星系：" + formatWhole(ADL_gPcs()) + " 个" +

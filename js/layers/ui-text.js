@@ -55,9 +55,16 @@ function ADL_ui_text_ng() {
 function ADL_ui_text_pu() {
 	return '<div class="side-note">' +
 		"<h3>永久升级（PU）</h3>" +
-		"暂无内容。<br>" +
-		"待 YG 给定：升级清单（编号 / 价格 / 货币 / 效果公式）。<br>" +
-		"永久升级跨 NG 保留。" +
+		"花<b>反物质</b>一次买断，效果永久生效：DB、星系等重置都不会清。<br>" +
+		"（价格本身会被重置掉，但买到的倍率不会丢。）<br><br>" +
+		"<b>PU1.1 维度自强</b>　价格 1e67 反物质<br>" +
+		"所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)^2<br>" +
+		"「自己的」= 每个维度各用自己的 effpcs：A1D 用 A1D 的、A8D 用 A8D 的。<br><br>" +
+		"<b>PU1.2 历史之力</b>　价格 1.79e308 反物质<br>" +
+		"所有反物质维度的倍率 × log10(历史最高反物质)<br>" +
+		"按钮上显示当前倍率；历史最高反物质永不重置，所以这个倍率只涨不跌。<br><br>" +
+		"<b>统计项</b><br>" +
+		"游玩时间与历史最高反物质<b>永远不重置</b>（不随 DB / 星系 / 以后的新游戏清零）。" +
 		"</div>"
 }
 
@@ -67,46 +74,44 @@ function ADL_ui_text_a() {
 	return '<div class="side-note">' +
 		"<h3>反物质（AM）</h3>" +
 		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br>" +
-		"【一键买满】把 8 个维度与 Tkspd 各买到买不起为止（不含 DB / 星系这两个重置项）。快捷键 <b>M</b>。<br><br>" +
+		"【一键买满】把 8 个维度与 Tkspd 各买到买不起为止。快捷键 <b>M</b>。<br><br>" +
 		"<b>ADMult（维度倍率）</b><br>" +
-		"A[n]Dmult = MultpP^effpcs × DBMult<br>" +
-		"（A8D 再额外 × DSMult：A8Dmult = MultpP^effpcs × DBMult × DSMult）<br><br>" +
+		"A[n]Dmult = MultpP^effpcs × DBMult × PU1.1倍率 × PU1.2倍率<br>" +
+		"A8D 再额外 × DSMult<br>" +
+		"PU1.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2；PU1.2倍率 = log10(历史最高反物质)<br><br>" +
+		"<b>Tkspd（计数频率）</b><br>" +
+		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
+		"Tkspd 效果 = Tkspd_upg_effect^effpcs<br>" +
+		"Tkspdcost = 1 × 20^costpcs × 2.5^((costpcs ÷ 5)^1.7)<br><br>" +
 		"<b>数量</b><br>" +
 		"A[n]D数量 = A[n]Deffpcs + 上一维度生产出来的数量<br>" +
-		"（A8D 没有上一维度，就是 A8D 的 effpcs）<br><br>" +
+		"<br>" +
 		"<b>产量</b><br>" +
 		"A1D→反物质 = A1D数量 × A1Dmult × Tkspd<br>" +
 		"A(n)D→A(n−1)D = A(n)D数量 × A(n)Dmult × Tkspd<br>" +
 		"（同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速）<br><br>" +
-		"<b>Tkspd（计数频率）</b><br>" +
-		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
-		"Tkspd 效果 = Tkspd_upg_effect^effpcs（A1D–A8D 的产量都乘它）<br>" +
-		"Tkspdcost = 1 × 20^costpcs × 2.5^((costpcs ÷ 5)^1.7)<br><br>" +
 		"<b>价格</b><br>" +
 		"A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
-		"每维参数（MultpP / Startcost / Basecost / Basescale）见代码，一维一组、不共用。<br><br>" +
 		"<b>维度提升（DB）</b><br>" +
-		"花费：<b>A8D</b>（不是反物质），A8D 数量 ≥ DBcost 才能买<br>" +
-		"重置范围：所有维度（购买次数 + 生产累积）、Tkspd、反物质（归 0）、DSMult（归 1）<br>" +
-		"保留：DB 自己的购买次数、献祭次数<br>" +
-		"DBMult = 2.5^effpcs（乘在所有维度倍率上）<br>" +
+		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +
+		"重置之前所有东西<br>" +
+		"保留：DB、献祭次数<br>" +
+		"DBMult = 2.5^effpcs<br>" +
 		"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br><br>" +
 		"<b>星系（G）</b><br>" +
-		"花费：A8D；重置范围：所有维度、Tkspd、DS（归 1）、DB（归 0）、<b>反物质（归 0）</b><br>" +
+		"花费：A8D；重置之前所有内容</b><br>" +
 		"Gcost = 5 + 3 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
 		"Geffect1 = 0.01 × G^1.25（加进 Tkspd 的底数）<br>" +
-		"Geffect2 = 1.01^G（再乘一次）<br>" +
-		"没有 MultpP —— 星系只改 Tkspd 的底数，不改维度倍率<br>" +
-		"（反物质归 0 后会由保底补回 1 个 A1D 的钱）<br><br>" +
-		"<b>保底（防死锁）</b><br>" +
-		"没有 A1D（数量 0）且反物质不足以买 1 个 A1D 时，自动把反物质补到 1 个 A1D 的价格。<br>" +
-		"（每 tick 检查；补的是「正好能买 1 个」，仍要自己点购买）<br><br>" +
+		"Geffect2 = 1.01^G（再乘一次）" +"<br><br>" +
+		"<b>保底</b><br>" +
+		"没有 A1D且反物质不足以买 1 个 A1D 时，自动把反物质补到 1 个 A1D 的价格。" +
+		"<br><br>" +
 		"<b>维度献祭（DS）</b><br>" +
 		"效果：A1D–A7D 的<b>生产累积清零</b>（A8D 不受影响）<br>" +
-		"保留：A1D–A7D 的购买次数不动（价格不回落）；数量因此降到「有效购买数」<br>" +
+		"保留：A1D–A7D 的购买次数不动；数量降到「有效购买数」<br>" +
 		"DSMult = (log10(A1D数量) ÷ 10)^2（取献祭前的 A1D 数量）<br>" +
-		"A8Dmult = MultpP^effpcs × DSMult<br>" +
+		"A8Dmult × DSMult<br>" +
 		"条件：有 A8D，且本次 DSMult 高于当前 DSMult（初值 1）；不满足时按钮不可点<br><br>" +
 		"<b>数量口径</b><br>" +
 		"生产读「数量」（= effPcs + 生产累积）；价格读「价格购买数」（pricePcs）；倍率读「有效购买数」（effPcs）。" +
