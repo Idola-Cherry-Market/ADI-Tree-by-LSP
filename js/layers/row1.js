@@ -81,21 +81,19 @@ addLayer("a", {
 		},
 	}),
 
-	// 维度献祭（DS）：清 A1D–A7D 数量，换 A8D 倍率（公式见 core.js 的 ADL_dsMultGain）
+	// 维度献祭（DS）：清 A1D–A7D 生产累积，换 A8D 倍率（公式见 core.js 的 ADL_dsMultGain）
+	// 文案只显示「本次倍率 / 当前倍率」；条件不满足时按钮直接不可点（引擎自动置灰）
 	clickables: {
 		11: {
 			title: "维度献祭 DS",
 			tooltip: function () {
-				return "清零 A1D–A7D 的数量，获得 DSMult 乘在 A8D 倍率上<br>" +
+				return "清零 A1D–A7D 的生产累积（购买次数保留），获得 DSMult 乘在 A8D 倍率上<br>" +
 					"DSMult = (log10(A1D数量) ÷ 10)^2<br>" +
-					"条件：有 A8D 且本次倍率高于上次（上次 ×" + format(ADL_dsMult()) + "）"
+					"条件：有 A8D 且本次倍率高于当前倍率"
 			},
 			display: function () {
-				const gain = ADL_dsMultGain()
-				if (ADL_dimAmt(8).lte(0)) return "需要 1 个 A8D\n才能献祭"
-				if (!ADL_canSacrifice()) return "本次 ×" + format(gain) + "\n不高于上次 ×" + format(ADL_dsMult())
-				return "本次 ×" + format(gain) + "\n上次 ×" + format(ADL_dsMult()) +
-					(gain.lt(1) ? "\n⚠ 倍率 < 1" : "")
+				return "本次 ×" + format(ADL_dsMultGain()) +
+					"\n当前 ×" + format(ADL_dsMult())
 			},
 			canClick: function () { return ADL_canSacrifice() },
 			onClick: function () { ADL_doSacrifice() },

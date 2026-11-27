@@ -529,18 +529,18 @@ function ADL_buyDim(i) {
 }
 
 // ============================================================
-// 维度献祭 / Dimensional Sacrifice / DS（YG 2026-11-27 定）
+// 维度献祭 / Dimensional Sacrifice / DS（YG 2026-11-27 定，v0.1.12 修订）
 //
-//   · 效果：把第 1–7 反物质维度的**数量清零**（A8D 不受影响）
-//   · 代价：A1D–A7D 的数量 = 有效购买数 + 生产累积，两者都要清
-//           → 购买次数归零（价格回到起始价）+ 生产累积归零
+//   · 效果：把第 1–7 反物质维度的**生产累积清零**（A8D 不受影响）
+//   · 保留：A1D–A7D 的**购买次数不动**（价格不回落）
+//           → 数量 = 有效购买数 + 生产累积，所以献祭后数量降到「有效购买数」
 //   · 收益：DSMult = ( log10(A1D数量) ÷ 10 )^2，取献祭**前**的 A1D 数量
 //   · 生效：A8Dmult × DSMult（只乘第 8 维倍率，见 ADL_A8Dmult）
-//   · 条件：有 A8D（数量 > 0）且本次 DSMult > 上一次的 DSMult
+//   · 条件：有 A8D（数量 > 0）且本次 DSMult > 当前 DSMult；不满足就是不能点，无额外提示
 //
-//   DSMult 存 player.a.dsMult（上次献祭拿到的值，初值 **1**）；
+//   DSMult 存 player.a.dsMult（当前生效的献祭倍率，初值 **1**）；
 //   初值必须为 1：DSMult 是乘在 A8Dmult 上的因子，若初值 0，A8D 在首次献祭前产量恒为 0，
-//   而首次献祭又要求「倍率高于上次」，会死锁。取 1 也等价于"倍率 <1 的献祭永远不会被允许"。
+//   而首次献祭又要求「倍率高于当前」，会死锁。取 1 也等价于"倍率 <1 的献祭永远不会被允许"。
 //   A8D 上一维不存在，prod8 永远为 0，数量只由自己的有效购买数决定。
 // ============================================================
 
@@ -571,27 +571,25 @@ function ADL_dsMultGain() {
 	return v
 }
 
-// 能否献祭：要有 A8D，且本次倍率严格高于上次
+// 能否献祭：要有 A8D，且本次倍率严格高于当前倍率
 function ADL_canSacrifice() {
 	if (ADL_dimAmt(8).lte(0)) return false
 	return ADL_dsMultGain().gt(ADL_dsMult())
 }
-// 执行献祭：记下新倍率 → 清空 A1D–A7D 的数量
+
+// 执行献祭：记下新倍率 → 清空 A1D–A7D 的生产累积（购买次数保留）
 function ADL_doSacrifice() {
 	if (!ADL_canSacrifice()) return
 
 	const gain = ADL_dsMultGain()
 
-	// 清数量 = 有效购买数（pcs）清零 + 生产累积（prod）清零
+	// 只清生产累积；购买次数（→ 有效购买数 → 数量的一部分）**不动**
 	for (let i = 1; i <= 7; i++) {
-		setBuyableAmount("a", ADL_dimBuyableId(i), new Decimal(0))
 		if (player.a) player.a["prod" + i] = new Decimal(0)
 	}
 
 	player.a.dsMult = gain
 	player.a.dsCount = new Decimal(player.a.dsCount || 0).add(1)
-
-	updateBuyableTemp("a")
 }
 
 

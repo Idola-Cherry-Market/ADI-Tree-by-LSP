@@ -194,9 +194,9 @@ if (gameLayers.length === 0) {
   p.a.buyables[31] = new Decimal(0);
   if (!sandbox.ADL_tsCost().eq(1)) fails.push("Tkspd 首次价格应为 1，实为 " + sandbox.ADL_tsCost().toString());
 
-  // ⑥ 维度献祭 DS：DSMult = (log10(A1D数量) ÷ 10)^2；清 A1D–A7D 数量，A8D 不动
+  // ⑥ 维度献祭 DS：DSMult = (log10(A1D数量) ÷ 10)^2；只清 A1D–A7D 生产累积（购买次数保留），A8D 全不动
   resetDims();
-  p.a.dsMult = new Decimal(1);                  // 初始倍率 1（未献祭）
+  p.a.dsMult = new Decimal(1);                  // 当前倍率 1（未献祭）
   p.a.dsCount = new Decimal(0);
 
   // 纯公式：A1D 数量 1e10 → log10 = 10 → (10/10)^2 = 1
@@ -205,7 +205,7 @@ if (gameLayers.length === 0) {
   if (sandbox.ADL_canSacrifice()) fails.push("没有 A8D 时不该能献祭");
 
   p.a.prod8 = new Decimal(1);                   // 有 A8D 了
-  if (sandbox.ADL_canSacrifice()) fails.push("倍率（1）不高于上次（1）时不该能献祭");
+  if (sandbox.ADL_canSacrifice()) fails.push("倍率（1）不高于当前（1）时不该能献祭");
 
   // 1e11 → log10 = 11 → (11/10)^2 = 1.21，这一次够格
   p.a.prod1 = new Decimal("1e11");
@@ -213,24 +213,25 @@ if (gameLayers.length === 0) {
   if (!gain.sub(1.21).abs().lt(1e-9)) fails.push("DS 倍率应为 1.21，实为 " + gain.toString());
   if (!sandbox.ADL_canSacrifice()) fails.push("有 A8D 且倍率更高时应能献祭");
 
-  p.a.buyables[11] = new Decimal(5);            // A1D 买过 5 次（会被清）
-  p.a.buyables[21] = new Decimal(7);            // A4D 买过 7 次（会被清）
-  p.a.buyables[24] = new Decimal(2);            // A8D 买过 2 次（不该被清）
-  p.a.prod7 = new Decimal(3);                   // A7D 生产累积（会被清）
+  p.a.buyables[11] = new Decimal(5);            // A1D 买过 5 次（保留）
+  p.a.buyables[21] = new Decimal(7);            // A4D 买过 7 次（保留）
+  p.a.buyables[24] = new Decimal(2);            // A8D 买过 2 次（不动）
+  p.a.prod7 = new Decimal(3);                   // A7D 生产累积（清零）
   const gainNow = sandbox.ADL_dsMultGain();     // pcs 也算进 A1D 数量，取实际的
   sandbox.ADL_doSacrifice();
   if (!sandbox.ADL_dsMult().eq(gainNow)) fails.push("献祭后 DSMult 应为 " + gainNow.toString() + "，实为 " + sandbox.ADL_dsMult().toString());
   for (let i = 1; i <= 7; i++) {
-    const id = i <= 4 ? 10 + i : 20 + (i - 4);
     if (!p.a["prod" + i].eq(0)) fails.push("献祭后 prod" + i + " 应清零");
-    if (!p.a.buyables[id].eq(0)) fails.push("献祭后 A" + i + "D 购买次数应清零，实为 " + p.a.buyables[id].toString());
   }
+  if (!p.a.buyables[11].eq(5)) fails.push("献祭不该清 A1D 购买次数，实为 " + p.a.buyables[11].toString());
+  if (!p.a.buyables[21].eq(7)) fails.push("献祭不该清 A4D 购买次数，实为 " + p.a.buyables[21].toString());
+  if (!sandbox.ADL_dimAmt(1).eq(5)) fails.push("献祭后 A1D 数量应只剩 effPcs=5，实为 " + sandbox.ADL_dimAmt(1).toString());
   if (!p.a.prod8.eq(1)) fails.push("献祭不该动 A8D 数量");
   if (!p.a.buyables[24].eq(2)) fails.push("献祭不该动 A8D 购买次数");
   if (!p.a.dsCount.eq(1)) fails.push("献祭次数应为 1，实为 " + p.a.dsCount.toString());
 
-  // 门槛：本次倍率不高于上次 → 不能再献祭（清空后 A1D 数量 0，倍率必然更低）
-  if (sandbox.ADL_canSacrifice()) fails.push("倍率不高于上次时不该能献祭");
+  // 门槛：本次倍率不高于当前 → 不能再献祭（清完后 A1D 数量只剩 5，倍率必然更低）
+  if (sandbox.ADL_canSacrifice()) fails.push("倍率不高于当前时不该能献祭");
 
   // ⑦ DSMult 乘在 A8D 倍率上
   p.a.dsMult = new Decimal(4);
