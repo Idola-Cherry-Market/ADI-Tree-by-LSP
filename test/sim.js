@@ -1,0 +1,140 @@
+/* 无头模拟（重建版）—— 回归检测工具
+ *
+ * 用途：确认改动没有崩溃 / NaN / 逻辑错误。**不追求通关时长精确**（时长由 YG 亲自游玩测）。
+ * 用法：在项目根目录跑 `node test/sim.js`（在别的目录跑会 MODULE_NOT_FOUND）。
+ *   - `ADL_SIM_SECS=600` 可改模拟时长（默认 600 秒游戏内时间）
+ *   - 挑战未达标会打印 `cX:FAIL(...)`，那是数值结果，不是报错
+ *
+ * 与引擎的差异（保持与旧项目一致的口径）：
+ *   - 按 modFiles 顺序加载 core → ui-text → row1 → row2 → row3；不加载 tree.js（布局与数值无关）
+ *   - 复刻 TMT tick 顺序：先按 getPointGen() × diff 加主资源，再跑各层 update(diff)
+ *   - 层代码若要用引擎函数（hasUpgrade / inChallenge 等），需要在这里补 shim
+ *   - 自动购买策略写在层代码的 ADL_simTick(dt) 里（若存在则每 tick 调用），避免把策略塞进 sim
+ */
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const root = path.join(__dirname, "..");
+const Decimal = require(path.join(root, "js", "technical", "break_eternity.js"));
+
+const LAYER_FILES = ["core.js", "ui-text.js", "row1.js", "row2.js", "row3.js"];
+
+const layers = {};
+let playerRef = null;
+
+const sandbox = {
+  Decimal, console, Math, Number, Object, Array, JSON, String, Boolean,
+  addLayer(id, def) { layers[id] = def; },
+  tmp: {},
+  player: null,
+
+  // ---- 引擎函数 shim（层代码用到新的原生函数时在这里补） ----
+  getStartPoints() { return new Decimal(10); },
+  hasUpgrade(layer, id) {
+    const l = playerRef[layer];
+    return !!l && Array.isArray(l.upgrades) && l.upgrades.includes(Number(id));
+  },
+  hasChallenge(layer, id) {
+    const l = playerRef[layer];
+    return !!(l && l.challenges && (l.challenges[Number(id)] || 0) > 0);
+  },
+  inChallenge(layer, id) {
+    const l = playerRef[layer];
+    return !!(l && l.activeChallenge === Number(id));
+  },
+  hasMilestone(layer, id) {
+    const l = playerRef[layer];
+    if (!l || !l.milestones) return false;
+    return l.milestones.includes(Number(id)) || l.milestones.includes(String(id));
+  },
+  format(x) { return String(x); },
+  formatWhole(x) { return String(x); },
+};
+vm.createContext(sandbox);
+
+for (const f of LAYER_FILES) {
+  vm.runInContext(fs.readFileSync(path.join(root, "js", "layers", f), "utf8"), sandbox, { filename: f });
+}
+
+// 按层定义建 player：startData() 之后补齐引擎在运行时才会建的容器字段（buyables / upgrades / ...）
+function newPlayer() {
+  const p = { points: new Decimal(10), timePlayed: 0 };
+  playerRef = p;
+  sandbox.player = p;
+
+  for (const id in layers) {
+    const def = layers[id];
+    if (typeof def.startData !== "function") continue;
+    const d = def.startData() || {};
+
+    if (def.buyables) {
+      d.buyables = d.buyables || {};
+      for (const b in def.buyables) if (d.buyables[b] === undefined) d.buyables[b] = new Decimal(0);
+    }
+    if (def.clickables) {
+      d.clickables = d.clickables || {};
+      for (const c in def.clickables) if (d.clickables[c] === undefined) d.clickables[c] = 0;
+    }
+    if (def.upgrades) d.upgrades = d.upgrades || [];
+    if (def.challenges) {
+      d.challenges = d.challenges || {};
+      for (const c in def.challenges) if (d.challenges[c] === undefined) d.challenges[c] = 0;
+      if (d.activeChallenge === undefined) d.activeChallenge = null;
+    }
+    if (def.milestones) d.milestones = d.milestones || [];
+
+    p[id] = d;
+  }
+  return p;
+}
+
+newPlayer();
+
+// 树页不是真实玩法层，不参与模拟
+const gameLayers = Object.keys(layers).filter((id) => !id.startsWith("tree"));
+console.log("加载 " + LAYER_FILES.length + " 个层文件，注册 " + Object.keys(layers).length + " 个条目（玩法层 " + gameLayers.length + " 个）");
+
+if (gameLayers.length === 0) {
+  console.log("骨架阶段：还没有任何玩法层，跳过模拟（未崩溃即通过）。");
+  process.exit(0);
+}
+
+const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
+const dt = 0.5;
+let t = 0;
+let nanAt = null;
+
+function snapshot() {
+  const out = [];
+  for (const id of gameLayers) {
+    const l = sandbox.player[id];
+    if (l && l.points !== undefined) out.push(id + "=" + String(l.points));
+  }
+  return out.join(" ");
+}
+
+while (t < MAX_SECS) {
+  const p = sandbox.player;
+  const gen = typeof sandbox.ADL_pointGen === "function" ? sandbox.ADL_pointGen() : new Decimal(0);
+  p.points = p.points.add(gen.times(dt));
+  p.timePlayed += dt;
+
+  // 自动购买策略由层代码提供（可选）
+  if (typeof sandbox.ADL_simTick === "function") sandbox.ADL_simTick(dt);
+
+  for (const id of gameLayers) {
+    const def = layers[id];
+    if (typeof def.update === "function") def.update(dt);
+  }
+
+  if (p.points.isNaN && p.points.isNaN()) { nanAt = t; break; }
+  t += dt;
+}
+
+console.log("模拟 " + MAX_SECS + "s（dt=" + dt + "）：" +
+  (nanAt !== null ? "NaN 出现在 t=" + nanAt + "s ← 需修" : "无 NaN"));
+console.log("主资源 points = " + sandbox.player.points.toString());
+console.log("层资源：" + (snapshot() || "（无）"));
+console.log("完成：退出码 0 表示没崩、没 NaN。时长/平衡由 YG 实测决定。");

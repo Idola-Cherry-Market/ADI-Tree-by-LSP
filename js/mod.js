@@ -1,0 +1,74 @@
+// LSP's ADI Tree · 重建版（TMT 2.7 引擎，含 break_eternity 大数）
+// 铁律：所有数值 / 公式由 YG 指定。这里不放任何「平衡参数」，也不从旧项目照抄数值。
+// 本文件只管 mod 级配置、文件加载顺序、版本号；机制常量与计算函数在 js/layers/core.js。
+
+const modInfo = {
+	name: "LSP's ADI Tree",
+	id: "lsps-adi-tree-v2",   // 新的 localStorage 存档 key，与旧项目（lsps-adi-tree）完全隔离
+	author: "YG",
+	pointsName: "反物质",
+	// 加载顺序不能乱：core（常量+函数）→ ui-text（说明页文字）→ 按树行 row1/row2/row3 → tree.js 最后
+	modFiles: [
+		"layers/core.js",
+		"layers/ui-text.js",
+		"layers/row1.js",
+		"layers/row2.js",
+		"layers/row3.js",
+		"tree.js",
+	],
+
+	discordName: "",
+	discordLink: "",
+	initialStartPoints: new Decimal(10),
+	offlineLimit: 1,
+}
+
+let VERSION = {
+	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
+	num: "0.1.0",
+	name: "LSP's ADI Tree",
+}
+
+let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.0</h3><br>
+		- 重建骨架：内嵌 TMT 2.7 引擎、层文件结构（core / ui-text / row1-3 / tree）、无头模拟、单文件版构建脚本。<br>
+		- 尚无任何机制内容——数值与公式等 YG 给定后填入。`
+
+let winText = `待 YG 给定。`
+
+// 副作用函数清单：不在引擎 activeFunctions 白名单里的函数必须登记在此，否则会被每 tick 误调
+var doNotCallTheseFunctionsEveryTick = []
+
+function getStartPoints() {
+	return new Decimal(modInfo.initialStartPoints)
+}
+
+function canGenPoints() {
+	return true
+}
+
+// 主资源产量。由 core.js 提供 ADL_pointGen()；未实现时返回 0（骨架阶段不产出）
+function getPointGen() {
+	if (typeof ADL_pointGen !== "function") return new Decimal(0)
+	return ADL_pointGen()
+}
+
+function addedPlayerData() {
+	return {}
+}
+
+var displayThings = []
+
+function isEndgame() {
+	return false
+}
+
+var backgroundStyle = {}
+
+function maxTickLength() {
+	return 3600
+}
+
+// 旧存档迁移：机制逐批实装后再按需写（每次改存档结构时记得在这里补迁移）
+function fixOldSave(oldVersion) {
+}
