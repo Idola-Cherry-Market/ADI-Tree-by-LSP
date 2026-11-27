@@ -27,7 +27,7 @@
 |---|---|---|---|---|
 | 反物质 | Antimatter | AM / `a` | 0 / 0 | 主资源层，资源 = `player.points` |
 | 挑战 | Challenge | C / `ch` | 0 / 1 | 普通挑战层 `C1`…，机制待定 |
-| 无限 | Infinity | I / `inf` | 1 / 0 | 无限重置层，资源 IP，机制待定 |
+| 无限 | Infinity | I / `inf` | 1 / 0 | 重置层：清反物质层（AM）全部内容、**不动挑战层**，换 IP（见 2.1） |
 | 复制品 | Replicanti | Rep / `rep` | 1 / 1 | 复制品层，机制待定 |
 | 无限挑战 | Infinity Challenge | IC / `ic` | 1 / 2 | 无限挑战层 `IC1`…，机制待定 |
 
@@ -58,6 +58,7 @@
 | 星系 | Galaxy | G | 反物质 `a` | 所有维度、Tkspd、DS（归 1）、DB（归 0）、反物质（归 0） | 花费 **A8D**；`Geffect1 = 0.01×G^1.25`、`Geffect2 = 1.01^G`，只抬 Tkspd 底数（无 MultpP） |
 | 保底 | Anti-stall | — | 反物质 `a` | 不重置 | 没有 A1D 又买不起 A1D 时，把反物质补到 1 个 A1D 的价格 |
 | 新游戏 | New Game | NG | 新游戏 `ng` | **除 stat / pu / ng 以外的所有层**：反物质层全部内容（维度购买次数+生产累积、Tkspd、DS、DB、星系、反物质归 0）、挑战、无限、复制品、无限挑战、自动化 | 不花资源；每次 **+1 NG 点** |
+| 无限 | Infinity | I | 无限 `inf` | 反物质层（`a`）的**全部内容**（维度购买次数 + 生产累积、Tkspd、DS、DB、星系、反物质归 0）；**不重置挑战层**，其余层也不动 | 不花资源；得 IP = `10^(log10(当前反物质) ÷ (300 + 20 × NG点))` |
 
 约定：
 - 重置的「清什么」必须写到口径一级（清数量 / 清购买次数 / 清点数），不许只写「清空该维度」。
@@ -100,6 +101,7 @@
 | 反物质维度 | Antimatter Dimension | A1D–A8D | 数量 `player.a.amt1…amt8`；购买次数 `player.a.buyables[11–24]` | A1D→反物质，A(n)D→A(n−1)D |
 | 计数频率 | Tickspeed | Tkspd | `player.a.buyables[31]` | 8 个维度的产量都乘它 |
 | 新游戏点 | New Game Point | NG | `player.ng.ngPoints` | NG 重置的产物，每次 +1；**永不减少**（用途待 YG 给定） |
+| 无限点数 | Infinity Point | IP | `player.inf.points` | 无限重置的产物 = `10^(log10(当前反物质) ÷ (300+20×NG点))`；**NG 会清掉**（层级链 NG > I > AM）；用途待 YG 给定 |
 
 约定：
 - 简称不得跨实体混用。
@@ -150,7 +152,11 @@
 | `ADL_doNGReset()` | 执行 NG 重置：NG 点 +1 → 逐层 `layerDataReset` → 反物质归 0 | `js/layers/core.js` |
 | `ADL_ngMilestone1()` | 是否达成「1 NG 点」里程碑（= NG 点 ≥ 1） | `js/layers/core.js` |
 | `ADL_puGateIds()` / `ADL_ngMissingPUs()` | NG 门槛要买哪些 PU / 还差哪些 | `js/layers/core.js` |
-| `ADL_nerf11Mult()` / `ADL_nerf12Mult()` | Nerf1.1 / Nerf1.2 的乘数（未给效果，现在恒 ×1） | `js/layers/core.js` |
+| `ADL_nerf11Mult(i)` | Nerf1.1 倍率 = `(2 + 序号²)^(1 + NG点)`（未达 1 NG 点里程碑 = ×1） | `js/layers/core.js` |
+| `ADL_infPoints()` | IP（无限点数，读 `player.inf.points`） | `js/layers/core.js` |
+| `ADL_infGain()` | 本次无限可得 IP（= `ADL_infIPGain()`） | `js/layers/core.js` |
+| `ADL_canInf()` | 无限门槛（当前无条件） | `js/layers/core.js` |
+| `ADL_doInfReset()` | 执行无限重置：`layerDataReset("a")` + 反物质归 0 → IP 入账 | `js/layers/core.js` |
 
 约定：
 - 一律写全名（如 `ADL_dimMult(i)`），不说「那个倍率函数」。

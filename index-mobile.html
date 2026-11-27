@@ -4642,11 +4642,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.26",
+	num: "0.1.27",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.27</h3><br>
+		- 无限（I）层实装：重置<b>反物质层（AM）的所有内容</b>（维度购买次数与生产累积、Tkspd、DS、DB、星系、反物质归 0），<b>不重置挑战层</b>。<br>
+		- IP 收益 = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))，即 Nerf1.2 的公式（NG 点越多 IP 越少）。<br>
+		- 无限层在「1 NG 点」里程碑后显示；门槛 YG 尚未给定，目前无条件可重置；IP 存在 player.inf.points，NG 会把它清掉。<br>
 	<h3>v0.1.26</h3><br>
 		- 永久升级重新编号（只改显示名，存档不动）：PU1.1/1.2 → <b>PU0.1/0.2</b>，PU2.1/2.2 → <b>PU1.1/1.2</b>。<br>
 		- <b>Nerf1.1</b> 生效：AD 的 Basecost × (2 + 序号²)^(1 + NG点) —— 1 NG 点后所有维度变贵。<br>
@@ -5934,8 +5938,7 @@ function ADL_nerf11Mult(i) {
 //   IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG 点))
 //   分母越大 → 指数越小 → 一次无限拿到的 IP 越少（这就是"降低"）
 //   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
-//   ⚠️ 无限层（inf）尚未实装（IP 门槛/收益流程待 YG 给），所以本函数**目前没有调用点**；
-//      实装无限重置时直接拿它当 IP 收益即可。
+//   v0.1.27 起由无限层使用：ADL_infGain() → 本函数。
 const ADL_INF_IPGainBase = new Decimal(300)      // 分母底数
 const ADL_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母
 
@@ -5953,6 +5956,53 @@ function ADL_infIPGain() {
 	const v = new Decimal(10).pow(exp)
 
 	return v
+}
+
+// ============================================================
+// 无限 / Infinity / I（YG 2026-11-27 定）
+//
+//   重置范围：**AM 层（a）的所有内容** —— 维度（购买次数 + 生产累积）、Tkspd、DS（dsMult/dsCount）、
+//             DB 次数、星系次数，以及反物质本身归 0。
+//             **不重置挑战层（ch）**；其它层（rep / ic / pu / ng / stat / auto）也一概不动。
+//   收益：IP（无限点数）= ADL_infIPGain() = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))
+//         —— 也就是 Nerf1.2 的公式；反物质取**重置前**的值；不取整（公式本身就是小数）。
+//   门槛：**YG 尚未给定** → 目前无条件可重置（要加条件只改 ADL_canInf）。
+//   可见性：达成「1 NG 点」里程碑后才显示（row2.js 的 layerShown）。
+//   存档：IP 在 player.inf.points（inf 层自己的 startData 字段）。
+//         NG 的重置范围是「除 stat/pu/ng 以外所有层」→ 含 inf，所以 NG 会把 IP 清掉（层级链 NG > I > AM）。
+// ============================================================
+
+// IP（无限点数）
+function ADL_infPoints() {
+	if (!player.inf || player.inf.points === undefined) return new Decimal(0)
+	return new Decimal(player.inf.points)
+}
+
+// 本次无限可得 IP（= Nerf1.2 之后的 IP 收益公式）
+function ADL_infGain() {
+	return ADL_infIPGain()
+}
+
+// 无限门槛：YG 尚未给定 → 无条件（以后要给条件只改这里，按钮会自动跟着灰显/点亮）
+function ADL_canInf() {
+	if (!player.inf) return false
+	return true
+}
+
+// 执行无限重置：AM 层整体复原 + 反物质归 0 → IP 入账
+// 注意：不动 activeChallenge（挑战层不重置，进行中的挑战不该被打断）
+function ADL_doInfReset() {
+	if (!player.inf) return false
+
+	const gain = ADL_infGain()
+
+	layerDataReset("a")                    // 维度次数 / 生产累积 / dsMult / dsCount / Tkspd / DB / 星系 全部回 startData
+	player.points = new Decimal(0)
+	updateBuyableTemp("a")
+
+	player.inf.points = ADL_infPoints().add(gain)
+
+	return true
 }
 
 // ============================================================
@@ -6174,9 +6224,15 @@ function ADL_ui_text_ch() {
 function ADL_ui_text_inf() {
 	return '<div class="side-note">' +
 		"<h3>无限（I）</h3>" +
-		"暂无内容。<br>" +
-		"待 YG 给定：重置门槛、IP 收益公式、<br>" +
-		"无限升级清单、无限维度数据。" +
+		"<b>重置</b>：反物质层（AM）的所有内容 —— 8 个维度的购买次数与生产累积、Tkspd、DS、DB、星系，反物质归 0。<br>" +
+		"<b>不重置</b>：挑战层（C）；复制品 / 无限挑战 / PU / NG 也一概不动。<br>" +
+		"重置后反物质归 0，下一 tick 由保底补回 1 个 A1D 的价钱。<br><br>" +
+		"<b>收益（IP）</b><br>" +
+		"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
+		"反物质取<b>重置前</b>的值；不取整。这就是 Nerf1.2 的公式 —— NG 点越多，同一次无限拿到的 IP 越少。<br>" +
+		"例：反物质 1e300、NG 0 点 → 10^(300÷300) = 10 IP；有 1 NG 点 → 10^(300÷320) ≈ 8.66 IP。<br><br>" +
+		"<b>显示条件</b>：达成「1 NG 点」里程碑后，本层才出现在树上。<br>" +
+		"<b>待 YG 给定</b>：无限的重置门槛（目前无条件可重置）；IP 的用途（目前只累计）。" +
 		"</div>"
 }
 
@@ -6818,6 +6874,7 @@ addLayer("ch", {
  */
 
 // ---------------- 无限 / Infinity / I ----------------
+// 重置 AM 层的所有内容（不重置挑战层），换 IP；收益公式 = Nerf1.2 的 IP gain（见 core.js 无限段）
 addLayer("inf", {
 	name: "无限",
 	symbol: "I",
@@ -6827,13 +6884,30 @@ addLayer("inf", {
 	position: 0,
 	branches: ["rep"],
 	type: "none",
-	tooltip: "无限 · 机制待定",
+	tooltip: "无限 · 重置反物质层，换 IP",
 
 	// 1 NG 点里程碑后才显示（YG 2026-11-27）
 	layerShown() { return ADL_ngMilestone1() },
 
 	startData() {
-		return { unlocked: true }
+		// points = IP（无限点数）；NG 会重置整个 inf 层，所以 IP 在 NG 后归 0（层级链 NG > I > AM）
+		return { unlocked: true, points: new Decimal(0) }
+	},
+
+	clickables: {
+		11: {
+			title: "无限重置",
+			tooltip: function () {
+				return "重置 <b>反物质层（AM）</b>的所有内容：8 个维度（购买次数 + 生产累积）、Tkspd、DS、DB、星系，反物质归 0<br>" +
+					"<b>不重置</b>挑战层（ch）；复制品 / 无限挑战 / PU / NG 也不动<br>" +
+					"收益：IP = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))"
+			},
+			display: function () {
+				return "+" + format(ADL_infGain()) + " IP\n重置反物质层"
+			},
+			canClick: function () { return ADL_canInf() },
+			onClick: function () { ADL_doInfReset() },
+		},
 	},
 
 	tabFormat: {
@@ -6844,12 +6918,26 @@ addLayer("inf", {
 				}],
 				"blank",
 				["display-text", function () {
-					return '<div class="side-note">待 YG 给定：<br>' +
-						"· 无限的重置门槛<br>" +
-						"· 无限点数（IP）收益公式<br>" +
-						"· 无限升级清单<br>" +
-						"· 无限维度的数据" +
+					return '<div class="side-note">' +
+						"<b>IP（无限点数）：" + format(ADL_infPoints()) + "</b><br>" +
+						"本次无限可得：" + format(ADL_infGain()) + " IP<br>" +
+						"<i>IP 的用途待 YG 给定（目前只累计）</i>" +
 						"</div>"
+				}],
+				"blank",
+				["clickable", 11],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">' +
+						"<b>重置</b>：反物质层（AM）全部内容 —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB、星系、反物质<br>" +
+						"<b>不重置</b>：挑战（C）/ 复制品（Rep）/ 无限挑战（IC）/ 永久升级（PU）/ 新游戏（NG）<br>" +
+						"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
+						"—— NG 点越多，同一次无限拿到的 IP 越少（Nerf1.2）。" +
+						"</div>"
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note"><i>门槛待 YG 给定：目前无条件可无限。</i></div>'
 				}],
 			],
 		},

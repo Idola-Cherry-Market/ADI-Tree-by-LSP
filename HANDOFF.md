@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.26`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf1.1·Nerf1.2）+ 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 = 验证工具链（`tools/gates.ps1`）；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 1 NG 点里程碑；**v0.1.26 = PU 重新编号（PU1.1→PU0.1 等）+ Nerf1.1（AD Basecost 涨价）+ Nerf1.2（IP 收益公式）**。
+> 当前版本 **`v0.1.27`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf1.1·Nerf1.2）+ 无限 I（IP 收益）+ 层配色）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 = 验证工具链（`tools/gates.ps1`）；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 1 NG 点里程碑；v0.1.26 = PU 重新编号 + Nerf1.1/Nerf1.2；**v0.1.27 = 无限层（重置 AM 层、不重置挑战层、IP 收益接 Nerf1.2 公式）**。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -174,6 +174,22 @@ NG 点只增不减 → 里程碑永久。
 
 （暂无其它公式）
 
+### 2.3 无限（v0.1.27，YG 定范围）
+
+- 触发：树第 2 行「无限（`inf`）」页的 **无限重置** 按钮（clickable id 11）；`type:"none"`，逻辑在 `ADL_doInfReset`。
+- **可见性**：达成「1 NG 点」里程碑后才出现在树上（`layerShown()` 接 `ADL_ngMilestone1()`）。
+- **重置范围（YG）**：**反物质层（`a`）的所有内容** —— 8 个维度的购买次数 + 生产累积、Tkspd、DS（dsMult / dsCount）、DB 次数、星系次数，反物质归 0。
+  **不重置挑战层（`ch`）**；`rep` / `ic` / `pu` / `ng` / `stat` / `auto` 也一概不动。
+  实现就是 `layerDataReset("a")` + `player.points = 0` + `updateBuyableTemp("a")`，且**不清 `activeChallenge`**（挑战层不重置 → 进行中的挑战不该被打断）。
+- **收益 IP**：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))`（= Nerf1.2 的公式 `ADL_infIPGain()`，经 `ADL_infGain()` 调用）。
+  反物质取**重置前**的值；**不取整**。NG 点越多 → 分母越大 → IP 越少。
+- **存档**：IP 在 `player.inf.points`（inf 层 `startData` 里声明）。
+  层级链 **NG > I > AM**：NG 的重置范围是「除 stat/pu/ng 外所有层」→ 含 `inf`，**所以 NG 会把 IP 清零**（sim 有断言）。
+- **门槛**：**YG 尚未给定** → `ADL_canInf()` 恒 true，目前随时可无限（要加条件只改这一个函数）。
+- 函数：`ADL_infPoints()` / `ADL_infGain()` / `ADL_canInf()` / `ADL_doInfReset()`。
+
+（暂无其它公式）
+
 ## 3.5 原生函数使用清单（v0.1.16 全量审查）
 
 已确认**正在使用**的引擎原生能力（不要再手写一遍）：
@@ -258,6 +274,7 @@ NG 点只增不减 → 里程碑永久。
 | NG 里程碑 1 判定 | `ADL_ngMilestone1()`（常量 `ADL_NG_MILESTONE_1` = 1 NG 点） | core.js NG 段 |
 | Nerf1.1 倍率（Basecost 放大） | `ADL_nerf11Mult(i)`（= (2+序号²)^(1+NG点)；未达里程碑 ×1） | core.js NG 段 |
 | Nerf1.2 IP 收益 | `ADL_infIPGain()`；常量 `ADL_INF_IPGainBase`(300) · `ADL_INF_IPGainNGCoef`(20) | core.js NG 段 |
+| IP 点数 / 收益 / 门槛 / 执行无限 | `ADL_infPoints()` · `ADL_infGain()` · `ADL_canInf()` · `ADL_doInfReset()` | core.js 无限段 |
 | PU 显示名映射（id → 显示名） | `ADL_PU_DISPLAY_NAMES` · `ADL_puDisplayName(id)` | core.js PU 段 |
 | 初始反物质 / 离线时长 | `modInfo.initialStartPoints` / `offlineLimit` | `js/mod.js:24–25` |
 
@@ -292,6 +309,8 @@ NG 点只增不减 → 里程碑永久。
 | 新游戏里程碑卡（1 NG 点：解锁什么） | `js/layers/side.js` 的 `ng` 层 `milestones` 11 |
 | PU1.1 / PU1.2 占位卡（"效果待定 / 价格待定"） | `js/layers/side.js` 的 `pu` 层 `upgrades` 21 / 22 的 `fullDisplay` |
 | 新游戏「说明」页整页 | `js/layers/ui-text.js` `ADL_ui_text_ng()` |
+| 无限页（IP 显示 / 本次收益 / 重置按钮 / 范围说明） | `js/layers/row2.js` 的 `inf` 层 `clickables` 11 + `tabFormat` |
+| 无限「说明」页整页 | `js/layers/ui-text.js` `ADL_ui_text_inf()` |
 | 升级卡片尺寸/字号 | `css/mod.css` 的 `#upgrade-pu-11/12` |
 | **各层节点颜色** | 各层定义的 `color:` 字段：`row1.js`（AM 浅绿 / C 更浅的绿）、`row2.js`（I 土黄 / Rep 天蓝 / IC 更浅的土黄）、`side.js`（NG 白 / PU 灰；Stat、Auto 未改） |
 | 侧边栏层名、节点 tooltip | `js/layers/side.js`（每层的 `name` / `tooltip`） |
@@ -309,7 +328,8 @@ NG 点只增不减 → 里程碑永久。
 
 ## 4. 已知问题 / 待办
 
-- **等 YG 给下一批内容**：挑战清单（C）、无限重置与 IP（I）、复制品（Rep）、无限挑战（IC）、自动化开关（Auto）。
+- **等 YG 给下一批内容**：挑战清单（C）、复制品（Rep）、无限挑战（IC）、自动化开关（Auto）。
+- **无限层还差 YG 两块**：① 重置门槛（现无条件，`ADL_canInf()` 恒 true）；② IP 的用途（现只累计显示）。
 - **NG 这条链还差 YG 两块**：① PU1.1 / PU1.2 的价格与效果（现为占位卡，`cost = Infinity`）；② 后续 NG 点里程碑档位（现只有 1 点这一档）。
 - **Nerf1.2 等无限层**：`ADL_infIPGain()` 已按 YG 公式实装，但没有调用点——无限层（IP 收益/门槛/升级）尚未实装，落地时直接接上。
 - 9 个层仍全是 `type:"none"`；拿到数值后按机制改成原生 `normal`/`static`/`prestige`（`type:"none"` 的 `doReset` 引擎会早退）。

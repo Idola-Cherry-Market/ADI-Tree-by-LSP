@@ -8,6 +8,7 @@
  */
 
 // ---------------- 无限 / Infinity / I ----------------
+// 重置 AM 层的所有内容（不重置挑战层），换 IP；收益公式 = Nerf1.2 的 IP gain（见 core.js 无限段）
 addLayer("inf", {
 	name: "无限",
 	symbol: "I",
@@ -17,13 +18,30 @@ addLayer("inf", {
 	position: 0,
 	branches: ["rep"],
 	type: "none",
-	tooltip: "无限 · 机制待定",
+	tooltip: "无限 · 重置反物质层，换 IP",
 
 	// 1 NG 点里程碑后才显示（YG 2026-11-27）
 	layerShown() { return ADL_ngMilestone1() },
 
 	startData() {
-		return { unlocked: true }
+		// points = IP（无限点数）；NG 会重置整个 inf 层，所以 IP 在 NG 后归 0（层级链 NG > I > AM）
+		return { unlocked: true, points: new Decimal(0) }
+	},
+
+	clickables: {
+		11: {
+			title: "无限重置",
+			tooltip: function () {
+				return "重置 <b>反物质层（AM）</b>的所有内容：8 个维度（购买次数 + 生产累积）、Tkspd、DS、DB、星系，反物质归 0<br>" +
+					"<b>不重置</b>挑战层（ch）；复制品 / 无限挑战 / PU / NG 也不动<br>" +
+					"收益：IP = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))"
+			},
+			display: function () {
+				return "+" + format(ADL_infGain()) + " IP\n重置反物质层"
+			},
+			canClick: function () { return ADL_canInf() },
+			onClick: function () { ADL_doInfReset() },
+		},
 	},
 
 	tabFormat: {
@@ -34,12 +52,26 @@ addLayer("inf", {
 				}],
 				"blank",
 				["display-text", function () {
-					return '<div class="side-note">待 YG 给定：<br>' +
-						"· 无限的重置门槛<br>" +
-						"· 无限点数（IP）收益公式<br>" +
-						"· 无限升级清单<br>" +
-						"· 无限维度的数据" +
+					return '<div class="side-note">' +
+						"<b>IP（无限点数）：" + format(ADL_infPoints()) + "</b><br>" +
+						"本次无限可得：" + format(ADL_infGain()) + " IP<br>" +
+						"<i>IP 的用途待 YG 给定（目前只累计）</i>" +
 						"</div>"
+				}],
+				"blank",
+				["clickable", 11],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">' +
+						"<b>重置</b>：反物质层（AM）全部内容 —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB、星系、反物质<br>" +
+						"<b>不重置</b>：挑战（C）/ 复制品（Rep）/ 无限挑战（IC）/ 永久升级（PU）/ 新游戏（NG）<br>" +
+						"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
+						"—— NG 点越多，同一次无限拿到的 IP 越少（Nerf1.2）。" +
+						"</div>"
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note"><i>门槛待 YG 给定：目前无条件可无限。</i></div>'
 				}],
 			],
 		},

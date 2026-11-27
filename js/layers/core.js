@@ -1147,8 +1147,7 @@ function ADL_nerf11Mult(i) {
 //   IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG 点))
 //   分母越大 → 指数越小 → 一次无限拿到的 IP 越少（这就是"降低"）
 //   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
-//   ⚠️ 无限层（inf）尚未实装（IP 门槛/收益流程待 YG 给），所以本函数**目前没有调用点**；
-//      实装无限重置时直接拿它当 IP 收益即可。
+//   v0.1.27 起由无限层使用：ADL_infGain() → 本函数。
 const ADL_INF_IPGainBase = new Decimal(300)      // 分母底数
 const ADL_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母
 
@@ -1166,6 +1165,53 @@ function ADL_infIPGain() {
 	const v = new Decimal(10).pow(exp)
 
 	return v
+}
+
+// ============================================================
+// 无限 / Infinity / I（YG 2026-11-27 定）
+//
+//   重置范围：**AM 层（a）的所有内容** —— 维度（购买次数 + 生产累积）、Tkspd、DS（dsMult/dsCount）、
+//             DB 次数、星系次数，以及反物质本身归 0。
+//             **不重置挑战层（ch）**；其它层（rep / ic / pu / ng / stat / auto）也一概不动。
+//   收益：IP（无限点数）= ADL_infIPGain() = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))
+//         —— 也就是 Nerf1.2 的公式；反物质取**重置前**的值；不取整（公式本身就是小数）。
+//   门槛：**YG 尚未给定** → 目前无条件可重置（要加条件只改 ADL_canInf）。
+//   可见性：达成「1 NG 点」里程碑后才显示（row2.js 的 layerShown）。
+//   存档：IP 在 player.inf.points（inf 层自己的 startData 字段）。
+//         NG 的重置范围是「除 stat/pu/ng 以外所有层」→ 含 inf，所以 NG 会把 IP 清掉（层级链 NG > I > AM）。
+// ============================================================
+
+// IP（无限点数）
+function ADL_infPoints() {
+	if (!player.inf || player.inf.points === undefined) return new Decimal(0)
+	return new Decimal(player.inf.points)
+}
+
+// 本次无限可得 IP（= Nerf1.2 之后的 IP 收益公式）
+function ADL_infGain() {
+	return ADL_infIPGain()
+}
+
+// 无限门槛：YG 尚未给定 → 无条件（以后要给条件只改这里，按钮会自动跟着灰显/点亮）
+function ADL_canInf() {
+	if (!player.inf) return false
+	return true
+}
+
+// 执行无限重置：AM 层整体复原 + 反物质归 0 → IP 入账
+// 注意：不动 activeChallenge（挑战层不重置，进行中的挑战不该被打断）
+function ADL_doInfReset() {
+	if (!player.inf) return false
+
+	const gain = ADL_infGain()
+
+	layerDataReset("a")                    // 维度次数 / 生产累积 / dsMult / dsCount / Tkspd / DB / 星系 全部回 startData
+	player.points = new Decimal(0)
+	updateBuyableTemp("a")
+
+	player.inf.points = ADL_infPoints().add(gain)
+
+	return true
 }
 
 // ============================================================

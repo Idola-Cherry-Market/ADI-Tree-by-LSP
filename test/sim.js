@@ -560,6 +560,49 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_ngPoints().eq(2)) fails.push("第二次 NG 重置后 NG 点应为 2，实为 " + sandbox.ADL_ngPoints().toString());
   p.ng.ngPoints = new Decimal(0);
 
+  // ⑭ 无限：重置 AM 层全部内容、不碰挑战层；IP = 10^(log10(AM) ÷ (300 + 20×NG点))
+  resetDims();
+  p.ng.ngPoints = new Decimal(0);
+  p.pu.upgrades = [11, 12];
+  p.inf.points = new Decimal(0);
+  p.a.buyables[11] = new Decimal(4);
+  p.a.buyables[31] = new Decimal(3);
+  p.a.buyables[32] = new Decimal(2);
+  p.a.buyables[33] = new Decimal(1);
+  p.a.prod5 = new Decimal(9);
+  p.a.dsMult = new Decimal(2);
+  p.a.dsCount = new Decimal(3);
+  p.points = new Decimal("1e300");
+  p.ch.marker = "keep-me";      // 代表"挑战层里的数据"
+
+  if (!sandbox.ADL_canInf()) fails.push("无限目前应可点（门槛 YG 尚未给定）");
+  if (!sandbox.ADL_infGain().sub(10).abs().lt(1e-9)) {
+    fails.push("AM=1e300、NG=0 时 IP 收益应为 10，实为 " + sandbox.ADL_infGain().toString());
+  }
+
+  sandbox.ADL_doInfReset();
+  if (!sandbox.ADL_infPoints().sub(10).abs().lt(1e-9)) {
+    fails.push("无限后 IP 应 +10，实为 " + sandbox.ADL_infPoints().toString());
+  }
+  if (!p.points.eq(0)) fails.push("无限后反物质应归 0，实为 " + p.points.toString());
+  if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.buyables[32].eq(0) || !p.a.buyables[33].eq(0)) {
+    fails.push("无限后 AM 层的购买次数应全为 0");
+  }
+  if (!p.a.prod5.eq(0)) fails.push("无限后生产累积应归 0，实为 " + p.a.prod5.toString());
+  if (!p.a.dsMult.eq(1)) fails.push("无限后 DSMult 应回 1，实为 " + p.a.dsMult.toString());
+  if (!p.a.dsCount.eq(0)) fails.push("无限后献祭次数应归 0，实为 " + p.a.dsCount.toString());
+  if (p.ch.marker !== "keep-me") fails.push("无限不该重置挑战层");
+  if (!p.pu.upgrades.includes(11)) fails.push("无限不该清 PU");
+  if (!p.ng.ngPoints.eq(0)) fails.push("无限不该动 NG 点");
+
+  // NG 会把无限层一起清掉（层级链 NG > I > AM）：IP 归 0
+  p.pu.upgrades = [11, 12];
+  sandbox.ADL_doNGReset();
+  if (!sandbox.ADL_infPoints().eq(0)) fails.push("NG 重置应把 IP 清零，实为 " + sandbox.ADL_infPoints().toString());
+  delete p.ch.marker;
+  p.ng.ngPoints = new Decimal(0);
+  p.inf.points = new Decimal(0);
+
   resetDims();
   p.pu.upgrades = [];
   p.maxPoints = new Decimal(0);
@@ -570,7 +613,7 @@ if (gameLayers.length === 0) {
   p.a.dsCount = new Decimal(0);
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[33] = new Decimal(0);
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / 永久升级 / 新游戏 NG）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / 永久升级 / 新游戏 NG / 无限）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
