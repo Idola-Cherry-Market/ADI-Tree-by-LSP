@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.29",
+	num: "0.1.30",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.30</h3><br>
+		- 按「作用域归位」重排：乘方作用于某个乘除来源时归<b>乘除</b>步，只有「对最终结果的乘方」留在乘方步（数值全部不变）。<br>
+		- 价格（8 个维度 + Tkspd）的 Basecost^pcs / Basescale^(…) 全部移到乘除步，乘方步留空；PU0.1 的 (…)²、TB 的 20×TB^0.5、Geffect1 的 0.01×G^1.25 同样归乘除。<br>
+		- sim 增加源码级自检：这些函数的「第三步」里不得出现幂运算。<br>
 	<h3>v0.1.29</h3><br>
 		- 按 YG 的解释重排 ADMult：<b>乘方步只放「对整个 ADMult 的乘方」= MultpP^effpcs</b>；DBMult / PU0.1 / PU0.2 / DSMult 全部归入<b>乘除步</b>连乘（数值不变，乘法可交换）。<br>
 		- sim 增加源码级自检：ADMult 里 .pow( 只允许出现一次，且必须是 _MultpP.pow(effpcs)。<br>

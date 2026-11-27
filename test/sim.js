@@ -185,8 +185,25 @@ if (gameLayers.length === 0) {
     if (powCount !== 1) bad.push("A" + i + "Dmult 的乘方次数 = " + powCount + "（应只有 MultpP^effpcs 一处）");
     if (body.indexOf("_MultpP.pow(effpcs)") < 0) bad.push("A" + i + "Dmult 的乘方不是 MultpP^effpcs");
   }
-  console.log("写法自检（变化项不包函数 + 加减→乘除→乘方 三段 + ADMult 的乘方只有 MultpP^effpcs）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));
-}
+  // YG 2026-11-28「作用域归位」：乘方作用于某个乘除来源时归乘除步，只有「对最终结果」的乘方留在乘方步。
+  // 价格（A1D–A8D / Tkspd）、PU0.1、TB 第二效果、Geffect1 都没有「对最终结果」的乘方 → 乘方步里不该出现幂运算。
+  const tailBad = (fnName) => {
+    const at = coreSrc.indexOf("function " + fnName + "(");
+    if (at < 0) return "找不到 " + fnName;
+    const body = coreSrc.slice(at, coreSrc.indexOf("\n}", at));
+    const parts = body.split("// —— 第三步：乘方");
+    if (parts.length < 2) return fnName + " 缺第三步标记";
+    return parts[parts.length - 1].indexOf(".pow(") >= 0 ? fnName + " 的乘方步里还有幂运算" : null;
+  };
+  for (let i = 1; i <= 8; i++) {
+    const msg = tailBad("ADL_A" + i + "Dcost");
+    if (msg) bad.push(msg);
+  }
+  for (const fn of ["ADL_tsCost", "ADL_pu11Mult", "ADL_tbEff2", "ADL_geffect1"]) {
+    const msg = tailBad(fn);
+    if (msg) bad.push(msg);
+  }
+  console.log("写法自检（变化项不包函数 + 加减→乘除→乘方 三段 + ADMult 的乘方只有 MultpP^effpcs）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));}
 
 // 机制自测：维度链、数量口径、产量（含倍率与 Tkspd）、价格。
 // 这里用的数值只是测试夹具，不是配置数值；配置数值一律在 core.js 里逐维度声明。

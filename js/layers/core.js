@@ -121,13 +121,14 @@ const ADL_A1D_Basescale = new Decimal(2)
 function ADL_A1Dcost() {
 	const costpcs = ADL_pricePcs("a", 11)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	let v = ADL_A1D_Startcost
 
-	// —— 第二步：乘除 ——
-	let v = ADL_A1D_Startcost.times(ADL_A1D_Basecost.times(ADL_nerf11Mult(1)).pow(costpcs))
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	v = v.times(ADL_A1D_Basecost.times(ADL_nerf11Mult(1)).pow(costpcs))
 	v = v.times(ADL_A1D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
 	return v
 }
@@ -158,13 +159,14 @@ const ADL_A2D_Basescale = new Decimal(3)
 function ADL_A2Dcost() {
 	const costpcs = ADL_pricePcs("a", 12)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	let v = ADL_A2D_Startcost
 
-	// —— 第二步：乘除 ——
-	let v = ADL_A2D_Startcost.times(ADL_A2D_Basecost.times(ADL_nerf11Mult(2)).pow(costpcs))
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	v = v.times(ADL_A2D_Basecost.times(ADL_nerf11Mult(2)).pow(costpcs))
 	v = v.times(ADL_A2D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
 	return v
 }
@@ -195,13 +197,14 @@ const ADL_A3D_Basescale = new Decimal(4)
 function ADL_A3Dcost() {
 	const costpcs = ADL_pricePcs("a", 13)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	let v = ADL_A3D_Startcost
 
-	// —— 第二步：乘除 ——
-	let v = ADL_A3D_Startcost.times(ADL_A3D_Basecost.times(ADL_nerf11Mult(3)).pow(costpcs))
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	v = v.times(ADL_A3D_Basecost.times(ADL_nerf11Mult(3)).pow(costpcs))
 	v = v.times(ADL_A3D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
 	return v
 }
@@ -232,13 +235,14 @@ const ADL_A4D_Basescale = new Decimal(5)
 function ADL_A4Dcost() {
 	const costpcs = ADL_pricePcs("a", 14)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	let v = ADL_A4D_Startcost
 
-	// —— 第二步：乘除 ——
-	let v = ADL_A4D_Startcost.times(ADL_A4D_Basecost.times(ADL_nerf11Mult(4)).pow(costpcs))
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	v = v.times(ADL_A4D_Basecost.times(ADL_nerf11Mult(4)).pow(costpcs))
 	v = v.times(ADL_A4D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
 	return v
 }
@@ -269,13 +273,14 @@ const ADL_A5D_Basescale = new Decimal(6)
 function ADL_A5Dcost() {
 	const costpcs = ADL_pricePcs("a", 21)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	let v = ADL_A5D_Startcost
 
-	// —— 第二步：乘除 ——
-	let v = ADL_A5D_Startcost.times(ADL_A5D_Basecost.times(ADL_nerf11Mult(5)).pow(costpcs))
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	v = v.times(ADL_A5D_Basecost.times(ADL_nerf11Mult(5)).pow(costpcs))
 	v = v.times(ADL_A5D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
 	return v
 }
@@ -306,13 +311,14 @@ const ADL_A6D_Basescale = new Decimal(7)
 function ADL_A6Dcost() {
 	const costpcs = ADL_pricePcs("a", 22)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	let v = ADL_A6D_Startcost
 
-	// —— 第二步：乘除 ——
-	let v = ADL_A6D_Startcost.times(ADL_A6D_Basecost.times(ADL_nerf11Mult(6)).pow(costpcs))
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	v = v.times(ADL_A6D_Basecost.times(ADL_nerf11Mult(6)).pow(costpcs))
 	v = v.times(ADL_A6D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
 	return v
 }
@@ -343,13 +349,14 @@ const ADL_A7D_Basescale = new Decimal(8)
 function ADL_A7Dcost() {
 	const costpcs = ADL_pricePcs("a", 23)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	let v = ADL_A7D_Startcost
 
-	// —— 第二步：乘除 ——
-	let v = ADL_A7D_Startcost.times(ADL_A7D_Basecost.times(ADL_nerf11Mult(7)).pow(costpcs))
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	v = v.times(ADL_A7D_Basecost.times(ADL_nerf11Mult(7)).pow(costpcs))
 	v = v.times(ADL_A7D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
 	return v
 }
@@ -380,13 +387,14 @@ const ADL_A8D_Basescale = new Decimal(9)
 function ADL_A8Dcost() {
 	const costpcs = ADL_pricePcs("a", 24)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	let v = ADL_A8D_Startcost
 
-	// —— 第二步：乘除 ——
-	let v = ADL_A8D_Startcost.times(ADL_A8D_Basecost.times(ADL_nerf11Mult(8)).pow(costpcs))
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	v = v.times(ADL_A8D_Basecost.times(ADL_nerf11Mult(8)).pow(costpcs))
 	v = v.times(ADL_A8D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
 	return v
 }
@@ -456,13 +464,14 @@ function ADL_tsMult() {
 function ADL_tsCost() {
 	const costpcs = ADL_pricePcs("a", 31)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	let v = ADL_Tkspd_Startcost
 
-	// —— 第二步：乘除 ——
-	let v = ADL_Tkspd_Startcost.times(ADL_Tkspd_Basecost.pow(costpcs))
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	v = v.times(ADL_Tkspd_Basecost.pow(costpcs))
 	v = v.times(ADL_Tkspd_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
 	return v
 }
@@ -798,8 +807,10 @@ function ADL_geffect1() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除 ——
+	// —— 第二步：乘除（G^1.25 是「作用于该因子的乘方」→ 归乘除；系数 0.01 也在这里）——
 	let v = ADL_G_Eff1Coef.times(G.pow(ADL_G_Eff1Exp))
+
+	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
 
 	return v
 }
@@ -918,10 +929,10 @@ function ADL_tbEff2() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（系数 20 乘在开方结果上）——
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（TB^0.5 是「作用于该因子的乘方」→ 归乘除；系数 20 也在这里）——
 	let v = ADL_TB_Eff2Coef.times(tb.pow(ADL_TB_Eff2Exp))
+
+	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
 
 	return v
 }
@@ -1050,11 +1061,11 @@ function ADL_pu11Mult(i) {
 	// —— 第一步：加减（自己那项：1 + 0.2 × 自己的 effpcs）——
 	const selfBase = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
 
-	// —— 第二步：乘除（最后乘上全体那项 ADL_pu11AllFactor）——
-
-	// —— 第三步：乘方 ——
+	// —— 第二步：乘除（selfBase^2 是「作用于该因子的乘方」→ 归乘除；全体那项也是乘除）——
 	let v = selfBase.pow(ADL_PU11_Exp)
 	v = v.times(ADL_pu11AllFactor())
+
+	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
 
 	return v
 }

@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.29`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；**v0.1.29 = 按 YG 解释重排 ADMult 三段（乘方只留 MultpP^effpcs，其余倍率归乘除）+ 自检**。
+> 当前版本 **`v0.1.30`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29 = ADMult 三段重排；**v0.1.30 = 作用域归位（乘方作用于因子→归乘除）+ 自检**。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -57,8 +57,15 @@
 - 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
 - **「乘方」步指什么（YG 2026-11-28 明确）**：乘方 = **对这个值本身的乘方**；**其他所有来源的倍率都算乘除**。
   以 ADMult 为例：`MultpP^effpcs` 是唯一的乘方项，`DBMult` / `PU0.1` / `PU0.2` / `DSMult` 全部放在**乘除步连乘**，
-  不许因为"像是最终放大"就挪到乘方后面。系数必须乘在乘方结果上的（如 `0.01 × G^1.25`）写成 `系数 × 底数^指数`，算乘方步的收尾。
-  sim 有源码级自检：`ADL_A<n>Dmult` 里 `.pow(` 只允许一次且必须是 `_MultpP.pow(effpcs)`。
+  不许因为"像是最终放大"就挪到乘方后面。
+- **作用域归位（YG 2026-11-28，比三段顺序更根本）**：三段是由内向外——加减最里、乘除中间、乘方最外；
+  一条运算放在**它所作用的来源所在那一层**：
+  · 乘除只作用于某个加减来源 → 写在**加减**处；
+  · 乘方作用于某个乘除来源 → 写在**乘除**处（该来源还在加减里就继续下放到**加减**处）；
+  · **只有对最终结果的乘方**才留在**乘方**处。
+  本项目现状：价格里的 `Basecost^costpcs` / `Basescale^(…)` 全在乘除（乘方步空）；`PU0.1` 的 `(…)²`、`TB` 的 `20×TB^0.5`、`Geffect1` 的 `0.01×G^1.25` 都在乘除；
+  `Geffect2 = 1.01^G`、`Tkspd = 底数^effpcs`、`DS = (log10÷10)²`、`IP = 10^(…)`、`ADMult` 的 `MultpP^effpcs` 留在乘方。
+  sim 有源码级自检：`ADL_A<n>Dmult` 里 `.pow(` 只允许一次且必须是 `_MultpP.pow(effpcs)`；价格 / `ADL_pu11Mult` / `ADL_tbEff2` / `ADL_geffect1` 的第三步里不得出现幂运算。
 - **原生能力对照（v0.1.4 查证，优先用引擎的）**：① `pcs` 读 `getBuyableAmount`、写 `setBuyableAmount`/`addBuyables`（写完 `updateBuyableTemp(layer)` 刷 `tmp`）；效果读 `buyableEffect`；判定买得起 `canBuyBuyable`（含 `canAfford` 钩子 + `purchaseLimit`）；`buyBuyable`/`buyMaxBuyable` **只转发层里的 `buy`/`buyMax`，不代扣费、无买满数学**；`cost(x)`/`effect(x)` 不传参时 `x` 自动 = 当前 `pcs`。②③ 无原生等价，必须自造；④ 数量不是 buyable 等级，不能塞进 `buyables`。
 
 ### 2.1 反物质层（v0.1.7 建结构，数值待 YG）
