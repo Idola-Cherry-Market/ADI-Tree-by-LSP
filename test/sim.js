@@ -19,7 +19,7 @@ const vm = require("vm");
 const root = path.join(__dirname, "..");
 const Decimal = require(path.join(root, "js", "technical", "break_eternity.js"));
 
-const LAYER_FILES = ["core.js", "ui-text.js", "row1.js", "row2.js", "row3.js"];
+const LAYER_FILES = ["core.js", "ui-text.js", "side.js", "row1.js", "row2.js", "row3.js"];
 
 const layers = {};
 let playerRef = null;

@@ -889,9 +889,26 @@ a {
 /* ==== css/mod.css ==== */
 /* 模组自有样式（加载顺序在 components.css 等引擎样式之后，可直接覆盖）
  *
- * 骨架阶段为空：按钮尺寸/布局等覆盖规则等层内容（维度、挑战面板）确定后再写。
- * 注意：这里放的是**排版**覆盖，不是玩法数值；改完要重跑 python tools/build_mobile.py。
+ * 只放**排版**覆盖，不是玩法数值；改完要重跑 python tools/build_mobile.py。
  */
+
+/* 侧边栏节点：引擎默认 .smallNode 是 60×60 / 字号 30px，
+   四字母简称（Stat / Auto）会溢出圆形，这里缩小字号并略放大节点 */
+.sideLayers .smallNode {
+	width: 72px;
+	height: 72px;
+	font-size: 17px;
+	margin: 4px 10px;
+}
+
+/* 层页签里的长文本容器：引擎的列布局按 max-content 撑宽，不设宽度就不换行、会被右边缘裁掉 */
+.side-note {
+	width: min(520px, 82vw);
+	white-space: normal;
+	overflow-wrap: anywhere;
+	margin: 0 auto;
+	line-height: 1.5;
+}
 
 </style>
 
@@ -4483,16 +4500,17 @@ addLayer("changelog-tab", {
 
 	<script>
 /* ==== js/mod.js ==== */
-// LSP's ADI Tree · 重建版（TMT 2.7 引擎，含 break_eternity 大数）
+// ADI-Tree-by-LSP（TMT 2.7 引擎，含 break_eternity 大数）
 // 铁律：所有数值 / 公式由 YG 指定。这里不放任何「平衡参数」，也不从旧项目照抄数值。
 // 本文件只管 mod 级配置、文件加载顺序、版本号；机制常量与计算函数在 js/layers/core.js。
 
 const modInfo = {
-	name: "LSP's ADI Tree",
-	id: "lsps-adi-tree-v2",   // 新的 localStorage 存档 key，与旧项目（lsps-adi-tree）完全隔离
-	author: "YG",
+	name: "ADI-Tree-by-LSP",
+	id: "adi-tree-by-lsp",   // localStorage 存档 key；与旧项目（lsps-adi-tree）完全隔离
+	author: "LSP",
 	pointsName: "反物质",
-	// 加载顺序不能乱：core（常量+函数）→ ui-text（说明页文字）→ 按树行 row1/row2/row3 → tree.js 最后
+	// 加载顺序不能乱：core（常量+函数）→ ui-text（说明页文字）→ side（侧边栏层）
+	// → 按树行 row1/row2/row3 → tree.js 最后
 	modFiles: [],  // 单文件版：层代码已按同样顺序内联在下方,
 
 	discordName: "",
@@ -4503,11 +4521,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.0",
-	name: "LSP's ADI Tree",
+	num: "0.1.1",
+	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.1</h3><br>
+		- 项目定名 <b>ADI-Tree-by-LSP</b>（modInfo.name / VERSION.name / 存档 key 同步）。<br>
+		- 侧边栏四层：统计（Stat）/ 自动化（Auto）/ 新游戏（NG）/ 永久升级（PU），均为页面骨架，内容待定。<br>
 	<h3>v0.1.0</h3><br>
 		- 重建骨架：内嵌 TMT 2.7 引擎、层文件结构（core / ui-text / row1-3 / tree）、无头模拟、单文件版构建脚本。<br>
 		- 尚无任何机制内容——数值与公式等 YG 给定后填入。`
@@ -4580,7 +4601,7 @@ function fixOldSave(oldVersion) {
 /* ==== js/layers/ui-text.js ==== */
 /* ui-text.js —— 各层「说明」页的公式文字（TMT 层定义里 tabFormat 引用）
  *
- * 位置：js/layers/ui-text.js，modFiles 第 2 项（core.js 之后、row*.js 之前）。
+ * 位置：js/layers/ui-text.js，modFiles 第 2 项（core.js 之后、side/row*.js 之前）。
  *
  * 写法约定（YG 指定）：
  *   - 一条一行：`机制名 = 公式`
@@ -4590,9 +4611,244 @@ function fixOldSave(oldVersion) {
  *   - 只描述当前代码，不改任何数值
  *
  * 约定函数名：ADL_ui_text_<层id>()，返回 HTML 字符串，层定义的 tabFormat 引用这个函数。
+ * 排版：外层包 <div class="side-note">（mod.css 给宽度上限 + 允许换行），否则文字会被面板右边缘裁掉。
  *
- * 当前状态：骨架，无内容。
+ * 当前状态：四个侧边栏层只有「内容待定」说明——机制定下来后，这里必须与 core.js 的实现同步。
  */
+
+function ADL_ui_text_stat() {
+	return '<div class="side-note">' +
+		"<h3>统计（Stat）</h3>" +
+		"只读页面：反物质、每秒产量、游玩时间。<br>" +
+		"不参与任何计算；列出哪些项由 YG 定。" +
+		"</div>"
+}
+
+function ADL_ui_text_auto() {
+	return '<div class="side-note">' +
+		"<h3>自动化（Auto）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：<br>" +
+		"· 自动化项目（自动买什么 / 自动重置什么）<br>" +
+		"· 解锁条件<br>" +
+		"· 代价（免费还是花资源）" +
+		"</div>"
+}
+
+function ADL_ui_text_ng() {
+	return '<div class="side-note">' +
+		"<h3>新游戏（NG）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：<br>" +
+		"· 重置需求<br>" +
+		"· 重置范围（清哪些层 / 保留哪些）<br>" +
+		"· NG 点收益<br>" +
+		"· 里程碑" +
+		"</div>"
+}
+
+function ADL_ui_text_pu() {
+	return '<div class="side-note">' +
+		"<h3>永久升级（PU）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：升级清单（编号 / 价格 / 货币 / 效果公式）。<br>" +
+		"永久升级跨 NG 保留。" +
+		"</div>"
+}
+
+</script>
+<script>
+/* ==== js/layers/side.js ==== */
+/* side.js —— 侧边栏层（不挂树上：row:"side"，不进 TREE_LAYERS）
+ *
+ * 侧边栏顺序由 position 决定（与 YG 给定的顺序一致）：
+ *   1 统计 Stat / 2 自动化 Auto / 3 新游戏 NG / 4 永久升级 PU
+ *
+ * 命名三要素见 docs/GLOSSARY.md 第 1 节；改显示名时层 id 不动（存档字段绑定）。
+ *
+ * 当前状态：页面骨架。四层都是 type:"none"（无本层资源），只有标题、占位说明和「说明」页，
+ * 没有任何数值、公式、按钮——等 YG 逐层给定内容后再改成对应类型（ng/pu 会用原生 prestige/static）。
+ *
+ * 排版约定：长文本包 <div class="side-note">（mod.css 里给了宽度上限并允许换行），
+ * 否则引擎的 flex 列布局会按 max-content 撑开、文字被右边缘裁掉。
+ */
+
+// ---------------- 统计 / statistic / Stat ----------------
+addLayer("stat", {
+	name: "统计",
+	symbol: "Stat",
+	color: "#6f8fbf",
+	row: "side",
+	position: 1,
+	type: "none",
+	// type:"none" 的层没有 points/resource，侧边栏节点默认会显示「0 undefined」，必须自带 tooltip
+	tooltip: "统计 · 只读数据页（无机制）",
+
+	layerShown() { return true },
+
+	startData() {
+		return { unlocked: true }
+	},
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					return '<div class="side-note"><h2>统计</h2></div>'
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">' +
+						"反物质：" + format(player.points) + "<br>" +
+						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
+						"游玩时间：" + formatTime(player.timePlayed) +
+						"</div>"
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note"><i>本页只读展示，不含机制。</i></div>'
+				}],
+			],
+		},
+		"说明": {
+			content: [
+				["display-text", function () { return ADL_ui_text_stat() }],
+			],
+		},
+	},
+})
+
+// ---------------- 自动化 / Automation / Auto ----------------
+addLayer("auto", {
+	name: "自动化",
+	symbol: "Auto",
+	color: "#9b6fd6",
+	row: "side",
+	position: 2,
+	type: "none",
+	tooltip: "自动化 · 内容待定",
+
+	layerShown() { return true },
+
+	startData() {
+		return { unlocked: true }
+	},
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					return '<div class="side-note"><h2>自动化</h2></div>'
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">' +
+						"待 YG 给定：要放哪些自动化开关（自动购买 / 自动重置等），<br>" +
+						"各自的解锁条件与代价。" +
+						"</div>"
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note"><i>开关项会做成 TMT 原生 clickable；登记进 GLOSSARY 后再写。</i></div>'
+				}],
+			],
+		},
+		"说明": {
+			content: [
+				["display-text", function () { return ADL_ui_text_auto() }],
+			],
+		},
+	},
+})
+
+// ---------------- 新游戏 / New Game / NG ----------------
+addLayer("ng", {
+	name: "新游戏",
+	symbol: "NG",
+	color: "#3fb98f",
+	row: "side",
+	position: 3,
+	type: "none",   // 待内容确定后改 static/prestige（需要 baseResource + requires/nextAt 数值）
+	tooltip: "新游戏 · 重置链待定",
+
+	layerShown() { return true },
+
+	startData() {
+		return { unlocked: true }
+	},
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					return '<div class="side-note"><h2>新游戏</h2></div>'
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">' +
+						"待 YG 给定：<br>" +
+						"重置需求（需要多少 PU / 多少反物质）<br>" +
+						"重置范围（清哪些层、保留哪些）<br>" +
+						"NG 点收益、里程碑" +
+						"</div>"
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note"><i>数值定了再决定类型：static / prestige，重置链交给引擎原生 doReset。</i></div>'
+				}],
+			],
+		},
+		"说明": {
+			content: [
+				["display-text", function () { return ADL_ui_text_ng() }],
+			],
+		},
+	},
+})
+
+// ---------------- 永久升级 / Permanent Upgrade / PU ----------------
+addLayer("pu", {
+	name: "永久升级",
+	symbol: "PU",
+	color: "#d8a93f",
+	row: "side",
+	position: 4,
+	type: "none",
+	tooltip: "永久升级 · 清单待定",
+
+	layerShown() { return true },
+
+	startData() {
+		return { unlocked: true }
+	},
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					return '<div class="side-note"><h2>永久升级</h2></div>'
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">' +
+						"待 YG 给定：升级清单，一格一个升级——<br>" +
+						"编号、标题、价格、货币层、效果公式。" +
+						"</div>"
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note"><i>编号用 PU&lt;行&gt;.&lt;列&gt;（如 PU1.1），id = 行×10+列；<br>' +
+						"效果写进 core.js，说明页同步。</i></div>"
+				}],
+			],
+		},
+		"说明": {
+			content: [
+				["display-text", function () { return ADL_ui_text_pu() }],
+			],
+		},
+	},
+})
 
 </script>
 <script>

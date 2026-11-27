@@ -1,16 +1,18 @@
-// LSP's ADI Tree · 重建版（TMT 2.7 引擎，含 break_eternity 大数）
+// ADI-Tree-by-LSP（TMT 2.7 引擎，含 break_eternity 大数）
 // 铁律：所有数值 / 公式由 YG 指定。这里不放任何「平衡参数」，也不从旧项目照抄数值。
 // 本文件只管 mod 级配置、文件加载顺序、版本号；机制常量与计算函数在 js/layers/core.js。
 
 const modInfo = {
-	name: "LSP's ADI Tree",
-	id: "lsps-adi-tree-v2",   // 新的 localStorage 存档 key，与旧项目（lsps-adi-tree）完全隔离
-	author: "YG",
+	name: "ADI-Tree-by-LSP",
+	id: "adi-tree-by-lsp",   // localStorage 存档 key；与旧项目（lsps-adi-tree）完全隔离
+	author: "LSP",
 	pointsName: "反物质",
-	// 加载顺序不能乱：core（常量+函数）→ ui-text（说明页文字）→ 按树行 row1/row2/row3 → tree.js 最后
+	// 加载顺序不能乱：core（常量+函数）→ ui-text（说明页文字）→ side（侧边栏层）
+	// → 按树行 row1/row2/row3 → tree.js 最后
 	modFiles: [
 		"layers/core.js",
 		"layers/ui-text.js",
+		"layers/side.js",
 		"layers/row1.js",
 		"layers/row2.js",
 		"layers/row3.js",
@@ -25,11 +27,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.0",
-	name: "LSP's ADI Tree",
+	num: "0.1.1",
+	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.1</h3><br>
+		- 项目定名 <b>ADI-Tree-by-LSP</b>（modInfo.name / VERSION.name / 存档 key 同步）。<br>
+		- 侧边栏四层：统计（Stat）/ 自动化（Auto）/ 新游戏（NG）/ 永久升级（PU），均为页面骨架，内容待定。<br>
 	<h3>v0.1.0</h3><br>
 		- 重建骨架：内嵌 TMT 2.7 引擎、层文件结构（core / ui-text / row1-3 / tree）、无头模拟、单文件版构建脚本。<br>
 		- 尚无任何机制内容——数值与公式等 YG 给定后填入。`
