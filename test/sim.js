@@ -240,10 +240,43 @@ if (gameLayers.length === 0) {
   p.a.buyables[24] = new Decimal(1);
   if (!sandbox.ADL_dimMult(8).eq(12)) fails.push("A8D 倍率应为 4×3=12，实为 " + sandbox.ADL_dimMult(8).toString());
 
+  // ⑧ 维度提升 DB：DBcost = 1 + 1.2×costpcs + (1 + 0.05×pcs)^2；DBMult = 2.5^effpcs
+  resetDims();
+  p.a.dsMult = new Decimal(1);
+  p.a.buyables[32] = new Decimal(0);
+  if (!sandbox.ADL_dbCost().eq(2)) fails.push("DB 首次价格应为 2，实为 " + sandbox.ADL_dbCost().toString());
+  p.a.buyables[32] = new Decimal(1);
+  const dbC1 = new Decimal(1).add(new Decimal(1.2)).add(new Decimal(1.05).pow(2));   // 3.3025
+  if (!sandbox.ADL_dbCost().eq(dbC1)) fails.push("DB 第 2 次价格应为 " + dbC1.toString() + "，实为 " + sandbox.ADL_dbCost().toString());
+  if (!sandbox.ADL_dbMult().eq(new Decimal(2.5))) fails.push("DB 1 级倍率应为 2.5，实为 " + sandbox.ADL_dbMult().toString());
+
+  // ADMult × DBMult：A1D 买 2 次、DB 1 级 → 2.125^2 × 2.5
+  p.a.buyables[11] = new Decimal(2);
+  const expectDb = new Decimal(2.125).pow(2).times(2.5);
+  if (!sandbox.ADL_dimMult(1).eq(expectDb)) fails.push("A1D 倍率应为 2.125^2×2.5，实为 " + sandbox.ADL_dimMult(1).toString());
+
+  // 买 DB：钱扣掉 → DB 次数 +1 → 所有维度/Tkspd/反物质重置；DB 次数与 DSMult 保留
+  p.a.dsMult = new Decimal(3.5);
+  p.a.prod3 = new Decimal(7);
+  p.a.buyables[21] = new Decimal(4);
+  p.a.buyables[31] = new Decimal(5);
+  p.points = new Decimal("1e6");
+  sandbox.ADL_buyDB();
+  if (!p.a.buyables[32].eq(2)) fails.push("买 DB 后次数应为 2，实为 " + p.a.buyables[32].toString());
+  if (!p.points.eq(10)) fails.push("买 DB 后反物质应回到起始值 10，实为 " + p.points.toString());
+  for (let i = 1; i <= 8; i++) {
+    const id = i <= 4 ? 10 + i : 20 + (i - 4);
+    if (!p.a.buyables[id].eq(0)) fails.push("买 DB 后 A" + i + "D 购买次数应清零");
+    if (!p.a["prod" + i].eq(0)) fails.push("买 DB 后 prod" + i + " 应清零");
+  }
+  if (!p.a.buyables[31].eq(0)) fails.push("买 DB 后 Tkspd 等级应清零，实为 " + p.a.buyables[31].toString());
+  if (!p.a.dsMult.eq(3.5)) fails.push("买 DB 不该动 DSMult，实为 " + p.a.dsMult.toString());
+
   resetDims();
   p.a.dsMult = new Decimal(1);
   p.a.dsCount = new Decimal(0);
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  p.a.buyables[32] = new Decimal(0);
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
@@ -261,6 +294,9 @@ function autoBuy() {
   let guardTs = 0;
   while (sandbox.ADL_canBuyTs() && guardTs++ < 100) sandbox.ADL_buyTs();
   if (sandbox.ADL_canSacrifice() && sandbox.ADL_dsMultGain().gte(sandbox.ADL_dsMult().times(2))) sandbox.ADL_doSacrifice();
+  // 维度提升：反物质远高于价格时才买（DB 会把反物质打回 10，随便买会把钱全烧掉，模拟进度失真）
+  let guardDb = 0;
+  while (sandbox.ADL_canBuyDB() && sandbox.player.points.gte(sandbox.ADL_dbCost().times(1e20)) && guardDb++ < 10) sandbox.ADL_buyDB();
 }
 
 function snapshot() {
@@ -268,6 +304,7 @@ function snapshot() {
   if (!p.a) return "";
   const out = [];
   for (let i = 1; i <= 8; i++) out.push("A" + i + "D=" + sandbox.ADL_dimAmt(i).toString());
+  out.push("DB=×" + sandbox.ADL_dbMult().toString() + "（" + p.a.buyables[32].toString() + " 次）");
   out.push("DSMult=×" + sandbox.ADL_dsMult().toString() + "（献祭 " + p.a.dsCount.toString() + " 次）");
   return out.join("  ");
 }
@@ -289,6 +326,14 @@ while (t < MAX_SECS) {
 
   if (p.points.isNaN && p.points.isNaN()) { nanAt = t; break; }
   t += dt;
+
+  // 每 120 秒打一条进度（DB 会把进度打回起点，只看末尾快照容易误判成"没进展"）
+  if (t % 120 === 0) {
+    const a1 = sandbox.ADL_dimAmt(1);
+    console.log("  t=" + t + "s  AM≈1e" + p.points.max(1).log10().toNumber().toFixed(2) +
+      "  A1D≈1e" + a1.max(1).log10().toNumber().toFixed(2) +
+      "  DB " + p.a.buyables[32].toString() + " 次  DSMult ×" + sandbox.ADL_dsMult().toString());
+  }
 }
 
 console.log("模拟 " + MAX_SECS + "s（dt=" + dt + "）：" +

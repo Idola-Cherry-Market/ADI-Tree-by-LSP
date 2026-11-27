@@ -27,12 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.12",
+	num: "0.1.13",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
-	<h3>v0.1.12</h3><br>
+	<h3>v0.1.13</h3><br>
+		- 新机制：维度提升 DB —— 重置所有维度/Tkspd/反物质（反物质回 10），DBMult = 2.5^effpcs 乘在所有维度倍率上。<br>
+		- DBcost = 1 + 1.2×costpcs + (1 + 0.05×pcs)^2；DB 次数保留、DSMult 保留。<br>
+<h3>v0.1.12</h3><br>
 		- 维度献祭改为只清 A1D–A7D 的生产累积，购买次数保留（价格不回落，数量降到有效购买数）。<br>
 		- 献祭按钮文案简化：只显示本次倍率与当前倍率，条件不满足时不可点。<br>
 	<h3>v0.1.11</h3><br>

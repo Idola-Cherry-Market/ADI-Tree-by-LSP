@@ -63,7 +63,8 @@ function ADL_ui_text_a() {
 		"<h3>反物质（AM）</h3>" +
 		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br><br>" +
 		"<b>ADMult（维度倍率）</b><br>" +
-		"A[n]Dmult = MultpP^effpcs<br><br>" +
+		"A[n]Dmult = MultpP^effpcs × DBMult<br>" +
+		"（A8D 再额外 × DSMult：A8Dmult = MultpP^effpcs × DBMult × DSMult）<br><br>" +
 		"<b>数量</b><br>" +
 		"A[n]D数量 = A[n]Deffpcs + 上一维度生产出来的数量<br>" +
 		"（A8D 没有上一维度，就是 A8D 的 effpcs）<br><br>" +
@@ -78,6 +79,12 @@ function ADL_ui_text_a() {
 		"A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
 		"每维参数（MultpP / Startcost / Basecost / Basescale）见代码，一维一组、不共用。<br><br>" +
+		"<b>维度提升（DB）</b><br>" +
+		"重置范围：所有维度（购买次数 + 生产累积）、Tkspd、反物质（回到起始值 10）<br>" +
+		"保留：DB 自己的购买次数、DSMult<br>" +
+		"DBMult = 2.5^effpcs（乘在所有维度倍率上）<br>" +
+		"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × pcs)^2<br>" +
+		"（线性项用价格购买数 costpcs，平方项用购买次数 pcs）<br><br>" +
 		"<b>维度献祭（DS）</b><br>" +
 		"效果：A1D–A7D 的<b>生产累积清零</b>（A8D 不受影响）<br>" +
 		"保留：A1D–A7D 的购买次数不动（价格不回落）；数量因此降到「有效购买数」<br>" +

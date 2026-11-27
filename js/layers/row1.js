@@ -79,6 +79,24 @@ addLayer("a", {
 					"\n价格 " + format(ADL_tsCost())
 			},
 		},
+		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质，换来 DBMult（乘在所有维度倍率上）
+		32: {
+			title: "DB 维度提升",
+			tooltip: function () {
+				return "重置所有维度、Tickspeed、反物质（反物质回到 10）<br>" +
+					"DBMult = 2.5^effpcs，乘在 A1D–A8D 的倍率上<br>" +
+					"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × pcs)^2<br>" +
+					"已提升 " + formatWhole(ADL_pcs("a", 32)) + " 次"
+			},
+			cost: function () { return ADL_dbCost() },
+			canAfford: function () { return ADL_canBuyDB() },
+			buy: function () { ADL_buyDB() },
+			display: function () {
+				return "等级 " + formatWhole(ADL_pcs("a", 32)) +
+					"\n倍率 ×" + format(ADL_dbMult()) +
+					"\n价格 " + format(ADL_dbCost())
+			},
+		},
 	}),
 
 	// 维度献祭（DS）：清 A1D–A7D 生产累积，换 A8D 倍率（公式见 core.js 的 ADL_dsMultGain）
@@ -108,6 +126,7 @@ addLayer("a", {
 						"反物质：" + format(player.points) + "<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
 						"计数频率效果：×" + format(ADL_tsMult()) + "<br>" +
+						"维度提升倍率 DBMult：×" + format(ADL_dbMult()) + "<br>" +
 						"献祭倍率 DSMult：×" + format(ADL_dsMult()) +
 						"</div>"
 				}],
