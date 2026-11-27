@@ -4535,14 +4535,14 @@ let VERSION = {
 
 let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.1.5</h3><br>
-		- 按 YG 要求：有效购买数 / 价格购买数<b>不再包成函数</b>，改为在公式处直接写算式（加减乘除与乘方都会用到）。<br>
-		- 保留购买次数 ADL_pcs（原生 getBuyableAmount 薄包装）；sim 增加源码级自检，禁止把 ②③ 包成函数。<br>
+		- 运算顺序定死：先加减 → 后乘除 → 最后乘方（升级效果同规则）。<br>
+		- 变化项不再包函数：删掉 ADL_effPcsBonus / ADL_pricePcsReduction，加减乘除乘方直接写进 ADL_effPcs / ADL_pricePcs 的函数体。<br>
 	<h3>v0.1.4</h3><br>
 		- 查证 TMT 原生能力：购买次数改用原生 getBuyableAmount；数量口径文档补「原生对应」表。<br>
 		- sim 补 getBuyableAmount / setBuyableAmount / addBuyables / updateBuyableTemp 四个 shim。<br>
 	<h3>v0.1.3</h3><br>
 		- 四类数量定口径：购买次数（pcs）/ 有效购买数（effPcs）/ 价格购买数（pricePcs）/ 数量（amt）。<br>
-		- 价格只读 pricePcs、效果只读 effPcs、生产只读 amt；三者口径不可混用。<br>
+		- 价格只读 pricePcs、效果只读 effPcs、生产只读 amt；<br>
 	<h3>v0.1.2</h3><br>
 		- 树层：第 1 行 反物质（AM）/ 挑战（C）；第 2 行 无限（I）/ 复制品（Rep）/ 无限挑战（IC）。<br>
 		- 五层均为页面骨架（占位说明），机制与数值待定；树连线 AM→C、AM→I、I→Rep、Rep→IC。<br>
@@ -4604,7 +4604,7 @@ function fixOldSave(oldVersion) {
  *   2. 一个公式只在这一个地方实现；ui-text.js 的说明页文字、HANDOFF.md 的公式清单都必须与这里一致。
  *   3. 公式改了，说明页同步改（以代码为准，不反问「以哪个为准」）。
  *
- * 当前状态：只有购买次数的取值包装（v0.1.5），还没有任何常量与公式。
+ * 当前状态：只有四类数量的取值函数（v0.1.3），还没有任何常量与公式。
  *
  * 规划分组（按需启用，不要留空壳函数）：
  *   0. 全局常量           —— 目标值 / 速度倍率 / tick 长度 / 价格表参数
@@ -4619,39 +4619,70 @@ function fixOldSave(oldVersion) {
 // ============================================================
 // 四类数量（YG 2026-11-27 定，命名与用途不可混用）
 //
-//   ① 购买次数   purchase  / pcs       买了几次。引擎字段 player[layer].buyables[id]。
+//   ① 购买次数   purchase  / pcs       买了几次。引擎字段 player[layer].buyables[id]，只增不减（重置清零）。
 //                                      只用来定位"买到第几个"，不直接进价格或效果公式。
-//   ② 有效购买数 effective / effPcs    **用于升级 / 效果计算**。是**表达式**，不是函数：
-//                                      在用到的地方就地算（+ 增益、× 系数、^ 指数都可能出现）。
-//   ③ 价格购买数 price     / pricePcs  **用于价格增长**。同样是表达式，就地算（− 减项、× 折扣…）。
-//   ④ 数量       amount    / amt       维度实际持有数量。**用于维度生产**，各层自存字段。
+//   ② 有效购买数 effective / effPcs    = pcs 依次经过「先加减 → 后乘除 → 再乘方」。**用于升级 / 效果计算**。
+//   ③ 价格购买数 price     / pricePcs  = pcs 依次经过「先加减 → 后乘除 → 再乘方」。**用于价格增长**。
+//   ④ 数量       amount    / amt       维度实际持有数量。**用于维度生产**（生产公式只认它）。
 //
 // 初始：effPcs = pcs、pricePcs = pcs；amt 由生产累积。
+// 三个 pcs 系现在恒等，但**必须分开取**——以后会加"增加有效购买数"和"降低价格购买数"的效果。
 //
-// ⚠️ ②③ **不提供取值函数**（YG 2026-11-27 明确要求）：后续会出现加减乘除和乘方，
-//    包成函数等于把公式锁死在函数体里，所以一律在使用处直接写表达式，例如：
-//      价格： start × base^(pcs − 减项) × …
-//      效果： base^(pcs + 增益 × 某系数)        ← 指数里直接算，不需要中间函数
-//    ②③ 只作为**公式里的名字**存在（说明页也这么写），代码里没有同名函数。
+// 写法铁律（YG 2026-11-27）：
+//   · ②③ 允许自造函数（就是下面这两个），但**变化项不许再包函数**——加/减/乘/除/乘方直接写在函数体里
+//   · 顺序固定：先做完所有加减 → 再做所有乘除 → 最后做乘方（除非 YG 另有说明）
+//   · 升级（upgrades）的效果同样按这个顺序算
 //
 // 与 TMT 原生能力的关系（查过引擎，结论见 HANDOFF 2.0）：
 //   · ① 读：原生 `getBuyableAmount(layer, id)`；写：`setBuyableAmount` / `addBuyables`
 //     （写的是 pcs；写完要 `updateBuyableTemp(layer)` 刷 tmp，否则效果显示是旧值）
-//   · ②③ 引擎没有对应物，也不需要包成函数——直接用 pcs 做算式
+//   · ②③ 引擎没有对应物——这是本项目唯一必须自造的部分
 //   · ④ 数量不是 buyable 的等级，**不能**塞进 buyables 字段，各层自存（如 player.a.amt1…）
 //   · 效果读值可用原生 `buyableEffect(layer, id)`（读 tmp 里算好的 effect）
 //   · 等级上限用原生 `purchaseLimit`；"买得起"判定走层内 `canAfford` 钩子
 // ============================================================
 
-// ① 购买次数：原生 getBuyableAmount 的薄包装，只多做一次 undefined 兜底（旧存档 / sim 缺字段时返回 0）
+// ① 购买次数：走 TMT 原生读取（别直接摸 player[layer].buyables）
 function ADL_pcs(layer, id) {
 	if (!player[layer] || !player[layer].buyables) return new Decimal(0)
 	const n = getBuyableAmount(layer, id)
 	return n === undefined ? new Decimal(0) : new Decimal(n)
 }
 
+// ② 有效购买数：pcs 起算，先加减 → 后乘除 → 再乘方
+function ADL_effPcs(layer, id) {
+	let v = ADL_pcs(layer, id)
+
+	// —— 第一步：加减（增加/减少有效购买数的效果都写在这一段，直接写表达式，不包函数）——
+	// 暂无
+
+	// —— 第二步：乘除 ——
+	// 暂无
+
+	// —— 第三步：乘方 ——
+	// 暂无
+
+	return v
+}
+
+// ③ 价格购买数：pcs 起算，先加减 → 后乘除 → 再乘方
+function ADL_pricePcs(layer, id) {
+	let v = ADL_pcs(layer, id)
+
+	// —— 第一步：加减（降低/提高价格购买数的效果都写在这一段）——
+	// 暂无
+
+	// —— 第二步：乘除 ——
+	// 暂无
+
+	// —— 第三步：乘方 ——
+	// 暂无
+
+	return v
+}
+
 // ④ 数量：各层自己在 startData 里存字段（如 player.a.amt1…amt8），
-//    生产公式直接读它，不能拿 pcs 当数量用。等 YG 给维度数据后再定字段名。
+//    生产公式必须读数量，不能拿 pcs 当数量用。等 YG 给维度数据后再加取值函数。
 
 </script>
 <script>

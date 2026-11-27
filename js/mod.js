@@ -33,14 +33,14 @@ let VERSION = {
 
 let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.1.5</h3><br>
-		- 按 YG 要求：有效购买数 / 价格购买数<b>不再包成函数</b>，改为在公式处直接写算式（加减乘除与乘方都会用到）。<br>
-		- 保留购买次数 ADL_pcs（原生 getBuyableAmount 薄包装）；sim 增加源码级自检，禁止把 ②③ 包成函数。<br>
+		- 运算顺序定死：先加减 → 后乘除 → 最后乘方（升级效果同规则）。<br>
+		- 变化项不再包函数：删掉 ADL_effPcsBonus / ADL_pricePcsReduction，加减乘除乘方直接写进 ADL_effPcs / ADL_pricePcs 的函数体。<br>
 	<h3>v0.1.4</h3><br>
 		- 查证 TMT 原生能力：购买次数改用原生 getBuyableAmount；数量口径文档补「原生对应」表。<br>
 		- sim 补 getBuyableAmount / setBuyableAmount / addBuyables / updateBuyableTemp 四个 shim。<br>
 	<h3>v0.1.3</h3><br>
 		- 四类数量定口径：购买次数（pcs）/ 有效购买数（effPcs）/ 价格购买数（pricePcs）/ 数量（amt）。<br>
-		- 价格只读 pricePcs、效果只读 effPcs、生产只读 amt；三者口径不可混用。<br>
+		- 价格只读 pricePcs、效果只读 effPcs、生产只读 amt；<br>
 	<h3>v0.1.2</h3><br>
 		- 树层：第 1 行 反物质（AM）/ 挑战（C）；第 2 行 无限（I）/ 复制品（Rep）/ 无限挑战（IC）。<br>
 		- 五层均为页面骨架（占位说明），机制与数值待定；树连线 AM→C、AM→I、I→Rep、Rep→IC。<br>
