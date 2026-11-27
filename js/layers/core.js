@@ -31,13 +31,21 @@
 // 初始：effPcs = pcs、pricePcs = pcs；amt 由生产累积。
 // 三个 pcs 系现在恒等，但**必须分开取**——以后会加"增加有效购买数"和"降低价格购买数"的效果，
 // 那时只需在下面两个增益/减项函数里实现，所有调用点自动跟着变。
+//
+// 与 TMT 原生能力的关系（查过引擎，结论见 HANDOFF 2.0）：
+//   · ① 读：原生 `getBuyableAmount(layer, id)`；写：`setBuyableAmount` / `addBuyables`
+//     （写的是 pcs；写完要 `updateBuyableTemp(layer)` 刷 tmp，否则效果显示是旧值）
+//   · ②③ 引擎没有对应物——这是本项目唯一必须自造的部分
+//   · ④ 数量不是 buyable 的等级，**不能**塞进 buyables 字段，各层自存（如 player.a.amt1…）
+//   · 效果读值可用原生 `buyableEffect(layer, id)`（读 tmp 里算好的 effect）
+//   · 等级上限用原生 `purchaseLimit`；"买得起"判定走层内 `canAfford` 钩子
 // ============================================================
 
-// ① 购买次数：直接读引擎字段
+// ① 购买次数：走 TMT 原生读取（别直接摸 player[layer].buyables）
 function ADL_pcs(layer, id) {
-	const b = player[layer] && player[layer].buyables
-	if (!b || b[id] === undefined) return new Decimal(0)
-	return new Decimal(b[id])
+	if (!player[layer] || !player[layer].buyables) return new Decimal(0)
+	const n = getBuyableAmount(layer, id)
+	return n === undefined ? new Decimal(0) : new Decimal(n)
 }
 
 // ② 有效购买数 = 购买次数 + 增益项（增益项待 YG 给效果，现在恒 0）

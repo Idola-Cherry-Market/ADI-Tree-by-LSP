@@ -32,6 +32,21 @@ const sandbox = {
 
   // ---- 引擎函数 shim（层代码用到新的原生函数时在这里补） ----
   getStartPoints() { return new Decimal(10); },
+  // easyAccess.js 的购买次数读写：sim 没有 easyAccess，按同样的语义补
+  getBuyableAmount(layer, id) {
+    const l = playerRef[layer];
+    return l && l.buyables ? l.buyables[id] : undefined;
+  },
+  setBuyableAmount(layer, id, amt) {
+    const l = playerRef[layer];
+    if (l && l.buyables) l.buyables[id] = amt;
+  },
+  addBuyables(layer, id, amt) {
+    const l = playerRef[layer];
+    if (l && l.buyables) l.buyables[id] = l.buyables[id].add(amt);
+  },
+  // 引擎用 tmp 缓存算好的 cost/effect；sim 不建 tmp，效果函数直接吃当前值，这里空实现
+  updateBuyableTemp() {},
   hasUpgrade(layer, id) {
     const l = playerRef[layer];
     return !!l && Array.isArray(l.upgrades) && l.upgrades.includes(Number(id));

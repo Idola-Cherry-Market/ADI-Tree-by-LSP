@@ -69,12 +69,24 @@
 - **唯一实现点**：增益/减项写在 `core.js` 的 `ADL_effPcsBonus` / `ADL_pricePcsReduction`（现在恒 0）。新增这类效果只改这两个函数，**不许在各调用点另算**。
 - **写公式时必须标口径**：说明页里写 `价格 = start × base^pricePcs × …`、`效果 = …^effPcs`、`产量 = amt × …`。
 - **禁写**：`数量^pcs`、`价格用 effPcs`、`效果用 amt` 这类跨口径写法；也不许用「数量」这个裸词指代其中任何一个。
+- **TMT 原生对应（查过引擎，别再手写）**：
+  | 要做的事 | 原生函数 / 字段 | 文件 |
+  |---|---|---|
+  | 读 ① `pcs` | `getBuyableAmount(layer, id)` | `js/utils/easyAccess.js` |
+  | 写 ① `pcs` | `setBuyableAmount(layer, id, amt)` / `addBuyables(layer, id, amt)` | `js/utils/easyAccess.js` |
+  | 写完刷效果缓存 | `updateBuyableTemp(layer)`（不刷的话 `tmp` 里还是旧等级算出的效果） | `js/technical/temp.js` |
+  | 读购买项效果 | `buyableEffect(layer, id)`（读 `tmp` 里算好的 effect） | `js/utils/easyAccess.js` |
+  | 能不能买 | `canBuyBuyable(layer, id)`（层级 + `canAfford` 钩子 + `purchaseLimit` + 未停用） | `js/utils.js` |
+  | 买一次 / 买满 | `buyBuyable` / `buyMaxBuyable` —— **只转发层里的 `buy()` / `buyMax()`，不代扣费、没有买满数学** | `js/utils.js` |
+  | 等级上限 | 购买项的 `purchaseLimit` 字段（默认 `Infinity`） | `js/technical/layerSupport.js` |
+  | 价格/效果里取等级 | `cost(x)` / `effect(x)` 不传参时 `x` 自动 = 当前 `pcs`（`setupBuyables` 注入） | `js/technical/temp.js` |
+  - 结论：① 用原生读写；②③ 引擎没有等价物，是本项目唯一自造的部分（只在 `ADL_effPcsBonus` / `ADL_pricePcsReduction` 里加项）；④ 数量不是 buyable 等级，**不能塞进 `buyables` 字段**，各层自存。
 
 ## 4. 函数
 
 | 函数名 | 用途 | 所在文件 |
 |---|---|---|
-| `ADL_pcs(layer, id)` | ① 购买次数（直读引擎 `buyables` 字段） | `js/layers/core.js` |
+| `ADL_pcs(layer, id)` | ① 购买次数（走原生 `getBuyableAmount`） | `js/layers/core.js` |
 | `ADL_effPcs(layer, id)` | ② 有效购买数 = 购买次数 + 增益 | `js/layers/core.js` |
 | `ADL_effPcsBonus(layer, id)` | 有效购买数的增益项（现恒 0，待 YG 给效果） | `js/layers/core.js` |
 | `ADL_pricePcs(layer, id)` | ③ 价格购买数 = 购买次数 − 减项 | `js/layers/core.js` |

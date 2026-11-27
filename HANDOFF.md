@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.3`**（层骨架 + 四类数量口径）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.4`**（层骨架 + 四类数量口径 + 原生能力查证）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -54,6 +54,7 @@
 - 初始：`effPcs = pcs`、`pricePcs = pcs`（增益/减项现恒 0）。
 - 增益只写在 `ADL_effPcsBonus`、减项只写在 `ADL_pricePcsReduction`；新增「增加有效购买数 / 降低价格购买数」的效果只改这两个函数。
 - 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
+- **原生能力对照（v0.1.4 查证，优先用引擎的）**：① `pcs` 读 `getBuyableAmount`、写 `setBuyableAmount`/`addBuyables`（写完 `updateBuyableTemp(layer)` 刷 `tmp`）；效果读 `buyableEffect`；判定买得起 `canBuyBuyable`（含 `canAfford` 钩子 + `purchaseLimit`）；`buyBuyable`/`buyMaxBuyable` **只转发层里的 `buy`/`buyMax`，不代扣费、无买满数学**；`cost(x)`/`effect(x)` 不传参时 `x` 自动 = 当前 `pcs`。②③ 无原生等价，必须自造；④ 数量不是 buyable 等级，不能塞进 `buyables`。
 
 （暂无其它公式）
 
@@ -126,3 +127,6 @@
 10. **侧边栏节点简称不能超过 3 个字符还留默认字号**：引擎 `.smallNode` 是 60×60 / 字号 30px，`Stat` `Auto` 会被圆裁掉；已在 `css/mod.css` 改成 72×72 / 17px。
 11. **层页签长文本必须包 `<div class="side-note">`**：引擎列布局按 max-content 撑宽，纯文本不换行、会被面板右边缘裁掉（`mod.css` 给了 `width:min(520px,82vw)` + 换行）。
 12. **四类数量不要混用**（第 2.0 节）：价格只读 `pricePcs`、效果只读 `effPcs`、生产只读 `amt`；`pcs` 只用来定位"买到第几个"。增益/减项只写在 `ADL_effPcsBonus` / `ADL_pricePcsReduction` 两个函数里。
+13. **手改 `pcs` 后必须 `updateBuyableTemp(layer)`**：`tmp[layer].buyables[id]` 里存的是算好的 cost/effect，不刷就还是旧等级的数（面板显示/判定都会滞后一档）。
+14. **`buyBuyable` / `buyMaxBuyable` 不扣费**：引擎只 `run()` 层里的 `buy()`/`buyMax()`，扣钱、加等级、`buyMax` 的循环数学都要自己写在层里。
+15. **sim 用到新原生函数要补 shim**：`test/sim.js` 没有 `easyAccess.js`，`getBuyableAmount` / `setBuyableAmount` / `addBuyables` / `updateBuyableTemp` 已在 sandbox 里补过；再用别的原生函数（如 `canBuyBuyable`）记得照样补，否则 sim 直接 ReferenceError。
