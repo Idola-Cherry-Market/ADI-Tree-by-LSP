@@ -47,6 +47,12 @@ const sandbox = {
   },
   // 引擎用 tmp 缓存算好的 cost/effect；sim 不建 tmp，效果函数直接吃当前值，这里空实现
   updateBuyableTemp() {},
+  // 引擎 js/utils.js:93 的 buyMaxBuyable：只做前置检查 + 转发购买项自己的 buyMax
+  buyMaxBuyable(layer, id) {
+    const b = layers[layer] && layers[layer].buyables && layers[layer].buyables[id];
+    if (!b || typeof b.buyMax !== "function") return;
+    b.buyMax();
+  },
   hasUpgrade(layer, id) {
     const l = playerRef[layer];
     return !!l && Array.isArray(l.upgrades) && l.upgrades.includes(Number(id));
@@ -310,7 +316,36 @@ if (gameLayers.length === 0) {
   sandbox.ADL_antiStall();
   if (!p.points.eq(0)) fails.push("已有 A1D 时不该补反物质，实为 " + p.points.toString());
 
-  // ⑩ 星系 G：Gcost = 5 + 3×costpcs + (1 + 0.2×costpcs)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
+  // ⑩ 一键买满：每维买到买不起为止；总额与剩余反物质必须对得上
+  resetDims();
+  p.points = new Decimal("1e6");
+  const beforePcs = sandbox.ADL_pcs("a", 11);
+  sandbox.ADL_buyMaxDim(1);
+  const bought = sandbox.ADL_pcs("a", 11).sub(beforePcs);
+  if (bought.lte(0)) fails.push("买满应至少买到 1 个 A1D，实为 " + bought.toString());
+  if (p.points.gte(sandbox.ADL_A1Dcost())) fails.push("买满后应买不起下一个 A1D，剩余 " + p.points.toString() + " / 价 " + sandbox.ADL_A1Dcost().toString());
+
+  // 同一笔钱：逐次买 vs 一次买满，结果必须一致
+  resetDims();
+  p.points = new Decimal("1e6");
+  let guard = 0;
+  while (sandbox.ADL_canBuyDim(2) && guard++ < 1000) sandbox.ADL_buyDim(2);
+  const stepPcs = sandbox.ADL_pcs("a", 12).toString();
+  const stepLeft = p.points.toString();
+  resetDims();
+  p.points = new Decimal("1e6");
+  sandbox.ADL_buyMaxDim(2);
+  if (!p.a.buyables[12].eq(stepPcs)) fails.push("买满与逐次购买的 A2D 次数不一致：" + p.a.buyables[12].toString() + " vs " + stepPcs);
+  if (!p.points.eq(stepLeft)) fails.push("买满与逐次购买的剩余反物质不一致：" + p.points.toString() + " vs " + stepLeft);
+
+  // 一键买满（所有维度 + Tkspd）：走引擎 buyMaxBuyable
+  resetDims();
+  p.points = new Decimal("1e12");
+  sandbox.ADL_buyMaxAll();
+  if (sandbox.ADL_pcs("a", 11).lte(0)) fails.push("一键买满后 A1D 次数应 > 0");
+  if (sandbox.ADL_pcs("a", 31).lte(0)) fails.push("一键买满后 Tkspd 等级应 > 0");
+
+  // ⑪ 星系 G：Gcost = 5 + 3×costpcs + (1 + 0.2×costpcs)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
   resetDims();
   p.a.buyables[33] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
@@ -378,12 +413,7 @@ let nanAt = null;
 // 简化策略：从 A1D 到 A8D 依次尽量买（每 tick 每个维度最多 100 次，防止死循环）
 // 献祭：本次倍率 ≥ 上次 ×2 时才献（模拟只求不崩，不追求最优策略）
 function autoBuy() {
-  for (let i = 1; i <= 8; i++) {
-    let guard = 0;
-    while (sandbox.ADL_canBuyDim(i) && guard++ < 100) sandbox.ADL_buyDim(i);
-  }
-  let guardTs = 0;
-  while (sandbox.ADL_canBuyTs() && guardTs++ < 100) sandbox.ADL_buyTs();
+  sandbox.ADL_buyMaxAll();   // 顺带回归一键买满的路径
   if (sandbox.ADL_canSacrifice() && sandbox.ADL_dsMultGain().gte(sandbox.ADL_dsMult().times(2))) sandbox.ADL_doSacrifice();
   // 维度提升：花 A8D，凑够就买（贪心策略，模拟只求不崩）
   let guardDb = 0;

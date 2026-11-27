@@ -103,6 +103,9 @@ function ADL_pricePcs(layer, id) {
 
 const ADL_DIM_COUNT = 8
 
+// 「买满」循环的次数上限（防死循环的保险，不是玩法数值；正常每维只买几十次）
+const ADL_BUYMAX_LIMIT = 2000
+
 // 维度按钮 id：A1D–A4D = 11–14，A5D–A8D = 21–24（= 行×10 + 列）
 function ADL_dimBuyableId(i) {
 	return i <= 4 ? 10 + i : 20 + (i - 4)
@@ -471,11 +474,21 @@ function ADL_canBuyTs() {
 }
 
 // 买一次 Tkspd：扣钱 → 购买次数 +1（Tkspd 只加等级，不加任何"数量"）
-function ADL_buyTs() {
-	const cost = ADL_tsCost()
-	if (!ADL_canBuyTs()) return
-	player.points = player.points.sub(cost)
+function ADL_buyTsOnce() {
+	if (!ADL_canBuyTs()) return false
+	player.points = player.points.sub(ADL_tsCost())
 	addBuyables("a", 31, new Decimal(1))
+	return true
+}
+
+function ADL_buyTs() {
+	if (!ADL_buyTsOnce()) return
+	updateBuyableTemp("a")
+}
+
+function ADL_buyMaxTs() {
+	let guard = 0
+	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyTsOnce()) {}
 	updateBuyableTemp("a")
 }
 
@@ -543,12 +556,39 @@ function ADL_canBuyDim(i) {
 
 // 买一次维度：扣钱 → 购买次数 +1（原生 addBuyables）。
 // 数量不单独加：数量 = 有效购买数 + 生产累积，购买次数涨了，数量自然跟着涨。
-function ADL_buyDim(i) {
+// 单次购买（不刷 tmp）：买成功返回 true。供「买满」循环内部使用，避免每次购买都重算全层 tmp
+function ADL_buyDimOnce(i) {
 	const cost = ADL_dimCost(i)
-	if (cost === null || !ADL_canBuyDim(i)) return
+	if (cost === null || !ADL_canBuyDim(i)) return false
 	player.points = player.points.sub(cost)
 	addBuyables("a", ADL_dimBuyableId(i), new Decimal(1))
+	return true
+}
+
+function ADL_buyDim(i) {
+	if (!ADL_buyDimOnce(i)) return
 	updateBuyableTemp("a")
+}
+
+function ADL_buyMaxDim(i) {
+	let guard = 0
+	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyDimOnce(i)) {}
+	updateBuyableTemp("a")
+}
+
+// —— 一键买满（所有维度 + Tickspeed）——
+// 用引擎原生 `buyMaxBuyable(layer, id)`（js/utils.js:93）：它会转发到各购买项自己的 `buyMax`，
+// 并在返回时刷新 tmp。DB / 星系是重置项，故意不含在内。
+function ADL_canBuyMaxAny() {
+	for (let i = 1; i <= ADL_DIM_COUNT; i++) {
+		if (ADL_canBuyDim(i)) return true
+	}
+	return ADL_canBuyTs()
+}
+
+function ADL_buyMaxAll() {
+	for (let i = 1; i <= ADL_DIM_COUNT; i++) buyMaxBuyable("a", ADL_dimBuyableId(i))
+	buyMaxBuyable("a", 31)
 }
 
 // ============================================================

@@ -24,6 +24,7 @@ for (let i = 1; i <= 8; i++) {
 		cost: function () { return ADL_dimCost(dim) },
 		canAfford: function () { return ADL_canBuyDim(dim) },
 		buy: function () { ADL_buyDim(dim) },
+		buyMax: function () { ADL_buyMaxDim(dim) },
 		display: function () {
 			const cost = ADL_dimCost(dim)
 			return "数量 " + format(ADL_dimAmt(dim)) +
@@ -68,12 +69,15 @@ addLayer("a", {
 		// 计数频率：买等级，效果乘在 8 个维度的产量上（价格与每级效果待 YG）
 		31: {
 			title: "Tkspd 计数频率",
+			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
+			style: { width: "330px" },
 			tooltip: function () {
 				return "A1D–A8D 的产量 × 计数频率 · 已购 " + formatWhole(ADL_tsPcs()) + " 次"
 			},
 			cost: function () { return ADL_tsCost() },
 			canAfford: function () { return ADL_canBuyTs() },
 			buy: function () { ADL_buyTs() },
+			buyMax: function () { ADL_buyMaxTs() },
 			display: function () {
 				return "等级 " + formatWhole(ADL_tsPcs()) +
 					"\n效果 ×" + format(ADL_tsMult()) +
@@ -126,6 +130,18 @@ addLayer("a", {
 	// 维度献祭（DS）：清 A1D–A7D 生产累积，换 A8D 倍率（公式见 core.js 的 ADL_dsMultGain）
 	// 文案只显示「本次倍率 / 当前倍率」；条件不满足时按钮直接不可点（引擎自动置灰）
 	clickables: {
+		// 一键买满：用引擎 buyMaxBuyable 把所有维度 + Tkspd 买到买不起为止
+		12: {
+			title: "一键买满",
+			tooltip: function () {
+				return "把所有反物质维度和 Tickspeed 一键买到买不起为止<br>（不含 DB / 星系这两个重置项）"
+			},
+			display: function () {
+				return "维度 + Tkspd\n买到买不起"
+			},
+			canClick: function () { return ADL_canBuyMaxAny() },
+			onClick: function () { ADL_buyMaxAll() },
+		},
 		11: {
 			title: "维度献祭 DS",
 			tooltip: function () {
@@ -156,9 +172,15 @@ addLayer("a", {
 						"</div>"
 				}],
 				"blank",
-				"buyables",
-				"blank",
-				"clickables",
+				// Tickspeed 单独一行、加宽；右侧是一键买满
+				["row", [["buyable", 31], ["clickable", 12]]],
+				["blank", 14],
+				// 8 个维度：4 列 × 2 行
+				["row", [["buyable", 11], ["buyable", 12], ["buyable", 13], ["buyable", 14]]],
+				["row", [["buyable", 21], ["buyable", 22], ["buyable", 23], ["buyable", 24]]],
+				// 与维度隔开：DS / DB / 星系 三个重置项单独一行
+				["blank", 26],
+				["row", [["clickable", 11], ["buyable", 32], ["buyable", 33]]],
 			],
 		},
 		"说明": {

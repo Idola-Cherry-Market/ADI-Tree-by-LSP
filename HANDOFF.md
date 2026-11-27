@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.16`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.17`**（层骨架 + 四类数量口径 + 维度/Tkspd/献祭 DS/提升 DB/星系 G + 保底 + 一键买满）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -106,6 +106,13 @@
 - **保底（v0.1.14，YG 定）**：`ADL_antiStall()`，在 a 层 `update()` 里**每 tick 先跑**。
   条件「A1D 数量 = 0 且反物质 < A1D 单价」→ 把反物质补到**正好 1 个 A1D 的价格**（只补钱，不代替玩家点购买）。
   DB 把反物质归 0 之后靠它在下一 tick 恢复，避免"没钱也没产量"的死锁；sim 里也有独立断言。
+- **主页排版（v0.1.17，手写摆放，不再用 `"buyables"` 网格组件）**：
+  第 1 行 Tkspd（购买项里给 `style: { width: "330px" }` 加宽）+ 一键买满；第 2–3 行 8 个维度（4×2）；
+  之后 `["blank", 26]` 隔开，第 4 行 DS / DB / 星系 三个重置项。
+  clickable 的 id 是 11 = 维度献祭 DS、12 = 一键买满（与 buyable 的 11–14 不冲突，两个命名空间独立）。
+- **一键买满（v0.1.17）**：`ADL_buyMaxAll()` 对 8 个维度和 Tkspd 逐个调引擎 `buyMaxBuyable`；
+  各购买项的 `buyMax` → `ADL_buyMaxDim(i)` / `ADL_buyMaxTs()`，内部循环 `ADL_buyDimOnce` / `ADL_buyTsOnce`
+  （不刷 tmp 的单次购买），最后统一刷一次；`ADL_BUYMAX_LIMIT = 2000` 只是防死循环，不是玩法数值。
 - **待 YG 给的数值**：暂无（维度价格、倍率、Tkspd、献祭、提升都已接上）。
 
 （暂无其它公式）
@@ -123,6 +130,7 @@
 | 主资源产量钩子 | `getPointGen()`（mod.js 实现） | `js/game.js` |
 | 价格/效果取当前等级 | 购买项 `cost(x)` / `effect(x)` 不传参时 x = pcs | `js/technical/temp.js` |
 | 买得起判定 | 购买项 `canAfford` + 引擎 `buyBuyable` 前置检查 | `js/utils.js:103` |
+| **买满单个购买项** | **`buyMaxBuyable(layer, id)`**（只转发到购买项的 `buyMax`，末尾刷 tmp） | `js/utils.js:93` |
 | 显示函数调用约定 | `run(fn, target)` → 函数内 `this` = 购买项对象（可用 `this.id`） | `js/utils.js:396` |
 | 数字格式化 | `format` / `formatWhole` | `js/utils.js` |
 | 存档容错 | `ADL_getItem` / `ADL_setItem` | `js/utils/save.js` |
@@ -137,7 +145,7 @@
 | `doReset(layer)` | `type:"none"` 层会直接 `return`（`game.js:176`）；而且它会重置整层，粒度太粗 |
 | `canBuyBuyable(layer,id)` | 它读 `tmp[layer].buyables[id].unlocked`，sim 的 sandbox 没有 tmp 树会 ReferenceError；我们的 `ADL_canBuyX` 直接重算价格，在 sim/probe 里也能用 |
 | `buyableEffect(layer,id)` | 依赖 `tmp` 缓存，sim 里没有；效果函数（`ADL_A<n>Dmult` 等）要保持纯函数才能在无头模拟里跑 |
-| `respecBuyables` / `masterButtonPress` | 目前没有"洗点""一键"需求 |
+| `respecBuyables` / `masterButtonPress` | 没有"洗点"需求；"一键买满"是 `buyMaxBuyable` 循环，不用 masterButton |
 | `automate` / `autoPrestige` / `autoUpgrade` | 留给"自动化（Auto）"层，届时优先用原生 hook，别写 `setInterval` |
 
 **只能手写**（引擎没有对应物）：四类数量里的 `effPcs` / `pricePcs` / `amt`、各层价格与倍率公式、

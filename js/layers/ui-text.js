@@ -61,7 +61,8 @@ function ADL_ui_text_pu() {
 function ADL_ui_text_a() {
 	return '<div class="side-note">' +
 		"<h3>反物质（AM）</h3>" +
-		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br><br>" +
+		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br>" +
+		"【一键买满】把 8 个维度与 Tkspd 各买到买不起为止（不含 DB / 星系这两个重置项）。<br><br>" +
 		"<b>ADMult（维度倍率）</b><br>" +
 		"A[n]Dmult = MultpP^effpcs × DBMult<br>" +
 		"（A8D 再额外 × DSMult：A8Dmult = MultpP^effpcs × DBMult × DSMult）<br><br>" +
