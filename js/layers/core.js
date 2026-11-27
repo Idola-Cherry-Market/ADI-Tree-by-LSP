@@ -617,18 +617,19 @@ function ADL_doSacrifice() {
 }
 
 // ============================================================
-// 维度提升 / Dimension Boost / DB（YG 2026-11-27 定）
+// 维度提升 / Dimension Boost / DB（YG 2026-11-27 定，同日修订）
 //
-//   · 重置范围：**所有维度 + Tickspeed + 反物质**
+//   · 重置范围：**所有维度 + Tickspeed + 反物质 + DSMult**
 //       维度：A1D–A8D 的购买次数与生产累积都清 → 数量归零、价格回到 Startcost
-//       反物质：回到起始值 `getStartPoints()`（= modInfo.initialStartPoints = 10）
-//       ⚠️ 反物质只能回到起始值、不能归 0：维度全清后产量为 0，若反物质也是 0 就永远买不回
-//          A1D，整局死锁。这一条是 YG 未明说、按"不锁死"取的实现（待确认）。
-//   · 保留：DB 自己的购买次数（→ DBMult）、DSMult、dsCount
+//       Tkspd：购买次数清零
+//       反物质：归 0（由 ADL_antiStall 保底补到能买 1 个 A1D，见下）
+//       DSMult：回到初值 1（献祭倍率不跨 DB）
+//   · 保留：DB 自己的购买次数（→ DBMult）、dsCount
 //   · 收益：DBMult = MultpP^effpcs（DB 的有效购买数）
 //   · 生效：ADMult × DBMult（8 个维度的倍率全部乘上，见各 ADL_A<n>Dmult）
-//   · 价格：DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × pcs)^2
-//       注意两个数不同：线性项用**价格购买数**（pricePcs），平方项用**购买次数**（pcs），按 YG 原式保留
+//   · 花费：**A8D**（不是反物质）。数量 ≥ DBcost 才能买
+//   · 价格：DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
+//       线性项与平方项都用**价格购买数**（pricePcs），按 YG 修订
 // ============================================================
 
 const ADL_DB_BUYABLE_ID = 32          // 购买项 id（与 Tkspd 的 31 同一行）
@@ -637,16 +638,15 @@ const ADL_DB_Startcost = new Decimal(1)
 const ADL_DB_Basecost = new Decimal(1.2)
 const ADL_DB_Scalebase = new Decimal(0.05)
 
-// DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × pcs)^2
+// DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
 function ADL_dbCost() {
 	const costpcs = ADL_pricePcs("a", ADL_DB_BUYABLE_ID)
-	const pcs = ADL_pcs("a", ADL_DB_BUYABLE_ID)
 
 	// —— 第一步：加减 / 第二步：乘除 ——
 	let v = ADL_DB_Startcost.add(ADL_DB_Basecost.times(costpcs))
 
 	// —— 第三步：乘方 ——
-	v = v.add(new Decimal(1).add(ADL_DB_Scalebase.times(pcs)).pow(2))
+	v = v.add(new Decimal(1).add(ADL_DB_Scalebase.times(costpcs)).pow(2))
 
 	return v
 }
@@ -665,11 +665,12 @@ function ADL_dbMult() {
 	return v
 }
 
+// 花的是 A8D：A8D 数量 ≥ DBcost 才能买
 function ADL_canBuyDB() {
-	return player.points.gte(ADL_dbCost())
+	return ADL_dimAmt(8).gte(ADL_dbCost())
 }
 
-// DB 的重置范围：所有维度 + Tkspd + 反物质（保留 DB 次数、DSMult）
+// DB 的重置范围：所有维度 + Tkspd + 反物质 + DSMult（保留 DB 次数、dsCount）
 function ADL_doDBReset() {
 	// 所有维度：购买次数清零 + 生产累积清零
 	for (let i = 1; i <= ADL_DIM_COUNT; i++) {
@@ -680,19 +681,41 @@ function ADL_doDBReset() {
 	// 计数频率：购买次数清零
 	setBuyableAmount("a", 31, new Decimal(0))
 
-	// 反物质：回到起始值（不能归 0，否则无产量也无钱，死锁）
-	player.points = getStartPoints()
+	// 反物质：归 0（ADL_antiStall 会把它补回到能买 1 个 A1D，不会死锁）
+	player.points = new Decimal(0)
+
+	// 献祭倍率：回到初值 1（跨 DB 不保留）
+	if (player.a) player.a.dsMult = new Decimal(1)
 
 	updateBuyableTemp("a")
 }
 
-// 买一次 DB：扣钱 → DB 购买次数 +1（→ DBMult）→ 重置所有维度 / Tkspd / 反物质
+// 买一次 DB：扣 A8D → DB 购买次数 +1（→ DBMult）→ 重置所有维度 / Tkspd / 反物质 / DSMult
+// 注：A8D 随后也会被重置清零（"重置所有维度"），所以扣款的实际效果等价于"门槛检查"；
+//     这里仍然先扣，是为了语义完整、以及以后若把 A8D 排除出重置范围时行为仍然正确。
 function ADL_buyDB() {
 	if (!ADL_canBuyDB()) return
-	player.points = player.points.sub(ADL_dbCost())
+	const cost = ADL_dbCost()
+	setBuyableAmount("a", ADL_dimBuyableId(8), ADL_dimAmt(8).sub(cost))
 	addBuyables("a", ADL_DB_BUYABLE_ID, new Decimal(1))
 	updateBuyableTemp("a")
 	ADL_doDBReset()
+}
+
+// ============================================================
+// 保底 / Anti-stall（YG 2026-11-27 定）
+//
+//   条件：**没有 A1D（数量 = 0）且反物质不足以买 1 个 A1D**
+//   动作：把反物质补到正好能买 1 个 A1D 的价格（不做别的，玩家仍需自己点）
+//
+//   用途：DB 会把反物质归 0、维度全清，没有它就会卡死在"没钱也没产量"。
+//   每 tick 在 a 层 update() 里先跑，所以任何清零后最多一帧就恢复。
+// ============================================================
+function ADL_antiStall() {
+	if (!player.a) return
+	if (ADL_dimAmt(1).gt(0)) return          // 还有 A1D 就不干预
+	const cost = ADL_A1Dcost()
+	if (player.points.lt(cost)) player.points = cost
 }
 
 

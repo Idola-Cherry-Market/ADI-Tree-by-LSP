@@ -60,6 +60,7 @@ addLayer("a", {
 
 	// 维度链生产：A2D→A1D … A8D→A7D（A1D 产反物质走 getPointGen）
 	update(diff) {
+		ADL_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
 		ADL_produceDims(diff)
 	},
 
@@ -79,13 +80,14 @@ addLayer("a", {
 					"\n价格 " + format(ADL_tsCost())
 			},
 		},
-		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质，换来 DBMult（乘在所有维度倍率上）
+		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质 / DSMult，换来 DBMult（乘在所有维度倍率上）
 		32: {
 			title: "DB 维度提升",
 			tooltip: function () {
-				return "重置所有维度、Tickspeed、反物质（反物质回到 10）<br>" +
+				return "花费 A8D（不是反物质）<br>" +
+					"重置所有维度、Tickspeed、反物质、DSMult<br>" +
 					"DBMult = 2.5^effpcs，乘在 A1D–A8D 的倍率上<br>" +
-					"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × pcs)^2<br>" +
+					"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br>" +
 					"已提升 " + formatWhole(ADL_pcs("a", 32)) + " 次"
 			},
 			cost: function () { return ADL_dbCost() },
@@ -94,7 +96,7 @@ addLayer("a", {
 			display: function () {
 				return "等级 " + formatWhole(ADL_pcs("a", 32)) +
 					"\n倍率 ×" + format(ADL_dbMult()) +
-					"\n价格 " + format(ADL_dbCost())
+					"\n花费 " + format(ADL_dbCost()) + " A8D"
 			},
 		},
 	}),

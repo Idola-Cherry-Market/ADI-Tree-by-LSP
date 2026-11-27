@@ -27,12 +27,16 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.13",
+	num: "0.1.14",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
-	<h3>v0.1.13</h3><br>
+	<h3>v0.1.14</h3><br>
+		- DB 改为花费 A8D（不是反物质），线性项与平方项统一用价格购买数 costpcs。<br>
+		- DB 也重置 DSMult（归 1）；反物质归 0。<br>
+		- 新增保底：没有 A1D 又买不起 A1D 时，自动把反物质补到 1 个 A1D 的价格。<br>
+<h3>v0.1.13</h3><br>
 		- 新机制：维度提升 DB —— 重置所有维度/Tkspd/反物质（反物质回 10），DBMult = 2.5^effpcs 乘在所有维度倍率上。<br>
 		- DBcost = 1 + 1.2×costpcs + (1 + 0.05×pcs)^2；DB 次数保留、DSMult 保留。<br>
 <h3>v0.1.12</h3><br>

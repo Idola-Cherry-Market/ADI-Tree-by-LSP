@@ -80,11 +80,14 @@ function ADL_ui_text_a() {
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
 		"每维参数（MultpP / Startcost / Basecost / Basescale）见代码，一维一组、不共用。<br><br>" +
 		"<b>维度提升（DB）</b><br>" +
-		"重置范围：所有维度（购买次数 + 生产累积）、Tkspd、反物质（回到起始值 10）<br>" +
-		"保留：DB 自己的购买次数、DSMult<br>" +
+		"花费：<b>A8D</b>（不是反物质），A8D 数量 ≥ DBcost 才能买<br>" +
+		"重置范围：所有维度（购买次数 + 生产累积）、Tkspd、反物质（归 0）、DSMult（归 1）<br>" +
+		"保留：DB 自己的购买次数、献祭次数<br>" +
 		"DBMult = 2.5^effpcs（乘在所有维度倍率上）<br>" +
-		"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × pcs)^2<br>" +
-		"（线性项用价格购买数 costpcs，平方项用购买次数 pcs）<br><br>" +
+		"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br><br>" +
+		"<b>保底（防死锁）</b><br>" +
+		"没有 A1D（数量 0）且反物质不足以买 1 个 A1D 时，自动把反物质补到 1 个 A1D 的价格。<br>" +
+		"（每 tick 检查；补的是「正好能买 1 个」，仍要自己点购买）<br><br>" +
 		"<b>维度献祭（DS）</b><br>" +
 		"效果：A1D–A7D 的<b>生产累积清零</b>（A8D 不受影响）<br>" +
 		"保留：A1D–A7D 的购买次数不动（价格不回落）；数量因此降到「有效购买数」<br>" +

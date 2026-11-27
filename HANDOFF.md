@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.13`**（层骨架 + 四类数量口径 + 维度/计数频率/献祭 DS/提升 DB）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.14`**（层骨架 + 四类数量口径 + 维度/计数频率/献祭 DS/提升 DB + 保底）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -88,14 +88,16 @@
   - 存档：`player.a.dsMult`（当前倍率，**初值 1**）、`player.a.dsCount`（次数，只统计）。
   - 初值为什么是 1 不是 0：DSMult 是乘在 A8Dmult 上的因子，0 会让 A8D 在首次献祭前产量恒为 0；而首次献祭又要求「高于当前」，会死锁。取 1 顺带等价于"倍率 < 1 的献祭永远不被允许"。
   - 函数：`ADL_dsMult()` / `ADL_dsMultGain()` / `ADL_canSacrifice()` / `ADL_doSacrifice()`；常量 `ADL_DS_LogDivisor = 10`、`ADL_DS_Exponent = 2`。
-- **维度提升 DB（v0.1.13，YG 定）**：
-  - 重置范围：**所有维度（A1D–A8D，购买次数 + 生产累积） + Tkspd + 反物质**；DB 自己的购买次数与 DSMult **保留**。
-  - 反物质回到**起始值** `getStartPoints()`（= 10），不是 0 —— 维度全清后产量为 0，若反物质也归 0 就永远买不回 A1D，整局死锁。**这一条 YG 未明说，是"不锁死"的实现，待确认。**
+- **维度提升 DB（v0.1.13 建，v0.1.14 按 YG 修订）**：
+  - **花费 A8D**（不是反物质）：`A8D 数量 ≥ DBcost` 才能买；扣款后再重置（A8D 也会被重置清零，所以扣款实际等价于门槛检查，代码仍先扣）。
+  - 重置范围：**所有维度（A1D–A8D，购买次数 + 生产累积） + Tkspd + 反物质（归 0） + DSMult（归 1）**；只保留 DB 自己的购买次数与 dsCount。
   - 收益：`DBMult = MultpP^effpcs`（MultpP 2.5）；生效：**所有维度倍率 × DBMult**（`ADMult × DBMult`，8 个 `ADL_A<n>Dmult` 里都乘一次）。
-  - 价格：`DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × pcs)^2`（1 + 1.2×costpcs + (1 + 0.05×pcs)^2）。
-    注意两个数不同：**线性项用价格购买数 pricePcs，平方项用购买次数 pcs**，按 YG 原式保留。
+  - 价格：`DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2` = `1 + 1.2×costpcs + (1 + 0.05×costpcs)^2`（**线性项与平方项都用价格购买数**，v0.1.14 按 YG 统一）。
   - 按钮是 buyable **id 32**（与 Tkspd 的 31 同一行）；存档直接用 `player.a.buyables[32]`。
   - 函数：`ADL_dbCost()` / `ADL_dbMult()` / `ADL_canBuyDB()` / `ADL_doDBReset()` / `ADL_buyDB()`；常量 `ADL_DB_BUYABLE_ID` / `_MultpP` / `_Startcost` / `_Basecost` / `_Scalebase`。
+- **保底（v0.1.14，YG 定）**：`ADL_antiStall()`，在 a 层 `update()` 里**每 tick 先跑**。
+  条件「A1D 数量 = 0 且反物质 < A1D 单价」→ 把反物质补到**正好 1 个 A1D 的价格**（只补钱，不代替玩家点购买）。
+  DB 把反物质归 0 之后靠它在下一 tick 恢复，避免"没钱也没产量"的死锁；sim 里也有独立断言。
 - **待 YG 给的数值**：暂无（维度价格、倍率、Tkspd、献祭、提升都已接上）。
 
 （暂无其它公式）
