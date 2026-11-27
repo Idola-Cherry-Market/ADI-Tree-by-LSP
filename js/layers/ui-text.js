@@ -70,7 +70,9 @@ function ADL_ui_text_a() {
 		"A1D–A8D 的产量都 × Tkspd<br>" +
 		"Tkspd 效果 = 待定（当前 ×1）<br><br>" +
 		"<b>价格</b><br>" +
-		"维度价格 = 待定<br>" +
+		"A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
+		"costpcs = 价格购买数（pricePcs）<br>" +
+		"每维参数（MultpP / Startcost / Basecost / Basescale）见代码，一维一组、不共用。<br>" +
 		"Tkspd 价格 = 待定<br><br>" +
 		"<b>数量口径</b><br>" +
 		"生产读「数量」（amt）；价格将读「价格购买数」（pricePcs，现等于购买次数）。" +

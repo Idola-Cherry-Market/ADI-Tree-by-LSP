@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.7`**（层骨架 + 四类数量口径 + 反物质维度结构）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.8`**（层骨架 + 四类数量口径 + 维度价格）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -60,15 +60,31 @@
 
 - 维度：A1D–A8D。**A1D 生产反物质；A(n)D 生产 A(n−1)D**（A2D→A1D … A8D→A7D）。
 - **产量 = 数量 × Tkspd**（8 个维度全都乘计数频率）。主资源产量 `getPointGen()` = A1D 的产量。
+- **价格（v0.1.8，YG 给定）**：`A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)`，`costpcs` = 价格购买数（`ADL_pricePcs`）。
+  每维**单独声明**常量 + 单独价格函数（`ADL_A1Dcost` … `ADL_A8Dcost`），不共用参数表；`ADL_dimCost(i)` 只做转发。
+
+  | 维度 | MultpP | Startcost | Basecost | Basescale |
+  |---|---|---|---|---|
+  | A1D | 2.125 | 10 | 1e2 | 2 |
+  | A2D | 2.25 | 100 | 1e3 | 3 |
+  | A3D | 2.375 | 1e4 | 1e4 | 4 |
+  | A4D | 2.5 | 1e7 | 1e6 | 5 |
+  | A5D | 2.625 | 1e11 | 1e9 | 6 |
+  | A6D | 2.75 | 1e15 | 1e12 | 7 |
+  | A7D | 2.875 | 1e20 | 1e15 | 8 |
+  | A8D | 3 | 1e25 | 1e20 | 9 |
+
+  **MultpP 目前只登记数值、还没接进任何公式**（倍率公式待 YG）。
 - 维度链在同一 tick 内**先算完全部增量再统一累加**（`ADL_produceDims`），避免同 tick 连锁加速。
 - 数量存 `player.a.amt1…amt8`（**不是** buyables 等级）；买一次维度 = 扣钱 + 购买次数 +1 + 数量 +1（**此条待 YG 确认**）。
-- **待 YG 给的数值**：① 每个维度的价格参数与价格公式形式（`ADL_DIM_DATA`，现在全 null）；② Tkspd 的价格与每级效果（`ADL_tsMult()` 现在恒 ×1）。未给时按钮禁用、界面显示「待定」。
+- 维度按钮 id：A1D–A4D = 11–14，A5D–A8D = 21–24（`ADL_dimBuyableId`）。
+- **待 YG 给的数值**：计数频率 Tkspd 的价格与每级效果（`ADL_tsMult()` 现在恒 ×1）。
 
 （暂无其它公式）
 
 ## 4. 已知问题 / 待办
 
-- **等 YG 给下一批内容**：反物质层的价格参数 + Tkspd 的价格/效果（当前这两处为空，维度买不了）；以及挑战清单、无限重置与 IP、复制品、IC、侧边栏四层的实际内容。
+- **等 YG 给下一批内容**：计数频率 Tkspd 的价格/效果 + MultpP 的用法（倍率公式）；以及挑战清单、无限重置与 IP、复制品、IC、侧边栏四层的实际内容。
 - 9 个层仍全是 `type:"none"`；拿到数值后按机制改成原生 `normal`/`static`/`prestige`（`type:"none"` 的 `doReset` 引擎会早退）。
 - 骨架阶段的占位项（等 YG 给内容后替换）：`winText`、`changelog`。
 - 旧项目的已知问题（NG 第 3 次卡住、PU2.x 无效果、C13 文本占位等）**不属于本项目**——重建后按 YG 新给的机制重新判定。

@@ -27,11 +27,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.7",
+	num: "0.1.8",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.8</h3><br>
+		- 维度价格实装：A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)。<br>
+		- 每维的 MultpP / Startcost / Basecost / Basescale 与价格函数各自单列（A1D–A8D 共 8 组），不共用参数表。<br>
 	<h3>v0.1.7</h3><br>
 		- 反物质层实装结构：8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。<br>
 		- 产量：A1D→反物质，A(n)D→A(n−1)D，8 个维度都 × Tkspd；数量存 amt1…amt8。<br>

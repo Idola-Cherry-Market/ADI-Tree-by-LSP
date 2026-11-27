@@ -4546,11 +4546,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.7",
+	num: "0.1.8",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.8</h3><br>
+		- 维度价格实装：A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)。<br>
+		- 每维的 MultpP / Startcost / Basecost / Basescale 与价格函数各自单列（A1D–A8D 共 8 组），不共用参数表。<br>
 	<h3>v0.1.7</h3><br>
 		- 反物质层实装结构：8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。<br>
 		- 产量：A1D→反物质，A(n)D→A(n−1)D，8 个维度都 × Tkspd；数量存 amt1…amt8。<br>
@@ -4712,20 +4715,182 @@ function ADL_pricePcs(layer, id) {
 // 反物质层：8 个反物质维度（AM / A1D–A8D）+ 计数频率（Tkspd）
 //
 // 已定（YG 2026-11-27）：
-//   · A1D 生产反物质；A2D→A1D、A3D→A2D … A8D→A7D（每个维度只生产前一个）
+//   · A1D 生产反物质；A2D→A1D … A8D→A7D（每个维度只生产前一个）
 //   · 8 个维度的产量都 × 计数频率（Tkspd）
-// 待 YG 给定（下面用 null 占位，缺项时按钮禁用、显示「待定」）：
-//   · 每个维度的价格参数与价格公式形式
+//   · 价格：A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs / 5)^1.7)
+//     其中 costpcs = 价格购买数（pricePcs，就是 ADL_pricePcs("a", 该维度按钮 id)）
+//   · 每个维度的每一项都单独设常量 + 单独的价格函数，不共用参数表
+// 待 YG 给定：
+//   · MultpP 的用法（倍率公式还没给，现在只登记数值）
 //   · 计数频率的价格与每级效果
 // ============================================================
 
 const ADL_DIM_COUNT = 8
 
-// 维度价格参数（待 YG 给）：start = 起始价格，base = 价格增长，scale = 规模项
-// 全部为 null 时视为"数值未给"，ADL_dimCost 返回 null，按钮不可买。
-const ADL_DIM_DATA = {}
-for (let i = 1; i <= ADL_DIM_COUNT; i++) {
-	ADL_DIM_DATA[i] = { start: null, base: null, scale: null }
+// 维度按钮 id：A1D–A4D = 11–14，A5D–A8D = 21–24（= 行×10 + 列）
+function ADL_dimBuyableId(i) {
+	return i <= 4 ? 10 + i : 20 + (i - 4)
+}
+
+// ---------------- A1D ----------------
+const ADL_A1D_MultpP = new Decimal(2.125)
+const ADL_A1D_Startcost = new Decimal(10)
+const ADL_A1D_Basecost = new Decimal("1e2")
+const ADL_A1D_Basescale = new Decimal(2)
+
+// A1Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs/5)^1.7)
+function ADL_A1Dcost() {
+	const costpcs = ADL_pricePcs("a", 11)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	let v = ADL_A1D_Startcost.times(ADL_A1D_Basecost.pow(costpcs))
+
+	// —— 第三步：乘方 ——
+	v = v.times(ADL_A1D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
+}
+
+// ---------------- A2D ----------------
+const ADL_A2D_MultpP = new Decimal(2.25)
+const ADL_A2D_Startcost = new Decimal(100)
+const ADL_A2D_Basecost = new Decimal("1e3")
+const ADL_A2D_Basescale = new Decimal(3)
+
+function ADL_A2Dcost() {
+	const costpcs = ADL_pricePcs("a", 12)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	let v = ADL_A2D_Startcost.times(ADL_A2D_Basecost.pow(costpcs))
+
+	// —— 第三步：乘方 ——
+	v = v.times(ADL_A2D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
+}
+
+// ---------------- A3D ----------------
+const ADL_A3D_MultpP = new Decimal(2.375)
+const ADL_A3D_Startcost = new Decimal("1e4")
+const ADL_A3D_Basecost = new Decimal("1e4")
+const ADL_A3D_Basescale = new Decimal(4)
+
+function ADL_A3Dcost() {
+	const costpcs = ADL_pricePcs("a", 13)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	let v = ADL_A3D_Startcost.times(ADL_A3D_Basecost.pow(costpcs))
+
+	// —— 第三步：乘方 ——
+	v = v.times(ADL_A3D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
+}
+
+// ---------------- A4D ----------------
+const ADL_A4D_MultpP = new Decimal(2.5)
+const ADL_A4D_Startcost = new Decimal("1e7")
+const ADL_A4D_Basecost = new Decimal("1e6")
+const ADL_A4D_Basescale = new Decimal(5)
+
+function ADL_A4Dcost() {
+	const costpcs = ADL_pricePcs("a", 14)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	let v = ADL_A4D_Startcost.times(ADL_A4D_Basecost.pow(costpcs))
+
+	// —— 第三步：乘方 ——
+	v = v.times(ADL_A4D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
+}
+
+// ---------------- A5D ----------------
+const ADL_A5D_MultpP = new Decimal(2.625)
+const ADL_A5D_Startcost = new Decimal("1e11")
+const ADL_A5D_Basecost = new Decimal("1e9")
+const ADL_A5D_Basescale = new Decimal(6)
+
+function ADL_A5Dcost() {
+	const costpcs = ADL_pricePcs("a", 21)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	let v = ADL_A5D_Startcost.times(ADL_A5D_Basecost.pow(costpcs))
+
+	// —— 第三步：乘方 ——
+	v = v.times(ADL_A5D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
+}
+
+// ---------------- A6D ----------------
+const ADL_A6D_MultpP = new Decimal(2.75)
+const ADL_A6D_Startcost = new Decimal("1e15")
+const ADL_A6D_Basecost = new Decimal("1e12")
+const ADL_A6D_Basescale = new Decimal(7)
+
+function ADL_A6Dcost() {
+	const costpcs = ADL_pricePcs("a", 22)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	let v = ADL_A6D_Startcost.times(ADL_A6D_Basecost.pow(costpcs))
+
+	// —— 第三步：乘方 ——
+	v = v.times(ADL_A6D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
+}
+
+// ---------------- A7D ----------------
+const ADL_A7D_MultpP = new Decimal(2.875)
+const ADL_A7D_Startcost = new Decimal("1e20")
+const ADL_A7D_Basecost = new Decimal("1e15")
+const ADL_A7D_Basescale = new Decimal(8)
+
+function ADL_A7Dcost() {
+	const costpcs = ADL_pricePcs("a", 23)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	let v = ADL_A7D_Startcost.times(ADL_A7D_Basecost.pow(costpcs))
+
+	// —— 第三步：乘方 ——
+	v = v.times(ADL_A7D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
+}
+
+// ---------------- A8D ----------------
+const ADL_A8D_MultpP = new Decimal(3)
+const ADL_A8D_Startcost = new Decimal("1e25")
+const ADL_A8D_Basecost = new Decimal("1e20")
+const ADL_A8D_Basescale = new Decimal(9)
+
+function ADL_A8Dcost() {
+	const costpcs = ADL_pricePcs("a", 24)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除 ——
+	let v = ADL_A8D_Startcost.times(ADL_A8D_Basecost.pow(costpcs))
+
+	// —— 第三步：乘方 ——
+	v = v.times(ADL_A8D_Basescale.pow(costpcs.div(5).pow(1.7)))
+
+	return v
 }
 
 // —— ④ 数量 ——
@@ -4773,12 +4938,19 @@ function ADL_produceDims(diff) {
 	for (let k = 0; k < gains.length; k++) ADL_addDimAmt(gains[k][0], gains[k][1])
 }
 
-// —— 价格 / 购买 ——
-// 价格公式形式与参数均待 YG 给定；未给时返回 null（按钮禁用、界面显示「待定」）
+// —— 价格分发 ——
+// 每个维度有自己独立的价格函数，这里只做 1..8 → 对应函数的转发
 function ADL_dimCost(i) {
-	const d = ADL_DIM_DATA[i]
-	if (!d || d.start === null) return null
-	// TODO(YG)：参数到位后在这里实现价格公式
+	switch (i) {
+		case 1: return ADL_A1Dcost()
+		case 2: return ADL_A2Dcost()
+		case 3: return ADL_A3Dcost()
+		case 4: return ADL_A4Dcost()
+		case 5: return ADL_A5Dcost()
+		case 6: return ADL_A6Dcost()
+		case 7: return ADL_A7Dcost()
+		case 8: return ADL_A8Dcost()
+	}
 	return null
 }
 
@@ -4789,15 +4961,16 @@ function ADL_canBuyDim(i) {
 }
 
 // 买一次维度：扣钱 → 购买次数 +1（原生 addBuyables）→ 数量 +1
-// ⚠️ "买一次数量 +1" 是按经典 AD 的默认行为先这么写，待 YG 确认。
+// ⚠️ "买一次数量 +1" 待 YG 确认。
 function ADL_buyDim(i) {
 	const cost = ADL_dimCost(i)
 	if (cost === null || !ADL_canBuyDim(i)) return
 	player.points = player.points.sub(cost)
-	addBuyables("a", 10 + i, new Decimal(1))
+	addBuyables("a", ADL_dimBuyableId(i), new Decimal(1))
 	ADL_addDimAmt(i, new Decimal(1))
 	updateBuyableTemp("a")
 }
+
 
 
 </script>
@@ -4875,7 +5048,9 @@ function ADL_ui_text_a() {
 		"A1D–A8D 的产量都 × Tkspd<br>" +
 		"Tkspd 效果 = 待定（当前 ×1）<br><br>" +
 		"<b>价格</b><br>" +
-		"维度价格 = 待定<br>" +
+		"A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
+		"costpcs = 价格购买数（pricePcs）<br>" +
+		"每维参数（MultpP / Startcost / Basecost / Basescale）见代码，一维一组、不共用。<br>" +
 		"Tkspd 价格 = 待定<br><br>" +
 		"<b>数量口径</b><br>" +
 		"生产读「数量」（amt）；价格将读「价格购买数」（pricePcs，现等于购买次数）。" +

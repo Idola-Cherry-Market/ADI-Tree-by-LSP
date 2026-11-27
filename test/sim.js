@@ -146,8 +146,8 @@ if (gameLayers.length === 0) {
   console.log("写法自检（变化项不包函数 + 加减→乘除→乘方 三段式）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));
 }
 
-// 机制自测（v0.1.7）：验证维度链与主资源产量。
-// 这里用的数量只是测试夹具，不是配置数值；配置数值一律在 core.js 的 ADL_DIM_DATA 里等 YG 给。
+// 机制自测（v0.1.7）：验证维度链、主资源产量与价格公式。
+// 这里用的数量只是测试夹具，不是配置数值；配置数值一律在 core.js 里逐维度声明。
 {
   const p = sandbox.player;
   const fails = [];
@@ -161,8 +161,18 @@ if (gameLayers.length === 0) {
   p.a.amt1 = new Decimal(2);                    // A1D 2 个
   if (!sandbox.ADL_pointGen().eq(2)) fails.push("A1D 产量应为 2/s，实为 " + sandbox.ADL_pointGen().toString());
 
+  // 价格：首次 = Startcost；A1D 第 2 次 = Startcost × Basecost × Basescale^((1/5)^1.7)
+  for (const id in p.a.buyables) p.a.buyables[id] = new Decimal(0);
+  const c0 = sandbox.ADL_A1Dcost();
+  if (!c0.eq(10)) fails.push("A1D 首次价格应为 10，实为 " + c0.toString());
+  p.a.buyables[11] = new Decimal(1);
+  const c1 = sandbox.ADL_A1Dcost();
+  const expect1 = new Decimal(10).times(100).times(new Decimal(2).pow(new Decimal(0.2).pow(1.7)));
+  if (!c1.eq(expect1)) fails.push("A1D 第 2 次价格应为 " + expect1.toString() + "，实为 " + c1.toString());
+  p.a.buyables[11] = new Decimal(0);
+
   for (let i = 1; i <= 8; i++) p.a["amt" + i] = new Decimal(0);
-  console.log("机制自测（A1D→反物质 / AnD→A(n-1)D / ×Tkspd）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  console.log("机制自测（维度链 / 主资源产量 / 维度价格）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
@@ -170,13 +180,20 @@ const dt = 0.5;
 let t = 0;
 let nanAt = null;
 
-function snapshot() {
-  const out = [];
-  for (const id of gameLayers) {
-    const l = sandbox.player[id];
-    if (l && l.points !== undefined) out.push(id + "=" + String(l.points));
+// 简化策略：从 A1D 到 A8D 依次尽量买（每 tick 每个维度最多 100 次，防止死循环）
+function autoBuy() {
+  for (let i = 1; i <= 8; i++) {
+    let guard = 0;
+    while (sandbox.ADL_canBuyDim(i) && guard++ < 100) sandbox.ADL_buyDim(i);
   }
-  return out.join(" ");
+}
+
+function snapshot() {
+  const p = sandbox.player;
+  if (!p.a) return "";
+  const out = [];
+  for (let i = 1; i <= 8; i++) out.push("A" + i + "D=" + (p.a["amt" + i] ? p.a["amt" + i].toString() : "0"));
+  return out.join("  ");
 }
 
 while (t < MAX_SECS) {
@@ -187,6 +204,7 @@ while (t < MAX_SECS) {
 
   // 自动购买策略由层代码提供（可选）
   if (typeof sandbox.ADL_simTick === "function") sandbox.ADL_simTick(dt);
+  autoBuy();
 
   for (const id of gameLayers) {
     const def = layers[id];
