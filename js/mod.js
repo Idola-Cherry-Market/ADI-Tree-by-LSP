@@ -27,11 +27,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.1",
+	num: "0.1.2",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.2</h3><br>
+		- 树层：第 1 行 反物质（AM）/ 挑战（C）；第 2 行 无限（I）/ 复制品（Rep）/ 无限挑战（IC）。<br>
+		- 五层均为页面骨架（占位说明），机制与数值待定；树连线 AM→C、AM→I、I→Rep、Rep→IC。<br>
 	<h3>v0.1.1</h3><br>
 		- 项目定名 <b>ADI-Tree-by-LSP</b>（modInfo.name / VERSION.name / 存档 key 同步）。<br>
 		- 侧边栏四层：统计（Stat）/ 自动化（Auto）/ 新游戏（NG）/ 永久升级（PU），均为页面骨架，内容待定。<br>

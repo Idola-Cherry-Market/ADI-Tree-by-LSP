@@ -892,6 +892,14 @@ a {
  * 只放**排版**覆盖，不是玩法数值；改完要重跑 python tools/build_mobile.py。
  */
 
+/* 侧边栏位置：引擎默认放在右侧（right:55px），会压住树第 2 行的 Rep / IC 节点；
+   树只往右长，左侧列始终空着，所以整体挪到左上（齿轮/i/DC 图标下方） */
+.sideLayers {
+	right: auto;
+	left: 14px;
+	top: 165px;   /* 让开左上方的齿轮 / i / Discord 图标 */
+}
+
 /* 侧边栏节点：引擎默认 .smallNode 是 60×60 / 字号 30px，
    四字母简称（Stat / Auto）会溢出圆形，这里缩小字号并略放大节点 */
 .sideLayers .smallNode {
@@ -4521,11 +4529,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.1",
+	num: "0.1.2",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.2</h3><br>
+		- 树层：第 1 行 反物质（AM）/ 挑战（C）；第 2 行 无限（I）/ 复制品（Rep）/ 无限挑战（IC）。<br>
+		- 五层均为页面骨架（占位说明），机制与数值待定；树连线 AM→C、AM→I、I→Rep、Rep→IC。<br>
 	<h3>v0.1.1</h3><br>
 		- 项目定名 <b>ADI-Tree-by-LSP</b>（modInfo.name / VERSION.name / 存档 key 同步）。<br>
 		- 侧边栏四层：统计（Stat）/ 自动化（Auto）/ 新游戏（NG）/ 永久升级（PU），均为页面骨架，内容待定。<br>
@@ -4653,6 +4664,55 @@ function ADL_ui_text_pu() {
 		"暂无内容。<br>" +
 		"待 YG 给定：升级清单（编号 / 价格 / 货币 / 效果公式）。<br>" +
 		"永久升级跨 NG 保留。" +
+		"</div>"
+}
+
+// ---------------- 树层（v0.1.2 建层，机制待定） ----------------
+
+function ADL_ui_text_a() {
+	return '<div class="side-note">' +
+		"<h3>反物质（AM）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：<br>" +
+		"· 反物质产量公式<br>" +
+		"· 维度 / 购买项 / 重置项的价格与效果" +
+		"</div>"
+}
+
+function ADL_ui_text_ch() {
+	return '<div class="side-note">' +
+		"<h3>挑战（C）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：挑战清单、目标值、<br>" +
+		"进行中限制（CnC）与完成奖励（CnB）。<br>" +
+		"标注规则：CnB 永久生效，CnC 只在挑战进行中生效，两者不可互换。" +
+		"</div>"
+}
+
+function ADL_ui_text_inf() {
+	return '<div class="side-note">' +
+		"<h3>无限（I）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：重置门槛、IP 收益公式、<br>" +
+		"无限升级清单、无限维度数据。" +
+		"</div>"
+}
+
+function ADL_ui_text_rep() {
+	return '<div class="side-note">' +
+		"<h3>复制品（Rep）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：复制间隔 / 复制能力公式、<br>" +
+		"升级项价格与效果、复制品参与的计算。" +
+		"</div>"
+}
+
+function ADL_ui_text_ic() {
+	return '<div class="side-note">' +
+		"<h3>无限挑战（IC）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：IC 清单、目标值、<br>" +
+		"进行中限制（ICnC）与完成奖励（ICnB）。" +
 		"</div>"
 }
 
@@ -4853,63 +4913,280 @@ addLayer("pu", {
 </script>
 <script>
 /* ==== js/layers/row1.js ==== */
-/* row1.js —— 树第 1 行的层（按 YG 定的层树填；旧项目这里是 PU / NG）
+/* row1.js —— 树第 1 行：反物质 AM / 挑战 C
  *
- * 约定：
- *   - 层 id、节点字母、row / displayRow / position 由层树决定，先在 docs/GLOSSARY.md 登记再写代码
- *   - 能用的原生字段先查 docs/TMT-functions.md：layerShown / branches / getResetGain / getNextAt /
- *     canReset / onPrestige / resetsNothing / update(diff) / automate() / passiveGeneration
- *   - type:"none" 的层引擎 doReset 会早退（game.js），这类层的重置要自己挂 onEnter/onExit
+ * 结构（v0.1.2）：
+ *   displayRow 0：position 0 反物质 `a` / position 1 挑战 `ch`
+ *   `a` 是主资源层（反物质 = player.points），`ch` 是挑战层（挑战挂在这里）
  *
- * 当前状态：骨架，无层。
+ * 机制内容尚为零：产量、目标值、限制、奖励都待 YG 给定。
+ * type:"none" 的层节点不带 points/resource，节点提示必须自带 tooltip（否则会显示「0 undefined」）。
  */
+
+// ---------------- 反物质 / Antimatter / AM ----------------
+addLayer("a", {
+	name: "反物质",
+	symbol: "AM",
+	color: "#b9a8ff",
+	row: 0,
+	displayRow: 0,
+	position: 0,
+	// 树连线（引擎 canvas 按 branches 画直线，纯视觉，可随时改）
+	branches: ["ch", "inf"],
+	type: "none",
+	tooltip: "反物质 · 主资源层（机制待定）",
+
+	layerShown() { return true },
+
+	startData() {
+		return { unlocked: true }
+	},
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					return '<div class="side-note"><h2>反物质</h2></div>'
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">' +
+						"反物质：" + format(player.points) + "<br>" +
+						"每秒产量：" + format(getPointGen()) + " / 秒" +
+						"</div>"
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">待 YG 给定：<br>' +
+						"· 反物质产量公式<br>" +
+						"· 本层的购买项 / 重置项（价格、效果）" +
+						"</div>"
+				}],
+			],
+		},
+		"说明": {
+			content: [
+				["display-text", function () { return ADL_ui_text_a() }],
+			],
+		},
+	},
+})
+
+// ---------------- 挑战 / Challenge / C ----------------
+addLayer("ch", {
+	name: "挑战",
+	symbol: "C",
+	color: "#d17b7b",
+	row: 0,
+	displayRow: 0,
+	position: 1,
+	type: "none",
+	tooltip: "挑战 · 清单待定",
+
+	layerShown() { return true },
+
+	startData() {
+		return { unlocked: true }
+	},
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					return '<div class="side-note"><h2>挑战</h2></div>'
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">待 YG 给定：<br>' +
+						"· 挑战清单（编号 C1、C2…）<br>" +
+						"· 每个挑战的目标值<br>" +
+						"· 进行中的限制（CnC）<br>" +
+						"· 完成奖励（CnB）" +
+						"</div>"
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note"><i>清单到手后用 TMT 原生 challenges 网格；' +
+						"目标走 goal，进出重置挂 onEnter/onExit。</i></div>"
+				}],
+			],
+		},
+		"说明": {
+			content: [
+				["display-text", function () { return ADL_ui_text_ch() }],
+			],
+		},
+	},
+})
 
 </script>
 <script>
 /* ==== js/layers/row2.js ==== */
-/* row2.js —— 树第 2 行的层（按 YG 定的层树填；旧项目这里是 AM / C）
+/* row2.js —— 树第 2 行：无限 I / 复制品 Rep / 无限挑战 IC
  *
- * 约定同 row1.js：先登记命名，再写层；优先用 TMT 原生钩子/组件。
+ * 结构（v0.1.2）：
+ *   displayRow 1：position 0 无限 `inf` / 1 复制品 `rep` / 2 无限挑战 `ic`
  *
- * 当前状态：骨架，无层。
+ * 机制内容尚为零：IP 收益、复制间隔/能力、IC 目标与奖励都待 YG 给定。
+ * type:"none" 的层节点必须自带 tooltip（否则显示「0 undefined」）。
  */
+
+// ---------------- 无限 / Infinity / I ----------------
+addLayer("inf", {
+	name: "无限",
+	symbol: "I",
+	color: "#6fd8c0",
+	row: 1,
+	displayRow: 1,
+	position: 0,
+	branches: ["rep"],
+	type: "none",
+	tooltip: "无限 · 机制待定",
+
+	layerShown() { return true },
+
+	startData() {
+		return { unlocked: true }
+	},
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					return '<div class="side-note"><h2>无限</h2></div>'
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">待 YG 给定：<br>' +
+						"· 无限的重置门槛<br>" +
+						"· 无限点数（IP）收益公式<br>" +
+						"· 无限升级清单<br>" +
+						"· 无限维度的数据" +
+						"</div>"
+				}],
+			],
+		},
+		"说明": {
+			content: [
+				["display-text", function () { return ADL_ui_text_inf() }],
+			],
+		},
+	},
+})
+
+// ---------------- 复制品 / Replicanti / Rep ----------------
+addLayer("rep", {
+	name: "复制品",
+	symbol: "Rep",
+	color: "#b887e8",
+	row: 1,
+	displayRow: 1,
+	position: 1,
+	branches: ["ic"],
+	type: "none",
+	tooltip: "复制品 · 机制待定",
+	// "Rep" 三个字母在 100px 圆里贴着边，略缩字号（纯排版）
+	nodeStyle: { "font-size": "30px" },
+
+	layerShown() { return true },
+
+	startData() {
+		return { unlocked: true }
+	},
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					return '<div class="side-note"><h2>复制品</h2></div>'
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">待 YG 给定：<br>' +
+						"· 复制间隔与复制能力的公式<br>" +
+						"· 升级项（价格 / 效果）<br>" +
+						"· 复制品数量参与哪些计算" +
+						"</div>"
+				}],
+			],
+		},
+		"说明": {
+			content: [
+				["display-text", function () { return ADL_ui_text_rep() }],
+			],
+		},
+	},
+})
+
+// ---------------- 无限挑战 / Infinity Challenge / IC ----------------
+addLayer("ic", {
+	name: "无限挑战",
+	symbol: "IC",
+	color: "#e0b04b",
+	row: 1,
+	displayRow: 1,
+	position: 2,
+	type: "none",
+	tooltip: "无限挑战 · 清单待定",
+
+	layerShown() { return true },
+
+	startData() {
+		return { unlocked: true }
+	},
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					return '<div class="side-note"><h2>无限挑战</h2></div>'
+				}],
+				"blank",
+				["display-text", function () {
+					return '<div class="side-note">待 YG 给定：<br>' +
+						"· IC 清单与目标值<br>" +
+						"· 进行中的限制（ICnC）<br>" +
+						"· 完成奖励（ICnB）" +
+						"</div>"
+				}],
+			],
+		},
+		"说明": {
+			content: [
+				["display-text", function () { return ADL_ui_text_ic() }],
+			],
+		},
+	},
+})
 
 </script>
 <script>
 /* ==== js/layers/row3.js ==== */
-/* row3.js —— 树第 3 行的层（按 YG 定的层树填；旧项目这里是 Infinity / Rep / IC）
+/* row3.js —— 树第 3 行（YG 暂未定；v0.1.2 只有前两行）
  *
- * 约定同 row1.js：先登记命名，再写层；优先用 TMT 原生钩子/组件。
+ * 约定：先登记命名（docs/GLOSSARY.md），再写层；优先用 TMT 原生钩子/组件。
  *
- * 当前状态：骨架，无层。
+ * 当前状态：空。层树只有前两行时，本文件保留占位，modFiles 与 sim.js 的加载顺序不变。
  */
 
 </script>
 <script>
 /* ==== js/tree.js ==== */
 var layoutInfo = {
-    startTab: "none",
-    startNavTab: "tree-tab",
+	startTab: "none",
+	startNavTab: "tree-tab",
 	showTree: true,
 
-    treeLayout: ""
-
-    
+	// 留空 = 用 TREE_LAYERS（按各层 displayRow / position 自动排）。固定排布时在这里写二维数组。
+	treeLayout: ""
 }
 
 
-// A "ghost" layer which offsets other layers in the tree
-addNode("blank", {
-    layerShown: "ghost",
-}, 
-)
-
-
-// 树页签（依赖 layoutInfo；必须留在 modFiles 里）
+// 树页签（依赖 layoutInfo；必须留在 modFiles 里，且必须最后加载）
 addLayer("tree-tab", {
-    tabFormat: [["tree", function() {return (layoutInfo.treeLayout ? layoutInfo.treeLayout : TREE_LAYERS)}]],
-    previousTab: "",
-    leftTab: true,
+	tabFormat: [["tree", function () { return (layoutInfo.treeLayout ? layoutInfo.treeLayout : TREE_LAYERS) }]],
+	previousTab: "",
+	leftTab: true,
 })
 
 </script>

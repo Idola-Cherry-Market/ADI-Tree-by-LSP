@@ -54,3 +54,52 @@ function ADL_ui_text_pu() {
 		"永久升级跨 NG 保留。" +
 		"</div>"
 }
+
+// ---------------- 树层（v0.1.2 建层，机制待定） ----------------
+
+function ADL_ui_text_a() {
+	return '<div class="side-note">' +
+		"<h3>反物质（AM）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：<br>" +
+		"· 反物质产量公式<br>" +
+		"· 维度 / 购买项 / 重置项的价格与效果" +
+		"</div>"
+}
+
+function ADL_ui_text_ch() {
+	return '<div class="side-note">' +
+		"<h3>挑战（C）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：挑战清单、目标值、<br>" +
+		"进行中限制（CnC）与完成奖励（CnB）。<br>" +
+		"标注规则：CnB 永久生效，CnC 只在挑战进行中生效，两者不可互换。" +
+		"</div>"
+}
+
+function ADL_ui_text_inf() {
+	return '<div class="side-note">' +
+		"<h3>无限（I）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：重置门槛、IP 收益公式、<br>" +
+		"无限升级清单、无限维度数据。" +
+		"</div>"
+}
+
+function ADL_ui_text_rep() {
+	return '<div class="side-note">' +
+		"<h3>复制品（Rep）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：复制间隔 / 复制能力公式、<br>" +
+		"升级项价格与效果、复制品参与的计算。" +
+		"</div>"
+}
+
+function ADL_ui_text_ic() {
+	return '<div class="side-note">' +
+		"<h3>无限挑战（IC）</h3>" +
+		"暂无内容。<br>" +
+		"待 YG 给定：IC 清单、目标值、<br>" +
+		"进行中限制（ICnC）与完成奖励（ICnB）。" +
+		"</div>"
+}

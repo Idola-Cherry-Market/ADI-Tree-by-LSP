@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.1`**（侧边栏四层骨架）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.2`**（侧边栏 4 层 + 树 2 行 5 层，全是骨架）。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -19,23 +19,26 @@
   1. 内嵌 **TMT 2.7 + break_eternity** 引擎（`js/game.js`、`js/utils*`、`js/technical/*`、`js/components.js`），**零外网依赖**。
   2. 层文件骨架（`core` → `ui-text` → `side` → `row1/row2/row3` → `tree`，加载顺序写死在 `js/mod.js` 的 `modFiles`）。
   3. **侧边栏四层（v0.1.1）**：统计 `stat` / 自动化 `auto` / 新游戏 `ng` / 永久升级 `pu`，全部 `row:"side"` + `type:"none"`，只有页面骨架。
-  4. 存储容错层 `ADL_getItem / ADL_setItem`（`js/utils/save.js` 顶部，手机夸克 `file://` 下 localStorage 被禁时降级内存）。
-  5. 无头模拟 `test/sim.js`（按层定义自动建 player，无层则直接通过）+ 自动购买策略扩展点 `ADL_simTick(dt)`。
-  6. 单文件版构建 `tools/build_mobile.py`（把 `index.html` 的 CSS/JS 与 `modFiles` 里的层文件全内联成 `index-mobile.html`）。
-  7. 浏览器实测 `tools/verify.mjs`（Edge + CDP，版本号自动从 mod.js 读）；截图 `tools/shot.mjs [页面] [png] [层id] [子页签]`。
+  4. **树两层（v0.1.2）**：第 1 行 反物质 `a`(AM) / 挑战 `ch`(C)；第 2 行 无限 `inf`(I) / 复制品 `rep`(Rep) / 无限挑战 `ic`(IC)。连线 `a→C、I`、`inf→Rep`、`rep→IC`。
+  5. 存储容错层 `ADL_getItem / ADL_setItem`（`js/utils/save.js` 顶部，手机夸克 `file://` 下 localStorage 被禁时降级内存）。
+  6. 无头模拟 `test/sim.js`（按层定义自动建 player，无层则直接通过）+ 自动购买策略扩展点 `ADL_simTick(dt)`。
+  7. 单文件版构建 `tools/build_mobile.py`（把 `index.html` 的 CSS/JS 与 `modFiles` 里的层文件全内联成 `index-mobile.html`）。
+  8. 浏览器实测 `tools/verify.mjs`（Edge + CDP，版本号自动从 mod.js 读）；截图 `tools/shot.mjs [页面] [png] [层id] [子页签]`。
 - 存档 key：`modInfo.id = "adi-tree-by-lsp"`，与旧项目 `lsps-adi-tree` 隔离，互不覆盖。
 
 ## 1. 当前状态
 
-**能跑、能点、侧边栏四层可进；机制内容为零**：树页面还是空的（无树层），主资源产量 0。
+**能跑、能点：侧边栏 4 层 + 树 2 行 5 层都可进；机制内容为零**，主资源产量 0。
 
 - `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`），每层「主页 + 说明」两个页签，主页只有标题与占位说明（统计页是真的只读数据：反物质 / 每秒产量 / 游玩时间）。无按钮、无数值、无公式。
+- `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层，主页显示反物质与产量）、挑战 `ch`（C，挑战清单待定）。
+- `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）、无限挑战 `ic`（IC），都是占位说明。
+- `js/layers/row3.js`：空（第 3 行未定）。
 - `js/layers/core.js`：只有分组注释，**没有常量也没有公式**（等 YG）。
-- `js/layers/ui-text.js`：四个 `ADL_ui_text_<id>()`「说明」页，内容都是「待 YG 给定」。
-- `js/layers/row1.js` / `row2.js` / `row3.js`：只有约定注释，**未注册任何树层**。
-- `js/tree.js`：`layoutInfo` + ghost 节点 `blank` + `tree-tab`（可直接用）。
+- `js/layers/ui-text.js`：9 个 `ADL_ui_text_<id>()`（4 侧边栏 + 5 树层）「说明」页，内容都是「待 YG 给定」。
+- `js/tree.js`：`layoutInfo`（`treeLayout:""` → 用自动排布 `TREE_LAYERS`）+ `tree-tab`；v0.1.2 去掉了没用的 ghost `blank` 节点。
 - `js/mod.js`：`modInfo`（`name:"ADI-Tree-by-LSP"`、`id:"adi-tree-by-lsp"`、`modFiles` 7 项）、`VERSION.num`、`getPointGen()`（调 `ADL_pointGen()`，未实现时返回 0）。
-- 树层结构、节点字母、各层资源与数值：**尚未定**，YG 给一层就先登记到 `docs/GLOSSARY.md` 再写代码。
+- 各层的资源、价格、效果公式：**尚未定**，YG 给一层就先登记到 `docs/GLOSSARY.md` 再写代码。
 
 ## 2. 公式清单
 
@@ -45,8 +48,8 @@
 
 ## 4. 已知问题 / 待办
 
-- **等 YG 给下一批内容**：树层（有哪些层、节点字母、行/列位置）+ 侧边栏四层的实际内容（自动化开关清单、NG 重置需求/范围/收益、PU 升级清单）。
-- 侧边栏四层现在是 `type:"none"`；NG / PU 拿到数值后要改成原生 `static` / `prestige`（`type:"none"` 的 `doReset` 引擎会早退）。
+- **等 YG 给下一批内容**：五层的机制数值（反物质产量/购买项、挑战清单与目标、无限重置与 IP、复制品、IC），以及侧边栏四层的实际内容（自动化开关、NG 重置需求/范围/收益、PU 升级清单）。
+- 9 个层现在全是 `type:"none"`；拿到数值后按机制改成原生 `normal`/`static`/`prestige`（`type:"none"` 的 `doReset` 引擎会早退）。
 - 骨架阶段的占位项（等 YG 给内容后替换）：`winText`、`changelog`。
 - 旧项目的已知问题（NG 第 3 次卡住、PU2.x 无效果、C13 文本占位等）**不属于本项目**——重建后按 YG 新给的机制重新判定。
 
@@ -83,8 +86,10 @@
 | `js/layers/core.js` | 常量 + 全部 `ADL_` 计算函数 + 机制元数据；**必须最先加载** |
 | `js/layers/ui-text.js` | 各层「说明」页公式文字 `ADL_ui_text_<层id>` |
 | `js/layers/side.js` | **侧边栏层**：统计 `stat` / 自动化 `auto` / 新游戏 `ng` / 永久升级 `pu` |
-| `js/layers/row1.js` / `row2.js` / `row3.js` | 按树行注册层 |
-| `js/tree.js` | `layoutInfo` + ghost 节点 + `tree-tab`；**必须留 modFiles 最后** |
+| `js/layers/row1.js` | 树第 1 行：反物质 `a`（AM）/ 挑战 `ch`（C） |
+| `js/layers/row2.js` | 树第 2 行：无限 `inf`（I）/ 复制品 `rep`（Rep）/ 无限挑战 `ic`（IC） |
+| `js/layers/row3.js` | 树第 3 行（未定，空文件） |
+| `js/tree.js` | `layoutInfo` + `tree-tab`；**必须留 modFiles 最后** |
 | `js/mod.js` | `modInfo` / `modFiles` / 版本号 / `getPointGen` / `fixOldSave` |
 | `js/utils/save.js` | 引擎存档 + 项目存储容错层（`ADL_getItem/ADL_setItem`） |
 | `test/sim.js` | 无头机制模拟 |

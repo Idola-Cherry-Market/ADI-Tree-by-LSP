@@ -3,6 +3,14 @@
  * 只放**排版**覆盖，不是玩法数值；改完要重跑 python tools/build_mobile.py。
  */
 
+/* 侧边栏位置：引擎默认放在右侧（right:55px），会压住树第 2 行的 Rep / IC 节点；
+   树只往右长，左侧列始终空着，所以整体挪到左上（齿轮/i/DC 图标下方） */
+.sideLayers {
+	right: auto;
+	left: 14px;
+	top: 165px;   /* 让开左上方的齿轮 / i / Discord 图标 */
+}
+
 /* 侧边栏节点：引擎默认 .smallNode 是 60×60 / 字号 30px，
    四字母简称（Stat / Auto）会溢出圆形，这里缩小字号并略放大节点 */
 .sideLayers .smallNode {

@@ -1,24 +1,16 @@
 var layoutInfo = {
-    startTab: "none",
-    startNavTab: "tree-tab",
+	startTab: "none",
+	startNavTab: "tree-tab",
 	showTree: true,
 
-    treeLayout: ""
-
-    
+	// 留空 = 用 TREE_LAYERS（按各层 displayRow / position 自动排）。固定排布时在这里写二维数组。
+	treeLayout: ""
 }
 
 
-// A "ghost" layer which offsets other layers in the tree
-addNode("blank", {
-    layerShown: "ghost",
-}, 
-)
-
-
-// 树页签（依赖 layoutInfo；必须留在 modFiles 里）
+// 树页签（依赖 layoutInfo；必须留在 modFiles 里，且必须最后加载）
 addLayer("tree-tab", {
-    tabFormat: [["tree", function() {return (layoutInfo.treeLayout ? layoutInfo.treeLayout : TREE_LAYERS)}]],
-    previousTab: "",
-    leftTab: true,
+	tabFormat: [["tree", function () { return (layoutInfo.treeLayout ? layoutInfo.treeLayout : TREE_LAYERS) }]],
+	previousTab: "",
+	leftTab: true,
 })
