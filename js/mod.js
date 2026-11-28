@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.45",
+	num: "0.1.46",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.46</h3><br>
+		- C10C 改为 ADcost ÷ DBMult²（原「以 ^2 降价」取消）；挑战 ID 改为 3+3+3+3+1（c12=43、c13=51）并迁移旧存档；挑战卡宽 300→220px，每行 3 个。<br>
 	<h3>v0.1.45</h3><br>
 		- core.js 加定位索引：17 个 @@ 章节锚点 + 挑战 CnC/CnB 效果函数索引；只加注释、不改代码顺序。<br>
 	<h3>v0.1.44</h3><br>
@@ -241,5 +243,13 @@ function fixOldSave(oldVersion) {
 			player.ng.points = new Decimal(player.ng.ngPoints)
 		}
 		delete player.ng.ngPoints
+	}
+	// 挑战 ID 改为 3+3+3+3+1：旧 51(c12)→43，旧 52(c13)→51
+	if (player && player.ch && player.ch.challenges) {
+		const c = player.ch.challenges
+		if (c[51] !== undefined && c[43] === undefined) { c[43] = c[51]; delete c[51] }
+		if (c[52] !== undefined) { if (c[51] === undefined) c[51] = c[52]; delete c[52] }
+		if (player.ch.activeChallenge === 51) player.ch.activeChallenge = 43
+		else if (player.ch.activeChallenge === 52) player.ch.activeChallenge = 51
 	}
 }

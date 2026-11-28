@@ -1054,8 +1054,8 @@ if (gameLayers.length === 0) {
   p.inf.times = new Decimal(0);
   p.inf.points = new Decimal(0);
   // ⑱ 普通挑战 C1–C13（CnC 进行中 / CnB 完成奖励）
-  const CH_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 51, 52];
-  if (sandbox.ADL_chId(13) !== 52 || sandbox.ADL_chNum(52) !== 13) fails.push("挑战 id 表错位，c13 应为 52");
+  const CH_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51];
+  if (sandbox.ADL_chId(13) !== 51 || sandbox.ADL_chNum(51) !== 13 || sandbox.ADL_chId(12) !== 43) fails.push("挑战 id 表错位，c12=43 / c13=51");
   if (!sandbox.ADL_chGoal().eq(new Decimal("1.79e308"))) fails.push("挑战目标应为 1.79e308");
   if (!sandbox.layers.ch.challenges || Object.keys(sandbox.layers.ch.challenges).length !== 13) fails.push("ch 层应有 13 个挑战卡");
 
@@ -1090,6 +1090,18 @@ if (gameLayers.length === 0) {
   if (Math.abs(sandbox.ADL_pricePcs("a", 11).toNumber() - 5) > 1e-9) fails.push("C5C：costPcs 应 4×1.25=5");
   p.ch.activeChallenge = null;
 
+  // C10C：DB 效果失效，AD 价格 ÷ DBMult^2
+  const dbSavedC10 = p.a.buyables[32];
+  p.a.buyables[32] = new Decimal(2);
+  p.ch.activeChallenge = 41;
+  const c10Div = sandbox.ADL_dbMult().pow(2);
+  if (!sandbox.ADL_ch10CostDiv(1).sub(c10Div).abs().lt(1e-9)) fails.push("C10C：除子应为 DBMult²");
+  const c10Cost = sandbox.ADL_A1Dcost();
+  p.ch.activeChallenge = null;
+  const normalCost10 = sandbox.ADL_A1Dcost();
+  if (!c10Cost.times(c10Div).sub(normalCost10).abs().lt(normalCost10.times(1e-9))) fails.push("C10C：AD 价格应 ÷ DBMult²");
+  p.a.buyables[32] = dbSavedC10;
+
   // C7C：奇数维度数量 ^0.75、效果数量 ×0.5（数量也读 effPcs：A3D pcs=4 → amt (4×0.5)^0.75、eff 2）
   p.a.buyables[13] = new Decimal(4);
   p.ch.activeChallenge = 31;
@@ -1105,7 +1117,7 @@ if (gameLayers.length === 0) {
 
   // C12C：TB 第一效果 ×0、第二效果系数 −15
   p.a.buyables[34] = new Decimal(4);
-  p.ch.activeChallenge = 51;
+  p.ch.activeChallenge = 43;
   if (!sandbox.ADL_tbEff1().eq(0)) fails.push("C12C：TB 第一效果应为 0");
   const tbEff2Curse = new Decimal(4).pow(0.75).times(5);
   if (!sandbox.ADL_tbEff2().sub(tbEff2Curse).abs().lt(1e-9)) fails.push("C12C：TB 第二效果系数应 20−15=5");
@@ -1122,7 +1134,7 @@ if (gameLayers.length === 0) {
   // C13C：偶数维度倍率 ×0；9 个 IU 全失效
   p.a.buyables[12] = new Decimal(2);
   const a2Before = sandbox.ADL_A2Dmult().toNumber();
-  p.ch.activeChallenge = 52;
+  p.ch.activeChallenge = 51;
   if (!sandbox.ADL_A2Dmult().eq(0)) fails.push("C13C：A2D 倍率应为 0");
   if (a2Before <= 0) fails.push("C13C 基准：A2D 倍率应 >0");
   p.inf.upgrades = [11, 12, 13, 21, 22, 23, 31, 32, 33];
@@ -1167,7 +1179,7 @@ if (gameLayers.length === 0) {
   p.ch.challenges[33] = 0;
 
   // C13B：无限次数 = max(1, DB峰值^0.75)；被动 IP 系数 = 0.02/(lg(100+gain))^0.5
-  p.ch.challenges[52] = 1;
+  p.ch.challenges[51] = 1;
   p.a.peakDimBoost = new Decimal(16);
   if (!sandbox.ADL_infTimesGain().sub(8).abs().lt(1e-9)) fails.push("C13B：DB 峰值 16 应给 8 次无限次数");
   p.a.peakDimBoost = new Decimal(0);
@@ -1176,7 +1188,7 @@ if (gameLayers.length === 0) {
   const ipGain = sandbox.ADL_infGain();
   const passiveExpect = new Decimal(0.02).div(ipGain.add(100).log10().pow(0.5));
   if (!sandbox.ADL_ch13PassiveIPRate().sub(passiveExpect).abs().lt(passiveExpect.times(1e-9))) fails.push("C13B：被动 IP 系数不符");
-  p.ch.challenges[52] = 0;
+  p.ch.challenges[51] = 0;
 
   // 进出挑战的 fullReset 不崩、不给 IP / 无限次数
   p.inf.points = new Decimal(0);

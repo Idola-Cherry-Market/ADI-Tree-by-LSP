@@ -40,7 +40,7 @@
  *   C7  [03] ADL_effPcs / ADL_dimAmt / ADL_ch7Reward / ADL_totalDimAmt
  *   C8  [04][06][07] ADL_canSacrifice / ADL_doSacrifice / ADL_canBuyDB / ADL_canBuyG
  *   C9  [03][05] ADL_tsEffPcs / ADL_tsUpgEffect / ADL_autoTick
- *   C10 [06] ADL_ch10CostDiv / ADL_doDBReset / ADL_autoTick
+ *   C10 [06] ADL_ch10CostDiv（÷DBMult²）/ ADL_doDBReset / ADL_autoTick
  *   C11 [07] ADL_geffect1 / ADL_geffect2 / ADL_autoTick
  *   C12 [08] ADL_tbEff1 / ADL_tbEff2 / ADL_doTBReset / ADL_autoTick
  *   C13 [03][12][16] ADL_produceDims / ADL_ch13Curse / ADL_iuOn / ADL_infTimesGain / ADL_ch13PassiveIPRate
@@ -56,11 +56,10 @@
 //   ③ 价格购买数 price     / pricePcs  = pcs 依次经过「先加减 → 后乘除 → 再乘方」。**用于价格增长**。
 //   ④ 数量       amount    / amt       维度实际持有数量。**用于维度生产**（生产公式只认它）。
 //
-// 初始：effPcs = pcs、pricePcs = pcs；amt 由生产累积。
-// 三个 pcs 系现在恒等，但**必须分开取**——以后会加"增加有效购买数"和"降低价格购买数"的效果。
+// 三个 pcs**必须分开取**——以后会加"增加有效购买数"和"降低价格购买数"的效果。
 //
 // 写法铁律：
-//   · ②③ 允许自造函数（就是下面这两个），但**变化项不许再包函数**——加/减/乘/除/乘方直接写在函数体里
+//   · ②③ 允许自造函数，但**变化项不许再包函数**——加/减/乘/除/乘方直接写在函数体里
 //   · 顺序固定：先做完所有加减 → 再做所有乘除 → 最后做乘方（除非 YG 另有说明）
 //   · 升级（upgrades）的效果同样按这个顺序算
 //
@@ -126,7 +125,7 @@ function ADL_pricePcs(layer, id) {
 //   · 目标统一 1.79e308 反物质；进入 / 退出走 ADL_fullReset（不送 IP / 无限次数）
 //   · C[n]C / C[n]B 的具体效果内联在各自计算函数里，不另包 *Bonus/*Reduction 函数
 // ============================================================
-const ADL_CH_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 51, 52]
+const ADL_CH_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51]
 const ADL_CH_GOAL = new Decimal("1.79e308")
 
 function ADL_chId(n) { return ADL_CH_IDS[n - 1] }
@@ -168,10 +167,10 @@ const ADL_CH_INFO = {
 	31: { name: "c7", desc: "奇数维度数量（按 effPcs）^0.75、效果数量 ×0.5", reward: "自动 A7D；AD 倍率 ×(lg(100+AD数量))^2" },
 	32: { name: "c8", desc: "DB/星系失效；献祭 = 现倍率 × 获得倍率", reward: "自动 A8D；献祭倍率 ×(1+献祭前 A8D 有效数量)^3" },
 	33: { name: "c9", desc: "Tickspeed 有效数量 ×0.5（不取整）", reward: "自动 Tickspeed；Tickspeed MultpP +0.02" },
-	41: { name: "c10", desc: "DB 效果失效，改为以 ^2 降低维度价格", reward: "自动 DB；DB 保留当前反物质数量" },
+	41: { name: "c10", desc: "DB 效果失效，AD 价格 ÷ DBMult^2", reward: "自动 DB；DB 保留当前反物质数量" },
 	42: { name: "c11", desc: "星系效果 ×0.2", reward: "自动星系；星系第一效果系数 +0.01" },
-	51: { name: "c12", desc: "TB 第一效果 ×0、第二效果系数 −15", reward: "自动 TB；TB 保留 DB 数量" },
-	52: { name: "c13", desc: "偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效", reward: "被动 IP/秒 + 无限次数获取（DB 峰值）" },
+	43: { name: "c12", desc: "TB 第一效果 ×0、第二效果系数 −15", reward: "自动 TB；TB 保留 DB 数量" },
+	51: { name: "c13", desc: "偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效", reward: "被动 IP/秒 + 无限次数获取（DB 峰值）" },
 }
 const ADL_CHALLENGES = {
 	11: {
@@ -273,20 +272,20 @@ const ADL_CHALLENGES = {
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
 	},
-	51: {
+	43: {
 		name: "c12",
-		challengeDescription: ADL_CH_INFO[51].desc,
+		challengeDescription: ADL_CH_INFO[43].desc,
 		goalDescription: "达到 1.79e308 反物质",
-		rewardDescription: ADL_CH_INFO[51].reward,
+		rewardDescription: ADL_CH_INFO[43].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
 	},
-	52: {
+	51: {
 		name: "c13",
-		challengeDescription: ADL_CH_INFO[52].desc,
+		challengeDescription: ADL_CH_INFO[51].desc,
 		goalDescription: "达到 1.79e308 反物质",
-		rewardDescription: ADL_CH_INFO[52].reward,
+		rewardDescription: ADL_CH_INFO[51].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
@@ -312,9 +311,6 @@ function ADL_fullReset() {
 //   · 价格：A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs / 5)^1.7)
 //     其中 costpcs = 价格购买数（pricePcs，就是 ADL_pricePcs("a", 该维度按钮 id)）
 //   · 每个维度的每一项都单独设常量 + 单独的价格函数，不共用参数表
-// 待 YG 给定：
-//   · MultpP 的用法（倍率公式还没给，现在只登记数值）
-//   · 计数频率的价格与每级效果
 // ============================================================
 
 const ADL_DIM_COUNT = 8
@@ -370,10 +366,10 @@ function ADL_ch7Reward() {
 }
 // C13C：偶数反物质维度倍率 ×0
 function ADL_ch13Curse(n) { return (ADL_c(13) && n % 2 === 0) ? new Decimal(0) : new Decimal(1) }
-// C10C：DB 效果失效，改以 (2+序号/10)^(DB^2) 降低价格
+// C10C：DB 效果失效，改为 ADcost ÷ DBMult^2（n 保留兼容调用点，不参与计算）
 function ADL_ch10CostDiv(n) {
 	if (!ADL_c(10)) return new Decimal(1)
-	return new Decimal(2 + n / 10).pow(ADL_pcs("a", 32).pow(2))
+	return ADL_dbMult().pow(2)
 }
 
 // ---------------- A1D ----------------
@@ -393,7 +389,7 @@ function ADL_A1Dcost() {
 	v = v.times(ADL_A1D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(1)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A1D_Basescale.pow(costpcs.div(5).pow(1.7)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
-	v = v.div(ADL_ch10CostDiv(1))   // C10C：DB 失效改降价
+	v = v.div(ADL_ch10CostDiv(1))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -442,7 +438,7 @@ function ADL_A2Dcost() {
 	v = v.times(ADL_A2D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(2)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A2D_Basescale.pow(costpcs.div(5).pow(1.7)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
-	v = v.div(ADL_ch10CostDiv(2))   // C10C：DB 失效改降价
+	v = v.div(ADL_ch10CostDiv(2))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -491,7 +487,7 @@ function ADL_A3Dcost() {
 	v = v.times(ADL_A3D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(3)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A3D_Basescale.pow(costpcs.div(5).pow(1.7)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
-	v = v.div(ADL_ch10CostDiv(3))   // C10C：DB 失效改降价
+	v = v.div(ADL_ch10CostDiv(3))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -540,7 +536,7 @@ function ADL_A4Dcost() {
 	v = v.times(ADL_A4D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(4)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A4D_Basescale.pow(costpcs.div(5).pow(1.7)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
-	v = v.div(ADL_ch10CostDiv(4))   // C10C：DB 失效改降价
+	v = v.div(ADL_ch10CostDiv(4))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -589,7 +585,7 @@ function ADL_A5Dcost() {
 	v = v.times(ADL_A5D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(5)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A5D_Basescale.pow(costpcs.div(5).pow(1.7)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
-	v = v.div(ADL_ch10CostDiv(5))   // C10C：DB 失效改降价
+	v = v.div(ADL_ch10CostDiv(5))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -638,7 +634,7 @@ function ADL_A6Dcost() {
 	v = v.times(ADL_A6D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(6)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A6D_Basescale.pow(costpcs.div(5).pow(1.7)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
-	v = v.div(ADL_ch10CostDiv(6))   // C10C：DB 失效改降价
+	v = v.div(ADL_ch10CostDiv(6))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -687,7 +683,7 @@ function ADL_A7Dcost() {
 	v = v.times(ADL_A7D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(7)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A7D_Basescale.pow(costpcs.div(5).pow(1.7)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
-	v = v.div(ADL_ch10CostDiv(7))   // C10C：DB 失效改降价
+	v = v.div(ADL_ch10CostDiv(7))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -736,7 +732,7 @@ function ADL_A8Dcost() {
 	v = v.times(ADL_A8D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(8)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A8D_Basescale.pow(costpcs.div(5).pow(1.7)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
-	v = v.div(ADL_ch10CostDiv(8))   // C10C：DB 失效改降价
+	v = v.div(ADL_ch10CostDiv(8))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
