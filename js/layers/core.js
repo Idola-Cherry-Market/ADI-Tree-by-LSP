@@ -144,6 +144,7 @@ function ADL_A1Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(1))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -182,6 +183,7 @@ function ADL_A2Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(2))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -220,6 +222,7 @@ function ADL_A3Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(3))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -258,6 +261,7 @@ function ADL_A4Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(4))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -296,6 +300,7 @@ function ADL_A5Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(5))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -334,6 +339,7 @@ function ADL_A6Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(6))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -372,6 +378,7 @@ function ADL_A7Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(7))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -411,6 +418,7 @@ function ADL_A8Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(8))                             // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -1369,8 +1377,398 @@ function ADL_doInfReset() {
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
 
+	// ID 等级保留（layerDataReset("a") 不动 inf 层）；数量回到价格次数、Infinity Power 清零（照旧版）
+	player.inf.power = new Decimal(0)
+	for (let i = 1; i <= 8; i++) ADL_idSetAmt(i, ADL_pcs("inf", 20 + i))
+
 	addPoints("inf", gain)     // 引擎原生入账（game.js:165）；inf 没有 best/total，等价于 player.inf.points += gain
 
+	return true
+}
+
+// ============================================================
+// 无限维度 / Infinity Dimensions / ID1–ID8（数值照旧版 v0.1.20，写法按新版）
+//   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 照旧版表。
+//   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+//   · 效果 = MultpP^effPcs
+//       旧版还乘 (1+log10(1+Rep))^3 与 IC1/IC8 奖励因子；重建版 rep / ic 仍是占位层（无数值、无完成状态），
+//       所以那些因子暂不接，等对应层实装后再补。数值本身在旧版 ui-text 留档。
+//   · 产量 = amt × 效果 × 2.5（旧版 ADL_TICKS=2.5 × ADL_SPEED=1；不吃 Tickspeed）
+//   · 链式生产：ID8→ID7→…→ID1→Infinity Power（player.inf.power）
+//   · 购买：花 IP，价格次数 +1 且数量 +1；无限重置时等级保留、数量回到价格次数、power 清零。
+// ============================================================
+
+const ADL_ID_PROD_RATE = new Decimal(2.5)   // 旧版生产速度常数（不含 Tickspeed）
+
+// ---------------- ID1 ----------------
+const ADL_ID1_MultpP = new Decimal(15)
+const ADL_ID1_Startcost = new Decimal("1e4")
+const ADL_ID1_Basecost = new Decimal("1e2")
+const ADL_ID1_Basescale = new Decimal(4)
+
+// ID1cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+function ADL_ID1cost() {
+	const pricePcs = ADL_pricePcs("inf", 21)
+
+	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	let v = ADL_ID1_Startcost
+
+	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	v = v.times(ADL_ID1_Basecost.pow(pricePcs))
+	v = v.times(ADL_ID1_Basescale.pow(pricePcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// ID1mult = MultpP^effPcs
+function ADL_ID1mult() {
+	const effPcs = ADL_effPcs("inf", 21)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
+	let v = ADL_ID1_MultpP.pow(effPcs)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+// ---------------- ID2 ----------------
+const ADL_ID2_MultpP = new Decimal(20)
+const ADL_ID2_Startcost = new Decimal("1e7")
+const ADL_ID2_Basecost = new Decimal("1e3")
+const ADL_ID2_Basescale = new Decimal(10)
+
+// ID2cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+function ADL_ID2cost() {
+	const pricePcs = ADL_pricePcs("inf", 22)
+
+	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	let v = ADL_ID2_Startcost
+
+	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	v = v.times(ADL_ID2_Basecost.pow(pricePcs))
+	v = v.times(ADL_ID2_Basescale.pow(pricePcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// ID2mult = MultpP^effPcs
+function ADL_ID2mult() {
+	const effPcs = ADL_effPcs("inf", 22)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
+	let v = ADL_ID2_MultpP.pow(effPcs)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+// ---------------- ID3 ----------------
+const ADL_ID3_MultpP = new Decimal(25)
+const ADL_ID3_Startcost = new Decimal("1e13")
+const ADL_ID3_Basecost = new Decimal("1e4")
+const ADL_ID3_Basescale = new Decimal(30)
+
+// ID3cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+function ADL_ID3cost() {
+	const pricePcs = ADL_pricePcs("inf", 23)
+
+	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	let v = ADL_ID3_Startcost
+
+	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	v = v.times(ADL_ID3_Basecost.pow(pricePcs))
+	v = v.times(ADL_ID3_Basescale.pow(pricePcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// ID3mult = MultpP^effPcs
+function ADL_ID3mult() {
+	const effPcs = ADL_effPcs("inf", 23)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
+	let v = ADL_ID3_MultpP.pow(effPcs)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+// ---------------- ID4 ----------------
+const ADL_ID4_MultpP = new Decimal(30)
+const ADL_ID4_Startcost = new Decimal("1e18")
+const ADL_ID4_Basecost = new Decimal("1e6")
+const ADL_ID4_Basescale = new Decimal(100)
+
+// ID4cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+function ADL_ID4cost() {
+	const pricePcs = ADL_pricePcs("inf", 24)
+
+	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	let v = ADL_ID4_Startcost
+
+	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	v = v.times(ADL_ID4_Basecost.pow(pricePcs))
+	v = v.times(ADL_ID4_Basescale.pow(pricePcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// ID4mult = MultpP^effPcs
+function ADL_ID4mult() {
+	const effPcs = ADL_effPcs("inf", 24)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
+	let v = ADL_ID4_MultpP.pow(effPcs)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+// ---------------- ID5 ----------------
+const ADL_ID5_MultpP = new Decimal(35)
+const ADL_ID5_Startcost = new Decimal("1e25")
+const ADL_ID5_Basecost = new Decimal("1e10")
+const ADL_ID5_Basescale = new Decimal(400)
+
+// ID5cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+function ADL_ID5cost() {
+	const pricePcs = ADL_pricePcs("inf", 25)
+
+	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	let v = ADL_ID5_Startcost
+
+	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	v = v.times(ADL_ID5_Basecost.pow(pricePcs))
+	v = v.times(ADL_ID5_Basescale.pow(pricePcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// ID5mult = MultpP^effPcs
+function ADL_ID5mult() {
+	const effPcs = ADL_effPcs("inf", 25)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
+	let v = ADL_ID5_MultpP.pow(effPcs)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+// ---------------- ID6 ----------------
+const ADL_ID6_MultpP = new Decimal(40)
+const ADL_ID6_Startcost = new Decimal("1e40")
+const ADL_ID6_Basecost = new Decimal("1e15")
+const ADL_ID6_Basescale = new Decimal("2.5e3")
+
+// ID6cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+function ADL_ID6cost() {
+	const pricePcs = ADL_pricePcs("inf", 26)
+
+	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	let v = ADL_ID6_Startcost
+
+	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	v = v.times(ADL_ID6_Basecost.pow(pricePcs))
+	v = v.times(ADL_ID6_Basescale.pow(pricePcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// ID6mult = MultpP^effPcs
+function ADL_ID6mult() {
+	const effPcs = ADL_effPcs("inf", 26)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
+	let v = ADL_ID6_MultpP.pow(effPcs)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+// ---------------- ID7 ----------------
+const ADL_ID7_MultpP = new Decimal(45)
+const ADL_ID7_Startcost = new Decimal("1e70")
+const ADL_ID7_Basecost = new Decimal("1e20")
+const ADL_ID7_Basescale = new Decimal("4e4")
+
+// ID7cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+function ADL_ID7cost() {
+	const pricePcs = ADL_pricePcs("inf", 27)
+
+	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	let v = ADL_ID7_Startcost
+
+	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	v = v.times(ADL_ID7_Basecost.pow(pricePcs))
+	v = v.times(ADL_ID7_Basescale.pow(pricePcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// ID7mult = MultpP^effPcs
+function ADL_ID7mult() {
+	const effPcs = ADL_effPcs("inf", 27)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
+	let v = ADL_ID7_MultpP.pow(effPcs)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+// ---------------- ID8 ----------------
+const ADL_ID8_MultpP = new Decimal(50)
+const ADL_ID8_Startcost = new Decimal("1e120")
+const ADL_ID8_Basecost = new Decimal("1e30")
+const ADL_ID8_Basescale = new Decimal("1e6")
+
+// ID8cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+function ADL_ID8cost() {
+	const pricePcs = ADL_pricePcs("inf", 28)
+
+	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	let v = ADL_ID8_Startcost
+
+	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	v = v.times(ADL_ID8_Basecost.pow(pricePcs))
+	v = v.times(ADL_ID8_Basescale.pow(pricePcs.div(5).pow(1.7)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// ID8mult = MultpP^effPcs
+function ADL_ID8mult() {
+	const effPcs = ADL_effPcs("inf", 28)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
+	let v = ADL_ID8_MultpP.pow(effPcs)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// 无限维度倍率分发：1..8 → 各自的 IDMult 函数
+function ADL_idMult(i) {
+	switch (i) {
+		case 1: return ADL_ID1mult()
+		case 2: return ADL_ID2mult()
+		case 3: return ADL_ID3mult()
+		case 4: return ADL_ID4mult()
+		case 5: return ADL_ID5mult()
+		case 6: return ADL_ID6mult()
+		case 7: return ADL_ID7mult()
+		case 8: return ADL_ID8mult()
+	}
+	return new Decimal(1)
+}
+
+// 无限维度价格分发：1..8 → 各自的 IDcost 函数
+function ADL_idCost(i) {
+	switch (i) {
+		case 1: return ADL_ID1cost()
+		case 2: return ADL_ID2cost()
+		case 3: return ADL_ID3cost()
+		case 4: return ADL_ID4cost()
+		case 5: return ADL_ID5cost()
+		case 6: return ADL_ID6cost()
+		case 7: return ADL_ID7cost()
+		case 8: return ADL_ID8cost()
+	}
+	return new Decimal(Infinity)
+}
+
+// 无限维度数量（amt）：生产累积，存 player.inf.idAmt1..8（扁平字段，照旧版）
+function ADL_idAmt(i) {
+	if (i < 1 || i > 8) return new Decimal(0)
+	const v = player.inf && player.inf["idAmt" + i]
+	return v === undefined ? new Decimal(0) : new Decimal(v)
+}
+
+function ADL_idSetAmt(i, v) {
+	if (!player.inf) return
+	player.inf["idAmt" + i] = v
+}
+
+// 单维产量（每秒）= 数量(amt) × IDMult × 固定速度 2.5
+function ADL_idProd(i) {
+	if (i < 1 || i > 8) return new Decimal(0)
+	return ADL_idAmt(i).times(ADL_idMult(i)).times(ADL_ID_PROD_RATE)
+}
+
+// Infinity Power（ID 链的产物）
+function ADL_infPower() {
+	if (!player.inf || player.inf.power === undefined) return new Decimal(0)
+	return new Decimal(player.inf.power)
+}
+
+// powerMult = max(1, Infinity Power)^4（旧版数值）
+// 旧版 IC6 挑战进行中指数 4→2；重建版 ic 是占位层 → 暂不接挑战分支
+function ADL_powerMult() {
+	return new Decimal(1).max(ADL_infPower()).pow(4)
+}
+
+// 链式生产：ID8→ID7→…→ID1→Infinity Power。
+// 同一 tick 内先算完所有增量再统一累加，避免「同 tick 连锁加速」（与 AM 维度链同口径）。
+function ADL_idProduce(diff) {
+	const step = new Decimal(diff)
+	const gains = {}
+	for (let i = 8; i >= 1; i--) {
+		const gain = ADL_idProd(i).times(step)
+		if (!gain.gt(0)) continue
+		const target = i === 1 ? "power" : i - 1
+		gains[target] = (gains[target] || new Decimal(0)).add(gain)
+	}
+	for (let i = 1; i <= 8; i++) {
+		if (gains[i] && gains[i].gt(0)) ADL_idSetAmt(i, ADL_idAmt(i).add(gains[i]))
+	}
+	if (gains.power && gains.power.gt(0)) player.inf.power = ADL_infPower().add(gains.power)
+}
+
+// 买一个 ID：花 IP → 价格次数 +1（只改 buyable）→ 数量 +1（amt）
+// 新版写法：effPcs = pricePcs = pcs（当前无变化项），不再照旧版双字段 effectPcs。
+function ADL_buyId(i) {
+	if (i < 1 || i > 8) return false
+	const cost = ADL_idCost(i)
+	if (!player.inf || !player.inf.points || player.inf.points.lt(cost)) return false
+	const id = 20 + i
+	player.inf.points = player.inf.points.sub(cost)
+	setBuyableAmount("inf", id, ADL_pcs("inf", id).add(1))
+	ADL_idSetAmt(i, ADL_idAmt(i).add(1))
+	updateBuyableTemp("inf")
 	return true
 }
 

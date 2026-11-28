@@ -104,6 +104,21 @@
 | 计数频率强化 | Tickspeed Boost | TB | `player.a.buyables[34]` | 不产出、没有 MultpP；效果把 Tkspd 的**有效购买数**加上 `8×TB + 20×TB^0.75` |
 | 新游戏点 | New Game Point | NG | `player.ng.points`（ng 层原生资源，`type:"static"`） | NG 重置的产物，每次 +1（引擎 `doReset("ng")` + `addPoints`）；**永不减少**（用途待 YG 给定） |
 | 无限点数 | Infinity Point | IP | `player.inf.points` | 无限重置的产物 = `10^(log10(当前反物质) ÷ (300+20×NG点))`；**NG 会清掉**（层级链 NG > I > AM）；用途待 YG 给定 |
+| 无限维度 | Infinity Dimension | ID1–ID8 | 数量 `player.inf.idAmt1…idAmt8`；购买次数 `player.inf.buyables[21–28]` | 花 IP 购买；链式生产 Infinity Power；产量 = amt × IDmult × 2.5 |
+| Infinity Power | Infinity Power | IPW / power | `player.inf.power` | ID 链的产物；ADMult × `max(1,power)^4`（旧版数值）；无限重置清零 |
+
+### 3.0.1 无限维度 ID 数值表（照旧版 v0.1.20，YG 2026-11-28 指定）
+
+| 维度 | MultpP | Startcost | Basecost | Basescale |
+|---|---|---|---|---|
+| ID1 | 15 | 1e4 | 1e2 | 4 |
+| ID2 | 20 | 1e7 | 1e3 | 10 |
+| ID3 | 25 | 1e13 | 1e4 | 30 |
+| ID4 | 30 | 1e18 | 1e6 | 100 |
+| ID5 | 35 | 1e25 | 1e10 | 400 |
+| ID6 | 40 | 1e40 | 1e15 | 2.5e3 |
+| ID7 | 45 | 1e70 | 1e20 | 4e4 |
+| ID8 | 50 | 1e120 | 1e30 | 1e6 |
 
 约定：
 - 简称不得跨实体混用。
@@ -159,7 +174,11 @@
 | `ADL_infPoints()` | IP（无限点数，读 `player.inf.points`） | `js/layers/core.js` |
 | `ADL_infGain()` | 本次无限可得 IP（= `ADL_infIPGain()`） | `js/layers/core.js` |
 | `ADL_canInf()` | 无限门槛：当前反物质 ≥ `ADL_INF_THRESHOLD`（1.79e308） | `js/layers/core.js` |
-| `ADL_doInfReset()` | 执行无限重置：`layerDataReset("a")` + 反物质归 0 → IP 入账 | `js/layers/core.js` |
+| `ADL_doInfReset()` | 执行无限重置：`layerDataReset("a")` + 反物质归 0 → IP 入账；ID 数量回价格次数、power 清零 | `js/layers/core.js` |
+| `ADL_ID<n>cost()` / `ADL_ID<n>mult()` | 各维价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)` / 效果 `MultpP^effPcs`（n=1…8） | `js/layers/core.js` |
+| `ADL_idCost(i)` / `ADL_idMult(i)` / `ADL_dimCost(i)` | 无限维度价格/倍率分发（i=1…8） | `js/layers/core.js` |
+| `ADL_idAmt(i)` / `ADL_idProd(i)` / `ADL_idProduce(diff)` / `ADL_buyId(i)` | 无限维度数量 amt / 单维产量 `amt × IDmult × 2.5` / 链式生产 / 购买 | `js/layers/core.js` |
+| `ADL_infPower()` / `ADL_powerMult()` | Infinity Power 读数 / AD 倍率 `max(1,power)^4` | `js/layers/core.js` |
 | `ADL_tbCost()` | TB 价格 = `2 + 2×costpcs + (1 + 0.1×costpcs)^2` | `js/layers/core.js` |
 | `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` | TB 第一效果 `8×TB` / 第二效果 `20×TB^0.75` / 两者之和（按钮显示的就是它） | `js/layers/core.js` |
 | `ADL_tsEffPcs()` | Tkspd 的效果指数 = 自己的 effPcs + TB 总效果 | `js/layers/core.js` |

@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.35`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**；**v0.1.34 = NG 门槛改为「已购 PU 数 ≥ 需求数」，需求随新解锁 PU 递增**；**v0.1.35 = 无限门槛落地（AM ≥ 1.79e308）**。
+> 当前版本 **`v0.1.36`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**；**v0.1.34 = NG 门槛改为「已购 PU 数 ≥ 需求数」，需求随新解锁 PU 递增**；**v0.1.35 = 无限门槛落地（AM ≥ 1.79e308）**；**v0.1.36 = 无限维度 ID1–ID8（旧版数值 + 新版写法）**。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -209,7 +209,17 @@ NG 点只增不减 → 里程碑永久。
 - **门槛（YG 2026-11-28）**：当前反物质 **≥ 1.79e308** 才能重置；常量 `ADL_INF_THRESHOLD`，`ADL_canInf()` 读它（按钮自动灰显/点亮）。
 - 函数：`ADL_infPoints()` / `ADL_infGain()` / `ADL_canInf()` / `ADL_doInfReset()`。
 
-（暂无其它公式）
+### 2.4 无限维度 ID1–ID8（v0.1.36，数值照旧版 v0.1.20）
+
+- **数值**：8 组常量逐维展开在 core.js（`ADL_ID<n>_MultpP/Startcost/Basecost/Basescale`），逐字照旧版 `ADL_ID` 表；Infinity Power 效果指数 4 也是旧版数值。
+- **价格** = `Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)`（新版写法：三段式、有底数的幂归乘除）。
+- **效果** = `MultpP^effPcs`。旧版还乘 `(1+log10(1+Rep))^3` 与 IC1/IC8 奖励因子；重建版 `rep` / `ic` 仍是占位层（无数值/无完成状态）→ **暂不接**，等对应层实装再补。
+- **产量** = `amt × IDmult × 2.5`（固定速度，旧版 `ADL_TICKS=2.5 × ADL_SPEED=1`；**不吃 Tickspeed**）。
+- **链式生产**：ID8→ID7→…→ID1→Infinity Power（`player.inf.power`）；同一 tick 先算完增量再统一累加，避免连锁加速。
+- **AD 倍率**：8 个 `ADL_A<n>Dmult` 的乘除步末尾都乘 `ADL_powerMult() = max(1,power)^4`；power=0 时 ×1，不影响既有数值。
+- **购买**：花 IP，`buyables[21–28]`（价格次数）+1、`idAmt1…8`（数量）+1。新版不照旧版双字段 `effectPcs`：当前 `effPcs = pricePcs = pcs`。
+- **重置**：无限重置清 power、ID 数量回到价格次数（等级保留）；NG 重置按「除 stat/pu/ng 外全清」→ inf 层含 ID 全清。
+- **UI**：inf 页 4×2 的 8 个 buyable + 顶部 Infinity Power / AD 倍率显示；sim 有逐维数值、价格、倍率、生产、购买、重置断言。
 
 ## 3.5 原生函数使用清单（v0.1.16 全量审查）
 

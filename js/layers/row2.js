@@ -25,7 +25,10 @@ addLayer("inf", {
 
 	startData() {
 		// points = IP（无限点数）；NG 会重置整个 inf 层，所以 IP 在 NG 后归 0（层级链 NG > I > AM）
-		return { unlocked: true, points: new Decimal(0) }
+		// power = Infinity Power（ID 链的产物）；idAmt1..8 = 8 个无限维度的生产数量（amt）
+		const d = { unlocked: true, points: new Decimal(0), power: new Decimal(0) }
+		for (let i = 1; i <= 8; i++) d["idAmt" + i] = new Decimal(0)
+		return d
 	},
 
 	clickables: {
@@ -45,6 +48,157 @@ addLayer("inf", {
 		},
 	},
 
+	// ID 链式生产：ID8→…→ID1→Infinity Power（每 tick；引擎对 type:"none" 层照样调 update）
+	update(diff) { ADL_idProduce(diff) },
+
+	// 无限维度 ID1–ID8（buyable 21–28）：花 IP 购买，数值按旧版，写法按新版四类口径
+	buyables: {
+		21: {
+			title: "无限维度 1",
+			tooltip: function () {
+				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
+					"效果 = MultpP^effPcs<br>" +
+					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+			},
+			cost: function () { return ADL_ID1cost() },
+			canAfford: function () { return ADL_infPoints().gte(ADL_ID1cost()) },
+			buy: function () { ADL_buyId(1) },
+			display: function () {
+				return "数量 " + format(ADL_idAmt(1)) +
+					"\n倍率 ×" + format(ADL_ID1mult()) +
+					"\n产量 " + format(ADL_idProd(1)) + "/s" +
+					"\n价格 " + format(ADL_ID1cost()) + " IP"
+			},
+		},
+		22: {
+			title: "无限维度 2",
+			tooltip: function () {
+				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
+					"效果 = MultpP^effPcs<br>" +
+					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+			},
+			cost: function () { return ADL_ID2cost() },
+			canAfford: function () { return ADL_infPoints().gte(ADL_ID2cost()) },
+			buy: function () { ADL_buyId(2) },
+			display: function () {
+				return "数量 " + format(ADL_idAmt(2)) +
+					"\n倍率 ×" + format(ADL_ID2mult()) +
+					"\n产量 " + format(ADL_idProd(2)) + "/s" +
+					"\n价格 " + format(ADL_ID2cost()) + " IP"
+			},
+		},
+		23: {
+			title: "无限维度 3",
+			tooltip: function () {
+				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
+					"效果 = MultpP^effPcs<br>" +
+					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+			},
+			cost: function () { return ADL_ID3cost() },
+			canAfford: function () { return ADL_infPoints().gte(ADL_ID3cost()) },
+			buy: function () { ADL_buyId(3) },
+			display: function () {
+				return "数量 " + format(ADL_idAmt(3)) +
+					"\n倍率 ×" + format(ADL_ID3mult()) +
+					"\n产量 " + format(ADL_idProd(3)) + "/s" +
+					"\n价格 " + format(ADL_ID3cost()) + " IP"
+			},
+		},
+		24: {
+			title: "无限维度 4",
+			tooltip: function () {
+				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
+					"效果 = MultpP^effPcs<br>" +
+					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+			},
+			cost: function () { return ADL_ID4cost() },
+			canAfford: function () { return ADL_infPoints().gte(ADL_ID4cost()) },
+			buy: function () { ADL_buyId(4) },
+			display: function () {
+				return "数量 " + format(ADL_idAmt(4)) +
+					"\n倍率 ×" + format(ADL_ID4mult()) +
+					"\n产量 " + format(ADL_idProd(4)) + "/s" +
+					"\n价格 " + format(ADL_ID4cost()) + " IP"
+			},
+		},
+		25: {
+			title: "无限维度 5",
+			tooltip: function () {
+				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
+					"效果 = MultpP^effPcs<br>" +
+					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+			},
+			cost: function () { return ADL_ID5cost() },
+			canAfford: function () { return ADL_infPoints().gte(ADL_ID5cost()) },
+			buy: function () { ADL_buyId(5) },
+			display: function () {
+				return "数量 " + format(ADL_idAmt(5)) +
+					"\n倍率 ×" + format(ADL_ID5mult()) +
+					"\n产量 " + format(ADL_idProd(5)) + "/s" +
+					"\n价格 " + format(ADL_ID5cost()) + " IP"
+			},
+		},
+		26: {
+			title: "无限维度 6",
+			tooltip: function () {
+				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
+					"效果 = MultpP^effPcs<br>" +
+					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+			},
+			cost: function () { return ADL_ID6cost() },
+			canAfford: function () { return ADL_infPoints().gte(ADL_ID6cost()) },
+			buy: function () { ADL_buyId(6) },
+			display: function () {
+				return "数量 " + format(ADL_idAmt(6)) +
+					"\n倍率 ×" + format(ADL_ID6mult()) +
+					"\n产量 " + format(ADL_idProd(6)) + "/s" +
+					"\n价格 " + format(ADL_ID6cost()) + " IP"
+			},
+		},
+		27: {
+			title: "无限维度 7",
+			tooltip: function () {
+				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
+					"效果 = MultpP^effPcs<br>" +
+					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+			},
+			cost: function () { return ADL_ID7cost() },
+			canAfford: function () { return ADL_infPoints().gte(ADL_ID7cost()) },
+			buy: function () { ADL_buyId(7) },
+			display: function () {
+				return "数量 " + format(ADL_idAmt(7)) +
+					"\n倍率 ×" + format(ADL_ID7mult()) +
+					"\n产量 " + format(ADL_idProd(7)) + "/s" +
+					"\n价格 " + format(ADL_ID7cost()) + " IP"
+			},
+		},
+		28: {
+			title: "无限维度 8",
+			tooltip: function () {
+				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
+					"效果 = MultpP^effPcs<br>" +
+					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+			},
+			cost: function () { return ADL_ID8cost() },
+			canAfford: function () { return ADL_infPoints().gte(ADL_ID8cost()) },
+			buy: function () { ADL_buyId(8) },
+			display: function () {
+				return "数量 " + format(ADL_idAmt(8)) +
+					"\n倍率 ×" + format(ADL_ID8mult()) +
+					"\n产量 " + format(ADL_idProd(8)) + "/s" +
+					"\n价格 " + format(ADL_ID8cost()) + " IP"
+			},
+		},
+	},
+
 	tabFormat: {
 		"主页": {
 			content: [
@@ -55,6 +209,7 @@ addLayer("inf", {
 				["display-text", function () {
 					return '<div class="side-note">' +
 						"<b>IP（无限点数）：" + format(ADL_infPoints()) + "</b><br>" +
+						"Infinity Power：" + format(ADL_infPower()) + "（AD 倍率 ×" + format(ADL_powerMult()) + "）<br>" +
 						"本次无限可得：" + format(ADL_infGain()) + " IP<br>" +
 						"<i>IP 的用途待 YG 给定（目前只累计）</i>" +
 						"</div>"
@@ -62,12 +217,18 @@ addLayer("inf", {
 				"blank",
 				["clickable", 11],
 				"blank",
+				// 无限维度 ID1–ID8：4 列 × 2 行（与 AM 层的 8 个维度排版一致）
+				["row", [["buyable", 21], ["buyable", 22], ["buyable", 23], ["buyable", 24]]],
+				["row", [["buyable", 25], ["buyable", 26], ["buyable", 27], ["buyable", 28]]],
+				"blank",
 				["display-text", function () {
 					return '<div class="side-note">' +
 						"<b>重置</b>：反物质层（AM）全部内容 —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB、星系、反物质<br>" +
 						"<b>不重置</b>：挑战（C）/ 复制品（Rep）/ 无限挑战（IC）/ 永久升级（PU）/ 新游戏（NG）<br>" +
 						"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
-						"—— NG 点越多，同一次无限拿到的 IP 越少（Nerf1.2）。" +
+						"—— NG 点越多，同一次无限拿到的 IP 越少（Nerf1.2）。<br>" +
+						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)；" +
+						"IDmult = MultpP^effPcs；产量 = amt × IDmult × 2.5；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^4）。" +
 						"</div>"
 				}],
 				"blank",

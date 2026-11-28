@@ -167,6 +167,12 @@ function ADL_ui_text_inf() {
 		"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
 		"反物质取<b>重置前</b>的值；不取整。这就是 Nerf1.2 的公式 —— NG 点越多，同一次无限拿到的 IP 越少。<br>" +
 		"例：反物质 1e300、NG 0 点 → 10^(300÷300) = 10 IP；有 1 NG 点 → 10^(300÷320) ≈ 8.66 IP。<br><br>" +
+		"<b>无限维度（ID1–ID8）</b><br>" +
+		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
+		"IDmult = MultpP^effPcs；产量 = amt × IDmult × 2.5（不吃 Tickspeed）<br>" +
+		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^4<br>" +
+		"8 组数值照旧版；旧版还乘 Rep / IC 奖励因子，重建版对应层仍是占位 → 暂不接。<br>" +
+		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br><br>" +
 		"<b>重置门槛</b>：当前反物质 ≥ 1.79e308。<br>" +
 		"<b>显示条件</b>：达成「1 NG 点」里程碑后，本层才出现在树上。<br>" +
 		"<b>待 YG 给定</b>：IP 的用途（目前只累计）。" +

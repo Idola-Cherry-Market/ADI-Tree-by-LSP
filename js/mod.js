@@ -27,11 +27,16 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.35",
+	num: "0.1.36",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.36</h3><br>
+		- 无限维度 ID1–ID8 实装：数值照旧版 v0.1.20（multpP 15..50、start/base/scale 逐维给定），写法按新版四类口径 + 三段式。<br>
+		- 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)；效果 = MultpP^effPcs；产量 = amt × 效果 × 2.5（不吃 Tickspeed）。<br>
+		- 链式生产 ID8→…→ID1→Infinity Power；AD 倍率 × max(1,power)^4；无限重置时等级保留、数量回到价格次数、power 清零。<br>
+		- Rep / IC 相关倍率因子暂不接（对应层仍是占位）；sim 加逐维数值/价格/倍率/生产/购买/重置断言。<br>
 	<h3>v0.1.35</h3><br>
 		- 无限重置门槛落地：当前反物质 ≥ 1.79e308 才能重置（此前无条件）。<br>
 		- IP 公式与重置范围不变：IP = 10^(log10(当前反物质) ÷ (300 + 20×NG点))；完全重置 AM 层，不重置挑战层。<br>

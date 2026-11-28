@@ -745,7 +745,91 @@ if (gameLayers.length === 0) {
   p.a.dsCount = new Decimal(0);
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[33] = new Decimal(0);
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  // ⑯ 无限维度 ID1–ID8（数值照旧版 v0.1.20，写法按新版四类口径）
+  const ID_TABLE = [
+    { mult: 15, start: "1e4",   base: "1e2",  scale: 4 },
+    { mult: 20, start: "1e7",   base: "1e3",  scale: 10 },
+    { mult: 25, start: "1e13",  base: "1e4",  scale: 30 },
+    { mult: 30, start: "1e18",  base: "1e6",  scale: 100 },
+    { mult: 35, start: "1e25",  base: "1e10", scale: 400 },
+    { mult: 40, start: "1e40",  base: "1e15", scale: "2.5e3" },
+    { mult: 45, start: "1e70",  base: "1e20", scale: "4e4" },
+    { mult: 50, start: "1e120", base: "1e30", scale: "1e6" },
+  ];
+  for (let i = 1; i <= 8; i++) {
+    const t = ID_TABLE[i - 1];
+    const id = 20 + i;
+    p.inf.buyables[id] = new Decimal(0);
+    if (!sandbox["ADL_ID" + i + "cost"]().eq(t.start)) fails.push("ID" + i + " 首价应为 " + t.start);
+    if (!sandbox["ADL_ID" + i + "mult"]().eq(1)) fails.push("ID" + i + " 零级倍率应为 1");
+    p.inf.buyables[id] = new Decimal(1);
+    const idExpect = new Decimal(t.start).times(new Decimal(t.base)).times(new Decimal(t.scale).pow(new Decimal(1).div(5).pow(1.7)));
+    const idGot = sandbox["ADL_ID" + i + "cost"]();
+    if (!idGot.sub(idExpect).abs().lt(idExpect.times(1e-12))) {
+      fails.push("ID" + i + " pcs=1 价格应为 " + idExpect.toString() + "，实为 " + idGot.toString());
+    }
+    if (!sandbox["ADL_ID" + i + "mult"]().eq(t.mult)) fails.push("ID" + i + " 一级倍率应为 " + t.mult);
+    p.inf.buyables[id] = new Decimal(0);
+  }
+  if (!sandbox.ADL_idCost(3).eq(sandbox.ADL_ID3cost())) fails.push("ADL_idCost(3) 应转发 ID3cost");
+  if (!sandbox.ADL_idMult(6).eq(sandbox.ADL_ID6mult())) fails.push("ADL_idMult(6) 应转发 ID6mult");
+
+  // 购买：花 IP、价格次数 +1、数量 +1
+  p.inf.points = new Decimal("1e10");
+  const ipBeforeBuy = sandbox.ADL_infPoints();
+  const id1Cost = sandbox.ADL_ID1cost();
+  if (!sandbox.ADL_buyId(1)) fails.push("IP 充足时应能买 ID1");
+  if (!p.inf.buyables[21].eq(1)) fails.push("买 ID1 后 pcs 应为 1，实为 " + p.inf.buyables[21].toString());
+  if (!sandbox.ADL_idAmt(1).eq(1)) fails.push("买 ID1 后 amt 应为 1，实为 " + sandbox.ADL_idAmt(1).toString());
+  if (!p.inf.points.eq(ipBeforeBuy.sub(id1Cost))) fails.push("买 ID1 应扣 IP = " + id1Cost.toString());
+
+  // 链式生产：ID8→…→ID2→ID1→power；不吃 Tickspeed
+  for (let i = 1; i <= 8; i++) { p.inf.buyables[20 + i] = new Decimal(0); p.inf["idAmt" + i] = new Decimal(0); }
+  p.inf.power = new Decimal(0);
+  p.a.buyables[31] = new Decimal(5);              // Tickspeed 有值，ID 产量仍只用固定速度 2.5
+  p.inf["idAmt2"] = new Decimal(10);
+  sandbox.ADL_idProduce(2);                       // diff = 2s
+  const id2Gain = new Decimal(10).times(2.5).times(2);   // ID2 的 IDmult=1（零级）
+  if (!sandbox.ADL_idAmt(1).sub(id2Gain).abs().lt(1e-6)) {
+    fails.push("ID2 产 ID1 应为 " + id2Gain.toString() + "，实为 " + sandbox.ADL_idAmt(1).toString());
+  }
+  if (!sandbox.ADL_infPower().eq(0)) fails.push("ID1 起始量为 0 时 power 不该增加（同 tick 不连锁）");
+  p.inf["idAmt1"] = new Decimal(4);
+  p.inf["idAmt2"] = new Decimal(0);
+  sandbox.ADL_idProduce(1);
+  if (!sandbox.ADL_infPower().sub(10).abs().lt(1e-6)) {
+    fails.push("ID1 产 power 应为 4×1×2.5=10，实为 " + sandbox.ADL_infPower().toString());
+  }
+
+  // powerMult = max(1,power)^4，且乘进 AD 倍率
+  p.inf.power = new Decimal(0);
+  if (!sandbox.ADL_powerMult().eq(1)) fails.push("power=0 时 powerMult 应为 1");
+  const multNoPower = sandbox.ADL_A1Dmult();
+  p.inf.power = new Decimal(10);
+  if (!sandbox.ADL_powerMult().eq(10000)) fails.push("power=10 时 powerMult 应为 10000");
+  const multWithPower = sandbox.ADL_A1Dmult();
+  if (!multWithPower.sub(multNoPower.times(10000)).abs().lt(multNoPower.times(1e-12))) {
+    fails.push("A1Dmult 应乘上 powerMult（×10000）");
+  }
+
+  // 无限重置：ID 等级保留、数量回到价格次数、power 清零、IP 入账
+  p.inf.buyables[21] = new Decimal(3);
+  p.inf.buyables[22] = new Decimal(2);
+  p.inf["idAmt1"] = new Decimal(99);
+  p.inf["idAmt2"] = new Decimal(50);
+  p.inf.power = new Decimal(1e6);
+  p.points = new Decimal("1.79e308");
+  const ipBeforeReset = sandbox.ADL_infPoints();
+  sandbox.ADL_doInfReset();
+  if (!p.inf.buyables[21].eq(3) || !p.inf.buyables[22].eq(2)) fails.push("无限重置不该清 ID 等级");
+  if (!sandbox.ADL_idAmt(1).eq(3) || !sandbox.ADL_idAmt(2).eq(2)) fails.push("无限重置后 ID 数量应回到价格次数");
+  if (!sandbox.ADL_infPower().eq(0)) fails.push("无限重置应清 Infinity Power");
+  if (!sandbox.ADL_infPoints().gt(ipBeforeReset)) fails.push("无限重置应增加 IP");
+  for (let i = 1; i <= 8; i++) { p.inf.buyables[20 + i] = new Decimal(0); p.inf["idAmt" + i] = new Decimal(0); }
+  p.inf.power = new Decimal(0);
+  p.inf.points = new Decimal(0);
+
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);
