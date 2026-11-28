@@ -7,16 +7,46 @@
  *   2. 一个公式只在这一个地方实现；ui-text.js 的说明页文字、HANDOFF.md 的公式清单都必须与这里一致。
  *   3. 公式改了，说明页同步改（以代码为准，不反问「以哪个为准」）。
  *
- * 规划分组（按需启用，不要留空壳函数）：
- *   0. 全局常量           —— 目标值 / 速度倍率 / tick 长度 / 价格表参数
- *   1. 主资源             —— ADL_pointGen()（mod.js 的 getPointGen 调它）
- *   2. 维度               —— 数量、倍率、价格、生产
- *   3. 前置重置链         —— 维度提升 / 星系 / Tickspeed 等
- *   4. 挑战               —— ADL_c(n) / 挑战元数据 / 奖励函数
- *   5. 后续层资源         —— 按 YG 定的层树逐个加
- *   6. 重置函数           —— 各层 clean 与全量重置
+ * 章节布局：见下方「定位索引」；每段以 @@ 编号标记，Ctrl+F 搜编号即可跳转。
  */
 
+/* ------------------------------------------------------------
+ * 定位索引：Ctrl+F 搜 @@ 编号即可跳转；下列顺序 = 文件物理顺序
+ *   [01] 四类数量口径   ADL_pcs / ADL_effPcs / ADL_pricePcs / ADL_dimAmt
+ *   [02] 挑战元数据     ADL_CH_IDS / ADL_CH_INFO / ADL_CHALLENGES / ADL_c / ADL_chDone / ADL_fullReset
+ *   [03] 反物质层       A1D–A8D 四常量 + cost/mult；Tkspd；数量/产量/维度链；一键买满
+ *   [04] DS 献祭        ADL_dsMult / ADL_dsMultGain / ADL_doSacrifice
+ *   [05] 自动化         ADL_autoTick
+ *   [06] DB 提升        ADL_dbCost / ADL_dbMult / ADL_doDBReset / ADL_buyDB
+ *   [07] 星系 G         ADL_gCost / ADL_geffect1 / ADL_geffect2 / ADL_doGalaxyReset / ADL_buyG
+ *   [08] TB             ADL_tbCost / ADL_tbEff1 / ADL_tbEff2 / ADL_doTBReset
+ *   [09] PU             ADL_pu11Mult / ADL_pu12Mult / ADL_puHas / ADL_puDisplayName
+ *   [10] 保底           ADL_antiStall
+ *   [11] NG / Nerf      ADL_ngPoints / ADL_canNG / ADL_doNGReset / ADL_ngMilestone1 / ADL_nerf11Mult / ADL_infIPGain
+ *   [12] 无限 I         ADL_infGain / ADL_onInfPrestige / ADL_doInfReset
+ *   [13] 无限维度 ID    ADL_ID1..8_* / ADL_idMult / ADL_idProd / ADL_idProduce
+ *   [14] 复制品 Rep     ADL_repAmt / ADL_repCost / ADL_repInterval / ADL_repPower / ADL_repMult / ADL_repTick
+ *   [15] IPB            ADL_ipb11Effect / ADL_ipb12Effect / ADL_ipb13Effect
+ *   [16] IU             ADL_iu11Effect / ADL_iu22Effect / ADL_iu33Effect / ADL_iuOn / ADL_infTimesGain / ADL_ch13PassiveIPRate
+ *   [17] 调试倍速       ADL_devSpeed / ADL_setDevSpeed / ADL_SPEED_PRESETS
+ *
+ * 挑战效果定位（CnC = 进行中限制；CnB = 完成奖励）：
+ *   C1  [03] ADL_effPcs / ADL_dimAmt / ADL_ch1StartDiv
+ *   C2  [03] ADL_ch2Curse / ADL_ch2Reward
+ *   C3  [03] ADL_c3Penalty / ADL_ch3Reward
+ *   C4  [03] ADL_ch4Base（8 个 ADL_A<n>Dmult 共用）
+ *   C5  [03] ADL_pricePcs / ADL_A<n>Dcost
+ *   C6  [03][06][07] ADL_dimMult / ADL_dbCost / ADL_gCost / ADL_buyDB / ADL_buyG
+ *   C7  [03] ADL_effPcs / ADL_dimAmt / ADL_ch7Reward / ADL_totalDimAmt
+ *   C8  [04][06][07] ADL_canSacrifice / ADL_doSacrifice / ADL_canBuyDB / ADL_canBuyG
+ *   C9  [03][05] ADL_tsEffPcs / ADL_tsUpgEffect / ADL_autoTick
+ *   C10 [06] ADL_ch10CostDiv / ADL_doDBReset / ADL_autoTick
+ *   C11 [07] ADL_geffect1 / ADL_geffect2 / ADL_autoTick
+ *   C12 [08] ADL_tbEff1 / ADL_tbEff2 / ADL_doTBReset / ADL_autoTick
+ *   C13 [03][12][16] ADL_produceDims / ADL_ch13Curse / ADL_iuOn / ADL_infTimesGain / ADL_ch13PassiveIPRate
+ * ------------------------------------------------------------ */
+
+// @@ [01] 四类数量口径 @@
 // ============================================================
 // 四类数量（命名与用途不可混用）
 //
@@ -89,6 +119,7 @@ function ADL_pricePcs(layer, id) {
 // ④ 数量：各层自己在 startData 里存字段（如 player.a.amt1…amt8），
 //    生产公式必须读数量，不能拿 pcs 当数量用。
 
+// @@ [02] 挑战元数据与判定 @@
 // ============================================================
 // 普通挑战 C1–C13（ch 层，id 3 列网格）
 //   · 进行中判定 ADL_c(n)：inChallenge("ch", id)；完成判定 ADL_chDone(n)：hasChallenge("ch", id)
@@ -271,6 +302,7 @@ function ADL_fullReset() {
 }
 
 
+// @@ [03] 反物质层 A1D–A8D / Tkspd @@
 // ============================================================
 // 反物质层：8 个反物质维度（AM / A1D–A8D）+ 计数频率（Tkspd）
 //
@@ -939,6 +971,7 @@ function ADL_buyMaxAll() {
 	buyMaxBuyable("a", 31)
 }
 
+// @@ [04] DS 献祭 @@
 // ============================================================
 // 维度献祭 / Dimensional Sacrifice / DS
 //
@@ -1008,6 +1041,7 @@ function ADL_doSacrifice() {
 	player.a.dsCount = new Decimal(player.a.dsCount || 0).add(1)
 }
 
+// @@ [05] 自动化（挑战奖励） @@
 // ============================================================
 // 自动化（挑战完成奖励）：C1B–C8B 自动 A1D–A8D、C9B 自动 Tkspd、
 //                        C10B 自动 DB、C11B 自动 G、C12B 自动 TB
@@ -1029,6 +1063,7 @@ function ADL_autoTick(diff) {
 	else if (ADL_chDone(11) && ADL_canBuyG()) ADL_buyG()
 }
 
+// @@ [06] DB 提升 @@
 // ============================================================
 // 维度提升 / Dimension Boost / DB
 //
@@ -1138,6 +1173,7 @@ function ADL_buyDB() {
 	ADL_doDBReset()
 }
 
+// @@ [07] 星系 G @@
 // ============================================================
 // 星系 / Galaxy / G
 //
@@ -1252,6 +1288,7 @@ function ADL_buyG() {
 	ADL_doGalaxyReset()
 }
 
+// @@ [08] TB 计数频率强化 @@
 // ============================================================
 // 计数频率强化 / Tickspeed Boost / TB
 //
@@ -1368,6 +1405,7 @@ function ADL_doTBReset() {
 	ADL_resetLayerA(keep)
 }
 
+// @@ [09] PU 永久升级 @@
 // ============================================================
 // 永久升级 / Permanent Upgrade / PU
 //
@@ -1488,6 +1526,7 @@ function ADL_pu12Mult() {
 	return ADL_pu12Effect()
 }
 
+// @@ [10] 保底 Anti-stall @@
 // ============================================================
 // 保底 / Anti-stall
 //
@@ -1504,6 +1543,7 @@ function ADL_antiStall() {
 	if (player.points.lt(cost)) player.points = cost
 }
 
+// @@ [11] NG / 里程碑 / Nerf @@
 // ============================================================
 // 新游戏 / New Game / NG
 //
@@ -1707,6 +1747,7 @@ function ADL_infIPGain() {
 	return v
 }
 
+// @@ [12] 无限 I / IP @@
 // ============================================================
 // 无限 / Infinity / I
 //
@@ -1776,6 +1817,7 @@ function ADL_doInfReset() {
 	return true
 }
 
+// @@ [13] 无限维度 ID1–ID8 @@
 // ============================================================
 // 无限维度 / Infinity Dimensions / ID1–ID8（数值照旧版，写法按新版）
 //   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 照旧版表。
@@ -2161,6 +2203,7 @@ function ADL_buyId(i) {
 	return true
 }
 
+// @@ [14] 复制品 Rep @@
 // ============================================================
 // 复制品 / Replicanti / Rep（数值照旧版，写法按新版四类口径 + 三段式）
 //   · 资源 = player.rep.points（初值 1）；player.rep.timer = 秒累加器
@@ -2270,6 +2313,7 @@ function ADL_buyRep(id) {
 	return true
 }
 
+// @@ [15] IPB1.1–1.3 @@
 // ============================================================
 // 无限升级 / Infinity Buyable / IPB1.1–1.3
 //   · 花 IP 购买，buyable id 11 / 12 / 13（inf 层已无 clickable，重置按钮走原生 prestige-button）
@@ -2392,6 +2436,7 @@ function ADL_buyIpb(n) {
 }
 
 
+// @@ [16] IU1.1–3.3 @@
 // ============================================================
 // 无限升级 / Infinity Upgrade / IU1.1–3.3
 //   · 固定价格、一次性买断 → TMT 原生 upgrades（player.inf.upgrades）
@@ -2547,6 +2592,7 @@ function ADL_iu33Effect() {
 }
 
 
+// @@ [17] 调试倍速 @@
 // ============================================================
 // 测试用 · 游戏倍速 / Game Speed（调试工具，不是玩法内容，不计入平衡）
 //

@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.44",
+	num: "0.1.45",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.45</h3><br>
+		- core.js 加定位索引：17 个 @@ 章节锚点 + 挑战 CnC/CnB 效果函数索引；只加注释、不改代码顺序。<br>
 	<h3>v0.1.44</h3><br>
 		- 清理代码注释与 HANDOFF 中的加入时间/版本标注与已废弃公式说明，只保留现行规则。<br>
 	<h3>v0.1.43</h3><br>
