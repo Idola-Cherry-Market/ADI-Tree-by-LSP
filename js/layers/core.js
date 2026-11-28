@@ -354,7 +354,8 @@ const ADL_CHALLENGES = {
 // 挑战进出的完整重置（不给 IP / 无限次数，只重置计时）
 function ADL_fullReset() {
 	ADL_resetInfTimer()   // 先记录本次时长/峰值，再清 a 层（否则读到的是 startData 的 0）
-	layerDataReset("a")
+	// keep milestones：本层重置不清里程碑（标记锁存在 player.adAmFree），避免下 tick done() 仍为真而重复弹「达成」窗
+	layerDataReset("a", ["milestones"])
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
 }
@@ -930,14 +931,15 @@ function ADL_tsCost(rawPcs) {
 }
 
 function ADL_canBuyTs() {
-	return ADL_amFreeBuy() || player.points.gte(ADL_tsCost())
+	// 免费=不扣钱，但仍需「买得起」：反物质 ≥ 价格。否则按钮灰色、买满停在此级。
+	return player.points.gte(ADL_tsCost())
 }
 
 // 买一次 Tkspd：扣钱 → 购买次数 +1（Tkspd 只加等级，不加任何"数量"）
 function ADL_buyTsOnce() {
 	const cost = ADL_tsCost()
 	const free = ADL_amFreeBuy()
-	if (!free && player.points.lt(cost)) return false
+	if (player.points.lt(cost)) return false        // 免费=不扣钱，但仍需买得起
 	if (!free) player.points = player.points.sub(cost)
 	addBuyables("a", 31, new Decimal(1))
 	if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
@@ -949,7 +951,8 @@ function ADL_buyTs() {
 	updateBuyableTemp("a")
 }
 
-// 免费模式：用二分找「按当前反物质能买得起的最高购买数」，一次性设置到位。
+// 【已弃用，保留备查】免费模式二分跳级曾经的实现：找「按当前反物质能买得起的最高购买数」一次设置到位。
+// v0.1.66 起免费=不扣钱但仍需买得起，buyMax 统一走逐次循环，此函数不再被调用。
 // 价格随 pcs 单调上升（底数 >1），常规情况迭代次数 O(log pcs)，不逐单位循环。
 const ADL_FREE_MAX_BOUND = 1e6
 function ADL_freeMaxPcs(costAt, curPcs) {
@@ -988,15 +991,8 @@ function ADL_displayTsCost() {
 // refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
 function ADL_buyMaxTs(refresh = true) {
 	if (!ADL_canBuyTs()) return false
-	const cur = ADL_tsPcs().toNumber()
-	if (ADL_amFreeBuy()) {
-		const target = ADL_freeMaxPcs((n) => ADL_tsCost(n), cur)
-		if (target <= cur) return false
-		setBuyableAmount("a", 31, new Decimal(target))
-		if (player.a) player.a.lastBuy = player.timePlayed || 0
-		if (refresh) updateBuyableTemp("a")
-		return true
-	}
+	// 免费与非免费统一走逐次买满：buyTsOnce 内部处理「免费不扣钱」+「仍需买得起」。
+	// 曾为免费模式做过二分跳级，但它绕过了价格约束（AM=0 时也能买），已移除。
 	let bought = false
 	let guard = 0
 	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyTsOnce()) bought = true
@@ -1076,7 +1072,7 @@ function ADL_amFreeBuy() {
 function ADL_canBuyDim(i) {
 	const cost = ADL_dimCost(i)
 	if (cost === null) return false
-	if (ADL_amFreeBuy()) return true
+	// 免费=不扣钱，但仍需「买得起」：反物质 ≥ 价格。否则按钮灰色、买满停在此级。
 	return player.points.gte(cost)
 }
 
@@ -1087,7 +1083,7 @@ function ADL_buyDimOnce(i) {
 	const cost = ADL_dimCost(i)
 	if (cost === null) return false
 	const free = ADL_amFreeBuy()
-	if (!free && player.points.lt(cost)) return false
+	if (player.points.lt(cost)) return false        // 免费=不扣钱，但仍需买得起
 	if (!free) player.points = player.points.sub(cost)
 	addBuyables("a", ADL_dimBuyableId(i), new Decimal(1))
 	if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
@@ -1102,16 +1098,8 @@ function ADL_buyDim(i) {
 // refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
 function ADL_buyMaxDim(i, refresh = true) {
 	if (!ADL_canBuyDim(i)) return false
-	const id = ADL_dimBuyableId(i)
-	const cur = ADL_pcs("a", id).toNumber()
-	if (ADL_amFreeBuy()) {
-		const target = ADL_freeMaxPcs((n) => ADL_dimCost(i, n), cur)
-		if (target <= cur) return false
-		setBuyableAmount("a", id, new Decimal(target))
-		if (player.a) player.a.lastBuy = player.timePlayed || 0
-		if (refresh) updateBuyableTemp("a")
-		return true
-	}
+	// 免费与非免费统一走逐次买满：buyDimOnce 内部处理「免费不扣钱」+「仍需买得起」。
+	// 曾为免费模式做过二分跳级，但它绕过了价格约束（AM=0 时也能买），已移除。
 	let bought = false
 	let guard = 0
 	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyDimOnce(i)) bought = true
@@ -1451,7 +1439,8 @@ function ADL_aBuyableIds() {
 }
 
 function ADL_resetLayerA(keepBuyableIds, keepAM) {
-	layerDataReset("a", ["buyables", "dsCount"])
+	// keep milestones：本层重置不清里程碑（标记锁存在 player.adAmFree），避免重复弹「达成」窗
+	layerDataReset("a", ["buyables", "dsCount", "milestones"])
 
 	const ids = ADL_aBuyableIds()
 	for (let i = 0; i < ids.length; i++) {

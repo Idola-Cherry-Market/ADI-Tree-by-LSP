@@ -1457,17 +1457,27 @@ if (gameLayers.length === 0) {
   p.a.buyables[31] = new Decimal(0);
   sandbox.ADL_buyMaxDim(1);
   const freePcs = p.a.buyables[11].toNumber();
-  if (freePcs <= 1) fails.push("免费 buyMax 应一次跳到最高等级，实为 " + freePcs);
-  if (sandbox.ADL_A1Dcost(freePcs).gt(p.points) || sandbox.ADL_A1Dcost(freePcs + 1).lte(p.points)) {
-    fails.push("免费 buyMax 应停在买得起的最高一级，实为 " + freePcs);
+  if (freePcs <= 1) fails.push("免费 buyMax 应买多级，实为 " + freePcs);
+  // 免费=不扣钱但仍需买得起：买满后停在「价格边界」或 2000 次上限。
+  // cost(pcs)=买下一级(pcs+1)的价格，终态应满足 cost(pcs) > AM（下一级买不起）
+  if (freePcs < sandbox.ADL_BUYMAX_LIMIT && sandbox.ADL_A1Dcost(freePcs).lte(p.points)) {
+    fails.push("免费 buyMax 未买到价格边界，实为 " + freePcs);
   }
   sandbox.ADL_buyMaxTs();
   const freeTs = p.a.buyables[31].toNumber();
-  if (freeTs <= 1) fails.push("免费 buyMax Ts 应一次跳到最高等级，实为 " + freeTs);
-  if (sandbox.ADL_tsCost(freeTs).gt(p.points) || sandbox.ADL_tsCost(freeTs + 1).lte(p.points)) {
-    fails.push("免费 buyMax Ts 应停在买得起的最高一级，实为 " + freeTs);
+  if (freeTs <= 1) fails.push("免费 buyMax Ts 应买多级，实为 " + freeTs);
+  if (freeTs < sandbox.ADL_BUYMAX_LIMIT && sandbox.ADL_tsCost(freeTs).lte(p.points)) {
+    fails.push("免费 buyMax Ts 未买到价格边界，实为 " + freeTs);
   }
   if (!p.points.eq(new Decimal("1e309"))) fails.push("免费 buyMax 不该扣反物质");
+
+  // 反物质不足时（AM=0）免费也不该能买：按钮灰、买满不动
+  p.points = new Decimal(0);
+  if (sandbox.ADL_canBuyDim(1) || sandbox.ADL_canBuyTs()) fails.push("AM=0 时免费按钮也应不可买（价格约束）");
+  const pcsBeforePoor = sandbox.ADL_pcs("a", 11);
+  sandbox.ADL_buyMaxDim(1);
+  if (!sandbox.ADL_pcs("a", 11).eq(pcsBeforePoor)) fails.push("AM=0 时免费 buyMax 不该买入");
+  p.points = new Decimal("1e309");   // 恢复，供下面价格显示断言
 
   // 免费模式下按钮价格显示 cost(当前 pcs + 1)（下一次单买的价格）
   const dispDim = sandbox.ADL_displayDimCost(1);
