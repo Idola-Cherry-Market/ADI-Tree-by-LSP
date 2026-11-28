@@ -988,11 +988,11 @@ if (gameLayers.length === 0) {
   p.points = new Decimal(0);
   p.ch.challenges = { 11: 1 };
   p.inf.upgrades = [11, 12, 13, 21, 22, 23, 31, 32, 33];
-  const iu11E = new Decimal(20).log10();
+  const iu11E = new Decimal(50).log10().pow(2);   // 10 分钟 → (log10(10+4×10))^2
   const iu12E = new Decimal(1).div(9);
   const iu21E = new Decimal(3).log10();
   const iu23E = new Decimal("1e4").pow(0.1).times(new Decimal(10100).log10());
-  if (!sandbox.ADL_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 log10(20)，实为 " + sandbox.ADL_iu11Effect().toString());
+  if (!sandbox.ADL_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 (log10 50)^2，实为 " + sandbox.ADL_iu11Effect().toString());
   if (!sandbox.ADL_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/9，实为 " + sandbox.ADL_iu12Effect().toString());
   if (!sandbox.ADL_iu13TBExtra().eq(1)) fails.push("IU1.3 加成应为 +1");
   if (!sandbox.ADL_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 log10(3)，实为 " + sandbox.ADL_iu21Effect().toString());
@@ -1027,7 +1027,7 @@ if (gameLayers.length === 0) {
   const a1NoIu = sandbox.ADL_A1Dmult();
   const iuMultExpect = iu11E.times(iu23E);
   if (!a1WithIu.sub(a1NoIu.times(iuMultExpect)).abs().lt(a1NoIu.times(1e-12))) {
-    fails.push("IU1.1 + IU2.3 应让 A1Dmult × log10(20) × IP^0.1×log10(10100)");
+    fails.push("IU1.1 + IU2.3 应让 A1Dmult × (log10 50)^2 × IP^0.1×log10(10100)");
   }
   p.inf.upgrades = [13];
   p.a.buyables[34] = new Decimal(2);

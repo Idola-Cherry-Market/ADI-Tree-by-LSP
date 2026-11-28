@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.59",
+	num: "0.1.60",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.60</h3><br>
+		- IU1.1 效果改为 (log10(10 + 4×游玩分钟数))^2。<br>
 	<h3>v0.1.59</h3><br>
 		- 复制品数量下限改为 1；ID 价格指数 ^1.7→^2；新增 NG1 开局存档（PU0.1 / PU1.1，最高反物质 1e400，游玩 1h）。<br>
 	<h3>v0.1.58</h3><br>

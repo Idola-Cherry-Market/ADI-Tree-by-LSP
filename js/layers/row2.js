@@ -65,7 +65,7 @@ addLayer("inf", {
 	upgrades: {
 		11: {
 			title: "IU1.1 游玩加成",
-			description: function () { return "所有反物质维度倍率 × log10(10 + 游玩分钟数)<br><i>当前倍率：×" + format(ADL_iu11Effect()) + "</i>" },
+			description: function () { return "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前倍率：×" + format(ADL_iu11Effect()) + "</i>" },
 			cost: ADL_IU11_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",

@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.59`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.60`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -245,7 +245,7 @@ NG 点只增不减 → 里程碑永久。
 - **无限次数**：新增 `player.inf.times`；每次无限重置 +1（在 `ADL_onInfPrestige` 里）；IU3.3 每秒再加 `ADL_iu33Effect × diff`；
   本次可获次数 `ADL_infTimesGain` 为三段式结构（当前固定 1）。
 - **九项效果与接入**：
-  - IU1.1 `log10(10 + 游玩分钟数)` → 8 个 `ADL_A<n>Dmult` 乘除步。
+  - IU1.1 `(log10(10 + 4 × 游玩分钟数))^2` → 8 个 `ADL_A<n>Dmult` 乘除步。
   - IU1.2 `1/(1+无限次数)^2` → 8 个 `ADL_A<n>Dcost` 乘除步。
   - IU1.3 TB 第一效果系数 `4 → 5`，价格 2880 IP → `ADL_tbEff1`。
   - IU2.1 `log10(1+无限次数)` → `ADL_effPcs("a", 11–24)` 第一步加减（仅 AM 的 8 个维度，不碰 inf 层 buyable）。

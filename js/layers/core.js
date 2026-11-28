@@ -468,7 +468,7 @@ function ADL_A1Dmult() {
 		.times(ADL_pu11Mult(1))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
-		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(1))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
@@ -521,7 +521,7 @@ function ADL_A2Dmult() {
 		.times(ADL_pu11Mult(2))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
-		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(2))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
@@ -574,7 +574,7 @@ function ADL_A3Dmult() {
 		.times(ADL_pu11Mult(3))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
-		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(3))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
@@ -627,7 +627,7 @@ function ADL_A4Dmult() {
 		.times(ADL_pu11Mult(4))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
-		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(4))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
@@ -680,7 +680,7 @@ function ADL_A5Dmult() {
 		.times(ADL_pu11Mult(5))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
-		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(5))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
@@ -733,7 +733,7 @@ function ADL_A6Dmult() {
 		.times(ADL_pu11Mult(6))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
-		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(6))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
@@ -786,7 +786,7 @@ function ADL_A7Dmult() {
 		.times(ADL_pu11Mult(7))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
-		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(7))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
@@ -840,7 +840,7 @@ function ADL_A8Dmult() {
 		.times(ADL_pu11Mult(8))                             // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
-		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(8))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
@@ -2840,15 +2840,15 @@ function ADL_completedChallenges() {
 	return n
 }
 
-// IU1.1 效果（乘进 ADMult）= log10(10 + 游玩分钟数)
+// IU1.1 效果（乘进 ADMult）= (log10(10 + 4 × 游玩分钟数))^2
 function ADL_iu11Effect() {
 	if (!ADL_iuOn(ADL_IU11_ID)) return new Decimal(1)
-	// —— 第一步：加减（10 + 游玩分钟数）——
+	// —— 第一步：加减（10 + 4 × 游玩分钟数）——
 	let v = new Decimal(1)
 	const minutes = new Decimal(player.timePlayed || 0).div(60)
-	const base = new Decimal(10).add(minutes)
-	// —— 第二步：乘除（log10 是函数不是幂 → 归乘除）——
-	v = v.times(base.log10())
+	const base = new Decimal(10).add(minutes.times(4))
+	// —— 第二步：乘除（log10 是函数不是幂；结果的 ^2 有底数 → 同归乘除）——
+	v = v.times(base.log10().pow(2))
 	// —— 第三步：乘方（暂无）——
 	return v
 }
