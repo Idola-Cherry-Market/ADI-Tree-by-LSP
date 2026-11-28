@@ -1426,12 +1426,13 @@ function ADL_doInfReset() {
 //   · 效果 = MultpP^effPcs
 //       旧版还乘 (1+log10(1+Rep))^3 与 IC1/IC8 奖励因子；重建版 rep / ic 仍是占位层（无数值、无完成状态），
 //       所以那些因子暂不接，等对应层实装后再补。数值本身在旧版 ui-text 留档。
-//   · 产量 = amt × 效果 × 2.5（旧版 ADL_TICKS=2.5 × ADL_SPEED=1；不吃 Tickspeed）
+//   · 产量 = amt × IDMult（YG 2026-11-28 定；不吃 Tickspeed）
 //   · 链式生产：ID8→ID7→…→ID1→Infinity Power（player.inf.power）
 //   · 购买：花 IP，价格次数 +1 且数量 +1；无限重置时等级保留、数量回到价格次数、power 清零。
 // ============================================================
 
-const ADL_ID_PROD_RATE = new Decimal(2.5)   // 旧版生产速度常数（不含 Tickspeed）
+// 旧版这里曾乘 ADL_prodFactor() = ADL_TICKS(2.5) × ADL_SPEED(1)；
+// YG 2026-11-28 定为「效果就是 IDMult」，已取消这层固定速度系数。
 
 // ---------------- ID1 ----------------
 const ADL_ID1_MultpP = new Decimal(15)
@@ -1756,10 +1757,10 @@ function ADL_idSetAmt(i, v) {
 	player.inf["idAmt" + i] = v
 }
 
-// 单维产量（每秒）= 数量(amt) × IDMult × 固定速度 2.5
+// 单维产量（每秒）= 数量(amt) × IDMult（YG 2026-11-28 定；不再乘旧版固定速度）
 function ADL_idProd(i) {
 	if (i < 1 || i > 8) return new Decimal(0)
-	return ADL_idAmt(i).times(ADL_idMult(i)).times(ADL_ID_PROD_RATE)
+	return ADL_idAmt(i).times(ADL_idMult(i))
 }
 
 // Infinity Power（ID 链的产物）

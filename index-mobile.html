@@ -4642,11 +4642,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.39",
+	num: "0.1.40",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.40</h3><br>
+		- 无限维度产量按 YG 定：「效果就是 IDMult」，删除旧版 ADL_prodFactor() 带来的固定 ×2.5；产量 = amt × IDMult（仍不吃 Tickspeed）。<br>
+		- 界面 tooltip「效果 = IDMult = MultpP^effPcs」、主页/说明/文档同步；sim 链式生产断言按新值重算。<br>
 	<h3>v0.1.39</h3><br>
 		- 删除写法自检里的「变化项不许包函数」命名禁令；只保留三段顺序与「有底数的幂全归乘除」检查。<br>
 		- 无限层 inf 改 type:"normal"：原生 prestige-button → doReset("inf")；getResetGain/getNextAt/canReset/baseAmount + onPrestige（范围）+ resetsNothing，IP 入账交给引擎 addPoints；ADL_doInfReset 只做转发。<br>
@@ -4662,7 +4665,7 @@ let changelog = `<h1>更新日志</h1><br>
 		- 数值按 YG 给定；公式按新版四类口径 + 三段式；sim 加效果/价格/购买/三处接入断言。<br>
 	<h3>v0.1.36</h3><br>
 		- 无限维度 ID1–ID8 实装：数值照旧版 v0.1.20（multpP 15..50、start/base/scale 逐维给定），写法按新版四类口径 + 三段式。<br>
-		- 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)；效果 = MultpP^effPcs；产量 = amt × 效果 × 2.5（不吃 Tickspeed）。<br>
+		- 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)；效果 = IDMult = MultpP^effPcs；产量 = amt × IDMult（不吃 Tickspeed）。<br>
 		- 链式生产 ID8→…→ID1→Infinity Power；AD 倍率 × max(1,power)^4；无限重置时等级保留、数量回到价格次数、power 清零。<br>
 		- Rep / IC 相关倍率因子暂不接（对应层仍是占位）；sim 加逐维数值/价格/倍率/生产/购买/重置断言。<br>
 	<h3>v0.1.35</h3><br>
@@ -6272,12 +6275,13 @@ function ADL_doInfReset() {
 //   · 效果 = MultpP^effPcs
 //       旧版还乘 (1+log10(1+Rep))^3 与 IC1/IC8 奖励因子；重建版 rep / ic 仍是占位层（无数值、无完成状态），
 //       所以那些因子暂不接，等对应层实装后再补。数值本身在旧版 ui-text 留档。
-//   · 产量 = amt × 效果 × 2.5（旧版 ADL_TICKS=2.5 × ADL_SPEED=1；不吃 Tickspeed）
+//   · 产量 = amt × IDMult（YG 2026-11-28 定；不吃 Tickspeed）
 //   · 链式生产：ID8→ID7→…→ID1→Infinity Power（player.inf.power）
 //   · 购买：花 IP，价格次数 +1 且数量 +1；无限重置时等级保留、数量回到价格次数、power 清零。
 // ============================================================
 
-const ADL_ID_PROD_RATE = new Decimal(2.5)   // 旧版生产速度常数（不含 Tickspeed）
+// 旧版这里曾乘 ADL_prodFactor() = ADL_TICKS(2.5) × ADL_SPEED(1)；
+// YG 2026-11-28 定为「效果就是 IDMult」，已取消这层固定速度系数。
 
 // ---------------- ID1 ----------------
 const ADL_ID1_MultpP = new Decimal(15)
@@ -6602,10 +6606,10 @@ function ADL_idSetAmt(i, v) {
 	player.inf["idAmt" + i] = v
 }
 
-// 单维产量（每秒）= 数量(amt) × IDMult × 固定速度 2.5
+// 单维产量（每秒）= 数量(amt) × IDMult（YG 2026-11-28 定；不再乘旧版固定速度）
 function ADL_idProd(i) {
 	if (i < 1 || i > 8) return new Decimal(0)
-	return ADL_idAmt(i).times(ADL_idMult(i)).times(ADL_ID_PROD_RATE)
+	return ADL_idAmt(i).times(ADL_idMult(i))
 }
 
 // Infinity Power（ID 链的产物）
@@ -7157,7 +7161,7 @@ function ADL_ui_text_inf() {
 		"例：反物质 1e300、NG 0 点 → 10^(300÷300) = 10 IP；有 1 NG 点 → 10^(300÷320) ≈ 8.66 IP。<br><br>" +
 		"<b>无限维度（ID1–ID8）</b><br>" +
 		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
-		"IDmult = MultpP^effPcs；产量 = amt × IDmult × 2.5（不吃 Tickspeed）<br>" +
+		"IDmult = MultpP^effPcs；产量 = amt × IDmult（不吃 Tickspeed）<br>" +
 		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^4<br>" +
 		"8 组数值照旧版；旧版还乘 Rep / IC 奖励因子，重建版对应层仍是占位 → 暂不接。<br>" +
 		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br><br>" +
@@ -8017,8 +8021,8 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
-					"效果 = MultpP^effPcs<br>" +
-					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+					"效果 = IDMult = MultpP^effPcs<br>" +
+					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID1cost() },
 			canAfford: function () { return ADL_infPoints().gte(ADL_ID1cost()) },
@@ -8035,8 +8039,8 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
-					"效果 = MultpP^effPcs<br>" +
-					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+					"效果 = IDMult = MultpP^effPcs<br>" +
+					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID2cost() },
 			canAfford: function () { return ADL_infPoints().gte(ADL_ID2cost()) },
@@ -8053,8 +8057,8 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
-					"效果 = MultpP^effPcs<br>" +
-					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+					"效果 = IDMult = MultpP^effPcs<br>" +
+					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID3cost() },
 			canAfford: function () { return ADL_infPoints().gte(ADL_ID3cost()) },
@@ -8071,8 +8075,8 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
-					"效果 = MultpP^effPcs<br>" +
-					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+					"效果 = IDMult = MultpP^effPcs<br>" +
+					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID4cost() },
 			canAfford: function () { return ADL_infPoints().gte(ADL_ID4cost()) },
@@ -8089,8 +8093,8 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
-					"效果 = MultpP^effPcs<br>" +
-					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+					"效果 = IDMult = MultpP^effPcs<br>" +
+					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID5cost() },
 			canAfford: function () { return ADL_infPoints().gte(ADL_ID5cost()) },
@@ -8107,8 +8111,8 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
-					"效果 = MultpP^effPcs<br>" +
-					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+					"效果 = IDMult = MultpP^effPcs<br>" +
+					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID6cost() },
 			canAfford: function () { return ADL_infPoints().gte(ADL_ID6cost()) },
@@ -8125,8 +8129,8 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
-					"效果 = MultpP^effPcs<br>" +
-					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+					"效果 = IDMult = MultpP^effPcs<br>" +
+					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID7cost() },
 			canAfford: function () { return ADL_infPoints().gte(ADL_ID7cost()) },
@@ -8143,8 +8147,8 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
-					"效果 = MultpP^effPcs<br>" +
-					"产量 = amt × 效果 × 2.5（不吃 Tickspeed）"
+					"效果 = IDMult = MultpP^effPcs<br>" +
+					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID8cost() },
 			canAfford: function () { return ADL_infPoints().gte(ADL_ID8cost()) },
@@ -8202,7 +8206,7 @@ addLayer("inf", {
 						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.5×effPcs^0.25)、价格 (1+costPcs)^(1+costPcs^0.75)；" +
 						"IPB1.2 底数 ×(1+0.25×effPcs^0.5)、价格 10^(costPcs²)；IPB1.3 IP gain ×2^effPcs、价格 16^(costPcs^1.1)。<br>" +
 						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)；" +
-						"IDmult = MultpP^effPcs；产量 = amt × IDmult × 2.5；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^4）。" +
+						"IDmult = MultpP^effPcs；产量 = amt × IDmult；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^4）。" +
 						"</div>"
 				}],
 				"blank",

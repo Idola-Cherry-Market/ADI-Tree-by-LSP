@@ -169,7 +169,7 @@ function ADL_ui_text_inf() {
 		"例：反物质 1e300、NG 0 点 → 10^(300÷300) = 10 IP；有 1 NG 点 → 10^(300÷320) ≈ 8.66 IP。<br><br>" +
 		"<b>无限维度（ID1–ID8）</b><br>" +
 		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
-		"IDmult = MultpP^effPcs；产量 = amt × IDmult × 2.5（不吃 Tickspeed）<br>" +
+		"IDmult = MultpP^effPcs；产量 = amt × IDmult（不吃 Tickspeed）<br>" +
 		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^4<br>" +
 		"8 组数值照旧版；旧版还乘 Rep / IC 奖励因子，重建版对应层仍是占位 → 暂不接。<br>" +
 		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br><br>" +

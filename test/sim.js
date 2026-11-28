@@ -804,10 +804,10 @@ if (gameLayers.length === 0) {
   // 链式生产：ID8→…→ID2→ID1→power；不吃 Tickspeed
   for (let i = 1; i <= 8; i++) { p.inf.buyables[20 + i] = new Decimal(0); p.inf["idAmt" + i] = new Decimal(0); }
   p.inf.power = new Decimal(0);
-  p.a.buyables[31] = new Decimal(5);              // Tickspeed 有值，ID 产量仍只用固定速度 2.5
+  p.a.buyables[31] = new Decimal(5);              // Tickspeed 有值，ID 产量仍不吃 Tickspeed
   p.inf["idAmt2"] = new Decimal(10);
   sandbox.ADL_idProduce(2);                       // diff = 2s
-  const id2Gain = new Decimal(10).times(2.5).times(2);   // ID2 的 IDmult=1（零级）
+  const id2Gain = new Decimal(10).times(2);       // 产量 = amt × IDMult（ID2 零级 IDMult=1）
   if (!sandbox.ADL_idAmt(1).sub(id2Gain).abs().lt(1e-6)) {
     fails.push("ID2 产 ID1 应为 " + id2Gain.toString() + "，实为 " + sandbox.ADL_idAmt(1).toString());
   }
@@ -815,8 +815,8 @@ if (gameLayers.length === 0) {
   p.inf["idAmt1"] = new Decimal(4);
   p.inf["idAmt2"] = new Decimal(0);
   sandbox.ADL_idProduce(1);
-  if (!sandbox.ADL_infPower().sub(10).abs().lt(1e-6)) {
-    fails.push("ID1 产 power 应为 4×1×2.5=10，实为 " + sandbox.ADL_infPower().toString());
+  if (!sandbox.ADL_infPower().sub(4).abs().lt(1e-6)) {
+    fails.push("ID1 产 power 应为 4×1=4，实为 " + sandbox.ADL_infPower().toString());
   }
 
   // powerMult = max(1,power)^4，且乘进 AD 倍率

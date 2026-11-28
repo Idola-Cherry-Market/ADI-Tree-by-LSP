@@ -104,7 +104,7 @@
 | 计数频率强化 | Tickspeed Boost | TB | `player.a.buyables[34]` | 不产出、没有 MultpP；效果把 Tkspd 的**有效购买数**加上 `8×TB + 20×TB^0.75` |
 | 新游戏点 | New Game Point | NG | `player.ng.points`（ng 层原生资源，`type:"static"`） | NG 重置的产物，每次 +1（引擎 `doReset("ng")` + `addPoints`）；**永不减少**（用途待 YG 给定） |
 | 无限点数 | Infinity Point | IP | `player.inf.points` | 无限重置的产物 = `10^(log10(当前反物质) ÷ (300+20×NG点))`；**NG 会清掉**（层级链 NG > I > AM）；用途待 YG 给定 |
-| 无限维度 | Infinity Dimension | ID1–ID8 | 数量 `player.inf.idAmt1…idAmt8`；购买次数 `player.inf.buyables[21–28]` | 花 IP 购买；链式生产 Infinity Power；产量 = amt × IDmult × 2.5 |
+| 无限维度 | Infinity Dimension | ID1–ID8 | 数量 `player.inf.idAmt1…idAmt8`；购买次数 `player.inf.buyables[21–28]` | 花 IP 购买；链式生产 Infinity Power；产量 = amt × IDmult |
 | Infinity Power | Infinity Power | IPW / power | `player.inf.power` | ID 链的产物；ADMult × `max(1,power)^4`（旧版数值）；无限重置清零 |
 | 无限升级 | Infinity Buyable | IPB1.1–1.3 | `player.inf.buyables[11–13]` | 花 IP 购买；分别改 DBMult 底数 / ADMult 底数 / IP gain |
 | 无限升级 | Infinity Upgrade | IU1.1–3.3 | `player.inf.upgrades[11–19]`（`11/12/13`、`21/22/23`、`31/32/33`） | 固定 IP 价格、一次性买断；9 项效果见 3.0.2 |
@@ -204,7 +204,7 @@
 | `ADL_doInfReset()` | 兼容入口：转发引擎原生 `doReset("inf")` | `js/layers/core.js` |
 | `ADL_ID<n>cost()` / `ADL_ID<n>mult()` | 各维价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)` / 效果 `MultpP^effPcs`（n=1…8） | `js/layers/core.js` |
 | `ADL_idCost(i)` / `ADL_idMult(i)` / `ADL_dimCost(i)` | 无限维度价格/倍率分发（i=1…8） | `js/layers/core.js` |
-| `ADL_idAmt(i)` / `ADL_idProd(i)` / `ADL_idProduce(diff)` / `ADL_buyId(i)` | 无限维度数量 amt / 单维产量 `amt × IDmult × 2.5` / 链式生产 / 购买 | `js/layers/core.js` |
+| `ADL_idAmt(i)` / `ADL_idProd(i)` / `ADL_idProduce(diff)` / `ADL_buyId(i)` | 无限维度数量 amt / 单维产量 `amt × IDmult` / 链式生产 / 购买 | `js/layers/core.js` |
 | `ADL_infPower()` / `ADL_powerMult()` | Infinity Power 读数 / AD 倍率 `max(1,power)^4` | `js/layers/core.js` |
 | `ADL_ipb11Effect()` / `ADL_ipb11Cost()` | IPB1.1 效果 `1+0.5×effPcs^0.25`（DBMult 底数倍率）/ 价格 `(1+costPcs)^(1+costPcs^0.75)` | `js/layers/core.js` |
 | `ADL_ipb12Effect()` / `ADL_ipb12Cost()` | IPB1.2 效果 `1+0.25×effPcs^0.5`（ADMult 底数倍率）/ 价格 `10^(costPcs²)` | `js/layers/core.js` |
