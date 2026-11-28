@@ -1,4 +1,4 @@
-# ADI-Tree-by-LSP · 常驻速览（v0.1.52）
+# ADI-Tree-by-LSP · 常驻速览（v0.1.54）
 
 > TMT 增量游戏。仓库 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
 > **本文件是给 AI 的常驻上下文（约 3k tokens）。** 完整交接文档在 `docs/HANDOFF-full.md`，只在下面「按需查阅」表指到的场景里读对应小节，**不要整份塞进上下文**。
@@ -75,7 +75,7 @@
 | PU0.2 (1.79e308) | 买断 | — | 全维 × `√log10(历史最高反物质)` |
 | NG 重置 | **已购买 PU 数 ≥ 需求数**（初值 2，每次 NG 后 += 本次新解锁 PU 数；待定价 PU 也计入） | 除 `stat`/`pu`/`ng`/`auto` 外所有已注册层 | +1 NG 点（`ADL_NG_GAIN=1`，只增不减） |
 | NG 里程碑 1 | 1 NG 点 | — | 显示 `inf`/`rep`/`ic`；启用 Nerf1.1 / Nerf1.2；显示 PU1.1 / PU1.2 |
-| Nerf1.1 | 里程碑 1 后自动 | — | AD Basecost × `(3×5^i)^(1+0.5NG点)`（i=维度序号）；TS Basecost × `4^(1+0.5NG点)` |
+| Nerf1.1 | 里程碑 1 后自动 | — | AD Basecost × `(5×2^i)^(0.5+0.5NG点)`（i=维度序号）；TS Basecost × `3^(0.5+0.5NG点)` |
 | Nerf1.2 | 里程碑 1 后自动 | — | `IP = 10^(log10(当前反物质)/(300+20·NG点))` |
 | 无限 I | 当前 AM ≥ **1.79e308** | 原生 `doReset("inf")` → `ADL_onInfPrestige()`：`a` 层全部 + 反物质归 0（不动 `ch`） | IP（同 Nerf1.2 公式，引擎 addPoints 入账） |
 | 无限维度 ID1–ID8 | 花 IP 买，8 组数值照旧版 v0.1.20 | 无限重置时等级保留、数量回 pcs、power 清 0 | `IDcost = start × base^pricePcs × scale^((pricePcs/5)^1.7)`；效果 `IDMult = multpP^effPcs × (lg(10+Rep))^3`；产量 `amt × IDMult`；ID8→…→ID1→Infinity Power，AD 倍率 × `max(1,power)^4` |

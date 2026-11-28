@@ -130,7 +130,7 @@ addLayer("a", {
 					"花费 A8D；重置 <b>DB 及 DB 之前</b>的一切（维度 / Tkspd / DS / DB 次数 / 反物质）<br>" +
 					"会被星系重置<br>" +
 					"TBcost = 2 + 2 × costpcs + (1 + 0.1 × costpcs)^2<br>" +
-					"第一效果：Tkspd 有效数量 +8 × TB 有效数量<br>" +
+					"第一效果：Tkspd 有效数量 +4 × TB 有效数量<br>" +
 					"第二效果：Tkspd 有效数量 +20 × TB 有效数量^0.75<br>" +
 					"已买 " + formatWhole(ADL_tbPcs()) + " 次"
 			},

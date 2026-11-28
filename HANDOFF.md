@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.53`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.54`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -57,7 +57,7 @@
 - 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
 - **「乘方」步指什么（定稿）**：**按有没有底数判断**。
   · **任何有底数（指数是稳定函数 / 变量）的幂 → 乘除步**：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、
-    `Basescale^((pcs÷5)^1.7)`、`2.5^effpcs`、`1.01^G`、`12×TB^0.75`、`0.01×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(3×5^序号)^(1+0.5NG点)`、`4^(1+0.5NG点)`。
+    `Basescale^((pcs÷5)^1.7)`、`2.5^effpcs`、`1.01^G`、`12×TB^0.75`、`0.01×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`、`3^(0.5+0.5NG点)`。
   · **乘方步只留给「没有底数、对最终结果生效」的乘方**（`v = 某整体.pow(x)`）——**本项目目前一处都没有，所以乘方步全空**。
   · 幂属于某个加数的内部构成时归**加减**：DB / 星系 / TB 价格里的 `(1 + Scalebase×costpcs)^2` 就是这种。
   sim 有源码级自检：扫描每一处「第三步：乘方」标记，其后函数体里不得出现 `.pow(`（全项目 34 段检查通过）；
@@ -151,7 +151,7 @@
   - **重置范围**：**DB 及 DB 之前的一切** —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数。
     层级顺序：`DS < DB < TB < 星系`。**会被星系重置**（G 的重置范围含 TB）。
   - **没有 MultpP**；效果直接加在 **Tkspd 的有效购买数**上：
-    `第一效果 = 8 × TB有效购买数`、`第二效果 = 20 × (TB有效购买数)^0.75`，
+    `第一效果 = 4 × TB有效购买数`、`第二效果 = 12 × (TB有效购买数)^0.75`，
     所以 `Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd有效购买数 + 第一效果 + 第二效果)`（见 `ADL_tsEffPcs` / `ADL_tsMult`）。
   - **按钮上显示总效果**（`ADL_tbEffect` = 第一 + 第二效果），另显示等级与价格。
   - 函数：`ADL_tbPcs` / `ADL_tbEffPcs` / `ADL_tbCost` / `ADL_tbEff1` / `ADL_tbEff2` / `ADL_tbEffect` / `ADL_tsEffPcs` / `ADL_canBuyTB` / `ADL_buyTB` / `ADL_doTBReset`；
@@ -187,7 +187,7 @@ NG 点只增不减 → 里程碑永久。
 |---|---|---|
 | 1 | **1 NG 点** | ① `inf` / `rep` / `ic` 三层开始显示（`layerShown` 接 `ADL_ngMilestone1`）<br>② **Nerf1.1 / Nerf1.2 开始生效**<br>③ **PU1.1 / PU1.2 开始显示**（`unlocked:  => ADL_ngMilestone1`） |
 
-- **Nerf1.1**：`AD 的 Basecost × (3 × 5^序号)^(1 + 0.5 × NG点)`（序号 = 维度序号 A1D=1…A8D=8）；`Tickspeed 的 Basecost × 4^(1 + 0.5 × NG点)`（`ADL_nerf11TsMult()`）。
+- **Nerf1.1**：`AD 的 Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)`（序号 = 维度序号 A1D=1…A8D=8）；`Tickspeed 的 Basecost × 3^(0.5 + 0.5 × NG点)`（`ADL_nerf11TsMult()`）。
   函数 `ADL_nerf11Mult(i)`，被 8 个 `ADL_A<n>Dcost` 各乘一次（乘在 Basecost 上，再整体 ^costpcs）；未达成里程碑 → ×1。
 - **Nerf1.2**：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))`，函数 `ADL_infIPGain`；
   常量 `ADL_INF_IPGainBase`(300) / `ADL_INF_IPGainNGCoef`(20)。**无限层还没实装 → 该函数暂无调用点**，等无限重置落地时直接拿它当 IP 收益。
@@ -280,7 +280,7 @@ NG 点只增不减 → 里程碑永久。
 - **C9C Ts 有效数 ×0.5（不取整）；C9B Ts MultpP +0.02 + 自动 Ts**
 - **C10C DB 效果失效，AD 价格 ÷ DBMult^2；C10B DB 保留当前反物质 + 自动 DB**
 - **C11C 星系效果 ×0.2；C11B 星系第一效果系数 +0.01 + 自动星系**
-- **C12C TB 第一效果 ×0、第二效果系数 −15；C12B TB 保留 DB 数量 + 自动 TB**
+- **C12C TB 第一效果 ×0、第二效果系数 −6；C12B TB 保留 DB 数量 + 自动 TB**
 - **C13C 偶数 AD 倍率 ×0、奇数维度链式生成、IU 全失效；C13B 被动 IP = 可获IP×0.02/(lg(100+可获IP))^0.5 + 无限次数 = DB峰值^0.75**
 - 自动购买 `ADL_autoTick(diff)` 在 `a.update` 每 0.25s 一轮；DB > TB > G 优先级。挑战判定：`ADL_c(n)`（进行中）/ `ADL_chDone(n)`（完成）。
 - **自动化界面**：完成 C1B–C13B / IC1B–IC8B 时 `onComplete → ADL_unlockAuto(n)`（IC2 额外解锁自动 DS），解锁存 `player.auto.owned`、开关存 `player.auto.enabled`（默认开）；共 22 个开关，`auto` 层在 `ADL_NG_KEEP_LAYERS` 中，NG 不重置。判定改读 `ADL_autoActive(n)`；挑战倍率奖励仍读 `ADL_chDone(n)` / `ADL_icDone(n)`，NG 后失效。C13B 被动 IP 属自动化（只看开关），无限次数增加才是挑战奖励。
@@ -379,7 +379,7 @@ NG 点只增不减 → 里程碑永久。
 | NG 点 / 重置范围 / 门槛 / 执行 | `ADL_ngPoints` · `ADL_ngResetLayers` · `ADL_canNG` · `ADL_doNGReset` | core.js NG 段 |
 | NG 门槛要买哪些 PU / 还差哪些 | `ADL_puGateIds` · `ADL_ngMissingPUs` | core.js NG 段 |
 | NG 里程碑 1 判定 | `ADL_ngMilestone1`（常量 `ADL_NG_MILESTONE_1` = 1 NG 点） | core.js NG 段 |
-| Nerf1.1 倍率（Basecost 放大） | `ADL_nerf11Mult(i)`（AD = (3×5^序号)^(1+0.5NG点)）/ `ADL_nerf11TsMult()`（TS = 4^(1+0.5NG点)）；未达里程碑 ×1 | core.js NG 段 |
+| Nerf1.1 倍率（Basecost 放大） | `ADL_nerf11Mult(i)`（AD = (5×2^序号)^(0.5+0.5NG点)）/ `ADL_nerf11TsMult()`（TS = 3^(0.5+0.5NG点)）；未达里程碑 ×1 | core.js NG 段 |
 | Nerf1.2 IP 收益 | `ADL_infIPGain`；常量 `ADL_INF_IPGainBase`(300) · `ADL_INF_IPGainNGCoef`(20) | core.js NG 段 |
 | IP 点数 / 收益 / 门槛 / 范围 / 执行 | `ADL_infPoints` · `ADL_infGain` · `ADL_canInf` · `ADL_onInfPrestige` · `ADL_doInfReset`（转发） | core.js 无限段 |
 | 复制品数量 / 价格 / 间隔 / 能力 / 倍率 / tick / 购买 | `ADL_repAmt` · `ADL_repCost(id)` · `ADL_repInterval` · `ADL_repPower` · `ADL_repMult` · `ADL_repTick(diff)` · `ADL_buyRep(id)` | core.js 复制品段 |

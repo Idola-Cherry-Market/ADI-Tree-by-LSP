@@ -54,7 +54,7 @@ function ADL_ui_text_ng() {
 		"· <b>1 NG 点</b>：TB/无限（I）/ 复制品（Rep）/ 无限挑战（IC）开始显示；" +
 		"Nerf1.1、Nerf1.2 开始生效；PU1.1、PU1.2 开始显示。<br><br>" +
 		"<b>Nerf（削弱）</b><br>" +
-		"Nerf1.1：AD 的 Basecost × (3 × 5^序号)^(1 + 0.5 × NG点)；Tickspeed Basecost × 4^(1 + 0.5 × NG点)<br>" +
+		"Nerf1.1：AD 的 Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)；Tickspeed Basecost × 3^(0.5 + 0.5 × NG点)<br>" +
 		"　—— 序号 = 维度序号（A1D = 1 … A8D = 8）<br>" +
 		"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
 		"两者都在「1 NG 点」里程碑后生效<br><br>" +
@@ -103,7 +103,7 @@ function ADL_ui_text_a() {
 		"（同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速）<br><br>" +
 		"<b>价格</b><br>" +
 		"A[n]Dcost = Startcost × (Basecost × Nerf1.1倍率)^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
-		"Nerf1.1倍率 = AD (3 × 5^序号)^(1 + 0.5 × NG点)、Tickspeed 4^(1 + 0.5 × NG点)（里程碑后生效，未生效 = ×1）<br>" +
+		"Nerf1.1倍率 = AD (5 × 2^序号)^(0.5 + 0.5 × NG点)、Tickspeed 3^(0.5 + 0.5 × NG点)（里程碑后生效，未生效 = ×1）<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
 		"<b>维度提升（DB）</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +
@@ -115,8 +115,8 @@ function ADL_ui_text_a() {
 		"TBcost = 2 + 2 × costpcs + (1 + 0.1 × costpcs)^2<br>" +
 		"重置：<b>DB 及 DB 之前</b><br>" +
 		"会被<b>星系</b>重置<br>" +
-		"　第一效果 = 8 × TB有效购买数<br>" +
-		"　第二效果 = 20 × (TB有效购买数)^0.75<br>" +
+		"　第一效果 = 4 × TB有效购买数<br>" +
+		"　第二效果 = 12 × (TB有效购买数)^0.75<br>" +
 		"　按钮上显示两者之和（总效果）<br><br>" +
 		"<b>星系（G）</b><br>" +
 		"花费：A8D；重置之前所有内容（含 TB）<br>" +
@@ -153,7 +153,7 @@ function ADL_ui_text_ch() {
 		"<b>C9C</b> Ts 有效数量 ×0.5（不取整）　|　<b>C9B</b> 自动 Ts；Ts MultpP +0.02<br>" +
 		"<b>C10C</b> DB 效果失效，AD 价格 ÷ DBMult^2　|　<b>C10B</b> 自动 DB；DB 保留当前反物质数量<br>" +
 		"<b>C11C</b> 星系效果 ×0.2　|　<b>C11B</b> 自动星系；星系第一效果系数 +0.01<br>" +
-		"<b>C12C</b> TB 第一效果 ×0、第二效果系数 −15　|　<b>C12B</b> 自动 TB；TB 保留 DB 数量<br>" +
+		"<b>C12C</b> TB 第一效果 ×0、第二效果系数 −6　|　<b>C12B</b> 自动 TB；TB 保留 DB 数量<br>" +
 		"<b>C13C</b> 偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效　|　<b>C13B</b> 被动 IP = 可获IP×0.02/(lg(100+可获IP))^0.5；无限次数 = DB峰值^0.75（保底 1）<br>" +
 		"</div>"
 }

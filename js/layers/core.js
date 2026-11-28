@@ -215,7 +215,7 @@ const ADL_CH_INFO = {
 	33: { name: "c9", desc: "Tickspeed 有效数量 ×0.5（不取整）", reward: "自动 Tickspeed；Tickspeed MultpP +0.02" },
 	41: { name: "c10", desc: "DB 效果失效，AD 价格 ÷ DBMult^2", reward: "自动 DB；DB 保留当前反物质数量" },
 	42: { name: "c11", desc: "星系效果 ×0.2", reward: "自动星系；星系第一效果系数 +0.01" },
-	43: { name: "c12", desc: "TB 第一效果 ×0、第二效果系数 −15", reward: "自动 TB；TB 保留 DB 数量" },
+	43: { name: "c12", desc: "TB 第一效果 ×0、第二效果系数 −6", reward: "自动 TB；TB 保留 DB 数量" },
 	51: { name: "c13", desc: "偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效", reward: "被动 IP/秒 + 无限次数获取（DB 峰值）" },
 }
 const ADL_CHALLENGES = {
@@ -920,7 +920,7 @@ function ADL_tsCost() {
 	let v = new Decimal(0).add(ADL_Tkspd_Startcost)
 
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADL_Tkspd_Basecost.times(ADL_nerf11TsMult()).pow(costpcs))   // Nerf1.1：TS Basecost ×4^(1+0.5×NG点)
+	v = v.times(ADL_Tkspd_Basecost.times(ADL_nerf11TsMult()).pow(costpcs))   // Nerf1.1：TS Basecost ×3^(0.5+0.5×NG点)
 	v = v.times(ADL_Tkspd_Basescale.pow(costpcs.div(5).pow(1.7)))
 	v = v.times(ADL_iu31Effect())   // IU3.1：价格 ÷(log10(100+AM))^2
 
@@ -1525,8 +1525,8 @@ function ADL_buyG() {
 //       保留 TB 自己、星系、献祭次数。→ 层级顺序：DS < DB < TB < 星系
 //   · **会被星系（G）重置**（G 的重置范围含 TB）
 //   · **没有 MultpP**；效果直接加在「Tkspd 的有效购买数」上：
-//       第一效果 = 8 × TB 有效购买数
-//       第二效果 = 20 × (TB 有效购买数)^0.75
+//       第一效果 = 4 × TB 有效购买数
+//       第二效果 = 12 × (TB 有效购买数)^0.75
 //       Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd 有效购买数 + 第一效果 + 第二效果)
 // ============================================================
 
@@ -1562,7 +1562,7 @@ function ADL_tbCost() {
 	return v
 }
 
-// 第一效果 = 8 × TB 有效购买数
+// 第一效果 = 4 × TB 有效购买数
 function ADL_tbEff1() {
 	if (ADL_c(12)) return new Decimal(0)   // C12C：第一效果失效
 	const tb = ADL_tbEffPcs()
@@ -1936,27 +1936,27 @@ function ADL_ngMilestone1() {
 // 注意：Nerf 编号与 PU 编号是两套东西（Nerf1.1 ≠ PU1.1）。
 
 // Nerf1.1：**AD / Tickspeed 的 Basecost 变大**
-//   AD Basecost'  = Basecost × (3 × 5^序号)^(1 + 0.5 × NG点)，序号 = 维度序号（A1D = 1 … A8D = 8）
-//   Ts Basecost'  = Basecost × 4^(1 + 0.5 × NG点)
+//   AD Basecost'  = Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)，序号 = 维度序号（A1D = 1 … A8D = 8）
+//   Ts Basecost'  = Basecost × 3^(0.5 + 0.5 × NG点)
 //   未达成里程碑 → ×1（= Nerf 未生效，价格与原来完全一致）
 function ADL_nerf11Mult(i) {
 	if (!ADL_ngMilestone1()) return new Decimal(1)
 
-	// —— 第一步：加减（3 × 5^序号）——
-	let v = new Decimal(0).add(new Decimal(3).times(new Decimal(5).pow(i)))
+	// —— 第一步：加减（5 × 2^序号）——
+	let v = new Decimal(0).add(new Decimal(5).times(new Decimal(2).pow(i)))
 
-	// —— 第二步：乘除（底数 v、指数 1 + 0.5×NG点 —— 有底数的幂归乘除）——
-	v = v.pow(new Decimal(1).add(ADL_ngPoints().times(0.5)))
+	// —— 第二步：乘除（底数 v、指数 0.5 + 0.5×NG点 —— 有底数的幂归乘除）——
+	v = v.pow(new Decimal(0.5).add(ADL_ngPoints().times(0.5)))
 
 	// —— 第三步：乘方（暂无）——
 
 	return v
 }
 
-// Tickspeed 的 Nerf1.1 Basecost 倍率：4^(1 + 0.5 × NG点)
+// Tickspeed 的 Nerf1.1 Basecost 倍率：3^(0.5 + 0.5 × NG点)
 function ADL_nerf11TsMult() {
 	if (!ADL_ngMilestone1()) return new Decimal(1)
-	return new Decimal(4).pow(new Decimal(1).add(ADL_ngPoints().times(0.5)))
+	return new Decimal(3).pow(new Decimal(0.5).add(ADL_ngPoints().times(0.5)))
 }
 
 // Nerf1.2：**降低 IP 获取**

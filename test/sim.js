@@ -590,15 +590,15 @@ if (gameLayers.length === 0) {
     fails.push("1 NG 点后 PU1.1/PU1.2 应显示");
   }
 
-  // Nerf1.1：1 NG 点时 AD 倍率 = (3×5^n)^(1+0.5)，Ts 倍率 = 4^(1+0.5)
-  const nerf1 = new Decimal(15).pow(1.5);
+  // Nerf1.1：1 NG 点时 AD 倍率 = (5×2^n)^(0.5+0.5)=5×2^n，Ts 倍率 = 3^(0.5+0.5)=3
+  const nerf1 = new Decimal(10).pow(1);
   if (!sandbox.ADL_nerf11Mult(1).sub(nerf1).abs().lt(1e-6)) {
-    fails.push("Nerf1.1 序号 1（NG=1）应为 15^1.5，实为 " + sandbox.ADL_nerf11Mult(1).toString());
+    fails.push("Nerf1.1 序号 1（NG=1）应为 10^1，实为 " + sandbox.ADL_nerf11Mult(1).toString());
   }
-  if (!sandbox.ADL_nerf11Mult(8).sub(new Decimal(3 * Math.pow(5, 8)).pow(1.5)).abs().lt(1e-3)) {
-    fails.push("Nerf1.1 序号 8（NG=1）应为 (3×5^8)^1.5，实为 " + sandbox.ADL_nerf11Mult(8).toString());
+  if (!sandbox.ADL_nerf11Mult(8).sub(new Decimal(5 * Math.pow(2, 8)).pow(1)).abs().lt(1e-3)) {
+    fails.push("Nerf1.1 序号 8（NG=1）应为 (5×2^8)^1，实为 " + sandbox.ADL_nerf11Mult(8).toString());
   }
-  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 15^1.5)^2 × 2^((2÷5)^1.7)
+  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 10^1)^2 × 2^((2÷5)^1.7)
   p.a.buyables[11] = new Decimal(2);
   const nerfA1 = new Decimal(10)
     .times(new Decimal(100).times(nerf1).pow(2))
@@ -607,14 +607,14 @@ if (gameLayers.length === 0) {
     fails.push("Nerf1.1 生效后 A1D 价格应为 " + nerfA1.toString() + "，实为 " + sandbox.ADL_A1Dcost().toString());
   }
   p.a.buyables[11] = new Decimal(0);
-  // Tickspeed 的 Basecost 也吃 Nerf1.1：NG=1 时 ×4^1.5=8（costpcs=1 → 价格比 8 倍）
-  if (!sandbox.ADL_nerf11TsMult().sub(8).abs().lt(1e-9)) fails.push("Nerf1.1：Ts Basecost 倍率 NG=1 应为 8，实为 " + sandbox.ADL_nerf11TsMult().toString());
+  // Tickspeed 的 Basecost 也吃 Nerf1.1：NG=1 时 ×3^1=3（costpcs=1 → 价格比 3 倍）
+  if (!sandbox.ADL_nerf11TsMult().sub(3).abs().lt(1e-9)) fails.push("Nerf1.1：Ts Basecost 倍率 NG=1 应为 3，实为 " + sandbox.ADL_nerf11TsMult().toString());
   p.a.buyables[31] = new Decimal(1);
   const tsNerfOn = sandbox.ADL_tsCost().toNumber();
   p.ng.points = new Decimal(0);
   const tsNerfOff = sandbox.ADL_tsCost().toNumber();
   p.ng.points = new Decimal(1);
-  if (Math.abs(tsNerfOn / tsNerfOff - 8) > 1e-6) fails.push("Nerf1.1 应让 Tkspd 价格 ×8（NG=1、costpcs=1）");
+  if (Math.abs(tsNerfOn / tsNerfOff - 3) > 1e-6) fails.push("Nerf1.1 应让 Tkspd 价格 ×3（NG=1、costpcs=1）");
   p.a.buyables[31] = new Decimal(0);
 
   // Nerf1.2：NG=1 时 IP gain = 10^(log10(1e300) ÷ 320)，比 NG=0 时低（= 削弱）

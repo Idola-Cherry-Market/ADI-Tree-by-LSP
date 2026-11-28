@@ -87,7 +87,7 @@
 
 | 编号 | 生效条件 | 削弱对象 / 效果 |
 |---|---|---|
-| Nerf1.1 | **1 NG 点里程碑** | **AD / Tickspeed 的 Basecost 变大**：AD `Basecost' = Basecost × (3 × 5^序号)^(1 + 0.5 × NG点)`（序号 A1D=1…A8D=8，`ADL_nerf11Mult(i)`）；Tickspeed `Basecost' = Basecost × 4^(1 + 0.5 × NG点)`（`ADL_nerf11TsMult()`）；未达成里程碑 = ×1 |
+| Nerf1.1 | **1 NG 点里程碑** | **AD / Tickspeed 的 Basecost 变大**：AD `Basecost' = Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)`（序号 A1D=1…A8D=8，`ADL_nerf11Mult(i)`）；Tickspeed `Basecost' = Basecost × 3^(0.5 + 0.5 × NG点)`（`ADL_nerf11TsMult()`）；未达成里程碑 = ×1 |
 | Nerf1.2 | **1 NG 点里程碑**（NG = 0 时公式自动退化为原式） | **降低 IP 获取**：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))`。取值为 `ADL_infIPGain()`；⚠️ 无限层（`inf`）尚未实装，此函数暂无调用点 |
 
 约定：Nerf 是「NG 解锁的削弱」，编号与 PU 不同源（`Nerf1.1` 与 `PU1.1` 是两套）。削弱对象与公式由 YG 给，实现时只改 core.js 对应函数体 + 把结果接进目标公式。
@@ -195,7 +195,7 @@
 | `ADL_ngMilestone1()` | 是否达成「1 NG 点」里程碑（= NG 点 ≥ 1） | `js/layers/core.js` |
 | `ADL_puUnlockedIds()` / `ADL_ngRequiredPUs()` / `ADL_ngPurchasedPUs()` / `ADL_ngMissingPUs()` | 已解锁 PU / 需求数 / 已购买数 / 还差哪些 | `js/layers/core.js` |
 | `ADL_puGateIds()` | 已定价 PU 列表（工具函数，NG 门槛不再用它） | `js/layers/core.js` |
-| `ADL_nerf11Mult(i)` / `ADL_nerf11TsMult()` | AD `(3×5^序号)^(1+0.5NG点)` / TS `4^(1+0.5NG点)`（未达里程碑 ×1） | `js/layers/core.js` |
+| `ADL_nerf11Mult(i)` / `ADL_nerf11TsMult()` | AD `(5×2^序号)^(0.5+0.5NG点)` / TS `3^(0.5+0.5NG点)`（未达里程碑 ×1） | `js/layers/core.js` |
 | `ADL_infPoints()` | IP（无限点数，读 `player.inf.points`） | `js/layers/core.js` |
 | `ADL_infGain()` | 本次无限可得 IP（= `ADL_infIPGain()`） | `js/layers/core.js` |
 | `ADL_canInf()` | 无限门槛：当前反物质 ≥ `ADL_INF_THRESHOLD`（1.79e308） | `js/layers/core.js` |
@@ -234,7 +234,7 @@
 
 - **任何拥有底数（以及稳定函数 / 变量作指数）的幂，都写在乘除处**。
   例：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、`Basescale^((pcs÷5)^1.7)`、
-  `2.5^effpcs`、`1.01^G`、`12×TB^0.5`、`0.01×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(3×5^序号)^(1+0.5NG点)`。
+  `2.5^effpcs`、`1.01^G`、`12×TB^0.75`、`0.01×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`。
 - **放在乘方处的幂没有底数 / 函数 / 变量，而是对整个最终结果生效**（`v = 某整体.pow(x)`）。
   **本项目目前没有这种公式，所以所有「第三步：乘方」都是空的。**
 - 乘除只作用于某个加减来源时写在**加减**处；幂属于某个加减来源的内部构成时也写在**加减**处
