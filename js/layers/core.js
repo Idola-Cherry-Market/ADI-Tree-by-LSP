@@ -130,13 +130,13 @@ function ADL_c3Penalty() {
 }
 
 const ADL_CH_INFO = {
-	11: { name: "c1", desc: "A1D 数量 ^0.5、A1D 效果数量 ×0.5", reward: "自动 A1D；AD Startcost ÷ 4^完成数" },
+	11: { name: "c1", desc: "A1D 数量（按 effPcs）^0.5、A1D 效果数量 ×0.5", reward: "自动 A1D；AD Startcost ÷ 4^完成数" },
 	12: { name: "c2", desc: "AD 倍率 ÷ 3^序号", reward: "自动 A2D；AD 倍率 ×(1+DB×0.1+TB×0.25+G×1.5)^2" },
 	13: { name: "c3", desc: "买维度 / Tickspeed 后倍率降至 0.1%，每秒 +0.1%", reward: "自动 A3D；AD 倍率 ×(1+0.1×本次无限秒数)" },
 	21: { name: "c4", desc: "维度 MultpP^0.75", reward: "自动 A4D；AD MultpP +0.1" },
 	22: { name: "c5", desc: "AD 价格的 costPcs ×1.25", reward: "自动 A5D；AD Basecost ×0.95" },
 	23: { name: "c6", desc: "A7D/A8D 倍率 ×0；DB/星系改吃 A6D 且价格 ×2", reward: "自动 A6D；DB/TB/G Basecost ×0.95" },
-	31: { name: "c7", desc: "奇数维度数量 ^0.75、效果数量 ×0.5", reward: "自动 A7D；AD 倍率 ×(lg(100+AD数量))^2" },
+	31: { name: "c7", desc: "奇数维度数量（按 effPcs）^0.75、效果数量 ×0.5", reward: "自动 A7D；AD 倍率 ×(lg(100+AD数量))^2" },
 	32: { name: "c8", desc: "DB/星系失效；献祭 = 现倍率 × 获得倍率", reward: "自动 A8D；献祭倍率 ×(1+献祭前 A8D 有效数量)^3" },
 	33: { name: "c9", desc: "Tickspeed 有效数量 ×0.5（不取整）", reward: "自动 Tickspeed；Tickspeed MultpP +0.02" },
 	41: { name: "c10", desc: "DB 效果失效，改为以 ^2 降低维度价格", reward: "自动 DB；DB 保留当前反物质数量" },
@@ -756,9 +756,8 @@ function ADL_addProdAmt(i, x) {
 }
 function ADL_dimAmt(i) {
 	if (i < 1 || i > ADL_DIM_COUNT) return new Decimal(0)
-	// 数量读原始 pcs（不是 effPcs）：C1C/C7C 会改 effPcs，数量不能被重复打折
-	let v = ADL_pcs("a", ADL_dimBuyableId(i)).add(ADL_dimProdAmt(i))
-	if (ADL_iuOn(21)) v = v.add(ADL_iu21Effect())   // IU2.1：效果数量加成同样计入数量
+	// 数量读效果 pcs（YG 2026-11-28 定）：C1C/C7C 的数量与效果数量都走 effPcs 口径
+	let v = ADL_effPcs("a", ADL_dimBuyableId(i)).add(ADL_dimProdAmt(i))
 	// C1C：A1D 数量 ^0.5；C7C：奇数维度数量 ^0.75
 	if (i === 1 && ADL_c(1)) v = v.pow(0.5)
 	if (i % 2 === 1 && ADL_c(7)) v = v.pow(0.75)

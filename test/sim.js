@@ -1078,10 +1078,10 @@ if (gameLayers.length === 0) {
   const baseEff1 = sandbox.ADL_effPcs("a", 11).toNumber();
   if (Math.abs(baseAmt1 - 4) > 1e-9 || Math.abs(baseEff1 - 4) > 1e-9) fails.push("挑战基准：A1D 数量/效果数应为 4");
 
-  // C1C：A1D 数量 ^0.5、效果数量 ×0.5
+  // C1C：A1D 数量 ^0.5、效果数量 ×0.5（数量也读 effPcs：4×0.5=2 → 2^0.5）
   p.ch.activeChallenge = 11;
   if (!sandbox.ADL_c(1)) fails.push("ADL_c(1) 应识别当前 c1");
-  if (Math.abs(sandbox.ADL_dimAmt(1).toNumber() - 2) > 1e-9) fails.push("C1C：A1D 数量应 4^0.5=2");
+  if (Math.abs(sandbox.ADL_dimAmt(1).toNumber() - Math.pow(2, 0.5)) > 1e-9) fails.push("C1C：A1D 数量应 (4×0.5)^0.5");
   if (Math.abs(sandbox.ADL_effPcs("a", 11).toNumber() - 2) > 1e-9) fails.push("C1C：A1D 效果数应 4×0.5=2");
   p.ch.activeChallenge = null;
 
@@ -1090,11 +1090,11 @@ if (gameLayers.length === 0) {
   if (Math.abs(sandbox.ADL_pricePcs("a", 11).toNumber() - 5) > 1e-9) fails.push("C5C：costPcs 应 4×1.25=5");
   p.ch.activeChallenge = null;
 
-  // C7C：奇数维度数量 ^0.75、效果数量 ×0.5（A3D pcs=4 → amt 4^0.75、eff 2）
+  // C7C：奇数维度数量 ^0.75、效果数量 ×0.5（数量也读 effPcs：A3D pcs=4 → amt (4×0.5)^0.75、eff 2）
   p.a.buyables[13] = new Decimal(4);
   p.ch.activeChallenge = 31;
   if (Math.abs(sandbox.ADL_effPcs("a", 13).toNumber() - 2) > 1e-9) fails.push("C7C：A3D 效果数应 4×0.5=2");
-  if (Math.abs(sandbox.ADL_dimAmt(3).toNumber() - Math.pow(4, 0.75)) > 1e-9) fails.push("C7C：A3D 数量应 4^0.75");
+  if (Math.abs(sandbox.ADL_dimAmt(3).toNumber() - Math.pow(2, 0.75)) > 1e-9) fails.push("C7C：A3D 数量应 (4×0.5)^0.75");
   p.ch.activeChallenge = null;
   p.a.buyables[13] = new Decimal(0);
 

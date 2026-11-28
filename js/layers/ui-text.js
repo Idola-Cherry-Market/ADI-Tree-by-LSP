@@ -152,13 +152,13 @@ function ADL_ui_text_ch() {
 		"<h3>普通挑战 C1–C13</h3>" +
 		"目标统一 <b>1.79e308 反物质</b>；进入 / 退出挑战会完整重置AM层，但不给 IP / 无限次数。<br>" +
 		"标注规则：<b>CnB</b> 完成奖励（永久）、<b>CnC</b> 进行中限制，两者不可互换。<br><br>" +
-		"<b>C1C</b> A1D 数量^0.5、效果数量 ×0.5　|　<b>C1B</b> 自动 A1D；AD Startcost ÷4^完成数<br>" +
+		"<b>C1C</b> A1D 数量（按 effPcs）^0.5、效果数量 ×0.5　|　<b>C1B</b> 自动 A1D；AD Startcost ÷4^完成数<br>" +
 		"<b>C2C</b> AD 倍率 ÷3^序号　|　<b>C2B</b> 自动 A2D；AD 倍率 ×(1+DB×0.1+TB×0.25+G×1.5)^2<br>" +
 		"<b>C3C</b> 买维度/Ts 后倍率降至 0.1%，每秒 +0.1%　|　<b>C3B</b> 自动 A3D；AD 倍率 ×(1+0.1×本次无限秒数)<br>" +
 		"<b>C4C</b> MultpP^0.75　|　<b>C4B</b> 自动 A4D；AD MultpP +0.1<br>" +
 		"<b>C5C</b> costPcs ×1.25　|　<b>C5B</b> 自动 A5D；AD Basecost ×0.95<br>" +
 		"<b>C6C</b> A7D/A8D 倍率 ×0；DB/星系改吃 A6D 且价格 ×2　|　<b>C6B</b> 自动 A6D；DB/TB/G Basecost ×0.95<br>" +
-		"<b>C7C</b> 奇数维度数量^0.75、效果数量 ×0.5　|　<b>C7B</b> 自动 A7D；AD 倍率 ×(lg(100+AD数量))^2<br>" +
+		"<b>C7C</b> 奇数维度数量（按 effPcs）^0.75、效果数量 ×0.5　|　<b>C7B</b> 自动 A7D；AD 倍率 ×(lg(100+AD数量))^2<br>" +
 		"<b>C8C</b> DB/星系失效；献祭 = 现倍率 × 获得倍率　|　<b>C8B</b> 自动 A8D；献祭倍率 ×(1+献祭前 A8D 有效数量)^3<br>" +
 		"<b>C9C</b> Ts 有效数量 ×0.5（不取整）　|　<b>C9B</b> 自动 Ts；Ts MultpP +0.02<br>" +
 		"<b>C10C</b> DB 效果失效，改以 ^2 降价　|　<b>C10B</b> 自动 DB；DB 保留当前反物质数量<br>" +
