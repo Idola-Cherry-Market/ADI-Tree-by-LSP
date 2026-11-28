@@ -81,7 +81,7 @@
   显示名统一走 `ADL_puDisplayName(id)`。
 - 买断制：买一次永久生效；DB / 星系 / 新游戏 NG 都不清 `player.pu.upgrades`。
 - 花费走引擎原生 `currencyInternalName: "points"`（反物质），价格本身会被重置掉，效果不会。
-- **NG 门槛口径**：NG 要求「已购买当前所有 PU」= 当前**已显示且已定价**的 PU（价格待定的 PU1.x 用 `cost = Infinity` 表示，不参与门槛，否则会死锁）。
+- **NG 门槛口径（v0.1.34）**：已购买 PU 数 ≥ **需求数**。需求数初值 = 当前已解锁 PU 数（2），每次 NG 后 += 本次新解锁的 PU 数（NG1 解锁 PU1.1/PU1.2 → 需求变 4）。**价格待定的 PU 也计入**（YG 2026-11-28 指定），PU1.1/1.2 给价格前会卡住第二次 NG。
 
 ### 2.3 削弱（Nerf）
 
@@ -150,10 +150,11 @@
 | `ADL_canSacrifice()` / `ADL_doSacrifice()` | 献祭条件（有 A8D 且倍率更高）/ 执行献祭 | `js/layers/core.js` |
 | `ADL_ngPoints()` | NG 点（读 `player.ng.points`，兼容旧存档 `ngPoints`） | `js/layers/core.js` |
 | `ADL_ngResetLayers()` | NG 要清哪些层（所有层 − stat/pu/ng − 树页） | `js/layers/core.js` |
-| `ADL_canNG()` | NG 重置门槛（当前无条件） | `js/layers/core.js` |
+| `ADL_canNG()` | NG 重置门槛：已购买 PU 数 ≥ 需求数 | `js/layers/core.js` |
 | `ADL_doNGReset()` | 由 `ng.onPrestige` 调用：逐层 `layerDataReset` + 反物质归 0（**不含 +1**，入账由引擎 `addPoints("ng", 1)`） | `js/layers/core.js` |
 | `ADL_ngMilestone1()` | 是否达成「1 NG 点」里程碑（= NG 点 ≥ 1） | `js/layers/core.js` |
-| `ADL_puGateIds()` / `ADL_ngMissingPUs()` | NG 门槛要买哪些 PU / 还差哪些 | `js/layers/core.js` |
+| `ADL_puUnlockedIds()` / `ADL_ngRequiredPUs()` / `ADL_ngPurchasedPUs()` / `ADL_ngMissingPUs()` | 已解锁 PU / 需求数 / 已购买数 / 还差哪些 | `js/layers/core.js` |
+| `ADL_puGateIds()` | 已定价 PU 列表（工具函数，NG 门槛不再用它） | `js/layers/core.js` |
 | `ADL_nerf11Mult(i)` | Nerf1.1 倍率 = `(2 + 序号²)^(1 + NG点)`（未达 1 NG 点里程碑 = ×1） | `js/layers/core.js` |
 | `ADL_infPoints()` | IP（无限点数，读 `player.inf.points`） | `js/layers/core.js` |
 | `ADL_infGain()` | 本次无限可得 IP（= `ADL_infIPGain()`） | `js/layers/core.js` |

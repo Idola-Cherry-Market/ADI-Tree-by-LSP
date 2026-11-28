@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.33`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**。
+> 当前版本 **`v0.1.34`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**；**v0.1.34 = NG 门槛改为「已购 PU 数 ≥ 需求数」，需求随新解锁 PU 递增**。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -161,10 +161,12 @@
 
 - **定位（YG）**：NG 是贯穿整个游戏的重要机制——解锁**新层级**、**新削弱（Nerf）**、**新 PU**。判定一切的开关是 **NG 点里程碑**。
 - 触发：侧边栏「新游戏（`ng`）」页的原生 **prestige-button**；`type:"static"`，NG 点 = 本层资源 `player.ng.points`，+1 由引擎 `doReset("ng")` 调 `addPoints` 入账，范围重置挂在 `ng.onPrestige` → `ADL_doNGReset`（`resetsNothing: true` 跳过引擎那套对 side 层无效的 rowReset）。
-- **门槛（v0.1.25）**：**已购买当前所有 PU** 才能重置。
-  - 「当前所有 PU」= 当前**已显示且已定价**的 PU，由 `ADL_puGateIds()` 动态枚举（不写死 11/12，以后 PU1.x 定价后自动计入）。
-  - **价格待定**的 PU（`cost = Infinity`，界面标"待定"）**不参与门槛**；否则「要 NG 点才显示 PU1.1」+「买完 PU1.1 才能 NG」会死锁。
-  - 还差哪几个由 `ADL_ngMissingPUs()` 给出（用 `ADL_puDisplayName` 转成显示名），NG 页会写「还差 N 个：PU0.1 / PU0.2」。
+- **门槛（v0.1.34 改）**：**已购买 PU 数 ≥ 需求数**。
+  - 需求数初值 = 首次计算时**已解锁**的 PU 数（当前 2：PU0.1 / PU0.2）；存在 `player.ng.puRequirement`，`seenPUs` 记录上次数量。
+  - **每次 NG 后需求 += 本次新解锁的 PU 数**：NG1 解锁 PU1.1 / PU1.2 共 2 个 → 需求 2→4。
+  - **价格待定的 PU 也计入**（YG 2026-11-28 明确选「计入」）：PU1.1 / PU1.2 买不了 → 当前会卡住第二次 NG，等 YG 给价格。
+  - 已解锁 PU 由 `ADL_puUnlockedIds()` 动态枚举（不按价格过滤）；`ADL_puGateIds()` 仍只列已定价 PU，但**不再用于门槛**。
+  - 还差哪几个由 `ADL_ngMissingPUs()` 给出（用 `ADL_puDisplayName` 转成显示名），NG 页显示「已购买 X / 需要 Y」。
 - 收益：**每次 +1 NG 点**（`ADL_NG_GAIN = 1`，定值不是公式，由 `ng.getResetGain()` 覆写）。NG 点存 `player.ng.points`（原生层资源），**永不减少**；旧存档的 `ngPoints` 由 `fixOldSave` 迁入。
 - 重置范围：**只保留 stat / pu / ng**，其余**所有已注册层**逐层 `layerDataReset`（回到各自 `startData()`）——
   反物质层 `a`（维度购买次数 + 生产累积 + Tkspd + DS 的 dsMult/dsCount + DB 次数 + 星系次数）、
@@ -173,7 +175,7 @@
 - 反物质 `player.points` 不归任何层管 → 手动归 0，下一 tick 由保底补回 1 个 A1D 的价钱（与 DB / 星系同口径）。
 - 天然保留（不是层数据）：`player.timePlayed`、`player.maxPoints`、调试用的 `player.devSpeed`。
 - 每层重置后额外把 `activeChallenge` 置 null（引擎只在 `rowReset` 里做，`layerDataReset` 不管），避免以后实装挑战后卡在挑战里。
-- 函数：`ADL_ngPoints()` / `ADL_ngResetLayers()` / `ADL_canNG()` / `ADL_doNGReset()` / `ADL_puGateIds()` / `ADL_ngMissingPUs()` / `ADL_ngMilestone1()`；
+- 函数：`ADL_ngPoints()` / `ADL_ngResetLayers()` / `ADL_canNG()` / `ADL_doNGReset()` / `ADL_puUnlockedIds()` / `ADL_ngRequiredPUs()` / `ADL_ngPurchasedPUs()` / `ADL_ngMissingPUs()` / `ADL_ngMilestone1()`；
   常量 `ADL_NG_GAIN` / `ADL_NG_KEEP_LAYERS` / `ADL_NG_MILESTONE_1`。
 
 #### NG 里程碑（YG 2026-11-27）

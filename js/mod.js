@@ -27,11 +27,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.33",
+	num: "0.1.34",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.34</h3><br>
+		- NG 重置门槛改为「已购买 PU 数 ≥ 需求数」：需求初值 = 当前已解锁 PU 数，每次 NG 后 += 本次新解锁的 PU 数（NG1 解锁 2 个 → 需求 2→4）。<br>
+		- 价格待定的 PU 计入需求（YG 指定）——PU1.1/PU1.2 给价格前会卡住第二次 NG；NG 页与按钮改显示「已购 X / 需求 Y」。<br>
 	<h3>v0.1.33</h3><br>
 		- AM 层重置改用引擎原生 keep 语义：layerDataReset("a", ["buyables","dsCount"]) 保留全部已达成购买次数，再用原生 setBuyableAmount 清掉本次不该留的项；无限 IP 入账改用原生 addPoints。<br>
 		- NG 层改为 type:"static"：NG 点 = 本层原生资源 player.ng.points，+1 由引擎 doReset("ng") 入账；范围重置挂 onPrestige，按钮换成原生 prestige-button；旧存档 ngPoints 自动迁移。<br>

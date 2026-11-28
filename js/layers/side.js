@@ -151,7 +151,8 @@ addLayer("ng", {
 
 	startData() {
 		// points = NG 点：引擎原生层资源，由 addPoints 入账（game.js:165）；只有 NG 自己会重置它
-		return { unlocked: true, points: new Decimal(0) }
+		// puRequirement / seenPUs = NG 重置门槛的状态（惰性初始化，见 core.js 的 ADL_ngRequiredPUs）
+		return { unlocked: true, points: new Decimal(0), puRequirement: 0, seenPUs: 0 }
 	},
 
 	// ---- 原生 prestige 配置 ----
@@ -168,7 +169,8 @@ addLayer("ng", {
 	onPrestige() { ADL_doNGReset() },
 	prestigeButtonText() {
 		return "NG 重置<br>+" + formatWhole(ADL_NG_GAIN) + " NG 点（当前 " + formatWhole(ADL_ngPoints()) + "）<br>" +
-			(ADL_canNG() ? "条件已满足" : "条件：买完当前所有 PU")
+			"已购 PU " + formatWhole(ADL_ngPurchasedPUs()) + " / 需求 " + formatWhole(ADL_ngRequiredPUs()) +
+			(ADL_canNG() ? " ✓" : "")
 	},
 
 	// NG 点是里程碑的解锁条件（YG 2026-11-27）。里程碑只增不减 → 达成后永久生效
@@ -201,14 +203,16 @@ addLayer("ng", {
 				"prestige-button",
 				"blank",
 				["display-text", function () {
-					if (ADL_canNG()) {
-						return '<div class="side-note"><b>条件已满足</b>：当前所有 PU 都已购买。</div>'
-					}
+					const need = ADL_ngRequiredPUs()
+					const have = ADL_ngPurchasedPUs()
 					const miss = ADL_ngMissingPUs()
 					const names = []
 					for (let i = 0; i < miss.length; i++) names.push(ADL_puDisplayName(miss[i]))
-					return '<div class="side-note"><b>条件未满足</b>：需要买完当前所有 PU' +
-						(names.length ? "（还差 " + names.length + " 个：" + names.join(" / ") + "）" : "") +
+					return '<div class="side-note"><b>NG 重置需求</b>：已购买 PU ' + formatWhole(have) +
+						" / 需要 " + formatWhole(need) +
+						(ADL_canNG() ? "　<b>条件已满足</b>" : "　条件未满足") + "<br>" +
+						"<i>每次 NG 后，需求会加上本次新解锁的 PU 数量。</i>" +
+						(names.length ? "<br>还差：" + names.join(" / ") : "") +
 						"</div>"
 				}],
 				"blank",

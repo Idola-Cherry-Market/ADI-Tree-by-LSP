@@ -1135,7 +1135,7 @@ function ADL_antiStall() {
 //   收益由引擎 doReset("ng") 调 addPoints 入账（game.js:165），范围重置放在 ng.onPrestige；
 //   只有 NG 自己会重置本层，所以 NG 点永不因其它重置减少。
 //   **NG 点的用途 YG 尚未给定** → 目前只累计 + 显示，不接任何倍率。
-//   **门槛 YG 尚未给定** → 目前无条件可点（要加条件只改 ADL_canNG）。
+//   **门槛**：已购买 PU 数 ≥ 需求数；需求数初值 = 当前已解锁 PU 数，每次 NG 后 += 本次新解锁的 PU 数（YG 2026-11-28）。
 // ============================================================
 
 const ADL_NG_GAIN = new Decimal(1)                       // 每次 NG 重置获得的 NG 点
@@ -1161,45 +1161,89 @@ function ADL_ngResetLayers() {
 	return out
 }
 
-// NG 门槛（YG 2026-11-27 定）：**已购买当前所有 PU** 才能 NG。
-//   「当前所有 PU」= 现在已解锁、且**已定价**的 PU。用动态枚举而不是写死 11/12，
-//   以后 NG 解锁出 PU2.x（价格给定后）会自动被算进门槛。
-//   价格还没给的 PU（cost = Infinity，界面上标"待定"）不参与门槛 —— 否则会永久卡住无法 NG。
-function ADL_puGateIds() {
+// NG 门槛（YG 2026-11-28 改）：**已购买的 PU 数量 ≥ 重置需求数**。
+//   · 需求数初值 = 首次计算时已解锁的 PU 数量（当前 2：PU0.1 / PU0.2）。
+//   · 每次 NG 之后，若新解锁了 PU（NG1 解锁 PU1.1 / PU1.2 共 2 个），
+//     需求数 += 新增的 PU 个数 → 下次 NG 要买到更多 PU。
+//   · 价格待定的 PU 也计入（YG 2026-11-28 明确选「计入」）：PU1.1 / PU1.2 解锁后
+//     需求从 2 抬到 4，而它们买不了 → 当前会卡住第二次 NG，等 YG 给价格。
+//   动态枚举而不是写死 id：以后再加 PU 会自动被算进去。
+
+// 当前已解锁的 PU id（**不按价格过滤**，与下面 ADL_puGateIds 的用途区分）
+function ADL_puUnlockedIds() {
 	const out = []
 	const upg = layers.pu && layers.pu.upgrades
 	if (!upg) return out
 	for (const id in upg) {
+		// 引擎 layerSupport 会给 upgrades 对象注入 rows / cols 等非升级属性，必须滤掉
+		if (!/^\d+$/.test(id)) continue
 		const u = upg[id]
 		const visible = (typeof u.unlocked === "function") ? !!u.unlocked() : (u.unlocked !== false)
-		if (!visible) continue
-		const cost = (typeof u.cost === "function") ? u.cost() : u.cost
-		if (cost === undefined || cost === null) continue
-		if (!isFinite(Number(cost.toString()))) continue     // Infinity = 价格待定 → 不参与门槛
-		out.push(id)
+		if (visible) out.push(id)
 	}
 	return out
+}
+
+// 已定价的 PU id（工具函数；NG 门槛不再用它，但保留给界面/自检）
+function ADL_puGateIds() {
+	const out = []
+	const ids = ADL_puUnlockedIds()
+	for (let i = 0; i < ids.length; i++) {
+		const u = layers.pu.upgrades[ids[i]]
+		const cost = (typeof u.cost === "function") ? u.cost() : u.cost
+		if (cost === undefined || cost === null) continue
+		if (!isFinite(Number(cost.toString()))) continue     // Infinity = 价格待定
+		out.push(ids[i])
+	}
+	return out
+}
+
+// 重置需求数：存 ng 层的普通字段，NG 不重置 ng 层 → 只增不减。
+// 惰性初始化（初值 0 = 还没算过），因为 startData() 调用时 layers.pu 可能还没注册完。
+// 同步是幂等的：只有「已解锁 PU 数比上次记录的多」时才加。
+function ADL_ngRequiredPUs() {
+	if (!player.ng) return new Decimal(0)
+	const cur = ADL_puUnlockedIds().length
+	if (player.ng.puRequirement === undefined || player.ng.puRequirement === 0) {
+		player.ng.puRequirement = cur
+		player.ng.seenPUs = cur
+		return new Decimal(cur)
+	}
+	const seen = (player.ng.seenPUs === undefined) ? cur : player.ng.seenPUs
+	if (cur > seen) {
+		player.ng.puRequirement += cur - seen
+		player.ng.seenPUs = cur
+	}
+	return new Decimal(player.ng.puRequirement)
+}
+
+// 已购买且已解锁的 PU 数量（待定价 PU 买不了，所以现在最多只有 2）
+function ADL_ngPurchasedPUs() {
+	const ids = ADL_puUnlockedIds()
+	let n = 0
+	for (let i = 0; i < ids.length; i++) if (ADL_puHas(ids[i])) n++
+	return new Decimal(n)
 }
 
 // 还差哪些 PU 没买（界面提示用；空数组 = 门槛已满足）
 function ADL_ngMissingPUs() {
-	const ids = ADL_puGateIds()
+	const need = ADL_ngRequiredPUs().sub(ADL_ngPurchasedPUs())
+	if (need.lte(0)) return []
 	const out = []
+	const ids = ADL_puUnlockedIds()
 	for (let i = 0; i < ids.length; i++) {
-		if (!ADL_puHas(ids[i])) out.push(ids[i])
+		if (ADL_puHas(ids[i])) continue
+		out.push(ids[i])
+		if (new Decimal(out.length).gte(need)) break
 	}
 	return out
 }
 
-// NG 门槛：当前所有（已定价的）PU 都买过了吗
+// NG 门槛：已购买 PU 数 >= 需求数
 function ADL_canNG() {
 	if (!player.ng) return false
-	const ids = ADL_puGateIds()
-	if (ids.length === 0) return false
-	for (let i = 0; i < ids.length; i++) {
-		if (!ADL_puHas(ids[i])) return false
-	}
-	return true
+	const need = ADL_ngRequiredPUs()
+	return need.gt(0) && ADL_ngPurchasedPUs().gte(need)
 }
 
 // 执行 NG 的**范围重置**：由 ng 层的 onPrestige 调用（game.js:189-192，在 addPoints 之前）。

@@ -4642,11 +4642,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.33",
+	num: "0.1.34",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.34</h3><br>
+		- NG 重置门槛改为「已购买 PU 数 ≥ 需求数」：需求初值 = 当前已解锁 PU 数，每次 NG 后 += 本次新解锁的 PU 数（NG1 解锁 2 个 → 需求 2→4）。<br>
+		- 价格待定的 PU 计入需求（YG 指定）——PU1.1/PU1.2 给价格前会卡住第二次 NG；NG 页与按钮改显示「已购 X / 需求 Y」。<br>
 	<h3>v0.1.33</h3><br>
 		- AM 层重置改用引擎原生 keep 语义：layerDataReset("a", ["buyables","dsCount"]) 保留全部已达成购买次数，再用原生 setBuyableAmount 清掉本次不该留的项；无限 IP 入账改用原生 addPoints。<br>
 		- NG 层改为 type:"static"：NG 点 = 本层原生资源 player.ng.points，+1 由引擎 doReset("ng") 入账；范围重置挂 onPrestige，按钮换成原生 prestige-button；旧存档 ngPoints 自动迁移。<br>
@@ -5957,7 +5960,7 @@ function ADL_antiStall() {
 //   收益由引擎 doReset("ng") 调 addPoints 入账（game.js:165），范围重置放在 ng.onPrestige；
 //   只有 NG 自己会重置本层，所以 NG 点永不因其它重置减少。
 //   **NG 点的用途 YG 尚未给定** → 目前只累计 + 显示，不接任何倍率。
-//   **门槛 YG 尚未给定** → 目前无条件可点（要加条件只改 ADL_canNG）。
+//   **门槛**：已购买 PU 数 ≥ 需求数；需求数初值 = 当前已解锁 PU 数，每次 NG 后 += 本次新解锁的 PU 数（YG 2026-11-28）。
 // ============================================================
 
 const ADL_NG_GAIN = new Decimal(1)                       // 每次 NG 重置获得的 NG 点
@@ -5983,45 +5986,89 @@ function ADL_ngResetLayers() {
 	return out
 }
 
-// NG 门槛（YG 2026-11-27 定）：**已购买当前所有 PU** 才能 NG。
-//   「当前所有 PU」= 现在已解锁、且**已定价**的 PU。用动态枚举而不是写死 11/12，
-//   以后 NG 解锁出 PU2.x（价格给定后）会自动被算进门槛。
-//   价格还没给的 PU（cost = Infinity，界面上标"待定"）不参与门槛 —— 否则会永久卡住无法 NG。
-function ADL_puGateIds() {
+// NG 门槛（YG 2026-11-28 改）：**已购买的 PU 数量 ≥ 重置需求数**。
+//   · 需求数初值 = 首次计算时已解锁的 PU 数量（当前 2：PU0.1 / PU0.2）。
+//   · 每次 NG 之后，若新解锁了 PU（NG1 解锁 PU1.1 / PU1.2 共 2 个），
+//     需求数 += 新增的 PU 个数 → 下次 NG 要买到更多 PU。
+//   · 价格待定的 PU 也计入（YG 2026-11-28 明确选「计入」）：PU1.1 / PU1.2 解锁后
+//     需求从 2 抬到 4，而它们买不了 → 当前会卡住第二次 NG，等 YG 给价格。
+//   动态枚举而不是写死 id：以后再加 PU 会自动被算进去。
+
+// 当前已解锁的 PU id（**不按价格过滤**，与下面 ADL_puGateIds 的用途区分）
+function ADL_puUnlockedIds() {
 	const out = []
 	const upg = layers.pu && layers.pu.upgrades
 	if (!upg) return out
 	for (const id in upg) {
+		// 引擎 layerSupport 会给 upgrades 对象注入 rows / cols 等非升级属性，必须滤掉
+		if (!/^\d+$/.test(id)) continue
 		const u = upg[id]
 		const visible = (typeof u.unlocked === "function") ? !!u.unlocked() : (u.unlocked !== false)
-		if (!visible) continue
-		const cost = (typeof u.cost === "function") ? u.cost() : u.cost
-		if (cost === undefined || cost === null) continue
-		if (!isFinite(Number(cost.toString()))) continue     // Infinity = 价格待定 → 不参与门槛
-		out.push(id)
+		if (visible) out.push(id)
 	}
 	return out
+}
+
+// 已定价的 PU id（工具函数；NG 门槛不再用它，但保留给界面/自检）
+function ADL_puGateIds() {
+	const out = []
+	const ids = ADL_puUnlockedIds()
+	for (let i = 0; i < ids.length; i++) {
+		const u = layers.pu.upgrades[ids[i]]
+		const cost = (typeof u.cost === "function") ? u.cost() : u.cost
+		if (cost === undefined || cost === null) continue
+		if (!isFinite(Number(cost.toString()))) continue     // Infinity = 价格待定
+		out.push(ids[i])
+	}
+	return out
+}
+
+// 重置需求数：存 ng 层的普通字段，NG 不重置 ng 层 → 只增不减。
+// 惰性初始化（初值 0 = 还没算过），因为 startData() 调用时 layers.pu 可能还没注册完。
+// 同步是幂等的：只有「已解锁 PU 数比上次记录的多」时才加。
+function ADL_ngRequiredPUs() {
+	if (!player.ng) return new Decimal(0)
+	const cur = ADL_puUnlockedIds().length
+	if (player.ng.puRequirement === undefined || player.ng.puRequirement === 0) {
+		player.ng.puRequirement = cur
+		player.ng.seenPUs = cur
+		return new Decimal(cur)
+	}
+	const seen = (player.ng.seenPUs === undefined) ? cur : player.ng.seenPUs
+	if (cur > seen) {
+		player.ng.puRequirement += cur - seen
+		player.ng.seenPUs = cur
+	}
+	return new Decimal(player.ng.puRequirement)
+}
+
+// 已购买且已解锁的 PU 数量（待定价 PU 买不了，所以现在最多只有 2）
+function ADL_ngPurchasedPUs() {
+	const ids = ADL_puUnlockedIds()
+	let n = 0
+	for (let i = 0; i < ids.length; i++) if (ADL_puHas(ids[i])) n++
+	return new Decimal(n)
 }
 
 // 还差哪些 PU 没买（界面提示用；空数组 = 门槛已满足）
 function ADL_ngMissingPUs() {
-	const ids = ADL_puGateIds()
+	const need = ADL_ngRequiredPUs().sub(ADL_ngPurchasedPUs())
+	if (need.lte(0)) return []
 	const out = []
+	const ids = ADL_puUnlockedIds()
 	for (let i = 0; i < ids.length; i++) {
-		if (!ADL_puHas(ids[i])) out.push(ids[i])
+		if (ADL_puHas(ids[i])) continue
+		out.push(ids[i])
+		if (new Decimal(out.length).gte(need)) break
 	}
 	return out
 }
 
-// NG 门槛：当前所有（已定价的）PU 都买过了吗
+// NG 门槛：已购买 PU 数 >= 需求数
 function ADL_canNG() {
 	if (!player.ng) return false
-	const ids = ADL_puGateIds()
-	if (ids.length === 0) return false
-	for (let i = 0; i < ids.length; i++) {
-		if (!ADL_puHas(ids[i])) return false
-	}
-	return true
+	const need = ADL_ngRequiredPUs()
+	return need.gt(0) && ADL_ngPurchasedPUs().gte(need)
 }
 
 // 执行 NG 的**范围重置**：由 ng 层的 onPrestige 调用（game.js:189-192，在 addPoints 之前）。
@@ -6564,7 +6611,8 @@ addLayer("ng", {
 
 	startData() {
 		// points = NG 点：引擎原生层资源，由 addPoints 入账（game.js:165）；只有 NG 自己会重置它
-		return { unlocked: true, points: new Decimal(0) }
+		// puRequirement / seenPUs = NG 重置门槛的状态（惰性初始化，见 core.js 的 ADL_ngRequiredPUs）
+		return { unlocked: true, points: new Decimal(0), puRequirement: 0, seenPUs: 0 }
 	},
 
 	// ---- 原生 prestige 配置 ----
@@ -6581,7 +6629,8 @@ addLayer("ng", {
 	onPrestige() { ADL_doNGReset() },
 	prestigeButtonText() {
 		return "NG 重置<br>+" + formatWhole(ADL_NG_GAIN) + " NG 点（当前 " + formatWhole(ADL_ngPoints()) + "）<br>" +
-			(ADL_canNG() ? "条件已满足" : "条件：买完当前所有 PU")
+			"已购 PU " + formatWhole(ADL_ngPurchasedPUs()) + " / 需求 " + formatWhole(ADL_ngRequiredPUs()) +
+			(ADL_canNG() ? " ✓" : "")
 	},
 
 	// NG 点是里程碑的解锁条件（YG 2026-11-27）。里程碑只增不减 → 达成后永久生效
@@ -6614,14 +6663,16 @@ addLayer("ng", {
 				"prestige-button",
 				"blank",
 				["display-text", function () {
-					if (ADL_canNG()) {
-						return '<div class="side-note"><b>条件已满足</b>：当前所有 PU 都已购买。</div>'
-					}
+					const need = ADL_ngRequiredPUs()
+					const have = ADL_ngPurchasedPUs()
 					const miss = ADL_ngMissingPUs()
 					const names = []
 					for (let i = 0; i < miss.length; i++) names.push(ADL_puDisplayName(miss[i]))
-					return '<div class="side-note"><b>条件未满足</b>：需要买完当前所有 PU' +
-						(names.length ? "（还差 " + names.length + " 个：" + names.join(" / ") + "）" : "") +
+					return '<div class="side-note"><b>NG 重置需求</b>：已购买 PU ' + formatWhole(have) +
+						" / 需要 " + formatWhole(need) +
+						(ADL_canNG() ? "　<b>条件已满足</b>" : "　条件未满足") + "<br>" +
+						"<i>每次 NG 后，需求会加上本次新解锁的 PU 数量。</i>" +
+						(names.length ? "<br>还差：" + names.join(" / ") : "") +
 						"</div>"
 				}],
 				"blank",

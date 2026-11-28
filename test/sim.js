@@ -535,22 +535,30 @@ if (gameLayers.length === 0) {
   p.ng.points = new Decimal(0);
   p.points = new Decimal("1e30");
 
+  // 引擎 layerSupport 会给 upgrades 对象注入 rows/cols 等非升级属性；枚举 PU 时必须只认数字 id
+  layers.pu.upgrades.rows = 4;
+  layers.pu.upgrades.cols = 2;
+  if (sandbox.ADL_puUnlockedIds().join(",") !== "11,12") {
+    fails.push("NG0 已解锁 PU 应只有 11,12（不含 rows/cols），实为 " + sandbox.ADL_puUnlockedIds().join(","));
+  }
+
   const ngIds = sandbox.ADL_ngResetLayers();
   if (ngIds.indexOf("a") < 0) fails.push("NG 重置范围应包含反物质层 a");
   if (ngIds.indexOf("pu") >= 0 || ngIds.indexOf("ng") >= 0 || ngIds.indexOf("stat") >= 0) {
     fails.push("NG 重置范围不该包含 stat/pu/ng：" + ngIds.join(","));
   }
 
-  // 门槛：必须买完「当前所有 PU」
+  // 门槛：已购买 PU 数 >= 需求数（初值 = 当前已解锁 PU 数 2）
+  if (!sandbox.ADL_ngRequiredPUs().eq(2)) fails.push("NG0 时需求应为 2，实为 " + sandbox.ADL_ngRequiredPUs().toString());
   p.pu.upgrades = [11];
   if (sandbox.ADL_canNG()) fails.push("只买 PU0.1 时不该允许 NG");
   if (sandbox.ADL_ngMissingPUs().join(",") !== "12") fails.push("还差的 PU 应只有 12，实为 " + sandbox.ADL_ngMissingPUs().join(","));
   p.pu.upgrades = [11, 12];
   if (!sandbox.ADL_canNG()) fails.push("PU0.1 + PU0.2 全买后应允许 NG");
   if (sandbox.ADL_ngMissingPUs().length !== 0) fails.push("PU 全买后不该还有缺的 PU");
-  // 价格待定（cost = Infinity）的 PU2.x 不参与门槛，否则会永久卡住 NG
+  // ADL_puGateIds 仍只列「已定价」PU（工具函数），NG 门槛已改看 ADL_puUnlockedIds（含待定）
   if (sandbox.ADL_puGateIds().indexOf("21") >= 0 || sandbox.ADL_puGateIds().indexOf("22") >= 0) {
-    fails.push("价格待定的 PU2.x 不该参与 NG 门槛：" + sandbox.ADL_puGateIds().join(","));
+    fails.push("已定价 PU 列表不该含待定价的 21/22：" + sandbox.ADL_puGateIds().join(","));
   }
 
   // 里程碑 1：0 NG 点时不显示 inf/rep/ic、PU2.x 不出现、Nerf 占位恒 ×1
@@ -616,8 +624,12 @@ if (gameLayers.length === 0) {
   if (p.timePlayed !== 1234) fails.push("NG 重置不该清游玩时间，实为 " + p.timePlayed);
   if (!sandbox.ADL_pu12Mult().eq(10)) fails.push("NG 重置后 PU0.2 应仍生效（×10），实为 " + sandbox.ADL_pu12Mult().toString());
 
+  // 第一次 NG 达成 NG1 → PU1.1/PU1.2 解锁 → 需求 2+2=4；它们价格待定买不了 → 第二次门槛不满足
+  if (!sandbox.ADL_ngRequiredPUs().eq(4)) fails.push("NG1 后需求应为 4，实为 " + sandbox.ADL_ngRequiredPUs().toString());
+  if (!sandbox.ADL_ngPurchasedPUs().eq(2)) fails.push("NG1 后已购买 PU 应仍为 2，实为 " + sandbox.ADL_ngPurchasedPUs().toString());
+  if (sandbox.ADL_canNG()) fails.push("需求 4、已购 2 时不该允许第二次 NG");
   sandbox.doReset("ng");
-  if (!sandbox.ADL_ngPoints().eq(2)) fails.push("第二次 NG 重置后 NG 点应为 2，实为 " + sandbox.ADL_ngPoints().toString());
+  if (!sandbox.ADL_ngPoints().eq(1)) fails.push("门槛不满足时 NG 点不该增加，实为 " + sandbox.ADL_ngPoints().toString());
   p.ng.points = new Decimal(0);
 
   // ⑭ 无限：重置 AM 层全部内容、不碰挑战层；IP = 10^(log10(AM) ÷ (300 + 20×NG点))
@@ -655,9 +667,10 @@ if (gameLayers.length === 0) {
   if (!p.pu.upgrades.includes(11)) fails.push("无限不该清 PU");
   if (!p.ng.points.eq(0)) fails.push("无限不该动 NG 点");
 
-  // NG 会把无限层一起清掉（层级链 NG > I > AM）：IP 归 0
+  // NG 的**范围重置**会把无限层一起清掉（层级链 NG > I > AM）：IP 归 0
+  // 此时需求 4 未满足（PU1.1/1.2 待定价），直接走范围重置函数验范围，不走 doReset 门槛
   p.pu.upgrades = [11, 12];
-  sandbox.doReset("ng");
+  sandbox.ADL_doNGReset();
   if (!sandbox.ADL_infPoints().eq(0)) fails.push("NG 重置应把 IP 清零，实为 " + sandbox.ADL_infPoints().toString());
   delete p.ch.marker;
   p.ng.points = new Decimal(0);
