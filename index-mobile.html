@@ -4642,11 +4642,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.34",
+	num: "0.1.35",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.35</h3><br>
+		- 无限重置门槛落地：当前反物质 ≥ 1.79e308 才能重置（此前无条件）。<br>
+		- IP 公式与重置范围不变：IP = 10^(log10(当前反物质) ÷ (300 + 20×NG点))；完全重置 AM 层，不重置挑战层。<br>
 	<h3>v0.1.34</h3><br>
 		- NG 重置门槛改为「已购买 PU 数 ≥ 需求数」：需求初值 = 当前已解锁 PU 数，每次 NG 后 += 本次新解锁的 PU 数（NG1 解锁 2 个 → 需求 2→4）。<br>
 		- 价格待定的 PU 计入需求（YG 指定）——PU1.1/PU1.2 给价格前会卡住第二次 NG；NG 页与按钮改显示「已购 X / 需求 Y」。<br>
@@ -6157,11 +6160,14 @@ function ADL_infIPGain() {
 //             **不重置挑战层（ch）**；其它层（rep / ic / pu / ng / stat / auto）也一概不动。
 //   收益：IP（无限点数）= ADL_infIPGain() = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))
 //         —— 也就是 Nerf1.2 的公式；反物质取**重置前**的值；不取整（公式本身就是小数）。
-//   门槛：**YG 尚未给定** → 目前无条件可重置（要加条件只改 ADL_canInf）。
+//   门槛（YG 2026-11-28 定）：**当前反物质 ≥ 1.79e308** 才能重置（ADL_INF_THRESHOLD）。
 //   可见性：达成「1 NG 点」里程碑后才显示（row2.js 的 layerShown）。
 //   存档：IP 在 player.inf.points（inf 层自己的 startData 字段）。
 //         NG 的重置范围是「除 stat/pu/ng 以外所有层」→ 含 inf，所以 NG 会把 IP 清掉（层级链 NG > I > AM）。
 // ============================================================
+
+// 无限重置门槛：当前反物质 ≥ 1.79e308（YG 2026-11-28 定）
+const ADL_INF_THRESHOLD = new Decimal("1.79e308")
 
 // IP（无限点数）
 function ADL_infPoints() {
@@ -6174,10 +6180,10 @@ function ADL_infGain() {
 	return ADL_infIPGain()
 }
 
-// 无限门槛：YG 尚未给定 → 无条件（以后要给条件只改这里，按钮会自动跟着灰显/点亮）
+// 无限门槛：当前反物质 ≥ 1.79e308（按钮会自动跟着灰显/点亮）
 function ADL_canInf() {
-	if (!player.inf) return false
-	return true
+	if (!player.inf || !player.points) return false
+	return new Decimal(player.points).gte(ADL_INF_THRESHOLD)
 }
 
 // 执行无限重置：AM 层整体复原 + 反物质归 0 → IP 入账
@@ -6432,8 +6438,9 @@ function ADL_ui_text_inf() {
 		"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
 		"反物质取<b>重置前</b>的值；不取整。这就是 Nerf1.2 的公式 —— NG 点越多，同一次无限拿到的 IP 越少。<br>" +
 		"例：反物质 1e300、NG 0 点 → 10^(300÷300) = 10 IP；有 1 NG 点 → 10^(300÷320) ≈ 8.66 IP。<br><br>" +
+		"<b>重置门槛</b>：当前反物质 ≥ 1.79e308。<br>" +
 		"<b>显示条件</b>：达成「1 NG 点」里程碑后，本层才出现在树上。<br>" +
-		"<b>待 YG 给定</b>：无限的重置门槛（目前无条件可重置）；IP 的用途（目前只累计）。" +
+		"<b>待 YG 给定</b>：IP 的用途（目前只累计）。" +
 		"</div>"
 }
 
@@ -7128,7 +7135,8 @@ addLayer("inf", {
 		11: {
 			title: "无限重置",
 			tooltip: function () {
-				return "重置 <b>反物质层（AM）</b>的所有内容：8 个维度（购买次数 + 生产累积）、Tkspd、DS、DB、星系，反物质归 0<br>" +
+				return "门槛：当前反物质 ≥ 1.79e308<br>" +
+					"重置 <b>反物质层（AM）</b>的所有内容：8 个维度（购买次数 + 生产累积）、Tkspd、DS、DB、星系，反物质归 0<br>" +
 					"<b>不重置</b>挑战层（ch）；复制品 / 无限挑战 / PU / NG 也不动<br>" +
 					"收益：IP = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))"
 			},
@@ -7167,7 +7175,10 @@ addLayer("inf", {
 				}],
 				"blank",
 				["display-text", function () {
-					return '<div class="side-note"><i>门槛待 YG 给定：目前无条件可无限。</i></div>'
+					return '<div class="side-note"><b>门槛</b>：当前反物质 ≥ 1.79e308' +
+						(ADL_canInf() ? "　<b>已满足</b>" : "　未满足") + "<br>" +
+						"<i>当前反物质：" + format(player.points) + "</i>" +
+						"</div>"
 				}],
 			],
 		},

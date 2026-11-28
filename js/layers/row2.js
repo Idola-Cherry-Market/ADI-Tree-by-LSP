@@ -32,7 +32,8 @@ addLayer("inf", {
 		11: {
 			title: "无限重置",
 			tooltip: function () {
-				return "重置 <b>反物质层（AM）</b>的所有内容：8 个维度（购买次数 + 生产累积）、Tkspd、DS、DB、星系，反物质归 0<br>" +
+				return "门槛：当前反物质 ≥ 1.79e308<br>" +
+					"重置 <b>反物质层（AM）</b>的所有内容：8 个维度（购买次数 + 生产累积）、Tkspd、DS、DB、星系，反物质归 0<br>" +
 					"<b>不重置</b>挑战层（ch）；复制品 / 无限挑战 / PU / NG 也不动<br>" +
 					"收益：IP = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))"
 			},
@@ -71,7 +72,10 @@ addLayer("inf", {
 				}],
 				"blank",
 				["display-text", function () {
-					return '<div class="side-note"><i>门槛待 YG 给定：目前无条件可无限。</i></div>'
+					return '<div class="side-note"><b>门槛</b>：当前反物质 ≥ 1.79e308' +
+						(ADL_canInf() ? "　<b>已满足</b>" : "　未满足") + "<br>" +
+						"<i>当前反物质：" + format(player.points) + "</i>" +
+						"</div>"
 				}],
 			],
 		},

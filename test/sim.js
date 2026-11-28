@@ -647,14 +647,18 @@ if (gameLayers.length === 0) {
   p.points = new Decimal("1e300");
   p.ch.marker = "keep-me";      // 代表"挑战层里的数据"
 
-  if (!sandbox.ADL_canInf()) fails.push("无限目前应可点（门槛 YG 尚未给定）");
+  // 门槛（YG 2026-11-28）：当前反物质 ≥ 1.79e308 才能重置
+  if (sandbox.ADL_canInf()) fails.push("AM=1e300 时不该能无限重置（门槛 1.79e308）");
   if (!sandbox.ADL_infGain().sub(10).abs().lt(1e-9)) {
     fails.push("AM=1e300、NG=0 时 IP 收益应为 10，实为 " + sandbox.ADL_infGain().toString());
   }
-
+  // 门槛处：AM = 1.79e308 → 可重置；IP 按重置前的 AM 重算
+  p.points = new Decimal("1.79e308");
+  if (!sandbox.ADL_canInf()) fails.push("AM=1.79e308 时应能无限重置");
+  const infExpect = new Decimal(10).pow(p.points.log10().div(300));
   sandbox.ADL_doInfReset();
-  if (!sandbox.ADL_infPoints().sub(10).abs().lt(1e-9)) {
-    fails.push("无限后 IP 应 +10，实为 " + sandbox.ADL_infPoints().toString());
+  if (!sandbox.ADL_infPoints().sub(infExpect).abs().lt(1e-6)) {
+    fails.push("无限后 IP 应 +" + infExpect.toString() + "，实为 " + sandbox.ADL_infPoints().toString());
   }
   if (!p.points.eq(0)) fails.push("无限后反物质应归 0，实为 " + p.points.toString());
   if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.buyables[32].eq(0) || !p.a.buyables[33].eq(0)) {

@@ -59,7 +59,7 @@
 | 星系 | Galaxy | G | 反物质 `a` | 所有维度、Tkspd、DS（归 1）、DB（归 0）、**TB（归 0）**、反物质（归 0） | 花费 **A8D**；`Geffect1 = 0.01×G^1.25`、`Geffect2 = 1.01^G`，只抬 Tkspd 底数（无 MultpP） |
 | 保底 | Anti-stall | — | 反物质 `a` | 不重置 | 没有 A1D 又买不起 A1D 时，把反物质补到 1 个 A1D 的价格 |
 | 新游戏 | New Game | NG | 新游戏 `ng` | **除 stat / pu / ng 以外的所有层**：反物质层全部内容（维度购买次数+生产累积、Tkspd、DS、DB、星系、反物质归 0）、挑战、无限、复制品、无限挑战、自动化 | 不花资源；每次 **+1 NG 点** |
-| 无限 | Infinity | I | 无限 `inf` | 反物质层（`a`）的**全部内容**（维度购买次数 + 生产累积、Tkspd、DS、DB、星系、反物质归 0）；**不重置挑战层**，其余层也不动 | 不花资源；得 IP = `10^(log10(当前反物质) ÷ (300 + 20 × NG点))` |
+| 无限 | Infinity | I | 无限 `inf` | 反物质层（`a`）的**全部内容**（维度购买次数 + 生产累积、Tkspd、DS、DB、星系、反物质归 0）；**不重置挑战层**，其余层也不动 | 门槛：当前反物质 ≥ `1.79e308`；得 IP = `10^(log10(当前反物质) ÷ (300 + 20 × NG点))` |
 
 约定：
 - 重置的「清什么」必须写到口径一级（清数量 / 清购买次数 / 清点数），不许只写「清空该维度」。
@@ -158,7 +158,7 @@
 | `ADL_nerf11Mult(i)` | Nerf1.1 倍率 = `(2 + 序号²)^(1 + NG点)`（未达 1 NG 点里程碑 = ×1） | `js/layers/core.js` |
 | `ADL_infPoints()` | IP（无限点数，读 `player.inf.points`） | `js/layers/core.js` |
 | `ADL_infGain()` | 本次无限可得 IP（= `ADL_infIPGain()`） | `js/layers/core.js` |
-| `ADL_canInf()` | 无限门槛（当前无条件） | `js/layers/core.js` |
+| `ADL_canInf()` | 无限门槛：当前反物质 ≥ `ADL_INF_THRESHOLD`（1.79e308） | `js/layers/core.js` |
 | `ADL_doInfReset()` | 执行无限重置：`layerDataReset("a")` + 反物质归 0 → IP 入账 | `js/layers/core.js` |
 | `ADL_tbCost()` | TB 价格 = `2 + 2×costpcs + (1 + 0.1×costpcs)^2` | `js/layers/core.js` |
 | `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` | TB 第一效果 `8×TB` / 第二效果 `20×TB^0.75` / 两者之和（按钮显示的就是它） | `js/layers/core.js` |

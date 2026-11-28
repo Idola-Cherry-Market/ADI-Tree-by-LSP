@@ -1332,11 +1332,14 @@ function ADL_infIPGain() {
 //             **不重置挑战层（ch）**；其它层（rep / ic / pu / ng / stat / auto）也一概不动。
 //   收益：IP（无限点数）= ADL_infIPGain() = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))
 //         —— 也就是 Nerf1.2 的公式；反物质取**重置前**的值；不取整（公式本身就是小数）。
-//   门槛：**YG 尚未给定** → 目前无条件可重置（要加条件只改 ADL_canInf）。
+//   门槛（YG 2026-11-28 定）：**当前反物质 ≥ 1.79e308** 才能重置（ADL_INF_THRESHOLD）。
 //   可见性：达成「1 NG 点」里程碑后才显示（row2.js 的 layerShown）。
 //   存档：IP 在 player.inf.points（inf 层自己的 startData 字段）。
 //         NG 的重置范围是「除 stat/pu/ng 以外所有层」→ 含 inf，所以 NG 会把 IP 清掉（层级链 NG > I > AM）。
 // ============================================================
+
+// 无限重置门槛：当前反物质 ≥ 1.79e308（YG 2026-11-28 定）
+const ADL_INF_THRESHOLD = new Decimal("1.79e308")
 
 // IP（无限点数）
 function ADL_infPoints() {
@@ -1349,10 +1352,10 @@ function ADL_infGain() {
 	return ADL_infIPGain()
 }
 
-// 无限门槛：YG 尚未给定 → 无条件（以后要给条件只改这里，按钮会自动跟着灰显/点亮）
+// 无限门槛：当前反物质 ≥ 1.79e308（按钮会自动跟着灰显/点亮）
 function ADL_canInf() {
-	if (!player.inf) return false
-	return true
+	if (!player.inf || !player.points) return false
+	return new Decimal(player.points).gte(ADL_INF_THRESHOLD)
 }
 
 // 执行无限重置：AM 层整体复原 + 反物质归 0 → IP 入账
