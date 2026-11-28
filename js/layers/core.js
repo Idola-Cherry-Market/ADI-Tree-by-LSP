@@ -57,7 +57,8 @@ function ADL_effPcs(layer, id) {
 	let v = ADL_pcs(layer, id)
 
 	// —— 第一步：加减（增加/减少有效购买数的效果都写在这一段，直接写表达式，不包函数）——
-	// 暂无
+	// IU2.1：所有反物质维度（A1D–A8D，buyable 11–24）的 effPcs + log10(1 + 无限次数)
+	if (layer === "a" && id >= 11 && id <= 24) v = v.add(ADL_iu21Effect())
 
 	// —— 第二步：乘除 ——
 	// 暂无
@@ -127,6 +128,7 @@ function ADL_A1Dcost() {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A1D_Basecost.times(ADL_nerf11Mult(1)).pow(costpcs))
 	v = v.times(ADL_A1D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -145,6 +147,8 @@ function ADL_A1Dmult() {
 		.times(ADL_pu11Mult(1))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -166,6 +170,7 @@ function ADL_A2Dcost() {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A2D_Basecost.times(ADL_nerf11Mult(2)).pow(costpcs))
 	v = v.times(ADL_A2D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -184,6 +189,8 @@ function ADL_A2Dmult() {
 		.times(ADL_pu11Mult(2))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -205,6 +212,7 @@ function ADL_A3Dcost() {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A3D_Basecost.times(ADL_nerf11Mult(3)).pow(costpcs))
 	v = v.times(ADL_A3D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -223,6 +231,8 @@ function ADL_A3Dmult() {
 		.times(ADL_pu11Mult(3))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -244,6 +254,7 @@ function ADL_A4Dcost() {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A4D_Basecost.times(ADL_nerf11Mult(4)).pow(costpcs))
 	v = v.times(ADL_A4D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -262,6 +273,8 @@ function ADL_A4Dmult() {
 		.times(ADL_pu11Mult(4))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -283,6 +296,7 @@ function ADL_A5Dcost() {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A5D_Basecost.times(ADL_nerf11Mult(5)).pow(costpcs))
 	v = v.times(ADL_A5D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -301,6 +315,8 @@ function ADL_A5Dmult() {
 		.times(ADL_pu11Mult(5))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -322,6 +338,7 @@ function ADL_A6Dcost() {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A6D_Basecost.times(ADL_nerf11Mult(6)).pow(costpcs))
 	v = v.times(ADL_A6D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -340,6 +357,8 @@ function ADL_A6Dmult() {
 		.times(ADL_pu11Mult(6))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -361,6 +380,7 @@ function ADL_A7Dcost() {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A7D_Basecost.times(ADL_nerf11Mult(7)).pow(costpcs))
 	v = v.times(ADL_A7D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -379,6 +399,8 @@ function ADL_A7Dmult() {
 		.times(ADL_pu11Mult(7))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -400,6 +422,7 @@ function ADL_A8Dcost() {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A8D_Basecost.times(ADL_nerf11Mult(8)).pow(costpcs))
 	v = v.times(ADL_A8D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -419,6 +442,8 @@ function ADL_A8Dmult() {
 		.times(ADL_pu11Mult(8))                             // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 
 	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
 
@@ -462,7 +487,7 @@ function ADL_tsMult() {
 
 	// —— 第一步：加减 / 第二步：乘除（底数在 ADL_tsUpgEffect 里：MultpP + Geffect1，再 × Geffect2）——
 	// Tkspd_upg_effect^effpcs 也是「来源倍率的幂」→ 归乘除
-	let v = ADL_tsUpgEffect().pow(effpcs)
+	let v = ADL_tsUpgEffect().pow(effpcs).times(ADL_iu22Effect())   // IU2.2：×2^(已完成挑战数)
 
 	// —— 第三步：乘方（暂无：Tkspd 效果就是这一项，没有「对最终结果」的乘方）——
 
@@ -479,6 +504,7 @@ function ADL_tsCost() {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_Tkspd_Basecost.pow(costpcs))
 	v = v.times(ADL_Tkspd_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_iu31Effect())   // IU3.1：价格 ÷(log10(100+AM))^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -698,7 +724,7 @@ function ADL_dbCost() {
 	const costpcs = ADL_pricePcs("a", ADL_DB_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
-	let v = ADL_DB_Startcost.add(ADL_DB_Basecost.times(costpcs))
+	let v = ADL_DB_Startcost.sub(ADL_iu32StartCut()).add(ADL_DB_Basecost.times(costpcs))
 	v = v.add(new Decimal(1).add(ADL_DB_Scalebase.times(costpcs)).pow(2))
 
 	// —— 第二步：乘除（暂无）——
@@ -811,7 +837,7 @@ function ADL_gCost() {
 	const costpcs = ADL_pricePcs("a", ADL_G_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
-	let v = ADL_G_Startcost.add(ADL_G_Basecost.times(costpcs))
+	let v = ADL_G_Startcost.sub(ADL_iu32StartCut()).add(ADL_G_Basecost.times(costpcs))
 	v = v.add(new Decimal(1).add(ADL_G_Scalebase.times(costpcs)).pow(2))
 
 	// —— 第二步：乘除（暂无）——
@@ -921,7 +947,7 @@ function ADL_tbCost() {
 	const costpcs = ADL_pricePcs("a", ADL_TB_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
-	let v = ADL_TB_Startcost.add(ADL_TB_Basecost.times(costpcs))
+	let v = ADL_TB_Startcost.sub(ADL_iu32StartCut()).add(ADL_TB_Basecost.times(costpcs))
 	v = v.add(new Decimal(1).add(ADL_TB_Scalebase.times(costpcs)).pow(2))
 
 	// —— 第二步：乘除（暂无）——
@@ -938,7 +964,7 @@ function ADL_tbEff1() {
 	// —— 第一步：加减（暂无）——
 
 	// —— 第二步：乘除 ——
-	let v = ADL_TB_Eff1Coef.times(tb)
+	let v = ADL_TB_Eff1Coef.add(ADL_iu13TBExtra()).times(tb)   // IU1.3：系数 +2
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1373,6 +1399,7 @@ function ADL_doInfReset() {
 
 	const gain = ADL_infGain()
 
+	player.inf.times = ADL_infTimes().add(1)   // 无限次数 +1（IU1.2 / IU2.1 / IU3.3 的输入）
 	layerDataReset("a")                    // 维度次数 / 生产累积 / dsMult / dsCount / Tkspd / DB / 星系 全部回 startData
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
@@ -1891,6 +1918,143 @@ function ADL_buyIpb(n) {
 	setBuyableAmount("inf", id, ADL_pcs("inf", id).add(1))
 	updateBuyableTemp("inf")
 	return true
+}
+
+
+// ============================================================
+// 无限升级 / Infinity Upgrade / IU1.1–3.3（YG 2026-11-28 定数值）
+//   · 固定价格、一次性买断 → TMT 原生 upgrades（player.inf.upgrades）
+//   · 9 个效果函数都返回「乘数/加数」，未购买时返回 1（乘）/ 0（加）
+//   · 接入点：ADMult / ADcost / TB 第一效果 / effPcs / Tkspd / Tkspd 价格 / DB·TB·G Startcost / 自动无限次数
+// ============================================================
+
+const ADL_IU11_PRICE = new Decimal(10)
+const ADL_IU12_PRICE = new Decimal(30)
+const ADL_IU13_PRICE = new Decimal(100)
+const ADL_IU21_PRICE = new Decimal(69)
+const ADL_IU22_PRICE = new Decimal(325)
+const ADL_IU23_PRICE = new Decimal(1444)
+const ADL_IU31_PRICE = new Decimal(666)
+const ADL_IU32_PRICE = new Decimal(4444)
+const ADL_IU33_PRICE = new Decimal(9961)
+
+const ADL_IU11_ID = 11
+const ADL_IU12_ID = 12
+const ADL_IU13_ID = 13
+const ADL_IU21_ID = 21
+const ADL_IU22_ID = 22
+const ADL_IU23_ID = 23
+const ADL_IU31_ID = 31
+const ADL_IU32_ID = 32
+const ADL_IU33_ID = 33
+
+// 无限次数（player.inf.times，每次无限重置 +1；IU3.3 还会自动加）
+function ADL_infTimes() {
+	if (!player.inf || player.inf.times === undefined) return new Decimal(0)
+	return new Decimal(player.inf.times)
+}
+
+// 本次无限可获得的无限次数：旧版 C13B → max(1, 峰值DB^0.75)，否则 1。
+// 重建版挑战层仍是占位 → 固定 1，等挑战实装后再接。
+function ADL_infTimesGain() {
+	return new Decimal(1)
+}
+
+// 已完成的挑战数（旧版 IU2.2 的输入）。重建版 ch 层暂无 challenges 定义 → 0。
+function ADL_completedChallenges() {
+	let n = 0
+	const ch = player.ch && player.ch.challenges
+	if (!ch) return 0
+	for (const id in ch) {
+		if (!/^\d+$/.test(id)) continue
+		n += Number(ch[id]) || 0
+	}
+	return n
+}
+
+// IU1.1 效果（乘进 ADMult）= log10(10 + 游玩分钟数)
+function ADL_iu11Effect() {
+	if (!hasUpgrade("inf", ADL_IU11_ID)) return new Decimal(1)
+	// —— 第一步：加减（10 + 游玩分钟数）——
+	const minutes = new Decimal(player.timePlayed || 0).div(60)
+	const base = new Decimal(10).add(minutes)
+	// —— 第二步：乘除（log10 是函数不是幂 → 归乘除）——
+	const v = base.log10()
+	// —— 第三步：乘方（暂无）——
+	return v
+}
+
+// IU1.2 效果（乘进 AD 价格）= 1 / (1 + 无限次数)^2
+function ADL_iu12Effect() {
+	if (!hasUpgrade("inf", ADL_IU12_ID)) return new Decimal(1)
+	// —— 第一步：加减（1 + 无限次数）——
+	const base = new Decimal(1).add(ADL_infTimes())
+	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	const v = new Decimal(1).div(base.pow(2))
+	// —— 第三步：乘方（暂无）——
+	return v
+}
+
+// IU1.3 加成（加到 TB 第一效果系数）= +2
+function ADL_iu13TBExtra() {
+	return hasUpgrade("inf", ADL_IU13_ID) ? new Decimal(2) : new Decimal(0)
+}
+
+// IU2.1 效果（加到 AD 的 effPcs）= log10(1 + 无限次数)
+function ADL_iu21Effect() {
+	if (!hasUpgrade("inf", ADL_IU21_ID)) return new Decimal(0)
+	// —— 第一步：加减（1 + 无限次数）——
+	const base = new Decimal(1).add(ADL_infTimes())
+	// —— 第二步：乘除（log10 是函数不是幂 → 归乘除）——
+	const v = base.log10()
+	// —— 第三步：乘方（暂无）——
+	return v
+}
+
+// IU2.2 效果（乘进 Tkspd）= 2^(已完成挑战数)
+function ADL_iu22Effect() {
+	if (!hasUpgrade("inf", ADL_IU22_ID)) return new Decimal(1)
+	// —— 第一步：加减（暂无）——
+	// —— 第二步：乘除（2^完成数 —— 有底数 → 归乘除）——
+	const v = new Decimal(2).pow(ADL_completedChallenges())
+	// —— 第三步：乘方（暂无）——
+	return v
+}
+
+// IU2.3 效果（乘进 ADMult）= IP^0.1 × log10(100 + IP)
+function ADL_iu23Effect() {
+	if (!hasUpgrade("inf", ADL_IU23_ID)) return new Decimal(1)
+	const ip = ADL_infPoints()
+	// —— 第一步：加减（100 + IP）——
+	const base = new Decimal(100).add(ip)
+	// —— 第二步：乘除（IP^0.1 有底数 → 归乘除；log10 也是乘除来源）——
+	const v = ip.pow(new Decimal(0.1)).times(base.log10())
+	// —— 第三步：乘方（暂无）——
+	return v
+}
+
+// IU3.1 效果（乘进 Tkspd 价格）= 1 / (log10(100 + 当前反物质))^2
+function ADL_iu31Effect() {
+	if (!hasUpgrade("inf", ADL_IU31_ID)) return new Decimal(1)
+	const am = (player && player.points) ? new Decimal(player.points) : new Decimal(0)
+	// —— 第一步：加减（100 + 当前反物质）——
+	const base = new Decimal(100).add(am)
+	// —— 第二步：乘除（log10 结果再平方 → 有底数的幂归乘除）——
+	const divisor = base.log10().pow(2)
+	const v = new Decimal(1).div(divisor)
+	// —— 第三步：乘方（暂无）——
+	return v
+}
+
+// IU3.2 减项（DB / TB / G 的 Startcost）= 1.5
+function ADL_iu32StartCut() {
+	return hasUpgrade("inf", ADL_IU32_ID) ? new Decimal(1.5) : new Decimal(0)
+}
+
+// IU3.3 每秒自动获得的无限次数 = 本次可获无限次数 × 1%
+function ADL_iu33Effect() {
+	if (!hasUpgrade("inf", ADL_IU33_ID)) return new Decimal(0)
+	return ADL_infTimesGain().times(new Decimal(0.01))
 }
 
 

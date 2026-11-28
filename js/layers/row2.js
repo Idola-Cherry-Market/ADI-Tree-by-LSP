@@ -26,7 +26,8 @@ addLayer("inf", {
 	startData() {
 		// points = IP（无限点数）；NG 会重置整个 inf 层，所以 IP 在 NG 后归 0（层级链 NG > I > AM）
 		// power = Infinity Power（ID 链的产物）；idAmt1..8 = 8 个无限维度的生产数量（amt）
-		const d = { unlocked: true, points: new Decimal(0), power: new Decimal(0) }
+		// times = 无限次数（每次无限重置 +1；IU3.3 还会每秒自动加）
+		const d = { unlocked: true, points: new Decimal(0), power: new Decimal(0), times: new Decimal(0) }
 		for (let i = 1; i <= 8; i++) d["idAmt" + i] = new Decimal(0)
 		return d
 	},
@@ -49,7 +50,89 @@ addLayer("inf", {
 	},
 
 	// ID 链式生产：ID8→…→ID1→Infinity Power（每 tick；引擎对 type:"none" 层照样调 update）
-	update(diff) { ADL_idProduce(diff) },
+	update(diff) {
+		ADL_idProduce(diff)
+		// IU3.3：每秒自动获得「本次无限可获得无限次数」的 1%（当前无限层稳定 = 0.01/s）
+		if (hasUpgrade("inf", ADL_IU33_ID)) {
+			player.inf.times = ADL_infTimes().add(ADL_iu33Effect().times(diff))
+		}
+	},
+
+	// 无限升级 IU1.1–3.3（原生 upgrades，固定 IP 价格，一次性买断）
+	upgrades: {
+		11: {
+			title: "IU1.1 游玩加成",
+			description: function () { return "所有反物质维度倍率 × log10(10 + 游玩分钟数)<br><i>当前：ADL_iu11Effect()</i>" },
+			cost: ADL_IU11_PRICE,
+			currencyInternalName: "points",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
+		},
+		12: {
+			title: "IU1.2 无限减速",
+			description: function () { return "AD 价格 ÷ (1 + 无限次数)^2<br><i>当前：ADL_iu12Effect()</i>" },
+			cost: ADL_IU12_PRICE,
+			currencyInternalName: "points",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
+		},
+		13: {
+			title: "IU1.3 TB 强化",
+			description: function () { return "TB 第一效果系数 +2（8 → 10）<br><i>当前：ADL_iu13Bonus()</i>" },
+			cost: ADL_IU13_PRICE,
+			currencyInternalName: "points",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
+		},
+		21: {
+			title: "IU2.1 效果加成",
+			description: function () { return "所有反物质维度 effPcs + log10(1 + 无限次数)<br><i>当前：ADL_iu21Effect()</i>" },
+			cost: ADL_IU21_PRICE,
+			currencyInternalName: "points",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
+		},
+		22: {
+			title: "IU2.2 挑战加成",
+			description: function () { return "Tickspeed × 2^(已完成挑战数)<br><i>当前：ADL_iu22Effect()</i>" },
+			cost: ADL_IU22_PRICE,
+			currencyInternalName: "points",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
+		},
+		23: {
+			title: "IU2.3 IP 加成",
+			description: function () { return "所有反物质维度倍率 × IP^0.1 × log10(100 + IP)<br><i>当前：ADL_iu23Effect()</i>" },
+			cost: ADL_IU23_PRICE,
+			currencyInternalName: "points",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
+		},
+		31: {
+			title: "IU3.1 TS 降价",
+			description: function () { return "Tickspeed 价格 ÷ (log10(100 + 当前反物质))^2<br><i>当前：ADL_iu31Effect()</i>" },
+			cost: ADL_IU31_PRICE,
+			currencyInternalName: "points",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
+		},
+		32: {
+			title: "IU3.2 起始降价",
+			description: function () { return "DB / TB / G 的 Startcost − 1.5<br><i>当前：ADL_iu32StartCut()</i>" },
+			cost: ADL_IU32_PRICE,
+			currencyInternalName: "points",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
+		},
+		33: {
+			title: "IU3.3 自动无限次数",
+			description: function () { return "每秒自动获得本次无限可获得无限次数的 1%<br><i>当前：ADL_iu33Effect()</i>" },
+			cost: ADL_IU33_PRICE,
+			currencyInternalName: "points",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
+		},
+	},
 
 	// 无限升级 IPB1.1–1.3（buyable 11–13）：花 IP，分别改 DBMult 底数 / ADMult 底数 / IP gain
 	buyables: {
@@ -256,12 +339,16 @@ addLayer("inf", {
 					return '<div class="side-note">' +
 						"<b>IP（无限点数）：" + format(ADL_infPoints()) + "</b><br>" +
 						"Infinity Power：" + format(ADL_infPower()) + "（AD 倍率 ×" + format(ADL_powerMult()) + "）<br>" +
+						"无限次数：" + formatWhole(ADL_infTimes()) + "<br>" +
 						"本次无限可得：" + format(ADL_infGain()) + " IP<br>" +
 						"<i>IP 的用途待 YG 给定（目前只累计）</i>" +
 						"</div>"
 				}],
 				"blank",
 				["clickable", 11],
+				"blank",
+				// 9 个无限升级 IU1.1–3.3（原生 upgrades 网格）
+				"upgrades",
 				"blank",
 				// 无限升级 IPB1.1–1.3
 				["row", [["buyable", 11], ["buyable", 12], ["buyable", 13]]],
@@ -276,6 +363,7 @@ addLayer("inf", {
 						"<b>不重置</b>：挑战（C）/ 复制品（Rep）/ 无限挑战（IC）/ 永久升级（PU）/ 新游戏（NG）<br>" +
 						"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
 						"—— NG 点越多，同一次无限拿到的 IP 越少（Nerf1.2）。<br>" +
+						"<b>无限升级 IU</b>：9 个固定价格一次性买断，详见「说明」页与悬停提示；IU2.1 直接加 AD 的 effPcs，IU3.3 每秒自动获得无限次数。<br>" +
 						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.5×effPcs^0.25)、价格 (1+costPcs)^(1+costPcs^0.75)；" +
 						"IPB1.2 底数 ×(1+0.25×effPcs^0.5)、价格 10^(costPcs²)；IPB1.3 IP gain ×2^effPcs、价格 16^(costPcs^1.1)。<br>" +
 						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)；" +

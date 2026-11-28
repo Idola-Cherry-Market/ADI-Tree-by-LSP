@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.37",
+	num: "0.1.38",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.38</h3><br>
+		- 9 个无限升级 IU1.1–3.3：固定价格、一次性买断（原生 upgrades，花 IP）；新增「无限次数」player.inf.times，每次无限重置 +1，IU3.3 还会每秒自动加 1%。<br>
+		- 效果：IU1.1 AD倍率×log10(10+游玩分钟)；IU1.2 AD价÷(1+无限次数)^2；IU1.3 TB第一系数+2；IU2.1 AD effPcs+log10(1+无限次数)；IU2.2 Tkspd×2^完成挑战数；IU2.3 AD倍率×IP^0.1×log10(100+IP)；IU3.1 TS价÷log10(100+AM)^2；IU3.2 DB/TB/G Startcost−1.5；IU3.3 每秒自动次数。<br>
+		- 挑战层仍是占位（完成挑战数=0）、IU3.3 的「本次可获无限次数」暂固定 1；sim 加九项效果/接入/次数断言。<br>
 	<h3>v0.1.37</h3><br>
 		- 无限升级 IPB1.1–1.3：花 IP 买，效果分别抬 DBMult 底数 ×(1+0.5×effPcs^0.25)、ADMult 底数 ×(1+0.25×effPcs^0.5)、IP gain ×2^effPcs。<br>
 		- 价格：IPB1.1 = (1+costPcs)^(1+costPcs^0.75)、IPB1.2 = 10^(costPcs²)、IPB1.3 = 16^(costPcs^1.1)。<br>

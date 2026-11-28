@@ -881,7 +881,115 @@ if (gameLayers.length === 0) {
   p.a.buyables[32] = new Decimal(0);
   p.points = new Decimal(0);
 
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  // ⑱ 无限升级 IU1.1–3.3（固定价格、一次性买断；无限次数 + 九处接入）
+  const iuClear = () => { p.inf.upgrades = []; };
+  iuClear();
+  if (!sandbox.ADL_iu11Effect().eq(1) || !sandbox.ADL_iu12Effect().eq(1) ||
+      !sandbox.ADL_iu13TBExtra().eq(0) || !sandbox.ADL_iu21Effect().eq(0) ||
+      !sandbox.ADL_iu22Effect().eq(1) || !sandbox.ADL_iu23Effect().eq(1) ||
+      !sandbox.ADL_iu31Effect().eq(1) || !sandbox.ADL_iu32StartCut().eq(0) ||
+      !sandbox.ADL_iu33Effect().eq(0)) {
+    fails.push("IU 未购买时应全部为中性值（乘=1、加=0）");
+  }
+  // 夹具：游玩 10 分钟 / 无限 2 次 / IP 1e4 / AM=0 / 已完成 1 个挑战
+  p.timePlayed = 600;
+  p.inf.times = new Decimal(2);
+  p.inf.points = new Decimal("1e4");
+  p.points = new Decimal(0);
+  p.ch.challenges = { 11: 1 };
+  p.inf.upgrades = [11, 12, 13, 21, 22, 23, 31, 32, 33];
+  const iu11E = new Decimal(20).log10();
+  const iu12E = new Decimal(1).div(9);
+  const iu21E = new Decimal(3).log10();
+  const iu23E = new Decimal("1e4").pow(0.1).times(new Decimal(10100).log10());
+  if (!sandbox.ADL_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 log10(20)，实为 " + sandbox.ADL_iu11Effect().toString());
+  if (!sandbox.ADL_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/9，实为 " + sandbox.ADL_iu12Effect().toString());
+  if (!sandbox.ADL_iu13TBExtra().eq(2)) fails.push("IU1.3 加成应为 +2");
+  if (!sandbox.ADL_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 log10(3)，实为 " + sandbox.ADL_iu21Effect().toString());
+  if (!sandbox.ADL_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADL_iu22Effect().toString());
+  if (!sandbox.ADL_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
+  if (!sandbox.ADL_iu31Effect().sub(0.25).abs().lt(1e-9)) fails.push("IU3.1 效果应为 1/log10(100)^2=0.25，实为 " + sandbox.ADL_iu31Effect().toString());
+  if (!sandbox.ADL_iu32StartCut().eq(1.5)) fails.push("IU3.2 减项应为 1.5");
+  if (!sandbox.ADL_iu33Effect().sub(0.01).abs().lt(1e-9)) fails.push("IU3.3 每秒次数应为 0.01");
+
+  // 九处接入：effPcs / ADcost / ADMult / TB 系数 / Tkspd / Tkspd 价格 / DB·TB·G Startcost
+  p.a.buyables[11] = new Decimal(5);
+  if (!sandbox.ADL_effPcs("a", 11).sub(new Decimal(5).add(iu21E)).abs().lt(1e-9)) {
+    fails.push("IU2.1 应让 A1D 的 effPcs = 5 + log10(3)");
+  }
+  if (!sandbox.ADL_effPcs("inf", 21).eq(sandbox.ADL_pcs("inf", 21))) {
+    fails.push("IU2.1 不该改 inf 层的 buyable effPcs");
+  }
+  p.ng.points = new Decimal(0);   // Nerf1.1 未生效，A1D 价格只吃 IU1.2
+  const ad1WithIu = sandbox.ADL_A1Dcost();
+  iuClear();
+  const ad1NoIu = sandbox.ADL_A1Dcost();
+  if (!ad1WithIu.sub(ad1NoIu.times(iu12E)).abs().lt(ad1NoIu.times(1e-12))) {
+    fails.push("IU1.2 应让 A1D 价格 × 1/9");
+  }
+  // 只买 IU1.1 / IU2.3：排除 IU2.1 对 effPcs 的改变（上面已单独验证），使 A1Dmult 的比值恰好等于这两个效果
+  p.inf.upgrades = [11, 23];
+  p.inf.power = new Decimal(0);
+  p.a.buyables[32] = new Decimal(0);
+  p.pu.upgrades = [];
+  const a1WithIu = sandbox.ADL_A1Dmult();
+  iuClear();
+  const a1NoIu = sandbox.ADL_A1Dmult();
+  const iuMultExpect = iu11E.times(iu23E);
+  if (!a1WithIu.sub(a1NoIu.times(iuMultExpect)).abs().lt(a1NoIu.times(1e-12))) {
+    fails.push("IU1.1 + IU2.3 应让 A1Dmult × log10(20) × IP^0.1×log10(10100)");
+  }
+  p.inf.upgrades = [13];
+  p.a.buyables[34] = new Decimal(2);
+  if (!sandbox.ADL_tbEff1().eq(20)) fails.push("IU1.3 接入后 TB 第一效果应为 (8+2)×2=20，实为 " + sandbox.ADL_tbEff1().toString());
+  p.inf.upgrades = [22];
+  if (!sandbox.ADL_tsMult().sub(sandbox.ADL_tsUpgEffect().pow(sandbox.ADL_tsEffPcs()).times(2)).abs().lt(1e-9)) {
+    fails.push("IU2.2 应让 Tkspd × 2^(完成挑战数)");
+  }
+  p.inf.upgrades = [31];
+  const tsCostIu = sandbox.ADL_tsCost();
+  iuClear();
+  const tsCostPlain = sandbox.ADL_tsCost();
+  if (!tsCostIu.sub(tsCostPlain.times(0.25)).abs().lt(tsCostPlain.times(1e-12))) {
+    fails.push("IU3.1 应让 Tkspd 价格 × 0.25（AM=0）");
+  }
+  p.inf.upgrades = [32];
+  const dbIu = sandbox.ADL_dbCost();
+  const tbIu = sandbox.ADL_tbCost();
+  const gIu = sandbox.ADL_gCost();
+  iuClear();
+  const dbPlain = sandbox.ADL_dbCost();
+  const tbPlain = sandbox.ADL_tbCost();
+  const gPlain = sandbox.ADL_gCost();
+  if (!dbIu.sub(dbPlain.sub(1.5)).abs().lt(1e-9) ||
+      !tbIu.sub(tbPlain.sub(1.5)).abs().lt(1e-9) ||
+      !gIu.sub(gPlain.sub(1.5)).abs().lt(1e-9)) {
+    fails.push("IU3.2 应让 DB/TB/G 的 Startcost −1.5");
+  }
+
+  // 无限次数：重置 +1；IU3.3 每 tick 自动 +0.01
+  p.inf.upgrades = [];
+  p.inf.times = new Decimal(5);
+  p.points = new Decimal("1.79e308");
+  sandbox.ADL_doInfReset();
+  if (!p.inf.times.eq(6)) fails.push("无限重置后次数应为 6，实为 " + p.inf.times.toString());
+  p.inf.upgrades = [33];
+  p.inf.times = new Decimal(10);
+  sandbox.layers.inf.update(1);
+  if (!p.inf.times.sub(10.01).abs().lt(1e-9)) fails.push("IU3.3 每秒应自动 +0.01 次，实为 " + p.inf.times.toString());
+
+  // 清理夹具
+  iuClear();
+  p.inf.times = new Decimal(0);
+  p.inf.points = new Decimal(0);
+  p.timePlayed = 0;
+  p.points = new Decimal(0);
+  delete p.ch.challenges;
+  p.a.buyables[11] = new Decimal(0);
+  p.a.buyables[34] = new Decimal(0);
+  p.a.buyables[32] = new Decimal(0);
+
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);

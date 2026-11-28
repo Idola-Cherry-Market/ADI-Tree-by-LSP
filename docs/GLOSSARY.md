@@ -107,6 +107,8 @@
 | 无限维度 | Infinity Dimension | ID1–ID8 | 数量 `player.inf.idAmt1…idAmt8`；购买次数 `player.inf.buyables[21–28]` | 花 IP 购买；链式生产 Infinity Power；产量 = amt × IDmult × 2.5 |
 | Infinity Power | Infinity Power | IPW / power | `player.inf.power` | ID 链的产物；ADMult × `max(1,power)^4`（旧版数值）；无限重置清零 |
 | 无限升级 | Infinity Buyable | IPB1.1–1.3 | `player.inf.buyables[11–13]` | 花 IP 购买；分别改 DBMult 底数 / ADMult 底数 / IP gain |
+| 无限升级 | Infinity Upgrade | IU1.1–3.3 | `player.inf.upgrades[11–19]`（`11/12/13`、`21/22/23`、`31/32/33`） | 固定 IP 价格、一次性买断；9 项效果见 3.0.2 |
+| 无限次数 | Infinity Times | IT | `player.inf.times` | 每次无限重置 +1；IU1.2 / IU2.1 的输入，IU3.3 每秒自动 +0.01 |
 
 ### 3.0.0 无限升级 IPB 公式表（YG 2026-11-28 给定）
 
@@ -115,6 +117,20 @@
 | IPB1.1 | DBMult 底数 × `(1 + 0.5 × effPcs^0.25)` | `(1 + costPcs)^(1 + costPcs^0.75)` | `ADL_dbMult()` 的底数 |
 | IPB1.2 | ADMult 底数 × `(1 + 0.25 × effPcs^0.5)` | `10^(costPcs²)` | 8 个 `ADL_A<n>Dmult()` 的底数 |
 | IPB1.3 | IP gain × `2^effPcs` | `16^(costPcs^1.1)` | `ADL_infIPGain()` |
+
+### 3.0.2 无限升级 IU 公式表（YG 2026-11-28 给定）
+
+| 编号 | 效果 | 价格 | 接入点 |
+|---|---|---|---|
+| IU1.1 | 所有 AD 倍率 × `log10(10 + 游玩分钟数)` | 10 IP | 8 个 `ADL_A<n>Dmult()` |
+| IU1.2 | AD 价格 ÷ `(1 + 无限次数)^2` | 30 IP | 8 个 `ADL_A<n>Dcost()` |
+| IU1.3 | TB 第一效果系数 +2（8 → 10） | 100 IP | `ADL_tbEff1()` 的系数 |
+| IU2.1 | 所有 AD 的 effPcs + `log10(1 + 无限次数)` | 69 IP | `ADL_effPcs("a", 11–24)` |
+| IU2.2 | Tkspd × `2^(已完成挑战数)` | 325 IP | `ADL_tsMult()` |
+| IU2.3 | 所有 AD 倍率 × `IP^0.1 × log10(100 + IP)` | 1444 IP | 8 个 `ADL_A<n>Dmult()` |
+| IU3.1 | Tkspd 价格 ÷ `log10(100 + 当前AM)^2` | 666 IP | `ADL_tsCost()` |
+| IU3.2 | DB / TB / G 的 Startcost − 1.5 | 4444 IP | 三个 cost 函数的起点 |
+| IU3.3 | 每秒自动获得本次可获无限次数的 1% | 9961 IP | `inf.update(diff)` |
 
 ### 3.0.1 无限维度 ID 数值表（照旧版 v0.1.20，YG 2026-11-28 指定）
 
@@ -192,6 +208,9 @@
 | `ADL_ipb12Effect()` / `ADL_ipb12Cost()` | IPB1.2 效果 `1+0.25×effPcs^0.5`（ADMult 底数倍率）/ 价格 `10^(costPcs²)` | `js/layers/core.js` |
 | `ADL_ipb13Effect()` / `ADL_ipb13Cost()` | IPB1.3 效果 `2^effPcs`（乘 IP gain）/ 价格 `16^(costPcs^1.1)` | `js/layers/core.js` |
 | `ADL_buyIpb(n)` | 买 IPB n（1–3）：花 IP、价格次数 +1 | `js/layers/core.js` |
+| `ADL_infTimes()` / `ADL_infTimesGain()` | 无限次数读数 / 本次可获无限次数（当前固定 1，挑战未实装） | `js/layers/core.js` |
+| `ADL_completedChallenges()` | 已完成的挑战数（ch 层占位 → 0） | `js/layers/core.js` |
+| `ADL_iu11Effect()` … `ADL_iu33Effect()` | 9 个 IU 的效果/加数（未购买返回中性值）；IU1.3 为 `ADL_iu13TBExtra()`、IU3.2 为 `ADL_iu32StartCut()` | `js/layers/core.js` |
 | `ADL_tbCost()` | TB 价格 = `2 + 2×costpcs + (1 + 0.1×costpcs)^2` | `js/layers/core.js` |
 | `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` | TB 第一效果 `8×TB` / 第二效果 `20×TB^0.75` / 两者之和（按钮显示的就是它） | `js/layers/core.js` |
 | `ADL_tsEffPcs()` | Tkspd 的效果指数 = 自己的 effPcs + TB 总效果 | `js/layers/core.js` |
