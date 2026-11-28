@@ -17,8 +17,25 @@ addLayer("inf", {
 	displayRow: 1,
 	position: 0,
 	branches: ["rep"],
-	type: "none",
+	type: "normal",
 	tooltip: "无限 · 重置反物质层，换 IP",
+	resource: "IP",
+	baseResource: "反物质",
+
+	// 原生 prestige 配置（YG 2026-11-28）：prestige-button → doReset("inf")
+	// → onPrestige（重置范围）→ 引擎 addPoints（IP 入账）。
+	getResetGain() { return ADL_infGain() },
+	getNextAt() { return ADL_INF_THRESHOLD },
+	canReset() { return ADL_canInf() },
+	baseAmount() { return (player && player.points) ? new Decimal(player.points) : new Decimal(0) },
+	requires: ADL_INF_THRESHOLD,
+	exponent: new Decimal(1),     // 兜底：getResetGain 已覆写，引擎 normal 公式用不到
+	resetsNothing: true,          // 引擎 rowReset 会误清 ch 层并把反物质写成 10 → 范围交给 onPrestige
+	onPrestige() { ADL_onInfPrestige() },
+	prestigeButtonText() {
+		return "无限重置<br>+" + format(ADL_infGain()) + " IP（当前 " + format(ADL_infPoints()) + "）<br>" +
+			(ADL_canInf() ? "条件已满足" : "门槛：反物质 ≥ 1.79e308")
+	},
 
 	// 1 NG 点里程碑后才显示（YG 2026-11-27）
 	layerShown() { return ADL_ngMilestone1() },
@@ -32,24 +49,7 @@ addLayer("inf", {
 		return d
 	},
 
-	clickables: {
-		11: {
-			title: "无限重置",
-			tooltip: function () {
-				return "门槛：当前反物质 ≥ 1.79e308<br>" +
-					"重置 <b>反物质层（AM）</b>的所有内容：8 个维度（购买次数 + 生产累积）、Tkspd、DS、DB、星系，反物质归 0<br>" +
-					"<b>不重置</b>挑战层（ch）；复制品 / 无限挑战 / PU / NG 也不动<br>" +
-					"收益：IP = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))"
-			},
-			display: function () {
-				return "+" + format(ADL_infGain()) + " IP\n重置反物质层"
-			},
-			canClick: function () { return ADL_canInf() },
-			onClick: function () { ADL_doInfReset() },
-		},
-	},
-
-	// ID 链式生产：ID8→…→ID1→Infinity Power（每 tick；引擎对 type:"none" 层照样调 update）
+	// ID 链式生产：ID8→…→ID1→Infinity Power（每 tick；引擎对 normal 层照样调 update）
 	update(diff) {
 		ADL_idProduce(diff)
 		// IU3.3：每秒自动获得「本次无限可获得无限次数」的 1%（当前无限层稳定 = 0.01/s）
@@ -138,6 +138,8 @@ addLayer("inf", {
 	buyables: {
 		11: {
 			title: "IPB1.1",
+			// 竖向排列、稍大于 ID 卡（150×134），三张合计高度与 ID 四行大致平行
+			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () {
 				return "效果：DBMult 的底数 × (1 + 0.5 × effPcs^0.25)<br>" +
 					"价格 = (1 + costPcs)^(1 + costPcs^0.75)<br>" +
@@ -154,6 +156,7 @@ addLayer("inf", {
 		},
 		12: {
 			title: "IPB1.2",
+			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () {
 				return "效果：ADMult 的底数 × (1 + 0.25 × effPcs^0.5)<br>" +
 					"价格 = 10^(costPcs^2)<br>" +
@@ -169,6 +172,7 @@ addLayer("inf", {
 		},
 		13: {
 			title: "IPB1.3",
+			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () {
 				return "效果：IP gain × 2^effPcs<br>" +
 					"价格 = 16^(costPcs^1.1)"
@@ -345,17 +349,22 @@ addLayer("inf", {
 						"</div>"
 				}],
 				"blank",
-				["clickable", 11],
+				// 原生 prestige 按钮（type:"normal"，doReset("inf")）
+				"prestige-button",
 				"blank",
-				// 9 个无限升级 IU1.1–3.3（原生 upgrades 网格）
+				// 左列：IPB1.1–1.3 竖向放大；右列：无限维度 ID1–ID8（4 行 × 2 列），两列大致平行
+				["row", [
+					["column", [["buyable", 11], ["buyable", 12], ["buyable", 13]]],
+					["column", [
+						["row", [["buyable", 21], ["buyable", 22]]],
+						["row", [["buyable", 23], ["buyable", 24]]],
+						["row", [["buyable", 25], ["buyable", 26]]],
+						["row", [["buyable", 27], ["buyable", 28]]],
+					]],
+				]],
+				"blank",
+				// 9 个无限升级 IU1.1–3.3（原生 upgrades 网格）：放在 IPB / ID 下方
 				"upgrades",
-				"blank",
-				// 无限升级 IPB1.1–1.3
-				["row", [["buyable", 11], ["buyable", 12], ["buyable", 13]]],
-				"blank",
-				// 无限维度 ID1–ID8：4 列 × 2 行（与 AM 层的 8 个维度排版一致）
-				["row", [["buyable", 21], ["buyable", 22], ["buyable", 23], ["buyable", 24]]],
-				["row", [["buyable", 25], ["buyable", 26], ["buyable", 27], ["buyable", 28]]],
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note">' +

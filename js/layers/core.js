@@ -1367,6 +1367,9 @@ function ADL_infIPGain() {
 //   收益：IP（无限点数）= ADL_infIPGain() = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))
 //         —— 也就是 Nerf1.2 的公式；反物质取**重置前**的值；不取整（公式本身就是小数）。
 //   门槛（YG 2026-11-28 定）：**当前反物质 ≥ 1.79e308** 才能重置（ADL_INF_THRESHOLD）。
+//   触发（YG 2026-11-28 定）：inf 层 type:"normal" + 原生 prestige-button → doReset("inf")；
+//         收益由 getResetGain() 钩子给出，范围由 onPrestige() 做，resetsNothing 跳过引擎那套
+//         会误清 ch 层、且把反物质写成 10 的 rowReset 链（同 NG 的处理）。
 //   可见性：达成「1 NG 点」里程碑后才显示（row2.js 的 layerShown）。
 //   存档：IP 在 player.inf.points（inf 层自己的 startData 字段）。
 //         NG 的重置范围是「除 stat/pu/ng 以外所有层」→ 含 inf，所以 NG 会把 IP 清掉（层级链 NG > I > AM）。
@@ -1392,12 +1395,11 @@ function ADL_canInf() {
 	return new Decimal(player.points).gte(ADL_INF_THRESHOLD)
 }
 
-// 执行无限重置：AM 层整体复原 + 反物质归 0 → IP 入账
-// 注意：不动 activeChallenge（挑战层不重置，进行中的挑战不该被打断）
-function ADL_doInfReset() {
-	if (!player.inf) return false
-
-	const gain = ADL_infGain()
+// 引擎原生重置的 onPrestige 钩子（v0.1.39）：只做「重置范围」，IP 入账由引擎 addPoints 负责。
+// 注意：不动 activeChallenge（挑战层不重置，进行中的挑战不该被打断）；
+//       inf 层自身不在这里复原，否则会抹掉本次要入账的 IP 与已买的 IU / IPB / ID。
+function ADL_onInfPrestige(gain) {
+	if (!player.inf) return
 
 	player.inf.times = ADL_infTimes().add(1)   // 无限次数 +1（IU1.2 / IU2.1 / IU3.3 的输入）
 	layerDataReset("a")                    // 维度次数 / 生产累积 / dsMult / dsCount / Tkspd / DB / 星系 全部回 startData
@@ -1407,9 +1409,13 @@ function ADL_doInfReset() {
 	// ID 等级保留（layerDataReset("a") 不动 inf 层）；数量回到价格次数、Infinity Power 清零（照旧版）
 	player.inf.power = new Decimal(0)
 	for (let i = 1; i <= 8; i++) ADL_idSetAmt(i, ADL_pcs("inf", 20 + i))
+}
 
-	addPoints("inf", gain)     // 引擎原生入账（game.js:165）；inf 没有 best/total，等价于 player.inf.points += gain
-
+// 兼容入口：老代码 / sim 里的 ADL_doInfReset() 转发到引擎原生 doReset("inf")，
+// 真正流程是 prestige-button → doReset → onPrestige（范围）→ addPoints（IP 入账）。
+function ADL_doInfReset() {
+	if (!player.inf || typeof doReset !== "function") return false
+	doReset("inf")
 	return true
 }
 
@@ -1801,7 +1807,7 @@ function ADL_buyId(i) {
 
 // ============================================================
 // 无限升级 / Infinity Buyable / IPB1.1–1.3（YG 2026-11-28 定数值）
-//   · 花 IP 购买，buyable id 11 / 12 / 13（与 inf 层的 clickable 11 不冲突：不同容器）
+//   · 花 IP 购买，buyable id 11 / 12 / 13（inf 层已无 clickable，重置按钮走原生 prestige-button）
 //   · 四类口径：pricePcs = ADL_pricePcs("inf", id)；effPcs = ADL_effPcs("inf", id)
 //   · IPB1.1：DBMult 的**底数** × (1 + 0.5 × effPcs^0.25)
 //   · IPB1.2：ADMult 的**底数** × (1 + 0.25 × effPcs^0.5)
@@ -1956,8 +1962,17 @@ function ADL_infTimes() {
 
 // 本次无限可获得的无限次数：旧版 C13B → max(1, 峰值DB^0.75)，否则 1。
 // 重建版挑战层仍是占位 → 固定 1，等挑战实装后再接。
+// 按新版三段式写，后续「无限次数获取升级」直接在对应段落接入。
 function ADL_infTimesGain() {
-	return new Decimal(1)
+	// —— 第一步：加减（暂无；后续加项写在这里）——
+	const base = new Decimal(1)
+
+	// —— 第二步：乘除（暂无；后续倍率写在这里）——
+	const v = base
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
 }
 
 // 已完成的挑战数（旧版 IU2.2 的输入）。重建版 ch 层暂无 challenges 定义 → 0。

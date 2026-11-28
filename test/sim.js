@@ -204,14 +204,10 @@ if (gameLayers.length === 0) {
   console.log("数量口径自检（effPcs = pricePcs = pcs）：" + (bad.length ? "不一致 " + bad.join(", ") : "通过"));
 }
 
-// 口径自检 B：变化项不许再包函数（YG 2026-11-27）。
-// 扫一遍层源码：出现 xxxBonus / xxxReduction 这类"变化项子函数"，或三段顺序标记缺失，都报出来。
+// 口径自检 B：三段顺序标记 + 有底数的幂全在乘除步（YG 2026-11-28）。
+// YG 已取消「变化项不许包函数」的命名禁令，这里不再扫函数名。
 {
   const bad = [];
-  for (const f of LAYER_FILES) {
-    const src = fs.readFileSync(path.join(root, "js", "layers", f), "utf8");
-    if (/function\s+ADL_\w*(Bonus|Reduction)\s*\(/.test(src)) bad.push(f + ":变化项被包成函数");
-  }
   const coreSrc = fs.readFileSync(path.join(root, "js", "layers", "core.js"), "utf8");
   for (const marker of ["第一步：加减", "第二步：乘除", "第三步：乘方"]) {
     if (!coreSrc.includes(marker)) bad.push("core.js:缺三段标记「" + marker + "」");
@@ -234,7 +230,7 @@ if (gameLayers.length === 0) {
     const tail = powSegs[i].split("\n}")[0];
     if (tail.indexOf(".pow(") >= 0) bad.push("第 " + i + " 处「第三步：乘方」之后仍有幂运算");
   }
-  console.log("写法自检（变化项不包函数 + 加减→乘除→乘方 三段 + 有底数的幂全在乘除步）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));}
+  console.log("写法自检（加减→乘除→乘方 三段 + 有底数的幂全在乘除步）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));}
 
 // 机制自测：维度链、数量口径、产量（含倍率与 Tkspd）、价格。
 // 这里用的数值只是测试夹具，不是配置数值；配置数值一律在 core.js 里逐维度声明。
@@ -646,6 +642,28 @@ if (gameLayers.length === 0) {
   p.a.dsCount = new Decimal(3);
   p.points = new Decimal("1e300");
   p.ch.marker = "keep-me";      // 代表"挑战层里的数据"
+
+  // v0.1.39：inf 改 type:"normal" + 原生 prestige 配置；ADL_doInfReset 只转发 doReset
+  if (sandbox.layers.inf.type !== "normal") fails.push("inf 层类型应为 normal");
+  if (sandbox.layers.inf.clickables && sandbox.layers.inf.clickables[11]) fails.push("inf 不该再留 clickable 11，按钮走原生 prestige-button");
+  if (!sandbox.layers.inf.resetsNothing) fails.push("inf 需 resetsNothing 才能保住 ch 层并让反物质归 0");
+  if (typeof sandbox.layers.inf.getResetGain !== "function" || typeof sandbox.layers.inf.onPrestige !== "function") {
+    fails.push("inf 缺原生重置钩子 getResetGain / onPrestige");
+  }
+  if (!sandbox.layers.inf.getResetGain().eq(sandbox.ADL_infGain())) fails.push("inf getResetGain 应与 ADL_infGain 一致");
+  if (!sandbox.layers.inf.baseAmount().eq(p.points)) fails.push("inf baseAmount 应为当前反物质");
+  if (!sandbox.layers.inf.requires.eq(new Decimal("1.79e308"))) fails.push("inf requires 应为 1.79e308");
+  const ipBeforeGate = sandbox.ADL_infPoints();
+  sandbox.doReset("inf");
+  if (!sandbox.ADL_infPoints().eq(ipBeforeGate)) fails.push("门槛未达时原生 doReset 不该入账 IP");
+  // 无限次数收益函数的三段式结构（后续升级接入点）
+  const coreForTimes = fs.readFileSync(path.join(root, "js", "layers", "core.js"), "utf8");
+  const timesAt = coreForTimes.indexOf("function ADL_infTimesGain()");
+  const timesBody = coreForTimes.slice(timesAt, coreForTimes.indexOf("\n}", timesAt));
+  for (const marker of ["第一步：加减", "第二步：乘除", "第三步：乘方"]) {
+    if (timesBody.indexOf(marker) < 0) fails.push("ADL_infTimesGain 缺三段标记「" + marker + "」");
+  }
+  if (!sandbox.ADL_infTimesGain().eq(1)) fails.push("无限次数收益当前应固定为 1");
 
   // 门槛（YG 2026-11-28）：当前反物质 ≥ 1.79e308 才能重置
   if (sandbox.ADL_canInf()) fails.push("AM=1e300 时不该能无限重置（门槛 1.79e308）");

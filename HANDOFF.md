@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.38`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**；**v0.1.34 = NG 门槛改为「已购 PU 数 ≥ 需求数」，需求随新解锁 PU 递增**；**v0.1.35 = 无限门槛落地（AM ≥ 1.79e308）**；**v0.1.36 = 无限维度 ID1–ID8（旧版数值 + 新版写法）**；**v0.1.37 = 无限升级 IPB1.1–1.3**；**v0.1.38 = 9 个无限升级 IU1.1–3.3**。
+> 当前版本 **`v0.1.39`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**；**v0.1.34 = NG 门槛改为「已购 PU 数 ≥ 需求数」，需求随新解锁 PU 递增**；**v0.1.35 = 无限门槛落地（AM ≥ 1.79e308）**；**v0.1.36 = 无限维度 ID1–ID8（旧版数值 + 新版写法）**；**v0.1.37 = 无限升级 IPB1.1–1.3**；**v0.1.38 = 9 个无限升级 IU1.1–3.3**；**v0.1.39 = 取消写法自检命名禁令、inf 改 normal 原生重置、无限次数三段式、无限页重排**。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -197,17 +197,22 @@ NG 点只增不减 → 里程碑永久。
 
 ### 2.3 无限（v0.1.27，YG 定范围）
 
-- 触发：树第 2 行「无限（`inf`）」页的 **无限重置** 按钮（clickable id 11）；`type:"none"`，逻辑在 `ADL_doInfReset`。
+- 触发（v0.1.39）：树第 2 行「无限（`inf`）」页的**原生 prestige-button** → 引擎 `doReset("inf")`；`type:"normal"`。
+  `getResetGain()` = `ADL_infGain()`、`getNextAt()` = `ADL_INF_THRESHOLD`、`canReset()` = `ADL_canInf()`、`baseAmount()` = 当前 AM；
+  `onPrestige()` 只做范围重置，`resetsNothing: true` 跳过引擎那套会误清 `ch`、并把反物质写成 10 的 rowReset 链；IP 由引擎 `addPoints` 入账。
+  `ADL_doInfReset()` 保留为兼容入口，只转发 `doReset("inf")`。
 - **可见性**：达成「1 NG 点」里程碑后才出现在树上（`layerShown()` 接 `ADL_ngMilestone1()`）。
 - **重置范围（YG）**：**反物质层（`a`）的所有内容** —— 8 个维度的购买次数 + 生产累积、Tkspd、DS（dsMult / dsCount）、DB 次数、星系次数，反物质归 0。
   **不重置挑战层（`ch`）**；`rep` / `ic` / `pu` / `ng` / `stat` / `auto` 也一概不动。
-  实现就是 `layerDataReset("a")` + `player.points = 0` + `updateBuyableTemp("a")`，且**不清 `activeChallenge`**（挑战层不重置 → 进行中的挑战不该被打断）。
+  实现在 `ADL_onInfPrestige()`：`layerDataReset("a")` + `player.points = 0` + `updateBuyableTemp("a")`，且**不清 `activeChallenge`**（挑战层不重置 → 进行中的挑战不该被打断）；
+  随后清 `player.inf.power`、ID 数量回价格次数。**inf 层自身不在这里复原**，否则会抹掉本次要入账的 IP 与已买的 IU / IPB / ID。
 - **收益 IP**：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))`（= Nerf1.2 的公式 `ADL_infIPGain()`，经 `ADL_infGain()` 调用）。
   反物质取**重置前**的值；**不取整**。NG 点越多 → 分母越大 → IP 越少。
 - **存档**：IP 在 `player.inf.points`（inf 层 `startData` 里声明）。
   层级链 **NG > I > AM**：NG 的重置范围是「除 stat/pu/ng 外所有层」→ 含 `inf`，**所以 NG 会把 IP 清零**（sim 有断言）。
 - **门槛（YG 2026-11-28）**：当前反物质 **≥ 1.79e308** 才能重置；常量 `ADL_INF_THRESHOLD`，`ADL_canInf()` 读它（按钮自动灰显/点亮）。
-- 函数：`ADL_infPoints()` / `ADL_infGain()` / `ADL_canInf()` / `ADL_doInfReset()`。
+- 函数：`ADL_infPoints()` / `ADL_infGain()` / `ADL_canInf()` / `ADL_onInfPrestige()`（范围）/ `ADL_doInfReset()`（转发引擎）。
+- 无限次数收益：`ADL_infTimesGain()` 按三段式（加减→乘除→乘方）写，当前仍固定 1，后续「无限次数获取升级」在对应段接入。
 
 ### 2.4 无限维度 ID1–ID8（v0.1.36，数值照旧版 v0.1.20）
 
@@ -219,11 +224,11 @@ NG 点只增不减 → 里程碑永久。
 - **AD 倍率**：8 个 `ADL_A<n>Dmult` 的乘除步末尾都乘 `ADL_powerMult() = max(1,power)^4`；power=0 时 ×1，不影响既有数值。
 - **购买**：花 IP，`buyables[21–28]`（价格次数）+1、`idAmt1…8`（数量）+1。新版不照旧版双字段 `effectPcs`：当前 `effPcs = pricePcs = pcs`。
 - **重置**：无限重置清 power、ID 数量回到价格次数（等级保留）；NG 重置按「除 stat/pu/ng 外全清」→ inf 层含 ID 全清。
-- **UI**：inf 页 4×2 的 8 个 buyable + 顶部 Infinity Power / AD 倍率显示；sim 有逐维数值、价格、倍率、生产、购买、重置断言。
+- **UI（v0.1.39 重排）**：inf 页 8 个 buyable 排成 **4 行 × 2 列**，左侧是放大竖排的 IPB1.1–1.3（三张高度与 ID 四行大致平行），9 个 IU 在两列**下方**；顶部显示 Infinity Power / AD 倍率；sim 有逐维数值、价格、倍率、生产、购买、重置断言。
 
 ### 2.5 无限升级 IPB1.1–1.3（v0.1.37，YG 给定数值）
 
-- **花费**：IP（`player.inf.points`）；buyable id 11 / 12 / 13（与 inf 层 clickable 11 不同容器，互不冲突）。
+- **花费**：IP（`player.inf.points`）；buyable id 11 / 12 / 13（inf 层已无 clickable，重置按钮走原生 prestige-button）。
 - **IPB1.1**：效果 = DBMult 的底数 × `(1 + 0.5 × effPcs^0.25)`；价格 = `(1 + costPcs)^(1 + costPcs^0.75)`。
   接入 `ADL_dbMult()`：底数改为 `ADL_DB_MultpP.times(ADL_ipb11Effect())`，再 `^effpcs`。
 - **IPB1.2**：效果 = ADMult 的底数 × `(1 + 0.25 × effPcs^0.5)`；价格 = `10^(costPcs²)`。
@@ -236,7 +241,8 @@ NG 点只增不减 → 里程碑永久。
 ### 2.6 无限升级 IU1.1–3.3（v0.1.38，YG 给定数值）
 
 - **形态**：固定价格、**一次性买断** → TMT 原生 `upgrades`（`player.inf.upgrades`，id 11/12/13、21/22/23、31/32/33），花 `player.inf.points`（`currencyLayer: "inf"`）。
-- **无限次数**：新增 `player.inf.times`；每次无限重置 +1（在 `ADL_doInfReset()` 里）；IU3.3 每秒再加 `ADL_iu33Effect() × diff`。
+- **无限次数**：新增 `player.inf.times`；每次无限重置 +1（在 `ADL_onInfPrestige()` 里）；IU3.3 每秒再加 `ADL_iu33Effect() × diff`；
+  本次可获次数 `ADL_infTimesGain()` 为三段式结构（当前固定 1）。
 - **九项效果与接入**：
   - IU1.1 `log10(10 + 游玩分钟数)` → 8 个 `ADL_A<n>Dmult()` 乘除步。
   - IU1.2 `1/(1+无限次数)^2` → 8 个 `ADL_A<n>Dcost()` 乘除步。
@@ -337,7 +343,7 @@ NG 点只增不减 → 里程碑永久。
 | NG 里程碑 1 判定 | `ADL_ngMilestone1()`（常量 `ADL_NG_MILESTONE_1` = 1 NG 点） | core.js NG 段 |
 | Nerf1.1 倍率（Basecost 放大） | `ADL_nerf11Mult(i)`（= (2+序号²)^(1+NG点)；未达里程碑 ×1） | core.js NG 段 |
 | Nerf1.2 IP 收益 | `ADL_infIPGain()`；常量 `ADL_INF_IPGainBase`(300) · `ADL_INF_IPGainNGCoef`(20) | core.js NG 段 |
-| IP 点数 / 收益 / 门槛 / 执行无限 | `ADL_infPoints()` · `ADL_infGain()` · `ADL_canInf()` · `ADL_doInfReset()` | core.js 无限段 |
+| IP 点数 / 收益 / 门槛 / 范围 / 执行 | `ADL_infPoints()` · `ADL_infGain()` · `ADL_canInf()` · `ADL_onInfPrestige()` · `ADL_doInfReset()`（转发） | core.js 无限段 |
 | PU 显示名映射（id → 显示名） | `ADL_PU_DISPLAY_NAMES` · `ADL_puDisplayName(id)` | core.js PU 段 |
 | 初始反物质 / 离线时长 | `modInfo.initialStartPoints` / `offlineLimit` | `js/mod.js:24–25` |
 
@@ -374,7 +380,7 @@ NG 点只增不减 → 里程碑永久。
 | 新游戏里程碑卡（1 NG 点：解锁什么） | `js/layers/side.js` 的 `ng` 层 `milestones` 11 |
 | PU1.1 / PU1.2 占位卡（"效果待定 / 价格待定"） | `js/layers/side.js` 的 `pu` 层 `upgrades` 21 / 22 的 `fullDisplay` |
 | 新游戏「说明」页整页 | `js/layers/ui-text.js` `ADL_ui_text_ng()` |
-| 无限页（IP 显示 / 本次收益 / 重置按钮 / 范围说明） | `js/layers/row2.js` 的 `inf` 层 `clickables` 11 + `tabFormat` |
+| 无限页（IP 显示 / 本次收益 / 原生重置按钮 / 范围说明 / 排版） | `js/layers/row2.js` 的 `inf` 层原生 prestige 配置 + `tabFormat`（ID 4×2、IPB 竖排、IU 在下） |
 | 无限「说明」页整页 | `js/layers/ui-text.js` `ADL_ui_text_inf()` |
 | 升级卡片尺寸/字号 | `css/mod.css` 的 `#upgrade-pu-11/12` |
 | **各层节点颜色** | 各层定义的 `color:` 字段：`row1.js`（AM 浅绿 / C 更浅的绿）、`row2.js`（I 土黄 / Rep 天蓝 / IC 更浅的土黄）、`side.js`（NG 白 / PU 灰；Stat、Auto 未改） |

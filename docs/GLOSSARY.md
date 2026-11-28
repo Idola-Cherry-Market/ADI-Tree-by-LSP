@@ -199,7 +199,9 @@
 | `ADL_infPoints()` | IP（无限点数，读 `player.inf.points`） | `js/layers/core.js` |
 | `ADL_infGain()` | 本次无限可得 IP（= `ADL_infIPGain()`） | `js/layers/core.js` |
 | `ADL_canInf()` | 无限门槛：当前反物质 ≥ `ADL_INF_THRESHOLD`（1.79e308） | `js/layers/core.js` |
-| `ADL_doInfReset()` | 执行无限重置：`layerDataReset("a")` + 反物质归 0 → IP 入账；ID 数量回价格次数、power 清零 | `js/layers/core.js` |
+| `ADL_onInfPrestige()` | 引擎 `doReset("inf")` 的 onPrestige：AM 层复原 + 反物质归 0 + 无限次数 +1 + ID 数量回价格次数、power 清零（IP 由引擎 addPoints 入账） | `js/layers/core.js` |
+| `ADL_infTimesGain()` | 本次无限可获得的无限次数（三段式；当前固定 1，等挑战 / 次数升级接入） | `js/layers/core.js` |
+| `ADL_doInfReset()` | 兼容入口：转发引擎原生 `doReset("inf")` | `js/layers/core.js` |
 | `ADL_ID<n>cost()` / `ADL_ID<n>mult()` | 各维价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)` / 效果 `MultpP^effPcs`（n=1…8） | `js/layers/core.js` |
 | `ADL_idCost(i)` / `ADL_idMult(i)` / `ADL_dimCost(i)` | 无限维度价格/倍率分发（i=1…8） | `js/layers/core.js` |
 | `ADL_idAmt(i)` / `ADL_idProd(i)` / `ADL_idProduce(diff)` / `ADL_buyId(i)` | 无限维度数量 amt / 单维产量 `amt × IDmult × 2.5` / 链式生产 / 购买 | `js/layers/core.js` |
