@@ -31,8 +31,8 @@ function ADL_ui_text_auto() {
 	return '<div class="side-note">' +
 		"<h3>自动化（Auto）</h3>" +
 		"完成 C1–C13 / IC1–IC8 各自永久解锁一个开关，点开关可随时开/关。<br>" +
-		"C1B–C8B：自动买满 A1D–A8D；C9B：自动买满 Tickspeed；<br>" +
-		"C10B/C11B/C12B：自动 DB / G / TB（每轮只做优先级最高的一个）；<br>" +
+		"C1B–C8B：自动买满 A1D–A8D；C9B：自动买满 Tickspeed（均每帧执行）；<br>" +
+		"C10B/C11B/C12B：自动 DB / G / TB（每 0.05 秒按 G > TB > DB 顺序各自买满，买不起就跳过）；<br>" +
 		"IC1B–IC8B：自动 I1D–I8D；IC2B：自动 DS。<br>" +
 		"C13B：被动 IP 生成（属于自动化，开关开启即生效、跨 NG 保留）；<br>" +
 		"无限次数增加才是挑战奖励，NG 后失效、需重新完成 c13。<br><br>" +

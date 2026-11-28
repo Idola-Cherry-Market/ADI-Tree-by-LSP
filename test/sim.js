@@ -1370,12 +1370,49 @@ if (gameLayers.length === 0) {
   p.ic.activeChallenge = null;
   p.inf.power = new Decimal(0);
 
+  // 自动化提效：维度买满每帧；重置类间隔 0.05s；同时可买按 G > TB > DB
+  p.ch.activeChallenge = null;
+  p.ic.activeChallenge = null;
+  p.ng.points = new Decimal(1);
+  p.auto.owned = { a1: 1, db: 1, g: 1, tb: 1 };
+  p.auto.enabled = { a1: 1, db: 1, g: 1, tb: 1 };
+  p.a.prod8 = new Decimal(0);
+  p.a.buyables[11] = new Decimal(0);
+  p.a.buyables[32] = new Decimal(0);
+  p.a.buyables[33] = new Decimal(0);
+  p.a.buyables[34] = new Decimal(0);
+  p.a.buyables[24] = new Decimal(1e6);
+  p.a.autoTimer = 0;
+  p.points = new Decimal(1e6);
+  sandbox.ADL_autoTick(0.04);
+  if (p.a.buyables[11].lte(0)) fails.push("维度买满应每帧执行，不等 0.05s 检查间隔");
+  if (!p.a.buyables[33].eq(0)) fails.push("0.04s 未达 0.05s 检查间隔，不该买 G");
+  sandbox.ADL_autoTick(0.01);
+  if (!p.a.buyables[33].eq(1)) fails.push("DB/TB/G 同时可买时应优先买 G");
+  if (!p.a.buyables[34].eq(0) || !p.a.buyables[32].eq(0)) fails.push("买 G 后不该再买 TB/DB");
+  p.auto.enabled.g = 0;
+  p.a.buyables[24] = new Decimal(1e6);
+  p.a.autoTimer = 0;
+  sandbox.ADL_autoTick(0.05);
+  if (!p.a.buyables[34].eq(1) || !p.a.buyables[32].eq(0)) fails.push("G 关闭时应优先买 TB 再 DB");
+  p.auto.enabled.tb = 0;
+  p.a.buyables[24] = new Decimal(1e6);
+  p.a.autoTimer = 0;
+  sandbox.ADL_autoTick(0.05);
+  if (!p.a.buyables[32].eq(1)) fails.push("只剩 DB 可用时应买 DB");
+
   p.timePlayed = 0;
   p.points = new Decimal(0);
   delete p.ch.challenges;
   p.a.buyables[11] = new Decimal(0);
   p.a.buyables[34] = new Decimal(0);
   p.a.buyables[32] = new Decimal(0);
+  p.a.buyables[33] = new Decimal(0);
+  p.a.buyables[24] = new Decimal(0);
+  p.a.autoTimer = 0;
+  p.a.prod8 = new Decimal(0);
+  p.auto.owned = {};
+  p.auto.enabled = {};
 
   console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 普通挑战 C1–C13）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }

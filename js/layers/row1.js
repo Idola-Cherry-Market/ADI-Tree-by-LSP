@@ -77,7 +77,7 @@ addLayer("a", {
 		ADL_produceDims(diff)
 		player.a.infTimer = (player.a.infTimer || 0) + diff   // 本次无限经过秒数（C3B）
 		ADL_repTick(diff)        // 复制品 tick：每 interval 秒数量 × 复制能力（在 AM 层 update 驱动）
-		ADL_autoTick(diff)       // 挑战完成奖励的自动购买（C1B–C12B）
+		ADL_autoTick(diff)       // 自动购买：维度每帧买满 / 重置类每 0.05s 按 G>TB>DB 买满
 	},
 
 	buyables: Object.assign(ADL_DIM_BUYABLES, {

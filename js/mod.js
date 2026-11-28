@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.54",
+	num: "0.1.55",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.55</h3><br>
+		- 自动化提效：A1D–A8D / Tickspeed 买满改为每帧；重置类 / DS / ID 检查间隔 0.25s→0.05s；DB/TB/G 同时可买时按 G > TB > DB 顺序各自买满。<br>
 	<h3>v0.1.54</h3><br>
 		- Nerf1.1 改为 AD Basecost ×(5×2^序号)^(0.5+0.5NG)、Tickspeed Basecost ×3^(0.5+0.5NG)；同步公式说明与测试断言。<br>
 	<h3>v0.1.53</h3><br>

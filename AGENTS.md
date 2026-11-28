@@ -1,4 +1,4 @@
-# ADI-Tree-by-LSP · 常驻速览（v0.1.54）
+# ADI-Tree-by-LSP · 常驻速览（v0.1.55）
 
 > TMT 增量游戏。仓库 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
 > **本文件是给 AI 的常驻上下文（约 3k tokens）。** 完整交接文档在 `docs/HANDOFF-full.md`，只在下面「按需查阅」表指到的场景里读对应小节，**不要整份塞进上下文**。
@@ -79,7 +79,7 @@
 | Nerf1.2 | 里程碑 1 后自动 | — | `IP = 10^(log10(当前反物质)/(300+20·NG点))` |
 | 无限 I | 当前 AM ≥ **1.79e308** | 原生 `doReset("inf")` → `ADL_onInfPrestige()`：`a` 层全部 + 反物质归 0（不动 `ch`） | IP（同 Nerf1.2 公式，引擎 addPoints 入账） |
 | 无限维度 ID1–ID8 | 花 IP 买，8 组数值照旧版 v0.1.20 | 无限重置时等级保留、数量回 pcs、power 清 0 | `IDcost = start × base^pricePcs × scale^((pricePcs/5)^1.7)`；效果 `IDMult = multpP^effPcs × (lg(10+Rep))^3`；产量 `amt × IDMult`；ID8→…→ID1→Infinity Power，AD 倍率 × `max(1,power)^4` |
-| 普通挑战 C1–C13 | 目标 1.79e308 反物质；进出 fullReset（不送 IP / IT） | 完成奖励永久生效；C1B–C12B 解锁自动 A1D–A8D/Ts/DB/G/TB | 13 条 CnC/CnB 详见游戏「说明」页；C13B 被动 IP 属自动化，无限次数增加才是奖励 |
+| 普通挑战 C1–C13 | 目标 1.79e308 反物质；进出 fullReset（不送 IP / IT） | 完成奖励永久生效；C1B–C12B 解锁自动 A1D–A8D/Ts/DB/G/TB | 13 条 CnC/CnB 详见游戏「说明」页；C13B 被动 IP 属自动化，无限次数增加才是奖励；自动化：维度每帧买满 / 重置类 0.05s，优先级 G>TB>DB |
 | 无限挑战 IC1–IC8 | 目标 1e(308×n²) 反物质；进出 fullReset | IC1C 同开 8 条 CnC；IC2C 只能自动献祭等 | IC1B–IC8B 自动 I1D–I8D + 倍率奖励；IC2 额外自动 DS |
 | 复制品 Rep | 初值 1；两条升级花 IP（buyable 11/12） | 无限重置清数量与计时、等级保留（NG 也清） | 间隔 `2×(1+0.01lg(1+Rep))×2^(lg(1+Rep)/500)×0.95^pcs`；能力 `1+pcs/100`；倍率 `(lg(10+Rep))^3` 接进 ID |
 | 无限升级 IPB1.1–1.3 | 花 IP 买（buyable 11–13） | 改 DB/AD 的底数与 IP gain，不重置 | IPB1.1 底数 ×`(1+0.5·effPcs^0.25)`、价 `(1+costPcs)^(1+costPcs^0.75)`；IPB1.2 底数 ×`(1+0.25·effPcs^0.5)`、价 `10^(costPcs²)`；IPB1.3 IP gain ×`2^effPcs`、价 `16^(costPcs^1.1)` |

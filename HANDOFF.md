@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.54`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.55`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -282,7 +282,7 @@ NG 点只增不减 → 里程碑永久。
 - **C11C 星系效果 ×0.2；C11B 星系第一效果系数 +0.01 + 自动星系**
 - **C12C TB 第一效果 ×0、第二效果系数 −6；C12B TB 保留 DB 数量 + 自动 TB**
 - **C13C 偶数 AD 倍率 ×0、奇数维度链式生成、IU 全失效；C13B 被动 IP = 可获IP×0.02/(lg(100+可获IP))^0.5 + 无限次数 = DB峰值^0.75**
-- 自动购买 `ADL_autoTick(diff)` 在 `a.update` 每 0.25s 一轮；DB > TB > G 优先级。挑战判定：`ADL_c(n)`（进行中）/ `ADL_chDone(n)`（完成）。
+- 自动购买 `ADL_autoTick(diff)` 在 `a.update`：A1D–A8D / Tickspeed 买满**每帧**执行；DB / TB / G、DS、ID 自动化每 **0.05s** 一轮，DB/TB/G 按 **G > TB > DB** 优先级各自买满（购买即重置维度，高优先级买成就轮不到低优先级）。挑战判定：`ADL_c(n)`（进行中）/ `ADL_chDone(n)`（完成）。
 - **自动化界面**：完成 C1B–C13B / IC1B–IC8B 时 `onComplete → ADL_unlockAuto(n)`（IC2 额外解锁自动 DS），解锁存 `player.auto.owned`、开关存 `player.auto.enabled`（默认开）；共 22 个开关，`auto` 层在 `ADL_NG_KEEP_LAYERS` 中，NG 不重置。判定改读 `ADL_autoActive(n)`；挑战倍率奖励仍读 `ADL_chDone(n)` / `ADL_icDone(n)`，NG 后失效。C13B 被动 IP 属自动化（只看开关），无限次数增加才是挑战奖励。
 - **无限挑战 IC1–IC8**：`ADL_IC_IDS = [11,12,13,21,22,23,31,32]`；目标 `10^(308×n²)`；`ADL_ic(n)` 进行中 / `ADL_icDone(n)` 完成；IC1C 让 C1/C2/C3/C4/C5/C9/C11/C12 通过 `ADL_c(n)` 同时生效（奖励不叠加）。
   - IC1C 同上；IC1B 自动 I1D + ID倍率 `×log10(Tickspeed 效果)`。

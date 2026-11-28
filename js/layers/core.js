@@ -1245,6 +1245,9 @@ function ADL_autoClickable(n) {
 	}
 }
 
+const ADL_AUTO_INTERVAL = 0.05       // 重置类 / DS / ID 自动化的检查间隔（秒）
+const ADL_AUTO_RESET_LIMIT = 1000    // 单轮 DB/TB/G 每种最多购买次数（防死循环）
+
 function ADL_autoTick(diff) {
 	if (!player.a) return
 	// IC2C：只能自动献祭，间隔 = 0.2 × max(1, DS次数) 秒（其它自动化全部停摆）
@@ -1258,18 +1261,28 @@ function ADL_autoTick(diff) {
 		return
 	}
 
-	player.a.autoTimer = (player.a.autoTimer || 0) + diff
-	if (player.a.autoTimer < 0.25) return
-	player.a.autoTimer = 0
-
+	// 维度 / Tkspd 买满：每帧执行，不再等检查间隔
 	for (let i = 1; i <= 8; i++) {
 		if (ADL_autoActive(i)) ADL_buyMaxDim(i)
 	}
 	if (ADL_autoActive(9)) ADL_buyMaxTs()
 
-	if (ADL_autoActive(10) && ADL_canBuyDB()) ADL_buyDB()
-	else if (ADL_autoActive(12) && ADL_canBuyTB()) ADL_buyTB()
-	else if (ADL_autoActive(11) && ADL_canBuyG()) ADL_buyG()
+	player.a.autoTimer = (player.a.autoTimer || 0) + diff
+	if (player.a.autoTimer < ADL_AUTO_INTERVAL) return
+	player.a.autoTimer -= ADL_AUTO_INTERVAL
+
+	// DB / TB / G：按 G > TB > DB 优先级，各自买到买不起为止。
+	// 购买会重置维度（G 还清 DB/TB，TB 清 DB），所以高优先级买成就轮不到低优先级。
+	const resetAuto = [
+		[11, ADL_canBuyG, ADL_buyG],
+		[12, ADL_canBuyTB, ADL_buyTB],
+		[10, ADL_canBuyDB, ADL_buyDB],
+	]
+	for (const [id, can, buy] of resetAuto) {
+		if (!ADL_autoActive(id)) continue
+		let guard = 0
+		while (guard++ < ADL_AUTO_RESET_LIMIT && can()) buy()
+	}
 
 	// IC2B：自动 DS（可献祭时执行一次）
 	if (ADL_autoActive(14) && ADL_canSacrifice()) ADL_doSacrifice()
