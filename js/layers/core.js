@@ -106,8 +106,8 @@ function ADL_effPcs(layer, id) {
 }
 
 // ③ 价格购买数：pcs 起算，先加减 → 后乘除 → 再乘方
-function ADL_pricePcs(layer, id) {
-	let v = new Decimal(0).add(ADL_pcs(layer, id))
+function ADL_pricePcs(layer, id, rawOverride) {
+	let v = new Decimal(0).add(rawOverride === undefined ? ADL_pcs(layer, id) : new Decimal(rawOverride))
 
 	// —— 第一步：加减 ——
 	// 暂无
@@ -438,8 +438,8 @@ const ADL_A1D_Basecost = new Decimal("1e2")
 const ADL_A1D_Basescale = new Decimal(2)
 
 // A1Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs/5)^2)
-function ADL_A1Dcost() {
-	const costpcs = ADL_pricePcs("a", 11)
+function ADL_A1Dcost(rawPcs) {
+	const costpcs = ADL_pricePcs("a", 11, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A1D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -491,8 +491,8 @@ const ADL_A2D_Startcost = new Decimal(100)
 const ADL_A2D_Basecost = new Decimal("1e3")
 const ADL_A2D_Basescale = new Decimal(3)
 
-function ADL_A2Dcost() {
-	const costpcs = ADL_pricePcs("a", 12)
+function ADL_A2Dcost(rawPcs) {
+	const costpcs = ADL_pricePcs("a", 12, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A2D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -544,8 +544,8 @@ const ADL_A3D_Startcost = new Decimal("1e4")
 const ADL_A3D_Basecost = new Decimal("1e4")
 const ADL_A3D_Basescale = new Decimal(4)
 
-function ADL_A3Dcost() {
-	const costpcs = ADL_pricePcs("a", 13)
+function ADL_A3Dcost(rawPcs) {
+	const costpcs = ADL_pricePcs("a", 13, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A3D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -597,8 +597,8 @@ const ADL_A4D_Startcost = new Decimal("1e7")
 const ADL_A4D_Basecost = new Decimal("1e6")
 const ADL_A4D_Basescale = new Decimal(5)
 
-function ADL_A4Dcost() {
-	const costpcs = ADL_pricePcs("a", 14)
+function ADL_A4Dcost(rawPcs) {
+	const costpcs = ADL_pricePcs("a", 14, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A4D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -650,8 +650,8 @@ const ADL_A5D_Startcost = new Decimal("1e11")
 const ADL_A5D_Basecost = new Decimal("1e9")
 const ADL_A5D_Basescale = new Decimal(6)
 
-function ADL_A5Dcost() {
-	const costpcs = ADL_pricePcs("a", 21)
+function ADL_A5Dcost(rawPcs) {
+	const costpcs = ADL_pricePcs("a", 21, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A5D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -703,8 +703,8 @@ const ADL_A6D_Startcost = new Decimal("1e15")
 const ADL_A6D_Basecost = new Decimal("1e12")
 const ADL_A6D_Basescale = new Decimal(7)
 
-function ADL_A6Dcost() {
-	const costpcs = ADL_pricePcs("a", 22)
+function ADL_A6Dcost(rawPcs) {
+	const costpcs = ADL_pricePcs("a", 22, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A6D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -756,8 +756,8 @@ const ADL_A7D_Startcost = new Decimal("1e20")
 const ADL_A7D_Basecost = new Decimal("1e15")
 const ADL_A7D_Basescale = new Decimal(8)
 
-function ADL_A7Dcost() {
-	const costpcs = ADL_pricePcs("a", 23)
+function ADL_A7Dcost(rawPcs) {
+	const costpcs = ADL_pricePcs("a", 23, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A7D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -809,8 +809,8 @@ const ADL_A8D_Startcost = new Decimal("1e25")
 const ADL_A8D_Basecost = new Decimal("1e20")
 const ADL_A8D_Basescale = new Decimal(9)
 
-function ADL_A8Dcost() {
-	const costpcs = ADL_pricePcs("a", 24)
+function ADL_A8Dcost(rawPcs) {
+	const costpcs = ADL_pricePcs("a", 24, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A8D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -913,8 +913,8 @@ function ADL_tsMult() {
 }
 
 // Tkspd 价格 = Startcost × Basecost^costpcs × Basescale^((costpcs/5)^2)
-function ADL_tsCost() {
-	const costpcs = ADL_pricePcs("a", 31)
+function ADL_tsCost(rawPcs) {
+	const costpcs = ADL_pricePcs("a", 31, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_Tkspd_Startcost)
@@ -949,9 +949,40 @@ function ADL_buyTs() {
 	updateBuyableTemp("a")
 }
 
+// 免费模式：用二分找「按当前反物质能买得起的最高购买数」，一次性设置到位。
+// 价格随 pcs 单调上升（底数 >1），常规情况迭代次数 O(log pcs)，不逐单位循环。
+const ADL_FREE_MAX_BOUND = 1e6
+function ADL_freeMaxPcs(costAt, curPcs) {
+	const points = player.points
+	const affordable = (n) => costAt(n).lte(points)
+	let lo = Math.floor(curPcs)
+	if (!affordable(lo + 1)) return lo
+	let hi = lo + 1
+	let guard = 0
+	while (affordable(hi) && guard++ < 64 && hi < ADL_FREE_MAX_BOUND) {
+		lo = hi
+		hi = Math.min(hi * 2, ADL_FREE_MAX_BOUND + 1)
+	}
+	while (lo + 1 < hi) {
+		const mid = Math.floor((lo + hi) / 2)
+		if (affordable(mid)) lo = mid
+		else hi = mid
+	}
+	return lo
+}
+
 // refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
 function ADL_buyMaxTs(refresh = true) {
 	if (!ADL_canBuyTs()) return false
+	const cur = ADL_tsPcs().toNumber()
+	if (ADL_amFreeBuy()) {
+		const target = ADL_freeMaxPcs((n) => ADL_tsCost(n), cur)
+		if (target <= cur) return false
+		setBuyableAmount("a", 31, new Decimal(target))
+		if (player.a) player.a.lastBuy = player.timePlayed || 0
+		if (refresh) updateBuyableTemp("a")
+		return true
+	}
 	let bought = false
 	let guard = 0
 	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyTsOnce()) bought = true
@@ -1006,16 +1037,16 @@ function ADL_produceDims(diff) {
 
 // —— 价格分发 ——
 // 每个维度有自己独立的价格函数，这里只做 1..8 → 对应函数的转发
-function ADL_dimCost(i) {
+function ADL_dimCost(i, rawPcs) {
 	switch (i) {
-		case 1: return ADL_A1Dcost()
-		case 2: return ADL_A2Dcost()
-		case 3: return ADL_A3Dcost()
-		case 4: return ADL_A4Dcost()
-		case 5: return ADL_A5Dcost()
-		case 6: return ADL_A6Dcost()
-		case 7: return ADL_A7Dcost()
-		case 8: return ADL_A8Dcost()
+		case 1: return ADL_A1Dcost(rawPcs)
+		case 2: return ADL_A2Dcost(rawPcs)
+		case 3: return ADL_A3Dcost(rawPcs)
+		case 4: return ADL_A4Dcost(rawPcs)
+		case 5: return ADL_A5Dcost(rawPcs)
+		case 6: return ADL_A6Dcost(rawPcs)
+		case 7: return ADL_A7Dcost(rawPcs)
+		case 8: return ADL_A8Dcost(rawPcs)
 	}
 	return null
 }
@@ -1054,6 +1085,16 @@ function ADL_buyDim(i) {
 // refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
 function ADL_buyMaxDim(i, refresh = true) {
 	if (!ADL_canBuyDim(i)) return false
+	const id = ADL_dimBuyableId(i)
+	const cur = ADL_pcs("a", id).toNumber()
+	if (ADL_amFreeBuy()) {
+		const target = ADL_freeMaxPcs((n) => ADL_dimCost(i, n), cur)
+		if (target <= cur) return false
+		setBuyableAmount("a", id, new Decimal(target))
+		if (player.a) player.a.lastBuy = player.timePlayed || 0
+		if (refresh) updateBuyableTemp("a")
+		return true
+	}
 	let bought = false
 	let guard = 0
 	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyDimOnce(i)) bought = true

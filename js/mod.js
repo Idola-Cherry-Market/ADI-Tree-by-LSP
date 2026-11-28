@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.57",
+	num: "0.1.58",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.58</h3><br>
+		- 免费购买改为一次跳到当前反物质能买得起的最高 AD / Tickspeed 等级（二分求上限，不逐单位循环）；价格函数支持对假设等级求价。<br>
 	<h3>v0.1.57</h3><br>
 		- 反物质超过 1.79e308 后购买 AD / Tickspeed 不扣反物质（等于门槛仍扣）。自动化买满优化：买不起提前跳过、单次购买价格只算一次、每 tick 末尾只刷一次 tmp。<br>
 	<h3>v0.1.56</h3><br>

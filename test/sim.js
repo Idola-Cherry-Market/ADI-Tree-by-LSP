@@ -1417,6 +1417,23 @@ if (gameLayers.length === 0) {
   if (!p.a.buyables[11].eq(2) || !p.a.buyables[31].eq(1)) fails.push("免费模式下 A1D / Tkspd 仍应正常购买");
   if (!p.points.eq(new Decimal("1e309"))) fails.push("免费模式下买 AD / Tkspd 不该扣反物质");
 
+  // 免费 buyMax：一次跳到当前反物质能买得起的最高等级（不逐单位循环）
+  p.a.buyables[11] = new Decimal(0);
+  p.a.buyables[31] = new Decimal(0);
+  sandbox.ADL_buyMaxDim(1);
+  const freePcs = p.a.buyables[11].toNumber();
+  if (freePcs <= 1) fails.push("免费 buyMax 应一次跳到最高等级，实为 " + freePcs);
+  if (sandbox.ADL_A1Dcost(freePcs).gt(p.points) || sandbox.ADL_A1Dcost(freePcs + 1).lte(p.points)) {
+    fails.push("免费 buyMax 应停在买得起的最高一级，实为 " + freePcs);
+  }
+  sandbox.ADL_buyMaxTs();
+  const freeTs = p.a.buyables[31].toNumber();
+  if (freeTs <= 1) fails.push("免费 buyMax Ts 应一次跳到最高等级，实为 " + freeTs);
+  if (sandbox.ADL_tsCost(freeTs).gt(p.points) || sandbox.ADL_tsCost(freeTs + 1).lte(p.points)) {
+    fails.push("免费 buyMax Ts 应停在买得起的最高一级，实为 " + freeTs);
+  }
+  if (!p.points.eq(new Decimal("1e309"))) fails.push("免费 buyMax 不该扣反物质");
+
   p.timePlayed = 0;
   p.points = new Decimal(0);
   delete p.ch.challenges;
