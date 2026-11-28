@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.60`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.61`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -57,7 +57,7 @@
 - 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
 - **「乘方」步指什么（定稿）**：**按有没有底数判断**。
   · **任何有底数（指数是稳定函数 / 变量）的幂 → 乘除步**：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、
-    `Basescale^((pcs÷5)^2)`、`2.5^effpcs`、`1.01^G`、`12×TB^0.75`、`0.01×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`、`3^(0.5+0.5NG点)`。
+    `Basescale^((pcs÷5)^2)`、`2.5^effpcs`、`1.01^G`、`12×TB^0.75`、`0.02×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`、`3^(0.5+0.5NG点)`。
   · **乘方步只留给「没有底数、对最终结果生效」的乘方**（`v = 某整体.pow(x)`）——**本项目目前一处都没有，所以乘方步全空**。
   · 幂属于某个加数的内部构成时归**加减**：DB / 星系 / TB 价格里的 `(1 + Scalebase×costpcs)^2` 就是这种。
   sim 有源码级自检：扫描每一处「第三步：乘方」标记，其后函数体里不得出现 `.pow(`（全项目 34 段检查通过）；
@@ -109,7 +109,7 @@
   - 花费 **A8D**：`A8D 数量 ≥ Gcost`。
   - 重置范围：**所有维度（A1D–A8D） + Tkspd + DS（dsMult 归 1） + DB（购买次数归 0 → DBMult 归 1） + 反物质（归 0）**；星系自身次数与 dsCount 保留。
   - 价格：`Gcost = 5 + 3 × costpcs + (1 + 0.4 × costpcs)^2`（两项都用价格购买数，与 DB 同口径）。
-  - 效果（**没有 MultpP**）：`Geffect1 = 0.01 × G^1.25`、`Geffect2 = 1.01^G`、`Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2`，只影响 Tkspd 底数，不影响维度倍率。
+  - 效果（**没有 MultpP**）：`Geffect1 = 0.02 × G^1.25`、`Geffect2 = 1.01^G`、`Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2`，只影响 Tkspd 底数，不影响维度倍率。
   - G 取 `effPcs(33)`（效果读有效购买数；当前 = pcs）。
   - 按钮是 buyable **id 33**（第 3 行：31 Tkspd / 32 DB / 33 星系）。
   - 函数：`ADL_gPcs` / `ADL_gCost` / `ADL_geffect1` / `ADL_geffect2` / `ADL_tsUpgEffect` / `ADL_canBuyG` / `ADL_doGalaxyReset` / `ADL_buyG`；常量 `ADL_G_BUYABLE_ID` / `_Startcost` / `_Basecost` / `_Scalebase` / `_Eff1Coef` / `_Eff1Exp` / `_Eff2Base`。

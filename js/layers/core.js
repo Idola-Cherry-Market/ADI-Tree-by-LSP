@@ -1482,7 +1482,7 @@ function ADL_buyDB() {
 //       1 + 3 × costpcs + (1 + 0.4 × costpcs)^2  (Startcost 5 / Basecost 3 / Scalebase 0.4)
 //       两项都用**价格购买数**（与 DB 同口径；当前 pricePcs = pcs，数值无差别）
 //   · 效果（没有 MultpP）：
-//       Geffect1 = 0.01 × G^1.25
+//       Geffect1 = 0.02 × G^1.25
 //       Geffect2 = 1.01^G
 //       Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2     ← TkspdMultP = 1.13
 //       Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd 的有效购买数)
@@ -1492,7 +1492,7 @@ const ADL_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32
 const ADL_G_Startcost = new Decimal(5)
 const ADL_G_Basecost = new Decimal(3)
 const ADL_G_Scalebase = new Decimal(0.4)
-const ADL_G_Eff1Coef = new Decimal(0.01)   // Geffect1 的系数
+const ADL_G_Eff1Coef = new Decimal(0.02)   // Geffect1 的系数
 const ADL_G_Eff1Exp = new Decimal(1.25)    // Geffect1 的指数
 const ADL_G_Eff2Base = new Decimal(1.01)   // Geffect2 的底数
 
@@ -1517,12 +1517,12 @@ function ADL_gCost() {
 	return v
 }
 
-// Geffect1 = 0.01 × G^1.25
+// Geffect1 = 0.02 × G^1.25
 function ADL_geffect1() {
 	let G = ADL_gPcs()
 	if (ADL_c(11)) G = G.times(0.2)   // C11C：计算加成时 G ×0.2
 
-	// —— 第一步：加减（Geffect1 的系数：0.01 + C11B 的 0.01）——
+	// —— 第一步：加减（Geffect1 的系数：0.02 + C11B 的 0.01）——
 	let v = new Decimal(1)
 	let coef = ADL_G_Eff1Coef.add(ADL_chDone(11) ? 0.01 : 0)   // C11B：系数 +0.01
 

@@ -1,4 +1,4 @@
-# ADI-Tree-by-LSP · 常驻速览（v0.1.60）
+# ADI-Tree-by-LSP · 常驻速览（v0.1.61）
 
 > TMT 增量游戏。仓库 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
 > **本文件是给 AI 的常驻上下文（约 3k tokens）。** 完整交接文档在 `docs/HANDOFF-full.md`，只在下面「按需查阅」表指到的场景里读对应小节，**不要整份塞进上下文**。

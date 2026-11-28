@@ -122,7 +122,7 @@ function ADL_ui_text_a() {
 		"<b>星系（G）</b><br>" +
 		"花费：A8D；重置之前所有内容（含 TB）<br>" +
 		"Gcost = 5 + 3 × costpcs + (1 + 0.4 × costpcs)^2<br>" +
-		"Geffect1 = 0.01 × G^1.25（加进 Tkspd 的底数）<br>" +
+		"Geffect1 = 0.02 × G^1.25（加进 Tkspd 的底数）<br>" +
 		"Geffect2 = 1.01^G（再乘一次）" +"<br><br>" +
 		"<b>保底</b><br>" +
 		"没有 A1D且反物质不足以买 1 个 A1D 时，自动把反物质补到 1 个 A1D 的价格。" +

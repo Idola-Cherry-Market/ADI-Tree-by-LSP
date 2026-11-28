@@ -425,14 +425,14 @@ if (gameLayers.length === 0) {
   p.a.buyables[33] = new Decimal(0);
   if (!sandbox.ADL_tsUpgEffect().eq(new Decimal(1.13))) fails.push("G=0 时 Tkspd 底数应为 1.13，实为 " + sandbox.ADL_tsUpgEffect().toString());
 
-  // G=1：Geffect1 = 0.01，Geffect2 = 1.01 → 底数 (1.13+0.01)×1.01 = 1.1514
+  // G=1：Geffect1 = 0.02，Geffect2 = 1.01 → 底数 (1.13+0.02)×1.01 = 1.1615
   p.a.buyables[33] = new Decimal(1);
-  const g1 = new Decimal(0.01);
+  const g1 = new Decimal(0.02);
   const g2 = new Decimal(1.01);
-  if (!sandbox.ADL_geffect1().eq(g1)) fails.push("Geffect1(G=1) 应为 0.01，实为 " + sandbox.ADL_geffect1().toString());
+  if (!sandbox.ADL_geffect1().eq(g1)) fails.push("Geffect1(G=1) 应为 0.02，实为 " + sandbox.ADL_geffect1().toString());
   if (!sandbox.ADL_geffect2().eq(g2)) fails.push("Geffect2(G=1) 应为 1.01，实为 " + sandbox.ADL_geffect2().toString());
-  const tsBase = new Decimal(1.13).add(g1).times(g2);                            // 1.1514
-  if (!sandbox.ADL_tsUpgEffect().eq(tsBase)) fails.push("Tkspd_upg_effect 应为 (1.13+0.01)×1.01，实为 " + sandbox.ADL_tsUpgEffect().toString());
+  const tsBase = new Decimal(1.13).add(g1).times(g2);                            // 1.1615
+  if (!sandbox.ADL_tsUpgEffect().eq(tsBase)) fails.push("Tkspd_upg_effect 应为 (1.13+0.02)×1.01，实为 " + sandbox.ADL_tsUpgEffect().toString());
 
   // Tkspd 效果 = 底数^effpcs（Tkspd 1 级 → 底数本身）
   p.a.buyables[31] = new Decimal(1);

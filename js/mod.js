@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.60",
+	num: "0.1.61",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.61</h3><br>
+		- 星系第一效果系数 0.01→0.02（C11B 的 +0.01 奖励不变）。<br>
 	<h3>v0.1.60</h3><br>
 		- IU1.1 效果改为 (log10(10 + 4×游玩分钟数))^2。<br>
 	<h3>v0.1.59</h3><br>
