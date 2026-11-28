@@ -126,7 +126,7 @@ addLayer("a", {
 					"会被星系重置<br>" +
 					"TBcost = 2 + 2 × costpcs + (1 + 0.1 × costpcs)^2<br>" +
 					"第一效果：Tkspd 有效数量 +8 × TB 有效数量<br>" +
-					"第二效果：Tkspd 有效数量 +20 × TB 有效数量^0.5<br>" +
+					"第二效果：Tkspd 有效数量 +20 × TB 有效数量^0.75<br>" +
 					"已买 " + formatWhole(ADL_tbPcs()) + " 次"
 			},
 			cost: function () { return ADL_tbCost() },
@@ -180,7 +180,7 @@ addLayer("a", {
 			title: "维度献祭 DS",
 			tooltip: function () {
 				return "清零 A1D–A7D 的生产累积（购买次数保留），获得 DSMult<br>" +
-					"DSMult = (log10(A1D数量) ÷ 10)^2<br>" +
+					"DSMult = (log10(A1D数量) ÷ 7)^2<br>" +
 					"条件：有 A8D 且本次倍率高于当前倍率"
 			},
 			display: function () {

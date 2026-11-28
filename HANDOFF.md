@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.32`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**。
+> 当前版本 **`v0.1.33`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -57,7 +57,7 @@
 - 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
 - **「乘方」步指什么（YG 2026-11-28 定稿）**：**按有没有底数判断**。
   · **任何有底数（指数是稳定函数 / 变量）的幂 → 乘除步**：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、
-    `Basescale^((pcs÷5)^1.7)`、`2.5^effpcs`、`1.01^G`、`20×TB^0.5`、`0.01×G^1.25`、`(log10÷10)^2`、`(log10)^0.5`、`10^(指数)`、`(2+序号²)^(1+NG点)`。
+    `Basescale^((pcs÷5)^1.7)`、`2.5^effpcs`、`1.01^G`、`20×TB^0.75`、`0.01×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(2+序号²)^(1+NG点)`。
   · **乘方步只留给「没有底数、对最终结果生效」的乘方**（`v = 某整体.pow(x)`）——**本项目目前一处都没有，所以乘方步全空**。
   · 幂属于某个加数的内部构成时归**加减**：DB / 星系 / TB 价格里的 `(1 + Scalebase×costpcs)^2` 就是这种。
   sim 有源码级自检：扫描每一处「第三步：乘方」标记，其后函数体里不得出现 `.pow(`（全项目 34 段检查通过）；
@@ -91,7 +91,7 @@
 - **维度献祭 DS（v0.1.11 建，v0.1.12 按 YG 修订）**：
   - 效果：**A1D–A7D 的生产累积 `prod1–7` 清零**（A8D 不动）。
   - **保留**：A1D–A7D 的购买次数不动（价格不回落）→ 数量降到「有效购买数」（`amt = effPcs + 0`）。
-  - 收益：`DSMult = (log10(A1D数量) ÷ 10)^2`，A1D 数量取**献祭前**的值。
+  - 收益：`DSMult = (log10(A1D数量) ÷ 7)^2`，A1D 数量取**献祭前**的值。
   - 生效：`A8Dmult = MultpP^effpcs × DSMult`（只乘第 8 维；其它维的倍率不含 DSMult）。
   - 条件：有 A8D（数量 > 0）**且**本次 DSMult 严格高于当前 DSMult；不满足时按钮直接不可点，**无额外提示文案**（卡片只显示「本次 ×… / 当前 ×…」）。
   - 存档：`player.a.dsMult`（当前倍率，**初值 1**）、`player.a.dsCount`（次数，只统计）。
@@ -151,21 +151,21 @@
   - **重置范围**：**DB 及 DB 之前的一切** —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数。
     层级顺序：`DS < DB < TB < 星系`。**会被星系重置**（G 的重置范围含 TB）。
   - **没有 MultpP**；效果直接加在 **Tkspd 的有效购买数**上：
-    `第一效果 = 8 × TB有效购买数`、`第二效果 = 20 × (TB有效购买数)^0.5`，
+    `第一效果 = 8 × TB有效购买数`、`第二效果 = 20 × (TB有效购买数)^0.75`，
     所以 `Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd有效购买数 + 第一效果 + 第二效果)`（见 `ADL_tsEffPcs` / `ADL_tsMult`）。
   - **按钮上显示总效果**（`ADL_tbEffect()` = 第一 + 第二效果），另显示等级与价格。
   - 函数：`ADL_tbPcs()` / `ADL_tbEffPcs()` / `ADL_tbCost()` / `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` / `ADL_tsEffPcs()` / `ADL_canBuyTB()` / `ADL_buyTB()` / `ADL_doTBReset()`；
-    常量 `ADL_TB_BUYABLE_ID`(34) / `_Startcost`(2) / `_Basecost`(2) / `_Scalebase`(0.1) / `_Eff1Coef`(8) / `_Eff2Coef`(20) / `_Eff2Exp`(0.5)。
+    常量 `ADL_TB_BUYABLE_ID`(34) / `_Startcost`(2) / `_Basecost`(2) / `_Scalebase`(0.1) / `_Eff1Coef`(8) / `_Eff2Coef`(20) / `_Eff2Exp`(0.75)。
 
 ### 2.2 新游戏 NG（v0.1.24 建，v0.1.25 加门槛与里程碑）
 
 - **定位（YG）**：NG 是贯穿整个游戏的重要机制——解锁**新层级**、**新削弱（Nerf）**、**新 PU**。判定一切的开关是 **NG 点里程碑**。
-- 触发：侧边栏「新游戏（`ng`）」页的 **NG 重置** 按钮（clickable id 11）；`type:"none"`，重置逻辑自己写在 `ADL_doNGReset`。
+- 触发：侧边栏「新游戏（`ng`）」页的原生 **prestige-button**；`type:"static"`，NG 点 = 本层资源 `player.ng.points`，+1 由引擎 `doReset("ng")` 调 `addPoints` 入账，范围重置挂在 `ng.onPrestige` → `ADL_doNGReset`（`resetsNothing: true` 跳过引擎那套对 side 层无效的 rowReset）。
 - **门槛（v0.1.25）**：**已购买当前所有 PU** 才能重置。
   - 「当前所有 PU」= 当前**已显示且已定价**的 PU，由 `ADL_puGateIds()` 动态枚举（不写死 11/12，以后 PU1.x 定价后自动计入）。
   - **价格待定**的 PU（`cost = Infinity`，界面标"待定"）**不参与门槛**；否则「要 NG 点才显示 PU1.1」+「买完 PU1.1 才能 NG」会死锁。
   - 还差哪几个由 `ADL_ngMissingPUs()` 给出（用 `ADL_puDisplayName` 转成显示名），NG 页会写「还差 N 个：PU0.1 / PU0.2」。
-- 收益：**每次 +1 NG 点**（`ADL_NG_GAIN = 1`，定值不是公式）。NG 点存 `player.ng.ngPoints`，**永不减少**。
+- 收益：**每次 +1 NG 点**（`ADL_NG_GAIN = 1`，定值不是公式，由 `ng.getResetGain()` 覆写）。NG 点存 `player.ng.points`（原生层资源），**永不减少**；旧存档的 `ngPoints` 由 `fixOldSave` 迁入。
 - 重置范围：**只保留 stat / pu / ng**，其余**所有已注册层**逐层 `layerDataReset`（回到各自 `startData()`）——
   反物质层 `a`（维度购买次数 + 生产累积 + Tkspd + DS 的 dsMult/dsCount + DB 次数 + 星系次数）、
   挑战 `ch`、无限 `inf`、复制品 `rep`、无限挑战 `ic`、自动化 `auto`。
@@ -230,14 +230,13 @@ NG 点只增不减 → 里程碑永久。
 | **player 根字段（自定义全局存档数据）** | **`addedPlayerData()`**（mod.js 里返回对象，值写成 Decimal 才会在读档时被 `fixData` 转换） | `js/utils/save.js:54` |
 | 存档容错 | `ADL_getItem` / `ADL_setItem` | `js/utils/save.js` |
 
-`ADL_resetLayerA(keepBuyableIds)` 就是 `layerDataReset` 的薄封装：DS 次数放 `keep`，购买项次数先存后写回，
-反物质手动归 0（本层 `startData()` 没有 `points`，引擎不会动它）。DB 与星系共用它。
+`ADL_resetLayerA(keepBuyableIds)` 是 `layerDataReset("a", ["buyables", "dsCount"])` 的薄封装：引擎 148 行把 buyables 换成新对象、153 行 layOver 只覆盖新对象、158–160 行再把 keep 存的旧对象引用装回 → **全部购买次数（已达成效果）原生保留**；再用原生 `setBuyableAmount` 把本次不该留的 id 清零（引擎没有「只保留某几个 buyable」的 API）。反物质手动归 0（本层 `startData()` 没有 `points`）。DB / 星系 / TB 共用它；DS 只清 prod1–7，不能走整层重置。
 
 **原生存在但故意不用**（再看到不要"优化"回去）：
 
 | 原生 | 为什么不用 |
 |---|---|
-| `doReset(layer)` | `type:"none"` 层会直接 `return`（`game.js:176`）；而且它会重置整层，粒度太粗 |
+| `doReset(layer)` | `type:"none"` 层仍会直接 `return`（`game.js:176`），AM 各重置粒度太粗依旧不用；**NG 例外**：`type:"static"` + `resetsNothing: true`，只借它的门槛检查与 `addPoints` 入账 |
 | `canBuyBuyable(layer,id)` | 它读 `tmp[layer].buyables[id].unlocked`，sim 的 sandbox 没有 tmp 树会 ReferenceError；我们的 `ADL_canBuyX` 直接重算价格，在 sim/probe 里也能用 |
 | `buyableEffect(layer,id)` | 依赖 `tmp` 缓存，sim 里没有；效果函数（`ADL_A<n>Dmult` 等）要保持纯函数才能在无头模拟里跑 |
 | `respecBuyables` / `masterButtonPress` | 没有"洗点"需求；"一键买满"是 `buyMaxBuyable` 循环，不用 masterButton |
@@ -280,7 +279,7 @@ NG 点只增不减 → 里程碑永久。
 | 星系六个参数 | `ADL_G_Startcost`(5) / `_Basecost`(3) / `_Scalebase`(0.2) / `_Eff1Coef`(0.01) / `_Eff1Exp`(1.25) / `_Eff2Base`(1.01) | 772–777 |
 | 星系价格 / 两个效果 | `ADL_gCost()` / `ADL_geffect1()` / `ADL_geffect2()` | 785 / 798 / 810 |
 | **TB 三个参数** | `ADL_TB_Startcost`(2) / `_Basecost`(2) / `_Scalebase`(0.1) | core.js TB 段 |
-| **TB 两个效果的系数** | `ADL_TB_Eff1Coef`(8) / `ADL_TB_Eff2Coef`(20) / `_Eff2Exp`(0.5) | core.js TB 段 |
+| **TB 两个效果的系数** | `ADL_TB_Eff1Coef`(8) / `ADL_TB_Eff2Coef`(20) / `_Eff2Exp`(0.75) | core.js TB 段 |
 | **TB 价格 / 效果 / 重置** | `ADL_tbCost()` · `ADL_tbEff1()` · `ADL_tbEff2()` · `ADL_tbEffect()` · `ADL_doTBReset()` | core.js TB 段 |
 | **Tkspd 效果指数（含 TB）** | `ADL_tsEffPcs()`（被 `ADL_tsMult()` 使用） | core.js TB 段 / Tkspd 段 |
 | Tkspd 底数（星系加成后） | `ADL_tsUpgEffect()` | 824 |
@@ -330,7 +329,7 @@ NG 点只增不减 → 里程碑永久。
 | 统计页倍速区（按钮 11–18 + 文案 + 快捷键） | `js/layers/side.js` 的 stat 层 `clickables` / `hotkeys` / `tabFormat` |
 | 反物质页「测试倍速」提示（值 ≠ 1 才显示） | `js/layers/row1.js` 的 a 层主页数据行 |
 | 永久升级页（两个升级卡：标题/描述/价格） | `js/layers/side.js` 的 `pu` 层 `upgrades` 11/12 + `tabFormat` |
-| 新游戏页（NG 点显示 / 重置按钮 / 范围说明） | `js/layers/side.js` 的 `ng` 层 `clickables` 11 + `tabFormat` |
+| 新游戏页（NG 点显示 / 重置按钮 / 范围说明） | `js/layers/side.js` 的 `ng` 层原生 `prestige-button` + `tabFormat` |
 | 新游戏里程碑卡（1 NG 点：解锁什么） | `js/layers/side.js` 的 `ng` 层 `milestones` 11 |
 | PU1.1 / PU1.2 占位卡（"效果待定 / 价格待定"） | `js/layers/side.js` 的 `pu` 层 `upgrades` 21 / 22 的 `fullDisplay` |
 | 新游戏「说明」页整页 | `js/layers/ui-text.js` `ADL_ui_text_ng()` |
@@ -357,7 +356,7 @@ NG 点只增不减 → 里程碑永久。
 - **无限层还差 YG 两块**：① 重置门槛（现无条件，`ADL_canInf()` 恒 true）；② IP 的用途（现只累计显示）。
 - **NG 这条链还差 YG 两块**：① PU1.1 / PU1.2 的价格与效果（现为占位卡，`cost = Infinity`）；② 后续 NG 点里程碑档位（现只有 1 点这一档）。
 - **Nerf1.2 等无限层**：`ADL_infIPGain()` 已按 YG 公式实装，但没有调用点——无限层（IP 收益/门槛/升级）尚未实装，落地时直接接上。
-- 9 个层仍全是 `type:"none"`；拿到数值后按机制改成原生 `normal`/`static`/`prestige`（`type:"none"` 的 `doReset` 引擎会早退）。
+- 目前 8 个层是 `type:"none"`，`ng` 已是 `type:"static"`（v0.1.33）；其余层拿到数值后按机制改成原生 `normal`/`static`/`prestige`。
 - 骨架阶段的占位项（等 YG 给内容后替换）：`winText`、`changelog`。
 - 旧项目的已知问题（NG 第 3 次卡住、PU2.x 无效果、C13 文本占位等）**不属于本项目**——重建后按 YG 新给的机制重新判定。
 

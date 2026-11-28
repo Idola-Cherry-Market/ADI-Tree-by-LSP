@@ -53,9 +53,9 @@
 
 | 中文名 | 英文名 | 简称 | 所属层 | 清什么 | 收益 / 花费 |
 |---|---|---|---|---|---|
-| 维度献祭 | Dimensional Sacrifice | DS | 反物质 `a` | A1D–A7D 的**生产累积**（购买次数保留，数量降到 effPcs） | `DSMult = (log10(A1D数量) ÷ 10)^2`，乘在 A8D 倍率上 |
+| 维度献祭 | Dimensional Sacrifice | DS | 反物质 `a` | A1D–A7D 的**生产累积**（购买次数保留，数量降到 effPcs） | `DSMult = (log10(A1D数量) ÷ 7)^2`，乘在 A8D 倍率上 |
 | 维度提升 | Dimension Boost | DB | 反物质 `a` | 所有维度（购买次数+生产累积）、Tkspd、反物质（归 0）、DSMult（归 1） | 花费 **A8D**；`DBMult = 2.5^effpcs`，乘在**所有**维度倍率上 |
-| 计数频率强化 | Tickspeed Boost | TB | 反物质 `a` | **DB 及 DB 之前的一切**：维度（购买次数+生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数 | 花费 **A8D**；`TBcost = 2 + 2×costpcs + (1 + 0.1×costpcs)^2`；效果加在 **Tkspd 有效购买数**上：第一效果 `8×TB`、第二效果 `20×TB^0.5`；**NG1 解锁**；被星系重置 |
+| 计数频率强化 | Tickspeed Boost | TB | 反物质 `a` | **DB 及 DB 之前的一切**：维度（购买次数+生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数 | 花费 **A8D**；`TBcost = 2 + 2×costpcs + (1 + 0.1×costpcs)^2`；效果加在 **Tkspd 有效购买数**上：第一效果 `8×TB`、第二效果 `20×TB^0.75`；**NG1 解锁**；被星系重置 |
 | 星系 | Galaxy | G | 反物质 `a` | 所有维度、Tkspd、DS（归 1）、DB（归 0）、**TB（归 0）**、反物质（归 0） | 花费 **A8D**；`Geffect1 = 0.01×G^1.25`、`Geffect2 = 1.01^G`，只抬 Tkspd 底数（无 MultpP） |
 | 保底 | Anti-stall | — | 反物质 `a` | 不重置 | 没有 A1D 又买不起 A1D 时，把反物质补到 1 个 A1D 的价格 |
 | 新游戏 | New Game | NG | 新游戏 `ng` | **除 stat / pu / ng 以外的所有层**：反物质层全部内容（维度购买次数+生产累积、Tkspd、DS、DB、星系、反物质归 0）、挑战、无限、复制品、无限挑战、自动化 | 不花资源；每次 **+1 NG 点** |
@@ -101,8 +101,8 @@
 | 反物质 | Antimatter | AM | `player.points`（主资源） | A1D 生产 |
 | 反物质维度 | Antimatter Dimension | A1D–A8D | 数量 `player.a.amt1…amt8`；购买次数 `player.a.buyables[11–24]` | A1D→反物质，A(n)D→A(n−1)D |
 | 计数频率 | Tickspeed | Tkspd | `player.a.buyables[31]` | 8 个维度的产量都乘它 |
-| 计数频率强化 | Tickspeed Boost | TB | `player.a.buyables[34]` | 不产出、没有 MultpP；效果把 Tkspd 的**有效购买数**加上 `8×TB + 20×TB^0.5` |
-| 新游戏点 | New Game Point | NG | `player.ng.ngPoints` | NG 重置的产物，每次 +1；**永不减少**（用途待 YG 给定） |
+| 计数频率强化 | Tickspeed Boost | TB | `player.a.buyables[34]` | 不产出、没有 MultpP；效果把 Tkspd 的**有效购买数**加上 `8×TB + 20×TB^0.75` |
+| 新游戏点 | New Game Point | NG | `player.ng.points`（ng 层原生资源，`type:"static"`） | NG 重置的产物，每次 +1（引擎 `doReset("ng")` + `addPoints`）；**永不减少**（用途待 YG 给定） |
 | 无限点数 | Infinity Point | IP | `player.inf.points` | 无限重置的产物 = `10^(log10(当前反物质) ÷ (300+20×NG点))`；**NG 会清掉**（层级链 NG > I > AM）；用途待 YG 给定 |
 
 约定：
@@ -146,12 +146,12 @@
 | `ADL_dimAmt(i)` | ④ 维度数量 = effPcs + 生产累积 | `js/layers/core.js` |
 | `ADL_dimProd(i)` / `ADL_dimMult(i)` / `ADL_dimCost(i)` | 维度产量 / 倍率 / 价格（i = 1…8，转发到各自的单列函数） | `js/layers/core.js` |
 | `ADL_dsMult()` | 当前生效的献祭倍率（上次 DS 拿到的值，初值 1） | `js/layers/core.js` |
-| `ADL_dsMultGain()` | 本次献祭可得倍率 = `(log10(A1D数量) ÷ 10)^2` | `js/layers/core.js` |
+| `ADL_dsMultGain()` | 本次献祭可得倍率 = `(log10(A1D数量) ÷ 7)^2` | `js/layers/core.js` |
 | `ADL_canSacrifice()` / `ADL_doSacrifice()` | 献祭条件（有 A8D 且倍率更高）/ 执行献祭 | `js/layers/core.js` |
-| `ADL_ngPoints()` | NG 点（读 `player.ng.ngPoints`） | `js/layers/core.js` |
+| `ADL_ngPoints()` | NG 点（读 `player.ng.points`，兼容旧存档 `ngPoints`） | `js/layers/core.js` |
 | `ADL_ngResetLayers()` | NG 要清哪些层（所有层 − stat/pu/ng − 树页） | `js/layers/core.js` |
 | `ADL_canNG()` | NG 重置门槛（当前无条件） | `js/layers/core.js` |
-| `ADL_doNGReset()` | 执行 NG 重置：NG 点 +1 → 逐层 `layerDataReset` → 反物质归 0 | `js/layers/core.js` |
+| `ADL_doNGReset()` | 由 `ng.onPrestige` 调用：逐层 `layerDataReset` + 反物质归 0（**不含 +1**，入账由引擎 `addPoints("ng", 1)`） | `js/layers/core.js` |
 | `ADL_ngMilestone1()` | 是否达成「1 NG 点」里程碑（= NG 点 ≥ 1） | `js/layers/core.js` |
 | `ADL_puGateIds()` / `ADL_ngMissingPUs()` | NG 门槛要买哪些 PU / 还差哪些 | `js/layers/core.js` |
 | `ADL_nerf11Mult(i)` | Nerf1.1 倍率 = `(2 + 序号²)^(1 + NG点)`（未达 1 NG 点里程碑 = ×1） | `js/layers/core.js` |
@@ -160,7 +160,7 @@
 | `ADL_canInf()` | 无限门槛（当前无条件） | `js/layers/core.js` |
 | `ADL_doInfReset()` | 执行无限重置：`layerDataReset("a")` + 反物质归 0 → IP 入账 | `js/layers/core.js` |
 | `ADL_tbCost()` | TB 价格 = `2 + 2×costpcs + (1 + 0.1×costpcs)^2` | `js/layers/core.js` |
-| `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` | TB 第一效果 `8×TB` / 第二效果 `20×TB^0.5` / 两者之和（按钮显示的就是它） | `js/layers/core.js` |
+| `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` | TB 第一效果 `8×TB` / 第二效果 `20×TB^0.75` / 两者之和（按钮显示的就是它） | `js/layers/core.js` |
 | `ADL_tsEffPcs()` | Tkspd 的效果指数 = 自己的 effPcs + TB 总效果 | `js/layers/core.js` |
 | `ADL_canBuyTB()` / `ADL_buyTB()` / `ADL_doTBReset()` | TB 判定（NG1 解锁 + A8D 够）/ 购买 / 重置（DB 及之前） | `js/layers/core.js` |
 
@@ -176,7 +176,7 @@
 
 - **任何拥有底数（以及稳定函数 / 变量作指数）的幂，都写在乘除处**。
   例：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、`Basescale^((pcs÷5)^1.7)`、
-  `2.5^effpcs`、`1.01^G`、`20×TB^0.5`、`0.01×G^1.25`、`(log10÷10)^2`、`(log10)^0.5`、`10^(指数)`、`(2+序号²)^(1+NG点)`。
+  `2.5^effpcs`、`1.01^G`、`20×TB^0.5`、`0.01×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(2+序号²)^(1+NG点)`。
 - **放在乘方处的幂没有底数 / 函数 / 变量，而是对整个最终结果生效**（`v = 某整体.pow(x)`）。
   **本项目目前没有这种公式，所以所有「第三步：乘方」都是空的。**
 - 乘除只作用于某个加减来源时写在**加减**处；幂属于某个加减来源的内部构成时也写在**加减**处

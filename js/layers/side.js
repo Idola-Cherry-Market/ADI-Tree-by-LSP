@@ -142,14 +142,33 @@ addLayer("ng", {
 	color: "#ffffff",   // 白（YG 2026-11-27 指定）
 	row: "side",
 	position: 3,
-	type: "none",   // 侧边栏层，不吃引擎的 prestige 自动重置；重置逻辑自己写在 core.js 的 ADL_doNGReset
+	type: "static",   // NG 点 = 本层原生重置资源（player.ng.points）
 	tooltip: "新游戏 · 重置一切，换 1 个 NG 点",
+	resource: "NG 点",
+	baseResource: "已购买的 PU",
 
 	layerShown() { return true },
 
 	startData() {
-		// ngPoints = NG 点（唯一被这一层持有的资源）；它不在任何被重置的层里，所以永不减少
-		return { unlocked: true, ngPoints: new Decimal(0) }
+		// points = NG 点：引擎原生层资源，由 addPoints 入账（game.js:165）；只有 NG 自己会重置它
+		return { unlocked: true, points: new Decimal(0) }
+	},
+
+	// ---- 原生 prestige 配置 ----
+	// 收益固定 +1：getResetGain 钩子优先于引擎 static 公式（game.js:14-15），所以收益与 baseAmount 无关
+	getResetGain() { return ADL_NG_GAIN },
+	getNextAt() { return new Decimal(1) },
+	canReset() { return ADL_canNG() },
+	baseAmount() { return ADL_canNG() ? new Decimal(1) : new Decimal(0) },
+	requires: new Decimal(1),
+	// row:"side" 下引擎的 rowReset 不覆盖任何玩法层（game.js:221-224），
+	// 所以重置范围放在 onPrestige 里做，并用 resetsNothing 跳过引擎那套无效的收尾（含 points 归位 10）
+	exponent: new Decimal(1),     // 兜底：static 公式不会用到（hook 已覆写），避免 NaN
+	resetsNothing: true,
+	onPrestige() { ADL_doNGReset() },
+	prestigeButtonText() {
+		return "NG 重置<br>+" + formatWhole(ADL_NG_GAIN) + " NG 点（当前 " + formatWhole(ADL_ngPoints()) + "）<br>" +
+			(ADL_canNG() ? "条件已满足" : "条件：买完当前所有 PU")
 	},
 
 	// NG 点是里程碑的解锁条件（YG 2026-11-27）。里程碑只增不减 → 达成后永久生效
@@ -161,23 +180,6 @@ addLayer("ng", {
 				"PU1.1、PU1.2 开始显示（价格/效果待定）",
 			tooltip: "NG 点是里程碑的解锁条件，里程碑决定新内容是否生效。",
 			done() { return ADL_ngMilestone1() },
-		},
-	},
-
-	clickables: {
-		11: {
-			title: "NG 重置",
-			tooltip: function () {
-				return "条件：<b>已购买当前所有 PU</b><br>" +
-					"清空 <b>stat / pu / ng 以外</b>的所有层级（反物质、挑战、无限、复制品、无限挑战、自动化）<br>" +
-					"获得 +" + formatWhole(ADL_NG_GAIN) + " NG 点<br>" +
-					"保留：游玩时间、历史最高反物质、已买的 PU、NG 点"
-			},
-			display: function () {
-				return "+" + formatWhole(ADL_NG_GAIN) + " NG 点\n保留 Stat / PU / NG"
-			},
-			canClick: function () { return ADL_canNG() },
-			onClick: function () { ADL_doNGReset() },
 		},
 	},
 
@@ -196,7 +198,7 @@ addLayer("ng", {
 						"</div>"
 				}],
 				"blank",
-				["clickable", 11],
+				"prestige-button",
 				"blank",
 				["display-text", function () {
 					if (ADL_canNG()) {

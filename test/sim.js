@@ -75,8 +75,9 @@ const sandbox = {
   formatWhole(x) { return String(x); },
 
   // ---- 引擎 game.js:140 的 layerDataReset 等价实现 ----
-  // sim 不加载 game.js，所以这里按同样语义补一个：
-  //   startData() 的字段复原 + buyables/clickables 归零 + keep 列出的字段保留 + unlocked 始终保留
+  // sim 不加载 game.js，按同样语义补一个。关键：引擎 148 行用 Vue.set 把 buyables 等**换成新对象**，
+  // 153 行 layOver 只覆盖新对象，158–160 行才把 keep 里存的旧对象引用装回。
+  // 所以这里必须先换新对象再复原；否则 keep:["buyables"] 保存的引用会被原地清零，sim 与浏览器行为相反。
   Vue: { set(obj, key, val) { obj[key] = val; } },
   layerDataReset(layer, keep = []) {
     const p = playerRef[layer];
@@ -85,17 +86,58 @@ const sandbox = {
     const saved = { unlocked: p.unlocked };
     for (const k of keep) if (p[k] !== undefined) saved[k] = p[k];
 
+    for (const key of ["buyables", "clickables", "challenges", "grid"]) {
+      if (p[key] !== undefined) p[key] = {};
+    }
     const st = (typeof def.startData === "function") ? (def.startData() || {}) : {};
     for (const k in st) p[k] = st[k] instanceof Decimal ? new Decimal(st[k]) : st[k];
 
-    if (p.buyables) for (const id in p.buyables) p.buyables[id] = new Decimal(0);
-    if (p.clickables) for (const id in p.clickables) p.clickables[id] = 0;
+    // 引擎 getStartLayerData(save.js:100/115-123)：容器里每个 plain object 购买项填 0
+    if (def.buyables) {
+      p.buyables = p.buyables || {};
+      for (const b in def.buyables) if (p.buyables[b] === undefined) p.buyables[b] = new Decimal(0);
+    }
+    if (def.clickables) {
+      p.clickables = p.clickables || {};
+      for (const c in def.clickables) if (p.clickables[c] === undefined) p.clickables[c] = 0;
+    }
+    if (def.challenges) {
+      p.challenges = p.challenges || {};
+      for (const c in def.challenges) if (p.challenges[c] === undefined) p.challenges[c] = 0;
+    }
     // 引擎还会清这三样（game.js:154–156），sim 跟着对齐，NG 重置才测得出"挑战/升级被清干净"
     p.upgrades = [];
     p.milestones = [];
     p.achievements = [];
 
     for (const k in saved) p[k] = saved[k];
+  },
+  // 引擎 game.js:165 的 addPoints：inf 的 IP 入账走它（无 best/total 时等价于 points += gain）
+  addPoints(layer, gain) {
+    const l = playerRef[layer];
+    if (!l) return;
+    l.points = l.points.add(gain).max(0);
+    if (l.best) l.best = l.best.max(l.points);
+    if (l.total) l.total = l.total.add(gain);
+  },
+  // 引擎 game.js:175 的 doReset —— 项目里只有 ng 走 static + resetsNothing 这条路径。
+  // 直接读层定义上的 hook（相当于 temp.js 已算好 tmp[layer]），这样 sim 能验到 static 配置本身。
+  doReset(layer, force = false) {
+    const def = layers[layer];
+    if (!def || (def.type || "none") === "none") return;
+    if (!force) {
+      if (def.canReset && !def.canReset.call(def)) return;
+      const baseAmount = def.baseAmount ? def.baseAmount.call(def) : new Decimal(0);
+      const requires = def.requires !== undefined ? new Decimal(def.requires) : new Decimal(0);
+      if (baseAmount.lt(requires)) return;
+      const gain = def.getResetGain ? def.getResetGain.call(def) : new Decimal(1);
+      const nextAt = def.getNextAt ? def.getNextAt.call(def, false) : new Decimal(1);
+      if (baseAmount.lt(nextAt)) return;
+      if (def.onPrestige) def.onPrestige.call(def, gain);
+      sandbox.addPoints(layer, gain);
+    }
+    if (def.resetsNothing) return;   // game.js:211
+    // 其余路径（rowReset / player.points 归位）本项目不依赖，不需要模拟
   },
 };
 vm.createContext(sandbox);
@@ -242,23 +284,24 @@ if (gameLayers.length === 0) {
   p.a.buyables[31] = new Decimal(0);
   if (!sandbox.ADL_tsCost().eq(1)) fails.push("Tkspd 首次价格应为 1，实为 " + sandbox.ADL_tsCost().toString());
 
-  // ⑥ 维度献祭 DS：DSMult = (log10(A1D数量) ÷ 10)^2；只清 A1D–A7D 生产累积（购买次数保留），A8D 全不动
+  // ⑥ 维度献祭 DS：DSMult = (log10(A1D数量) ÷ 7)^2；只清 A1D–A7D 生产累积（购买次数保留），A8D 全不动
   resetDims();
   p.a.dsMult = new Decimal(1);                  // 当前倍率 1（未献祭）
   p.a.dsCount = new Decimal(0);
 
-  // 纯公式：A1D 数量 1e10 → log10 = 10 → (10/10)^2 = 1
-  p.a.prod1 = new Decimal("1e10");
+  // 纯公式：A1D 数量 1e7 → log10 = 7 → (7/7)^2 = 1
+  p.a.prod1 = new Decimal("1e7");
   if (!sandbox.ADL_dsMultGain().eq(1)) fails.push("DS 倍率应为 1，实为 " + sandbox.ADL_dsMultGain().toString());
   if (sandbox.ADL_canSacrifice()) fails.push("没有 A8D 时不该能献祭");
 
   p.a.prod8 = new Decimal(1);                   // 有 A8D 了
   if (sandbox.ADL_canSacrifice()) fails.push("倍率（1）不高于当前（1）时不该能献祭");
 
-  // 1e11 → log10 = 11 → (11/10)^2 = 1.21，这一次够格
+  // 1e11 → log10 = 11 → (11/7)^2 = 121/49，这一次够格
   p.a.prod1 = new Decimal("1e11");
   const gain = sandbox.ADL_dsMultGain();
-  if (!gain.sub(1.21).abs().lt(1e-9)) fails.push("DS 倍率应为 1.21，实为 " + gain.toString());
+  const dsExpect = new Decimal(121).div(49);
+  if (!gain.sub(dsExpect).abs().lt(1e-9)) fails.push("DS 倍率应为 " + dsExpect.toString() + "，实为 " + gain.toString());
   if (!sandbox.ADL_canSacrifice()) fails.push("有 A8D 且倍率更高时应能献祭");
 
   p.a.buyables[11] = new Decimal(5);            // A1D 买过 5 次（保留）
@@ -489,7 +532,7 @@ if (gameLayers.length === 0) {
   p.pu.upgrades = [11, 12];
   p.maxPoints = new Decimal("1e100");
   p.timePlayed = 1234;
-  p.ng.ngPoints = new Decimal(0);
+  p.ng.points = new Decimal(0);
   p.points = new Decimal("1e30");
 
   const ngIds = sandbox.ADL_ngResetLayers();
@@ -527,7 +570,7 @@ if (gameLayers.length === 0) {
     fails.push("NG=0、AM=1e300 时 IP gain 应为 10，实为 " + sandbox.ADL_infIPGain().toString());
   }
 
-  sandbox.ADL_doNGReset();
+  sandbox.doReset("ng");
   // 1 NG 点里程碑：三层开始显示 + PU2.x 卡片出现
   if (!sandbox.ADL_ngMilestone1()) fails.push("1 NG 点应达成里程碑 1");
   if (!layers.inf.layerShown() || !layers.rep.layerShown() || !layers.ic.layerShown()) {
@@ -573,13 +616,13 @@ if (gameLayers.length === 0) {
   if (p.timePlayed !== 1234) fails.push("NG 重置不该清游玩时间，实为 " + p.timePlayed);
   if (!sandbox.ADL_pu12Mult().eq(10)) fails.push("NG 重置后 PU0.2 应仍生效（×10），实为 " + sandbox.ADL_pu12Mult().toString());
 
-  sandbox.ADL_doNGReset();
+  sandbox.doReset("ng");
   if (!sandbox.ADL_ngPoints().eq(2)) fails.push("第二次 NG 重置后 NG 点应为 2，实为 " + sandbox.ADL_ngPoints().toString());
-  p.ng.ngPoints = new Decimal(0);
+  p.ng.points = new Decimal(0);
 
   // ⑭ 无限：重置 AM 层全部内容、不碰挑战层；IP = 10^(log10(AM) ÷ (300 + 20×NG点))
   resetDims();
-  p.ng.ngPoints = new Decimal(0);
+  p.ng.points = new Decimal(0);
   p.pu.upgrades = [11, 12];
   p.inf.points = new Decimal(0);
   p.a.buyables[11] = new Decimal(4);
@@ -610,14 +653,14 @@ if (gameLayers.length === 0) {
   if (!p.a.dsCount.eq(0)) fails.push("无限后献祭次数应归 0，实为 " + p.a.dsCount.toString());
   if (p.ch.marker !== "keep-me") fails.push("无限不该重置挑战层");
   if (!p.pu.upgrades.includes(11)) fails.push("无限不该清 PU");
-  if (!p.ng.ngPoints.eq(0)) fails.push("无限不该动 NG 点");
+  if (!p.ng.points.eq(0)) fails.push("无限不该动 NG 点");
 
   // NG 会把无限层一起清掉（层级链 NG > I > AM）：IP 归 0
   p.pu.upgrades = [11, 12];
-  sandbox.ADL_doNGReset();
+  sandbox.doReset("ng");
   if (!sandbox.ADL_infPoints().eq(0)) fails.push("NG 重置应把 IP 清零，实为 " + sandbox.ADL_infPoints().toString());
   delete p.ch.marker;
-  p.ng.ngPoints = new Decimal(0);
+  p.ng.points = new Decimal(0);
   p.inf.points = new Decimal(0);
 
   // ⑮ 计数频率强化 TB：价格 / 解锁（NG1）/ 效果加在 Tkspd 有效数量 / 重置范围（DB 及之前，被 G 清）
@@ -631,18 +674,21 @@ if (gameLayers.length === 0) {
 
   p.a.buyables[24] = new Decimal(100);            // A8D 给够
   if (sandbox.ADL_canBuyTB()) fails.push("0 NG 点时不该能买 TB（应锁在 NG1 之后）");
-  p.ng.ngPoints = new Decimal(1);
+  p.ng.points = new Decimal(1);
   if (!sandbox.ADL_canBuyTB()) fails.push("1 NG 点 + A8D 充足时应能买 TB");
 
-  // 效果：tb = 4 → 8×4 = 32、20×4^0.5 = 40 → 总 +72
+  // 效果：tb = 4 → 8×4 = 32、20×4^0.75 → 总 +32+20×4^0.75
+  const tb4E2 = new Decimal(20).times(new Decimal(4).pow(0.75));
+  const tb4Total = new Decimal(32).add(tb4E2);
+  const tsExpTB = new Decimal(2).add(tb4Total);
   p.a.buyables[34] = new Decimal(4);
   if (!sandbox.ADL_tbEff1().eq(32)) fails.push("TB 第一效果应为 32，实为 " + sandbox.ADL_tbEff1().toString());
-  if (!sandbox.ADL_tbEff2().sub(40).abs().lt(1e-9)) fails.push("TB 第二效果应为 40，实为 " + sandbox.ADL_tbEff2().toString());
-  if (!sandbox.ADL_tbEffect().sub(72).abs().lt(1e-9)) fails.push("TB 总效果应为 72，实为 " + sandbox.ADL_tbEffect().toString());
+  if (!sandbox.ADL_tbEff2().sub(tb4E2).abs().lt(1e-9)) fails.push("TB 第二效果应为 " + tb4E2.toString() + "，实为 " + sandbox.ADL_tbEff2().toString());
+  if (!sandbox.ADL_tbEffect().sub(tb4Total).abs().lt(1e-9)) fails.push("TB 总效果应为 " + tb4Total.toString() + "，实为 " + sandbox.ADL_tbEffect().toString());
   p.a.buyables[31] = new Decimal(2);
-  if (!sandbox.ADL_tsEffPcs().sub(74).abs().lt(1e-9)) fails.push("Tkspd 效果指数应为 2+72=74，实为 " + sandbox.ADL_tsEffPcs().toString());
+  if (!sandbox.ADL_tsEffPcs().sub(tsExpTB).abs().lt(1e-9)) fails.push("Tkspd 效果指数应为 2+" + tb4Total.toString() + "，实为 " + sandbox.ADL_tsEffPcs().toString());
   const tsBaseTB = sandbox.ADL_tsUpgEffect();
-  if (!sandbox.ADL_tsMult().sub(tsBaseTB.pow(74)).abs().lt(1e-6)) fails.push("Tkspd 效果应为 底数^74，实为 " + sandbox.ADL_tsMult().toString());
+  if (!sandbox.ADL_tsMult().sub(tsBaseTB.pow(tsExpTB)).abs().lt(1e-6)) fails.push("Tkspd 效果应为 底数^" + tsExpTB.toString() + "，实为 " + sandbox.ADL_tsMult().toString());
 
   // 购买：重置 DB 及 DB 之前的一切；保留 TB、星系
   p.a.buyables[34] = new Decimal(0);
@@ -667,7 +713,7 @@ if (gameLayers.length === 0) {
   sandbox.ADL_buyG();
   if (!p.a.buyables[34].eq(0)) fails.push("星系重置应清掉 TB，实为 " + p.a.buyables[34].toString());
 
-  p.ng.ngPoints = new Decimal(0);
+  p.ng.points = new Decimal(0);
   p.a.buyables[34] = new Decimal(0);
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[33] = new Decimal(0);

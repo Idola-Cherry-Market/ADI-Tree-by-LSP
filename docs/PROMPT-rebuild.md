@@ -106,7 +106,7 @@ const proc = spawn(EDGE, ['--headless=new','--disable-gpu','--no-first-run',
 
 > 运算顺序的精确含义（YG 2026-11-28 定稿）：
 > 1. **有底数的幂一律写在乘除处**（底数 / 指数是常量、函数或变量都算）：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、
->    `Basecost^costpcs`、`Basescale^(…)`、`2.5^effpcs`、`1.01^G`、`20×TB^0.5`、`0.01×G^1.25`、`(log10÷10)^2`、`10^(…)`。
+>    `Basecost^costpcs`、`Basescale^(…)`、`2.5^effpcs`、`1.01^G`、`20×TB^0.75`、`0.01×G^1.25`、`(log10÷7)^2`、`10^(…)`。
 > 2. **乘方处只放「没有底数、对整个最终结果生效」的乘方**（`v = 某整体.pow(x)`）——本项目目前没有这类公式，乘方步全空。
 > 3. 幂若只是某个加数的内部构成，归**加减**处（如 DB / 星系 / TB 价格里的 `(1 + Scalebase×costpcs)^2`）。
 > 4. sim 自检：扫描「第三步：乘方」标记，其后函数体不得出现 `.pow(`。

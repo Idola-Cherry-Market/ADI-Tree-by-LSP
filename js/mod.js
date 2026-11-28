@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.32",
+	num: "0.1.33",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.33</h3><br>
+		- AM 层重置改用引擎原生 keep 语义：layerDataReset("a", ["buyables","dsCount"]) 保留全部已达成购买次数，再用原生 setBuyableAmount 清掉本次不该留的项；无限 IP 入账改用原生 addPoints。<br>
+		- NG 层改为 type:"static"：NG 点 = 本层原生资源 player.ng.points，+1 由引擎 doReset("ng") 入账；范围重置挂 onPrestige，按钮换成原生 prestige-button；旧存档 ngPoints 自动迁移。<br>
+		- 同步已有公式改动的文本与自测：DS 除数 7、TB 指数 0.75。<br>
 	<h3>v0.1.32</h3><br>
 		- 按「有底数的幂都归乘除」定稿：DBMult 2.5^effpcs、Geffect2 1.01^G、DS (log10÷10)^2、PU0.2 (log10)^0.5、IP 10^(…)、Nerf1.1 的幂全部移入乘除步（数值不变）。<br>
 		- DB / 星系 / TB 价格里的 (1 + Scalebase×costpcs)^2 是加数内部构成 → 整条价格归加减步。<br>
@@ -188,4 +192,12 @@ function maxTickLength() {
 
 // 旧存档迁移：机制逐批实装后再按需写（每次改存档结构时记得在这里补迁移）
 function fixOldSave(oldVersion) {
+	// v0.1.33：NG 点从自定义字段 player.ng.ngPoints 迁到 ng 层原生资源 player.ng.points。
+	// 新存档的 startData 已有 points；旧存档只有 ngPoints → 搬过去并删旧字段，避免两处并存。
+	if (player && player.ng) {
+		if (player.ng.points === undefined && player.ng.ngPoints !== undefined) {
+			player.ng.points = new Decimal(player.ng.ngPoints)
+		}
+		delete player.ng.ngPoints
+	}
 }

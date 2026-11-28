@@ -605,7 +605,7 @@ function ADL_buyMaxAll() {
 //   · 效果：把第 1–7 反物质维度的**生产累积清零**（A8D 不受影响）
 //   · 保留：A1D–A7D 的**购买次数不动**（价格不回落）
 //           → 数量 = 有效购买数 + 生产累积，所以献祭后数量降到「有效购买数」
-//   · 收益：DSMult = ( log10(A1D数量) ÷ 10 )^2，取献祭**前**的 A1D 数量
+//   · 收益：DSMult = ( log10(A1D数量) ÷ 7 )^2，取献祭**前**的 A1D 数量
 //   · 生效：A8Dmult × DSMult（只乘第 8 维倍率，见 ADL_A8Dmult）
 //   · 条件：有 A8D（数量 > 0）且本次 DSMult > 当前 DSMult；不满足就是不能点，无额外提示
 //
@@ -615,7 +615,7 @@ function ADL_buyMaxAll() {
 //   A8D 上一维不存在，prod8 永远为 0，数量只由自己的有效购买数决定。
 // ============================================================
 
-const ADL_DS_LogDivisor = new Decimal(10)   // 公式里的 ÷10
+const ADL_DS_LogDivisor = new Decimal(7)   // 公式里的 ÷7
 const ADL_DS_Exponent = new Decimal(2)      // 公式里的 ^2
 
 // 当前生效的献祭倍率（上一次献祭得到的值；没献祭过是 1）
@@ -625,7 +625,7 @@ function ADL_dsMult() {
 	return v === undefined ? new Decimal(1) : new Decimal(v)
 }
 
-// 本次献祭能拿到的倍率 = (log10(A1D数量) ÷ 10)^2
+// 本次献祭能拿到的倍率 = (log10(A1D数量) ÷ 7)^2
 // 用献祭前的 A1D 数量算；A1D 数量为 0 时 log10 无意义，直接返回 0
 function ADL_dsMultGain() {
 	const amt = ADL_dimAmt(1)
@@ -719,23 +719,30 @@ function ADL_canBuyDB() {
 	return ADL_dimAmt(8).gte(ADL_dbCost())
 }
 
-// —— a 层的重置（DB / 星系共用）——
+// —— a 层的重置（DB / 星系 / TB 共用）——
 // 用引擎原生 `layerDataReset(layer, keep)`（js/game.js:140）：
-//   它按 startData() 把本层数据复原（prod1–8、dsMult、dsCount…），并把 buyables / clickables 全部归零；
-//   keep 里列的字段保留，`unlocked` 之类始终保留。
-// 我们的三个"保留项"（DB 次数、星系次数、献祭次数）都不是普通字段而是 buyable 计数 / startData 字段，
-// 所以：dsCount 直接放进 keep；buyable 计数先取出来、重置完再写回。
+//   · 148 行 Vue.set 把 buyables 换成**新对象**，153 行 layOver 只覆盖新对象，
+//     158–160 行再把 keep 里存的**旧对象引用**装回 → keep:["buyables"] 能原生保留全部购买次数（已达成效果）。
+//   · dsCount 是 startData 字段（row1.js:67），必须一起 keep，否则会被 layOver 复原成 0。
+//   · 引擎没有「只保留某几个 buyable」的原生 API，所以保留全部后，再用原生 setBuyableAmount
+//     把本次重置范围内、不该留的 id 清零（js/utils/easyAccess.js:37）。
 // 反物质不归 layerDataReset 管（本层 startData 没有 points），手动归 0，由 ADL_antiStall 兜底补回。
+function ADL_aBuyableIds() {
+	const out = []
+	const def = layers && layers.a && layers.a.buyables
+	if (!def) return out
+	for (const id in def) out.push(Number(id))
+	return out
+}
+
 function ADL_resetLayerA(keepBuyableIds) {
-	const saved = {}
-	for (let i = 0; i < keepBuyableIds.length; i++) {
-		const id = keepBuyableIds[i]
-		saved[id] = ADL_pcs("a", id)
+	layerDataReset("a", ["buyables", "dsCount"])
+
+	const ids = ADL_aBuyableIds()
+	for (let i = 0; i < ids.length; i++) {
+		if (keepBuyableIds.indexOf(ids[i]) >= 0) continue
+		setBuyableAmount("a", ids[i], new Decimal(0))
 	}
-
-	layerDataReset("a", ["dsCount"])
-
-	for (const id in saved) setBuyableAmount("a", id, saved[id])
 
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
@@ -880,7 +887,7 @@ function ADL_buyG() {
 //   · **会被星系（G）重置**（G 的重置范围含 TB）
 //   · **没有 MultpP**；效果直接加在「Tkspd 的有效购买数」上：
 //       第一效果 = 8 × TB 有效购买数
-//       第二效果 = 20 × (TB 有效购买数)^0.5
+//       第二效果 = 20 × (TB 有效购买数)^0.75
 //       Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd 有效购买数 + 第一效果 + 第二效果)
 // ============================================================
 
@@ -890,7 +897,7 @@ const ADL_TB_Basecost = new Decimal(2)
 const ADL_TB_Scalebase = new Decimal(0.1)
 const ADL_TB_Eff1Coef = new Decimal(8)     // 第一效果系数
 const ADL_TB_Eff2Coef = new Decimal(20)    // 第二效果系数
-const ADL_TB_Eff2Exp = new Decimal(0.5)    // 第二效果的指数
+const ADL_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数
 
 function ADL_tbPcs() {
 	return ADL_pcs("a", ADL_TB_BUYABLE_ID)
@@ -930,13 +937,13 @@ function ADL_tbEff1() {
 	return v
 }
 
-// 第二效果 = 20 × (TB 有效购买数)^0.5
+// 第二效果 = 20 × (TB 有效购买数)^0.75
 function ADL_tbEff2() {
 	const tb = ADL_tbEffPcs()
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（TB^0.5 是「作用于该因子的乘方」→ 归乘除；系数 20 也在这里）——
+	// —— 第二步：乘除（TB^0.75 是「作用于该因子的乘方」→ 归乘除；系数 20 也在这里）——
 	let v = ADL_TB_Eff2Coef.times(tb.pow(ADL_TB_Eff2Exp))
 
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
@@ -1124,7 +1131,9 @@ function ADL_antiStall() {
 //   反物质 player.points 不属于任何层数据，单独归 0；下一 tick 由 ADL_antiStall 补回 1 个 A1D 的价钱。
 //   player 根字段（timePlayed / maxPoints）与调试用的 player.devSpeed 不归任何层管 → 天然保留。
 //
-//   NG 点存在 player.ng.ngPoints（不放进任何被重置的层，所以重置碰不到它）。
+//   NG 点是 ng 层的原生重置资源 player.ng.points（v0.1.33 起，ng 为 type:"static"）：
+//   收益由引擎 doReset("ng") 调 addPoints 入账（game.js:165），范围重置放在 ng.onPrestige；
+//   只有 NG 自己会重置本层，所以 NG 点永不因其它重置减少。
 //   **NG 点的用途 YG 尚未给定** → 目前只累计 + 显示，不接任何倍率。
 //   **门槛 YG 尚未给定** → 目前无条件可点（要加条件只改 ADL_canNG）。
 // ============================================================
@@ -1132,10 +1141,13 @@ function ADL_antiStall() {
 const ADL_NG_GAIN = new Decimal(1)                       // 每次 NG 重置获得的 NG 点
 const ADL_NG_KEEP_LAYERS = ["stat", "pu", "ng"]          // 只保留这三层
 
-// NG 点（player.ng.ngPoints，初值 0；永不因任何重置减少）
+// NG 点（ng 层原生资源 player.ng.points，初值 0；永不因其它重置减少）
+// 兼容未跑过 fixOldSave 迁移的旧存档：仍读 ngPoints，迁移后该字段会被删掉
 function ADL_ngPoints() {
-	if (!player.ng || player.ng.ngPoints === undefined) return new Decimal(0)
-	return new Decimal(player.ng.ngPoints)
+	if (!player.ng) return new Decimal(0)
+	if (player.ng.points !== undefined) return new Decimal(player.ng.points)
+	if (player.ng.ngPoints !== undefined) return new Decimal(player.ng.ngPoints)
+	return new Decimal(0)
 }
 
 // 会被 NG 重置清空的层：所有已注册层 − 保留层 − 树页（tree-tab 不是玩法层）
@@ -1190,11 +1202,10 @@ function ADL_canNG() {
 	return true
 }
 
-// 执行 NG 重置：先加 NG 点（点存在不会被重置的 ng 层里），再逐层复原，最后清反物质
+// 执行 NG 的**范围重置**：由 ng 层的 onPrestige 调用（game.js:189-192，在 addPoints 之前）。
+// +1 NG 点由引擎原生 doReset("ng") 在 onPrestige 之后 addPoints 入账，这里只负责清层。
 function ADL_doNGReset() {
 	if (!player.ng) return false
-
-	player.ng.ngPoints = ADL_ngPoints().add(ADL_NG_GAIN)
 
 	const ids = ADL_ngResetLayers()
 	for (let i = 0; i < ids.length; i++) {
@@ -1311,7 +1322,7 @@ function ADL_doInfReset() {
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
 
-	player.inf.points = ADL_infPoints().add(gain)
+	addPoints("inf", gain)     // 引擎原生入账（game.js:165）；inf 没有 best/total，等价于 player.inf.points += gain
 
 	return true
 }
