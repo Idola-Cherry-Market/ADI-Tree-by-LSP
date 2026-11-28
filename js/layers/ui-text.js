@@ -66,7 +66,7 @@ function ADL_ui_text_pu() {
 		"<h3>永久升级（PU）</h3>" +
 		"一次买断，效果永久生效。<br>" +
 		"<b>PU0.1 维度自强</b>　价格 1e67 反物质<br>" +
-		"所有维度的倍率 ×(1 + 0.25 × 自己的有效购买数)^3 × (1 + 0.15 × 同种维度的总有效购买数)<br>" +
+		"所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
 		"「自己的」= 每个维度各用自己的 effpcs。<br>" +
 		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加。<br><br>" +
 		"<b>PU0.2 历史之力</b>　价格 1.79e308 反物质<br>" +
@@ -88,12 +88,12 @@ function ADL_ui_text_a() {
 		"<b>ADMult（维度倍率）</b><br>" +
 		"A[n]Dmult = MultpP^effpcs × DBMult × PU0.1倍率 × PU0.2倍率<br>" +
 		"A8D 再额外 × DSMult<br>" +
-		"PU0.1倍率 = (1 + 0.25 × 该维度自己的effpcs)^3 × (1 + 0.15 × 同种维度的总有效购买数)<br>" +
+		"PU0.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
 		"PU0.2倍率 = (log10(历史最高反物质))^0.5<br><br>" +
 		"<b>Tkspd（计数频率）</b><br>" +
 		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
 		"Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效购买数 + TB效果)<br>" +
-		"Tkspdcost = 1 × 20^costpcs × 2.5^((costpcs ÷ 10)^2)<br><br>" +
+		"Tkspdcost = 1 × 20^costpcs × 3^((costpcs ÷ 8)^2)<br><br>" +
 		"<b>数量</b><br>" +
 		"A[n]D数量 = A[n]Deffpcs + 上一维度生产出来的数量<br>" +
 		"<br>" +
@@ -102,10 +102,10 @@ function ADL_ui_text_a() {
 		"A(n)D→A(n−1)D = A(n)D数量 × A(n)Dmult × Tkspd<br>" +
 		"（同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速）<br><br>" +
 		"<b>价格</b><br>" +
-		"A[n]Dcost = Startcost × (Basecost × Nerf1.1倍率)^costpcs × Basescale^((costpcs ÷ 10)^2)<br>" +
+		"A[n]Dcost = Startcost × (Basecost × Nerf1.1倍率)^costpcs × Basescale^((costpcs ÷ 8)^2)<br>" +
 		"Nerf1.1倍率 = AD (5 × 2^序号)^(0.5 + 0.5 × NG点)、Tickspeed 3^(0.5 + 0.5 × NG点)（里程碑后生效，未生效 = ×1）<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
-		"<b>反物质超过 1.79e308 后，购买 AD 与 Tickspeed 不再消耗反物质</b>（等于门槛时仍照常扣费）；一键买满会按当前反物质一次跳到能买得起的最高等级。<br><br>" +
+		"<b>反物质超过 1.79e308 后，购买 AD 与 Tickspeed 不再消耗反物质</b>（等于门槛时仍照常扣费；对应反物质层的「免费购买」里程碑）；一键买满会按当前反物质一次跳到能买得起的最高等级，按钮价格显示的是<b>下次买满会跳到的等级</b>的价格。<br><br>" +
 		"<b>维度提升（DB）</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +
 		"重置维度 / Tkspd / DS / 反物质；保留 DB / TB / 星系次数<br>" +
@@ -169,10 +169,11 @@ function ADL_ui_text_inf() {
 		"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
 		"反物质取<b>重置前</b>的值；不取整。<br>" +
 		"<b>无限维度（ID1–ID8）</b><br>" +
-		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)<br>" +
+		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/8)^2)<br>" +
 		"IDmult = MultpP^effPcs；产量 = amt × IDmult（不吃 Tickspeed）<br>" +
 		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^4<br>" +
-		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br><br>" +
+		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br>" +
+		"<b>IP 超过 1e1000 后，购买 ID 不再消耗 IP</b>（等于门槛时仍照常扣费；对应无限层的「ID 免费」里程碑）。<br><br>" +
 		"<b>重置门槛</b>：当前反物质 ≥ 1.79e308。<br>" +
 		"<b>显示条件</b>：达成「1 NG 点」里程碑后，本层才出现在树上。<br>" +
 		"</div>"

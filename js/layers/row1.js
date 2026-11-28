@@ -26,11 +26,11 @@ for (let i = 1; i <= 8; i++) {
 		buy: function () { ADL_buyDim(dim) },
 		buyMax: function () { ADL_buyMaxDim(dim) },
 		display: function () {
-			const cost = ADL_dimCost(dim)
+			const cost = ADL_displayDimCost(dim)
 			return "数量 " + format(ADL_dimAmt(dim)) +
 				"\n倍率 ×" + format(ADL_dimMult(dim)) +
 				"\n产量 " + format(ADL_dimProd(dim)) + "/s" +
-				"\n价格 " + (cost === null ? "待定" : format(cost))
+				"\n价格 " + (cost === null ? "待定" : format(cost)) + (ADL_amFreeBuy() ? "（免费买满至此）" : "")
 		},
 	}
 }
@@ -59,6 +59,16 @@ addLayer("a", {
 			onPress() { ADL_buyMaxAll() },
 		},
 	],
+
+	// 里程碑：反物质超过无限门槛后 AD / Tickspeed 免费购买（数值判定，与 ADL_amFreeBuy 同源；永久不倒退）
+	milestones: {
+		11: {
+			requirementDescription: "反物质 > 1.79e308",
+			effectDescription: "购买 A1D–A8D / Tickspeed 不再消耗反物质（一次买满到当前反物质能买得起的最高等级）",
+			tooltip: "严格大于门槛才生效；等于门槛时仍照常扣费。价格数字仅作参考。",
+			done() { return ADL_amFreeBuy() },
+		},
+	},
 
 	startData() {
 		// 生产累积存 prod1…prod8；数量不单独存（= 有效购买数 + 生产累积，见 core.js 的 ADL_dimAmt）
@@ -98,7 +108,7 @@ addLayer("a", {
 				return "等级 " + formatWhole(ADL_tsPcs()) +
 					"\n每个有效购买数 ×" + format(ADL_tsUpgEffect()) +
 					"\n当前计数频率 ×" + format(ADL_tsMult()) +
-					"\n价格 " + format(ADL_tsCost())
+					"\n价格 " + format(ADL_displayTsCost()) + (ADL_amFreeBuy() ? "（免费买满至此）" : "")
 			},
 		},
 		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质 / DSMult，换来 DBMult（乘在所有维度倍率上）
@@ -221,6 +231,8 @@ addLayer("a", {
 				// 与维度隔开：DS / DB / TB / 星系 四个重置项单独一行（TB 夹在 DB 与星系之间）
 				["blank", 26],
 				["row", [["clickable", 11], ["buyable", 32], ["buyable", 34], ["buyable", 33]]],
+				"blank",
+				"milestones",
 			],
 		},
 		"说明": {
