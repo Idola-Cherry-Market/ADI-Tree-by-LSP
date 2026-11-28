@@ -139,7 +139,7 @@ addLayer("auto", {
 addLayer("ng", {
 	name: "新游戏",
 	symbol: "NG",
-	color: "#ffffff",   // 白（YG 2026-11-27 指定）
+	color: "#ffffff",   // 白
 	row: "side",
 	position: 3,
 	type: "static",   // NG 点 = 本层原生重置资源（player.ng.points）
@@ -173,7 +173,7 @@ addLayer("ng", {
 			(ADL_canNG() ? " ✓" : "")
 	},
 
-	// NG 点是里程碑的解锁条件（YG 2026-11-27）。里程碑只增不减 → 达成后永久生效
+	// NG 点是里程碑的解锁条件。里程碑只增不减 → 达成后永久生效
 	milestones: {
 		11: {
 			requirementDescription: "1 NG 点",
@@ -293,7 +293,7 @@ addLayer("pu", {
 			currencyInternalName: "points",
 			currencyDisplayName: "反物质",
 		},
-		// PU1.1 / PU1.2：1 NG 点里程碑后**才开始显示**（YG 2026-11-27）。
+		// PU1.1 / PU1.2：1 NG 点里程碑后**才开始显示**。
 		// 价格与效果 YG 尚未给定：cost 用 Infinity 表示"待定"（买不了），
 		// 用 fullDisplay 自己排版，避免界面出现「Cost: Infinity」这种唬人的数字。
 		// 它们在 ADL_puGateIds() 里被 "cost 非有限 → 不参与 NG 门槛" 跳过，不会卡住 NG。

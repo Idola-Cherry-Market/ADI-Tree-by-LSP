@@ -85,7 +85,7 @@ function ADL_ui_text_pu() {
 		"</div>"
 }
 
-// ---------------- 树层（v0.1.2 建层，机制待定） ----------------
+// ---------------- 树层 ----------------
 
 function ADL_ui_text_a() {
 	return '<div class="side-note">' +
@@ -193,14 +193,14 @@ function ADL_ui_text_inf() {
 function ADL_ui_text_rep() {
 	return '<div class="side-note">' +
 		"<h3>复制品层 · 机制效果公式</h3>" +
-		"<span style='font-size:12px;opacity:.7'>Rep = 复制品数量；pcs = 购买次数（新版口径 effPcs = pricePcs = pcs）。数值照旧版 v0.1.20。</span><br><br>" +
+		"<span style='font-size:12px;opacity:.7'>Rep = 复制品数量；pcs = 购买次数（新版口径 effPcs = pricePcs = pcs）。数值照旧版。</span><br><br>" +
 		"<b>复制间隔</b> = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)÷500) × 0.95^pcs 秒<br>" +
 		"<b>复制能力</b> = 1 + pcs÷100；每间隔秒 Rep 数量 × 复制能力<br>" +
 		"<b>复制品倍率</b> = (lg(10+Rep))^3，乘进每个 ID 的倍率<br><br>" +
 		"<b>【复制品升级 · 花 IP】</b><br>" +
 		"RepU1（复制间隔）效果 = 间隔 × 0.95^pcs；价格 = 10^(50 + 20×pcs + (pcs÷10)^2)<br>" +
 		"RepU2（复制能力）效果 = 1 + pcs÷100；价格 = 10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)<br><br>" +
-		"<i>初始 1 个复制品。无限重置清空数量与计时、升级等级保留。旧版 IC6/IC7 相关分支因 IC 层占位暂未接。</i>" +
+		"<i>初始 1 个复制品。无限重置清空数量与计时、升级等级保留。IC6/IC7 相关分支因 IC 层占位暂未接。</i>" +
 		"</div>"
 }
 

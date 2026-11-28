@@ -1,6 +1,6 @@
 /* row2.js —— 树第 2 行：无限 I / 复制品 Rep / 无限挑战 IC
  *
- * 结构（v0.1.2）：
+ * 结构：
  *   displayRow 1：position 0 无限 `inf` / 1 复制品 `rep` / 2 无限挑战 `ic`
  *
  * 机制内容尚为零：IP 收益、复制间隔/能力、IC 目标与奖励都待 YG 给定。
@@ -12,7 +12,7 @@
 addLayer("inf", {
 	name: "无限",
 	symbol: "I",
-	color: "#c9a34e",   // 土黄（YG 2026-11-27 指定）
+	color: "#c9a34e",   // 土黄
 	row: 1,
 	displayRow: 1,
 	position: 0,
@@ -22,7 +22,7 @@ addLayer("inf", {
 	resource: "IP",
 	baseResource: "反物质",
 
-	// 原生 prestige 配置（YG 2026-11-28）：prestige-button → doReset("inf")
+	// 原生 prestige 配置：prestige-button → doReset("inf")
 	// → onPrestige（重置范围）→ 引擎 addPoints（IP 入账）。
 	getResetGain() { return ADL_infGain() },
 	getNextAt() { return ADL_INF_THRESHOLD },
@@ -37,7 +37,7 @@ addLayer("inf", {
 			(ADL_canInf() ? "条件已满足" : "门槛：反物质 ≥ 1.79e308")
 	},
 
-	// 1 NG 点里程碑后才显示（YG 2026-11-27）
+	// 1 NG 点里程碑后才显示
 	layerShown() { return ADL_ngMilestone1() },
 
 	startData() {
@@ -413,7 +413,7 @@ addLayer("rep", {
 	// "Rep" 三个字母在 100px 圆里贴着边，略缩字号（纯排版）
 	nodeStyle: { "font-size": "30px" },
 
-	// 1 NG 点里程碑后才显示（YG 2026-11-27）
+	// 1 NG 点里程碑后才显示
 	layerShown() { return ADL_ngMilestone1() },
 
 	startData() {
@@ -500,7 +500,7 @@ addLayer("ic", {
 	type: "none",
 	tooltip: "无限挑战 · 清单待定",
 
-	// 1 NG 点里程碑后才显示（YG 2026-11-27）
+	// 1 NG 点里程碑后才显示
 	layerShown() { return ADL_ngMilestone1() },
 
 	startData() {

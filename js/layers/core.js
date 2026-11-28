@@ -7,8 +7,6 @@
  *   2. 一个公式只在这一个地方实现；ui-text.js 的说明页文字、HANDOFF.md 的公式清单都必须与这里一致。
  *   3. 公式改了，说明页同步改（以代码为准，不反问「以哪个为准」）。
  *
- * 当前状态：只有四类数量的取值函数（v0.1.3），还没有任何常量与公式。
- *
  * 规划分组（按需启用，不要留空壳函数）：
  *   0. 全局常量           —— 目标值 / 速度倍率 / tick 长度 / 价格表参数
  *   1. 主资源             —— ADL_pointGen()（mod.js 的 getPointGen 调它）
@@ -20,7 +18,7 @@
  */
 
 // ============================================================
-// 四类数量（YG 2026-11-27 定，命名与用途不可混用）
+// 四类数量（命名与用途不可混用）
 //
 //   ① 购买次数   purchase  / pcs       买了几次。引擎字段 player[layer].buyables[id]，只增不减（重置清零）。
 //                                      只用来定位"买到第几个"，不直接进价格或效果公式。
@@ -31,7 +29,7 @@
 // 初始：effPcs = pcs、pricePcs = pcs；amt 由生产累积。
 // 三个 pcs 系现在恒等，但**必须分开取**——以后会加"增加有效购买数"和"降低价格购买数"的效果。
 //
-// 写法铁律（YG 2026-11-27）：
+// 写法铁律：
 //   · ②③ 允许自造函数（就是下面这两个），但**变化项不许再包函数**——加/减/乘/除/乘方直接写在函数体里
 //   · 顺序固定：先做完所有加减 → 再做所有乘除 → 最后做乘方（除非 YG 另有说明）
 //   · 升级（upgrades）的效果同样按这个顺序算
@@ -92,7 +90,7 @@ function ADL_pricePcs(layer, id) {
 //    生产公式必须读数量，不能拿 pcs 当数量用。
 
 // ============================================================
-// 普通挑战 C1–C13（YG 2026-11-28 给定规则；ch 层，id 3 列网格）
+// 普通挑战 C1–C13（ch 层，id 3 列网格）
 //   · 进行中判定 ADL_c(n)：inChallenge("ch", id)；完成判定 ADL_chDone(n)：hasChallenge("ch", id)
 //   · 目标统一 1.79e308 反物质；进入 / 退出走 ADL_fullReset（不送 IP / 无限次数）
 //   · C[n]C / C[n]B 的具体效果内联在各自计算函数里，不另包 *Bonus/*Reduction 函数
@@ -276,7 +274,7 @@ function ADL_fullReset() {
 // ============================================================
 // 反物质层：8 个反物质维度（AM / A1D–A8D）+ 计数频率（Tkspd）
 //
-// 已定（YG 2026-11-27）：
+// 已定：
 //   · A1D 生产反物质；A2D→A1D … A8D→A7D（每个维度只生产前一个）
 //   · 8 个维度的产量都 × 计数频率（Tkspd）
 //   · 价格：A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs / 5)^1.7)
@@ -381,7 +379,7 @@ function ADL_A1Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(1))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
 		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(1))                        // C2C：倍率 ÷3^序号
@@ -430,7 +428,7 @@ function ADL_A2Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(2))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
 		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(2))                        // C2C：倍率 ÷3^序号
@@ -479,7 +477,7 @@ function ADL_A3Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(3))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
 		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(3))                        // C2C：倍率 ÷3^序号
@@ -528,7 +526,7 @@ function ADL_A4Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(4))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
 		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(4))                        // C2C：倍率 ÷3^序号
@@ -577,7 +575,7 @@ function ADL_A5Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(5))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
 		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(5))                        // C2C：倍率 ÷3^序号
@@ -626,7 +624,7 @@ function ADL_A6Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(6))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
 		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(6))                        // C2C：倍率 ÷3^序号
@@ -675,7 +673,7 @@ function ADL_A7Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(7))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
 		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(7))                        // C2C：倍率 ÷3^序号
@@ -725,7 +723,7 @@ function ADL_A8Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(8))                             // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：旧版 ×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
 		.times(ADL_iu11Effect())                            // IU1.1：log10(10+游玩分钟数)
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(8))                        // C2C：倍率 ÷3^序号
@@ -741,7 +739,7 @@ function ADL_A8Dmult() {
 }
 
 // —— ④ 数量 ——
-// 数量 = 有效购买数 + 上一维度生产出来的数量（YG 2026-11-27 定）
+// 数量 = 有效购买数 + 上一维度生产出来的数量
 //   · 有效购买数（effPcs）：买一次涨一点，带挑战/升级效果
 //   · 生产累积：上一维度按产量持续灌进来的，存 player.a.prod1…prod8
 //   注意：**数量不单独存储**，每次现算；买维度只涨购买次数（→ 有效购买数 → 数量）。
@@ -756,7 +754,7 @@ function ADL_addProdAmt(i, x) {
 }
 function ADL_dimAmt(i) {
 	if (i < 1 || i > ADL_DIM_COUNT) return new Decimal(0)
-	// 数量读效果 pcs（YG 2026-11-28 定）：C1C/C7C 的数量与效果数量都走 effPcs 口径
+	// 数量读效果 pcs：C1C/C7C 的数量与效果数量都走 effPcs 口径
 	let v = ADL_effPcs("a", ADL_dimBuyableId(i)).add(ADL_dimProdAmt(i))
 	// C1C：A1D 数量 ^0.5；C7C：奇数维度数量 ^0.75
 	if (i === 1 && ADL_c(1)) v = v.pow(0.5)
@@ -781,10 +779,10 @@ function ADL_tsPcs() {
 	return ADL_pcs("a", 31)
 }
 
-// Tkspd 效果 = Tkspd_upg_effect^effpcs（v0.1.15：底数不再是纯 MultpP，而是星系加成后的 Tkspd_upg_effect）
-// 星系为 0 时 Tkspd_upg_effect = (MultpP + 0) × 1 = MultpP，与 v0.1.9 完全一致
+// Tkspd 效果 = Tkspd_upg_effect^effpcs（底数是星系加成后的 Tkspd_upg_effect）
+// 星系为 0 时 Tkspd_upg_effect = (MultpP + 0) × 1 = MultpP
 function ADL_tsMult() {
-	const effpcs = ADL_tsEffPcs()   // = 自己买的 Tkspd 有效购买数 + TB 的总效果（v0.1.28）
+	const effpcs = ADL_tsEffPcs()   // = 自己买的 Tkspd 有效购买数 + TB 的总效果
 
 	// —— 第一步：加减 / 第二步：乘除（底数在 ADL_tsUpgEffect 里：MultpP + Geffect1，再 × Geffect2）——
 	// Tkspd_upg_effect^effpcs 也是「来源倍率的幂」→ 归乘除
@@ -942,7 +940,7 @@ function ADL_buyMaxAll() {
 }
 
 // ============================================================
-// 维度献祭 / Dimensional Sacrifice / DS（YG 2026-11-27 定，v0.1.12 修订）
+// 维度献祭 / Dimensional Sacrifice / DS
 //
 //   · 效果：把第 1–7 反物质维度的**生产累积清零**（A8D 不受影响）
 //   · 保留：A1D–A7D 的**购买次数不动**（价格不回落）
@@ -1032,7 +1030,7 @@ function ADL_autoTick(diff) {
 }
 
 // ============================================================
-// 维度提升 / Dimension Boost / DB（YG 2026-11-27 定，同日修订）
+// 维度提升 / Dimension Boost / DB
 //
 //   · 重置范围：**所有维度 + Tickspeed + 反物质 + DSMult**
 //       维度：A1D–A8D 的购买次数与生产累积都清 → 数量归零、价格回到 Startcost
@@ -1141,7 +1139,7 @@ function ADL_buyDB() {
 }
 
 // ============================================================
-// 星系 / Galaxy / G（YG 2026-11-27 定）
+// 星系 / Galaxy / G
 //
 //   · 重置范围：**反物质维度（A1D–A8D，购买次数 + 生产累积） + Tickspeed + DS + DB**
 //       DS：dsMult 归 1（献祭次数 dsCount 只统计，保留）
@@ -1255,7 +1253,7 @@ function ADL_buyG() {
 }
 
 // ============================================================
-// 计数频率强化 / Tickspeed Boost / TB（YG 2026-11-28 定）
+// 计数频率强化 / Tickspeed Boost / TB
 //
 //   · 解锁：达成「1 NG 点」里程碑后才出现（ADL_ngMilestone1()）
 //   · 花费：**A8D**（数量 ≥ TBcost），与 DB / 星系同一套重置价格公式
@@ -1371,13 +1369,13 @@ function ADL_doTBReset() {
 }
 
 // ============================================================
-// 永久升级 / Permanent Upgrade / PU（YG 2026-11-27 定）
+// 永久升级 / Permanent Upgrade / PU
 //
 //   PU0.1（升级 id 11，价格 1e67 反物质）
 //       效果：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2
 //       「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）
 //   PU0.2（升级 id 12，价格 1.79e308 反物质）
-//       效果：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5（v0.1.23 起开平方）
+//       效果：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5
 //       倍率写在按钮描述里（随历史最高反物质实时变）
 //
 //   买一次永久生效：存档在 player.pu.upgrades（引擎原生 upgrades 数组），
@@ -1394,9 +1392,9 @@ const ADL_PU12_Price = new Decimal("1.79e308")
 const ADL_PU11_Coef = new Decimal(0.2)     // (1 + 0.2 × effpcs)
 const ADL_PU11_Exp = new Decimal(2)        // ^2
 const ADL_PU11_TotalCoef = new Decimal(0.05)  // 1 + 0.05 × 同种维度的总有效购买数
-const ADL_PU12_Exp = new Decimal(0.5)      // (log10(历史最高反物质))^0.5（v0.1.23）
+const ADL_PU12_Exp = new Decimal(0.5)      // (log10(历史最高反物质))^0.5
 
-// —— PU 显示名（YG 2026-11-27 重新编号：PU1.1/1.2 → PU0.1/0.2，PU2.1/2.2 → PU1.1/1.2）——
+// —— PU 显示名（PU1.1/1.2 → PU0.1/0.2，PU2.1/2.2 → PU1.1/1.2）——
 // 只改显示名，**存档 id 与函数名一律不动**（player.pu.upgrades 里存的是 11/12/21/22）：
 //   id 11 = PU0.1（原名 PU1.1，效果函数 ADL_pu11Mult）  ← 函数名保留历史命名，勿改，会牵连 8 个维度倍率
 //   id 12 = PU0.2（原名 PU1.2，效果函数 ADL_pu12Effect / ADL_pu12Mult）
@@ -1491,7 +1489,7 @@ function ADL_pu12Mult() {
 }
 
 // ============================================================
-// 保底 / Anti-stall（YG 2026-11-27 定）
+// 保底 / Anti-stall
 //
 //   条件：**没有 A1D（数量 = 0）且反物质不足以买 1 个 A1D**
 //   动作：把反物质补到正好能买 1 个 A1D 的价格（不做别的，玩家仍需自己点）
@@ -1507,7 +1505,7 @@ function ADL_antiStall() {
 }
 
 // ============================================================
-// 新游戏 / New Game / NG（YG 2026-11-27 定）
+// 新游戏 / New Game / NG
 //
 //   收益：每次 NG 重置 **+1 个 NG 点**（ADL_NG_GAIN = 1，不是公式；YG 原话「获得一个NG点」）
 //   重置范围：**只保留** 统计（stat）/ 永久升级（pu）/ 新游戏（ng），
@@ -1516,11 +1514,11 @@ function ADL_antiStall() {
 //   反物质 player.points 不属于任何层数据，单独归 0；下一 tick 由 ADL_antiStall 补回 1 个 A1D 的价钱。
 //   player 根字段（timePlayed / maxPoints）与调试用的 player.devSpeed 不归任何层管 → 天然保留。
 //
-//   NG 点是 ng 层的原生重置资源 player.ng.points（v0.1.33 起，ng 为 type:"static"）：
+//   NG 点是 ng 层的原生重置资源 player.ng.points（ng 为 type:"static"）：
 //   收益由引擎 doReset("ng") 调 addPoints 入账（game.js:165），范围重置放在 ng.onPrestige；
 //   只有 NG 自己会重置本层，所以 NG 点永不因其它重置减少。
 //   **NG 点的用途 YG 尚未给定** → 目前只累计 + 显示，不接任何倍率。
-//   **门槛**：已购买 PU 数 ≥ 需求数；需求数初值 = 当前已解锁 PU 数，每次 NG 后 += 本次新解锁的 PU 数（YG 2026-11-28）。
+//   **门槛**：已购买 PU 数 ≥ 需求数；需求数初值 = 当前已解锁 PU 数，每次 NG 后 += 本次新解锁的 PU 数。
 // ============================================================
 
 const ADL_NG_GAIN = new Decimal(1)                       // 每次 NG 重置获得的 NG 点
@@ -1546,11 +1544,11 @@ function ADL_ngResetLayers() {
 	return out
 }
 
-// NG 门槛（YG 2026-11-28 改）：**已购买的 PU 数量 ≥ 重置需求数**。
+// NG 门槛：**已购买的 PU 数量 ≥ 重置需求数**。
 //   · 需求数初值 = 首次计算时已解锁的 PU 数量（当前 2：PU0.1 / PU0.2）。
 //   · 每次 NG 之后，若新解锁了 PU（NG1 解锁 PU1.1 / PU1.2 共 2 个），
 //     需求数 += 新增的 PU 个数 → 下次 NG 要买到更多 PU。
-//   · 价格待定的 PU 也计入（YG 2026-11-28 明确选「计入」）：PU1.1 / PU1.2 解锁后
+//   · 价格待定的 PU 也计入：PU1.1 / PU1.2 解锁后
 //     需求从 2 抬到 4，而它们买不了 → 当前会卡住第二次 NG，等 YG 给价格。
 //   动态枚举而不是写死 id：以后再加 PU 会自动被算进去。
 
@@ -1651,7 +1649,7 @@ function ADL_doNGReset() {
 	return true
 }
 
-// —— NG 里程碑（YG 2026-11-27）——
+// —— NG 里程碑 ——
 // NG 点是里程碑的解锁条件，里程碑决定新内容是否生效；NG 点永不减少 → 里程碑只增不减。
 // 【里程碑 1】1 NG 点：
 //     · 无限（inf）/ 复制品（rep）/ 无限挑战（ic）三个层级开始显示
@@ -1666,7 +1664,7 @@ function ADL_ngMilestone1() {
 // —— Nerf（削弱）：NG 解锁的反向效果，达成「1 NG 点」里程碑后开始生效 ——
 // 注意：Nerf 编号与 PU 编号是两套东西（Nerf1.1 ≠ PU1.1）。
 
-// Nerf1.1（YG 2026-11-27 定）：**AD 的 Basecost 变大**（涨价 = 削弱）
+// Nerf1.1：**AD 的 Basecost 变大**（涨价 = 削弱）
 //   Basecost' = Basecost × (2 + 序号^2)^(1 + NG 点)
 //   「序号」= 反物质维度的序号（A1D = 1 … A8D = 8）
 //   返回值 = Basecost 要乘的倍率，被 8 个 ADL_A<n>Dcost 各用一次（被多处共用的中间量 → 抽函数）
@@ -1685,11 +1683,11 @@ function ADL_nerf11Mult(i) {
 	return v
 }
 
-// Nerf1.2（YG 2026-11-27 定）：**降低 IP 获取**
+// Nerf1.2：**降低 IP 获取**
 //   IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG 点))
 //   分母越大 → 指数越小 → 一次无限拿到的 IP 越少（这就是"降低"）
 //   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
-//   v0.1.27 起由无限层使用：ADL_infGain() → 本函数。
+//   由无限层使用：ADL_infGain() → 本函数。
 const ADL_INF_IPGainBase = new Decimal(300)      // 分母底数
 const ADL_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母
 
@@ -1710,15 +1708,15 @@ function ADL_infIPGain() {
 }
 
 // ============================================================
-// 无限 / Infinity / I（YG 2026-11-27 定）
+// 无限 / Infinity / I
 //
 //   重置范围：**AM 层（a）的所有内容** —— 维度（购买次数 + 生产累积）、Tkspd、DS（dsMult/dsCount）、
 //             DB 次数、星系次数，以及反物质本身归 0。
 //             **不重置挑战层（ch）**；其它层（rep / ic / pu / ng / stat / auto）也一概不动。
 //   收益：IP（无限点数）= ADL_infIPGain() = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))
 //         —— 也就是 Nerf1.2 的公式；反物质取**重置前**的值；不取整（公式本身就是小数）。
-//   门槛（YG 2026-11-28 定）：**当前反物质 ≥ 1.79e308** 才能重置（ADL_INF_THRESHOLD）。
-//   触发（YG 2026-11-28 定）：inf 层 type:"normal" + 原生 prestige-button → doReset("inf")；
+//   门槛：**当前反物质 ≥ 1.79e308** 才能重置（ADL_INF_THRESHOLD）。
+//   触发：inf 层 type:"normal" + 原生 prestige-button → doReset("inf")；
 //         收益由 getResetGain() 钩子给出，范围由 onPrestige() 做，resetsNothing 跳过引擎那套
 //         会误清 ch 层、且把反物质写成 10 的 rowReset 链（同 NG 的处理）。
 //   可见性：达成「1 NG 点」里程碑后才显示（row2.js 的 layerShown）。
@@ -1726,7 +1724,7 @@ function ADL_infIPGain() {
 //         NG 的重置范围是「除 stat/pu/ng 以外所有层」→ 含 inf，所以 NG 会把 IP 清掉（层级链 NG > I > AM）。
 // ============================================================
 
-// 无限重置门槛：当前反物质 ≥ 1.79e308（YG 2026-11-28 定）
+// 无限重置门槛：当前反物质 ≥ 1.79e308
 const ADL_INF_THRESHOLD = new Decimal("1.79e308")
 
 // IP（无限点数）
@@ -1746,7 +1744,7 @@ function ADL_canInf() {
 	return new Decimal(player.points).gte(ADL_INF_THRESHOLD)
 }
 
-// 引擎原生重置的 onPrestige 钩子（v0.1.39）：只做「重置范围」，IP 入账由引擎 addPoints 负责。
+// 引擎原生重置的 onPrestige 钩子：只做「重置范围」，IP 入账由引擎 addPoints 负责。
 // 注意：不动 activeChallenge（挑战层不重置，进行中的挑战不该被打断）；
 //       inf 层自身不在这里复原，否则会抹掉本次要入账的 IP 与已买的 IU / IPB / ID。
 function ADL_onInfPrestige(gain) {
@@ -1779,18 +1777,16 @@ function ADL_doInfReset() {
 }
 
 // ============================================================
-// 无限维度 / Infinity Dimensions / ID1–ID8（数值照旧版 v0.1.20，写法按新版）
+// 无限维度 / Infinity Dimensions / ID1–ID8（数值照旧版，写法按新版）
 //   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 照旧版表。
 //   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
-//   · 效果 = MultpP^effPcs × (lg(10+Rep))^3（Rep 因子；YG 2026-11-28 改为 lg(10+Rep)）
+//   · 效果 = MultpP^effPcs × (lg(10+Rep))^3（Rep 因子）
 //       IC1 / IC8 奖励因子仍因 ic 层占位暂不接，等对应层实装后再补。
-//   · 产量 = amt × IDMult（YG 2026-11-28 定；不吃 Tickspeed）
+//   · 产量 = amt × IDMult（不吃 Tickspeed）
 //   · 链式生产：ID8→ID7→…→ID1→Infinity Power（player.inf.power）
 //   · 购买：花 IP，价格次数 +1 且数量 +1；无限重置时等级保留、数量回到价格次数、power 清零。
 // ============================================================
 
-// 旧版这里曾乘 ADL_prodFactor() = ADL_TICKS(2.5) × ADL_SPEED(1)；
-// YG 2026-11-28 定为「效果就是 IDMult」，已取消这层固定速度系数。
 
 // ---------------- ID1 ----------------
 const ADL_ID1_MultpP = new Decimal(15)
@@ -2073,7 +2069,7 @@ function ADL_ID8mult() {
 	return v
 }
 
-// 无限维度倍率分发：1..8 → 各自的 IDMult，再乘复制品倍率 (lg(10+Rep))^3（YG 2026-11-28 定）
+// 无限维度倍率分发：1..8 → 各自的 IDMult，再乘复制品倍率 (lg(10+Rep))^3
 function ADL_idMult(i) {
 	let base = new Decimal(1)
 	switch (i) {
@@ -2116,7 +2112,7 @@ function ADL_idSetAmt(i, v) {
 	player.inf["idAmt" + i] = v
 }
 
-// 单维产量（每秒）= 数量(amt) × IDMult（YG 2026-11-28 定；不再乘旧版固定速度）
+// 单维产量（每秒）= 数量(amt) × IDMult
 function ADL_idProd(i) {
 	if (i < 1 || i > 8) return new Decimal(0)
 	return ADL_idAmt(i).times(ADL_idMult(i))
@@ -2128,8 +2124,8 @@ function ADL_infPower() {
 	return new Decimal(player.inf.power)
 }
 
-// powerMult = max(1, Infinity Power)^4（旧版数值）
-// 旧版 IC6 挑战进行中指数 4→2；重建版 ic 是占位层 → 暂不接挑战分支
+// powerMult = max(1, Infinity Power)^4
+// ic 是占位层 → 暂不接挑战分支
 function ADL_powerMult() {
 	return new Decimal(1).max(ADL_infPower()).pow(4)
 }
@@ -2152,7 +2148,7 @@ function ADL_idProduce(diff) {
 }
 
 // 买一个 ID：花 IP → 价格次数 +1（只改 buyable）→ 数量 +1（amt）
-// 新版写法：effPcs = pricePcs = pcs（当前无变化项），不再照旧版双字段 effectPcs。
+// 写法：effPcs = pricePcs = pcs（当前无变化项）。
 function ADL_buyId(i) {
 	if (i < 1 || i > 8) return false
 	const cost = ADL_idCost(i)
@@ -2166,7 +2162,7 @@ function ADL_buyId(i) {
 }
 
 // ============================================================
-// 复制品 / Replicanti / Rep（数值照旧版 v0.1.20，写法按新版四类口径 + 三段式）
+// 复制品 / Replicanti / Rep（数值照旧版，写法按新版四类口径 + 三段式）
 //   · 资源 = player.rep.points（初值 1）；player.rep.timer = 秒累加器
 //   · 两条升级花 IP：11 = 复制间隔（间隔 ×0.95^pcs），12 = 复制能力（能力 = 1 + pcs%）
 //   · 价格：11 = 10^(50 + 20×pcs + (pcs÷10)^2)；12 = 10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)
@@ -2237,7 +2233,7 @@ function ADL_repPower() {
 	return v
 }
 
-// 复制品倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率（YG 2026-11-28 改）
+// 复制品倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率
 function ADL_repMult() {
 	// —— 第一步：加减 ——
 	const base = new Decimal(10).add(ADL_repAmt()).log10()
@@ -2263,7 +2259,7 @@ function ADL_repTick(diff) {
 	if (guard >= 1000) player.rep.timer = 0
 }
 
-// 买复制品升级：花 IP → pcs +1（新版口径 effPcs = pricePcs = pcs，不照旧版双字段）
+// 买复制品升级：花 IP → pcs +1（口径 effPcs = pricePcs = pcs）
 function ADL_buyRep(id) {
 	if (id !== ADL_REP_INTERVAL_ID && id !== ADL_REP_POWER_ID) return false
 	const cost = ADL_repCost(id)
@@ -2275,7 +2271,7 @@ function ADL_buyRep(id) {
 }
 
 // ============================================================
-// 无限升级 / Infinity Buyable / IPB1.1–1.3（YG 2026-11-28 定数值）
+// 无限升级 / Infinity Buyable / IPB1.1–1.3
 //   · 花 IP 购买，buyable id 11 / 12 / 13（inf 层已无 clickable，重置按钮走原生 prestige-button）
 //   · 四类口径：pricePcs = ADL_pricePcs("inf", id)；effPcs = ADL_effPcs("inf", id)
 //   · IPB1.1：DBMult 的**底数** × (1 + 0.5 × effPcs^0.25)
@@ -2397,7 +2393,7 @@ function ADL_buyIpb(n) {
 
 
 // ============================================================
-// 无限升级 / Infinity Upgrade / IU1.1–3.3（YG 2026-11-28 定数值）
+// 无限升级 / Infinity Upgrade / IU1.1–3.3
 //   · 固定价格、一次性买断 → TMT 原生 upgrades（player.inf.upgrades）
 //   · 9 个效果函数都返回「乘数/加数」，未购买时返回 1（乘）/ 0（加）
 //   · 接入点：ADMult / ADcost / TB 第一效果 / effPcs / Tkspd / Tkspd 价格 / DB·TB·G Startcost / 自动无限次数
@@ -2453,7 +2449,7 @@ function ADL_ch13PassiveIPRate() {
 	return new Decimal(0.02).div(gain.add(100).log10().pow(0.5))
 }
 
-// 已完成的挑战数（旧版 IU2.2 的输入）。重建版 ch 层暂无 challenges 定义 → 0。
+// 已完成的挑战数（IU2.2 的输入）。ch 层暂无 challenges 定义 → 0。
 function ADL_completedChallenges() {
 	let n = 0
 	const ch = player.ch && player.ch.challenges

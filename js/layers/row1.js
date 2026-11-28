@@ -4,7 +4,7 @@
  *   displayRow 0：position 0 反物质 `a` / position 1 挑战 `ch`
  *   `a` 是主资源层（反物质 = player.points），`ch` 是挑战层（挑战挂在这里）
  *
- * v0.1.7：反物质层有了内容 —— 8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。
+ * 反物质层：8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。
  *   产量：A1D 产反物质，A2D→A1D … A8D→A7D；全部 × 计数频率。
  *   价格与计数频率效果的**数值仍待 YG 给定**，未给时按钮禁用、界面显示「待定」。
  * type:"none" 的层节点不带 points/resource，节点提示必须自带 tooltip（否则会显示「0 undefined」）。
@@ -39,7 +39,7 @@ for (let i = 1; i <= 8; i++) {
 addLayer("a", {
 	name: "反物质",
 	symbol: "AM",
-	color: "#8fd97a",   // 浅绿（YG 2026-11-27 指定）
+	color: "#8fd97a",   // 浅绿
 	row: 0,
 	displayRow: 0,
 	position: 0,
@@ -76,7 +76,7 @@ addLayer("a", {
 		ADL_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
 		ADL_produceDims(diff)
 		player.a.infTimer = (player.a.infTimer || 0) + diff   // 本次无限经过秒数（C3B）
-		ADL_repTick(diff)        // 复制品 tick：每 interval 秒数量 × 复制能力（旧版同在 AM 层 update 驱动）
+		ADL_repTick(diff)        // 复制品 tick：每 interval 秒数量 × 复制能力（在 AM 层 update 驱动）
 		ADL_autoTick(diff)       // 挑战完成奖励的自动购买（C1B–C12B）
 	},
 
