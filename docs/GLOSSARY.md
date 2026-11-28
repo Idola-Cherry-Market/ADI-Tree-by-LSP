@@ -203,7 +203,7 @@
 | `ADL_infTimesGain()` | 本次无限可获得的无限次数（三段式；当前固定 1，等挑战 / 次数升级接入） | `js/layers/core.js` |
 | `ADL_doInfReset()` | 兼容入口：转发引擎原生 `doReset("inf")` | `js/layers/core.js` |
 | `ADL_c(n)` / `ADL_chDone(n)` / `ADL_chId(n)` | 挑战进行中 / 已完成 / 编号→id（13 条） | `js/layers/core.js` |
-| `ADL_repAmt()` / `ADL_repCost(id)` | 复制品数量 / 两条升级价格（10^(50+20pcs+(pcs÷10)^2) / 10^(50+10pcs+0.2(pcs÷10)^1.5)） | `js/layers/core.js` |
+| `ADL_repAmt()` / `ADL_repCost(id)` | 复制品数量 / 两条升级价格（10^(50+20pcs+(pcs÷8)^2) / 10^(50+10pcs+0.2(pcs÷8)^1.5)） | `js/layers/core.js` |
 | `ADL_repInterval()` / `ADL_repPower()` / `ADL_repMult()` | 复制间隔 / 复制能力 / Rep 倍率 `(lg(10+Rep))^3` | `js/layers/core.js` |
 | `ADL_repTick(diff)` / `ADL_buyRep(id)` | 每间隔秒 × 能力 / 花 IP 买复制品升级（pcs +1） | `js/layers/core.js` |
 | `ADL_ID<n>cost()` / `ADL_ID<n>mult()` | 各维价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/8)^2)` / 效果 `MultpP^effPcs`（n=1…8） | `js/layers/core.js` |

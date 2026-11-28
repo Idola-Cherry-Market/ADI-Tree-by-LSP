@@ -440,7 +440,7 @@ addLayer("rep", {
 			tooltip: function () {
 				return "效果：复制间隔 × 0.95^pcs（买得越多间隔越短）<br>" +
 					"间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs<br>" +
-					"价格 = 10^(50 + 20×pcs + (pcs÷10)^2)"
+					"价格 = 10^(50 + 20×pcs + (pcs÷8)^2)"
 			},
 			cost: function () { return ADL_repCost(ADL_REP_INTERVAL_ID) },
 			canAfford: function () { return ADL_infPoints().gte(ADL_repCost(ADL_REP_INTERVAL_ID)) },
@@ -456,7 +456,7 @@ addLayer("rep", {
 			title: "复制能力升级",
 			tooltip: function () {
 				return "效果：复制能力 = 1 + pcs%（每 interval 秒数量 × 能力）<br>" +
-					"价格 = 10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)"
+					"价格 = 10^(50 + 10×pcs + 0.2×(pcs÷8)^1.5)"
 			},
 			cost: function () { return ADL_repCost(ADL_REP_POWER_ID) },
 			canAfford: function () { return ADL_infPoints().gte(ADL_repCost(ADL_REP_POWER_ID)) },

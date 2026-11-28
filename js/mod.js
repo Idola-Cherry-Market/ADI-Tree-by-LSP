@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.64",
+	num: "0.1.65",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.65</h3><br>
+		- 免费购买里程碑改为「达成一次即锁存」：AM 免费在无限重置 / NG 重置后失效，ID 免费只在 NG 重置后失效（本层重置不失效）。<br>
+		- 免费模式下 AD/Ts 按钮价格改为显示当前购买数 +1 对应的价格。<br>
+		- 复制品两条升级价格分母 (pcs÷10) 改为 (pcs÷8)。<br>
 	<h3>v0.1.64</h3><br>
 		- 同步常量：AD 各维 Basescale 2/3/4/5/6/7/8/9→3/4/6/9/13/18/24/31、价格分母 ÷10→÷8、Tkspd Basescale 2.5→3、PU0.1 系数 0.25/3/0.15→0.2/2/0.05。<br>
 		- 反物质 >1.79e308 后 AD/Ts 按钮价格改为显示「下次买满会跳到的等级」的价格。<br>
@@ -259,6 +263,11 @@ function addedPlayerData() {
 	// ⚠️ 要写成 Decimal，getStartPlayer → fixSave → fixData 才会在读档时把字符串转回 Decimal
 	return {
 		maxPoints: new Decimal(0),
+		// 免费购买里程碑的达成标记：一旦达成一次就锁存（跨本层重置保留），只在更高层重置时清除。
+		// adAmFree：a 层「反物质 > 1.79e308 → AD/Ts 免费」，在 inf 无限重置 / NG 重置时清。
+		// adIdFree：inf 层「IP > 1e1000 → ID 免费」，只在 NG 重置时清。
+		adAmFree: false,
+		adIdFree: false,
 	}
 }
 

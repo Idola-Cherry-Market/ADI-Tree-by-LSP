@@ -971,19 +971,18 @@ function ADL_freeMaxPcs(costAt, curPcs) {
 	return lo
 }
 
-// 免费模式下，按钮「价格」一行显示「下次买满会跳到的等级」对应的价格（买得起的最高一级）。
-// 不显示 cost(当前等级)——免费模式里它必然超过反物质，没有参考意义。非免费模式照常返回当前价格。
+// 免费模式下，按钮「价格」一行显示「当前购买 pcs + 1」对应的价格（下一次单买的价格）。
+// 非免费模式照常返回 cost(当前 pcs)。免费模式不扣费，价格仅作参考。
 function ADL_displayDimCost(i) {
 	const cost = ADL_dimCost(i)
 	if (cost === null || !ADL_amFreeBuy()) return cost
 	const id = ADL_dimBuyableId(i)
-	const target = ADL_freeMaxPcs((n) => ADL_dimCost(i, n), ADL_pcs("a", id).toNumber())
-	return ADL_dimCost(i, target)
+	const next = ADL_pcs("a", id).toNumber() + 1
+	return ADL_dimCost(i, next)
 }
 function ADL_displayTsCost() {
 	if (!ADL_amFreeBuy()) return ADL_tsCost()
-	const target = ADL_freeMaxPcs((n) => ADL_tsCost(n), ADL_tsPcs().toNumber())
-	return ADL_tsCost(target)
+	return ADL_tsCost(ADL_tsPcs().toNumber() + 1)
 }
 
 // refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
@@ -1066,9 +1065,12 @@ function ADL_dimCost(i, rawPcs) {
 	return null
 }
 
-// 反物质超过无限门槛后，AD / Tickspeed 的购买不再消耗反物质（严格大于，等于门槛时仍照常扣费）
+// 反物质超过无限门槛后，AD / Tickspeed 的购买不再消耗反物质（严格大于，等于门槛时仍照常扣费）。
+// 里程碑「达成一次即锁存」：达标时写 player.adAmFree（根字段，跨本层重置保留）；
+// 效果读标记而非当前数值，故本层（a）重置后仍生效，只在更高层（inf / NG）重置时清除。
 function ADL_amFreeBuy() {
-	return player.points.gt(ADL_INF_THRESHOLD)
+	if (!player.adAmFree && player.points.gt(ADL_INF_THRESHOLD)) player.adAmFree = true
+	return player.adAmFree === true
 }
 
 function ADL_canBuyDim(i) {
@@ -1995,6 +1997,10 @@ function ADL_canNG() {
 function ADL_doNGReset() {
 	if (!player.ng) return false
 
+	// 最高层重置：两个免费里程碑的锁存标记都清除
+	player.adAmFree = false
+	player.adIdFree = false
+
 	const ids = ADL_ngResetLayers()
 	for (let i = 0; i < ids.length; i++) {
 		layerDataReset(ids[i])
@@ -2117,6 +2123,9 @@ function ADL_canInf() {
 //       inf 层自身不在这里复原，否则会抹掉本次要入账的 IP 与已买的 IU / IPB / ID。
 function ADL_onInfPrestige(gain) {
 	if (!player.inf) return
+
+	// 更高层重置：清除 a 层「AM 免费」里程碑的锁存标记（inf 是本层，adIdFree 保留）
+	player.adAmFree = false
 
 	player.inf.times = ADL_infTimes().add(ADL_infTimesGain())   // 本次无限获得的次数（C13B 可放大）
 	ADL_resetInfTimer()   // 先记录本次时长/峰值，再清 a 层
@@ -2530,10 +2539,13 @@ function ADL_idProduce(diff) {
 	if (gains.power && gains.power.gt(0)) player.inf.power = ADL_infPower().add(gains.power)
 }
 
-// IP 超过无限里程碑门槛后，买 ID 不再消耗 IP（严格大于，等于门槛仍照常扣费）
+// IP 超过无限里程碑门槛后，买 ID 不再消耗 IP（严格大于，等于门槛仍照常扣费）。
+// 里程碑「达成一次即锁存」：达标时写 player.adIdFree（根字段）；
+// 效果读标记，本层（inf）重置不清除，只在更高层（NG）重置时清除。
 const ADL_ID_FREE_THRESHOLD = new Decimal("1e1000")
 function ADL_idFreeBuy() {
-	return ADL_infPoints().gt(ADL_ID_FREE_THRESHOLD)
+	if (!player.adIdFree && ADL_infPoints().gt(ADL_ID_FREE_THRESHOLD)) player.adIdFree = true
+	return player.adIdFree === true
 }
 function ADL_canBuyId(i) {
 	return ADL_idFreeBuy() || ADL_infPoints().gte(ADL_idCost(i))
@@ -2560,7 +2572,7 @@ function ADL_buyId(i) {
 // 复制品 / Replicanti / Rep（数值照旧版，写法按新版四类口径 + 三段式）
 //   · 资源 = player.rep.points（初值 1）；player.rep.timer = 秒累加器
 //   · 两条升级花 IP：11 = 复制间隔（间隔 ×0.95^pcs），12 = 复制能力（能力 = 1 + pcs%）
-//   · 价格：11 = 10^(50 + 20×pcs + (pcs÷10)^2)；12 = 10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)
+//   · 价格：11 = 10^(50 + 20×pcs + (pcs÷8)^2)；12 = 10^(50 + 10×pcs + 0.2×(pcs÷8)^1.5)
 //   · 间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs
 //   · 能力 = 1 + pcs/100；每 interval 秒 Rep 数量 × 能力
 //   · Rep 倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率（ADL_idMult）
@@ -2585,8 +2597,8 @@ function ADL_repCost(id) {
 		? new Decimal(50).add(pcs.times(20))
 		: new Decimal(50).add(pcs.times(10))
 
-	// —— 第二步：乘除（(pcs÷10)^n 与 10^指数 都归乘除）——
-	const divPart = pcs.div(10)
+	// —— 第二步：乘除（(pcs÷8)^n 与 10^指数 都归乘除）——
+	const divPart = pcs.div(8)
 	const tail = id === ADL_REP_INTERVAL_ID
 		? divPart.pow(2)
 		: new Decimal(0.2).times(divPart.pow(1.5))
