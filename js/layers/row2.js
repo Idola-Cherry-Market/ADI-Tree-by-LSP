@@ -193,7 +193,7 @@ addLayer("inf", {
 			title: "无限维度 1",
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)<br>" +
 					"效果 = IDMult = MultpP^effPcs<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
@@ -211,7 +211,7 @@ addLayer("inf", {
 			title: "无限维度 2",
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)<br>" +
 					"效果 = IDMult = MultpP^effPcs<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
@@ -229,7 +229,7 @@ addLayer("inf", {
 			title: "无限维度 3",
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)<br>" +
 					"效果 = IDMult = MultpP^effPcs<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
@@ -247,7 +247,7 @@ addLayer("inf", {
 			title: "无限维度 4",
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)<br>" +
 					"效果 = IDMult = MultpP^effPcs<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
@@ -265,7 +265,7 @@ addLayer("inf", {
 			title: "无限维度 5",
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)<br>" +
 					"效果 = IDMult = MultpP^effPcs<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
@@ -283,7 +283,7 @@ addLayer("inf", {
 			title: "无限维度 6",
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)<br>" +
 					"效果 = IDMult = MultpP^effPcs<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
@@ -301,7 +301,7 @@ addLayer("inf", {
 			title: "无限维度 7",
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)<br>" +
 					"效果 = IDMult = MultpP^effPcs<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
@@ -319,7 +319,7 @@ addLayer("inf", {
 			title: "无限维度 8",
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)<br>" +
+					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)<br>" +
 					"效果 = IDMult = MultpP^effPcs<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
@@ -378,7 +378,7 @@ addLayer("inf", {
 						"<b>无限升级 IU</b>：9 个固定价格一次性买断，详见「说明」页与悬停提示；IU2.1 直接加 AD 的 effPcs，IU3.3 每秒自动获得无限次数。<br>" +
 						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.5×effPcs^0.25)、价格 (1+costPcs)^(1+costPcs^0.75)；" +
 						"IPB1.2 底数 ×(1+0.25×effPcs^0.5)、价格 10^(costPcs²)；IPB1.3 IP gain ×2^effPcs、价格 16^(costPcs^1.1)。<br>" +
-						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)；" +
+						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)；" +
 						"IDmult = MultpP^effPcs；产量 = amt × IDmult；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^4）。" +
 						"</div>"
 				}],

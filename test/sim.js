@@ -259,13 +259,13 @@ if (gameLayers.length === 0) {
   if (!p.a.prod7.eq(1)) fails.push("A8D→A7D 应为 1，实为 " + p.a.prod7.toString());
   if (!sandbox.ADL_dimAmt(1).eq(0)) fails.push("A1D 不该凭空涨，实为 " + sandbox.ADL_dimAmt(1).toString());
 
-  // ③ 价格：首次 = Startcost；A1D 第 2 次 = Startcost × Basecost × Basescale^((1/5)^2)
+  // ③ 价格：首次 = Startcost；A1D 第 2 次 = Startcost × Basecost × Basescale^((1/10)^2)
   resetDims();
   const c0 = sandbox.ADL_A1Dcost();
   if (!c0.eq(10)) fails.push("A1D 首次价格应为 10，实为 " + c0.toString());
   p.a.buyables[11] = new Decimal(1);
   const c1 = sandbox.ADL_A1Dcost();
-  const expect1 = new Decimal(10).times(100).times(new Decimal(2).pow(new Decimal(0.2).pow(2)));
+  const expect1 = new Decimal(10).times(100).times(new Decimal(2).pow(new Decimal(0.1).pow(2)));
   if (!c1.eq(expect1)) fails.push("A1D 第 2 次价格应为 " + expect1.toString() + "，实为 " + c1.toString());
 
   // ④ 倍率：ADMult = MultpP^effpcs；产量 = 数量 × 倍率 × Tkspd
@@ -600,11 +600,11 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_nerf11Mult(8).sub(new Decimal(5 * Math.pow(2, 8)).pow(1)).abs().lt(1e-3)) {
     fails.push("Nerf1.1 序号 8（NG=1）应为 (5×2^8)^1，实为 " + sandbox.ADL_nerf11Mult(8).toString());
   }
-  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 10^1)^2 × 2^((2÷5)^2)
+  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 10^1)^2 × 2^((2÷10)^2)
   p.a.buyables[11] = new Decimal(2);
   const nerfA1 = new Decimal(10)
     .times(new Decimal(100).times(nerf1).pow(2))
-    .times(new Decimal(2).pow(new Decimal(2).div(5).pow(2)));
+    .times(new Decimal(2).pow(new Decimal(2).div(10).pow(2)));
   if (!sandbox.ADL_A1Dcost().sub(nerfA1).abs().lt(1e-6)) {
     fails.push("Nerf1.1 生效后 A1D 价格应为 " + nerfA1.toString() + "，实为 " + sandbox.ADL_A1Dcost().toString());
   }
@@ -803,7 +803,7 @@ if (gameLayers.length === 0) {
     if (!sandbox["ADL_ID" + i + "cost"]().eq(t.start)) fails.push("ID" + i + " 首价应为 " + t.start);
     if (!sandbox["ADL_ID" + i + "mult"]().eq(1)) fails.push("ID" + i + " 零级倍率应为 1");
     p.inf.buyables[id] = new Decimal(1);
-    const idExpect = new Decimal(t.start).times(new Decimal(t.base)).times(new Decimal(t.scale).pow(new Decimal(1).div(5).pow(2)));
+    const idExpect = new Decimal(t.start).times(new Decimal(t.base)).times(new Decimal(t.scale).pow(new Decimal(1).div(10).pow(2)));
     const idGot = sandbox["ADL_ID" + i + "cost"]();
     if (!idGot.sub(idExpect).abs().lt(idExpect.times(1e-12))) {
       fails.push("ID" + i + " pcs=1 价格应为 " + idExpect.toString() + "，实为 " + idGot.toString());

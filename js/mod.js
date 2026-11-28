@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.62",
+	num: "0.1.63",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.63</h3><br>
+		- AD / Tickspeed / ID 价格 Basescale 指数的 (pcs/5) 改为 (pcs/10)，即 Basescale^((pcs/10)^2)。<br>
 	<h3>v0.1.62</h3><br>
 		- Geffect1 改为 0.015 × (1+G)^1.5（G=0 时也有 0.015 加成）；C11B 的系数 +0.01 不变。<br>
 		- 同步 YG 未提交的 PU0.1 数值：系数 0.2→0.25、指数 2→3、全体项系数 0.05→0.15（公式数值优先）。<br>
