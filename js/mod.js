@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.52",
+	num: "0.1.53",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.53</h3><br>
+		- IC1B 改为 ID倍率 ×log10(Tickspeed 效果)；Nerf1.1 改 AD Basecost ×(3×5^序号)^(1+0.5NG)、Tickspeed Basecost ×4^(1+0.5NG)；TB 系数 8→4 / 20→12、C12C −15→−6、IU1.3 +2→+1；同步 YG 新 IU 价格，9 张 IU 卡显示实际效果值。<br>
 	<h3>v0.1.52</h3><br>
 		- 维度提升（DB）不再重置 TB：保留 DB / TB / 星系次数与 dsCount；sim 加 TB 保留断言。<br>
 	<h3>v0.1.51</h3><br>

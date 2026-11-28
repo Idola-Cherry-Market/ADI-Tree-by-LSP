@@ -920,7 +920,7 @@ function ADL_tsCost() {
 	let v = new Decimal(0).add(ADL_Tkspd_Startcost)
 
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADL_Tkspd_Basecost.pow(costpcs))
+	v = v.times(ADL_Tkspd_Basecost.times(ADL_nerf11TsMult()).pow(costpcs))   // Nerf1.1：TS Basecost ×4^(1+0.5×NG点)
 	v = v.times(ADL_Tkspd_Basescale.pow(costpcs.div(5).pow(1.7)))
 	v = v.times(ADL_iu31Effect())   // IU3.1：价格 ÷(log10(100+AM))^2
 
@@ -1534,8 +1534,8 @@ const ADL_TB_BUYABLE_ID = 34          // 购买项 id（页面排在 DB 32 与�
 const ADL_TB_Startcost = new Decimal(2)
 const ADL_TB_Basecost = new Decimal(2)
 const ADL_TB_Scalebase = new Decimal(0.1)
-const ADL_TB_Eff1Coef = new Decimal(8)     // 第一效果系数
-const ADL_TB_Eff2Coef = new Decimal(20)    // 第二效果系数
+const ADL_TB_Eff1Coef = new Decimal(4)     // 第一效果系数
+const ADL_TB_Eff2Coef = new Decimal(12)    // 第二效果系数
 const ADL_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数
 
 function ADL_tbPcs() {
@@ -1567,9 +1567,9 @@ function ADL_tbEff1() {
 	if (ADL_c(12)) return new Decimal(0)   // C12C：第一效果失效
 	const tb = ADL_tbEffPcs()
 
-	// —— 第一步：加减（TB 第一效果的系数：8 + IU1.3 的 2）——
+	// —— 第一步：加减（TB 第一效果的系数：4 + IU1.3 的 1）——
 	let v = new Decimal(1)
-	let coef = ADL_TB_Eff1Coef.add(ADL_iu13TBExtra())   // IU1.3：系数 +2
+	let coef = ADL_TB_Eff1Coef.add(ADL_iu13TBExtra())   // IU1.3：系数 +1
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb))
@@ -1579,13 +1579,13 @@ function ADL_tbEff1() {
 	return v
 }
 
-// 第二效果 = 20 × (TB 有效购买数)^0.75
+// 第二效果 = 12 × (TB 有效购买数)^0.75
 function ADL_tbEff2() {
 	const tb = ADL_tbEffPcs()
 
-	// —— 第一步：加减（第二效果的系数：20 − C12C 的 15）——
+	// —— 第一步：加减（第二效果的系数：12 − C12C 的 6）——
 	let v = new Decimal(1)
-	let coef = ADL_TB_Eff2Coef.sub(ADL_c(12) ? 15 : 0)   // C12C：系数 −15
+	let coef = ADL_TB_Eff2Coef.sub(ADL_c(12) ? 6 : 0)   // C12C：系数 −6
 
 	// —— 第二步：乘除（TB^0.75 是「作用于该因子的乘方」→ 归乘除）——
 	v = v.times(coef.times(tb.pow(ADL_TB_Eff2Exp)))
@@ -1789,7 +1789,6 @@ function ADL_antiStall() {
 //   NG 点是 ng 层的原生重置资源 player.ng.points（ng 为 type:"static"）：
 //   收益由引擎 doReset("ng") 调 addPoints 入账（game.js:165），范围重置放在 ng.onPrestige；
 //   只有 NG 自己会重置本层，所以 NG 点永不因其它重置减少。
-//   **NG 点的用途 YG 尚未给定** → 目前只累计 + 显示，不接任何倍率。
 //   **门槛**：已购买 PU 数 ≥ 需求数；需求数初值 = 当前已解锁 PU 数，每次 NG 后 += 本次新解锁的 PU 数。
 // ============================================================
 
@@ -1936,23 +1935,28 @@ function ADL_ngMilestone1() {
 // —— Nerf（削弱）：NG 解锁的反向效果，达成「1 NG 点」里程碑后开始生效 ——
 // 注意：Nerf 编号与 PU 编号是两套东西（Nerf1.1 ≠ PU1.1）。
 
-// Nerf1.1：**AD 的 Basecost 变大**（涨价 = 削弱）
-//   Basecost' = Basecost × (2 + 序号^2)^(1 + NG 点)
-//   「序号」= 反物质维度的序号（A1D = 1 … A8D = 8）
-//   返回值 = Basecost 要乘的倍率，被 8 个 ADL_A<n>Dcost 各用一次（被多处共用的中间量 → 抽函数）
+// Nerf1.1：**AD / Tickspeed 的 Basecost 变大**
+//   AD Basecost'  = Basecost × (3 × 5^序号)^(1 + 0.5 × NG点)，序号 = 维度序号（A1D = 1 … A8D = 8）
+//   Ts Basecost'  = Basecost × 4^(1 + 0.5 × NG点)
 //   未达成里程碑 → ×1（= Nerf 未生效，价格与原来完全一致）
 function ADL_nerf11Mult(i) {
 	if (!ADL_ngMilestone1()) return new Decimal(1)
 
-	// —— 第一步：加减（2 + 序号^2）——
-	let v = new Decimal(0).add(new Decimal(2).add(new Decimal(i).pow(2)))
+	// —— 第一步：加减（3 × 5^序号）——
+	let v = new Decimal(0).add(new Decimal(3).times(new Decimal(5).pow(i)))
 
-	// —— 第二步：乘除（底数 v、指数 1 + NG 点 —— 有底数的幂归乘除）——
-	v = v.pow(new Decimal(1).add(ADL_ngPoints()))
+	// —— 第二步：乘除（底数 v、指数 1 + 0.5×NG点 —— 有底数的幂归乘除）——
+	v = v.pow(new Decimal(1).add(ADL_ngPoints().times(0.5)))
 
 	// —— 第三步：乘方（暂无）——
 
 	return v
+}
+
+// Tickspeed 的 Nerf1.1 Basecost 倍率：4^(1 + 0.5 × NG点)
+function ADL_nerf11TsMult() {
+	if (!ADL_ngMilestone1()) return new Decimal(1)
+	return new Decimal(4).pow(new Decimal(1).add(ADL_ngPoints().times(0.5)))
 }
 
 // Nerf1.2：**降低 IP 获取**
@@ -2056,7 +2060,7 @@ function ADL_doInfReset() {
 //   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 照旧版表。
 //   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
 //   · 效果 = MultpP^effPcs × (lg(10+Rep))^3（Rep 因子）
-//       IC1B：×lg(1+Ts价格pcs)；IC7C：Rep 因子改为除数；IC8C：整条倍率 ×0
+//       IC1B：×log10(Tickspeed 效果)；IC7C：Rep 因子改为除数；IC8C：整条倍率 ×0
 //   · 产量 = amt × IDMult（不吃 Tickspeed）
 //   · 链式生产：ID8→ID7→…→ID1→Infinity Power（player.inf.power）
 //   · 购买：花 IP，价格次数 +1 且数量 +1；无限重置时等级保留、数量回到价格次数、power 清零。
@@ -2368,8 +2372,8 @@ function ADL_idMult(i) {
 	// IC8C：ID 倍率 ×0；IC7C：Rep 效果改为降低 IDMult
 	if (ADL_ic(8)) return new Decimal(0)
 	let v = ADL_ic(7) ? base.div(ADL_repMult()) : base.times(ADL_repMult())
-	// IC1B：ID 倍率 × lg(Tickspeed 价格购买数)
-	if (ADL_icDone(1)) v = v.times(new Decimal(1).add(ADL_pricePcs("a", 31)).log10())
+	// IC1B：ID 倍率 × log10(Tickspeed 效果)
+	if (ADL_icDone(1)) v = v.times(ADL_tsMult().log10())
 	return v
 }
 
@@ -2699,15 +2703,15 @@ function ADL_buyIpb(n) {
 //   · 接入点：ADMult / ADcost / TB 第一效果 / effPcs / Tkspd / Tkspd 价格 / DB·TB·G Startcost / 自动无限次数
 // ============================================================
 
-const ADL_IU11_PRICE = new Decimal(10)
-const ADL_IU12_PRICE = new Decimal(30)
-const ADL_IU13_PRICE = new Decimal(100)
-const ADL_IU21_PRICE = new Decimal(69)
-const ADL_IU22_PRICE = new Decimal(325)
-const ADL_IU23_PRICE = new Decimal(1444)
-const ADL_IU31_PRICE = new Decimal(666)
-const ADL_IU32_PRICE = new Decimal(4444)
-const ADL_IU33_PRICE = new Decimal(9961)
+const ADL_IU11_PRICE = new Decimal(100)
+const ADL_IU12_PRICE = new Decimal(325)
+const ADL_IU13_PRICE = new Decimal(2880)
+const ADL_IU21_PRICE = new Decimal(666)
+const ADL_IU22_PRICE = new Decimal(4444)
+const ADL_IU23_PRICE = new Decimal(114514)
+const ADL_IU31_PRICE = new Decimal(9961)
+const ADL_IU32_PRICE = new Decimal(1919810)
+const ADL_IU33_PRICE = new Decimal("1e8")
 
 const ADL_IU11_ID = 11
 const ADL_IU12_ID = 12
@@ -2787,9 +2791,9 @@ function ADL_iu12Effect() {
 	return v
 }
 
-// IU1.3 加成（加到 TB 第一效果系数）= +2
+// IU1.3 加成（加到 TB 第一效果系数）= +1
 function ADL_iu13TBExtra() {
-	return ADL_iuOn(ADL_IU13_ID) ? new Decimal(2) : new Decimal(0)
+	return ADL_iuOn(ADL_IU13_ID) ? new Decimal(1) : new Decimal(0)
 }
 
 // IU2.1 效果（加到 AD 的 effPcs）= log10(1 + 无限次数)

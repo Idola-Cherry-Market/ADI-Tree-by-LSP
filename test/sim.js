@@ -590,20 +590,32 @@ if (gameLayers.length === 0) {
     fails.push("1 NG 点后 PU1.1/PU1.2 应显示");
   }
 
-  // Nerf1.1：1 NG 点时序号 n 的倍率 = (2 + n²)^(1+1) = (2+n²)²
-  if (!sandbox.ADL_nerf11Mult(1).eq(9)) fails.push("Nerf1.1 序号 1（NG=1）应为 9，实为 " + sandbox.ADL_nerf11Mult(1).toString());
-  if (!sandbox.ADL_nerf11Mult(8).sub(4356).abs().lt(1e-6)) {
-    fails.push("Nerf1.1 序号 8（NG=1）应为 4356，实为 " + sandbox.ADL_nerf11Mult(8).toString());
+  // Nerf1.1：1 NG 点时 AD 倍率 = (3×5^n)^(1+0.5)，Ts 倍率 = 4^(1+0.5)
+  const nerf1 = new Decimal(15).pow(1.5);
+  if (!sandbox.ADL_nerf11Mult(1).sub(nerf1).abs().lt(1e-6)) {
+    fails.push("Nerf1.1 序号 1（NG=1）应为 15^1.5，实为 " + sandbox.ADL_nerf11Mult(1).toString());
   }
-  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 9)^2 × 2^((2÷5)^1.7)
+  if (!sandbox.ADL_nerf11Mult(8).sub(new Decimal(3 * Math.pow(5, 8)).pow(1.5)).abs().lt(1e-3)) {
+    fails.push("Nerf1.1 序号 8（NG=1）应为 (3×5^8)^1.5，实为 " + sandbox.ADL_nerf11Mult(8).toString());
+  }
+  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 15^1.5)^2 × 2^((2÷5)^1.7)
   p.a.buyables[11] = new Decimal(2);
   const nerfA1 = new Decimal(10)
-    .times(new Decimal(100).times(9).pow(2))
+    .times(new Decimal(100).times(nerf1).pow(2))
     .times(new Decimal(2).pow(new Decimal(2).div(5).pow(1.7)));
   if (!sandbox.ADL_A1Dcost().sub(nerfA1).abs().lt(1e-6)) {
     fails.push("Nerf1.1 生效后 A1D 价格应为 " + nerfA1.toString() + "，实为 " + sandbox.ADL_A1Dcost().toString());
   }
   p.a.buyables[11] = new Decimal(0);
+  // Tickspeed 的 Basecost 也吃 Nerf1.1：NG=1 时 ×4^1.5=8（costpcs=1 → 价格比 8 倍）
+  if (!sandbox.ADL_nerf11TsMult().sub(8).abs().lt(1e-9)) fails.push("Nerf1.1：Ts Basecost 倍率 NG=1 应为 8，实为 " + sandbox.ADL_nerf11TsMult().toString());
+  p.a.buyables[31] = new Decimal(1);
+  const tsNerfOn = sandbox.ADL_tsCost().toNumber();
+  p.ng.points = new Decimal(0);
+  const tsNerfOff = sandbox.ADL_tsCost().toNumber();
+  p.ng.points = new Decimal(1);
+  if (Math.abs(tsNerfOn / tsNerfOff - 8) > 1e-6) fails.push("Nerf1.1 应让 Tkspd 价格 ×8（NG=1、costpcs=1）");
+  p.a.buyables[31] = new Decimal(0);
 
   // Nerf1.2：NG=1 时 IP gain = 10^(log10(1e300) ÷ 320)，比 NG=0 时低（= 削弱）
   p.points = new Decimal("1e300");
@@ -718,12 +730,12 @@ if (gameLayers.length === 0) {
   p.ng.points = new Decimal(1);
   if (!sandbox.ADL_canBuyTB()) fails.push("1 NG 点 + A8D 充足时应能买 TB");
 
-  // 效果：tb = 4 → 8×4 = 32、20×4^0.75 → 总 +32+20×4^0.75
-  const tb4E2 = new Decimal(20).times(new Decimal(4).pow(0.75));
-  const tb4Total = new Decimal(32).add(tb4E2);
+  // 效果：tb = 4 → 4×4 = 16、12×4^0.75 → 总 +16+12×4^0.75
+  const tb4E2 = new Decimal(12).times(new Decimal(4).pow(0.75));
+  const tb4Total = new Decimal(16).add(tb4E2);
   const tsExpTB = new Decimal(2).add(tb4Total);
   p.a.buyables[34] = new Decimal(4);
-  if (!sandbox.ADL_tbEff1().eq(32)) fails.push("TB 第一效果应为 32，实为 " + sandbox.ADL_tbEff1().toString());
+  if (!sandbox.ADL_tbEff1().eq(16)) fails.push("TB 第一效果应为 16，实为 " + sandbox.ADL_tbEff1().toString());
   if (!sandbox.ADL_tbEff2().sub(tb4E2).abs().lt(1e-9)) fails.push("TB 第二效果应为 " + tb4E2.toString() + "，实为 " + sandbox.ADL_tbEff2().toString());
   if (!sandbox.ADL_tbEffect().sub(tb4Total).abs().lt(1e-9)) fails.push("TB 总效果应为 " + tb4Total.toString() + "，实为 " + sandbox.ADL_tbEffect().toString());
   p.a.buyables[31] = new Decimal(2);
@@ -980,7 +992,7 @@ if (gameLayers.length === 0) {
   const iu23E = new Decimal("1e4").pow(0.1).times(new Decimal(10100).log10());
   if (!sandbox.ADL_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 log10(20)，实为 " + sandbox.ADL_iu11Effect().toString());
   if (!sandbox.ADL_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/9，实为 " + sandbox.ADL_iu12Effect().toString());
-  if (!sandbox.ADL_iu13TBExtra().eq(2)) fails.push("IU1.3 加成应为 +2");
+  if (!sandbox.ADL_iu13TBExtra().eq(1)) fails.push("IU1.3 加成应为 +1");
   if (!sandbox.ADL_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 log10(3)，实为 " + sandbox.ADL_iu21Effect().toString());
   if (!sandbox.ADL_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADL_iu22Effect().toString());
   if (!sandbox.ADL_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
@@ -1017,7 +1029,7 @@ if (gameLayers.length === 0) {
   }
   p.inf.upgrades = [13];
   p.a.buyables[34] = new Decimal(2);
-  if (!sandbox.ADL_tbEff1().eq(20)) fails.push("IU1.3 接入后 TB 第一效果应为 (8+2)×2=20，实为 " + sandbox.ADL_tbEff1().toString());
+  if (!sandbox.ADL_tbEff1().eq(10)) fails.push("IU1.3 接入后 TB 第一效果应为 (4+1)×2=10，实为 " + sandbox.ADL_tbEff1().toString());
   p.inf.upgrades = [22];
   if (!sandbox.ADL_tsMult().sub(sandbox.ADL_tsUpgEffect().pow(sandbox.ADL_tsEffPcs()).times(2)).abs().lt(1e-9)) {
     fails.push("IU2.2 应让 Tkspd × 2^(完成挑战数)");
@@ -1120,12 +1132,12 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_ch2Curse(3).sub(27).abs().lt(1e-9)) fails.push("C2C：序号 3 应 ÷3^3=27");
   p.ch.activeChallenge = null;
 
-  // C12C：TB 第一效果 ×0、第二效果系数 −15
+  // C12C：TB 第一效果 ×0、第二效果系数 −6
   p.a.buyables[34] = new Decimal(4);
   p.ch.activeChallenge = 43;
   if (!sandbox.ADL_tbEff1().eq(0)) fails.push("C12C：TB 第一效果应为 0");
-  const tbEff2Curse = new Decimal(4).pow(0.75).times(5);
-  if (!sandbox.ADL_tbEff2().sub(tbEff2Curse).abs().lt(1e-9)) fails.push("C12C：TB 第二效果系数应 20−15=5");
+  const tbEff2Curse = new Decimal(4).pow(0.75).times(6);
+  if (!sandbox.ADL_tbEff2().sub(tbEff2Curse).abs().lt(1e-9)) fails.push("C12C：TB 第二效果系数应 12−6=6");
   p.ch.activeChallenge = null;
 
   // C9C：Tkspd 有效购买数 ×0.5
@@ -1250,6 +1262,14 @@ if (gameLayers.length === 0) {
   p.ic.activeChallenge = 11;
   if (Math.abs(sandbox.ADL_dimAmt(1).toNumber() - Math.pow(2, 0.5)) > 1e-9) fails.push("IC1C 应让 C1C 同时生效");
   p.ic.activeChallenge = null;
+
+  // IC1B：ID 倍率 × log10(Tickspeed 效果)
+  p.ic.challenges[11] = 1;
+  const ic1On = sandbox.ADL_idMult(1).toNumber();
+  p.ic.challenges[11] = 0;
+  const ic1Off = sandbox.ADL_idMult(1).toNumber();
+  const ic1Expect = sandbox.ADL_tsMult().log10().toNumber();
+  if (Math.abs(ic1On / ic1Off - ic1Expect) > 1e-6) fails.push("IC1B：ID 倍率应 ×log10(Tickspeed 效果)");
 
   // IC2C：DB/G/TB 有效数量 ×0.25；DS 倍率 ×A1D^0.25
   const ic2DbBase = sandbox.ADL_effPcs("a", 32).toNumber();

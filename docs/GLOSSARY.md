@@ -55,7 +55,7 @@
 |---|---|---|---|---|---|
 | 维度献祭 | Dimensional Sacrifice | DS | 反物质 `a` | A1D–A7D 的**生产累积**（购买次数保留，数量降到 effPcs） | `DSMult = (log10(A1D数量) ÷ 7)^2`，乘在 A8D 倍率上 |
 | 维度提升 | Dimension Boost | DB | 反物质 `a` | 所有维度（购买次数+生产累积）、Tkspd、反物质（归 0）、DSMult（归 1）；保留 DB / TB / 星系次数与 dsCount | 花费 **A8D**；`DBMult = 2.5^effpcs`，乘在**所有**维度倍率上 |
-| 计数频率强化 | Tickspeed Boost | TB | 反物质 `a` | **DB 及 DB 之前的一切**：维度（购买次数+生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数 | 花费 **A8D**；`TBcost = 2 + 2×costpcs + (1 + 0.1×costpcs)^2`；效果加在 **Tkspd 有效购买数**上：第一效果 `8×TB`、第二效果 `20×TB^0.75`；**NG1 解锁**；被星系重置 |
+| 计数频率强化 | Tickspeed Boost | TB | 反物质 `a` | **DB 及 DB 之前的一切**：维度（购买次数+生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数 | 花费 **A8D**；`TBcost = 2 + 2×costpcs + (1 + 0.1×costpcs)^2`；效果加在 **Tkspd 有效购买数**上：第一效果 `4×TB`、第二效果 `12×TB^0.75`；**NG1 解锁**；被星系重置 |
 | 星系 | Galaxy | G | 反物质 `a` | 所有维度、Tkspd、DS（归 1）、DB（归 0）、**TB（归 0）**、反物质（归 0） | 花费 **A8D**；`Geffect1 = 0.01×G^1.25`、`Geffect2 = 1.01^G`，只抬 Tkspd 底数（无 MultpP） |
 | 保底 | Anti-stall | — | 反物质 `a` | 不重置 | 没有 A1D 又买不起 A1D 时，把反物质补到 1 个 A1D 的价格 |
 | 新游戏 | New Game | NG | 新游戏 `ng` | **除 stat / pu / ng / auto 以外的所有层**：反物质层全部内容（维度购买次数+生产累积、Tkspd、DS、DB、星系、反物质归 0）、挑战、无限、复制品、无限挑战 | 不花资源；每次 **+1 NG 点** |
@@ -87,7 +87,7 @@
 
 | 编号 | 生效条件 | 削弱对象 / 效果 |
 |---|---|---|
-| Nerf1.1 | **1 NG 点里程碑** | **AD 的 Basecost 变大**：`Basecost' = Basecost × (2 + 序号²)^(1 + NG点)`，序号 = 维度序号（A1D = 1 … A8D = 8）。取值为 `ADL_nerf11Mult(i)`，被 8 个 `ADL_A<n>Dcost` 各乘一次；未达成里程碑 = ×1（价格不变） |
+| Nerf1.1 | **1 NG 点里程碑** | **AD / Tickspeed 的 Basecost 变大**：AD `Basecost' = Basecost × (3 × 5^序号)^(1 + 0.5 × NG点)`（序号 A1D=1…A8D=8，`ADL_nerf11Mult(i)`）；Tickspeed `Basecost' = Basecost × 4^(1 + 0.5 × NG点)`（`ADL_nerf11TsMult()`）；未达成里程碑 = ×1 |
 | Nerf1.2 | **1 NG 点里程碑**（NG = 0 时公式自动退化为原式） | **降低 IP 获取**：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))`。取值为 `ADL_infIPGain()`；⚠️ 无限层（`inf`）尚未实装，此函数暂无调用点 |
 
 约定：Nerf 是「NG 解锁的削弱」，编号与 PU 不同源（`Nerf1.1` 与 `PU1.1` 是两套）。削弱对象与公式由 YG 给，实现时只改 core.js 对应函数体 + 把结果接进目标公式。
@@ -101,7 +101,7 @@
 | 反物质 | Antimatter | AM | `player.points`（主资源） | A1D 生产 |
 | 反物质维度 | Antimatter Dimension | A1D–A8D | 数量 `player.a.amt1…amt8`；购买次数 `player.a.buyables[11–24]` | A1D→反物质，A(n)D→A(n−1)D |
 | 计数频率 | Tickspeed | Tkspd | `player.a.buyables[31]` | 8 个维度的产量都乘它 |
-| 计数频率强化 | Tickspeed Boost | TB | `player.a.buyables[34]` | 不产出、没有 MultpP；效果把 Tkspd 的**有效购买数**加上 `8×TB + 20×TB^0.75` |
+| 计数频率强化 | Tickspeed Boost | TB | `player.a.buyables[34]` | 不产出、没有 MultpP；效果把 Tkspd 的**有效购买数**加上 `4×TB + 12×TB^0.75` |
 | 新游戏点 | New Game Point | NG | `player.ng.points`（ng 层原生资源，`type:"static"`） | NG 重置的产物，每次 +1（引擎 `doReset("ng")` + `addPoints`）；**永不减少**（用途待 YG 给定） |
 | 无限点数 | Infinity Point | IP | `player.inf.points` | 无限重置的产物 = `10^(log10(当前反物质) ÷ (300+20×NG点))`；**NG 会清掉**（层级链 NG > I > AM）；用途待 YG 给定 |
 | 无限维度 | Infinity Dimension | ID1–ID8 | 数量 `player.inf.idAmt1…idAmt8`；购买次数 `player.inf.buyables[21–28]` | 花 IP 购买；链式生产 Infinity Power；产量 = amt × IDmult（`IDmult = multpP^effPcs × (lg(10+Rep))^3`） |
@@ -122,15 +122,15 @@
 
 | 编号 | 效果 | 价格 | 接入点 |
 |---|---|---|---|
-| IU1.1 | 所有 AD 倍率 × `log10(10 + 游玩分钟数)` | 10 IP | 8 个 `ADL_A<n>Dmult()` |
-| IU1.2 | AD 价格 ÷ `(1 + 无限次数)^2` | 30 IP | 8 个 `ADL_A<n>Dcost()` |
-| IU1.3 | TB 第一效果系数 +2（8 → 10） | 100 IP | `ADL_tbEff1()` 的系数 |
-| IU2.1 | 所有 AD 的 effPcs + `log10(1 + 无限次数)` | 69 IP | `ADL_effPcs("a", 11–24)` |
-| IU2.2 | Tkspd × `2^(已完成挑战数)` | 325 IP | `ADL_tsMult()` |
-| IU2.3 | 所有 AD 倍率 × `IP^0.1 × log10(100 + IP)` | 1444 IP | 8 个 `ADL_A<n>Dmult()` |
-| IU3.1 | Tkspd 价格 ÷ `log10(100 + 当前AM)^2` | 666 IP | `ADL_tsCost()` |
-| IU3.2 | DB / TB / G 的 Startcost − 1.5 | 4444 IP | 三个 cost 函数的起点 |
-| IU3.3 | 每秒自动获得本次可获无限次数的 1% | 9961 IP | `inf.update(diff)` |
+| IU1.1 | 所有 AD 倍率 × `log10(10 + 游玩分钟数)` | 100 IP | 8 个 `ADL_A<n>Dmult()` |
+| IU1.2 | AD 价格 ÷ `(1 + 无限次数)^2` | 325 IP | 8 个 `ADL_A<n>Dcost()` |
+| IU1.3 | TB 第一效果系数 +1（4 → 5） | 2880 IP | `ADL_tbEff1()` 的系数 |
+| IU2.1 | 所有 AD 的 effPcs + `log10(1 + 无限次数)` | 666 IP | `ADL_effPcs("a", 11–24)` |
+| IU2.2 | Tkspd × `2^(已完成挑战数)` | 4444 IP | `ADL_tsMult()` |
+| IU2.3 | 所有 AD 倍率 × `IP^0.1 × log10(100 + IP)` | 114514 IP | 8 个 `ADL_A<n>Dmult()` |
+| IU3.1 | Tkspd 价格 ÷ `log10(100 + 当前AM)^2` | 9961 IP | `ADL_tsCost()` |
+| IU3.2 | DB / TB / G 的 Startcost − 1.5 | 1919810 IP | 三个 cost 函数的起点 |
+| IU3.3 | 每秒自动获得本次可获无限次数的 1% | 1e8 IP | `inf.update(diff)` |
 
 ### 3.0.1 无限维度 ID 数值表（照旧版 v0.1.20，YG 2026-11-28 指定）
 
@@ -195,7 +195,7 @@
 | `ADL_ngMilestone1()` | 是否达成「1 NG 点」里程碑（= NG 点 ≥ 1） | `js/layers/core.js` |
 | `ADL_puUnlockedIds()` / `ADL_ngRequiredPUs()` / `ADL_ngPurchasedPUs()` / `ADL_ngMissingPUs()` | 已解锁 PU / 需求数 / 已购买数 / 还差哪些 | `js/layers/core.js` |
 | `ADL_puGateIds()` | 已定价 PU 列表（工具函数，NG 门槛不再用它） | `js/layers/core.js` |
-| `ADL_nerf11Mult(i)` | Nerf1.1 倍率 = `(2 + 序号²)^(1 + NG点)`（未达 1 NG 点里程碑 = ×1） | `js/layers/core.js` |
+| `ADL_nerf11Mult(i)` / `ADL_nerf11TsMult()` | AD `(3×5^序号)^(1+0.5NG点)` / TS `4^(1+0.5NG点)`（未达里程碑 ×1） | `js/layers/core.js` |
 | `ADL_infPoints()` | IP（无限点数，读 `player.inf.points`） | `js/layers/core.js` |
 | `ADL_infGain()` | 本次无限可得 IP（= `ADL_infIPGain()`） | `js/layers/core.js` |
 | `ADL_canInf()` | 无限门槛：当前反物质 ≥ `ADL_INF_THRESHOLD`（1.79e308） | `js/layers/core.js` |
@@ -218,7 +218,7 @@
 | `ADL_completedChallenges()` | 已完成的普通挑战数（读 `player.ch.challenges`） | `js/layers/core.js` |
 | `ADL_iu11Effect()` … `ADL_iu33Effect()` | 9 个 IU 的效果/加数（未购买返回中性值）；IU1.3 为 `ADL_iu13TBExtra()`、IU3.2 为 `ADL_iu32StartCut()` | `js/layers/core.js` |
 | `ADL_tbCost()` | TB 价格 = `2 + 2×costpcs + (1 + 0.1×costpcs)^2` | `js/layers/core.js` |
-| `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` | TB 第一效果 `8×TB` / 第二效果 `20×TB^0.75` / 两者之和（按钮显示的就是它） | `js/layers/core.js` |
+| `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` | TB 第一效果 `4×TB` / 第二效果 `12×TB^0.75` / 两者之和（按钮显示的就是它） | `js/layers/core.js` |
 | `ADL_tsEffPcs()` | Tkspd 的效果指数 = 自己的 effPcs + TB 总效果 | `js/layers/core.js` |
 | `ADL_canBuyTB()` / `ADL_buyTB()` / `ADL_doTBReset()` | TB 判定（NG1 解锁 + A8D 够）/ 购买 / 重置（DB 及之前） | `js/layers/core.js` |
 
@@ -234,7 +234,7 @@
 
 - **任何拥有底数（以及稳定函数 / 变量作指数）的幂，都写在乘除处**。
   例：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、`Basescale^((pcs÷5)^1.7)`、
-  `2.5^effpcs`、`1.01^G`、`20×TB^0.5`、`0.01×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(2+序号²)^(1+NG点)`。
+  `2.5^effpcs`、`1.01^G`、`12×TB^0.5`、`0.01×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(3×5^序号)^(1+0.5NG点)`。
 - **放在乘方处的幂没有底数 / 函数 / 变量，而是对整个最终结果生效**（`v = 某整体.pow(x)`）。
   **本项目目前没有这种公式，所以所有「第三步：乘方」都是空的。**
 - 乘除只作用于某个加减来源时写在**加减**处；幂属于某个加减来源的内部构成时也写在**加减**处

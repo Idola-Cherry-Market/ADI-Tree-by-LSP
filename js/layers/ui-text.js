@@ -54,7 +54,7 @@ function ADL_ui_text_ng() {
 		"· <b>1 NG 点</b>：TB/无限（I）/ 复制品（Rep）/ 无限挑战（IC）开始显示；" +
 		"Nerf1.1、Nerf1.2 开始生效；PU1.1、PU1.2 开始显示。<br><br>" +
 		"<b>Nerf（削弱）</b><br>" +
-		"Nerf1.1：AD 的 Basecost × (2 + 序号²)^(1 + NG点)<br>" +
+		"Nerf1.1：AD 的 Basecost × (3 × 5^序号)^(1 + 0.5 × NG点)；Tickspeed Basecost × 4^(1 + 0.5 × NG点)<br>" +
 		"　—— 序号 = 维度序号（A1D = 1 … A8D = 8）<br>" +
 		"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
 		"两者都在「1 NG 点」里程碑后生效<br><br>" +
@@ -103,7 +103,7 @@ function ADL_ui_text_a() {
 		"（同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速）<br><br>" +
 		"<b>价格</b><br>" +
 		"A[n]Dcost = Startcost × (Basecost × Nerf1.1倍率)^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
-		"Nerf1.1倍率 = (2 + 序号²)^(1 + NG点)（1 NG 点里程碑后生效；未生效时 = ×1）<br>" +
+		"Nerf1.1倍率 = AD (3 × 5^序号)^(1 + 0.5 × NG点)、Tickspeed 4^(1 + 0.5 × NG点)（里程碑后生效，未生效 = ×1）<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
 		"<b>维度提升（DB）</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +
