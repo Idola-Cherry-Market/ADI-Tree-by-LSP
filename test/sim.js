@@ -414,13 +414,13 @@ if (gameLayers.length === 0) {
   if (sandbox.ADL_pcs("a", 11).lte(0)) fails.push("一键买满后 A1D 次数应 > 0");
   if (sandbox.ADL_pcs("a", 31).lte(0)) fails.push("一键买满后 Tkspd 等级应 > 0");
 
-  // ⑪ 星系 G：Gcost = 5 + 3×costpcs + (1 + 0.4×costpcs)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
+  // ⑪ 星系 G：Gcost = 4.5 + 3.5×costpcs + (1 + 0.4×costpcs)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
   resetDims();
   p.a.buyables[33] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
-  if (!sandbox.ADL_gCost().eq(6)) fails.push("星系首价应为 6（5+1），实为 " + sandbox.ADL_gCost().toString());
+  if (!sandbox.ADL_gCost().eq(5.5)) fails.push("星系首价应为 5.5（4.5+1），实为 " + sandbox.ADL_gCost().toString());
   p.a.buyables[33] = new Decimal(1);
-  const gC1 = new Decimal(5).add(new Decimal(3)).add(new Decimal(1.4).pow(2));   // 9.96
+  const gC1 = new Decimal(4.5).add(new Decimal(3.5)).add(new Decimal(1.4).pow(2));   // 9.96
   if (!sandbox.ADL_gCost().eq(gC1)) fails.push("星系第 2 个价格应为 " + gC1.toString() + "，实为 " + sandbox.ADL_gCost().toString());
 
   // G=0：Geffect1 = 0.015×(1+0)^1.5 = 0.015、Geffect2 = 1 → 底数 1.145
@@ -733,8 +733,8 @@ if (gameLayers.length === 0) {
   p.ng.points = new Decimal(1);
   if (!sandbox.ADL_canBuyTB()) fails.push("1 NG 点 + A8D 充足时应能买 TB");
 
-  // 效果：tb = 4 → 4×4 = 16、12×4^0.75 → 总 +16+12×4^0.75
-  const tb4E2 = new Decimal(12).times(new Decimal(4).pow(0.75));
+  // 效果：tb = 4 → 4×4 = 16、10×4^0.5 → 总 +16+10×4^0.5
+  const tb4E2 = new Decimal(10).times(new Decimal(4).pow(0.5));
   const tb4Total = new Decimal(16).add(tb4E2);
   const tsExpTB = new Decimal(2).add(tb4Total);
   p.a.buyables[34] = new Decimal(4);
@@ -956,30 +956,30 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_ipb11Effect().eq(1) || !sandbox.ADL_ipb12Effect().eq(1) || !sandbox.ADL_ipb13Effect().eq(1)) {
     fails.push("IPB 零级效果都应为 1");
   }
-  if (!sandbox.ADL_ipb11Cost().eq(1) || !sandbox.ADL_ipb12Cost().eq(1) || !sandbox.ADL_ipb13Cost().eq(1)) {
-    fails.push("IPB 三个首价都应为 1");
+  if (!sandbox.ADL_ipb11Cost().eq(6) || !sandbox.ADL_ipb12Cost().eq(1) || !sandbox.ADL_ipb13Cost().eq(1)) {
+    fails.push("IPB 首价应为 6 / 1 / 1（IPB1.1 = 6^(1+0) = 6），实为 " + sandbox.ADL_ipb11Cost().toString());
   }
   p.inf.buyables[11] = new Decimal(1);
   p.inf.buyables[12] = new Decimal(1);
   p.inf.buyables[13] = new Decimal(1);
-  if (!sandbox.ADL_ipb11Effect().sub(1.5).abs().lt(1e-9)) fails.push("IPB1.1 一级效果应为 1+0.5=1.5，实为 " + sandbox.ADL_ipb11Effect().toString());
-  if (!sandbox.ADL_ipb12Effect().sub(1.25).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.25=1.25，实为 " + sandbox.ADL_ipb12Effect().toString());
+  if (!sandbox.ADL_ipb11Effect().sub(1.25).abs().lt(1e-9)) fails.push("IPB1.1 一级效果应为 1+0.25=1.25，实为 " + sandbox.ADL_ipb11Effect().toString());
+  if (!sandbox.ADL_ipb12Effect().sub(1.1).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.1=1.1，实为 " + sandbox.ADL_ipb12Effect().toString());
   if (!sandbox.ADL_ipb13Effect().eq(2)) fails.push("IPB1.3 一级效果应为 2，实为 " + sandbox.ADL_ipb13Effect().toString());
-  if (!sandbox.ADL_ipb11Cost().sub(4).abs().lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 2^2=4");
+  if (!sandbox.ADL_ipb11Cost().sub(36).abs().lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 6^2=36");
   if (!sandbox.ADL_ipb12Cost().sub(10).abs().lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 10^1=10");
   if (!sandbox.ADL_ipb13Cost().sub(16).abs().lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 16^1=16");
 
-  // 接入：IPB1.1 抬 DBMult 底数（DB 次数 1 → 2.5×1.5=3.75）
+  // 接入：IPB1.1 抬 DBMult 底数（DB 次数 1 → 2.5×1.25=3.125）
   p.pu.upgrades = [];
   p.inf.power = new Decimal(0);
   p.a.buyables[32] = new Decimal(1);
-  if (!sandbox.ADL_dbMult().sub(3.75).abs().lt(1e-9)) {
-    fails.push("IPB1.1 接入后 DBMult 应为 2.5×1.5=3.75，实为 " + sandbox.ADL_dbMult().toString());
+  if (!sandbox.ADL_dbMult().sub(3.125).abs().lt(1e-9)) {
+    fails.push("IPB1.1 接入后 DBMult 应为 2.5×1.25=3.125，实为 " + sandbox.ADL_dbMult().toString());
   }
-  // 接入：IPB1.2 抬 ADMult 底数（A1D 次数 1、DB=0、PU 空、power=0 → 2.125×1.25）
+  // 接入：IPB1.2 抬 ADMult 底数（A1D 次数 1、DB=0、PU 空、power=0 → 2.125×1.1）
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[11] = new Decimal(1);
-  const ipb12Expect = new Decimal("2.125").times(1.25);
+  const ipb12Expect = new Decimal("2.125").times(1.1);
   if (!sandbox.ADL_A1Dmult().sub(ipb12Expect).abs().lt(1e-9)) {
     fails.push("IPB1.2 接入后 A1Dmult 应为 " + ipb12Expect.toString() + "，实为 " + sandbox.ADL_A1Dmult().toString());
   }
@@ -996,7 +996,7 @@ if (gameLayers.length === 0) {
   const ipBeforeIpb = sandbox.ADL_infPoints();
   if (!sandbox.ADL_buyIpb(1)) fails.push("IP 充足时应能买 IPB1.1");
   if (!p.inf.buyables[11].eq(1)) fails.push("买 IPB1.1 后次数应为 1");
-  if (!p.inf.points.eq(ipBeforeIpb.sub(1))) fails.push("买 IPB1.1（首价 1）应扣 1 IP");
+  if (!p.inf.points.eq(ipBeforeIpb.sub(6))) fails.push("买 IPB1.1（首价 6）应扣 6 IP");
   for (let id = 11; id <= 13; id++) p.inf.buyables[id] = new Decimal(0);
   p.inf.points = new Decimal(0);
   p.a.buyables[11] = new Decimal(0);
@@ -1170,8 +1170,8 @@ if (gameLayers.length === 0) {
   p.a.buyables[34] = new Decimal(4);
   p.ch.activeChallenge = 43;
   if (!sandbox.ADL_tbEff1().eq(0)) fails.push("C12C：TB 第一效果应为 0");
-  const tbEff2Curse = new Decimal(4).pow(0.75).times(6);
-  if (!sandbox.ADL_tbEff2().sub(tbEff2Curse).abs().lt(1e-9)) fails.push("C12C：TB 第二效果系数应 12−6=6");
+  const tbEff2Curse = new Decimal(4).pow(0.5).times(4);
+  if (!sandbox.ADL_tbEff2().sub(tbEff2Curse).abs().lt(1e-9)) fails.push("C12C：TB 第二效果系数应 10−6=4");
   p.ch.activeChallenge = null;
 
   // C9C：Tkspd 有效购买数 ×0.5
