@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.63`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.64`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -57,7 +57,7 @@
 - 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
 - **「乘方」步指什么（定稿）**：**按有没有底数判断**。
   · **任何有底数（指数是稳定函数 / 变量）的幂 → 乘除步**：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、
-    `Basescale^((pcs÷10)^2)`、`2.5^effpcs`、`1.01^G`、`12×TB^0.75`、`0.015×(1+G)^1.5`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`、`3^(0.5+0.5NG点)`。
+    `Basescale^((pcs÷8)^2)`、`2.5^effpcs`、`1.01^G`、`12×TB^0.75`、`0.015×(1+G)^1.5`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`、`3^(0.5+0.5NG点)`。
   · **乘方步只留给「没有底数、对最终结果生效」的乘方**（`v = 某整体.pow(x)`）——**本项目目前一处都没有，所以乘方步全空**。
   · 幂属于某个加数的内部构成时归**加减**：DB / 星系 / TB 价格里的 `(1 + Scalebase×costpcs)^2` 就是这种。
   sim 有源码级自检：扫描每一处「第三步：乘方」标记，其后函数体里不得出现 `.pow(`（全项目 34 段检查通过）；
@@ -68,22 +68,25 @@
 
 - 维度：A1D–A8D。**A1D 生产反物质；A(n)D 生产 A(n−1)D**（A2D→A1D … A8D→A7D）。
 - **ADMult（维度倍率）= MultpP^effpcs**；**产量 = 数量 × ADMult × Tkspd**。主资源产量 `getPointGen` = A1D 的产量。
-- **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 2.5；**效果= `Tkspd_upg_effect^effpcs`**，其中 `Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2`（星系为 0 时 Geffect1 = 0.015、Geffect2 = 1，底数 = 1.145）；价格 = `1 × 20^costpcs × 2.5^((costpcs÷10)^2)`。
+- **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 3；**效果= `Tkspd_upg_effect^effpcs`**，其中 `Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2`（星系为 0 时 Geffect1 = 0.015、Geffect2 = 1，底数 = 1.145）；价格 = `1 × 20^costpcs × 3^((costpcs÷8)^2)`。
   **按钮正文**多显示一行「每个有效购买数 ×`ADL_tsUpgEffect`」——即每买 1 个 effPcs 乘一次的倍率；下一行仍是当前合计 `ADL_tsMult`。
 - **价格**：`A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 10)^2)`，`costpcs` = 价格购买数（`ADL_pricePcs`）。
   每维**单独声明**常量 + 单独价格函数（`ADL_A1Dcost` … `ADL_A8Dcost`），不共用参数表；`ADL_dimCost(i)` 只做转发。
-  **免费购买**：反物质**严格大于** `ADL_INF_THRESHOLD`(1.79e308) 时，`ADL_amFreeBuy()` 为真，买 AD / Tkspd 不扣反物质（价格仍照常显示/计算；等于门槛时仍扣费）。免费模式的 `buyMax` 用 `ADL_freeMaxPcs()` 二分求「按当前反物质买得起的最高购买数」，一次 `setBuyableAmount` 到位，不逐单位循环；`ADL_pricePcs` / 各 cost 函数支持可选 rawPcs 参数以便对假设等级求价。此做法借鉴原版《反物质维度》的 `getMaxBought` + `logPrice` 批量买。
+  **免费购买**：反物质**严格大于** `ADL_INF_THRESHOLD`(1.79e308) 时，`ADL_amFreeBuy()` 为真，买 AD / Tkspd 不扣反物质（等于门槛时仍扣费）。免费模式的 `buyMax` 用 `ADL_freeMaxPcs()` 二分求「按当前反物质买得起的最高购买数」，一次 `setBuyableAmount` 到位，不逐单位循环；`ADL_pricePcs` / 各 cost 函数支持可选 rawPcs 参数以便对假设等级求价。此做法借鉴原版《反物质维度》的 `getMaxBought` + `logPrice` 批量买。
+  **免费效果做成里程碑**（YG 2026-11-29）：`a` 层里程碑 11 = 「反物质 > 1.79e308 → AD/Ts 免费」、`inf` 层里程碑 11 = 「IP > 1e1000 → ID 免费」，挂在各自主页 tabFormat；`done()` 直接读数值判定（`ADL_amFreeBuy` / `ADL_idFreeBuy`），里程碑展示与效果同源。
+  **按钮价格显示**：免费模式下 `ADL_displayDimCost(i)` / `ADL_displayTsCost()` 显示「下次买满会跳到的等级」对应的价格（而非 `cost(当前等级)`——免费模式里它必然超过资源、没有参考意义）；非免费模式照常显示当前价格。
+  **ID 免费购买**：IP **严格大于** `ADL_ID_FREE_THRESHOLD`(1e1000) 时 `ADL_idFreeBuy()` 为真，`ADL_buyId(i)` 不扣 IP、按钮 `canAfford` 走 `ADL_canBuyId(i)`（等于门槛仍扣费）。
 
   | 维度 | MultpP | Startcost | Basecost | Basescale |
   |---|---|---|---|---|
-  | A1D | 2.125 | 10 | 1e2 | 2 |
-  | A2D | 2.25 | 100 | 1e3 | 3 |
-  | A3D | 2.375 | 1e4 | 1e4 | 4 |
-  | A4D | 2.5 | 1e7 | 1e6 | 5 |
-  | A5D | 2.625 | 1e11 | 1e9 | 6 |
-  | A6D | 2.75 | 1e15 | 1e12 | 7 |
-  | A7D | 2.875 | 1e20 | 1e15 | 8 |
-  | A8D | 3 | 1e25 | 1e20 | 9 |
+  | A1D | 2.125 | 10 | 1e2 | 3 |
+  | A2D | 2.25 | 100 | 1e3 | 4 |
+  | A3D | 2.375 | 1e4 | 1e4 | 6 |
+  | A4D | 2.5 | 1e7 | 1e6 | 9 |
+  | A5D | 2.625 | 1e11 | 1e9 | 13 |
+  | A6D | 2.75 | 1e15 | 1e12 | 18 |
+  | A7D | 2.875 | 1e20 | 1e15 | 24 |
+  | A8D | 3 | 1e25 | 1e20 | 31 |
 
 - 维度链在同一 tick 内**先算完全部增量再统一累加**（`ADL_produceDims`），避免同 tick 连锁加速。
 - **数量= 有效购买数 + 上一维度生产出来的数量**：`ADL_dimAmt(i) = ADL_effPcs(i) + player.a.prodN`。
@@ -129,7 +132,7 @@
   显示名统一由 `ADL_puDisplayName(id)` 给。
   买断制，存档在 `player.pu.upgrades`，任何重置（DB / 星系 / NG）都不清。
   花费走原生 `currencyInternalName: "points"`（= `player.points` 反物质），界面价格由引擎的 `formatWhole(cost)` 显示。
-  - **PU0.1**（1e67 反物质，原名 PU1.1）：`所有维度的倍率 × (1 + 0.25 × 自己的 effpcs)^3 × (1 + 0.15 × 同种维度的总有效购买数)`
+  - **PU0.1**（1e67 反物质，原名 PU1.1）：`所有维度的倍率 × (1 + 0.2 × 自己的 effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)`
     —— 「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）；
     「同种维度的总有效购买数」= `ADL_dimTotalEffPcs`，目前只有反物质维度一种 → A1D–A8D 的 effPcs 全部相加（8 维共用同一个数）。
     函数：`ADL_pu11Mult(i)`（= 自己那项^2 × 全体那项）、`ADL_pu11AllFactor`（全体那项，未购买也能算，供界面显示）。
@@ -218,7 +221,7 @@ NG 点只增不减 → 里程碑永久。
 ### 2.4 无限维度 ID1–ID8
 
 - **数值**：8 组常量逐维展开在 core.js（`ADL_ID<n>_MultpP/Startcost/Basecost/Basescale`），逐字照旧版 `ADL_ID` 表；Infinity Power 效果指数 4 也是旧版数值。
-- **价格** = `Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)`（新版写法：三段式、有底数的幂归乘除）。
+- **价格** = `Startcost × Basecost^pricePcs × Basescale^((pricePcs/8)^2)`（新版写法：三段式、有底数的幂归乘除）。
 - **效果** = `MultpP^effPcs × (lg(10+Rep))^3`（Rep 因子）；IC1B：`×log10(Tickspeed 效果)`、IC7C：Rep 因子改除数、IC8C：整条倍率 ×0。
 - **产量** = `amt × IDmult`（**不吃 Tickspeed**）。
 - **链式生产**：ID8→ID7→…→ID1→Infinity Power（`player.inf.power`）；同一 tick 先算完增量再统一累加，避免连锁加速。
@@ -345,11 +348,11 @@ NG 点只增不减 → 里程碑永久。
 | 维度个数 | `ADL_DIM_COUNT` | 104 |
 | 买满循环上限（防死循环，非玩法数值） | `ADL_BUYMAX_LIMIT` | 107 |
 | 维度 ↔ 按钮 id 映射 | `ADL_dimBuyableId(i)` | 110 |
-| A1D 四个参数 | `ADL_A1D_MultpP`(2.125) / `_Startcost`(10) / `_Basecost`(1e2) / `_Basescale`(2) | 115–118 |
+| A1D 四个参数 | `ADL_A1D_MultpP`(2.125) / `_Startcost`(10) / `_Basecost`(1e2) / `_Basescale`(3) | 115–118 |
 | A1D 价格公式 | `ADL_A1Dcost` | 121 |
 | A1D 倍率公式 | `ADL_A1Dmult` | 136 |
 | A2D–A8D | 每组同构：4 个常量 + `ADL_A<n>Dcost` + `ADL_A<n>Dmult` | A2D 153 / A3D 190 / A4D 227 / A5D 264 / A6D 301 / A7D 338 / A8D 375 |
-| Tkspd 四个参数 | `ADL_Tkspd_MultpP`(1.13) / `_Startcost`(1) / `_Basecost`(20) / `_Basescale`(2.5) | 435–438 |
+| Tkspd 四个参数 | `ADL_Tkspd_MultpP`(1.13) / `_Startcost`(1) / `_Basecost`(20) / `_Basescale`(3) | 435–438 |
 | Tkspd 效果 | `ADL_tsMult` = `Tkspd_upg_effect^effpcs` | 446 |
 | Tkspd 价格 | `ADL_tsCost` | 458 |
 | 维度数量 = effPcs + 生产累积 | `ADL_dimAmt(i)` | 428 |

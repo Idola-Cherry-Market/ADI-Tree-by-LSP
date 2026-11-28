@@ -69,7 +69,7 @@
 
 | 编号 | 名称 | 价格 | 效果 |
 |---|---|---|---|
-| PU0.1 | 维度自强 | 1e67 反物质 | 所有维度的倍率 ×(1 + 0.25 × **自己的** effpcs)^3 × (1 + 0.15 × **同种维度的总有效购买数**)（目前 = A1D–A8D 的 effpcs 之和） |
+| PU0.1 | 维度自强 | 1e67 反物质 | 所有维度的倍率 ×(1 + 0.2 × **自己的** effpcs)^2 × (1 + 0.05 × **同种维度的总有效购买数**)（目前 = A1D–A8D 的 effpcs 之和） |
 | PU0.2 | 历史之力 | 1.79e308 反物质 | 所有反物质维度的倍率 × (log10(历史最高反物质))^0.5，倍率显示在按钮上 |
 | PU1.1 | （待 YG 定） | （待定） | 效果待 YG 给定；**1 NG 点里程碑后显示**（现在卡片是占位，价格待定 → 不可购买） |
 | PU1.2 | （待 YG 定） | （待定） | 同上 |
@@ -206,7 +206,7 @@
 | `ADL_repAmt()` / `ADL_repCost(id)` | 复制品数量 / 两条升级价格（10^(50+20pcs+(pcs÷10)^2) / 10^(50+10pcs+0.2(pcs÷10)^1.5)） | `js/layers/core.js` |
 | `ADL_repInterval()` / `ADL_repPower()` / `ADL_repMult()` | 复制间隔 / 复制能力 / Rep 倍率 `(lg(10+Rep))^3` | `js/layers/core.js` |
 | `ADL_repTick(diff)` / `ADL_buyRep(id)` | 每间隔秒 × 能力 / 花 IP 买复制品升级（pcs +1） | `js/layers/core.js` |
-| `ADL_ID<n>cost()` / `ADL_ID<n>mult()` | 各维价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/10)^2)` / 效果 `MultpP^effPcs`（n=1…8） | `js/layers/core.js` |
+| `ADL_ID<n>cost()` / `ADL_ID<n>mult()` | 各维价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/8)^2)` / 效果 `MultpP^effPcs`（n=1…8） | `js/layers/core.js` |
 | `ADL_idCost(i)` / `ADL_idMult(i)` / `ADL_dimCost(i)` | 无限维度价格/倍率分发（i=1…8） | `js/layers/core.js` |
 | `ADL_idAmt(i)` / `ADL_idProd(i)` / `ADL_idProduce(diff)` / `ADL_buyId(i)` | 无限维度数量 amt / 单维产量 `amt × IDmult` / 链式生产 / 购买 | `js/layers/core.js` |
 | `ADL_infPower()` / `ADL_powerMult()` | Infinity Power 读数 / AD 倍率 `max(1,power)^4` | `js/layers/core.js` |
@@ -233,7 +233,7 @@
 **「乘方」步到底指什么（YG 2026-11-28 定稿，按「有没有底数」判断）**：
 
 - **任何拥有底数（以及稳定函数 / 变量作指数）的幂，都写在乘除处**。
-  例：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、`Basescale^((pcs÷10)^2)`、
+  例：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、`Basescale^((pcs÷8)^2)`、
   `2.5^effpcs`、`1.01^G`、`12×TB^0.75`、`0.015×(1+G)^1.5`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`。
 - **放在乘方处的幂没有底数 / 函数 / 变量，而是对整个最终结果生效**（`v = 某整体.pow(x)`）。
   **本项目目前没有这种公式，所以所有「第三步：乘方」都是空的。**

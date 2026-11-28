@@ -259,13 +259,13 @@ if (gameLayers.length === 0) {
   if (!p.a.prod7.eq(1)) fails.push("A8D→A7D 应为 1，实为 " + p.a.prod7.toString());
   if (!sandbox.ADL_dimAmt(1).eq(0)) fails.push("A1D 不该凭空涨，实为 " + sandbox.ADL_dimAmt(1).toString());
 
-  // ③ 价格：首次 = Startcost；A1D 第 2 次 = Startcost × Basecost × Basescale^((1/10)^2)
+  // ③ 价格：首次 = Startcost；A1D 第 2 次 = Startcost × Basecost × Basescale^((1/8)^2)
   resetDims();
   const c0 = sandbox.ADL_A1Dcost();
   if (!c0.eq(10)) fails.push("A1D 首次价格应为 10，实为 " + c0.toString());
   p.a.buyables[11] = new Decimal(1);
   const c1 = sandbox.ADL_A1Dcost();
-  const expect1 = new Decimal(10).times(100).times(new Decimal(2).pow(new Decimal(0.1).pow(2)));
+  const expect1 = new Decimal(10).times(100).times(new Decimal(3).pow(new Decimal(1).div(8).pow(2)));
   if (!c1.eq(expect1)) fails.push("A1D 第 2 次价格应为 " + expect1.toString() + "，实为 " + c1.toString());
 
   // ④ 倍率：ADMult = MultpP^effpcs；产量 = 数量 × 倍率 × Tkspd
@@ -465,7 +465,7 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_dbMult().eq(1)) fails.push("买星系后 DBMult 应归 1，实为 " + sandbox.ADL_dbMult().toString());
   if (!p.a.dsMult.eq(1)) fails.push("买星系后 DSMult 应回到 1，实为 " + p.a.dsMult.toString());
 
-  // ⑫ 永久升级 PU：PU0.1 = (1 + 0.25 × 自己的 effpcs)^3 × (1 + 0.15 × 总有效数)；PU0.2 = (log10(历史最高反物质))^0.5
+  // ⑫ 永久升级 PU：PU0.1 = (1 + 0.2 × 自己的 effpcs)^2 × (1 + 0.05 × 总有效数)；PU0.2 = (log10(历史最高反物质))^0.5
   resetDims();
   p.pu.upgrades = [];
   p.maxPoints = new Decimal(0);
@@ -480,23 +480,23 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_pu11Mult(1).eq(1)) fails.push("没买 PU0.1 时应 ×1，实为 " + sandbox.ADL_pu11Mult(1).toString());
   if (!sandbox.ADL_pu12Mult().eq(1)) fails.push("没买 PU0.2 时应 ×1，实为 " + sandbox.ADL_pu12Mult().toString());
 
-  // PU0.1 = (1 + 0.25 × 自己的 effpcs)^3 × (1 + 0.15 × 同种维度总有效数)
-  // A1D effpcs = 3、其余维度 0 → 自己那项 1.75^3 = 5.359375，全体那项 1 + 0.15×3 = 1.45 → 7.77109375
+  // PU0.1 = (1 + 0.2 × 自己的 effpcs)^2 × (1 + 0.05 × 同种维度总有效数)
+  // A1D effpcs = 3、其余维度 0 → 自己那项 1.6^2 = 2.56，全体那项 1 + 0.05×3 = 1.15 → 2.944
   p.pu.upgrades = [11];
   p.a.buyables[11] = new Decimal(3);
   p.a.buyables[12] = new Decimal(0);
   if (!sandbox.ADL_dimTotalEffPcs().eq(3)) fails.push("同种维度总有效数应为 3，实为 " + sandbox.ADL_dimTotalEffPcs().toString());
-  const pu11a = new Decimal(1.75).pow(3).times(new Decimal(1.45));   // 7.77109375
+  const pu11a = new Decimal(1.6).pow(2).times(new Decimal(1.15));   // 2.944
   if (!sandbox.ADL_pu11Mult(1).eq(pu11a)) fails.push("PU0.1 A1D 倍率应为 " + pu11a.toString() + "，实为 " + sandbox.ADL_pu11Mult(1).toString());
-  // A2D 自己没买过 → 只有全体那项 1.45（不是 1）
-  if (!sandbox.ADL_pu11Mult(2).eq(new Decimal(1.45))) fails.push("PU0.1 A2D 应只吃全体那项 ×1.45，实为 " + sandbox.ADL_pu11Mult(2).toString());
+  // A2D 自己没买过 → 只有全体那项 1.15（不是 1）
+  if (!sandbox.ADL_pu11Mult(2).eq(new Decimal(1.15))) fails.push("PU0.1 A2D 应只吃全体那项 ×1.15，实为 " + sandbox.ADL_pu11Mult(2).toString());
 
-  // 总有效数确实是「全部反物质维度相加」：再给 A2D 买 5 次 → 总 8 → 全体那项 2.2
-  // A2D 自己 effpcs 也变成 5 → 自己那项 (1 + 1.25)^3 = 11.390625 → 合计 25.059375
+  // 总有效数确实是「全部反物质维度相加」：再给 A2D 买 5 次 → 总 8 → 全体那项 1.4
+  // A2D 自己 effpcs 也变成 5 → 自己那项 (1 + 1)^2 = 4 → 合计 5.6
   p.a.buyables[12] = new Decimal(5);
   if (!sandbox.ADL_dimTotalEffPcs().eq(8)) fails.push("同种维度总有效数应为 8，实为 " + sandbox.ADL_dimTotalEffPcs().toString());
-  const pu11b = new Decimal(2.25).pow(3).times(new Decimal(2.2));   // 25.059375
-  if (!sandbox.ADL_pu11Mult(2).sub(pu11b).abs().lt(1e-9)) fails.push("A2D 倍率应为 25.059375，实为 " + sandbox.ADL_pu11Mult(2).toString());
+  const pu11b = new Decimal(2).pow(2).times(new Decimal(1.4));   // 5.6
+  if (!sandbox.ADL_pu11Mult(2).sub(pu11b).abs().lt(1e-9)) fails.push("A2D 倍率应为 5.6，实为 " + sandbox.ADL_pu11Mult(2).toString());
   p.a.buyables[12] = new Decimal(0);
 
   const m1 = new Decimal(2.125).pow(3).times(pu11a);       // MultpP^3 × PU0.1（DB=1、PU0.2=1）
@@ -512,8 +512,8 @@ if (gameLayers.length === 0) {
   p.maxPoints = new Decimal("1e100");
   if (!sandbox.ADL_dimMult(1).eq(m1.times(10))) fails.push("A1D 倍率应含 PU0.2，实为 " + sandbox.ADL_dimMult(1).toString());
   p.a.buyables[21] = new Decimal(0);
-  // A4D：自己没买过 → PU0.1 只剩全体那项 1.45；再 × PU0.2 的 10 = 14.5
-  if (!sandbox.ADL_dimMult(4).sub(14.5).abs().lt(1e-9)) fails.push("A4D 倍率应为 14.5（1.45 × 10），实为 " + sandbox.ADL_dimMult(4).toString());
+  // A4D：自己没买过 → PU0.1 只剩全体那项 1.15；再 × PU0.2 的 10 = 11.5
+  if (!sandbox.ADL_dimMult(4).sub(11.5).abs().lt(1e-9)) fails.push("A4D 倍率应为 11.5（1.15 × 10），实为 " + sandbox.ADL_dimMult(4).toString());
 
   // 重置不清：DB 把维度清干净，但 PU 购买状态与历史最高反物质都保留
   p.a.buyables[24] = new Decimal(5);
@@ -600,11 +600,11 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_nerf11Mult(8).sub(new Decimal(5 * Math.pow(2, 8)).pow(1)).abs().lt(1e-3)) {
     fails.push("Nerf1.1 序号 8（NG=1）应为 (5×2^8)^1，实为 " + sandbox.ADL_nerf11Mult(8).toString());
   }
-  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 10^1)^2 × 2^((2÷10)^2)
+  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 10^1)^2 × 3^((2÷8)^2)
   p.a.buyables[11] = new Decimal(2);
   const nerfA1 = new Decimal(10)
     .times(new Decimal(100).times(nerf1).pow(2))
-    .times(new Decimal(2).pow(new Decimal(2).div(10).pow(2)));
+    .times(new Decimal(3).pow(new Decimal(2).div(8).pow(2)));
   if (!sandbox.ADL_A1Dcost().sub(nerfA1).abs().lt(1e-6)) {
     fails.push("Nerf1.1 生效后 A1D 价格应为 " + nerfA1.toString() + "，实为 " + sandbox.ADL_A1Dcost().toString());
   }
@@ -803,7 +803,7 @@ if (gameLayers.length === 0) {
     if (!sandbox["ADL_ID" + i + "cost"]().eq(t.start)) fails.push("ID" + i + " 首价应为 " + t.start);
     if (!sandbox["ADL_ID" + i + "mult"]().eq(1)) fails.push("ID" + i + " 零级倍率应为 1");
     p.inf.buyables[id] = new Decimal(1);
-    const idExpect = new Decimal(t.start).times(new Decimal(t.base)).times(new Decimal(t.scale).pow(new Decimal(1).div(10).pow(2)));
+    const idExpect = new Decimal(t.start).times(new Decimal(t.base)).times(new Decimal(t.scale).pow(new Decimal(1).div(8).pow(2)));
     const idGot = sandbox["ADL_ID" + i + "cost"]();
     if (!idGot.sub(idExpect).abs().lt(idExpect.times(1e-12))) {
       fails.push("ID" + i + " pcs=1 价格应为 " + idExpect.toString() + "，实为 " + idGot.toString());
@@ -822,6 +822,27 @@ if (gameLayers.length === 0) {
   if (!p.inf.buyables[21].eq(1)) fails.push("买 ID1 后 pcs 应为 1，实为 " + p.inf.buyables[21].toString());
   if (!sandbox.ADL_idAmt(1).eq(1)) fails.push("买 ID1 后 amt 应为 1，实为 " + sandbox.ADL_idAmt(1).toString());
   if (!p.inf.points.eq(ipBeforeBuy.sub(id1Cost))) fails.push("买 ID1 应扣 IP = " + id1Cost.toString());
+
+  // IP > 1e1000 后买 ID 不消耗 IP（等于门槛仍扣）
+  p.inf.points = new Decimal("1e1000");
+  if (sandbox.ADL_idFreeBuy()) fails.push("IP 等于门槛时不该免费买 ID");
+  p.inf.points = new Decimal("1e1001");
+  if (!sandbox.ADL_idFreeBuy()) fails.push("IP 超过门槛后应免费买 ID");
+  const ipBeforeFree = sandbox.ADL_infPoints();
+  const pcsBeforeFree = sandbox.ADL_pcs("inf", 21);
+  if (!sandbox.layers.inf.buyables[21].canAfford()) fails.push("IP 免费模式下 ID1 按钮应可买");
+  if (!sandbox.ADL_buyId(1)) fails.push("IP 免费模式下应能买 ID1");
+  if (!sandbox.ADL_pcs("inf", 21).eq(pcsBeforeFree.add(1))) fails.push("IP 免费模式下买 ID1 应加一级");
+  if (!sandbox.ADL_infPoints().eq(ipBeforeFree)) fails.push("IP 免费模式下买 ID1 不该扣 IP");
+
+  // 里程碑：a 层（AM 免费）/ inf 层（IP 免费）done() 与数值判定同源
+  if (sandbox.layers.a.milestones[11].done() !== sandbox.ADL_amFreeBuy()) fails.push("a 层免费里程碑 done 应与 ADL_amFreeBuy 一致");
+  if (sandbox.layers.inf.milestones[11].done() !== sandbox.ADL_idFreeBuy()) fails.push("inf 层免费里程碑 done 应与 ADL_idFreeBuy 一致");
+  p.points = new Decimal("1e309");
+  if (!sandbox.layers.a.milestones[11].done()) fails.push("反物质超门槛后 a 层免费里程碑应达成");
+  p.points = new Decimal(0);
+  if (sandbox.layers.a.milestones[11].done()) fails.push("反物质回落后 a 层免费里程碑判定应回落");
+  p.inf.points = new Decimal(0);
 
   // 链式生产：ID8→…→ID2→ID1→power；不吃 Tickspeed
   for (let i = 1; i <= 8; i++) { p.inf.buyables[20 + i] = new Decimal(0); p.inf["idAmt" + i] = new Decimal(0); }
@@ -1437,6 +1458,17 @@ if (gameLayers.length === 0) {
     fails.push("免费 buyMax Ts 应停在买得起的最高一级，实为 " + freeTs);
   }
   if (!p.points.eq(new Decimal("1e309"))) fails.push("免费 buyMax 不该扣反物质");
+
+  // 免费模式下按钮价格显示「下次买满会跳到的等级」的价格：cost(displayPcs) ≤ AM < cost(displayPcs+1)
+  const dispDim = sandbox.ADL_displayDimCost(1);
+  const dispTs = sandbox.ADL_displayTsCost();
+  const dispPcsDim = freePcs, dispPcsTs = freeTs;   // 已停在买满后的最高等级，再买满仍到此级
+  if (dispDim.gt(p.points) || sandbox.ADL_A1Dcost(dispPcsDim + 1).lte(p.points)) {
+    fails.push("免费模式 AD 显示价格应对应下次买满到达的等级，实为 " + dispDim.toString());
+  }
+  if (dispTs.gt(p.points) || sandbox.ADL_tsCost(dispPcsTs + 1).lte(p.points)) {
+    fails.push("免费模式 Ts 显示价格应对应下次买满到达的等级，实为 " + dispTs.toString());
+  }
 
   p.timePlayed = 0;
   p.points = new Decimal(0);

@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.63",
+	num: "0.1.64",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.64</h3><br>
+		- 同步常量：AD 各维 Basescale 2/3/4/5/6/7/8/9→3/4/6/9/13/18/24/31、价格分母 ÷10→÷8、Tkspd Basescale 2.5→3、PU0.1 系数 0.25/3/0.15→0.2/2/0.05。<br>
+		- 反物质 >1.79e308 后 AD/Ts 按钮价格改为显示「下次买满会跳到的等级」的价格。<br>
+		- IP >1e1000 后买 ID 不消耗 IP；免费购买效果做成里程碑（a 层 AM 免费 / inf 层 ID 免费）。<br>
 	<h3>v0.1.63</h3><br>
 		- AD / Tickspeed / ID 价格 Basescale 指数的 (pcs/5) 改为 (pcs/10)，即 Basescale^((pcs/10)^2)。<br>
 	<h3>v0.1.62</h3><br>
