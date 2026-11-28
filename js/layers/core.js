@@ -1291,7 +1291,7 @@ function ADL_autoTick(diff) {
 //       Tkspd：购买次数清零
 //       反物质：归 0（由 ADL_antiStall 保底补到能买 1 个 A1D，见下）
 //       DSMult：回到初值 1（献祭倍率不跨 DB）
-//   · 保留：DB 自己的购买次数（→ DBMult）、dsCount
+//   · 保留：DB 自己的购买次数（→ DBMult）、TB 次数、星系次数、dsCount
 //   · 收益：DBMult = MultpP^effpcs（DB 的有效购买数）
 //   · 生效：ADMult × DBMult（8 个维度的倍率全部乘上，见各 ADL_A<n>Dmult）
 //   · 花费：**A8D**（不是反物质）。数量 ≥ DBcost 才能买
@@ -1373,12 +1373,13 @@ function ADL_resetLayerA(keepBuyableIds, keepAM) {
 }
 
 // DB 的重置范围：所有维度 + Tkspd + 反物质 + DSMult
-// 保留：DB 自己的次数（32）、星系次数（33）、献祭次数（dsCount）
+// 保留：DB 自己的次数（32）、TB 次数（34）、星系次数（33）、献祭次数（dsCount）
 function ADL_doDBReset() {
 	// C13B：追踪本次无限期间 DB 峰值（在重置前取，清 a 层后读不到）
 	const dbNow = ADL_pcs("a", ADL_DB_BUYABLE_ID)
 	if (player.a && dbNow.gt(player.a.peakDimBoost || 0)) player.a.peakDimBoost = dbNow
-	ADL_resetLayerA([ADL_DB_BUYABLE_ID, ADL_G_BUYABLE_ID], ADL_chDone(10))   // C10B：只 DB 保留 AM
+	// DB 不重置 TB：TB 次数随 DB / G 一起保留
+	ADL_resetLayerA([ADL_DB_BUYABLE_ID, ADL_TB_BUYABLE_ID, ADL_G_BUYABLE_ID], ADL_chDone(10))   // C10B：只 DB 保留 AM
 }
 
 // 买一次 DB：扣 A8D → DB 购买次数 +1（→ DBMult）→ 重置所有维度 / Tkspd / 反物质 / DSMult

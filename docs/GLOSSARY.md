@@ -54,7 +54,7 @@
 | 中文名 | 英文名 | 简称 | 所属层 | 清什么 | 收益 / 花费 |
 |---|---|---|---|---|---|
 | 维度献祭 | Dimensional Sacrifice | DS | 反物质 `a` | A1D–A7D 的**生产累积**（购买次数保留，数量降到 effPcs） | `DSMult = (log10(A1D数量) ÷ 7)^2`，乘在 A8D 倍率上 |
-| 维度提升 | Dimension Boost | DB | 反物质 `a` | 所有维度（购买次数+生产累积）、Tkspd、反物质（归 0）、DSMult（归 1） | 花费 **A8D**；`DBMult = 2.5^effpcs`，乘在**所有**维度倍率上 |
+| 维度提升 | Dimension Boost | DB | 反物质 `a` | 所有维度（购买次数+生产累积）、Tkspd、反物质（归 0）、DSMult（归 1）；保留 DB / TB / 星系次数与 dsCount | 花费 **A8D**；`DBMult = 2.5^effpcs`，乘在**所有**维度倍率上 |
 | 计数频率强化 | Tickspeed Boost | TB | 反物质 `a` | **DB 及 DB 之前的一切**：维度（购买次数+生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数 | 花费 **A8D**；`TBcost = 2 + 2×costpcs + (1 + 0.1×costpcs)^2`；效果加在 **Tkspd 有效购买数**上：第一效果 `8×TB`、第二效果 `20×TB^0.75`；**NG1 解锁**；被星系重置 |
 | 星系 | Galaxy | G | 反物质 `a` | 所有维度、Tkspd、DS（归 1）、DB（归 0）、**TB（归 0）**、反物质（归 0） | 花费 **A8D**；`Geffect1 = 0.01×G^1.25`、`Geffect2 = 1.01^G`，只抬 Tkspd 底数（无 MultpP） |
 | 保底 | Anti-stall | — | 反物质 `a` | 不重置 | 没有 A1D 又买不起 A1D 时，把反物质补到 1 个 A1D 的价格 |

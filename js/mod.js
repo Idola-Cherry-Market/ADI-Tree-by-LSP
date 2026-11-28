@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.51",
+	num: "0.1.52",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.52</h3><br>
+		- 维度提升（DB）不再重置 TB：保留 DB / TB / 星系次数与 dsCount；sim 加 TB 保留断言。<br>
 	<h3>v0.1.51</h3><br>
 		- C13 被动 IP 归为自动化（开关开启即生效、跨 NG），无限次数增加才是挑战奖励。<br>
 		- 无限挑战 IC1–IC8 实装：目标 1e(308×n²)；进行中限制与完成奖励按 YG 数值接入；自动 I1D–I8D / 自动 DS 加入自动化页（共 22 个开关）。<br>

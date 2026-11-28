@@ -107,7 +107,7 @@ function ADL_ui_text_a() {
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
 		"<b>维度提升（DB）</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +
-		"重置之前所有东西<br>" +
+		"重置维度 / Tkspd / DS / 反物质；保留 DB / TB / 星系次数<br>" +
 		"DBMult = 2.5^effpcs<br>" +
 		"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br><br>" +
 		"<b>计数频率强化（TB）</b>　<b>解锁：1 NG 点里程碑</b><br>" +

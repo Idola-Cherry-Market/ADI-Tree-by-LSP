@@ -359,9 +359,11 @@ if (gameLayers.length === 0) {
   p.a.prod3 = new Decimal(7);
   p.a.buyables[21] = new Decimal(4);
   p.a.buyables[31] = new Decimal(5);
+  p.a.buyables[34] = new Decimal(6);            // DB 不该重置 TB
   p.a.buyables[24] = new Decimal(9);            // A8D 数量 9 ≥ 3.3025，可以买
   sandbox.ADL_buyDB();
   if (!p.a.buyables[32].eq(2)) fails.push("买 DB 后次数应为 2，实为 " + p.a.buyables[32].toString());
+  if (!p.a.buyables[34].eq(6)) fails.push("DB 重置不该清掉 TB 次数，实为 " + p.a.buyables[34].toString());
   if (!p.points.eq(0)) fails.push("买 DB 后反物质应归 0，实为 " + p.points.toString());
   for (let i = 1; i <= 8; i++) {
     const id = i <= 4 ? 10 + i : 20 + (i - 4);

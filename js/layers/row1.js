@@ -106,7 +106,8 @@ addLayer("a", {
 			title: "维度提升",
 			tooltip: function () {
 				return "花费 A8D<br>" +
-					"重置之前所有内容<br>" +
+					"重置维度 / Tkspd / DS / 反物质<br>" +
+					"保留 DB / TB / 星系次数<br>" +
 					"增强所有维度<br>" +
 					"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br>" +
 					"已提升 " + formatWhole(ADL_pcs("a", 32)) + " 次"

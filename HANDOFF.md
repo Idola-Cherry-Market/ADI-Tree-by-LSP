@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.51`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.52`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -99,7 +99,7 @@
   - 函数：`ADL_dsMult` / `ADL_dsMultGain` / `ADL_canSacrifice` / `ADL_doSacrifice`；常量 `ADL_DS_LogDivisor = 10`、`ADL_DS_Exponent = 2`。
 - **维度提升 DB**：
   - **花费 A8D**（不是反物质）：`A8D 数量 ≥ DBcost` 才能买；扣款后再重置（A8D 也会被重置清零，所以扣款实际等价于门槛检查，代码仍先扣）。
-  - 重置范围：**所有维度（A1D–A8D，购买次数 + 生产累积） + Tkspd + 反物质（归 0） + DSMult（归 1）**；只保留 DB 自己的购买次数与 dsCount。
+  - 重置范围：**所有维度（A1D–A8D，购买次数 + 生产累积） + Tkspd + 反物质（归 0） + DSMult（归 1）**；保留 DB 自己的购买次数、TB 次数、星系次数与 dsCount（**DB 不重置 TB**）。
   - 收益：`DBMult = MultpP^effpcs`（MultpP 2.5）；生效：**所有维度倍率 × DBMult**（`ADMult × DBMult`，8 个 `ADL_A<n>Dmult` 里都乘一次）。
   - 价格：`DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2` = `1 + 1.2×costpcs + (1 + 0.05×costpcs)^2`。
   - 按钮是 buyable **id 32**（与 Tkspd 的 31 同一行）；存档直接用 `player.a.buyables[32]`。
