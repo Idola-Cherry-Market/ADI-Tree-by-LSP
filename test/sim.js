@@ -782,7 +782,8 @@ if (gameLayers.length === 0) {
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[33] = new Decimal(0);
   // ⑯ 无限维度 ID1–ID8（数值照旧版 v0.1.20，写法按新版四类口径）
-  p.rep.points = new Decimal(0);   // 隔离复制品倍率：Rep=0 → repMult=1，下面只测 ID 自身
+  p.rep.points = new Decimal(0);   // 数量下限 1 → repMult = (lg11)^3，下面期望乘该因子
+  const repFactor = sandbox.ADL_repMult();
   const ID_TABLE = [
     { mult: 15, start: "1e4",   base: "1e2",  scale: 4 },
     { mult: 20, start: "1e7",   base: "1e3",  scale: 10 },
@@ -800,7 +801,7 @@ if (gameLayers.length === 0) {
     if (!sandbox["ADL_ID" + i + "cost"]().eq(t.start)) fails.push("ID" + i + " 首价应为 " + t.start);
     if (!sandbox["ADL_ID" + i + "mult"]().eq(1)) fails.push("ID" + i + " 零级倍率应为 1");
     p.inf.buyables[id] = new Decimal(1);
-    const idExpect = new Decimal(t.start).times(new Decimal(t.base)).times(new Decimal(t.scale).pow(new Decimal(1).div(5).pow(1.7)));
+    const idExpect = new Decimal(t.start).times(new Decimal(t.base)).times(new Decimal(t.scale).pow(new Decimal(1).div(5).pow(2)));
     const idGot = sandbox["ADL_ID" + i + "cost"]();
     if (!idGot.sub(idExpect).abs().lt(idExpect.times(1e-12))) {
       fails.push("ID" + i + " pcs=1 价格应为 " + idExpect.toString() + "，实为 " + idGot.toString());
@@ -809,7 +810,7 @@ if (gameLayers.length === 0) {
     p.inf.buyables[id] = new Decimal(0);
   }
   if (!sandbox.ADL_idCost(3).eq(sandbox.ADL_ID3cost())) fails.push("ADL_idCost(3) 应转发 ID3cost");
-  if (!sandbox.ADL_idMult(6).eq(sandbox.ADL_ID6mult())) fails.push("ADL_idMult(6) 应转发 ID6mult");
+  if (!sandbox.ADL_idMult(6).eq(sandbox.ADL_ID6mult().times(repFactor))) fails.push("ADL_idMult(6) 应转发 ID6mult 并乘 Rep 因子");
 
   // 购买：花 IP、价格次数 +1、数量 +1
   p.inf.points = new Decimal("1e10");
@@ -826,7 +827,7 @@ if (gameLayers.length === 0) {
   p.a.buyables[31] = new Decimal(5);              // Tickspeed 有值，ID 产量仍不吃 Tickspeed
   p.inf["idAmt2"] = new Decimal(10);
   sandbox.ADL_idProduce(2);                       // diff = 2s
-  const id2Gain = new Decimal(10).times(2);       // 产量 = amt × IDMult（ID2 零级 IDMult=1）
+  const id2Gain = new Decimal(10).times(2).times(repFactor);   // 产量 = amt × IDMult（含 Rep 因子）
   if (!sandbox.ADL_idAmt(1).sub(id2Gain).abs().lt(1e-6)) {
     fails.push("ID2 产 ID1 应为 " + id2Gain.toString() + "，实为 " + sandbox.ADL_idAmt(1).toString());
   }
@@ -834,8 +835,9 @@ if (gameLayers.length === 0) {
   p.inf["idAmt1"] = new Decimal(4);
   p.inf["idAmt2"] = new Decimal(0);
   sandbox.ADL_idProduce(1);
-  if (!sandbox.ADL_infPower().sub(4).abs().lt(1e-6)) {
-    fails.push("ID1 产 power 应为 4×1=4，实为 " + sandbox.ADL_infPower().toString());
+  const expectedPower = new Decimal(4).times(repFactor);
+  if (!sandbox.ADL_infPower().sub(expectedPower).abs().lt(1e-6)) {
+    fails.push("ID1 产 power 应为 4×Rep 因子，实为 " + sandbox.ADL_infPower().toString());
   }
 
   // ⑰ 复制品 Rep（数值照旧版 v0.1.20；新版口径 effPcs = pricePcs = pcs）
@@ -882,7 +884,7 @@ if (gameLayers.length === 0) {
   p.rep.timer = 3;
   p.points = new Decimal("1.79e308");
   sandbox.ADL_doInfReset();
-  if (!sandbox.ADL_repAmt().eq(0)) fails.push("无限重置应清复制品数量");
+  if (!sandbox.ADL_repAmt().eq(1)) fails.push("无限重置后复制品数量下限应为 1");
   if (p.rep.timer !== 0) fails.push("无限重置应清复制品计时");
   if (!p.rep.buyables[11].eq(1) || !p.rep.buyables[12].eq(100)) fails.push("无限重置应保留复制品升级等级");
   p.rep.buyables[11] = new Decimal(0);
