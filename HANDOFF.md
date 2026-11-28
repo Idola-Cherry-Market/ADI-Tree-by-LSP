@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.65`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.66`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -72,9 +72,10 @@
   **按钮正文**多显示一行「每个有效购买数 ×`ADL_tsUpgEffect`」——即每买 1 个 effPcs 乘一次的倍率；下一行仍是当前合计 `ADL_tsMult`。
 - **价格**：`A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 10)^2)`，`costpcs` = 价格购买数（`ADL_pricePcs`）。
   每维**单独声明**常量 + 单独价格函数（`ADL_A1Dcost` … `ADL_A8Dcost`），不共用参数表；`ADL_dimCost(i)` 只做转发。
-  **免费购买**：反物质**严格大于** `ADL_INF_THRESHOLD`(1.79e308) 时，`ADL_amFreeBuy()` 为真，买 AD / Tkspd 不扣反物质（等于门槛时仍扣费）。免费模式的 `buyMax` 用 `ADL_freeMaxPcs()` 二分求「按当前反物质买得起的最高购买数」，一次 `setBuyableAmount` 到位，不逐单位循环；`ADL_pricePcs` / 各 cost 函数支持可选 rawPcs 参数以便对假设等级求价。此做法借鉴原版《反物质维度》的 `getMaxBought` + `logPrice` 批量买。
+  **免费购买**：反物质**严格大于** `ADL_INF_THRESHOLD`(1.79e308) 时，`ADL_amFreeBuy()` 为真，买 AD / Tkspd 不扣反物质（等于门槛时仍扣费）。**免费只免花费、不免价格门槛**（YG 2026-11-29 定）：`ADL_canBuyDim/Ts()` 与非免费一样只看 `player.points >= cost`，反物质不足时按钮灰、买满停；`ADL_buyDimOnce/buyTsOnce()` 在价格检查通过后，免费则跳过扣费。`ADL_buyMaxDim/Ts()` 免费与非免费统一走逐次买满循环（受 `ADL_BUYMAX_LIMIT` 2000 次约束）。`ADL_freeMaxPcs()` 二分跳级已弃用（它绕过价格约束，AM=0 也能买）——保留函数备查、无调用。`ADL_pricePcs` / 各 cost 函数仍支持可选 rawPcs 参数（按钮价格显示用）。
   **免费效果做成里程碑**（YG 2026-11-29）：`a` 层里程碑 11 = 「反物质 > 1.79e308 → AD/Ts 免费」、`inf` 层里程碑 11 = 「IP > 1e1000 → ID 免费」，挂在各自主页 tabFormat；`done()` 读 `ADL_amFreeBuy` / `ADL_idFreeBuy`，展示与效果同源。
   **里程碑锁存 / 失效时机**（YG 2026-11-29）：达成一次即锁存到 player 根字段（`mod.js` addedPlayerData）：`adAmFree`（AM 免费）、`adIdFree`（ID 免费）；判定函数达标时写标记、之后读标记，数值回落不失效。清除只在**更高层重置**：`adAmFree` 在 `ADL_onInfPrestige`（inf 无限重置）与 `ADL_doNGReset` 清；`adIdFree` 只在 `ADL_doNGReset` 清。本层重置（DB / 星系 / 挑战进出走 `ADL_resetLayerA` / `ADL_fullReset`）不清除。根字段不属于任何层 → 引擎 `layerDataReset` 碰不到。
+  **重复弹窗修复**（YG 2026-11-29）：引擎 `layerDataReset("a")` 会清 `player.a.milestones`，下 tick `updateMilestones` 见 `done()` 仍为真（锁存标记在）就重新 push → 反复弹「里程碑达成」。修法：`ADL_resetLayerA` / `ADL_fullReset` 的 `layerDataReset("a", keep)` 里加 `"milestones"`，本层重置保留里程碑数组，不再重弹。
   **按钮价格显示**：免费模式下 `ADL_displayDimCost(i)` / `ADL_displayTsCost()` 显示 `cost(当前 pcs + 1)`（下一次单买的价格，仅作参照）；非免费模式照常显示 `cost(当前 pcs)`。
   **ID 免费购买**：IP **严格大于** `ADL_ID_FREE_THRESHOLD`(1e1000) 时 `ADL_idFreeBuy()` 为真，`ADL_buyId(i)` 不扣 IP、按钮 `canAfford` 走 `ADL_canBuyId(i)`（等于门槛仍扣费）。
 

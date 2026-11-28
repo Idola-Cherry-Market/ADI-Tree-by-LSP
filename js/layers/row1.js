@@ -64,8 +64,8 @@ addLayer("a", {
 	milestones: {
 		11: {
 			requirementDescription: "反物质 > 1.79e308",
-			effectDescription: "购买 A1D–A8D / Tickspeed 不再消耗反物质（一次买满到当前反物质能买得起的最高等级）",
-			tooltip: "严格大于门槛才生效；等于门槛时仍照常扣费。价格数字仅作参考。",
+			effectDescription: "购买 A1D–A8D / Tickspeed 不再消耗反物质（仍需反物质 ≥ 价格才能买）",
+			tooltip: "严格大于门槛才生效；等于门槛时仍照常扣费。免费只免花费，不免价格门槛——反物质不足时按钮照样灰、买满照样停。",
 			done() { return ADL_amFreeBuy() },
 		},
 	},
