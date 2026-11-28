@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.61`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.62`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -57,7 +57,7 @@
 - 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
 - **「乘方」步指什么（定稿）**：**按有没有底数判断**。
   · **任何有底数（指数是稳定函数 / 变量）的幂 → 乘除步**：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、
-    `Basescale^((pcs÷5)^2)`、`2.5^effpcs`、`1.01^G`、`12×TB^0.75`、`0.02×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`、`3^(0.5+0.5NG点)`。
+    `Basescale^((pcs÷5)^2)`、`2.5^effpcs`、`1.01^G`、`12×TB^0.75`、`0.015×(1+G)^1.5`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`、`3^(0.5+0.5NG点)`。
   · **乘方步只留给「没有底数、对最终结果生效」的乘方**（`v = 某整体.pow(x)`）——**本项目目前一处都没有，所以乘方步全空**。
   · 幂属于某个加数的内部构成时归**加减**：DB / 星系 / TB 价格里的 `(1 + Scalebase×costpcs)^2` 就是这种。
   sim 有源码级自检：扫描每一处「第三步：乘方」标记，其后函数体里不得出现 `.pow(`（全项目 34 段检查通过）；
@@ -68,7 +68,7 @@
 
 - 维度：A1D–A8D。**A1D 生产反物质；A(n)D 生产 A(n−1)D**（A2D→A1D … A8D→A7D）。
 - **ADMult（维度倍率）= MultpP^effpcs**；**产量 = 数量 × ADMult × Tkspd**。主资源产量 `getPointGen` = A1D 的产量。
-- **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 2.5；**效果= `Tkspd_upg_effect^effpcs`**，其中 `Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2`（星系为 0 时就是 1.13，与原行为一致）；价格 = `1 × 20^costpcs × 2.5^((costpcs÷5)^2)`。
+- **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 2.5；**效果= `Tkspd_upg_effect^effpcs`**，其中 `Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2`（星系为 0 时 Geffect1 = 0.015、Geffect2 = 1，底数 = 1.145）；价格 = `1 × 20^costpcs × 2.5^((costpcs÷5)^2)`。
   **按钮正文**多显示一行「每个有效购买数 ×`ADL_tsUpgEffect`」——即每买 1 个 effPcs 乘一次的倍率；下一行仍是当前合计 `ADL_tsMult`。
 - **价格**：`A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^2)`，`costpcs` = 价格购买数（`ADL_pricePcs`）。
   每维**单独声明**常量 + 单独价格函数（`ADL_A1Dcost` … `ADL_A8Dcost`），不共用参数表；`ADL_dimCost(i)` 只做转发。
@@ -109,7 +109,7 @@
   - 花费 **A8D**：`A8D 数量 ≥ Gcost`。
   - 重置范围：**所有维度（A1D–A8D） + Tkspd + DS（dsMult 归 1） + DB（购买次数归 0 → DBMult 归 1） + 反物质（归 0）**；星系自身次数与 dsCount 保留。
   - 价格：`Gcost = 5 + 3 × costpcs + (1 + 0.4 × costpcs)^2`（两项都用价格购买数，与 DB 同口径）。
-  - 效果（**没有 MultpP**）：`Geffect1 = 0.02 × G^1.25`、`Geffect2 = 1.01^G`、`Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2`，只影响 Tkspd 底数，不影响维度倍率。
+  - 效果（**没有 MultpP**）：`Geffect1 = 0.015 × (1 + G)^1.5`、`Geffect2 = 1.01^G`、`Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2`，只影响 Tkspd 底数，不影响维度倍率。
   - G 取 `effPcs(33)`（效果读有效购买数；当前 = pcs）。
   - 按钮是 buyable **id 33**（第 3 行：31 Tkspd / 32 DB / 33 星系）。
   - 函数：`ADL_gPcs` / `ADL_gCost` / `ADL_geffect1` / `ADL_geffect2` / `ADL_tsUpgEffect` / `ADL_canBuyG` / `ADL_doGalaxyReset` / `ADL_buyG`；常量 `ADL_G_BUYABLE_ID` / `_Startcost` / `_Basecost` / `_Scalebase` / `_Eff1Coef` / `_Eff1Exp` / `_Eff2Base`。
@@ -129,7 +129,7 @@
   显示名统一由 `ADL_puDisplayName(id)` 给。
   买断制，存档在 `player.pu.upgrades`，任何重置（DB / 星系 / NG）都不清。
   花费走原生 `currencyInternalName: "points"`（= `player.points` 反物质），界面价格由引擎的 `formatWhole(cost)` 显示。
-  - **PU0.1**（1e67 反物质，原名 PU1.1）：`所有维度的倍率 × (1 + 0.2 × 自己的 effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)`
+  - **PU0.1**（1e67 反物质，原名 PU1.1）：`所有维度的倍率 × (1 + 0.25 × 自己的 effpcs)^3 × (1 + 0.15 × 同种维度的总有效购买数)`
     —— 「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）；
     「同种维度的总有效购买数」= `ADL_dimTotalEffPcs`，目前只有反物质维度一种 → A1D–A8D 的 effPcs 全部相加（8 维共用同一个数）。
     函数：`ADL_pu11Mult(i)`（= 自己那项^2 × 全体那项）、`ADL_pu11AllFactor`（全体那项，未购买也能算，供界面显示）。

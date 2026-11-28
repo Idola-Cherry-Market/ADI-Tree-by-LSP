@@ -149,7 +149,7 @@ addLayer("a", {
 			tooltip: function () {
 				return "花费 A8D<br>" +
 					"重置之前所有内容</b><br>" +
-					"Geffect1 = 0.02 × G^1.25<br>" +
+					"Geffect1 = 0.015 × (1+G)^1.5<br>" +
 					"Geffect2 = 1.01^G<br>" +
 					"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
 					"Tkspd 效果 = Tkspd_upg_effect ^ effpcs<br>" +

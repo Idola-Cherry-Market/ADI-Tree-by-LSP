@@ -899,7 +899,7 @@ function ADL_tsPcs() {
 }
 
 // Tkspd 效果 = Tkspd_upg_effect^effpcs（底数是星系加成后的 Tkspd_upg_effect）
-// 星系为 0 时 Tkspd_upg_effect = (MultpP + 0) × 1 = MultpP
+// 星系为 0 时 Geffect1 = 0.015×(1+0)^1.5、Geffect2 = 1 → 底数 = MultpP + 0.015
 function ADL_tsMult() {
 	const effpcs = ADL_tsEffPcs()   // = 自己买的 Tkspd 有效购买数 + TB 的总效果
 
@@ -1482,7 +1482,7 @@ function ADL_buyDB() {
 //       1 + 3 × costpcs + (1 + 0.4 × costpcs)^2  (Startcost 5 / Basecost 3 / Scalebase 0.4)
 //       两项都用**价格购买数**（与 DB 同口径；当前 pricePcs = pcs，数值无差别）
 //   · 效果（没有 MultpP）：
-//       Geffect1 = 0.02 × G^1.25
+//       Geffect1 = 0.015 × (1 + G)^1.5
 //       Geffect2 = 1.01^G
 //       Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2     ← TkspdMultP = 1.13
 //       Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd 的有效购买数)
@@ -1492,8 +1492,8 @@ const ADL_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32
 const ADL_G_Startcost = new Decimal(5)
 const ADL_G_Basecost = new Decimal(3)
 const ADL_G_Scalebase = new Decimal(0.4)
-const ADL_G_Eff1Coef = new Decimal(0.02)   // Geffect1 的系数
-const ADL_G_Eff1Exp = new Decimal(1.25)    // Geffect1 的指数
+const ADL_G_Eff1Coef = new Decimal(0.015)  // Geffect1 的系数
+const ADL_G_Eff1Exp = new Decimal(1.5)     // Geffect1 的指数
 const ADL_G_Eff2Base = new Decimal(1.01)   // Geffect2 的底数
 
 // 星系数量（效果读有效购买数；当前 effPcs = pcs）
@@ -1517,17 +1517,18 @@ function ADL_gCost() {
 	return v
 }
 
-// Geffect1 = 0.02 × G^1.25
+// Geffect1 = 0.015 × (1 + G)^1.5
 function ADL_geffect1() {
 	let G = ADL_gPcs()
 	if (ADL_c(11)) G = G.times(0.2)   // C11C：计算加成时 G ×0.2
 
-	// —— 第一步：加减（Geffect1 的系数：0.02 + C11B 的 0.01）——
+	// —— 第一步：加减（系数 0.015 + C11B 的 0.01；底数 1 + G）——
 	let v = new Decimal(1)
 	let coef = ADL_G_Eff1Coef.add(ADL_chDone(11) ? 0.01 : 0)   // C11B：系数 +0.01
+	let base = new Decimal(1).add(G)
 
-	// —— 第二步：乘除（G^1.25 是「作用于该因子的乘方」→ 归乘除）——
-	v = v.times(coef.times(G.pow(ADL_G_Eff1Exp)))
+	// —— 第二步：乘除（(1+G)^1.5 是「作用于该因子的乘方」→ 归乘除）——
+	v = v.times(coef.times(base.pow(ADL_G_Eff1Exp)))
 
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
 
@@ -1714,7 +1715,7 @@ function ADL_doTBReset() {
 // 永久升级 / Permanent Upgrade / PU
 //
 //   PU0.1（升级 id 11，价格 1e67 反物质）
-//       效果：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2
+//       效果：所有维度的倍率 × (1 + 0.25 × 自己的有效购买数)^3 × (1 + 0.15 × 总有效购买数)
 //       「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）
 //   PU0.2（升级 id 12，价格 1.79e308 反物质）
 //       效果：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5
@@ -1731,9 +1732,9 @@ const ADL_PU_UPG_PU11 = 11
 const ADL_PU_UPG_PU12 = 12
 const ADL_PU11_Price = new Decimal("1e67")
 const ADL_PU12_Price = new Decimal("1.79e308")
-const ADL_PU11_Coef = new Decimal(0.2)     // (1 + 0.2 × effpcs)
-const ADL_PU11_Exp = new Decimal(2)        // ^2
-const ADL_PU11_TotalCoef = new Decimal(0.05)  // 1 + 0.05 × 同种维度的总有效购买数
+const ADL_PU11_Coef = new Decimal(0.25)     // (1 + 0.25 × effpcs)
+const ADL_PU11_Exp = new Decimal(3)        // ^3
+const ADL_PU11_TotalCoef = new Decimal(0.15)  // 1 + 0.15 × 同种维度的总有效购买数
 const ADL_PU12_Exp = new Decimal(0.5)      // (log10(历史最高反物质))^0.5
 
 // —— PU 显示名（PU1.1/1.2 → PU0.1/0.2，PU2.1/2.2 → PU1.1/1.2）——
@@ -1780,24 +1781,24 @@ function ADL_dimTotalEffPcs() {
 	return total
 }
 
-// PU0.1 的第二项：1 + 0.05 × 同种维度的总有效购买数
+// PU0.1 的第二项：1 + 0.15 × 同种维度的总有效购买数
 // （8 个反物质维度共用这一项；没买 PU0.1 时也要能算，供界面显示用）
 function ADL_pu11AllFactor() {
 	const total = ADL_dimTotalEffPcs()
 
-	// —— 第一步：加减（1 + 0.05 × 总有效数，乘法在加数里）——
+	// —— 第一步：加减（1 + 0.15 × 总有效数，乘法在加数里）——
 	const v = new Decimal(1).add(ADL_PU11_TotalCoef.times(total))
 
 	return v
 }
 
-// PU0.1：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 同种维度的总有效购买数)
+// PU0.1：所有维度的倍率 × (1 + 0.25 × 自己的有效购买数)^3 × (1 + 0.15 × 同种维度的总有效购买数)
 function ADL_pu11Mult(i) {
 	if (!ADL_puHas(ADL_PU_UPG_PU11)) return new Decimal(1)
 
 	const effpcs = ADL_effPcs("a", ADL_dimBuyableId(i))
 
-	// —— 第一步：加减（自己那项：1 + 0.2 × 自己的 effpcs）——
+	// —— 第一步：加减（自己那项：1 + 0.25 × 自己的 effpcs）——
 	let v = new Decimal(1)
 	const selfBase = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
 
