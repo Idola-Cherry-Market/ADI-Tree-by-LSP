@@ -159,7 +159,7 @@ function ADL_c3Penalty() {
 
 const ADL_CH_INFO = {
 	11: { name: "c1", desc: "A1D 数量（按 effPcs）^0.5、A1D 效果数量 ×0.5", reward: "自动 A1D；AD Startcost ÷ 4^完成数" },
-	12: { name: "c2", desc: "AD 倍率 ÷ 3^序号", reward: "自动 A2D；AD 倍率 ×(1+DB×0.1+TB×0.25+G×1.5)^2" },
+	12: { name: "c2", desc: "AD 倍率 ÷ 3^序号", reward: "自动 A2D；AD 倍率 ×(1+DB×0.1+TB×0.25+G×0.5)^2" },
 	13: { name: "c3", desc: "买维度 / Tickspeed 后倍率降至 0.1%，每秒 +0.1%", reward: "自动 A3D；AD 倍率 ×(1+0.1×本次无限秒数)" },
 	21: { name: "c4", desc: "维度 MultpP^0.75", reward: "自动 A4D；AD MultpP +0.1" },
 	22: { name: "c5", desc: "AD 价格的 costPcs ×1.25", reward: "自动 A5D；AD Basecost ×0.95" },
@@ -176,7 +176,7 @@ const ADL_CHALLENGES = {
 	11: {
 		name: "c1",
 		challengeDescription: ADL_CH_INFO[11].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[11].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -185,7 +185,7 @@ const ADL_CHALLENGES = {
 	12: {
 		name: "c2",
 		challengeDescription: ADL_CH_INFO[12].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[12].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -194,7 +194,7 @@ const ADL_CHALLENGES = {
 	13: {
 		name: "c3",
 		challengeDescription: ADL_CH_INFO[13].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[13].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -203,7 +203,7 @@ const ADL_CHALLENGES = {
 	21: {
 		name: "c4",
 		challengeDescription: ADL_CH_INFO[21].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[21].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -212,7 +212,7 @@ const ADL_CHALLENGES = {
 	22: {
 		name: "c5",
 		challengeDescription: ADL_CH_INFO[22].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[22].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -221,7 +221,7 @@ const ADL_CHALLENGES = {
 	23: {
 		name: "c6",
 		challengeDescription: ADL_CH_INFO[23].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[23].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -230,7 +230,7 @@ const ADL_CHALLENGES = {
 	31: {
 		name: "c7",
 		challengeDescription: ADL_CH_INFO[31].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[31].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -239,7 +239,7 @@ const ADL_CHALLENGES = {
 	32: {
 		name: "c8",
 		challengeDescription: ADL_CH_INFO[32].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[32].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -248,7 +248,7 @@ const ADL_CHALLENGES = {
 	33: {
 		name: "c9",
 		challengeDescription: ADL_CH_INFO[33].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[33].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -257,7 +257,7 @@ const ADL_CHALLENGES = {
 	41: {
 		name: "c10",
 		challengeDescription: ADL_CH_INFO[41].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[41].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -266,7 +266,7 @@ const ADL_CHALLENGES = {
 	42: {
 		name: "c11",
 		challengeDescription: ADL_CH_INFO[42].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[42].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -275,7 +275,7 @@ const ADL_CHALLENGES = {
 	43: {
 		name: "c12",
 		challengeDescription: ADL_CH_INFO[43].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[43].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -284,7 +284,7 @@ const ADL_CHALLENGES = {
 	51: {
 		name: "c13",
 		challengeDescription: ADL_CH_INFO[51].desc,
-		goalDescription: "达到 1.79e308 反物质",
+		goalDescription: "达到1.79e308反物质",
 		rewardDescription: ADL_CH_INFO[51].reward,
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
@@ -341,13 +341,13 @@ function ADL_dimMultpP(n) {
 function ADL_ch1StartDiv() { return ADL_chDone(1) ? new Decimal(4).pow(ADL_normalDone()) : new Decimal(1) }
 // C2C：该维倍率 ÷ 3^序号（序号 1..8）
 function ADL_ch2Curse(n) { return ADL_c(2) ? new Decimal(3).pow(n) : new Decimal(1) }
-// C2B：×(1 + DB×0.1 + TB×0.25 + G×1.5)^2
+// C2B：×(1 + DB×0.1 + TB×0.25 + G×0.5)^2
 function ADL_ch2Reward() {
 	if (!ADL_chDone(2)) return new Decimal(1)
 	const b = new Decimal(1)
 		.add(ADL_pcs("a", 32).times(0.1))   // DB（buyable 32）
 		.add(ADL_pcs("a", 34).times(0.25))  // TB（buyable 34）
-		.add(ADL_pcs("a", 33).times(1.5))   // G（buyable 33）
+		.add(ADL_pcs("a", 33).times(0.5))   // G（buyable 33）
 	return b.pow(2)
 }
 // C3B：×(1 + 0.1×本次无限秒数)
@@ -413,7 +413,7 @@ function ADL_A1Dmult() {
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(1))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
-		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×1.5)^2
+		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(1))                     // C13C：偶数维度倍率 ×0
@@ -463,7 +463,7 @@ function ADL_A2Dmult() {
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(2))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
-		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×1.5)^2
+		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(2))                     // C13C：偶数维度倍率 ×0
@@ -513,7 +513,7 @@ function ADL_A3Dmult() {
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(3))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
-		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×1.5)^2
+		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(3))                     // C13C：偶数维度倍率 ×0
@@ -563,7 +563,7 @@ function ADL_A4Dmult() {
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(4))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
-		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×1.5)^2
+		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(4))                     // C13C：偶数维度倍率 ×0
@@ -613,7 +613,7 @@ function ADL_A5Dmult() {
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(5))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
-		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×1.5)^2
+		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(5))                     // C13C：偶数维度倍率 ×0
@@ -663,7 +663,7 @@ function ADL_A6Dmult() {
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(6))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
-		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×1.5)^2
+		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(6))                     // C13C：偶数维度倍率 ×0
@@ -713,7 +713,7 @@ function ADL_A7Dmult() {
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(7))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
-		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×1.5)^2
+		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(7))                     // C13C：偶数维度倍率 ×0
@@ -764,7 +764,7 @@ function ADL_A8Dmult() {
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(8))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
-		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×1.5)^2
+		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(8))                     // C13C：偶数维度倍率 ×0

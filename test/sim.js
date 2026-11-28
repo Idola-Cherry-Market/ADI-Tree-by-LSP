@@ -1153,8 +1153,8 @@ if (gameLayers.length === 0) {
   p.a.buyables[34] = new Decimal(4);
   p.a.buyables[33] = new Decimal(1);
   p.ch.challenges[12] = 1;
-  const c2Expect = new Decimal(1).add(0.2).add(1).add(1.5).pow(2);
-  if (!sandbox.ADL_ch2Reward().sub(c2Expect).abs().lt(1e-9)) fails.push("C2B：奖励倍率应 (1+0.2+1+1.5)^2");
+  const c2Expect = new Decimal(1).add(0.2).add(1).add(0.5).pow(2);
+  if (!sandbox.ADL_ch2Reward().sub(c2Expect).abs().lt(1e-9)) fails.push("C2B：奖励倍率应 (1+0.2+1+0.5)^2");
   p.ch.challenges[12] = 0;
 
   // C3B：×(1+0.1×本次无限秒数)
