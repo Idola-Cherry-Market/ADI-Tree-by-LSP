@@ -92,9 +92,10 @@ addLayer("stat", {
 })
 
 // ---------------- 自动化 / Automation / Auto ----------------
-// 自动化开关：id 用对应挑战 id（11–13 / 21–23 / 31–33 / 41–43 / 51），引擎按 3 列排版
+// 自动化开关：普通挑战用挑战 id，IC 用独立 id（61 / 62–83），引擎按 3 列排版
 const ADL_AUTO_CLICKABLES = {}
-for (let n = 1; n <= 13; n++) ADL_AUTO_CLICKABLES[ADL_chId(n)] = ADL_autoClickable(n)
+for (let n = 1; n <= 14; n++) ADL_AUTO_CLICKABLES[ADL_autoClickId(n)] = ADL_autoClickable(n)
+for (let n = 101; n <= 108; n++) ADL_AUTO_CLICKABLES[ADL_autoClickId(n)] = ADL_autoClickable(n)
 
 addLayer("auto", {
 	name: "自动化",
@@ -119,14 +120,15 @@ addLayer("auto", {
 			content: [
 				["display-text", function () {
 					let n = 0
-					for (let i = 1; i <= 13; i++) if (ADL_autoOwned(i)) n++
-					return '<div class="side-note"><h2>自动化</h2>已解锁 ' + n + ' / 13（NG 不重置）</div>'
+					for (let i = 1; i <= 14; i++) if (ADL_autoOwned(i)) n++
+					for (let i = 101; i <= 108; i++) if (ADL_autoOwned(i)) n++
+					return '<div class="side-note"><h2>自动化</h2>已解锁 ' + n + ' / 22（NG 不重置）</div>'
 				}],
 				"blank",
 				"clickables",
 				"blank",
 				["display-text", function () {
-					return '<div class="side-note"><i>完成挑战 C1–C13 解锁对应自动化；解锁永久保留，挑战倍率奖励 NG 后失效。</i></div>'
+					return '<div class="side-note"><i>完成 C1–C13 / IC1–IC8 解锁对应自动化；解锁永久保留，挑战倍率奖励 NG 后失效。</i></div>'
 				}],
 			],
 		},

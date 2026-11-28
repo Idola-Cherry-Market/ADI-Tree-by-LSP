@@ -30,10 +30,12 @@ function ADL_ui_text_stat() {
 function ADL_ui_text_auto() {
 	return '<div class="side-note">' +
 		"<h3>自动化（Auto）</h3>" +
-		"完成 C1–C13 各自永久解锁一个开关，点开关可随时开/关。<br>" +
+		"完成 C1–C13 / IC1–IC8 各自永久解锁一个开关，点开关可随时开/关。<br>" +
 		"C1B–C8B：自动买满 A1D–A8D；C9B：自动买满 Tickspeed；<br>" +
 		"C10B/C11B/C12B：自动 DB / G / TB（每轮只做优先级最高的一个）；<br>" +
-		"C13B：被动 IP 生成（仍需完成 c13 才有收益）。<br><br>" +
+		"IC1B–IC8B：自动 I1D–I8D；IC2B：自动 DS。<br>" +
+		"C13B：被动 IP 生成（属于自动化，开关开启即生效、跨 NG 保留）；<br>" +
+		"无限次数增加才是挑战奖励，NG 后失效、需重新完成 c13。<br><br>" +
 		"<b>自动化界面不被 NG 重置</b>，已解锁的开关永久保留；<br>" +
 		"挑战的倍率奖励仍随挑战层被 NG 清掉，重新完成才恢复。" +
 		"</div>"
@@ -191,9 +193,16 @@ function ADL_ui_text_rep() {
 
 function ADL_ui_text_ic() {
 	return '<div class="side-note">' +
-		"<h3>无限挑战（IC）</h3>" +
-		"暂无内容。<br>" +
-		"待 YG 给定：IC 清单、目标值、<br>" +
-		"进行中限制（ICnC）与完成奖励（ICnB）。" +
+		"<h3>无限挑战（IC1–IC8）</h3>" +
+		"目标统一为 1e(308×n²) 反物质；进/出挑战都会 fullReset，不送 IP / 无限次数。<br>" +
+		"IC1C：同时进行 C1/C2/C3/C4/C5/C9/C11/C12　|　IC1B：自动 I1D；ID倍率 ×lg(Tickspeed)<br>" +
+		"IC2C：只能自动献祭（间隔 0.2×DS次数 秒）、DS倍率 ×A1D^0.25、DB/TB/G 有效数量 ×0.25　|　IC2B：自动 I2D / 自动 DS；DS倍率 ×A1D^0.02；DS 不重置<br>" +
+		"IC3C：Ts 有效数量^0.75、Ts upg 效果 ×1.1^G　|　IC3B：自动 I3D；星系第二效果底数 +0.01<br>" +
+		"IC4C：ADMult^0.75　|　IC4B：自动 I4D；ADMult^1.05<br>" +
+		"IC5C：AD / Ts / DB / TB / G 价格 pcs ×1.5　|　IC5B：自动 I5D；DB/TB/G 的 ScaleBase ×0.9<br>" +
+		"IC6C：Infinity Power 效果/4（指数 4→1）、ADMult ×Rep^0.5　|　IC6B：自动 I6D；复制器不被无限重置<br>" +
+		"IC7C：复制品升级效果 pcs=10、Rep 效果改为降低 IDMult　|　IC7B：自动 I7D；复制速度 ×(Ts 有效数量^0.25)<br>" +
+		"IC8C：ID倍率 ×0、DB 有效数量 ×星系有效数量　|　IC8B：自动 I8D；Infinity Power 效果 +0.5（指数 +0.5）<br><br>" +
+		"完成奖励中的自动化解锁永久保留（NG 不清），倍率奖励 NG 后失效。" +
 		"</div>"
 }

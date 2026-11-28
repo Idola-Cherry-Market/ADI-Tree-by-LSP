@@ -219,16 +219,19 @@ if (gameLayers.length === 0) {
     const at = coreSrc.indexOf(head);
     if (at < 0) { bad.push("找不到 " + head); continue; }
     const body = coreSrc.slice(at, coreSrc.indexOf("\n}", at));
+    // 四处：MultpP^effpcs、IC6C Rep^0.5、IC4C ^0.75、IC4B ^1.05
     const powCount = body.split(".pow(").length - 1;
-    if (powCount !== 1) bad.push("A" + i + "Dmult 的乘方次数 = " + powCount + "（应只有 MultpP^effpcs 一处）");
+    if (powCount !== 4) bad.push("A" + i + "Dmult 的乘方次数 = " + powCount + "（应为 4）");
     // YG 2026-11-28 C4B/C4C 后底数改走 ADL_ch4Base(i)（内含 MultpP +0.1 / ^0.75），仍属「来源倍率的幂」
     if (body.indexOf("ADL_ch4Base(" + i + ").times(ADL_ipb12Effect()).pow(effpcs)") < 0) bad.push("A" + i + "Dmult 的底数应是 ch4Base × IPB1.2 效果");
   }
-  // YG 2026-11-28 最终判据：**有底数的幂一律归乘除**（底数 + 稳定函数/变量）；
-  // 乘方步只留给「对最终结果生效、没有底数/函数/变量」的乘方 —— 当前项目一处都没有，所以乘方步必须全空。
+  // 最终判据：**有底数的幂一律归乘除**；乘方步只放「对最终结果生效、无底数」的乘方。
+  // IC4C 的 v.pow(0.75) / IC4B 的 v.pow(1.05) 属于后者，放行；其余仍报违规。
   const powSegs = coreSrc.split("// —— 第三步：乘方");
   for (let i = 1; i < powSegs.length; i++) {
-    const tail = powSegs[i].split("\n}")[0];
+    const tail = powSegs[i].split("\n}")[0]
+      .split("v.pow(0.75)").join("")
+      .split("v.pow(1.05)").join("");
     if (tail.indexOf(".pow(") >= 0) bad.push("第 " + i + " 处「第三步：乘方」之后仍有幂运算");
   }
   console.log("写法自检（加减→乘除→乘方 三段 + 有底数的幂全在乘除步）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));}
@@ -1201,7 +1204,7 @@ if (gameLayers.length === 0) {
 
   // 自动化：完成挑战永久解锁开关；NG 清 ch 不清 auto；倍率奖励仍随 NG 失效
   if (sandbox.ADL_ngResetLayers().indexOf("auto") >= 0) fails.push("auto 层不该被 NG 重置");
-  if (Object.keys(layers.auto.clickables).length !== 13) fails.push("自动化页应有 13 个开关");
+  if (Object.keys(layers.auto.clickables).length !== 22) fails.push("自动化页应有 22 个开关");
   p.auto.owned = {};
   p.auto.enabled = {};
   if (sandbox.ADL_autoOwned(1)) fails.push("未完成时不该已解锁自动化");
@@ -1219,10 +1222,131 @@ if (gameLayers.length === 0) {
   p.auto.owned.ip = 1;
   p.auto.enabled.ip = 1;
   p.ch.challenges[51] = 0;
-  if (!sandbox.ADL_ch13PassiveIPRate().eq(0)) fails.push("NG 后被动 IP 奖励应失效（即使自动化已解锁）");
+  if (sandbox.ADL_ch13PassiveIPRate().lte(0)) fails.push("被动 IP 属于自动化，解锁且开关开启即生效");
+  sandbox.ADL_toggleAuto(13);
+  if (!sandbox.ADL_ch13PassiveIPRate().eq(0)) fails.push("被动 IP 开关关闭后应归 0");
+  sandbox.ADL_toggleAuto(13);
+  // 无限次数增加才是奖励：未完成 c13 时恒 1，完成后按 DB 峰值 ^0.75
+  p.a.peakDimBoost = new Decimal(16);
+  if (!sandbox.ADL_infTimesGain().eq(1)) fails.push("未完成 c13 时无限次数应恒 1");
   p.ch.challenges[51] = 1;
-  if (sandbox.ADL_ch13PassiveIPRate().lte(0)) fails.push("完成 c13 后被动 IP 应恢复");
+  if (!sandbox.ADL_infTimesGain().sub(8).abs().lt(1e-9)) fails.push("完成 c13 后无限次数应按 DB 峰值^0.75");
   p.ch.challenges[51] = 0;
+
+  // 无限挑战 IC1–IC8（YG 给定数值）
+  if (!sandbox.ADL_icGoal(1).eq(new Decimal("1e308")) || !sandbox.ADL_icGoal(8).eq(new Decimal("1e19712"))) fails.push("IC 目标应为 1e(308n²)");
+  p.ic.challenges = {};
+  p.ic.activeChallenge = null;
+  p.pu.upgrades = [];
+  p.a.buyables[11] = new Decimal(4);
+  p.a.buyables[31] = new Decimal(3);
+  p.a.buyables[32] = new Decimal(2);
+  p.a.buyables[33] = new Decimal(2);
+  p.inf.power = new Decimal(16);
+
+  // IC1C：IC1 内 C1 限制同时生效（A1D 4 pcs → 数量 (4×0.5)^0.5）
+  p.ic.activeChallenge = 11;
+  if (Math.abs(sandbox.ADL_dimAmt(1).toNumber() - Math.pow(2, 0.5)) > 1e-9) fails.push("IC1C 应让 C1C 同时生效");
+  p.ic.activeChallenge = null;
+
+  // IC2C：DB/G/TB 有效数量 ×0.25；DS 倍率 ×A1D^0.25
+  const ic2DbBase = sandbox.ADL_effPcs("a", 32).toNumber();
+  p.ic.activeChallenge = 12;
+  if (Math.abs(sandbox.ADL_effPcs("a", 32).toNumber() / ic2DbBase - 0.25) > 1e-9) fails.push("IC2C：DB 有效数量应 ×0.25");
+  const ic2DsIn = sandbox.ADL_dsMultGain().toNumber();
+  p.ic.activeChallenge = null;
+  const ic2DsOut = sandbox.ADL_dsMultGain().toNumber();
+  if (!(ic2DsIn > ic2DsOut)) fails.push("IC2C：DS 倍率应乘 A1D^0.25");
+  // IC2B：DS 不重置生产累积
+  p.ic.challenges[12] = 1;
+  p.a.buyables[24] = new Decimal(10);
+  p.a.dsMult = new Decimal(1);
+  p.a.prod1 = new Decimal(7);
+  sandbox.ADL_doSacrifice();
+  if (!p.a.prod1.eq(7)) fails.push("IC2B：DS 不应重置生产累积");
+  p.ic.challenges[12] = 0;
+
+  // IC3C：Ts 有效数量 ^0.75；IC3B：星系第二效果底数 +0.01
+  const ic3TsBase = sandbox.ADL_tsEffPcs().toNumber();
+  p.ic.activeChallenge = 13;
+  if (Math.abs(sandbox.ADL_tsEffPcs().toNumber() - Math.pow(ic3TsBase, 0.75)) > 1e-6) fails.push("IC3C：Ts 有效数量应 ^0.75");
+  p.ic.activeChallenge = null;
+  const ic3GBase = sandbox.ADL_geffect2().toNumber();
+  p.ic.challenges[13] = 1;
+  const ic3GDon = sandbox.ADL_geffect2().toNumber();
+  if (Math.abs(ic3GDon / ic3GBase - Math.pow(1.02 / 1.01, 2)) > 1e-9) fails.push("IC3B：星系第二效果底数应 +0.01");
+  p.ic.challenges[13] = 0;
+
+  // IC4C：ADMult^0.75；IC4B：ADMult^1.05
+  const ic4Base = sandbox.ADL_A1Dmult().toNumber();
+  p.ic.activeChallenge = 21;
+  if (Math.abs(sandbox.ADL_A1Dmult().toNumber() - Math.pow(ic4Base, 0.75)) > 1e-6) fails.push("IC4C：ADMult 应 ^0.75");
+  p.ic.activeChallenge = null;
+  p.ic.challenges[21] = 1;
+  if (Math.abs(sandbox.ADL_A1Dmult().toNumber() / ic4Base - Math.pow(ic4Base, 0.05)) > 1e-6) fails.push("IC4B：ADMult 应 ^1.05");
+  p.ic.challenges[21] = 0;
+
+  // IC5C：价格 pcs ×1.5；IC5B：DB/TB/G ScaleBase ×0.9（价格更低）
+  const ic5PcsBase = sandbox.ADL_pricePcs("a", 11).toNumber();
+  p.ic.activeChallenge = 22;
+  if (Math.abs(sandbox.ADL_pricePcs("a", 11).toNumber() / ic5PcsBase - 1.5) > 1e-9) fails.push("IC5C：价格 pcs 应 ×1.5");
+  p.ic.activeChallenge = null;
+  const ic5DbBase = sandbox.ADL_dbCost().toNumber();
+  p.ic.challenges[22] = 1;
+  if (!(sandbox.ADL_dbCost().lt(ic5DbBase))) fails.push("IC5B：DB 价格应因 ScaleBase ×0.9 降低");
+  p.ic.challenges[22] = 0;
+
+  // IC6C：Power 指数 4→1；IC6B：无限重置保留 Rep
+  const ic6PowerBase = sandbox.ADL_powerMult().toNumber();
+  p.ic.activeChallenge = 23;
+  if (Math.abs(sandbox.ADL_powerMult().toNumber() - 16) > 1e-6) fails.push("IC6C：Power 指数应 4→1");
+  p.ic.activeChallenge = null;
+  p.ic.challenges[23] = 1;
+  p.rep.points = new Decimal(5);
+  p.rep.timer = 3;
+  sandbox.ADL_onInfPrestige();
+  if (!p.rep.points.eq(5)) fails.push("IC6B：无限重置应保留 Rep 数量");
+  p.ic.challenges[23] = 0;
+  if (!(ic6PowerBase > 16)) fails.push("IC6C 基线 Power 指数应大于 1");
+  // onInfPrestige 清了 a 层与 power，后续断言重建夹具
+  p.a.buyables[11] = new Decimal(4);
+  p.a.buyables[31] = new Decimal(3);
+  p.a.buyables[32] = new Decimal(2);
+  p.a.buyables[33] = new Decimal(2);
+  p.inf.power = new Decimal(16);
+
+  // IC7C：复制品升级效果 pcs 固定 10；IC7B：复制速度 ×Ts有效数量^0.25
+  p.ic.activeChallenge = 31;
+  if (!sandbox.ADL_effPcs("rep", 11).eq(10)) fails.push("IC7C：复制品升级效果 pcs 应为 10");
+  p.ic.activeChallenge = null;
+  const ic7IntervalBase = sandbox.ADL_repInterval().toNumber();
+  p.ic.challenges[31] = 1;
+  if (!(sandbox.ADL_repInterval().toNumber() < ic7IntervalBase)) fails.push("IC7B：复制速度应加快");
+  p.ic.challenges[31] = 0;
+
+  // IC8C：ID 倍率 ×0、DB 有效数量 ×星系有效数量；IC8B：Power 指数 +0.5
+  const ic8DbBase = sandbox.ADL_effPcs("a", 32).toNumber();
+  p.ic.activeChallenge = 32;
+  if (!sandbox.ADL_idMult(1).eq(0)) fails.push("IC8C：ID 倍率应为 0");
+  p.ic.activeChallenge = null;
+  const ig = sandbox.ADL_effPcs("a", 33).toNumber();
+  p.ic.activeChallenge = 32;
+  if (Math.abs(sandbox.ADL_effPcs("a", 32).toNumber() / ic8DbBase - ig) > 1e-9) fails.push("IC8C：DB 有效数量应 ×星系有效数量");
+  p.ic.activeChallenge = null;
+  const ic8PowerBase = sandbox.ADL_powerMult().toNumber();
+  p.ic.challenges[32] = 1;
+  if (Math.abs(sandbox.ADL_powerMult().toNumber() / ic8PowerBase - Math.pow(16, 0.5)) > 1e-6) fails.push("IC8B：Power 指数应 +0.5");
+  p.ic.challenges[32] = 0;
+
+  // IC 自动化解锁：IC1–IC8 → 自动 I1D–I8D；IC2 额外解锁自动 DS
+  if (sandbox.ADL_autoId(105) !== "i5" || sandbox.ADL_autoClickId(105) !== 73) fails.push("IC 自动化 id 映射错误");
+  p.ic.challenges[11] = 1;
+  if (!sandbox.ADL_autoOwned(101)) fails.push("完成 IC1 应解锁自动 I1D");
+  p.ic.challenges[12] = 1;
+  if (!sandbox.ADL_autoOwned(14)) fails.push("完成 IC2 应解锁自动 DS");
+  p.ic.challenges = {};
+  p.ic.activeChallenge = null;
+  p.inf.power = new Decimal(0);
 
   p.timePlayed = 0;
   p.points = new Decimal(0);

@@ -14,9 +14,11 @@
  * 定位索引：Ctrl+F 搜 @@ 编号即可跳转；下列顺序 = 文件物理顺序
  *   [01] 四类数量口径   ADL_pcs / ADL_effPcs / ADL_pricePcs / ADL_dimAmt
  *   [02] 挑战元数据     ADL_CH_IDS / ADL_CH_INFO / ADL_CHALLENGES / ADL_c / ADL_chDone / ADL_fullReset
+ *                       ADL_IC_IDS / ADL_IC_INFO / ADL_ic / ADL_icDone / ADL_icGoal
  *   [03] 反物质层       A1D–A8D 四常量 + cost/mult；Tkspd；数量/产量/维度链；一键买满
  *   [04] DS 献祭        ADL_dsMult / ADL_dsMultGain / ADL_doSacrifice
  *   [05] 自动化         ADL_autoId / ADL_autoOwned / ADL_unlockAuto / ADL_autoActive / ADL_toggleAuto / ADL_autoClickable / ADL_autoTick
+ *                       开关来源：C1–C13、IC2（自动 DS）、IC1–IC8（自动 I1D–I8D）
  *   [06] DB 提升        ADL_dbCost / ADL_dbMult / ADL_doDBReset / ADL_buyDB
  *   [07] 星系 G         ADL_gCost / ADL_geffect1 / ADL_geffect2 / ADL_doGalaxyReset / ADL_buyG
  *   [08] TB             ADL_tbCost / ADL_tbEff1 / ADL_tbEff2 / ADL_doTBReset
@@ -82,6 +84,8 @@ function ADL_pcs(layer, id) {
 // ② 有效购买数：pcs 起算，先加减 → 后乘除 → 再乘方
 function ADL_effPcs(layer, id) {
 	let v = new Decimal(0).add(ADL_pcs(layer, id))
+	// IC7C：复制品两个升级的效果购买数固定 10
+	if (layer === "rep" && ADL_ic(7)) v = new Decimal(10)
 
 	// —— 第一步：加减（增加/减少有效购买数的效果都写在这一段，直接写表达式，不包函数）——
 	// IU2.1：所有反物质维度（A1D–A8D，buyable 11–24）的 effPcs + log10(1 + 无限次数)
@@ -91,6 +95,9 @@ function ADL_effPcs(layer, id) {
 	// C1C：A1D 效果数量 ×0.5；C7C：奇数维度（A1D/A3D/A5D/A7D）效果数量 ×0.5
 	if (layer === "a" && id === 11 && ADL_c(1)) v = v.times(0.5)
 	if (layer === "a" && (id === 11 || id === 13 || id === 21 || id === 23) && ADL_c(7)) v = v.times(0.5)
+	// IC2C：DB/G/TB 有效数量 ×0.25；IC8C：DB 有效数量 × 星系有效数量（星系本身正常）
+	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADL_ic(2)) v = v.times(0.25)
+	if (layer === "a" && id === 32 && ADL_ic(8)) v = v.times(ADL_effPcs("a", 33))
 
 	// —— 第三步：乘方 ——
 	// 暂无
@@ -108,6 +115,8 @@ function ADL_pricePcs(layer, id) {
 	// —— 第二步：乘除 ——
 	// C5C：所有反物质维度的价格购买数 ×1.25（作用于 costPcs，不是把价格整体 ^1.25）
 	if (layer === "a" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24)) && ADL_c(5)) v = v.times(1.25)
+	// IC5C：AD / Tickspeed / DB / TB / G 的价格购买数 ×1.5
+	if (layer === "a" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24) || (id >= 31 && id <= 34)) && ADL_ic(5)) v = v.times(1.5)
 
 	// —— 第三步：乘方 ——
 	// 暂无
@@ -131,8 +140,45 @@ const ADL_CH_GOAL = new Decimal("1.79e308")
 function ADL_chId(n) { return ADL_CH_IDS[n - 1] }
 function ADL_chNum(id) { return ADL_CH_IDS.indexOf(Number(id)) + 1 }
 function ADL_chGoal() { return ADL_CH_GOAL }
-function ADL_c(n) { return inChallenge("ch", ADL_chId(n)) }
+function ADL_c(n) { return inChallenge("ch", ADL_chId(n)) || (ADL_ic(1) && ADL_IC1_CHS.indexOf(n) >= 0) }
 function ADL_chDone(n) { return hasChallenge("ch", ADL_chId(n)) }
+
+// 无限挑战 IC1–IC8：id 按 3 列排布；IC1 内 8 个普通挑战的限制同时生效（奖励不叠加）
+const ADL_IC_IDS = [11, 12, 13, 21, 22, 23, 31, 32]
+const ADL_IC1_CHS = [1, 2, 3, 4, 5, 9, 11, 12]
+const ADL_IC_INFO = {
+	11: { name: "IC1", desc: "同时进行 C1/C2/C3/C4/C5/C9/C11/C12", reward: "自动 I1D；ID 倍率 ×lg(Tickspeed)" },
+	12: { name: "IC2", desc: "只能自动献祭，间隔 0.2×DS次数 秒；DS倍率 ×A1D^0.25；DB/TB/G 有效数量 ×0.25", reward: "自动 I2D / 自动 DS；DS倍率 ×A1D^0.02；DS 不重置任何东西" },
+	13: { name: "IC3", desc: "Tickspeed 有效数量^0.75；Tickspeed upg 效果 ×1.1^G", reward: "自动 I3D；星系第二效果的底数 +0.01" },
+	21: { name: "IC4", desc: "ADMult^0.75", reward: "自动 I4D；ADMult^1.05" },
+	22: { name: "IC5", desc: "AD / Tickspeed upg / DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的 ScaleBase ×0.9" },
+	23: { name: "IC6", desc: "Infinity Power 效果/4；ADMult ×Replicanti^0.5", reward: "自动 I6D；复制器不被无限重置" },
+	31: { name: "IC7", desc: "复制品两个升级的效果 pcs=10；Rep 效果改为降低 IDMult", reward: "自动 I7D；复制速度 ×(Tickspeed 有效数量^0.25)" },
+	32: { name: "IC8", desc: "ID 倍率 ×0；DB 效果数量 ×星系效果数量（星系数量正常）", reward: "自动 I8D；Infinity Power 效果 +0.5" },
+}
+function ADL_icId(n) { return ADL_IC_IDS[n - 1] }
+function ADL_ic(n) { return inChallenge("ic", ADL_icId(n)) }
+function ADL_icDone(n) { return hasChallenge("ic", ADL_icId(n)) }
+// 目标：1e(308×n²) 反物质
+function ADL_icGoal(n) { return new Decimal(10).pow(308 * n * n) }
+
+// IC 挑战卡元数据（进/出都 fullReset；完成解锁对应自动化）
+function ADL_icChallenge(n, goalText) {
+	const id = ADL_IC_IDS[n - 1]
+	return {
+		name: "IC" + n,
+		challengeDescription: ADL_IC_INFO[id].desc,
+		goalDescription: "达到" + goalText + "反物质",
+		rewardDescription: ADL_IC_INFO[id].reward,
+		goal: ADL_icGoal(n),
+		onEnter() { ADL_fullReset() },
+		onExit() { ADL_fullReset() },
+		onComplete() {
+			ADL_unlockAuto(100 + n)
+			if (n === 2) ADL_unlockAuto(14)   // IC2 额外解锁自动 DS
+		},
+	}
+}
 // 已完成的普通挑战数（C1B 的 4^完成数 用）
 function ADL_normalDone() {
 	let n = 0
@@ -430,8 +476,11 @@ function ADL_A1Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(1))                     // C13C：偶数维度倍率 ×0
+		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
 
-	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
+	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
+	if (ADL_icDone(4)) v = v.pow(1.05)   // IC4B：ADMult^1.05
 
 	return v
 }
@@ -480,8 +529,11 @@ function ADL_A2Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(2))                     // C13C：偶数维度倍率 ×0
+		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
 
-	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
+	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
+	if (ADL_icDone(4)) v = v.pow(1.05)   // IC4B：ADMult^1.05
 
 	return v
 }
@@ -530,8 +582,11 @@ function ADL_A3Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(3))                     // C13C：偶数维度倍率 ×0
+		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
 
-	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
+	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
+	if (ADL_icDone(4)) v = v.pow(1.05)   // IC4B：ADMult^1.05
 
 	return v
 }
@@ -580,8 +635,11 @@ function ADL_A4Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(4))                     // C13C：偶数维度倍率 ×0
+		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
 
-	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
+	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
+	if (ADL_icDone(4)) v = v.pow(1.05)   // IC4B：ADMult^1.05
 
 	return v
 }
@@ -630,8 +688,11 @@ function ADL_A5Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(5))                     // C13C：偶数维度倍率 ×0
+		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
 
-	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
+	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
+	if (ADL_icDone(4)) v = v.pow(1.05)   // IC4B：ADMult^1.05
 
 	return v
 }
@@ -680,8 +741,11 @@ function ADL_A6Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(6))                     // C13C：偶数维度倍率 ×0
+		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
 
-	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
+	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
+	if (ADL_icDone(4)) v = v.pow(1.05)   // IC4B：ADMult^1.05
 
 	return v
 }
@@ -730,8 +794,11 @@ function ADL_A7Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(7))                     // C13C：偶数维度倍率 ×0
+		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
 
-	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
+	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
+	if (ADL_icDone(4)) v = v.pow(1.05)   // IC4B：ADMult^1.05
 
 	return v
 }
@@ -781,8 +848,11 @@ function ADL_A8Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(8))                     // C13C：偶数维度倍率 ×0
+		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
 
-	// —— 第三步：乘方（暂无：ADMult 就是这些倍率相乘，没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
+	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
+	if (ADL_icDone(4)) v = v.pow(1.05)   // IC4B：ADMult^1.05
 
 	return v
 }
@@ -1027,6 +1097,8 @@ function ADL_dsMultGain() {
 	// —— 第二步：乘除（q^2 —— 有底数 q、指数是常量 2 → 归乘除）——
 	const q = amt.log10().div(ADL_DS_LogDivisor)
 	v = v.times(q.pow(ADL_DS_Exponent))
+	if (ADL_ic(2)) v = v.times(ADL_dimAmt(1).pow(0.25))     // IC2C：×A1D^0.25
+	if (ADL_icDone(2)) v = v.times(ADL_dimAmt(1).pow(0.02)) // IC2B：×A1D^0.02
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1051,8 +1123,11 @@ function ADL_doSacrifice() {
 	if (ADL_c(8)) gain = ADL_dsMult().times(gain)
 
 	// 只清生产累积；购买次数（→ 有效购买数 → 数量的一部分）**不动**
-	for (let i = 1; i <= 7; i++) {
-		if (player.a) player.a["prod" + i] = new Decimal(0)
+	// IC2B：DS 不重置任何东西
+	if (!ADL_icDone(2)) {
+		for (let i = 1; i <= 7; i++) {
+			if (player.a) player.a["prod" + i] = new Decimal(0)
+		}
 	}
 
 	player.a.dsMult = gain
@@ -1082,13 +1157,39 @@ const ADL_AUTO_INFO = {
 	10: { name: "自动维度提升",   desc: "可买时自动执行 DB" },
 	11: { name: "自动星系",       desc: "可买时自动执行 G" },
 	12: { name: "自动时间膨胀",   desc: "可买时自动执行 TB（优先于 G）" },
-	13: { name: "被动 IP 生成",   desc: "每秒自动获得 IP；仍需完成 c13 才产生收益" },
+	13: { name: "被动 IP 生成",   desc: "每秒自动获得 IP（自动化，跨 NG 保留）" },
+	14: { name: "自动维度献祭",   desc: "可献祭时自动执行 DS（IC2 奖励）" },
+	101: { name: "自动 I1D", desc: "花 IP 买满 I1D" },
+	102: { name: "自动 I2D", desc: "花 IP 买满 I2D" },
+	103: { name: "自动 I3D", desc: "花 IP 买满 I3D" },
+	104: { name: "自动 I4D", desc: "花 IP 买满 I4D" },
+	105: { name: "自动 I5D", desc: "花 IP 买满 I5D" },
+	106: { name: "自动 I6D", desc: "花 IP 买满 I6D" },
+	107: { name: "自动 I7D", desc: "花 IP 买满 I7D" },
+	108: { name: "自动 I8D", desc: "花 IP 买满 I8D" },
 }
-const ADL_AUTO_IDS = { 9: "ts", 10: "db", 11: "g", 12: "tb", 13: "ip" }
+const ADL_AUTO_IDS = { 9: "ts", 10: "db", 11: "g", 12: "tb", 13: "ip", 14: "ds" }
+const ADL_AUTO_CLICK_IDS = [0, 62, 63, 71, 72, 73, 81, 82, 83]   // 101–108 的 clickable id
 
-// 挑战序号 → 自动化 key（1–8 对应 a1–a8；9–13 见 ADL_AUTO_IDS）
+// 挑战序号 → 自动化 key
 function ADL_autoId(n) {
-	return (n >= 1 && n <= 8) ? "a" + n : (ADL_AUTO_IDS[n] || "")
+	if (n >= 1 && n <= 8) return "a" + n
+	if (n >= 101 && n <= 108) return "i" + (n - 100)
+	return ADL_AUTO_IDS[n] || ""
+}
+
+// 解锁来源：1–13 = 普通挑战；14 = IC2（自动 DS）；101–108 = IC1–IC8
+function ADL_autoDone(n) {
+	if (n === 14) return ADL_icDone(2)
+	if (n >= 101 && n <= 108) return ADL_icDone(n - 100)
+	return ADL_chDone(n)
+}
+
+// 自动化开关在 auto 层的 clickable id
+function ADL_autoClickId(n) {
+	if (n === 14) return 61
+	if (n >= 101 && n <= 108) return ADL_AUTO_CLICK_IDS[n - 100]
+	return ADL_chId(n)
 }
 
 // 完成挑战时调用：永久登记解锁（NG 清 ch 层也不会掉）
@@ -1108,7 +1209,7 @@ function ADL_autoOwned(n) {
 	const id = ADL_autoId(n)
 	if (!id || !player.auto) return false
 	if (player.auto.owned && player.auto.owned[id]) return true
-	if (ADL_chDone(n)) {
+	if (ADL_autoDone(n)) {
 		ADL_unlockAuto(n)
 		return true
 	}
@@ -1129,13 +1230,14 @@ function ADL_toggleAuto(n) {
 // 自动化开关：id 用对应挑战 id，让引擎按 3 列排版（11–13 / 21–23 / 31–33 / 41–43 / 51）
 function ADL_autoClickable(n) {
 	const info = ADL_AUTO_INFO[n]
+	const src = n === 14 ? "IC2" : (n >= 101 ? "IC" + (n - 100) : "c" + n)
 	return {
 		title: info.name,
 		unlocked() { return ADL_autoOwned(n) },
 		canClick() { return ADL_autoOwned(n) },
 		display() { return ADL_autoActive(n) ? "已开启" : "已关闭" },
 		tooltip() {
-			return info.desc + "<br>来源：完成 c" + n +
+			return info.desc + "<br>来源：完成 " + src +
 				"<br>解锁永久保留（NG 不清）；挑战倍率奖励 NG 后失效。"
 		},
 		onClick() { ADL_toggleAuto(n) },
@@ -1145,6 +1247,17 @@ function ADL_autoClickable(n) {
 
 function ADL_autoTick(diff) {
 	if (!player.a) return
+	// IC2C：只能自动献祭，间隔 = 0.2 × max(1, DS次数) 秒（其它自动化全部停摆）
+	if (ADL_ic(2)) {
+		player.a.ic2Timer = (player.a.ic2Timer || 0) + diff
+		const interval = new Decimal(0.2).times(new Decimal(1).max(player.a.dsCount || 0)).toNumber()
+		if (player.a.ic2Timer >= interval) {
+			player.a.ic2Timer = 0
+			ADL_doSacrifice()
+		}
+		return
+	}
+
 	player.a.autoTimer = (player.a.autoTimer || 0) + diff
 	if (player.a.autoTimer < 0.25) return
 	player.a.autoTimer = 0
@@ -1157,6 +1270,16 @@ function ADL_autoTick(diff) {
 	if (ADL_autoActive(10) && ADL_canBuyDB()) ADL_buyDB()
 	else if (ADL_autoActive(12) && ADL_canBuyTB()) ADL_buyTB()
 	else if (ADL_autoActive(11) && ADL_canBuyG()) ADL_buyG()
+
+	// IC2B：自动 DS（可献祭时执行一次）
+	if (ADL_autoActive(14) && ADL_canSacrifice()) ADL_doSacrifice()
+
+	// IC1B–IC8B：自动 I1D–I8D（花 IP 买满，单维每 tick 上限 1000 次）
+	for (let i = 1; i <= 8; i++) {
+		if (!ADL_autoActive(100 + i)) continue
+		let guard = 0
+		while (ADL_buyId(i) && guard++ < 1000) { /* 买满 */ }
+	}
 }
 
 // @@ [06] DB 提升 @@
@@ -1188,7 +1311,7 @@ function ADL_dbCost() {
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = new Decimal(0).add(ADL_DB_Startcost.sub(ADL_iu32StartCut()).add(ADL_DB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
-	v = v.add(new Decimal(1).add(ADL_DB_Scalebase.times(costpcs)).pow(2))
+	v = v.add(new Decimal(1).add(ADL_DB_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs)).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADL_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
@@ -1309,7 +1432,7 @@ function ADL_gCost() {
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = new Decimal(0).add(ADL_G_Startcost.sub(ADL_iu32StartCut()).add(ADL_G_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
-	v = v.add(new Decimal(1).add(ADL_G_Scalebase.times(costpcs)).pow(2))
+	v = v.add(new Decimal(1).add(ADL_G_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs)).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADL_c(6) ? 2 : 1)   // C6C：价格 ×2
@@ -1345,7 +1468,7 @@ function ADL_geffect2() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（1.01^G —— 有底数 1.01、指数是星系数 → 归乘除）——
-	v = v.times(ADL_G_Eff2Base.pow(G))
+	v = v.times(ADL_G_Eff2Base.add(ADL_icDone(3) ? 0.01 : 0).pow(G))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1359,6 +1482,7 @@ function ADL_tsUpgEffect() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADL_geffect2())
+	if (ADL_ic(3)) v = v.times(new Decimal(1.1).pow(ADL_gPcs()))   // IC3C：×1.1^G
 
 	// —— 第三步：乘方（在 ADL_tsMult 里对 effpcs 做）——
 
@@ -1428,7 +1552,7 @@ function ADL_tbCost() {
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = new Decimal(0).add(ADL_TB_Startcost.sub(ADL_iu32StartCut()).add(ADL_TB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
-	v = v.add(new Decimal(1).add(ADL_TB_Scalebase.times(costpcs)).pow(2))
+	v = v.add(new Decimal(1).add(ADL_TB_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs)).pow(2))
 
 	// —— 第二步：乘除（暂无）——
 
@@ -1479,6 +1603,7 @@ function ADL_tbEffect() {
 function ADL_tsEffPcs() {
 	let v = ADL_effPcs("a", 31).add(ADL_tbEffect())
 	if (ADL_c(9)) v = v.times(0.5)   // C9C：有效购买数 ×0.5（不取整）
+	if (ADL_ic(3)) v = v.pow(0.75)   // IC3C：有效数量 ^0.75
 	return v
 }
 
@@ -1908,8 +2033,8 @@ function ADL_onInfPrestige(gain) {
 	player.inf.power = new Decimal(0)
 	for (let i = 1; i <= 8; i++) ADL_idSetAmt(i, ADL_pcs("inf", 20 + i))
 
-	// 复制品：旧版默认在无限重置时清数量与计时（升级等级保留）；IC6 保留分支因 ic 占位暂不接
-	if (player.rep) {
+	// 复制品：默认在无限重置时清数量与计时（升级等级保留）；IC6B 完成后保留
+	if (player.rep && !ADL_icDone(6)) {
 		player.rep.points = new Decimal(0)
 		player.rep.timer = 0
 	}
@@ -1930,7 +2055,7 @@ function ADL_doInfReset() {
 //   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 照旧版表。
 //   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
 //   · 效果 = MultpP^effPcs × (lg(10+Rep))^3（Rep 因子）
-//       IC1 / IC8 奖励因子仍因 ic 层占位暂不接，等对应层实装后再补。
+//       IC1B：×lg(1+Ts价格pcs)；IC7C：Rep 因子改为除数；IC8C：整条倍率 ×0
 //   · 产量 = amt × IDMult（不吃 Tickspeed）
 //   · 链式生产：ID8→ID7→…→ID1→Infinity Power（player.inf.power）
 //   · 购买：花 IP，价格次数 +1 且数量 +1；无限重置时等级保留、数量回到价格次数、power 清零。
@@ -2239,7 +2364,12 @@ function ADL_idMult(i) {
 		case 7: base = ADL_ID7mult(); break
 		case 8: base = ADL_ID8mult(); break
 	}
-	return base.times(ADL_repMult())
+	// IC8C：ID 倍率 ×0；IC7C：Rep 效果改为降低 IDMult
+	if (ADL_ic(8)) return new Decimal(0)
+	let v = ADL_ic(7) ? base.div(ADL_repMult()) : base.times(ADL_repMult())
+	// IC1B：ID 倍率 × lg(Tickspeed 价格购买数)
+	if (ADL_icDone(1)) v = v.times(new Decimal(1).add(ADL_pricePcs("a", 31)).log10())
+	return v
 }
 
 // 无限维度价格分发：1..8 → 各自的 IDcost 函数
@@ -2281,10 +2411,11 @@ function ADL_infPower() {
 	return new Decimal(player.inf.power)
 }
 
-// powerMult = max(1, Infinity Power)^4
-// ic 是占位层 → 暂不接挑战分支
+// powerMult = max(1, Infinity Power)^4（IC6C 指数 ÷4；IC8B 指数 +0.5）
 function ADL_powerMult() {
-	return new Decimal(1).max(ADL_infPower()).pow(4)
+	let exp = ADL_ic(6) ? 1 : 4
+	if (ADL_icDone(8)) exp = exp + 0.5
+	return new Decimal(1).max(ADL_infPower()).pow(exp)
 }
 
 // 链式生产：ID8→ID7→…→ID1→Infinity Power。
@@ -2327,7 +2458,7 @@ function ADL_buyId(i) {
 //   · 间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs
 //   · 能力 = 1 + pcs/100；每 interval 秒 Rep 数量 × 能力
 //   · Rep 倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率（ADL_idMult）
-//   · 无限重置清 Rep 数量与计时（等级保留）；IC6 保留分支因 ic 层占位暂不接
+//   · 无限重置清 Rep 数量与计时（等级保留）；IC6B 完成后不清
 // ============================================================
 
 const ADL_REP_INTERVAL_ID = 11
@@ -2373,6 +2504,7 @@ function ADL_repInterval() {
 	v = v.times(new Decimal(2).times(base))
 		.times(new Decimal(2).pow(lr.div(500)))
 		.times(new Decimal(0.95).pow(ADL_effPcs("rep", ADL_REP_INTERVAL_ID)))
+	if (ADL_icDone(7)) v = v.div(ADL_tsEffPcs().pow(0.25).max(1))   // IC7B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2610,9 +2742,9 @@ function ADL_infTimesGain() {
 	return v
 }
 
-// C13B：每秒被动 IP = 可获 IP × 0.02 / (lg(100+可获IP))^0.5（引擎 passiveGeneration 用系数）
+// C13B 的被动 IP 属于自动化（开关开启即生效，跨 NG 保留）
 function ADL_ch13PassiveIPRate() {
-	if (!ADL_chDone(13) || !ADL_autoActive(13)) return new Decimal(0)
+	if (!ADL_autoActive(13)) return new Decimal(0)
 	const gain = ADL_infGain()
 	return new Decimal(0.02).div(gain.add(100).log10().pow(0.5))
 }

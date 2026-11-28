@@ -498,7 +498,7 @@ addLayer("ic", {
 	displayRow: 1,
 	position: 2,
 	type: "none",
-	tooltip: "无限挑战 · 清单待定",
+	tooltip: "无限挑战 IC1–IC8 · 目标 1e(308×n²) 反物质",
 
 	// 1 NG 点里程碑后才显示
 	layerShown() { return ADL_ngMilestone1() },
@@ -507,20 +507,25 @@ addLayer("ic", {
 		return { unlocked: true }
 	},
 
+	challenges: {
+		11: ADL_icChallenge(1, "1e308"),
+		12: ADL_icChallenge(2, "1e1232"),
+		13: ADL_icChallenge(3, "1e2772"),
+		21: ADL_icChallenge(4, "1e4928"),
+		22: ADL_icChallenge(5, "1e7700"),
+		23: ADL_icChallenge(6, "1e11088"),
+		31: ADL_icChallenge(7, "1e15092"),
+		32: ADL_icChallenge(8, "1e19712"),
+	},
+
 	tabFormat: {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>无限挑战</h2></div>'
+					return '<div class="side-note"><h2>无限挑战</h2>目标 1e(308×n²) 反物质</div>'
 				}],
 				"blank",
-				["display-text", function () {
-					return '<div class="side-note">待 YG 给定：<br>' +
-						"· IC 清单与目标值<br>" +
-						"· 进行中的限制（ICnC）<br>" +
-						"· 完成奖励（ICnB）" +
-						"</div>"
-				}],
+				"challenges",
 			],
 		},
 		"说明": {
