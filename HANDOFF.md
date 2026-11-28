@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.40`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**；**v0.1.34 = NG 门槛改为「已购 PU 数 ≥ 需求数」，需求随新解锁 PU 递增**；**v0.1.35 = 无限门槛落地（AM ≥ 1.79e308）**；**v0.1.36 = 无限维度 ID1–ID8（旧版数值 + 新版写法）**；**v0.1.37 = 无限升级 IPB1.1–1.3**；**v0.1.38 = 9 个无限升级 IU1.1–3.3**；**v0.1.39 = 取消写法自检命名禁令、inf 改 normal 原生重置、无限次数三段式、无限页重排**；**v0.1.40 = 无限维度产量取消旧版固定 ×2.5，改为 amt × IDMult**。
+> 当前版本 **`v0.1.41`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**；**v0.1.34 = NG 门槛改为「已购 PU 数 ≥ 需求数」，需求随新解锁 PU 递增**；**v0.1.35 = 无限门槛落地（AM ≥ 1.79e308）**；**v0.1.36 = 无限维度 ID1–ID8（旧版数值 + 新版写法）**；**v0.1.37 = 无限升级 IPB1.1–1.3**；**v0.1.38 = 9 个无限升级 IU1.1–3.3**；**v0.1.39 = 取消写法自检命名禁令、inf 改 normal 原生重置、无限次数三段式、无限页重排**；**v0.1.40 = 无限维度产量取消旧版固定 ×2.5，改为 amt × IDMult**；**v0.1.41 = 复制品 Rep 实装（旧版数值 + 新版写法），Rep 倍率接进 ID**。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -33,7 +33,7 @@
 
 - `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`）。统计页 = 只读数据（含永不重置的游玩时间 / 历史最高反物质）+ **测试倍速**按钮组；永久升级页 = PU0.1 / PU0.2 两个可买升级 + PU1.1 / PU1.2 占位卡（1 NG 点后出现）；**新游戏页 = NG 点 + NG 重置按钮 + NG 里程碑**（机制见 2.2）；自动化仍是占位页。
 - `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层；主页 = 数据行 + A1D–A8D/Tkspd 购买网格 + 维度献祭按钮）、挑战 `ch`（C，挑战清单待定）。
-- `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）、无限挑战 `ic`（IC），都是占位说明。
+- `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）已实装；无限挑战 `ic`（IC）仍是占位说明。
 - `js/layers/row3.js`：空（第 3 行未定）。
 - `js/layers/core.js`：只有**四类数量的取值函数**（`ADL_pcs` 走原生 `getBuyableAmount`；`ADL_effPcs` / `ADL_pricePcs` 是「pcs + 三段顺序」的空壳），**没有常量也没有公式**（等 YG）；口径见第 2.0 节。
 - `js/layers/ui-text.js`：9 个 `ADL_ui_text_<id>()`（4 侧边栏 + 5 树层）「说明」页，内容都是「待 YG 给定」。
@@ -203,7 +203,7 @@ NG 点只增不减 → 里程碑永久。
   `ADL_doInfReset()` 保留为兼容入口，只转发 `doReset("inf")`。
 - **可见性**：达成「1 NG 点」里程碑后才出现在树上（`layerShown()` 接 `ADL_ngMilestone1()`）。
 - **重置范围（YG）**：**反物质层（`a`）的所有内容** —— 8 个维度的购买次数 + 生产累积、Tkspd、DS（dsMult / dsCount）、DB 次数、星系次数，反物质归 0。
-  **不重置挑战层（`ch`）**；`rep` / `ic` / `pu` / `ng` / `stat` / `auto` 也一概不动。
+  **不重置挑战层（`ch`）**；`ic` / `pu` / `ng` / `stat` / `auto` 一概不动；`rep` 的**数量与计时清空、升级等级保留**（v0.1.41 照旧版）。
   实现在 `ADL_onInfPrestige()`：`layerDataReset("a")` + `player.points = 0` + `updateBuyableTemp("a")`，且**不清 `activeChallenge`**（挑战层不重置 → 进行中的挑战不该被打断）；
   随后清 `player.inf.power`、ID 数量回价格次数。**inf 层自身不在这里复原**，否则会抹掉本次要入账的 IP 与已买的 IU / IPB / ID。
 - **收益 IP**：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))`（= Nerf1.2 的公式 `ADL_infIPGain()`，经 `ADL_infGain()` 调用）。
@@ -218,7 +218,7 @@ NG 点只增不减 → 里程碑永久。
 
 - **数值**：8 组常量逐维展开在 core.js（`ADL_ID<n>_MultpP/Startcost/Basecost/Basescale`），逐字照旧版 `ADL_ID` 表；Infinity Power 效果指数 4 也是旧版数值。
 - **价格** = `Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)`（新版写法：三段式、有底数的幂归乘除）。
-- **效果** = `MultpP^effPcs`。旧版还乘 `(1+log10(1+Rep))^3` 与 IC1/IC8 奖励因子；重建版 `rep` / `ic` 仍是占位层（无数值/无完成状态）→ **暂不接**，等对应层实装再补。
+- **效果** = `MultpP^effPcs × (1+log10(1+Rep))^3`（Rep 因子 v0.1.41 已接入，数值照旧版）；IC1 / IC8 奖励因子因 `ic` 仍是占位 → **暂不接**。
 - **产量** = `amt × IDmult`（YG 2026-11-28 取消旧版 `ADL_TICKS=2.5 × ADL_SPEED=1` 固定速度；**不吃 Tickspeed**）。
 - **链式生产**：ID8→ID7→…→ID1→Infinity Power（`player.inf.power`）；同一 tick 先算完增量再统一累加，避免连锁加速。
 - **AD 倍率**：8 个 `ADL_A<n>Dmult` 的乘除步末尾都乘 `ADL_powerMult() = max(1,power)^4`；power=0 时 ×1，不影响既有数值。
@@ -254,7 +254,17 @@ NG 点只增不减 → 里程碑永久。
   - IU3.2 `Startcost − 1.5` → DB / TB / G 三个 cost 的起点。
   - IU3.3 `本次可获无限次数 × 1%` / 秒 → `inf.update(diff)`。
 - **未实装依赖**：`ch` 层仍是占位 → `ADL_completedChallenges()` 恒 0（IU2.2 暂 ×1）；`ADL_infTimesGain()` 暂固定 1（IU3.3 暂 +0.01/s）。等挑战实装后再接。
-- **命名坑**：自检禁止 `ADL_*Bonus` / `ADL_*Reduction` 这类「变化项包函数」命名；被多处复用的共用量改叫 `ADL_iu13TBExtra()` / `ADL_iu32StartCut()`。
+- **命名（v0.1.39 起）**：写法自检已取消 `ADL_*Bonus` / `ADL_*Reduction` 命名禁令；当时为绕禁令改的 `ADL_iu13TBExtra()` / `ADL_iu32StartCut()` 保留不回退。
+
+### 2.7 复制品 Rep（v0.1.41，数值照旧版 v0.1.20）
+
+- **资源**：`player.rep.points`（初值 **1**）、`player.rep.timer`（秒累加器）；两条升级花 IP，`buyable id 11 / 12`（新版口径 `effPcs = pricePcs = pcs`，**不照旧版双字段 effectPcs**）。
+- **间隔** = `2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs` 秒；**能力** = `1 + pcs/100`；每间隔秒 `Rep 数量 × 能力`（`ADL_repTick(diff)` 在 `a.update()` 驱动，与旧版同）。
+- **价格**：RepU1 = `10^(50 + 20×pcs + (pcs÷10)^2)`；RepU2 = `10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)`。
+- **Rep 倍率** = `(1 + lg(1+Rep))^3`，乘进 `ADL_idMult(i)`（每个 ID 的倍率）。
+- **重置**：无限重置清 Rep 数量与计时、等级保留；旧版 IC6「保留 Rep」与 IC7「升级反转/加速」分支因 `ic` 层占位**暂不接**。NG 重置按重建版既有「除 stat/pu/ng 外全清」→ Rep 也清（与旧版 row 层级不同，属重建版既定规则）。
+- **三处暂未接**：IC6C 的 AD 倍率 `Rep^0.5`、power 指数 4→2、IC7 反转与加速；等 `ic` 实装后再补。
+- 函数：`ADL_repAmt()` / `ADL_repCost(id)` / `ADL_repInterval()` / `ADL_repPower()` / `ADL_repMult()` / `ADL_repTick(diff)` / `ADL_buyRep(id)`。
 
 ## 3.5 原生函数使用清单（v0.1.16 全量审查）
 
@@ -344,6 +354,7 @@ NG 点只增不减 → 里程碑永久。
 | Nerf1.1 倍率（Basecost 放大） | `ADL_nerf11Mult(i)`（= (2+序号²)^(1+NG点)；未达里程碑 ×1） | core.js NG 段 |
 | Nerf1.2 IP 收益 | `ADL_infIPGain()`；常量 `ADL_INF_IPGainBase`(300) · `ADL_INF_IPGainNGCoef`(20) | core.js NG 段 |
 | IP 点数 / 收益 / 门槛 / 范围 / 执行 | `ADL_infPoints()` · `ADL_infGain()` · `ADL_canInf()` · `ADL_onInfPrestige()` · `ADL_doInfReset()`（转发） | core.js 无限段 |
+| 复制品数量 / 价格 / 间隔 / 能力 / 倍率 / tick / 购买 | `ADL_repAmt()` · `ADL_repCost(id)` · `ADL_repInterval()` · `ADL_repPower()` · `ADL_repMult()` · `ADL_repTick(diff)` · `ADL_buyRep(id)` | core.js 复制品段 |
 | PU 显示名映射（id → 显示名） | `ADL_PU_DISPLAY_NAMES` · `ADL_puDisplayName(id)` | core.js PU 段 |
 | 初始反物质 / 离线时长 | `modInfo.initialStartPoints` / `offlineLimit` | `js/mod.js:24–25` |
 
@@ -371,7 +382,7 @@ NG 点只增不减 → 里程碑永久。
 | 快捷键说明（M） | `row1.js:55–62` |
 | 反物质层「说明」页整页 | `js/layers/ui-text.js:61` `ADL_ui_text_a()` |
 | 侧边栏四层说明（Stat/Auto/NG/PU） | `ui-text.js:19 / 27 / 38 / 50` |
-| 树层说明（C/I/Rep/IC） | `ui-text.js:111 / 121 / 130 / 139` |
+| 树层说明（C/I/Rep/IC） | `ui-text.js` 的 `ADL_ui_text_c/inf/rep/ic()`；Rep 说明页已写全公式 |
 | 统计页（反物质/每秒/游玩时间） | `js/layers/side.js:41–43` |
 | 统计页倍速区（按钮 11–18 + 文案 + 快捷键） | `js/layers/side.js` 的 stat 层 `clickables` / `hotkeys` / `tabFormat` |
 | 反物质页「测试倍速」提示（值 ≠ 1 才显示） | `js/layers/row1.js` 的 a 层主页数据行 |
@@ -399,7 +410,7 @@ NG 点只增不减 → 里程碑永久。
 
 ## 4. 已知问题 / 待办
 
-- **等 YG 给下一批内容**：挑战清单（C）、复制品（Rep）、无限挑战（IC）、自动化开关（Auto）。
+- **等 YG 给下一批内容**：挑战清单（C）、无限挑战（IC）、自动化开关（Auto）。复制品（Rep）已按旧版实装。
 - **无限层还差 YG 一块**：IP 的用途（现只累计显示）；门槛已给（AM ≥ 1.79e308）。
 - **NG 这条链还差 YG 两块**：① PU1.1 / PU1.2 的价格与效果（现为占位卡，`cost = Infinity`）；② 后续 NG 点里程碑档位（现只有 1 点这一档）。
 - **Nerf1.2 已接上**：`ADL_infIPGain()` 就是无限层的 IP 收益公式（`ADL_infGain()` 转发）；无限重置与门槛均已实装，IP 用途仍待 YG。
@@ -462,7 +473,7 @@ NG 点只增不减 → 里程碑永久。
 | `js/layers/ui-text.js` | 各层「说明」页公式文字 `ADL_ui_text_<层id>` |
 | `js/layers/side.js` | **侧边栏层**：统计 `stat` / 自动化 `auto` / 新游戏 `ng` / 永久升级 `pu` |
 | `js/layers/row1.js` | 树第 1 行：反物质 `a`（AM）/ 挑战 `ch`（C） |
-| `js/layers/row2.js` | 树第 2 行：无限 `inf`（I）/ 复制品 `rep`（Rep）/ 无限挑战 `ic`（IC） |
+| `js/layers/row2.js` | 树第 2 行：无限 `inf`（I）/ 复制品 `rep`（Rep，v0.1.41 实装）/ 无限挑战 `ic`（IC） |
 | `js/layers/row3.js` | 树第 3 行（未定，空文件） |
 | `js/tree.js` | `layoutInfo` + `tree-tab`；**必须留 modFiles 最后** |
 | `js/mod.js` | `modInfo` / `modFiles` / 版本号 / `getPointGen` / `fixOldSave` |

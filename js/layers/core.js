@@ -1409,6 +1409,12 @@ function ADL_onInfPrestige(gain) {
 	// ID 等级保留（layerDataReset("a") 不动 inf 层）；数量回到价格次数、Infinity Power 清零（照旧版）
 	player.inf.power = new Decimal(0)
 	for (let i = 1; i <= 8; i++) ADL_idSetAmt(i, ADL_pcs("inf", 20 + i))
+
+	// 复制品：旧版默认在无限重置时清数量与计时（升级等级保留）；IC6 保留分支因 ic 占位暂不接
+	if (player.rep) {
+		player.rep.points = new Decimal(0)
+		player.rep.timer = 0
+	}
 }
 
 // 兼容入口：老代码 / sim 里的 ADL_doInfReset() 转发到引擎原生 doReset("inf")，
@@ -1423,9 +1429,8 @@ function ADL_doInfReset() {
 // 无限维度 / Infinity Dimensions / ID1–ID8（数值照旧版 v0.1.20，写法按新版）
 //   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 照旧版表。
 //   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
-//   · 效果 = MultpP^effPcs
-//       旧版还乘 (1+log10(1+Rep))^3 与 IC1/IC8 奖励因子；重建版 rep / ic 仍是占位层（无数值、无完成状态），
-//       所以那些因子暂不接，等对应层实装后再补。数值本身在旧版 ui-text 留档。
+//   · 效果 = MultpP^effPcs × (1 + log10(1+Rep))^3（Rep 因子 v0.1.41 接入，数值照旧版）
+//       IC1 / IC8 奖励因子仍因 ic 层占位暂不接，等对应层实装后再补。
 //   · 产量 = amt × IDMult（YG 2026-11-28 定；不吃 Tickspeed）
 //   · 链式生产：ID8→ID7→…→ID1→Infinity Power（player.inf.power）
 //   · 购买：花 IP，价格次数 +1 且数量 +1；无限重置时等级保留、数量回到价格次数、power 清零。
@@ -1715,19 +1720,20 @@ function ADL_ID8mult() {
 	return v
 }
 
-// 无限维度倍率分发：1..8 → 各自的 IDMult 函数
+// 无限维度倍率分发：1..8 → 各自的 IDMult，再乘复制品倍率 (1+lg(1+Rep))^3（旧版数值，v0.1.41 接入）
 function ADL_idMult(i) {
+	let base = new Decimal(1)
 	switch (i) {
-		case 1: return ADL_ID1mult()
-		case 2: return ADL_ID2mult()
-		case 3: return ADL_ID3mult()
-		case 4: return ADL_ID4mult()
-		case 5: return ADL_ID5mult()
-		case 6: return ADL_ID6mult()
-		case 7: return ADL_ID7mult()
-		case 8: return ADL_ID8mult()
+		case 1: base = ADL_ID1mult(); break
+		case 2: base = ADL_ID2mult(); break
+		case 3: base = ADL_ID3mult(); break
+		case 4: base = ADL_ID4mult(); break
+		case 5: base = ADL_ID5mult(); break
+		case 6: base = ADL_ID6mult(); break
+		case 7: base = ADL_ID7mult(); break
+		case 8: base = ADL_ID8mult(); break
 	}
-	return new Decimal(1)
+	return base.times(ADL_repMult())
 }
 
 // 无限维度价格分发：1..8 → 各自的 IDcost 函数
@@ -1803,6 +1809,115 @@ function ADL_buyId(i) {
 	setBuyableAmount("inf", id, ADL_pcs("inf", id).add(1))
 	ADL_idSetAmt(i, ADL_idAmt(i).add(1))
 	updateBuyableTemp("inf")
+	return true
+}
+
+// ============================================================
+// 复制品 / Replicanti / Rep（数值照旧版 v0.1.20，写法按新版四类口径 + 三段式）
+//   · 资源 = player.rep.points（初值 1）；player.rep.timer = 秒累加器
+//   · 两条升级花 IP：11 = 复制间隔（间隔 ×0.95^pcs），12 = 复制能力（能力 = 1 + pcs%）
+//   · 价格：11 = 10^(50 + 20×pcs + (pcs÷10)^2)；12 = 10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)
+//   · 间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs
+//   · 能力 = 1 + pcs/100；每 interval 秒 Rep 数量 × 能力
+//   · Rep 倍率 = (1 + lg(1+Rep))^3，乘进每个 ID 的倍率（ADL_idMult）
+//   · 无限重置清 Rep 数量与计时（等级保留）；IC6 保留分支因 ic 层占位暂不接
+// ============================================================
+
+const ADL_REP_INTERVAL_ID = 11
+const ADL_REP_POWER_ID = 12
+
+function ADL_repAmt() {
+	if (!player.rep || player.rep.points === undefined) return new Decimal(1)
+	return new Decimal(player.rep.points)
+}
+
+// 价格（花 IP）：指数按三段式构造，有底数的幂全归乘除步
+function ADL_repCost(id) {
+	const pcs = ADL_pricePcs("rep", id)
+
+	// —— 第一步：加减（指数的常数项 + 线性项）——
+	const expBase = id === ADL_REP_INTERVAL_ID
+		? new Decimal(50).add(pcs.times(20))
+		: new Decimal(50).add(pcs.times(10))
+
+	// —— 第二步：乘除（(pcs÷10)^n 与 10^指数 都归乘除）——
+	const divPart = pcs.div(10)
+	const tail = id === ADL_REP_INTERVAL_ID
+		? divPart.pow(2)
+		: new Decimal(0.2).times(divPart.pow(1.5))
+	const exp = expBase.add(tail)
+	const v = new Decimal(10).pow(exp)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// 复制间隔（秒）= 2 × (1+0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs
+function ADL_repInterval() {
+	const lr = new Decimal(1).add(ADL_repAmt()).log10()
+
+	// —— 第一步：加减 ——
+	const base = new Decimal(1).add(lr.times(0.01))
+
+	// —— 第二步：乘除（有底数的幂全在这里）——
+	const v = new Decimal(2).times(base)
+		.times(new Decimal(2).pow(lr.div(500)))
+		.times(new Decimal(0.95).pow(ADL_effPcs("rep", ADL_REP_INTERVAL_ID)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// 复制能力 = 1 + pcs/100
+function ADL_repPower() {
+	// —— 第一步：加减 ——
+	const v = new Decimal(1).add(ADL_effPcs("rep", ADL_REP_POWER_ID).div(100))
+
+	// —— 第二步：乘除 ——
+	// 暂无
+
+	// —— 第三步：乘方 ——
+	// 暂无
+
+	return v
+}
+
+// 复制品倍率 = (1+lg(1+Rep))^3，乘进每个 ID 的倍率
+function ADL_repMult() {
+	// —— 第一步：加减 ——
+	const base = new Decimal(1).add(new Decimal(1).add(ADL_repAmt()).log10())
+
+	// —— 第二步：乘除（有底数的幂归乘除）——
+	const v = base.pow(3)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// 每 interval 秒 Rep 数量 × 能力（guard 防止极端小间隔死循环）
+function ADL_repTick(diff) {
+	if (!player.rep) return
+	player.rep.timer = (player.rep.timer || 0) + diff
+	let guard = 0
+	const interval = ADL_repInterval().toNumber()
+	while (player.rep.timer >= interval && guard++ < 1000) {
+		player.rep.timer -= interval
+		player.rep.points = ADL_repAmt().times(ADL_repPower())
+	}
+	if (guard >= 1000) player.rep.timer = 0
+}
+
+// 买复制品升级：花 IP → pcs +1（新版口径 effPcs = pricePcs = pcs，不照旧版双字段）
+function ADL_buyRep(id) {
+	if (id !== ADL_REP_INTERVAL_ID && id !== ADL_REP_POWER_ID) return false
+	const cost = ADL_repCost(id)
+	if (!player.rep || !player.inf || !player.inf.points || player.inf.points.lt(cost)) return false
+	player.inf.points = player.inf.points.sub(cost)
+	setBuyableAmount("rep", id, ADL_pcs("rep", id).add(1))
+	updateBuyableTemp("rep")
 	return true
 }
 

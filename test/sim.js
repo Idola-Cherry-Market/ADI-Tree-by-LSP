@@ -764,6 +764,7 @@ if (gameLayers.length === 0) {
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[33] = new Decimal(0);
   // ⑯ 无限维度 ID1–ID8（数值照旧版 v0.1.20，写法按新版四类口径）
+  p.rep.points = new Decimal(0);   // 隔离复制品倍率：Rep=0 → repMult=1，下面只测 ID 自身
   const ID_TABLE = [
     { mult: 15, start: "1e4",   base: "1e2",  scale: 4 },
     { mult: 20, start: "1e7",   base: "1e3",  scale: 10 },
@@ -818,6 +819,57 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_infPower().sub(4).abs().lt(1e-6)) {
     fails.push("ID1 产 power 应为 4×1=4，实为 " + sandbox.ADL_infPower().toString());
   }
+
+  // ⑰ 复制品 Rep（数值照旧版 v0.1.20；新版口径 effPcs = pricePcs = pcs）
+  p.rep.points = new Decimal(1);
+  p.rep.timer = 0;
+  p.rep.buyables[11] = new Decimal(0);
+  p.rep.buyables[12] = new Decimal(0);
+  if (!sandbox.ADL_repAmt().eq(1)) fails.push("复制品初值应为 1");
+  if (!sandbox.ADL_repCost(11).eq(new Decimal(10).pow(50))) fails.push("RepU1 首价应为 10^50");
+  if (!sandbox.ADL_repCost(12).eq(new Decimal(10).pow(50))) fails.push("RepU2 首价应为 10^50");
+  p.rep.buyables[11] = new Decimal(1);
+  p.rep.buyables[12] = new Decimal(1);
+  const rc11 = new Decimal(10).pow(new Decimal(50).add(20).add(new Decimal(0.1).pow(2)));
+  const rc12 = new Decimal(10).pow(new Decimal(50).add(10).add(new Decimal(0.2).times(new Decimal(0.1).pow(1.5))));
+  if (!sandbox.ADL_repCost(11).sub(rc11).abs().lt(rc11.times(1e-12))) fails.push("RepU1 pcs=1 价格应为 " + rc11.toString());
+  if (!sandbox.ADL_repCost(12).sub(rc12).abs().lt(rc12.times(1e-12))) fails.push("RepU2 pcs=1 价格应为 " + rc12.toString());
+  // 间隔：2 × (1+0.01×lg2) × 2^(lg2/500) × 0.95^1；能力 = 1.01
+  const repLr = new Decimal(2).log10();
+  const repIv = new Decimal(2).times(new Decimal(1).add(repLr.times(0.01)))
+    .times(new Decimal(2).pow(repLr.div(500))).times(new Decimal(0.95));
+  if (!sandbox.ADL_repInterval().sub(repIv).abs().lt(repIv.times(1e-12))) fails.push("Rep 间隔公式不符，实为 " + sandbox.ADL_repInterval().toString());
+  if (!sandbox.ADL_repPower().sub(1.01).abs().lt(1e-12)) fails.push("Rep 能力应为 1.01，实为 " + sandbox.ADL_repPower().toString());
+  // Rep 倍率接进 ID：ID6 一级 40 × (1+lg2)^3
+  const repMult = new Decimal(1).add(new Decimal(2).log10()).pow(3);
+  if (!sandbox.ADL_repMult().sub(repMult).abs().lt(repMult.times(1e-12))) fails.push("Rep 倍率应为 (1+lg2)^3");
+  p.inf.buyables[26] = new Decimal(1);
+  if (!sandbox.ADL_idMult(6).sub(new Decimal(40).times(repMult)).abs().lt(1e-9)) fails.push("ID6 倍率应乘 Rep 因子");
+  p.inf.buyables[26] = new Decimal(0);
+  // tick：能力 2（pcs12=100），跑一个间隔秒 → 数量 1 × 2
+  p.rep.buyables[11] = new Decimal(0);
+  p.rep.buyables[12] = new Decimal(100);
+  p.rep.timer = 0;
+  sandbox.ADL_repTick(sandbox.ADL_repInterval().toNumber());
+  if (!sandbox.ADL_repAmt().sub(2).abs().lt(1e-9)) fails.push("Rep tick 后数量应为 2，实为 " + sandbox.ADL_repAmt().toString());
+  // 购买：花 IP、pcs +1
+  p.inf.points = new Decimal("1e60");
+  const repIpBefore = sandbox.ADL_infPoints();
+  if (!sandbox.ADL_buyRep(11)) fails.push("IP 充足时应能买 RepU1");
+  if (!p.rep.buyables[11].eq(1)) fails.push("买 RepU1 后 pcs 应为 1");
+  if (!sandbox.ADL_infPoints().eq(repIpBefore.sub(new Decimal(10).pow(50)))) fails.push("买 RepU1 应扣 10^50 IP");
+  // 无限重置：清数量与计时，等级保留
+  // 先把 IP 降回小值：1e60 + 个位数收益会被 Decimal 精度吞掉，后面「IP 应增加」的断言会假失败
+  p.inf.points = new Decimal(0);
+  p.rep.timer = 3;
+  p.points = new Decimal("1.79e308");
+  sandbox.ADL_doInfReset();
+  if (!sandbox.ADL_repAmt().eq(0)) fails.push("无限重置应清复制品数量");
+  if (p.rep.timer !== 0) fails.push("无限重置应清复制品计时");
+  if (!p.rep.buyables[11].eq(1) || !p.rep.buyables[12].eq(100)) fails.push("无限重置应保留复制品升级等级");
+  p.rep.buyables[11] = new Decimal(0);
+  p.rep.buyables[12] = new Decimal(0);
+  p.rep.points = new Decimal(0);
 
   // powerMult = max(1,power)^4，且乘进 AD 倍率
   p.inf.power = new Decimal(0);

@@ -74,6 +74,7 @@ addLayer("a", {
 		ADL_trackMaxPoints()     // 历史最高反物质（PU1.2 与统计页用；先记，避免把保底补的钱算进历史）
 		ADL_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
 		ADL_produceDims(diff)
+		ADL_repTick(diff)        // 复制品 tick：每 interval 秒数量 × 复制能力（旧版同在 AM 层 update 驱动）
 	},
 
 	buyables: Object.assign(ADL_DIM_BUYABLES, {

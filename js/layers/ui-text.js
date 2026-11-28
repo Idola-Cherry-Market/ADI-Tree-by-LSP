@@ -161,7 +161,7 @@ function ADL_ui_text_inf() {
 	return '<div class="side-note">' +
 		"<h3>无限（I）</h3>" +
 		"<b>重置</b>：反物质层（AM）的所有内容 —— 8 个维度的购买次数与生产累积、Tkspd、DS、DB、星系，反物质归 0。<br>" +
-		"<b>不重置</b>：挑战层（C）；复制品 / 无限挑战 / PU / NG 也一概不动。<br>" +
+		"<b>不重置</b>：挑战层（C）/ 无限挑战 / PU / NG；复制品（Rep）数量与计时清空、升级等级保留。<br>" +
 		"重置后反物质归 0，下一 tick 由保底补回 1 个 A1D 的价钱。<br><br>" +
 		"<b>收益（IP）</b><br>" +
 		"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
@@ -171,7 +171,7 @@ function ADL_ui_text_inf() {
 		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
 		"IDmult = MultpP^effPcs；产量 = amt × IDmult（不吃 Tickspeed）<br>" +
 		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^4<br>" +
-		"8 组数值照旧版；旧版还乘 Rep / IC 奖励因子，重建版对应层仍是占位 → 暂不接。<br>" +
+		"8 组数值照旧版；Rep 倍率 (1+lg(1+Rep))^3 已接入；IC 奖励因子因 IC 层占位暂不接。<br>" +
 		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br><br>" +
 		"<b>重置门槛</b>：当前反物质 ≥ 1.79e308。<br>" +
 		"<b>显示条件</b>：达成「1 NG 点」里程碑后，本层才出现在树上。<br>" +
@@ -181,10 +181,15 @@ function ADL_ui_text_inf() {
 
 function ADL_ui_text_rep() {
 	return '<div class="side-note">' +
-		"<h3>复制品（Rep）</h3>" +
-		"暂无内容。<br>" +
-		"待 YG 给定：复制间隔 / 复制能力公式、<br>" +
-		"升级项价格与效果、复制品参与的计算。" +
+		"<h3>复制品层 · 机制效果公式</h3>" +
+		"<span style='font-size:12px;opacity:.7'>Rep = 复制品数量；pcs = 购买次数（新版口径 effPcs = pricePcs = pcs）。数值照旧版 v0.1.20。</span><br><br>" +
+		"<b>复制间隔</b> = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)÷500) × 0.95^pcs 秒<br>" +
+		"<b>复制能力</b> = 1 + pcs÷100；每间隔秒 Rep 数量 × 复制能力<br>" +
+		"<b>复制品倍率</b> = (1 + lg(1+Rep))^3，乘进每个 ID 的倍率<br><br>" +
+		"<b>【复制品升级 · 花 IP】</b><br>" +
+		"RepU1（复制间隔）效果 = 间隔 × 0.95^pcs；价格 = 10^(50 + 20×pcs + (pcs÷10)^2)<br>" +
+		"RepU2（复制能力）效果 = 1 + pcs÷100；价格 = 10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)<br><br>" +
+		"<i>初始 1 个复制品。无限重置清空数量与计时、升级等级保留。旧版 IC6/IC7 相关分支因 IC 层占位暂未接。</i>" +
 		"</div>"
 }
 

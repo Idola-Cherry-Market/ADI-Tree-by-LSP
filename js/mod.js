@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.40",
+	num: "0.1.41",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.41</h3><br>
+		- 复制品 Rep 实装（数值照旧版 v0.1.20、写法按新版四类口径+三段式）：初值 1，两条升级花 IP；间隔 2×(1+0.01×lg(1+Rep))×2^(lg(1+Rep)/500)×0.95^pcs，能力 1+pcs/100，每间隔秒数量×能力。<br>
+		- 价格 RepU1 = 10^(50+20×pcs+(pcs÷10)^2)、RepU2 = 10^(50+10×pcs+0.2×(pcs÷10)^1.5)；Rep 倍率 (1+lg(1+Rep))^3 接进 ID 倍率。<br>
+		- 无限重置清 Rep 数量与计时、等级保留；IC6/IC7 分支因 IC 层占位暂不接。sim 加价格/间隔/能力/倍率/tick/购买/重置断言；三关与浏览器实测通过。<br>
 	<h3>v0.1.40</h3><br>
 		- 无限维度产量按 YG 定：「效果就是 IDMult」，删除旧版 ADL_prodFactor() 带来的固定 ×2.5；产量 = amt × IDMult（仍不吃 Tickspeed）。<br>
 		- 界面 tooltip「效果 = IDMult = MultpP^effPcs」、主页/说明/文档同步；sim 链式生产断言按新值重算。<br>
