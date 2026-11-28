@@ -367,7 +367,7 @@ function ADL_fullReset() {
 // 已定：
 //   · A1D 生产反物质；A2D→A1D … A8D→A7D（每个维度只生产前一个）
 //   · 8 个维度的产量都 × 计数频率（Tkspd）
-//   · 价格：A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs / 5)^1.7)
+//   · 价格：A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs / 5)^2)
 //     其中 costpcs = 价格购买数（pricePcs，就是 ADL_pricePcs("a", 该维度按钮 id)）
 //   · 每个维度的每一项都单独设常量 + 单独的价格函数，不共用参数表
 // ============================================================
@@ -437,16 +437,16 @@ const ADL_A1D_Startcost = new Decimal(10)
 const ADL_A1D_Basecost = new Decimal("1e2")
 const ADL_A1D_Basescale = new Decimal(2)
 
-// A1Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs/5)^1.7)
+// A1Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs/5)^2)
 function ADL_A1Dcost() {
 	const costpcs = ADL_pricePcs("a", 11)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A1D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A1D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(1)).pow(costpcs))   // C5B：Basecost ×0.95
-	v = v.times(ADL_A1D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_A1D_Basescale.pow(costpcs.div(5).pow(2)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 	v = v.div(ADL_ch10CostDiv(1))   // C10C：ADcost ÷ DBMult^2
 
@@ -497,9 +497,9 @@ function ADL_A2Dcost() {
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A2D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A2D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(2)).pow(costpcs))   // C5B：Basecost ×0.95
-	v = v.times(ADL_A2D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_A2D_Basescale.pow(costpcs.div(5).pow(2)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 	v = v.div(ADL_ch10CostDiv(2))   // C10C：ADcost ÷ DBMult^2
 
@@ -550,9 +550,9 @@ function ADL_A3Dcost() {
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A3D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A3D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(3)).pow(costpcs))   // C5B：Basecost ×0.95
-	v = v.times(ADL_A3D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_A3D_Basescale.pow(costpcs.div(5).pow(2)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 	v = v.div(ADL_ch10CostDiv(3))   // C10C：ADcost ÷ DBMult^2
 
@@ -603,9 +603,9 @@ function ADL_A4Dcost() {
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A4D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A4D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(4)).pow(costpcs))   // C5B：Basecost ×0.95
-	v = v.times(ADL_A4D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_A4D_Basescale.pow(costpcs.div(5).pow(2)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 	v = v.div(ADL_ch10CostDiv(4))   // C10C：ADcost ÷ DBMult^2
 
@@ -656,9 +656,9 @@ function ADL_A5Dcost() {
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A5D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A5D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(5)).pow(costpcs))   // C5B：Basecost ×0.95
-	v = v.times(ADL_A5D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_A5D_Basescale.pow(costpcs.div(5).pow(2)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 	v = v.div(ADL_ch10CostDiv(5))   // C10C：ADcost ÷ DBMult^2
 
@@ -709,9 +709,9 @@ function ADL_A6Dcost() {
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A6D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A6D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(6)).pow(costpcs))   // C5B：Basecost ×0.95
-	v = v.times(ADL_A6D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_A6D_Basescale.pow(costpcs.div(5).pow(2)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 	v = v.div(ADL_ch10CostDiv(6))   // C10C：ADcost ÷ DBMult^2
 
@@ -762,9 +762,9 @@ function ADL_A7Dcost() {
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A7D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A7D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(7)).pow(costpcs))   // C5B：Basecost ×0.95
-	v = v.times(ADL_A7D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_A7D_Basescale.pow(costpcs.div(5).pow(2)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 	v = v.div(ADL_ch10CostDiv(7))   // C10C：ADcost ÷ DBMult^2
 
@@ -815,9 +815,9 @@ function ADL_A8Dcost() {
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_A8D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A8D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(8)).pow(costpcs))   // C5B：Basecost ×0.95
-	v = v.times(ADL_A8D_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_A8D_Basescale.pow(costpcs.div(5).pow(2)))
 	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
 	v = v.div(ADL_ch10CostDiv(8))   // C10C：ADcost ÷ DBMult^2
 
@@ -912,16 +912,16 @@ function ADL_tsMult() {
 	return v
 }
 
-// Tkspd 价格 = Startcost × Basecost^costpcs × Basescale^((costpcs/5)^1.7)
+// Tkspd 价格 = Startcost × Basecost^costpcs × Basescale^((costpcs/5)^2)
 function ADL_tsCost() {
 	const costpcs = ADL_pricePcs("a", 31)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
 	let v = new Decimal(0).add(ADL_Tkspd_Startcost)
 
-	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_Tkspd_Basecost.times(ADL_nerf11TsMult()).pow(costpcs))   // Nerf1.1：TS Basecost ×3^(0.5+0.5×NG点)
-	v = v.times(ADL_Tkspd_Basescale.pow(costpcs.div(5).pow(1.7)))
+	v = v.times(ADL_Tkspd_Basescale.pow(costpcs.div(5).pow(2)))
 	v = v.times(ADL_iu31Effect())   // IU3.1：价格 ÷(log10(100+AM))^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
@@ -1309,14 +1309,14 @@ function ADL_autoTick(diff) {
 //   · 生效：ADMult × DBMult（8 个维度的倍率全部乘上，见各 ADL_A<n>Dmult）
 //   · 花费：**A8D**（不是反物质）。数量 ≥ DBcost 才能买
 //   · 价格：DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
-//       线性项与平方项都用**价格购买数**（pricePcs），按 YG 修订
+//       线性项与平方项都用**价格购买数**（pricePcs）；Scalebase 0.1
 // ============================================================
 
 const ADL_DB_BUYABLE_ID = 32          // 购买项 id（与 Tkspd 的 31 同一行）
 const ADL_DB_MultpP = new Decimal(2.5)
 const ADL_DB_Startcost = new Decimal(1)
 const ADL_DB_Basecost = new Decimal(1.2)
-const ADL_DB_Scalebase = new Decimal(0.05)
+const ADL_DB_Scalebase = new Decimal(0.1)
 
 // DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
 function ADL_dbCost() {
@@ -1418,7 +1418,7 @@ function ADL_buyDB() {
 //   · 保留：星系自己的购买次数、反物质
 //   · 花费：**A8D**（与 DB 同）；A8D 数量 ≥ Gcost 才能买
 //   · 价格：Gcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
-//       1 + 3 × costpcs + (1 + 0.2 × costpcs)^2  (Startcost 5 / Basecost 3 / Scalebase 0.2)
+//       1 + 3 × costpcs + (1 + 0.4 × costpcs)^2  (Startcost 5 / Basecost 3 / Scalebase 0.4)
 //       两项都用**价格购买数**（与 DB 同口径；当前 pricePcs = pcs，数值无差别）
 //   · 效果（没有 MultpP）：
 //       Geffect1 = 0.01 × G^1.25
@@ -1430,7 +1430,7 @@ function ADL_buyDB() {
 const ADL_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32 DB / 33 星系）
 const ADL_G_Startcost = new Decimal(5)
 const ADL_G_Basecost = new Decimal(3)
-const ADL_G_Scalebase = new Decimal(0.2)
+const ADL_G_Scalebase = new Decimal(0.4)
 const ADL_G_Eff1Coef = new Decimal(0.01)   // Geffect1 的系数
 const ADL_G_Eff1Exp = new Decimal(1.25)    // Geffect1 的指数
 const ADL_G_Eff2Base = new Decimal(1.01)   // Geffect2 的底数
@@ -1533,7 +1533,7 @@ function ADL_buyG() {
 //   · 解锁：达成「1 NG 点」里程碑后才出现（ADL_ngMilestone1()）
 //   · 花费：**A8D**（数量 ≥ TBcost），与 DB / 星系同一套重置价格公式
 //       TBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
-//       Startcost 2 / Basecost 2 / Scalebase 0.1
+//       Startcost 2 / Basecost 2 / Scalebase 0.2
 //   · 重置范围：**DB 及 DB 之前的一切** —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB 次数、反物质归 0；
 //       保留 TB 自己、星系、献祭次数。→ 层级顺序：DS < DB < TB < 星系
 //   · **会被星系（G）重置**（G 的重置范围含 TB）
@@ -1546,7 +1546,7 @@ function ADL_buyG() {
 const ADL_TB_BUYABLE_ID = 34          // 购买项 id（页面排在 DB 32 与星系 33 之间）
 const ADL_TB_Startcost = new Decimal(2)
 const ADL_TB_Basecost = new Decimal(2)
-const ADL_TB_Scalebase = new Decimal(0.1)
+const ADL_TB_Scalebase = new Decimal(0.2)
 const ADL_TB_Eff1Coef = new Decimal(4)     // 第一效果系数
 const ADL_TB_Eff2Coef = new Decimal(12)    // 第二效果系数
 const ADL_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数

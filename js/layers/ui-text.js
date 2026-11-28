@@ -93,7 +93,7 @@ function ADL_ui_text_a() {
 		"<b>Tkspd（计数频率）</b><br>" +
 		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
 		"Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效购买数 + TB效果)<br>" +
-		"Tkspdcost = 1 × 20^costpcs × 2.5^((costpcs ÷ 5)^1.7)<br><br>" +
+		"Tkspdcost = 1 × 20^costpcs × 2.5^((costpcs ÷ 5)^2)<br><br>" +
 		"<b>数量</b><br>" +
 		"A[n]D数量 = A[n]Deffpcs + 上一维度生产出来的数量<br>" +
 		"<br>" +
@@ -102,17 +102,17 @@ function ADL_ui_text_a() {
 		"A(n)D→A(n−1)D = A(n)D数量 × A(n)Dmult × Tkspd<br>" +
 		"（同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速）<br><br>" +
 		"<b>价格</b><br>" +
-		"A[n]Dcost = Startcost × (Basecost × Nerf1.1倍率)^costpcs × Basescale^((costpcs ÷ 5)^1.7)<br>" +
+		"A[n]Dcost = Startcost × (Basecost × Nerf1.1倍率)^costpcs × Basescale^((costpcs ÷ 5)^2)<br>" +
 		"Nerf1.1倍率 = AD (5 × 2^序号)^(0.5 + 0.5 × NG点)、Tickspeed 3^(0.5 + 0.5 × NG点)（里程碑后生效，未生效 = ×1）<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
 		"<b>维度提升（DB）</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +
 		"重置维度 / Tkspd / DS / 反物质；保留 DB / TB / 星系次数<br>" +
 		"DBMult = 2.5^effpcs<br>" +
-		"DBcost = 1 + 1.2 × costpcs + (1 + 0.05 × costpcs)^2<br><br>" +
+		"DBcost = 1 + 1.2 × costpcs + (1 + 0.1 × costpcs)^2<br><br>" +
 		"<b>计数频率强化（TB）</b>　<b>解锁：1 NG 点里程碑</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ TBcost 才能买<br>" +
-		"TBcost = 2 + 2 × costpcs + (1 + 0.1 × costpcs)^2<br>" +
+		"TBcost = 2 + 2 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
 		"重置：<b>DB 及 DB 之前</b><br>" +
 		"会被<b>星系</b>重置<br>" +
 		"　第一效果 = 4 × TB有效购买数<br>" +
@@ -120,7 +120,7 @@ function ADL_ui_text_a() {
 		"　按钮上显示两者之和（总效果）<br><br>" +
 		"<b>星系（G）</b><br>" +
 		"花费：A8D；重置之前所有内容（含 TB）<br>" +
-		"Gcost = 5 + 3 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
+		"Gcost = 5 + 3 × costpcs + (1 + 0.4 × costpcs)^2<br>" +
 		"Geffect1 = 0.01 × G^1.25（加进 Tkspd 的底数）<br>" +
 		"Geffect2 = 1.01^G（再乘一次）" +"<br><br>" +
 		"<b>保底</b><br>" +

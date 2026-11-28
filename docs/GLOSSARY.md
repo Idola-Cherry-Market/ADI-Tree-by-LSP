@@ -55,7 +55,7 @@
 |---|---|---|---|---|---|
 | 维度献祭 | Dimensional Sacrifice | DS | 反物质 `a` | A1D–A7D 的**生产累积**（购买次数保留，数量降到 effPcs） | `DSMult = (log10(A1D数量) ÷ 7)^2`，乘在 A8D 倍率上 |
 | 维度提升 | Dimension Boost | DB | 反物质 `a` | 所有维度（购买次数+生产累积）、Tkspd、反物质（归 0）、DSMult（归 1）；保留 DB / TB / 星系次数与 dsCount | 花费 **A8D**；`DBMult = 2.5^effpcs`，乘在**所有**维度倍率上 |
-| 计数频率强化 | Tickspeed Boost | TB | 反物质 `a` | **DB 及 DB 之前的一切**：维度（购买次数+生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数 | 花费 **A8D**；`TBcost = 2 + 2×costpcs + (1 + 0.1×costpcs)^2`；效果加在 **Tkspd 有效购买数**上：第一效果 `4×TB`、第二效果 `12×TB^0.75`；**NG1 解锁**；被星系重置 |
+| 计数频率强化 | Tickspeed Boost | TB | 反物质 `a` | **DB 及 DB 之前的一切**：维度（购买次数+生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数 | 花费 **A8D**；`TBcost = 2 + 2×costpcs + (1 + 0.2×costpcs)^2`；效果加在 **Tkspd 有效购买数**上：第一效果 `4×TB`、第二效果 `12×TB^0.75`；**NG1 解锁**；被星系重置 |
 | 星系 | Galaxy | G | 反物质 `a` | 所有维度、Tkspd、DS（归 1）、DB（归 0）、**TB（归 0）**、反物质（归 0） | 花费 **A8D**；`Geffect1 = 0.01×G^1.25`、`Geffect2 = 1.01^G`，只抬 Tkspd 底数（无 MultpP） |
 | 保底 | Anti-stall | — | 反物质 `a` | 不重置 | 没有 A1D 又买不起 A1D 时，把反物质补到 1 个 A1D 的价格 |
 | 新游戏 | New Game | NG | 新游戏 `ng` | **除 stat / pu / ng / auto 以外的所有层**：反物质层全部内容（维度购买次数+生产累积、Tkspd、DS、DB、星系、反物质归 0）、挑战、无限、复制品、无限挑战 | 不花资源；每次 **+1 NG 点** |
@@ -217,7 +217,7 @@
 | `ADL_infTimes()` / `ADL_infTimesGain()` | 无限次数读数 / 本次可获无限次数（当前固定 1，挑战未实装） | `js/layers/core.js` |
 | `ADL_completedChallenges()` | 已完成的普通挑战数（读 `player.ch.challenges`） | `js/layers/core.js` |
 | `ADL_iu11Effect()` … `ADL_iu33Effect()` | 9 个 IU 的效果/加数（未购买返回中性值）；IU1.3 为 `ADL_iu13TBExtra()`、IU3.2 为 `ADL_iu32StartCut()` | `js/layers/core.js` |
-| `ADL_tbCost()` | TB 价格 = `2 + 2×costpcs + (1 + 0.1×costpcs)^2` | `js/layers/core.js` |
+| `ADL_tbCost()` | TB 价格 = `2 + 2×costpcs + (1 + 0.2×costpcs)^2` | `js/layers/core.js` |
 | `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` | TB 第一效果 `4×TB` / 第二效果 `12×TB^0.75` / 两者之和（按钮显示的就是它） | `js/layers/core.js` |
 | `ADL_tsEffPcs()` | Tkspd 的效果指数 = 自己的 effPcs + TB 总效果 | `js/layers/core.js` |
 | `ADL_canBuyTB()` / `ADL_buyTB()` / `ADL_doTBReset()` | TB 判定（NG1 解锁 + A8D 够）/ 购买 / 重置（DB 及之前） | `js/layers/core.js` |
@@ -233,7 +233,7 @@
 **「乘方」步到底指什么（YG 2026-11-28 定稿，按「有没有底数」判断）**：
 
 - **任何拥有底数（以及稳定函数 / 变量作指数）的幂，都写在乘除处**。
-  例：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、`Basescale^((pcs÷5)^1.7)`、
+  例：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、`Basescale^((pcs÷5)^2)`、
   `2.5^effpcs`、`1.01^G`、`12×TB^0.75`、`0.01×G^1.25`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`。
 - **放在乘方处的幂没有底数 / 函数 / 变量，而是对整个最终结果生效**（`v = 某整体.pow(x)`）。
   **本项目目前没有这种公式，所以所有「第三步：乘方」都是空的。**

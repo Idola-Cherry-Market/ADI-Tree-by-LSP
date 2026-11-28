@@ -1,4 +1,4 @@
-# ADI-Tree-by-LSP · 常驻速览（v0.1.55）
+# ADI-Tree-by-LSP · 常驻速览（v0.1.56）
 
 > TMT 增量游戏。仓库 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
 > **本文件是给 AI 的常驻上下文（约 3k tokens）。** 完整交接文档在 `docs/HANDOFF-full.md`，只在下面「按需查阅」表指到的场景里读对应小节，**不要整份塞进上下文**。
@@ -65,7 +65,7 @@
 
 | 机制 | 触发 / 花费 | 重置范围 | 效果 |
 |---|---|---|---|
-| 维度 A1D–A8D | 反物质 `Startcost×Basecost^pricePcs×Basescale^((pricePcs/5)^1.7)` | — | 产量 = 数量 × ADMult × Tkspd；A(n)D 产 A(n−1)D；数量 = effPcs + 生产累积 |
+| 维度 A1D–A8D | 反物质 `Startcost×Basecost^pricePcs×Basescale^((pricePcs/5)^2)` | — | 产量 = 数量 × ADMult × Tkspd；A(n)D 产 A(n−1)D；数量 = effPcs + 生产累积 |
 | Tkspd (31) | 同上式（1 / 20 / 2.5） | — | 全维 × `Tkspd_upg_effect ^ Tkspd有效购买数` |
 | DS 献祭 | 有 A8D 且本次收益严格更高 | 清 `prod1–7`（**保留 pcs**） | A8D × `(log10(A1D数量)/7)^2`，初值 1 |
 | DB (32) | 花 A8D：`1+1.2p+(1+0.05p)^2` | 全维 + Tkspd + DS + 反物质（保留 DB / TB / 星系次数） | 全维 × `2.5^effpcs` |

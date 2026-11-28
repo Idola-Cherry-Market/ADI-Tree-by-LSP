@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.55",
+	num: "0.1.56",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.56</h3><br>
+		- AD / Tickspeed 价格 Basescale^((costpcs÷5)^1.7) 的指数改 ^2；DB / TB / G 的 ScaleBase ×2（0.05→0.1 / 0.1→0.2 / 0.2→0.4）。ID 价格仍为 ^1.7。<br>
 	<h3>v0.1.55</h3><br>
 		- 自动化提效：A1D–A8D / Tickspeed 买满改为每帧；重置类 / DS / ID 检查间隔 0.25s→0.05s；DB/TB/G 同时可买时按 G > TB > DB 顺序各自买满。<br>
 	<h3>v0.1.54</h3><br>
