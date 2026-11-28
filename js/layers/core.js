@@ -2132,7 +2132,7 @@ function ADL_doInfReset() {
 // ============================================================
 // 无限维度 / Infinity Dimensions / ID1–ID8（数值照旧版，写法按新版）
 //   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 照旧版表。
-//   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+//   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)
 //   · 效果 = MultpP^effPcs × (lg(10+Rep))^3（Rep 因子）
 //       IC1B：×log10(Tickspeed 效果)；IC7C：Rep 因子改为除数；IC8C：整条倍率 ×0
 //   · 产量 = amt × IDMult（不吃 Tickspeed）
@@ -2147,7 +2147,7 @@ const ADL_ID1_Startcost = new Decimal("1e4")
 const ADL_ID1_Basecost = new Decimal("1e2")
 const ADL_ID1_Basescale = new Decimal(4)
 
-// ID1cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+// ID1cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)
 function ADL_ID1cost() {
 	const pricePcs = ADL_pricePcs("inf", 21)
 
@@ -2156,7 +2156,7 @@ function ADL_ID1cost() {
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID1_Basecost.pow(pricePcs))
-	v = v.times(ADL_ID1_Basescale.pow(pricePcs.div(5).pow(1.7)))
+	v = v.times(ADL_ID1_Basescale.pow(pricePcs.div(5).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2183,7 +2183,7 @@ const ADL_ID2_Startcost = new Decimal("1e7")
 const ADL_ID2_Basecost = new Decimal("1e3")
 const ADL_ID2_Basescale = new Decimal(10)
 
-// ID2cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+// ID2cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)
 function ADL_ID2cost() {
 	const pricePcs = ADL_pricePcs("inf", 22)
 
@@ -2192,7 +2192,7 @@ function ADL_ID2cost() {
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID2_Basecost.pow(pricePcs))
-	v = v.times(ADL_ID2_Basescale.pow(pricePcs.div(5).pow(1.7)))
+	v = v.times(ADL_ID2_Basescale.pow(pricePcs.div(5).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2219,7 +2219,7 @@ const ADL_ID3_Startcost = new Decimal("1e13")
 const ADL_ID3_Basecost = new Decimal("1e4")
 const ADL_ID3_Basescale = new Decimal(30)
 
-// ID3cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+// ID3cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)
 function ADL_ID3cost() {
 	const pricePcs = ADL_pricePcs("inf", 23)
 
@@ -2228,7 +2228,7 @@ function ADL_ID3cost() {
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID3_Basecost.pow(pricePcs))
-	v = v.times(ADL_ID3_Basescale.pow(pricePcs.div(5).pow(1.7)))
+	v = v.times(ADL_ID3_Basescale.pow(pricePcs.div(5).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2255,7 +2255,7 @@ const ADL_ID4_Startcost = new Decimal("1e18")
 const ADL_ID4_Basecost = new Decimal("1e6")
 const ADL_ID4_Basescale = new Decimal(100)
 
-// ID4cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+// ID4cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)
 function ADL_ID4cost() {
 	const pricePcs = ADL_pricePcs("inf", 24)
 
@@ -2264,7 +2264,7 @@ function ADL_ID4cost() {
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID4_Basecost.pow(pricePcs))
-	v = v.times(ADL_ID4_Basescale.pow(pricePcs.div(5).pow(1.7)))
+	v = v.times(ADL_ID4_Basescale.pow(pricePcs.div(5).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2291,7 +2291,7 @@ const ADL_ID5_Startcost = new Decimal("1e25")
 const ADL_ID5_Basecost = new Decimal("1e10")
 const ADL_ID5_Basescale = new Decimal(400)
 
-// ID5cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+// ID5cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)
 function ADL_ID5cost() {
 	const pricePcs = ADL_pricePcs("inf", 25)
 
@@ -2300,7 +2300,7 @@ function ADL_ID5cost() {
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID5_Basecost.pow(pricePcs))
-	v = v.times(ADL_ID5_Basescale.pow(pricePcs.div(5).pow(1.7)))
+	v = v.times(ADL_ID5_Basescale.pow(pricePcs.div(5).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2327,7 +2327,7 @@ const ADL_ID6_Startcost = new Decimal("1e40")
 const ADL_ID6_Basecost = new Decimal("1e15")
 const ADL_ID6_Basescale = new Decimal("2.5e3")
 
-// ID6cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+// ID6cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)
 function ADL_ID6cost() {
 	const pricePcs = ADL_pricePcs("inf", 26)
 
@@ -2336,7 +2336,7 @@ function ADL_ID6cost() {
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID6_Basecost.pow(pricePcs))
-	v = v.times(ADL_ID6_Basescale.pow(pricePcs.div(5).pow(1.7)))
+	v = v.times(ADL_ID6_Basescale.pow(pricePcs.div(5).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2363,7 +2363,7 @@ const ADL_ID7_Startcost = new Decimal("1e70")
 const ADL_ID7_Basecost = new Decimal("1e20")
 const ADL_ID7_Basescale = new Decimal("4e4")
 
-// ID7cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+// ID7cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)
 function ADL_ID7cost() {
 	const pricePcs = ADL_pricePcs("inf", 27)
 
@@ -2372,7 +2372,7 @@ function ADL_ID7cost() {
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID7_Basecost.pow(pricePcs))
-	v = v.times(ADL_ID7_Basescale.pow(pricePcs.div(5).pow(1.7)))
+	v = v.times(ADL_ID7_Basescale.pow(pricePcs.div(5).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2399,7 +2399,7 @@ const ADL_ID8_Startcost = new Decimal("1e120")
 const ADL_ID8_Basecost = new Decimal("1e30")
 const ADL_ID8_Basescale = new Decimal("1e6")
 
-// ID8cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)
+// ID8cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)
 function ADL_ID8cost() {
 	const pricePcs = ADL_pricePcs("inf", 28)
 
@@ -2408,7 +2408,7 @@ function ADL_ID8cost() {
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID8_Basecost.pow(pricePcs))
-	v = v.times(ADL_ID8_Basescale.pow(pricePcs.div(5).pow(1.7)))
+	v = v.times(ADL_ID8_Basescale.pow(pricePcs.div(5).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2545,7 +2545,7 @@ const ADL_REP_POWER_ID = 12
 
 function ADL_repAmt() {
 	if (!player.rep || player.rep.points === undefined) return new Decimal(1)
-	return new Decimal(player.rep.points)
+	return new Decimal(player.rep.points).max(1)   // 数量下限 1（重置后为 0 时也按 1 计）
 }
 
 // 价格（花 IP）：指数按三段式构造，有底数的幂全归乘除步

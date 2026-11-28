@@ -169,7 +169,7 @@ function ADL_ui_text_inf() {
 		"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
 		"反物质取<b>重置前</b>的值；不取整。<br>" +
 		"<b>无限维度（ID1–ID8）</b><br>" +
-		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
+		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)<br>" +
 		"IDmult = MultpP^effPcs；产量 = amt × IDmult（不吃 Tickspeed）<br>" +
 		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^4<br>" +
 		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br><br>" +
@@ -188,7 +188,7 @@ function ADL_ui_text_rep() {
 		"<b>【复制品升级 · 花 IP】</b><br>" +
 		"RepU1（复制间隔）效果 = 间隔 × 0.95^pcs；价格 = 10^(50 + 20×pcs + (pcs÷10)^2)<br>" +
 		"RepU2（复制能力）效果 = 1 + pcs÷100；价格 = 10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)<br><br>" +
-		"<i>初始 1 个复制品。无限重置清空数量与计时、升级等级保留。IC6/IC7 相关分支因 IC 层占位暂未接。</i>" +
+		"<i>初始 1 个复制品，数量下限 1（无限重置后仍按 1 计）。升级等级保留。IC6/IC7 相关分支因 IC 层占位暂未接。</i>" +
 		"</div>"
 }
 

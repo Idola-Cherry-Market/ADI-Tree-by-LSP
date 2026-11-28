@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.58`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.59`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -218,7 +218,7 @@ NG 点只增不减 → 里程碑永久。
 ### 2.4 无限维度 ID1–ID8
 
 - **数值**：8 组常量逐维展开在 core.js（`ADL_ID<n>_MultpP/Startcost/Basecost/Basescale`），逐字照旧版 `ADL_ID` 表；Infinity Power 效果指数 4 也是旧版数值。
-- **价格** = `Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)`（新版写法：三段式、有底数的幂归乘除）。
+- **价格** = `Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)`（新版写法：三段式、有底数的幂归乘除）。
 - **效果** = `MultpP^effPcs × (lg(10+Rep))^3`（Rep 因子）；IC1B：`×log10(Tickspeed 效果)`、IC7C：Rep 因子改除数、IC8C：整条倍率 ×0。
 - **产量** = `amt × IDmult`（**不吃 Tickspeed**）。
 - **链式生产**：ID8→ID7→…→ID1→Infinity Power（`player.inf.power`）；同一 tick 先算完增量再统一累加，避免连锁加速。
@@ -259,7 +259,7 @@ NG 点只增不减 → 里程碑永久。
 
 ### 2.7 复制品 Rep
 
-- **资源**：`player.rep.points`（初值 **1**）、`player.rep.timer`（秒累加器）；两条升级花 IP，`buyable id 11 / 12`（口径 `effPcs = pricePcs = pcs`）。
+- **资源**：`player.rep.points`（初值 **1**，`ADL_repAmt()` 读到的数量**下限 1**：重置后存 0 也按 1 计）、`player.rep.timer`（秒累加器）；两条升级花 IP，`buyable id 11 / 12`（口径 `effPcs = pricePcs = pcs`）。
 - **间隔** = `2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs` 秒；**能力** = `1 + pcs/100`；每间隔秒 `Rep 数量 × 能力`（`ADL_repTick(diff)` 在 `a.update` 驱动，与旧版同）。
 - **价格**：RepU1 = `10^(50 + 20×pcs + (pcs÷10)^2)`；RepU2 = `10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)`。
 - **Rep 倍率** = `(lg(10+Rep))^3`，乘进 `ADL_idMult(i)`（每个 ID 的倍率）。

@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.58",
+	num: "0.1.59",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.59</h3><br>
+		- 复制品数量下限改为 1；ID 价格指数 ^1.7→^2；新增 NG1 开局存档（PU0.1 / PU1.1，最高反物质 1e400，游玩 1h）。<br>
 	<h3>v0.1.58</h3><br>
 		- 免费购买改为一次跳到当前反物质能买得起的最高 AD / Tickspeed 等级（二分求上限，不逐单位循环）；价格函数支持对假设等级求价。<br>
 	<h3>v0.1.57</h3><br>

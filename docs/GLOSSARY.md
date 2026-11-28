@@ -206,7 +206,7 @@
 | `ADL_repAmt()` / `ADL_repCost(id)` | 复制品数量 / 两条升级价格（10^(50+20pcs+(pcs÷10)^2) / 10^(50+10pcs+0.2(pcs÷10)^1.5)） | `js/layers/core.js` |
 | `ADL_repInterval()` / `ADL_repPower()` / `ADL_repMult()` | 复制间隔 / 复制能力 / Rep 倍率 `(lg(10+Rep))^3` | `js/layers/core.js` |
 | `ADL_repTick(diff)` / `ADL_buyRep(id)` | 每间隔秒 × 能力 / 花 IP 买复制品升级（pcs +1） | `js/layers/core.js` |
-| `ADL_ID<n>cost()` / `ADL_ID<n>mult()` | 各维价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)` / 效果 `MultpP^effPcs`（n=1…8） | `js/layers/core.js` |
+| `ADL_ID<n>cost()` / `ADL_ID<n>mult()` | 各维价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^2)` / 效果 `MultpP^effPcs`（n=1…8） | `js/layers/core.js` |
 | `ADL_idCost(i)` / `ADL_idMult(i)` / `ADL_dimCost(i)` | 无限维度价格/倍率分发（i=1…8） | `js/layers/core.js` |
 | `ADL_idAmt(i)` / `ADL_idProd(i)` / `ADL_idProduce(diff)` / `ADL_buyId(i)` | 无限维度数量 amt / 单维产量 `amt × IDmult` / 链式生产 / 购买 | `js/layers/core.js` |
 | `ADL_infPower()` / `ADL_powerMult()` | Infinity Power 读数 / AD 倍率 `max(1,power)^4` | `js/layers/core.js` |
