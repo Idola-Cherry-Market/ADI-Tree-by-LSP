@@ -1485,7 +1485,7 @@ function ADL_buyDB() {
 //   · 保留：星系自己的购买次数、反物质
 //   · 花费：**A8D**（与 DB 同）；A8D 数量 ≥ Gcost 才能买
 //   · 价格：Gcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
-//       1 + 3 × costpcs + (1 + 0.4 × costpcs)^2  (Startcost 5 / Basecost 3 / Scalebase 0.4)
+//       4.5 + 3.5 × costpcs + (1 + 0.4 × costpcs)^2  (Startcost 4.5 / Basecost 3.5 / Scalebase 0.4)
 //       两项都用**价格购买数**（与 DB 同口径；当前 pricePcs = pcs，数值无差别）
 //   · 效果（没有 MultpP）：
 //       Geffect1 = 0.015 × (1 + G)^1.5
@@ -1495,8 +1495,8 @@ function ADL_buyDB() {
 // ============================================================
 
 const ADL_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32 DB / 33 星系）
-const ADL_G_Startcost = new Decimal(5)
-const ADL_G_Basecost = new Decimal(3)
+const ADL_G_Startcost = new Decimal(4.5)
+const ADL_G_Basecost = new Decimal(3.5)
 const ADL_G_Scalebase = new Decimal(0.4)
 const ADL_G_Eff1Coef = new Decimal(0.015)  // Geffect1 的系数
 const ADL_G_Eff1Exp = new Decimal(1.5)   // Geffect1 的指数 (1+G)^1.5
@@ -1607,7 +1607,7 @@ function ADL_buyG() {
 //   · **会被星系（G）重置**（G 的重置范围含 TB）
 //   · **没有 MultpP**；效果直接加在「Tkspd 的有效购买数」上：
 //       第一效果 = 4 × TB 有效购买数
-//       第二效果 = 12 × (TB 有效购买数)^0.75
+//       第二效果 = 10 × (TB 有效购买数)^0.5
 //       Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd 有效购买数 + 第一效果 + 第二效果)
 // ============================================================
 
@@ -1616,8 +1616,8 @@ const ADL_TB_Startcost = new Decimal(2)
 const ADL_TB_Basecost = new Decimal(2)
 const ADL_TB_Scalebase = new Decimal(0.2)
 const ADL_TB_Eff1Coef = new Decimal(4)     // 第一效果系数
-const ADL_TB_Eff2Coef = new Decimal(12)    // 第二效果系数
-const ADL_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数
+const ADL_TB_Eff2Coef = new Decimal(10)    // 第二效果系数
+const ADL_TB_Eff2Exp = new Decimal(0.5)    // 第二效果的指数
 
 function ADL_tbPcs() {
 	return ADL_pcs("a", ADL_TB_BUYABLE_ID)
@@ -1660,15 +1660,15 @@ function ADL_tbEff1() {
 	return v
 }
 
-// 第二效果 = 12 × (TB 有效购买数)^0.75
+// 第二效果 = 10 × (TB 有效购买数)^0.5
 function ADL_tbEff2() {
 	const tb = ADL_tbEffPcs()
 
-	// —— 第一步：加减（第二效果的系数：12 − C12C 的 6）——
+	// —— 第一步：加减（第二效果的系数：10 − C12C 的 6）——
 	let v = new Decimal(1)
 	let coef = ADL_TB_Eff2Coef.sub(ADL_c(12) ? 6 : 0)   // C12C：系数 −6
 
-	// —— 第二步：乘除（TB^0.75 是「作用于该因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（TB^0.5 是「作用于该因子的乘方」→ 归乘除）——
 	v = v.times(coef.times(tb.pow(ADL_TB_Eff2Exp)))
 
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
@@ -2675,23 +2675,23 @@ function ADL_buyRep(id) {
 // 无限升级 / Infinity Buyable / IPB1.1–1.3
 //   · 花 IP 购买，buyable id 11 / 12 / 13（inf 层已无 clickable，重置按钮走原生 prestige-button）
 //   · 四类口径：pricePcs = ADL_pricePcs("inf", id)；effPcs = ADL_effPcs("inf", id)
-//   · IPB1.1：DBMult 的**底数** × (1 + 0.5 × effPcs^0.25)
-//   · IPB1.2：ADMult 的**底数** × (1 + 0.25 × effPcs^0.5)
+//   · IPB1.1：DBMult 的**底数** × (1 + 0.25 × effPcs^0.5)
+//   · IPB1.2：ADMult 的**底数** × (1 + 0.1 × effPcs^0.75)
 //   · IPB1.3：IP gain × 2^effPcs
 // ============================================================
 
 const ADL_IPB11_ID = 11
 const ADL_IPB12_ID = 12
 const ADL_IPB13_ID = 13
-const ADL_IPB11_Coef = new Decimal(0.5)
-const ADL_IPB11_Exp = new Decimal(0.25)
-const ADL_IPB12_Coef = new Decimal(0.25)
-const ADL_IPB12_Exp = new Decimal(0.5)
+const ADL_IPB11_Coef = new Decimal(0.25)
+const ADL_IPB11_Exp = new Decimal(0.5)
+const ADL_IPB12_Coef = new Decimal(0.1)
+const ADL_IPB12_Exp = new Decimal(0.75)
 const ADL_IPB13_Base = new Decimal(2)
 const ADL_IPB13_PriceBase = new Decimal(16)
 const ADL_IPB13_PriceExp = new Decimal(1.1)
 
-// IPB1.1 效果 = 1 + 0.5 × effPcs^0.25（DBMult 底数的倍率）
+// IPB1.1 效果 = 1 + 0.25 × effPcs^0.5（DBMult 底数的倍率）
 function ADL_ipb11Effect() {
 	const effPcs = ADL_effPcs("inf", ADL_IPB11_ID)
 
@@ -2705,14 +2705,14 @@ function ADL_ipb11Effect() {
 	return v
 }
 
-// IPB1.1 价格 = (1 + costPcs)^(1 + costPcs^0.75)
+// IPB1.1 价格 = 6^(1 + costPcs)
 function ADL_ipb11Cost() {
 	const costPcs = ADL_pricePcs("inf", ADL_IPB11_ID)
 
-	// —— 第一步：加减（底数 1+costPcs、指数 1+costPcs^0.75 都是加减来源的内部构成 → 归加减）——
+	// —— 第一步：加减（底数 6 是常数、指数 1+costPcs 是加减来源 → 归加减）——
 	let v = new Decimal(1)
-	const base = new Decimal(1).add(costPcs)
-	const exp = new Decimal(1).add(costPcs.pow(new Decimal(0.75)))
+	const base = new Decimal(6)
+	const exp = new Decimal(1).add(costPcs)
 
 	// —— 第二步：乘除（base^exp —— 有底数的幂 → 归乘除）——
 	v = v.times(base.pow(exp))
@@ -2722,7 +2722,7 @@ function ADL_ipb11Cost() {
 	return v
 }
 
-// IPB1.2 效果 = 1 + 0.25 × effPcs^0.5（ADMult 底数的倍率）
+// IPB1.2 效果 = 1 + 0.1 × effPcs^0.75（ADMult 底数的倍率）
 function ADL_ipb12Effect() {
 	const effPcs = ADL_effPcs("inf", ADL_IPB12_ID)
 

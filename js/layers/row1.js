@@ -141,7 +141,7 @@ addLayer("a", {
 					"会被星系重置<br>" +
 					"TBcost = 2 + 2 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
 					"第一效果：Tkspd 有效数量 +4 × TB 有效数量<br>" +
-					"第二效果：Tkspd 有效数量 +20 × TB 有效数量^0.75<br>" +
+					"第二效果：Tkspd 有效数量 +10 × TB 有效数量^0.5<br>" +
 					"已买 " + formatWhole(ADL_tbPcs()) + " 次"
 			},
 			cost: function () { return ADL_tbCost() },
@@ -163,7 +163,7 @@ addLayer("a", {
 					"Geffect2 = 1.01^G<br>" +
 					"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
 					"Tkspd 效果 = Tkspd_upg_effect ^ effpcs<br>" +
-					"Gcost = 5 + 3 × costpcs + (1 + 0.4 × costpcs)^2<br>" +
+					"Gcost = 4.5 + 3.5 × costpcs + (1 + 0.4 × costpcs)^2<br>" +
 					"已有 " + formatWhole(ADL_gPcs()) + " 个星系"
 			},
 			cost: function () { return ADL_gCost() },
