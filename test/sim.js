@@ -148,7 +148,8 @@ for (const f of LAYER_FILES) {
 
 // 按层定义建 player：startData() 之后补齐引擎在运行时才会建的容器字段（buyables / upgrades / ...）
 function newPlayer() {
-  const p = { points: new Decimal(10), timePlayed: 0, maxPoints: new Decimal(0) };
+  const p = { points: new Decimal(10), timePlayed: 0, maxPoints: new Decimal(0),
+    adAmFree: false, adIdFree: false };   // 免费里程碑锁存标记（mod.js addedPlayerData 根字段）
   playerRef = p;
   sandbox.player = p;
 
@@ -835,13 +836,21 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_pcs("inf", 21).eq(pcsBeforeFree.add(1))) fails.push("IP 免费模式下买 ID1 应加一级");
   if (!sandbox.ADL_infPoints().eq(ipBeforeFree)) fails.push("IP 免费模式下买 ID1 不该扣 IP");
 
-  // 里程碑：a 层（AM 免费）/ inf 层（IP 免费）done() 与数值判定同源
+  // 里程碑锁存：a 层 / inf 层 done() 读标记，达成一次后数值回落不失效，只在更高层重置时清
   if (sandbox.layers.a.milestones[11].done() !== sandbox.ADL_amFreeBuy()) fails.push("a 层免费里程碑 done 应与 ADL_amFreeBuy 一致");
   if (sandbox.layers.inf.milestones[11].done() !== sandbox.ADL_idFreeBuy()) fails.push("inf 层免费里程碑 done 应与 ADL_idFreeBuy 一致");
-  p.points = new Decimal("1e309");
-  if (!sandbox.layers.a.milestones[11].done()) fails.push("反物质超门槛后 a 层免费里程碑应达成");
-  p.points = new Decimal(0);
-  if (sandbox.layers.a.milestones[11].done()) fails.push("反物质回落后 a 层免费里程碑判定应回落");
+  p.adAmFree = false; p.adIdFree = false;
+  p.points = new Decimal("1e309"); p.inf.points = new Decimal("1e1001");
+  sandbox.layers.a.milestones[11].done();
+  sandbox.layers.inf.milestones[11].done();
+  if (!p.adAmFree || !p.adIdFree) fails.push("里程碑达成后应锁存根字段标记");
+  // 数值回落后仍生效（本层重置不清除）
+  p.points = new Decimal(0); p.inf.points = new Decimal(0);
+  if (!sandbox.ADL_amFreeBuy()) fails.push("AM 回落后免费效果应因锁存标记保持");
+  if (!sandbox.ADL_idFreeBuy()) fails.push("IP 回落后免费效果应因锁存标记保持");
+  if (!sandbox.layers.a.milestones[11].done() || !sandbox.layers.inf.milestones[11].done()) fails.push("数值回落后里程碑 done 应保持已达成");
+  // 更高层重置清标记的断言放在文件末尾（避免污染后续测试状态）
+  p.adAmFree = false; p.adIdFree = false;
   p.inf.points = new Decimal(0);
 
   // 链式生产：ID8→…→ID2→ID1→power；不吃 Tickspeed
@@ -873,8 +882,8 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_repCost(12).eq(new Decimal(10).pow(50))) fails.push("RepU2 首价应为 10^50");
   p.rep.buyables[11] = new Decimal(1);
   p.rep.buyables[12] = new Decimal(1);
-  const rc11 = new Decimal(10).pow(new Decimal(50).add(20).add(new Decimal(0.1).pow(2)));
-  const rc12 = new Decimal(10).pow(new Decimal(50).add(10).add(new Decimal(0.2).times(new Decimal(0.1).pow(1.5))));
+  const rc11 = new Decimal(10).pow(new Decimal(50).add(20).add(new Decimal(1).div(8).pow(2)));
+  const rc12 = new Decimal(10).pow(new Decimal(50).add(10).add(new Decimal(0.2).times(new Decimal(1).div(8).pow(1.5))));
   if (!sandbox.ADL_repCost(11).sub(rc11).abs().lt(rc11.times(1e-12))) fails.push("RepU1 pcs=1 价格应为 " + rc11.toString());
   if (!sandbox.ADL_repCost(12).sub(rc12).abs().lt(rc12.times(1e-12))) fails.push("RepU2 pcs=1 价格应为 " + rc12.toString());
   // 间隔：2 × (1+0.01×lg2) × 2^(lg2/500) × 0.95^1；能力 = 1.01
@@ -1427,6 +1436,7 @@ if (gameLayers.length === 0) {
   if (!p.a.buyables[32].eq(1)) fails.push("只剩 DB 可用时应买 DB");
 
   // 免费购买：反物质 > 1.79e308 后 AD / Tkspd 不扣费（等于门槛仍照常扣）
+  p.adAmFree = false; p.adIdFree = false;
   p.a.buyables[11] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
   p.points = new Decimal("1.79e308");
@@ -1459,15 +1469,14 @@ if (gameLayers.length === 0) {
   }
   if (!p.points.eq(new Decimal("1e309"))) fails.push("免费 buyMax 不该扣反物质");
 
-  // 免费模式下按钮价格显示「下次买满会跳到的等级」的价格：cost(displayPcs) ≤ AM < cost(displayPcs+1)
+  // 免费模式下按钮价格显示 cost(当前 pcs + 1)（下一次单买的价格）
   const dispDim = sandbox.ADL_displayDimCost(1);
   const dispTs = sandbox.ADL_displayTsCost();
-  const dispPcsDim = freePcs, dispPcsTs = freeTs;   // 已停在买满后的最高等级，再买满仍到此级
-  if (dispDim.gt(p.points) || sandbox.ADL_A1Dcost(dispPcsDim + 1).lte(p.points)) {
-    fails.push("免费模式 AD 显示价格应对应下次买满到达的等级，实为 " + dispDim.toString());
+  if (!dispDim.eq(sandbox.ADL_A1Dcost(freePcs + 1))) {
+    fails.push("免费模式 AD 显示价格应为 cost(pcs+1)，实为 " + dispDim.toString());
   }
-  if (dispTs.gt(p.points) || sandbox.ADL_tsCost(dispPcsTs + 1).lte(p.points)) {
-    fails.push("免费模式 Ts 显示价格应对应下次买满到达的等级，实为 " + dispTs.toString());
+  if (!dispTs.eq(sandbox.ADL_tsCost(freeTs + 1))) {
+    fails.push("免费模式 Ts 显示价格应为 cost(pcs+1)，实为 " + dispTs.toString());
   }
 
   p.timePlayed = 0;
@@ -1482,6 +1491,21 @@ if (gameLayers.length === 0) {
   p.a.prod8 = new Decimal(0);
   p.auto.owned = {};
   p.auto.enabled = {};
+
+  // 免费里程碑的失效时机（放在末尾：这些重置会清层数据，避免污染前面的测试）
+  p.adAmFree = true; p.adIdFree = true;
+  // 本层（a 层）重置不清除：DB / 星系 / 挑战进出走 ADL_resetLayerA / ADL_fullReset
+  sandbox.ADL_resetLayerA([], false);
+  if (!p.adAmFree || !p.adIdFree) fails.push("a 层重置不该清除免费里程碑标记");
+  sandbox.ADL_fullReset();
+  if (!p.adAmFree || !p.adIdFree) fails.push("挑战重置不该清除免费里程碑标记");
+  // inf 无限重置：清 a 层标记，保留 inf 层标记（本层）
+  sandbox.ADL_onInfPrestige(new Decimal(0));
+  if (p.adAmFree) fails.push("inf 无限重置后 a 层免费标记应清除");
+  if (!p.adIdFree) fails.push("inf 无限重置后 inf 层免费标记应保留（本层）");
+  // NG 重置：两个标记都清
+  sandbox.ADL_doNGReset();
+  if (p.adAmFree || p.adIdFree) fails.push("NG 重置后两个免费标记都应清除");
 
   console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 普通挑战 C1–C13）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }

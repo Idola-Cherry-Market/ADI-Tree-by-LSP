@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.64`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.65`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -73,8 +73,9 @@
 - **价格**：`A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 10)^2)`，`costpcs` = 价格购买数（`ADL_pricePcs`）。
   每维**单独声明**常量 + 单独价格函数（`ADL_A1Dcost` … `ADL_A8Dcost`），不共用参数表；`ADL_dimCost(i)` 只做转发。
   **免费购买**：反物质**严格大于** `ADL_INF_THRESHOLD`(1.79e308) 时，`ADL_amFreeBuy()` 为真，买 AD / Tkspd 不扣反物质（等于门槛时仍扣费）。免费模式的 `buyMax` 用 `ADL_freeMaxPcs()` 二分求「按当前反物质买得起的最高购买数」，一次 `setBuyableAmount` 到位，不逐单位循环；`ADL_pricePcs` / 各 cost 函数支持可选 rawPcs 参数以便对假设等级求价。此做法借鉴原版《反物质维度》的 `getMaxBought` + `logPrice` 批量买。
-  **免费效果做成里程碑**（YG 2026-11-29）：`a` 层里程碑 11 = 「反物质 > 1.79e308 → AD/Ts 免费」、`inf` 层里程碑 11 = 「IP > 1e1000 → ID 免费」，挂在各自主页 tabFormat；`done()` 直接读数值判定（`ADL_amFreeBuy` / `ADL_idFreeBuy`），里程碑展示与效果同源。
-  **按钮价格显示**：免费模式下 `ADL_displayDimCost(i)` / `ADL_displayTsCost()` 显示「下次买满会跳到的等级」对应的价格（而非 `cost(当前等级)`——免费模式里它必然超过资源、没有参考意义）；非免费模式照常显示当前价格。
+  **免费效果做成里程碑**（YG 2026-11-29）：`a` 层里程碑 11 = 「反物质 > 1.79e308 → AD/Ts 免费」、`inf` 层里程碑 11 = 「IP > 1e1000 → ID 免费」，挂在各自主页 tabFormat；`done()` 读 `ADL_amFreeBuy` / `ADL_idFreeBuy`，展示与效果同源。
+  **里程碑锁存 / 失效时机**（YG 2026-11-29）：达成一次即锁存到 player 根字段（`mod.js` addedPlayerData）：`adAmFree`（AM 免费）、`adIdFree`（ID 免费）；判定函数达标时写标记、之后读标记，数值回落不失效。清除只在**更高层重置**：`adAmFree` 在 `ADL_onInfPrestige`（inf 无限重置）与 `ADL_doNGReset` 清；`adIdFree` 只在 `ADL_doNGReset` 清。本层重置（DB / 星系 / 挑战进出走 `ADL_resetLayerA` / `ADL_fullReset`）不清除。根字段不属于任何层 → 引擎 `layerDataReset` 碰不到。
+  **按钮价格显示**：免费模式下 `ADL_displayDimCost(i)` / `ADL_displayTsCost()` 显示 `cost(当前 pcs + 1)`（下一次单买的价格，仅作参照）；非免费模式照常显示 `cost(当前 pcs)`。
   **ID 免费购买**：IP **严格大于** `ADL_ID_FREE_THRESHOLD`(1e1000) 时 `ADL_idFreeBuy()` 为真，`ADL_buyId(i)` 不扣 IP、按钮 `canAfford` 走 `ADL_canBuyId(i)`（等于门槛仍扣费）。
 
   | 维度 | MultpP | Startcost | Basecost | Basescale |
@@ -264,7 +265,7 @@ NG 点只增不减 → 里程碑永久。
 
 - **资源**：`player.rep.points`（初值 **1**，`ADL_repAmt()` 读到的数量**下限 1**：重置后存 0 也按 1 计）、`player.rep.timer`（秒累加器）；两条升级花 IP，`buyable id 11 / 12`（口径 `effPcs = pricePcs = pcs`）。
 - **间隔** = `2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs` 秒；**能力** = `1 + pcs/100`；每间隔秒 `Rep 数量 × 能力`（`ADL_repTick(diff)` 在 `a.update` 驱动，与旧版同）。
-- **价格**：RepU1 = `10^(50 + 20×pcs + (pcs÷10)^2)`；RepU2 = `10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)`。
+- **价格**：RepU1 = `10^(50 + 20×pcs + (pcs÷8)^2)`；RepU2 = `10^(50 + 10×pcs + 0.2×(pcs÷8)^1.5)`。
 - **Rep 倍率** = `(lg(10+Rep))^3`，乘进 `ADL_idMult(i)`（每个 ID 的倍率）。
 - **重置**：无限重置清 Rep 数量与计时、等级保留；IC6B 完成后不清。NG 重置按重建版既有「除 stat/pu/ng/auto 外全清」→ Rep 也清。
 - **三处暂未接**：IC6C 的 AD 倍率 `Rep^0.5`、power 指数 4→2、IC7 反转与加速；等 `ic` 实装后再补。

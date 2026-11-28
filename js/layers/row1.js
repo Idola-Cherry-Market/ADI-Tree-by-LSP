@@ -30,7 +30,7 @@ for (let i = 1; i <= 8; i++) {
 			return "数量 " + format(ADL_dimAmt(dim)) +
 				"\n倍率 ×" + format(ADL_dimMult(dim)) +
 				"\n产量 " + format(ADL_dimProd(dim)) + "/s" +
-				"\n价格 " + (cost === null ? "待定" : format(cost)) + (ADL_amFreeBuy() ? "（免费买满至此）" : "")
+				"\n价格 " + (cost === null ? "待定" : format(cost)) + (ADL_amFreeBuy() ? "（下一级价格，免费）" : "")
 		},
 	}
 }
@@ -108,7 +108,7 @@ addLayer("a", {
 				return "等级 " + formatWhole(ADL_tsPcs()) +
 					"\n每个有效购买数 ×" + format(ADL_tsUpgEffect()) +
 					"\n当前计数频率 ×" + format(ADL_tsMult()) +
-					"\n价格 " + format(ADL_displayTsCost()) + (ADL_amFreeBuy() ? "（免费买满至此）" : "")
+					"\n价格 " + format(ADL_displayTsCost()) + (ADL_amFreeBuy() ? "（下一级价格，免费）" : "")
 			},
 		},
 		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质 / DSMult，换来 DBMult（乘在所有维度倍率上）
