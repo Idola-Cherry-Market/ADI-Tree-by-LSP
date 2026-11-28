@@ -225,7 +225,7 @@ if (gameLayers.length === 0) {
     const body = coreSrc.slice(at, coreSrc.indexOf("\n}", at));
     const powCount = body.split(".pow(").length - 1;
     if (powCount !== 1) bad.push("A" + i + "Dmult 的乘方次数 = " + powCount + "（应只有 MultpP^effpcs 一处）");
-    if (body.indexOf("_MultpP.pow(effpcs)") < 0) bad.push("A" + i + "Dmult 的乘方不是 MultpP^effpcs");
+    if (body.indexOf("_MultpP.times(ADL_ipb12Effect()).pow(effpcs)") < 0) bad.push("A" + i + "Dmult 的底数应是 MultpP × IPB1.2 效果");
   }
   // YG 2026-11-28 最终判据：**有底数的幂一律归乘除**（底数 + 稳定函数/变量）；
   // 乘方步只留给「对最终结果生效、没有底数/函数/变量」的乘方 —— 当前项目一处都没有，所以乘方步必须全空。
@@ -829,7 +829,59 @@ if (gameLayers.length === 0) {
   p.inf.power = new Decimal(0);
   p.inf.points = new Decimal(0);
 
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  // ⑰ 无限升级 IPB1.1–1.3（效果 / 价格 / 购买 / 三处接入）
+  for (let id = 11; id <= 13; id++) p.inf.buyables[id] = new Decimal(0);
+  if (!sandbox.ADL_ipb11Effect().eq(1) || !sandbox.ADL_ipb12Effect().eq(1) || !sandbox.ADL_ipb13Effect().eq(1)) {
+    fails.push("IPB 零级效果都应为 1");
+  }
+  if (!sandbox.ADL_ipb11Cost().eq(1) || !sandbox.ADL_ipb12Cost().eq(1) || !sandbox.ADL_ipb13Cost().eq(1)) {
+    fails.push("IPB 三个首价都应为 1");
+  }
+  p.inf.buyables[11] = new Decimal(1);
+  p.inf.buyables[12] = new Decimal(1);
+  p.inf.buyables[13] = new Decimal(1);
+  if (!sandbox.ADL_ipb11Effect().sub(1.5).abs().lt(1e-9)) fails.push("IPB1.1 一级效果应为 1+0.5=1.5，实为 " + sandbox.ADL_ipb11Effect().toString());
+  if (!sandbox.ADL_ipb12Effect().sub(1.25).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.25=1.25，实为 " + sandbox.ADL_ipb12Effect().toString());
+  if (!sandbox.ADL_ipb13Effect().eq(2)) fails.push("IPB1.3 一级效果应为 2，实为 " + sandbox.ADL_ipb13Effect().toString());
+  if (!sandbox.ADL_ipb11Cost().sub(4).abs().lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 2^2=4");
+  if (!sandbox.ADL_ipb12Cost().sub(10).abs().lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 10^1=10");
+  if (!sandbox.ADL_ipb13Cost().sub(16).abs().lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 16^1=16");
+
+  // 接入：IPB1.1 抬 DBMult 底数（DB 次数 1 → 2.5×1.5=3.75）
+  p.pu.upgrades = [];
+  p.inf.power = new Decimal(0);
+  p.a.buyables[32] = new Decimal(1);
+  if (!sandbox.ADL_dbMult().sub(3.75).abs().lt(1e-9)) {
+    fails.push("IPB1.1 接入后 DBMult 应为 2.5×1.5=3.75，实为 " + sandbox.ADL_dbMult().toString());
+  }
+  // 接入：IPB1.2 抬 ADMult 底数（A1D 次数 1、DB=0、PU 空、power=0 → 2.125×1.25）
+  p.a.buyables[32] = new Decimal(0);
+  p.a.buyables[11] = new Decimal(1);
+  const ipb12Expect = new Decimal("2.125").times(1.25);
+  if (!sandbox.ADL_A1Dmult().sub(ipb12Expect).abs().lt(1e-9)) {
+    fails.push("IPB1.2 接入后 A1Dmult 应为 " + ipb12Expect.toString() + "，实为 " + sandbox.ADL_A1Dmult().toString());
+  }
+  // 接入：IPB1.3 抬 IP gain（AM=1e300、NG=0、IPB13=1 → 10×2=20）
+  p.points = new Decimal("1e300");
+  p.ng.points = new Decimal(0);
+  if (!sandbox.ADL_infGain().sub(20).abs().lt(1e-9)) {
+    fails.push("IPB1.3 接入后 IP gain 应为 20，实为 " + sandbox.ADL_infGain().toString());
+  }
+
+  // 购买：花 IP、价格次数 +1
+  for (let id = 11; id <= 13; id++) p.inf.buyables[id] = new Decimal(0);
+  p.inf.points = new Decimal(1000);
+  const ipBeforeIpb = sandbox.ADL_infPoints();
+  if (!sandbox.ADL_buyIpb(1)) fails.push("IP 充足时应能买 IPB1.1");
+  if (!p.inf.buyables[11].eq(1)) fails.push("买 IPB1.1 后次数应为 1");
+  if (!p.inf.points.eq(ipBeforeIpb.sub(1))) fails.push("买 IPB1.1（首价 1）应扣 1 IP");
+  for (let id = 11; id <= 13; id++) p.inf.buyables[id] = new Decimal(0);
+  p.inf.points = new Decimal(0);
+  p.a.buyables[11] = new Decimal(0);
+  p.a.buyables[32] = new Decimal(0);
+  p.points = new Decimal(0);
+
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);

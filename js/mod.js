@@ -27,11 +27,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.36",
+	num: "0.1.37",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.37</h3><br>
+		- 无限升级 IPB1.1–1.3：花 IP 买，效果分别抬 DBMult 底数 ×(1+0.5×effPcs^0.25)、ADMult 底数 ×(1+0.25×effPcs^0.5)、IP gain ×2^effPcs。<br>
+		- 价格：IPB1.1 = (1+costPcs)^(1+costPcs^0.75)、IPB1.2 = 10^(costPcs²)、IPB1.3 = 16^(costPcs^1.1)。<br>
+		- 数值按 YG 给定；公式按新版四类口径 + 三段式；sim 加效果/价格/购买/三处接入断言。<br>
 	<h3>v0.1.36</h3><br>
 		- 无限维度 ID1–ID8 实装：数值照旧版 v0.1.20（multpP 15..50、start/base/scale 逐维给定），写法按新版四类口径 + 三段式。<br>
 		- 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)；效果 = MultpP^effPcs；产量 = amt × 效果 × 2.5（不吃 Tickspeed）。<br>

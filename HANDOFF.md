@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.36`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**；**v0.1.34 = NG 门槛改为「已购 PU 数 ≥ 需求数」，需求随新解锁 PU 递增**；**v0.1.35 = 无限门槛落地（AM ≥ 1.79e308）**；**v0.1.36 = 无限维度 ID1–ID8（旧版数值 + 新版写法）**。
+> 当前版本 **`v0.1.37`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**；**v0.1.34 = NG 门槛改为「已购 PU 数 ≥ 需求数」，需求随新解锁 PU 递增**；**v0.1.35 = 无限门槛落地（AM ≥ 1.79e308）**；**v0.1.36 = 无限维度 ID1–ID8（旧版数值 + 新版写法）**；**v0.1.37 = 无限升级 IPB1.1–1.3**。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -220,6 +220,18 @@ NG 点只增不减 → 里程碑永久。
 - **购买**：花 IP，`buyables[21–28]`（价格次数）+1、`idAmt1…8`（数量）+1。新版不照旧版双字段 `effectPcs`：当前 `effPcs = pricePcs = pcs`。
 - **重置**：无限重置清 power、ID 数量回到价格次数（等级保留）；NG 重置按「除 stat/pu/ng 外全清」→ inf 层含 ID 全清。
 - **UI**：inf 页 4×2 的 8 个 buyable + 顶部 Infinity Power / AD 倍率显示；sim 有逐维数值、价格、倍率、生产、购买、重置断言。
+
+### 2.5 无限升级 IPB1.1–1.3（v0.1.37，YG 给定数值）
+
+- **花费**：IP（`player.inf.points`）；buyable id 11 / 12 / 13（与 inf 层 clickable 11 不同容器，互不冲突）。
+- **IPB1.1**：效果 = DBMult 的底数 × `(1 + 0.5 × effPcs^0.25)`；价格 = `(1 + costPcs)^(1 + costPcs^0.75)`。
+  接入 `ADL_dbMult()`：底数改为 `ADL_DB_MultpP.times(ADL_ipb11Effect())`，再 `^effpcs`。
+- **IPB1.2**：效果 = ADMult 的底数 × `(1 + 0.25 × effPcs^0.5)`；价格 = `10^(costPcs²)`。
+  接入 8 个 `ADL_A<n>Dmult()`：底数改为 `该维 MultpP × ADL_ipb12Effect()`，再 `^effpcs`。
+- **IPB1.3**：效果 = IP gain × `2^effPcs`；价格 = `16^(costPcs^1.1)`。
+  接入 `ADL_infIPGain()`：乘除步末尾 `.times(ADL_ipb13Effect())`（`ADL_infGain()` 转发，自动生效）。
+- **写法**：三家效果/价格函数都按新版三段式；有底数的幂一律归乘除步。
+- **sim**：自检 A<n>Dmult 的断言已同步为「底数 = MultpP × IPB1.2 效果」；新增效果/价格/购买/三处接入断言。
 
 ## 3.5 原生函数使用清单（v0.1.16 全量审查）
 

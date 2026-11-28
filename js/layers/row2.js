@@ -51,8 +51,54 @@ addLayer("inf", {
 	// ID 链式生产：ID8→…→ID1→Infinity Power（每 tick；引擎对 type:"none" 层照样调 update）
 	update(diff) { ADL_idProduce(diff) },
 
-	// 无限维度 ID1–ID8（buyable 21–28）：花 IP 购买，数值按旧版，写法按新版四类口径
+	// 无限升级 IPB1.1–1.3（buyable 11–13）：花 IP，分别改 DBMult 底数 / ADMult 底数 / IP gain
 	buyables: {
+		11: {
+			title: "IPB1.1",
+			tooltip: function () {
+				return "效果：DBMult 的底数 × (1 + 0.5 × effPcs^0.25)<br>" +
+					"价格 = (1 + costPcs)^(1 + costPcs^0.75)<br>" +
+					"DBMult = (DBMultpP × 本效果)^effPcs"
+			},
+			cost: function () { return ADL_ipb11Cost() },
+			canAfford: function () { return ADL_infPoints().gte(ADL_ipb11Cost()) },
+			buy: function () { ADL_buyIpb(1) },
+			display: function () {
+				return "底数 ×" + format(ADL_ipb11Effect()) +
+					"\n当前 DBMult ×" + format(ADL_dbMult()) +
+					"\n价格 " + format(ADL_ipb11Cost()) + " IP"
+			},
+		},
+		12: {
+			title: "IPB1.2",
+			tooltip: function () {
+				return "效果：ADMult 的底数 × (1 + 0.25 × effPcs^0.5)<br>" +
+					"价格 = 10^(costPcs^2)<br>" +
+					"ADMult = (该维 MultpP × 本效果)^effPcs × 其它倍率"
+			},
+			cost: function () { return ADL_ipb12Cost() },
+			canAfford: function () { return ADL_infPoints().gte(ADL_ipb12Cost()) },
+			buy: function () { ADL_buyIpb(2) },
+			display: function () {
+				return "底数 ×" + format(ADL_ipb12Effect()) +
+					"\n价格 " + format(ADL_ipb12Cost()) + " IP"
+			},
+		},
+		13: {
+			title: "IPB1.3",
+			tooltip: function () {
+				return "效果：IP gain × 2^effPcs<br>" +
+					"价格 = 16^(costPcs^1.1)"
+			},
+			cost: function () { return ADL_ipb13Cost() },
+			canAfford: function () { return ADL_infPoints().gte(ADL_ipb13Cost()) },
+			buy: function () { ADL_buyIpb(3) },
+			display: function () {
+				return "IP gain ×" + format(ADL_ipb13Effect()) +
+					"\n价格 " + format(ADL_ipb13Cost()) + " IP"
+			},
+		},
+		// 无限维度 ID1–ID8（buyable 21–28）：花 IP，数值按旧版，写法按新版四类口径
 		21: {
 			title: "无限维度 1",
 			tooltip: function () {
@@ -217,6 +263,9 @@ addLayer("inf", {
 				"blank",
 				["clickable", 11],
 				"blank",
+				// 无限升级 IPB1.1–1.3
+				["row", [["buyable", 11], ["buyable", 12], ["buyable", 13]]],
+				"blank",
 				// 无限维度 ID1–ID8：4 列 × 2 行（与 AM 层的 8 个维度排版一致）
 				["row", [["buyable", 21], ["buyable", 22], ["buyable", 23], ["buyable", 24]]],
 				["row", [["buyable", 25], ["buyable", 26], ["buyable", 27], ["buyable", 28]]],
@@ -227,6 +276,8 @@ addLayer("inf", {
 						"<b>不重置</b>：挑战（C）/ 复制品（Rep）/ 无限挑战（IC）/ 永久升级（PU）/ 新游戏（NG）<br>" +
 						"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
 						"—— NG 点越多，同一次无限拿到的 IP 越少（Nerf1.2）。<br>" +
+						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.5×effPcs^0.25)、价格 (1+costPcs)^(1+costPcs^0.75)；" +
+						"IPB1.2 底数 ×(1+0.25×effPcs^0.5)、价格 10^(costPcs²)；IPB1.3 IP gain ×2^effPcs、价格 16^(costPcs^1.1)。<br>" +
 						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)；" +
 						"IDmult = MultpP^effPcs；产量 = amt × IDmult × 2.5；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^4）。" +
 						"</div>"

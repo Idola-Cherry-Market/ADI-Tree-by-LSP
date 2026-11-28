@@ -139,8 +139,8 @@ function ADL_A1Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（MultpP^effpcs 是「来源倍率的幂」→ 因子的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_A1D_MultpP.pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
+	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	let v = ADL_A1D_MultpP.times(ADL_ipb12Effect()).pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(1))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -178,8 +178,8 @@ function ADL_A2Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（MultpP^effpcs 是「来源倍率的幂」→ 因子的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_A2D_MultpP.pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
+	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	let v = ADL_A2D_MultpP.times(ADL_ipb12Effect()).pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(2))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -217,8 +217,8 @@ function ADL_A3Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（MultpP^effpcs 是「来源倍率的幂」→ 因子的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_A3D_MultpP.pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
+	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	let v = ADL_A3D_MultpP.times(ADL_ipb12Effect()).pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(3))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -256,8 +256,8 @@ function ADL_A4Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（MultpP^effpcs 是「来源倍率的幂」→ 因子的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_A4D_MultpP.pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
+	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	let v = ADL_A4D_MultpP.times(ADL_ipb12Effect()).pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(4))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -295,8 +295,8 @@ function ADL_A5Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（MultpP^effpcs 是「来源倍率的幂」→ 因子的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_A5D_MultpP.pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
+	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	let v = ADL_A5D_MultpP.times(ADL_ipb12Effect()).pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(5))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -334,8 +334,8 @@ function ADL_A6Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（MultpP^effpcs 是「来源倍率的幂」→ 因子的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_A6D_MultpP.pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
+	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	let v = ADL_A6D_MultpP.times(ADL_ipb12Effect()).pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(6))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -373,8 +373,8 @@ function ADL_A7Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（MultpP^effpcs 是「来源倍率的幂」→ 因子的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_A7D_MultpP.pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
+	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	let v = ADL_A7D_MultpP.times(ADL_ipb12Effect()).pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(7))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -412,8 +412,8 @@ function ADL_A8Dmult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（MultpP^effpcs 是「来源倍率的幂」→ 因子的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_A8D_MultpP.pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
+	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	let v = ADL_A8D_MultpP.times(ADL_ipb12Effect()).pow(effpcs)                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dsMult())                                // DSMult：只乘 A8D
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(8))                             // PU0.1：读该维自己的 effpcs
@@ -714,8 +714,8 @@ function ADL_dbMult() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（MultpP^effpcs —— 有底数 2.5、指数是有效购买数 → 归乘除）——
-	let v = ADL_DB_MultpP.pow(effpcs)
+	// —— 第二步：乘除（底数 = DBMultpP × IPB1.1 效果；有底数的幂归乘除）——
+	let v = ADL_DB_MultpP.times(ADL_ipb11Effect()).pow(effpcs)
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1323,9 +1323,9 @@ function ADL_infIPGain() {
 	// —— 第一步：加减（分母 = 300 + 20 × NG 点）——
 	const divisor = ADL_INF_IPGainBase.add(ADL_INF_IPGainNGCoef.times(ADL_ngPoints()))
 
-	// —— 第二步：乘除（10^指数 —— 有底数 10、指数是算出来的值 → 归乘除）——
+	// —— 第二步：乘除（10^指数 —— 有底数 10 → 归乘除；再乘 IPB1.3 效果 2^effPcs）——
 	const exp = am.log10().div(divisor)
-	const v = new Decimal(10).pow(exp)
+	const v = new Decimal(10).pow(exp).times(ADL_ipb13Effect())
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1771,6 +1771,128 @@ function ADL_buyId(i) {
 	updateBuyableTemp("inf")
 	return true
 }
+
+// ============================================================
+// 无限升级 / Infinity Buyable / IPB1.1–1.3（YG 2026-11-28 定数值）
+//   · 花 IP 购买，buyable id 11 / 12 / 13（与 inf 层的 clickable 11 不冲突：不同容器）
+//   · 四类口径：pricePcs = ADL_pricePcs("inf", id)；effPcs = ADL_effPcs("inf", id)
+//   · IPB1.1：DBMult 的**底数** × (1 + 0.5 × effPcs^0.25)
+//   · IPB1.2：ADMult 的**底数** × (1 + 0.25 × effPcs^0.5)
+//   · IPB1.3：IP gain × 2^effPcs
+// ============================================================
+
+const ADL_IPB11_ID = 11
+const ADL_IPB12_ID = 12
+const ADL_IPB13_ID = 13
+const ADL_IPB11_Coef = new Decimal(0.5)
+const ADL_IPB11_Exp = new Decimal(0.25)
+const ADL_IPB12_Coef = new Decimal(0.25)
+const ADL_IPB12_Exp = new Decimal(0.5)
+const ADL_IPB13_Base = new Decimal(2)
+const ADL_IPB13_PriceBase = new Decimal(16)
+const ADL_IPB13_PriceExp = new Decimal(1.1)
+
+// IPB1.1 效果 = 1 + 0.5 × effPcs^0.25（DBMult 底数的倍率）
+function ADL_ipb11Effect() {
+	const effPcs = ADL_effPcs("inf", ADL_IPB11_ID)
+
+	// —— 第一步：加减（1 + 加数；加数内部的乘与幂属于该加数的构成 → 归加减）——
+	let v = new Decimal(1).add(ADL_IPB11_Coef.times(effPcs.pow(ADL_IPB11_Exp)))
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// IPB1.1 价格 = (1 + costPcs)^(1 + costPcs^0.75)
+function ADL_ipb11Cost() {
+	const costPcs = ADL_pricePcs("inf", ADL_IPB11_ID)
+
+	// —— 第一步：加减（底数 1+costPcs、指数 1+costPcs^0.75 都是加减来源的内部构成 → 归加减）——
+	const base = new Decimal(1).add(costPcs)
+	const exp = new Decimal(1).add(costPcs.pow(new Decimal(0.75)))
+
+	// —— 第二步：乘除（base^exp —— 有底数的幂 → 归乘除）——
+	const v = base.pow(exp)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// IPB1.2 效果 = 1 + 0.25 × effPcs^0.5（ADMult 底数的倍率）
+function ADL_ipb12Effect() {
+	const effPcs = ADL_effPcs("inf", ADL_IPB12_ID)
+
+	// —— 第一步：加减（1 + 加数；加数内部的乘与幂属于该加数的构成 → 归加减）——
+	let v = new Decimal(1).add(ADL_IPB12_Coef.times(effPcs.pow(ADL_IPB12_Exp)))
+
+	// —— 第二步：乘除（暂无）——
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// IPB1.2 价格 = 10^(costPcs^2)
+function ADL_ipb12Cost() {
+	const costPcs = ADL_pricePcs("inf", ADL_IPB12_ID)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（10^(costPcs²) —— 底数 10、指数是 costPcs² → 归乘除）——
+	const v = new Decimal(10).pow(costPcs.pow(2))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// IPB1.3 效果 = 2^effPcs（乘在 IP gain 上）
+function ADL_ipb13Effect() {
+	const effPcs = ADL_effPcs("inf", ADL_IPB13_ID)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（2^effPcs —— 有底数 2 → 归乘除）——
+	const v = ADL_IPB13_Base.pow(effPcs)
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// IPB1.3 价格 = 16^(costPcs^1.1)
+function ADL_ipb13Cost() {
+	const costPcs = ADL_pricePcs("inf", ADL_IPB13_ID)
+
+	// —— 第一步：加减（暂无）——
+
+	// —— 第二步：乘除（16^(costPcs^1.1) —— 底数 16 → 归乘除）——
+	const v = ADL_IPB13_PriceBase.pow(costPcs.pow(ADL_IPB13_PriceExp))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// 买一个 IPB：花 IP → 价格次数 +1（只改 buyable；effPcs = pricePcs = pcs，无需额外字段）
+function ADL_buyIpb(n) {
+	let cost
+	if (n === 1) cost = ADL_ipb11Cost()
+	else if (n === 2) cost = ADL_ipb12Cost()
+	else if (n === 3) cost = ADL_ipb13Cost()
+	else return false
+	if (!player.inf || !player.inf.points || player.inf.points.lt(cost)) return false
+	const id = 10 + n
+	player.inf.points = player.inf.points.sub(cost)
+	setBuyableAmount("inf", id, ADL_pcs("inf", id).add(1))
+	updateBuyableTemp("inf")
+	return true
+}
+
 
 // ============================================================
 // 测试用 · 游戏倍速 / Game Speed（调试工具，不是玩法内容，不计入平衡）

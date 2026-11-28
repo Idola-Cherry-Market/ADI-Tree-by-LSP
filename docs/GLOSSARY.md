@@ -106,6 +106,15 @@
 | 无限点数 | Infinity Point | IP | `player.inf.points` | 无限重置的产物 = `10^(log10(当前反物质) ÷ (300+20×NG点))`；**NG 会清掉**（层级链 NG > I > AM）；用途待 YG 给定 |
 | 无限维度 | Infinity Dimension | ID1–ID8 | 数量 `player.inf.idAmt1…idAmt8`；购买次数 `player.inf.buyables[21–28]` | 花 IP 购买；链式生产 Infinity Power；产量 = amt × IDmult × 2.5 |
 | Infinity Power | Infinity Power | IPW / power | `player.inf.power` | ID 链的产物；ADMult × `max(1,power)^4`（旧版数值）；无限重置清零 |
+| 无限升级 | Infinity Buyable | IPB1.1–1.3 | `player.inf.buyables[11–13]` | 花 IP 购买；分别改 DBMult 底数 / ADMult 底数 / IP gain |
+
+### 3.0.0 无限升级 IPB 公式表（YG 2026-11-28 给定）
+
+| 编号 | 效果（effPcs） | 价格（costPcs） | 接入点 |
+|---|---|---|---|
+| IPB1.1 | DBMult 底数 × `(1 + 0.5 × effPcs^0.25)` | `(1 + costPcs)^(1 + costPcs^0.75)` | `ADL_dbMult()` 的底数 |
+| IPB1.2 | ADMult 底数 × `(1 + 0.25 × effPcs^0.5)` | `10^(costPcs²)` | 8 个 `ADL_A<n>Dmult()` 的底数 |
+| IPB1.3 | IP gain × `2^effPcs` | `16^(costPcs^1.1)` | `ADL_infIPGain()` |
 
 ### 3.0.1 无限维度 ID 数值表（照旧版 v0.1.20，YG 2026-11-28 指定）
 
@@ -179,6 +188,10 @@
 | `ADL_idCost(i)` / `ADL_idMult(i)` / `ADL_dimCost(i)` | 无限维度价格/倍率分发（i=1…8） | `js/layers/core.js` |
 | `ADL_idAmt(i)` / `ADL_idProd(i)` / `ADL_idProduce(diff)` / `ADL_buyId(i)` | 无限维度数量 amt / 单维产量 `amt × IDmult × 2.5` / 链式生产 / 购买 | `js/layers/core.js` |
 | `ADL_infPower()` / `ADL_powerMult()` | Infinity Power 读数 / AD 倍率 `max(1,power)^4` | `js/layers/core.js` |
+| `ADL_ipb11Effect()` / `ADL_ipb11Cost()` | IPB1.1 效果 `1+0.5×effPcs^0.25`（DBMult 底数倍率）/ 价格 `(1+costPcs)^(1+costPcs^0.75)` | `js/layers/core.js` |
+| `ADL_ipb12Effect()` / `ADL_ipb12Cost()` | IPB1.2 效果 `1+0.25×effPcs^0.5`（ADMult 底数倍率）/ 价格 `10^(costPcs²)` | `js/layers/core.js` |
+| `ADL_ipb13Effect()` / `ADL_ipb13Cost()` | IPB1.3 效果 `2^effPcs`（乘 IP gain）/ 价格 `16^(costPcs^1.1)` | `js/layers/core.js` |
+| `ADL_buyIpb(n)` | 买 IPB n（1–3）：花 IP、价格次数 +1 | `js/layers/core.js` |
 | `ADL_tbCost()` | TB 价格 = `2 + 2×costpcs + (1 + 0.1×costpcs)^2` | `js/layers/core.js` |
 | `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` | TB 第一效果 `8×TB` / 第二效果 `20×TB^0.75` / 两者之和（按钮显示的就是它） | `js/layers/core.js` |
 | `ADL_tsEffPcs()` | Tkspd 的效果指数 = 自己的 effPcs + TB 总效果 | `js/layers/core.js` |
