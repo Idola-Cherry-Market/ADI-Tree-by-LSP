@@ -16,7 +16,7 @@
  *   [02] 挑战元数据     ADL_CH_IDS / ADL_CH_INFO / ADL_CHALLENGES / ADL_c / ADL_chDone / ADL_fullReset
  *   [03] 反物质层       A1D–A8D 四常量 + cost/mult；Tkspd；数量/产量/维度链；一键买满
  *   [04] DS 献祭        ADL_dsMult / ADL_dsMultGain / ADL_doSacrifice
- *   [05] 自动化         ADL_autoTick
+ *   [05] 自动化         ADL_autoId / ADL_autoOwned / ADL_unlockAuto / ADL_autoActive / ADL_toggleAuto / ADL_autoClickable / ADL_autoTick
  *   [06] DB 提升        ADL_dbCost / ADL_dbMult / ADL_doDBReset / ADL_buyDB
  *   [07] 星系 G         ADL_gCost / ADL_geffect1 / ADL_geffect2 / ADL_doGalaxyReset / ADL_buyG
  *   [08] TB             ADL_tbCost / ADL_tbEff1 / ADL_tbEff2 / ADL_doTBReset
@@ -181,6 +181,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(1) },
 	},
 	12: {
 		name: "c2",
@@ -190,6 +191,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(2) },
 	},
 	13: {
 		name: "c3",
@@ -199,6 +201,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(3) },
 	},
 	21: {
 		name: "c4",
@@ -208,6 +211,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(4) },
 	},
 	22: {
 		name: "c5",
@@ -217,6 +221,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(5) },
 	},
 	23: {
 		name: "c6",
@@ -226,6 +231,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(6) },
 	},
 	31: {
 		name: "c7",
@@ -235,6 +241,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(7) },
 	},
 	32: {
 		name: "c8",
@@ -244,6 +251,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(8) },
 	},
 	33: {
 		name: "c9",
@@ -253,6 +261,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(9) },
 	},
 	41: {
 		name: "c10",
@@ -262,6 +271,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(10) },
 	},
 	42: {
 		name: "c11",
@@ -271,6 +281,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(11) },
 	},
 	43: {
 		name: "c12",
@@ -280,6 +291,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(12) },
 	},
 	51: {
 		name: "c13",
@@ -289,6 +301,7 @@ const ADL_CHALLENGES = {
 		goal: ADL_CH_GOAL,
 		onEnter() { ADL_fullReset() },
 		onExit() { ADL_fullReset() },
+		onComplete() { ADL_unlockAuto(13) },
 	},
 }
 
@@ -1046,12 +1059,90 @@ function ADL_doSacrifice() {
 	player.a.dsCount = new Decimal(player.a.dsCount || 0).add(1)
 }
 
-// @@ [05] 自动化（挑战奖励） @@
+// @@ [05] 自动化（挑战解锁，NG 不重置） @@
 // ============================================================
-// 自动化（挑战完成奖励）：C1B–C8B 自动 A1D–A8D、C9B 自动 Tkspd、
-//                        C10B 自动 DB、C11B 自动 G、C12B 自动 TB
+// 自动化：完成 C1B–C13B 时永久解锁对应开关。
+//   · 解锁状态存 player.auto.owned，开关存 player.auto.enabled（auto 层不参与 NG 重置）
+//   · 挑战的倍率奖励仍由 ADL_chDone() 提供，NG 后随 ch 层一起失效
+//   · C1B–C8B 自动 A1D–A8D、C9B 自动 Tkspd、C10B 自动 DB、
+//     C11B 自动 G、C12B 自动 TB、C13B 被动 IP
 //   每 0.25 秒一轮；DB > TB > G 优先级，每轮只执行一个。
 // ============================================================
+
+const ADL_AUTO_INFO = {
+	1:  { name: "自动购买 A1D",  desc: "每轮买满 A1D" },
+	2:  { name: "自动购买 A2D",  desc: "每轮买满 A2D" },
+	3:  { name: "自动购买 A3D",  desc: "每轮买满 A3D" },
+	4:  { name: "自动购买 A4D",  desc: "每轮买满 A4D" },
+	5:  { name: "自动购买 A5D",  desc: "每轮买满 A5D" },
+	6:  { name: "自动购买 A6D",  desc: "每轮买满 A6D" },
+	7:  { name: "自动购买 A7D",  desc: "每轮买满 A7D" },
+	8:  { name: "自动购买 A8D",  desc: "每轮买满 A8D" },
+	9:  { name: "自动购买 Tickspeed", desc: "每轮买满 Tickspeed" },
+	10: { name: "自动维度提升",   desc: "可买时自动执行 DB" },
+	11: { name: "自动星系",       desc: "可买时自动执行 G" },
+	12: { name: "自动时间膨胀",   desc: "可买时自动执行 TB（优先于 G）" },
+	13: { name: "被动 IP 生成",   desc: "每秒自动获得 IP；仍需完成 c13 才产生收益" },
+}
+const ADL_AUTO_IDS = { 9: "ts", 10: "db", 11: "g", 12: "tb", 13: "ip" }
+
+// 挑战序号 → 自动化 key（1–8 对应 a1–a8；9–13 见 ADL_AUTO_IDS）
+function ADL_autoId(n) {
+	return (n >= 1 && n <= 8) ? "a" + n : (ADL_AUTO_IDS[n] || "")
+}
+
+// 完成挑战时调用：永久登记解锁（NG 清 ch 层也不会掉）
+function ADL_unlockAuto(n) {
+	const id = ADL_autoId(n)
+	if (!id || !player.auto) return
+	if (!player.auto.owned) player.auto.owned = {}
+	if (!player.auto.enabled) player.auto.enabled = {}
+	if (!player.auto.owned[id]) {
+		player.auto.owned[id] = 1
+		if (player.auto.enabled[id] === undefined) player.auto.enabled[id] = 1   // 默认开
+	}
+}
+
+// 已解锁判定；顺带把「挑战已完成但还没登记」的旧存档补上
+function ADL_autoOwned(n) {
+	const id = ADL_autoId(n)
+	if (!id || !player.auto) return false
+	if (player.auto.owned && player.auto.owned[id]) return true
+	if (ADL_chDone(n)) {
+		ADL_unlockAuto(n)
+		return true
+	}
+	return false
+}
+
+function ADL_autoActive(n) {
+	if (!ADL_autoOwned(n)) return false
+	return player.auto.enabled[ADL_autoId(n)] !== 0
+}
+
+function ADL_toggleAuto(n) {
+	if (!ADL_autoOwned(n)) return
+	const id = ADL_autoId(n)
+	player.auto.enabled[id] = player.auto.enabled[id] === 0 ? 1 : 0
+}
+
+// 自动化开关：id 用对应挑战 id，让引擎按 3 列排版（11–13 / 21–23 / 31–33 / 41–43 / 51）
+function ADL_autoClickable(n) {
+	const info = ADL_AUTO_INFO[n]
+	return {
+		title: info.name,
+		unlocked() { return ADL_autoOwned(n) },
+		canClick() { return ADL_autoOwned(n) },
+		display() { return ADL_autoActive(n) ? "已开启" : "已关闭" },
+		tooltip() {
+			return info.desc + "<br>来源：完成 c" + n +
+				"<br>解锁永久保留（NG 不清）；挑战倍率奖励 NG 后失效。"
+		},
+		onClick() { ADL_toggleAuto(n) },
+		style() { return { "height": "70px", "font-size": "12px" } },
+	}
+}
+
 function ADL_autoTick(diff) {
 	if (!player.a) return
 	player.a.autoTimer = (player.a.autoTimer || 0) + diff
@@ -1059,13 +1150,13 @@ function ADL_autoTick(diff) {
 	player.a.autoTimer = 0
 
 	for (let i = 1; i <= 8; i++) {
-		if (ADL_chDone(i)) ADL_buyMaxDim(i)
+		if (ADL_autoActive(i)) ADL_buyMaxDim(i)
 	}
-	if (ADL_chDone(9)) ADL_buyMaxTs()
+	if (ADL_autoActive(9)) ADL_buyMaxTs()
 
-	if (ADL_chDone(10) && ADL_canBuyDB()) ADL_buyDB()
-	else if (ADL_chDone(12) && ADL_canBuyTB()) ADL_buyTB()
-	else if (ADL_chDone(11) && ADL_canBuyG()) ADL_buyG()
+	if (ADL_autoActive(10) && ADL_canBuyDB()) ADL_buyDB()
+	else if (ADL_autoActive(12) && ADL_canBuyTB()) ADL_buyTB()
+	else if (ADL_autoActive(11) && ADL_canBuyG()) ADL_buyG()
 }
 
 // @@ [06] DB 提升 @@
@@ -1577,7 +1668,7 @@ function ADL_antiStall() {
 // ============================================================
 
 const ADL_NG_GAIN = new Decimal(1)                       // 每次 NG 重置获得的 NG 点
-const ADL_NG_KEEP_LAYERS = ["stat", "pu", "ng"]          // 只保留这三层
+const ADL_NG_KEEP_LAYERS = ["stat", "pu", "ng", "auto"]          // 只保留这四层
 
 // NG 点（ng 层原生资源 player.ng.points，初值 0；永不因其它重置减少）
 // 兼容未跑过 fixOldSave 迁移的旧存档：仍读 ngPoints，迁移后该字段会被删掉
@@ -2521,7 +2612,7 @@ function ADL_infTimesGain() {
 
 // C13B：每秒被动 IP = 可获 IP × 0.02 / (lg(100+可获IP))^0.5（引擎 passiveGeneration 用系数）
 function ADL_ch13PassiveIPRate() {
-	if (!ADL_chDone(13)) return new Decimal(0)
+	if (!ADL_chDone(13) || !ADL_autoActive(13)) return new Decimal(0)
 	const gain = ADL_infGain()
 	return new Decimal(0.02).div(gain.add(100).log10().pow(0.5))
 }

@@ -92,6 +92,10 @@ addLayer("stat", {
 })
 
 // ---------------- 自动化 / Automation / Auto ----------------
+// 自动化开关：id 用对应挑战 id（11–13 / 21–23 / 31–33 / 41–43 / 51），引擎按 3 列排版
+const ADL_AUTO_CLICKABLES = {}
+for (let n = 1; n <= 13; n++) ADL_AUTO_CLICKABLES[ADL_chId(n)] = ADL_autoClickable(n)
+
 addLayer("auto", {
 	name: "自动化",
 	symbol: "Auto",
@@ -99,30 +103,30 @@ addLayer("auto", {
 	row: "side",
 	position: 2,
 	type: "none",
-	tooltip: "自动化 · 内容待定",
+	tooltip: "自动化 · 挑战解锁的开关（NG 不重置）",
 
 	layerShown() { return true },
 
 	startData() {
-		return { unlocked: true }
+		// owned = 永久解锁状态；enabled = 每个开关的开/关（0 关，其余开）。auto 层不参与 NG 重置
+		return { unlocked: true, owned: {}, enabled: {} }
 	},
+
+	clickables: ADL_AUTO_CLICKABLES,
 
 	tabFormat: {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>自动化</h2></div>'
+					let n = 0
+					for (let i = 1; i <= 13; i++) if (ADL_autoOwned(i)) n++
+					return '<div class="side-note"><h2>自动化</h2>已解锁 ' + n + ' / 13（NG 不重置）</div>'
 				}],
 				"blank",
-				["display-text", function () {
-					return '<div class="side-note">' +
-						"待 YG 给定：要放哪些自动化开关（自动购买 / 自动重置等），<br>" +
-						"各自的解锁条件与代价。" +
-						"</div>"
-				}],
+				"clickables",
 				"blank",
 				["display-text", function () {
-					return '<div class="side-note"><i>开关项会做成 TMT 原生 clickable；登记进 GLOSSARY 后再写。</i></div>'
+					return '<div class="side-note"><i>完成挑战 C1–C13 解锁对应自动化；解锁永久保留，挑战倍率奖励 NG 后失效。</i></div>'
 				}],
 			],
 		},

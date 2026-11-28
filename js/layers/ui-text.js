@@ -30,11 +30,12 @@ function ADL_ui_text_stat() {
 function ADL_ui_text_auto() {
 	return '<div class="side-note">' +
 		"<h3>自动化（Auto）</h3>" +
-		"暂无内容。<br>" +
-		"待 YG 给定：<br>" +
-		"· 自动化项目（自动买什么 / 自动重置什么）<br>" +
-		"· 解锁条件<br>" +
-		"· 代价（免费还是花资源）" +
+		"完成 C1–C13 各自永久解锁一个开关，点开关可随时开/关。<br>" +
+		"C1B–C8B：自动买满 A1D–A8D；C9B：自动买满 Tickspeed；<br>" +
+		"C10B/C11B/C12B：自动 DB / G / TB（每轮只做优先级最高的一个）；<br>" +
+		"C13B：被动 IP 生成（仍需完成 c13 才有收益）。<br><br>" +
+		"<b>自动化界面不被 NG 重置</b>，已解锁的开关永久保留；<br>" +
+		"挑战的倍率奖励仍随挑战层被 NG 清掉，重新完成才恢复。" +
 		"</div>"
 }
 

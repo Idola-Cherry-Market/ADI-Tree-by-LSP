@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.49`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.50`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -18,7 +18,7 @@
 - 骨架已就绪的东西：
   1. 内嵌 **TMT 2.7 + break_eternity** 引擎（`js/game.js`、`js/utils*`、`js/technical/*`、`js/components.js`），**零外网依赖**。
   2. 层文件骨架（`core` → `ui-text` → `side` → `row1/row2/row3` → `tree`，加载顺序写死在 `js/mod.js` 的 `modFiles`）。
-  3. **侧边栏四层**：统计 `stat` / 自动化 `auto` / 新游戏 `ng` / 永久升级 `pu`，全部 `row:"side"` + `type:"none"`，只有页面骨架。
+  3. **侧边栏四层**：统计 `stat` / 自动化 `auto` / 新游戏 `ng` / 永久升级 `pu`，全部 `row:"side"` + `type:"none"`（`auto` 已有 13 个自动化开关）。
   4. **树两层**：第 1 行 反物质 `a`(AM) / 挑战 `ch`(C)；第 2 行 无限 `inf`(I) / 复制品 `rep`(Rep) / 无限挑战 `ic`(IC)。连线 `a→C、I`、`inf→Rep`、`rep→IC`。
   5. 存储容错层 `ADL_getItem / ADL_setItem`（`js/utils/save.js` 顶部，手机夸克 `file://` 下 localStorage 被禁时降级内存）。
   6. 无头模拟 `test/sim.js`（按层定义自动建 player，无层则直接通过）+ 自动购买策略扩展点 `ADL_simTick(dt)`。
@@ -30,7 +30,7 @@
 
 **反物质层已可玩**（8 维 + 计数频率 + 维度献祭），其余层仍是页面骨架。
 
-- `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`）。统计页 = 只读数据（含永不重置的游玩时间 / 历史最高反物质）+ **测试倍速**按钮组；永久升级页 = PU0.1 / PU0.2 两个可买升级 + PU1.1 / PU1.2 占位卡（1 NG 点后出现）；**新游戏页 = NG 点 + NG 重置按钮 + NG 里程碑**（机制见 2.2）；自动化仍是占位页。
+- `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`）。统计页 = 只读数据（含永不重置的游玩时间 / 历史最高反物质）+ **测试倍速**按钮组；永久升级页 = PU0.1 / PU0.2 两个可买升级 + PU1.1 / PU1.2 占位卡（1 NG 点后出现）；**新游戏页 = NG 点 + NG 重置按钮 + NG 里程碑**（机制见 2.2）；自动化页 = 13 个挑战解锁的开关（NG 不重置）。
 - `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层；主页 = 数据行 + A1D–A8D/Tkspd 购买网格 + 维度献祭按钮）、挑战 `ch`（C，挑战清单待定）。
 - `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）已实装；无限挑战 `ic`（IC）仍是占位说明。
 - `js/layers/row3.js`：空（第 3 行未定）。
@@ -168,9 +168,9 @@
   - 已解锁 PU 由 `ADL_puUnlockedIds` 动态枚举（不按价格过滤）；`ADL_puGateIds` 仍只列已定价 PU，但**不再用于门槛**。
   - 还差哪几个由 `ADL_ngMissingPUs` 给出（用 `ADL_puDisplayName` 转成显示名），NG 页显示「已购买 X / 需要 Y」。
 - 收益：**每次 +1 NG 点**（`ADL_NG_GAIN = 1`，定值不是公式，由 `ng.getResetGain` 覆写）。NG 点存 `player.ng.points`（原生层资源），**永不减少**；旧存档的 `ngPoints` 由 `fixOldSave` 迁入。
-- 重置范围：**只保留 stat / pu / ng**，其余**所有已注册层**逐层 `layerDataReset`（回到各自 `startData`）——
+- 重置范围：**只保留 stat / pu / ng / auto**，其余**所有已注册层**逐层 `layerDataReset`（回到各自 `startData`）——
   反物质层 `a`（维度购买次数 + 生产累积 + Tkspd + DS 的 dsMult/dsCount + DB 次数 + 星系次数）、
-  挑战 `ch`、无限 `inf`、复制品 `rep`、无限挑战 `ic`、自动化 `auto`。
+  挑战 `ch`、无限 `inf`、复制品 `rep`、无限挑战 `ic`。
   判据是「除保留层以外全部」，所以**以后新加的层会自动进 NG 重置范围**（`ADL_ngResetLayers`）。
 - 反物质 `player.points` 不归任何层管 → 手动归 0，下一 tick 由保底补回 1 个 A1D 的价钱（与 DB / 星系同口径）。
 - 天然保留（不是层数据）：`player.timePlayed`、`player.maxPoints`、调试用的 `player.devSpeed`。
@@ -223,7 +223,7 @@ NG 点只增不减 → 里程碑永久。
 - **链式生产**：ID8→ID7→…→ID1→Infinity Power（`player.inf.power`）；同一 tick 先算完增量再统一累加，避免连锁加速。
 - **AD 倍率**：8 个 `ADL_A<n>Dmult` 的乘除步末尾都乘 `ADL_powerMult = max(1,power)^4`；power=0 时 ×1，不影响既有数值。
 - **购买**：花 IP，`buyables[21–28]`（价格次数）+1、`idAmt1…8`（数量）+1。当前 `effPcs = pricePcs = pcs`。
-- **重置**：无限重置清 power、ID 数量回到价格次数（等级保留）；NG 重置按「除 stat/pu/ng 外全清」→ inf 层含 ID 全清。
+- **重置**：无限重置清 power、ID 数量回到价格次数（等级保留）；NG 重置按「除 stat/pu/ng/auto 外全清」→ inf 层含 ID 全清。
 - **UI**：inf 页 8 个 buyable 排成 **4 行 × 2 列**，左侧是放大竖排的 IPB1.1–1.3（三张高度与 ID 四行大致平行），9 个 IU 在两列**下方**；顶部显示 Infinity Power / AD 倍率；sim 有逐维数值、价格、倍率、生产、购买、重置断言。
 
 ### 2.5 无限升级 IPB1.1–1.3
@@ -262,7 +262,7 @@ NG 点只增不减 → 里程碑永久。
 - **间隔** = `2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs` 秒；**能力** = `1 + pcs/100`；每间隔秒 `Rep 数量 × 能力`（`ADL_repTick(diff)` 在 `a.update` 驱动，与旧版同）。
 - **价格**：RepU1 = `10^(50 + 20×pcs + (pcs÷10)^2)`；RepU2 = `10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)`。
 - **Rep 倍率** = `(lg(10+Rep))^3`，乘进 `ADL_idMult(i)`（每个 ID 的倍率）。
-- **重置**：无限重置清 Rep 数量与计时、等级保留；IC6 / IC7 分支因 `ic` 层占位**暂不接**。NG 重置按重建版既有「除 stat/pu/ng 外全清」→ Rep 也清。
+- **重置**：无限重置清 Rep 数量与计时、等级保留；IC6 / IC7 分支因 `ic` 层占位**暂不接**。NG 重置按重建版既有「除 stat/pu/ng/auto 外全清」→ Rep 也清。
 - **三处暂未接**：IC6C 的 AD 倍率 `Rep^0.5`、power 指数 4→2、IC7 反转与加速；等 `ic` 实装后再补。
 - 函数：`ADL_repAmt` / `ADL_repCost(id)` / `ADL_repInterval` / `ADL_repPower` / `ADL_repMult` / `ADL_repTick(diff)` / `ADL_buyRep(id)`。
 
@@ -283,6 +283,7 @@ NG 点只增不减 → 里程碑永久。
 - **C12C TB 第一效果 ×0、第二效果系数 −15；C12B TB 保留 DB 数量 + 自动 TB**
 - **C13C 偶数 AD 倍率 ×0、奇数维度链式生成、IU 全失效；C13B 被动 IP = 可获IP×0.02/(lg(100+可获IP))^0.5 + 无限次数 = DB峰值^0.75**
 - 自动购买 `ADL_autoTick(diff)` 在 `a.update` 每 0.25s 一轮；DB > TB > G 优先级。挑战判定：`ADL_c(n)`（进行中）/ `ADL_chDone(n)`（完成）。
+- **自动化界面**：完成 C1B–C13B 时 `onComplete → ADL_unlockAuto(n)`，解锁存 `player.auto.owned`、开关存 `player.auto.enabled`（默认开）；`auto` 层在 `ADL_NG_KEEP_LAYERS` 中，NG 不重置。判定改读 `ADL_autoActive(n)`（永久解锁 + 开关状态）；挑战倍率奖励仍读 `ADL_chDone(n)`，NG 后失效。C13B 被动 IP 同时要求完成 c13 与开关开启。
 
 ## 3.5 原生函数使用清单
 
@@ -365,7 +366,7 @@ NG 点只增不减 → 里程碑永久。
 | PU 效果函数 | `ADL_pu11Mult(i)` / `ADL_pu11AllFactor` / `ADL_pu12Effect` / `ADL_pu12Mult` / `ADL_puHas(id)` | core.js PU 段 |
 | 同种维度总有效购买数 | `ADL_dimTotalEffPcs`（目前 = A1D–A8D 的 effpcs 之和） | core.js PU 段 |
 | 历史最高反物质 | `ADL_maxPoints` / `ADL_trackMaxPoints`；字段在 `mod.js` 的 `addedPlayerData` | core.js / mod.js |
-| **NG 每次获得的点数** | `ADL_NG_GAIN`(1) / `ADL_NG_KEEP_LAYERS`(["stat","pu","ng"]) | core.js NG 段 |
+| **NG 每次获得的点数** | `ADL_NG_GAIN`(1) / `ADL_NG_KEEP_LAYERS`(["stat","pu","ng","auto"]) | core.js NG 段 |
 | NG 点 / 重置范围 / 门槛 / 执行 | `ADL_ngPoints` · `ADL_ngResetLayers` · `ADL_canNG` · `ADL_doNGReset` | core.js NG 段 |
 | NG 门槛要买哪些 PU / 还差哪些 | `ADL_puGateIds` · `ADL_ngMissingPUs` | core.js NG 段 |
 | NG 里程碑 1 判定 | `ADL_ngMilestone1`（常量 `ADL_NG_MILESTONE_1` = 1 NG 点） | core.js NG 段 |
@@ -428,7 +429,7 @@ NG 点只增不减 → 里程碑永久。
 
 ## 4. 已知问题 / 待办
 
-- **等 YG 给下一批内容**：挑战清单（C）、无限挑战（IC）、自动化开关（Auto）。复制品（Rep）已按旧版实装。
+- **等 YG 给下一批内容**：无限挑战（IC）。挑战清单（C）、复制品（Rep）、自动化开关（Auto）已实装。
 - **无限层还差 YG 一块**：IP 的用途（现只累计显示）；门槛已给（AM ≥ 1.79e308）。
 - **NG 这条链还差 YG 两块**：① PU1.1 / PU1.2 的价格与效果（现为占位卡，`cost = Infinity`）；② 后续 NG 点里程碑档位（现只有 1 点这一档）。
 - **Nerf1.2 已接上**：`ADL_infIPGain` 就是无限层的 IP 收益公式（`ADL_infGain` 转发）；无限重置与门槛均已实装，IP 用途仍待 YG。

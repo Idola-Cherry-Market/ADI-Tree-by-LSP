@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.49",
+	num: "0.1.50",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.50</h3><br>
+		- 自动化层实装：C1–C13 完成时永久解锁对应开关（player.auto.owned），开关在自动化页显示并可随时开/关；auto 层加入 NG 保留层，已解锁自动化永久保留、挑战倍率奖励仍随 NG 失效。<br>
 	<h3>v0.1.49</h3><br>
 		- 同步 YG 改动：C2B 的 G 系数 1.5→0.5；NG / PU / AM / 无限 / 挑战说明页文案精简，挑战目标文案去空格；NG 里程碑文案补上 TB。<br>
 	<h3>v0.1.48</h3><br>

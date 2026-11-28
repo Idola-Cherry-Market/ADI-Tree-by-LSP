@@ -1199,6 +1199,31 @@ if (gameLayers.length === 0) {
   if (Number(p.inf.lastDuration) !== 12) fails.push("fullReset 应先记本次时长 12s");
   if (p.a.infTimer !== 0) fails.push("fullReset 应清本次计时");
 
+  // 自动化：完成挑战永久解锁开关；NG 清 ch 不清 auto；倍率奖励仍随 NG 失效
+  if (sandbox.ADL_ngResetLayers().indexOf("auto") >= 0) fails.push("auto 层不该被 NG 重置");
+  if (Object.keys(layers.auto.clickables).length !== 13) fails.push("自动化页应有 13 个开关");
+  p.auto.owned = {};
+  p.auto.enabled = {};
+  if (sandbox.ADL_autoOwned(1)) fails.push("未完成时不该已解锁自动化");
+  p.ch.challenges = p.ch.challenges || {};
+  p.ch.challenges[11] = 1;
+  if (!sandbox.ADL_autoOwned(1) || !sandbox.ADL_autoActive(1)) fails.push("完成 c1 应解锁并默认开启自动 A1D");
+  if (!p.auto.owned.a1) fails.push("完成 c1 应写入 player.auto.owned.a1");
+  sandbox.layerDataReset("ch");
+  if (sandbox.ADL_chDone(1)) fails.push("NG 后挑战完成状态应清空");
+  if (!sandbox.ADL_autoOwned(1) || !sandbox.ADL_autoActive(1)) fails.push("NG 后自动化解锁应永久保留");
+  sandbox.ADL_toggleAuto(1);
+  if (sandbox.ADL_autoActive(1) || p.auto.enabled.a1 !== 0) fails.push("自动化开关应能关闭");
+  sandbox.ADL_toggleAuto(1);
+  if (!sandbox.ADL_autoActive(1)) fails.push("自动化开关应能重新开启");
+  p.auto.owned.ip = 1;
+  p.auto.enabled.ip = 1;
+  p.ch.challenges[51] = 0;
+  if (!sandbox.ADL_ch13PassiveIPRate().eq(0)) fails.push("NG 后被动 IP 奖励应失效（即使自动化已解锁）");
+  p.ch.challenges[51] = 1;
+  if (sandbox.ADL_ch13PassiveIPRate().lte(0)) fails.push("完成 c13 后被动 IP 应恢复");
+  p.ch.challenges[51] = 0;
+
   p.timePlayed = 0;
   p.points = new Decimal(0);
   delete p.ch.challenges;
