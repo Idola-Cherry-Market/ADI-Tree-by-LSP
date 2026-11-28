@@ -105,6 +105,7 @@ function ADL_ui_text_a() {
 		"A[n]Dcost = Startcost × (Basecost × Nerf1.1倍率)^costpcs × Basescale^((costpcs ÷ 5)^2)<br>" +
 		"Nerf1.1倍率 = AD (5 × 2^序号)^(0.5 + 0.5 × NG点)、Tickspeed 3^(0.5 + 0.5 × NG点)（里程碑后生效，未生效 = ×1）<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
+		"<b>反物质超过 1.79e308 后，购买 AD 与 Tickspeed 不再消耗反物质</b>（等于门槛时仍照常扣费）<br><br>" +
 		"<b>维度提升（DB）</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +
 		"重置维度 / Tkspd / DS / 反物质；保留 DB / TB / 星系次数<br>" +

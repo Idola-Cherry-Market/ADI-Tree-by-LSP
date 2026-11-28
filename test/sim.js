@@ -1401,6 +1401,22 @@ if (gameLayers.length === 0) {
   sandbox.ADL_autoTick(0.05);
   if (!p.a.buyables[32].eq(1)) fails.push("只剩 DB 可用时应买 DB");
 
+  // 免费购买：反物质 > 1.79e308 后 AD / Tkspd 不扣费（等于门槛仍照常扣）
+  p.a.buyables[11] = new Decimal(0);
+  p.a.buyables[31] = new Decimal(0);
+  p.points = new Decimal("1.79e308");
+  if (sandbox.ADL_amFreeBuy()) fails.push("反物质等于门槛时不该免费购买");
+  p.points = new Decimal(1000);                    // 普通量级才能看出扣费（大数会丢精度）
+  sandbox.ADL_buyDim(1);
+  if (!p.a.buyables[11].eq(1)) fails.push("非免费模式下 A1D 应能正常购买");
+  if (!p.points.eq(new Decimal(990))) fails.push("非免费模式下买 A1D 应照常扣费 10");
+  p.points = new Decimal("1e309");
+  if (!sandbox.ADL_amFreeBuy()) fails.push("反物质超过门槛后应免费购买");
+  sandbox.ADL_buyDim(1);
+  sandbox.ADL_buyTs();
+  if (!p.a.buyables[11].eq(2) || !p.a.buyables[31].eq(1)) fails.push("免费模式下 A1D / Tkspd 仍应正常购买");
+  if (!p.points.eq(new Decimal("1e309"))) fails.push("免费模式下买 AD / Tkspd 不该扣反物质");
+
   p.timePlayed = 0;
   p.points = new Decimal(0);
   delete p.ch.challenges;

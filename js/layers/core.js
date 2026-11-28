@@ -930,13 +930,15 @@ function ADL_tsCost() {
 }
 
 function ADL_canBuyTs() {
-	return player.points.gte(ADL_tsCost())
+	return ADL_amFreeBuy() || player.points.gte(ADL_tsCost())
 }
 
 // 买一次 Tkspd：扣钱 → 购买次数 +1（Tkspd 只加等级，不加任何"数量"）
 function ADL_buyTsOnce() {
-	if (!ADL_canBuyTs()) return false
-	player.points = player.points.sub(ADL_tsCost())
+	const cost = ADL_tsCost()
+	const free = ADL_amFreeBuy()
+	if (!free && player.points.lt(cost)) return false
+	if (!free) player.points = player.points.sub(cost)
 	addBuyables("a", 31, new Decimal(1))
 	if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
 	return true
@@ -947,10 +949,14 @@ function ADL_buyTs() {
 	updateBuyableTemp("a")
 }
 
-function ADL_buyMaxTs() {
+// refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
+function ADL_buyMaxTs(refresh = true) {
+	if (!ADL_canBuyTs()) return false
+	let bought = false
 	let guard = 0
-	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyTsOnce()) {}
-	updateBuyableTemp("a")
+	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyTsOnce()) bought = true
+	if (refresh && bought) updateBuyableTemp("a")
+	return bought
 }
 
 // 维度倍率分发：1..8 → 各自的 ADMult 函数
@@ -1014,9 +1020,15 @@ function ADL_dimCost(i) {
 	return null
 }
 
+// 反物质超过无限门槛后，AD / Tickspeed 的购买不再消耗反物质（严格大于，等于门槛时仍照常扣费）
+function ADL_amFreeBuy() {
+	return player.points.gt(ADL_INF_THRESHOLD)
+}
+
 function ADL_canBuyDim(i) {
 	const cost = ADL_dimCost(i)
 	if (cost === null) return false
+	if (ADL_amFreeBuy()) return true
 	return player.points.gte(cost)
 }
 
@@ -1025,8 +1037,10 @@ function ADL_canBuyDim(i) {
 // 单次购买（不刷 tmp）：买成功返回 true。供「买满」循环内部使用，避免每次购买都重算全层 tmp
 function ADL_buyDimOnce(i) {
 	const cost = ADL_dimCost(i)
-	if (cost === null || !ADL_canBuyDim(i)) return false
-	player.points = player.points.sub(cost)
+	if (cost === null) return false
+	const free = ADL_amFreeBuy()
+	if (!free && player.points.lt(cost)) return false
+	if (!free) player.points = player.points.sub(cost)
 	addBuyables("a", ADL_dimBuyableId(i), new Decimal(1))
 	if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
 	return true
@@ -1037,10 +1051,14 @@ function ADL_buyDim(i) {
 	updateBuyableTemp("a")
 }
 
-function ADL_buyMaxDim(i) {
+// refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
+function ADL_buyMaxDim(i, refresh = true) {
+	if (!ADL_canBuyDim(i)) return false
+	let bought = false
 	let guard = 0
-	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyDimOnce(i)) {}
-	updateBuyableTemp("a")
+	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyDimOnce(i)) bought = true
+	if (refresh && bought) updateBuyableTemp("a")
+	return bought
 }
 
 // —— 一键买满（所有维度 + Tickspeed）——
@@ -1261,11 +1279,13 @@ function ADL_autoTick(diff) {
 		return
 	}
 
-	// 维度 / Tkspd 买满：每帧执行，不再等检查间隔
+	// 维度 / Tkspd 买满：每帧执行，本 tick 末尾统一刷一次 tmp（各维传 refresh=false）
+	let autoBought = false
 	for (let i = 1; i <= 8; i++) {
-		if (ADL_autoActive(i)) ADL_buyMaxDim(i)
+		if (ADL_autoActive(i) && ADL_buyMaxDim(i, false)) autoBought = true
 	}
-	if (ADL_autoActive(9)) ADL_buyMaxTs()
+	if (ADL_autoActive(9) && ADL_buyMaxTs(false)) autoBought = true
+	if (autoBought) updateBuyableTemp("a")
 
 	player.a.autoTimer = (player.a.autoTimer || 0) + diff
 	if (player.a.autoTimer < ADL_AUTO_INTERVAL) return
