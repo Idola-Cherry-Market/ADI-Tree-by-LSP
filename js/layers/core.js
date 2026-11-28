@@ -1223,10 +1223,11 @@ function ADL_geffect1() {
 	let G = ADL_gPcs()
 	if (ADL_c(11)) G = G.times(0.2)   // C11C：计算加成时 G ×0.2
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（Geffect1 的系数：0.01 + C11B 的 0.01）——
+	let coef = ADL_G_Eff1Coef.add(ADL_chDone(11) ? 0.01 : 0)   // C11B：系数 +0.01
 
-	// —— 第二步：乘除（G^1.25 是「作用于该因子的乘方」→ 归乘除；系数 0.01 也在这里）——
-	let v = ADL_G_Eff1Coef.add(ADL_chDone(11) ? 0.01 : 0).times(G.pow(ADL_G_Eff1Exp))   // C11B：系数 +0.01
+	// —— 第二步：乘除（G^1.25 是「作用于该因子的乘方」→ 归乘除）——
+	let v = coef.times(G.pow(ADL_G_Eff1Exp))
 
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
 
@@ -1338,10 +1339,11 @@ function ADL_tbEff1() {
 	if (ADL_c(12)) return new Decimal(0)   // C12C：第一效果失效
 	const tb = ADL_tbEffPcs()
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（TB 第一效果的系数：8 + IU1.3 的 2）——
+	let coef = ADL_TB_Eff1Coef.add(ADL_iu13TBExtra())   // IU1.3：系数 +2
 
 	// —— 第二步：乘除 ——
-	let v = ADL_TB_Eff1Coef.add(ADL_iu13TBExtra()).times(tb)   // IU1.3：系数 +2
+	let v = coef.times(tb)
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1352,10 +1354,11 @@ function ADL_tbEff1() {
 function ADL_tbEff2() {
 	const tb = ADL_tbEffPcs()
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减（第二效果的系数：20 − C12C 的 15）——
+	let coef = ADL_TB_Eff2Coef.sub(ADL_c(12) ? 15 : 0)   // C12C：系数 −15
 
-	// —— 第二步：乘除（TB^0.75 是「作用于该因子的乘方」→ 归乘除；系数 20 也在这里）——
-	let v = ADL_TB_Eff2Coef.sub(ADL_c(12) ? 15 : 0).times(tb.pow(ADL_TB_Eff2Exp))   // C12C：系数 −15
+	// —— 第二步：乘除（TB^0.75 是「作用于该因子的乘方」→ 归乘除）——
+	let v = coef.times(tb.pow(ADL_TB_Eff2Exp))
 
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
 

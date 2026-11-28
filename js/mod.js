@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.46",
+	num: "0.1.47",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.47</h3><br>
+		- 星系 Geffect1 的 C11B 系数 +0.01、TB 第一效果的 IU1.3 系数 +2（以及第二效果 C12C 系数 −15）移到三段式的加减段；数值不变。<br>
 	<h3>v0.1.46</h3><br>
 		- C10C 改为 ADcost ÷ DBMult²（原「以 ^2 降价」取消）；挑战 ID 改为 3+3+3+3+1（c12=43、c13=51）并迁移旧存档；挑战卡宽 300→220px，每行 3 个。<br>
 	<h3>v0.1.45</h3><br>
