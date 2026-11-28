@@ -81,7 +81,7 @@ function ADL_pcs(layer, id) {
 
 // ② 有效购买数：pcs 起算，先加减 → 后乘除 → 再乘方
 function ADL_effPcs(layer, id) {
-	let v = ADL_pcs(layer, id)
+	let v = new Decimal(0).add(ADL_pcs(layer, id))
 
 	// —— 第一步：加减（增加/减少有效购买数的效果都写在这一段，直接写表达式，不包函数）——
 	// IU2.1：所有反物质维度（A1D–A8D，buyable 11–24）的 effPcs + log10(1 + 无限次数)
@@ -100,7 +100,7 @@ function ADL_effPcs(layer, id) {
 
 // ③ 价格购买数：pcs 起算，先加减 → 后乘除 → 再乘方
 function ADL_pricePcs(layer, id) {
-	let v = ADL_pcs(layer, id)
+	let v = new Decimal(0).add(ADL_pcs(layer, id))
 
 	// —— 第一步：加减 ——
 	// 暂无
@@ -383,7 +383,7 @@ function ADL_A1Dcost() {
 	const costpcs = ADL_pricePcs("a", 11)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = ADL_A1D_Startcost.div(ADL_ch1StartDiv())   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADL_A1D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A1D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(1)).pow(costpcs))   // C5B：Basecost ×0.95
@@ -401,9 +401,10 @@ function ADL_A1Dmult() {
 	const effpcs = ADL_effPcs("a", 11)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_ch4Base(1).times(ADL_ipb12Effect()).pow(effpcs)   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
+	v = v.times(ADL_ch4Base(1).times(ADL_ipb12Effect()).pow(effpcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(1))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -432,7 +433,7 @@ function ADL_A2Dcost() {
 	const costpcs = ADL_pricePcs("a", 12)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = ADL_A2D_Startcost.div(ADL_ch1StartDiv())   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADL_A2D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A2D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(2)).pow(costpcs))   // C5B：Basecost ×0.95
@@ -450,9 +451,10 @@ function ADL_A2Dmult() {
 	const effpcs = ADL_effPcs("a", 12)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_ch4Base(2).times(ADL_ipb12Effect()).pow(effpcs)   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
+	v = v.times(ADL_ch4Base(2).times(ADL_ipb12Effect()).pow(effpcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(2))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -481,7 +483,7 @@ function ADL_A3Dcost() {
 	const costpcs = ADL_pricePcs("a", 13)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = ADL_A3D_Startcost.div(ADL_ch1StartDiv())   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADL_A3D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A3D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(3)).pow(costpcs))   // C5B：Basecost ×0.95
@@ -499,9 +501,10 @@ function ADL_A3Dmult() {
 	const effpcs = ADL_effPcs("a", 13)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_ch4Base(3).times(ADL_ipb12Effect()).pow(effpcs)   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
+	v = v.times(ADL_ch4Base(3).times(ADL_ipb12Effect()).pow(effpcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(3))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -530,7 +533,7 @@ function ADL_A4Dcost() {
 	const costpcs = ADL_pricePcs("a", 14)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = ADL_A4D_Startcost.div(ADL_ch1StartDiv())   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADL_A4D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A4D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(4)).pow(costpcs))   // C5B：Basecost ×0.95
@@ -548,9 +551,10 @@ function ADL_A4Dmult() {
 	const effpcs = ADL_effPcs("a", 14)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_ch4Base(4).times(ADL_ipb12Effect()).pow(effpcs)   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
+	v = v.times(ADL_ch4Base(4).times(ADL_ipb12Effect()).pow(effpcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(4))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -579,7 +583,7 @@ function ADL_A5Dcost() {
 	const costpcs = ADL_pricePcs("a", 21)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = ADL_A5D_Startcost.div(ADL_ch1StartDiv())   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADL_A5D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A5D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(5)).pow(costpcs))   // C5B：Basecost ×0.95
@@ -597,9 +601,10 @@ function ADL_A5Dmult() {
 	const effpcs = ADL_effPcs("a", 21)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_ch4Base(5).times(ADL_ipb12Effect()).pow(effpcs)   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
+	v = v.times(ADL_ch4Base(5).times(ADL_ipb12Effect()).pow(effpcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(5))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -628,7 +633,7 @@ function ADL_A6Dcost() {
 	const costpcs = ADL_pricePcs("a", 22)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = ADL_A6D_Startcost.div(ADL_ch1StartDiv())   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADL_A6D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A6D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(6)).pow(costpcs))   // C5B：Basecost ×0.95
@@ -646,9 +651,10 @@ function ADL_A6Dmult() {
 	const effpcs = ADL_effPcs("a", 22)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_ch4Base(6).times(ADL_ipb12Effect()).pow(effpcs)   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
+	v = v.times(ADL_ch4Base(6).times(ADL_ipb12Effect()).pow(effpcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(6))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -677,7 +683,7 @@ function ADL_A7Dcost() {
 	const costpcs = ADL_pricePcs("a", 23)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = ADL_A7D_Startcost.div(ADL_ch1StartDiv())   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADL_A7D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A7D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(7)).pow(costpcs))   // C5B：Basecost ×0.95
@@ -695,9 +701,10 @@ function ADL_A7Dmult() {
 	const effpcs = ADL_effPcs("a", 23)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_ch4Base(7).times(ADL_ipb12Effect()).pow(effpcs)   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
+	v = v.times(ADL_ch4Base(7).times(ADL_ipb12Effect()).pow(effpcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(7))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
@@ -726,7 +733,7 @@ function ADL_A8Dcost() {
 	const costpcs = ADL_pricePcs("a", 24)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = ADL_A8D_Startcost.div(ADL_ch1StartDiv())   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADL_A8D_Startcost.div(ADL_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A8D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(8)).pow(costpcs))   // C5B：Basecost ×0.95
@@ -744,9 +751,10 @@ function ADL_A8Dmult() {
 	const effpcs = ADL_effPcs("a", 24)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
-	let v = ADL_ch4Base(8).times(ADL_ipb12Effect()).pow(effpcs)   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
+	v = v.times(ADL_ch4Base(8).times(ADL_ipb12Effect()).pow(effpcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADL_dsMult())                                // DSMult：只乘 A8D
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(8))                             // PU0.1：读该维自己的 effpcs
@@ -826,7 +834,7 @@ function ADL_tsCost() {
 	const costpcs = ADL_pricePcs("a", 31)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = ADL_Tkspd_Startcost
+	let v = new Decimal(0).add(ADL_Tkspd_Startcost)
 
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷5)^1.7) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_Tkspd_Basecost.pow(costpcs))
@@ -1001,10 +1009,11 @@ function ADL_dsMultGain() {
 	if (amt.lte(0)) return new Decimal(0)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（q^2 —— 有底数 q、指数是常量 2 → 归乘除）——
 	const q = amt.log10().div(ADL_DS_LogDivisor)
-	const v = q.pow(ADL_DS_Exponent)
+	v = v.times(q.pow(ADL_DS_Exponent))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1087,7 +1096,7 @@ function ADL_dbCost() {
 	const costpcs = ADL_pricePcs("a", ADL_DB_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
-	let v = ADL_DB_Startcost.sub(ADL_iu32StartCut()).add(ADL_DB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs))   // C6B：Basecost ×0.95
+	let v = new Decimal(0).add(ADL_DB_Startcost.sub(ADL_iu32StartCut()).add(ADL_DB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
 	v = v.add(new Decimal(1).add(ADL_DB_Scalebase.times(costpcs)).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -1103,9 +1112,10 @@ function ADL_dbMult() {
 	const effpcs = ADL_effPcs("a", ADL_DB_BUYABLE_ID)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（底数 = DBMultpP × IPB1.1 效果；有底数的幂归乘除）——
-	let v = ADL_DB_MultpP.times(ADL_ipb11Effect()).pow(effpcs)
+	v = v.times(ADL_DB_MultpP.times(ADL_ipb11Effect()).pow(effpcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1207,7 +1217,7 @@ function ADL_gCost() {
 	const costpcs = ADL_pricePcs("a", ADL_G_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
-	let v = ADL_G_Startcost.sub(ADL_iu32StartCut()).add(ADL_G_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs))   // C6B：Basecost ×0.95
+	let v = new Decimal(0).add(ADL_G_Startcost.sub(ADL_iu32StartCut()).add(ADL_G_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
 	v = v.add(new Decimal(1).add(ADL_G_Scalebase.times(costpcs)).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -1224,10 +1234,11 @@ function ADL_geffect1() {
 	if (ADL_c(11)) G = G.times(0.2)   // C11C：计算加成时 G ×0.2
 
 	// —— 第一步：加减（Geffect1 的系数：0.01 + C11B 的 0.01）——
+	let v = new Decimal(1)
 	let coef = ADL_G_Eff1Coef.add(ADL_chDone(11) ? 0.01 : 0)   // C11B：系数 +0.01
 
 	// —— 第二步：乘除（G^1.25 是「作用于该因子的乘方」→ 归乘除）——
-	let v = coef.times(G.pow(ADL_G_Eff1Exp))
+	v = v.times(coef.times(G.pow(ADL_G_Eff1Exp)))
 
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
 
@@ -1240,9 +1251,10 @@ function ADL_geffect2() {
 	if (ADL_c(11)) G = G.times(0.2)   // C11C
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（1.01^G —— 有底数 1.01、指数是星系数 → 归乘除）——
-	let v = ADL_G_Eff2Base.pow(G)
+	v = v.times(ADL_G_Eff2Base.pow(G))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1252,7 +1264,7 @@ function ADL_geffect2() {
 // Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2
 function ADL_tsUpgEffect() {
 	// —— 第一步：加减 ——
-	let v = ADL_Tkspd_MultpP.add(ADL_chDone(9) ? 0.02 : 0).add(ADL_geffect1())   // C9B：MultpP +0.02
+	let v = new Decimal(0).add(ADL_Tkspd_MultpP.add(ADL_chDone(9) ? 0.02 : 0).add(ADL_geffect1()))   // C9B：MultpP +0.02
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADL_geffect2())
@@ -1324,7 +1336,7 @@ function ADL_tbCost() {
 	const costpcs = ADL_pricePcs("a", ADL_TB_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
-	let v = ADL_TB_Startcost.sub(ADL_iu32StartCut()).add(ADL_TB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs))   // C6B：Basecost ×0.95
+	let v = new Decimal(0).add(ADL_TB_Startcost.sub(ADL_iu32StartCut()).add(ADL_TB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
 	v = v.add(new Decimal(1).add(ADL_TB_Scalebase.times(costpcs)).pow(2))
 
 	// —— 第二步：乘除（暂无）——
@@ -1340,10 +1352,11 @@ function ADL_tbEff1() {
 	const tb = ADL_tbEffPcs()
 
 	// —— 第一步：加减（TB 第一效果的系数：8 + IU1.3 的 2）——
+	let v = new Decimal(1)
 	let coef = ADL_TB_Eff1Coef.add(ADL_iu13TBExtra())   // IU1.3：系数 +2
 
 	// —— 第二步：乘除 ——
-	let v = coef.times(tb)
+	v = v.times(coef.times(tb))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1355,10 +1368,11 @@ function ADL_tbEff2() {
 	const tb = ADL_tbEffPcs()
 
 	// —— 第一步：加减（第二效果的系数：20 − C12C 的 15）——
+	let v = new Decimal(1)
 	let coef = ADL_TB_Eff2Coef.sub(ADL_c(12) ? 15 : 0)   // C12C：系数 −15
 
 	// —— 第二步：乘除（TB^0.75 是「作用于该因子的乘方」→ 归乘除）——
-	let v = coef.times(tb.pow(ADL_TB_Eff2Exp))
+	v = v.times(coef.times(tb.pow(ADL_TB_Eff2Exp)))
 
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
 
@@ -1493,10 +1507,11 @@ function ADL_pu11Mult(i) {
 	const effpcs = ADL_effPcs("a", ADL_dimBuyableId(i))
 
 	// —— 第一步：加减（自己那项：1 + 0.2 × 自己的 effpcs）——
+	let v = new Decimal(1)
 	const selfBase = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
 
 	// —— 第二步：乘除（selfBase^2 是「作用于该因子的乘方」→ 归乘除；全体那项也是乘除）——
-	let v = selfBase.pow(ADL_PU11_Exp)
+	v = v.times(selfBase.pow(ADL_PU11_Exp))
 	v = v.times(ADL_pu11AllFactor())
 
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
@@ -1510,9 +1525,10 @@ function ADL_pu12Effect() {
 	if (best.lte(0)) return new Decimal(0)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（(log10(历史最高反物质))^0.5 —— 有底数（log10 的结果）、指数 0.5 → 归乘除）——
-	const v = best.log10().pow(ADL_PU12_Exp)
+	v = v.times(best.log10().pow(ADL_PU12_Exp))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1712,7 +1728,7 @@ function ADL_nerf11Mult(i) {
 	if (!ADL_ngMilestone1()) return new Decimal(1)
 
 	// —— 第一步：加减（2 + 序号^2）——
-	let v = new Decimal(2).add(new Decimal(i).pow(2))
+	let v = new Decimal(0).add(new Decimal(2).add(new Decimal(i).pow(2)))
 
 	// —— 第二步：乘除（底数 v、指数 1 + NG 点 —— 有底数的幂归乘除）——
 	v = v.pow(new Decimal(1).add(ADL_ngPoints()))
@@ -1735,11 +1751,12 @@ function ADL_infIPGain() {
 	if (am.lte(0)) return new Decimal(0)
 
 	// —— 第一步：加减（分母 = 300 + 20 × NG 点）——
+	let v = new Decimal(1)
 	const divisor = ADL_INF_IPGainBase.add(ADL_INF_IPGainNGCoef.times(ADL_ngPoints()))
 
 	// —— 第二步：乘除（10^指数 —— 有底数 10 → 归乘除；再乘 IPB1.3 效果 2^effPcs）——
 	const exp = am.log10().div(divisor)
-	const v = new Decimal(10).pow(exp).times(ADL_ipb13Effect())
+	v = v.times(new Decimal(10).pow(exp).times(ADL_ipb13Effect()))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1840,7 +1857,7 @@ function ADL_ID1cost() {
 	const pricePcs = ADL_pricePcs("inf", 21)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = ADL_ID1_Startcost
+	let v = new Decimal(0).add(ADL_ID1_Startcost)
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID1_Basecost.pow(pricePcs))
@@ -1856,9 +1873,10 @@ function ADL_ID1mult() {
 	const effPcs = ADL_effPcs("inf", 21)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
-	let v = ADL_ID1_MultpP.pow(effPcs)
+	v = v.times(ADL_ID1_MultpP.pow(effPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1875,7 +1893,7 @@ function ADL_ID2cost() {
 	const pricePcs = ADL_pricePcs("inf", 22)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = ADL_ID2_Startcost
+	let v = new Decimal(0).add(ADL_ID2_Startcost)
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID2_Basecost.pow(pricePcs))
@@ -1891,9 +1909,10 @@ function ADL_ID2mult() {
 	const effPcs = ADL_effPcs("inf", 22)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
-	let v = ADL_ID2_MultpP.pow(effPcs)
+	v = v.times(ADL_ID2_MultpP.pow(effPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1910,7 +1929,7 @@ function ADL_ID3cost() {
 	const pricePcs = ADL_pricePcs("inf", 23)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = ADL_ID3_Startcost
+	let v = new Decimal(0).add(ADL_ID3_Startcost)
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID3_Basecost.pow(pricePcs))
@@ -1926,9 +1945,10 @@ function ADL_ID3mult() {
 	const effPcs = ADL_effPcs("inf", 23)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
-	let v = ADL_ID3_MultpP.pow(effPcs)
+	v = v.times(ADL_ID3_MultpP.pow(effPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1945,7 +1965,7 @@ function ADL_ID4cost() {
 	const pricePcs = ADL_pricePcs("inf", 24)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = ADL_ID4_Startcost
+	let v = new Decimal(0).add(ADL_ID4_Startcost)
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID4_Basecost.pow(pricePcs))
@@ -1961,9 +1981,10 @@ function ADL_ID4mult() {
 	const effPcs = ADL_effPcs("inf", 24)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
-	let v = ADL_ID4_MultpP.pow(effPcs)
+	v = v.times(ADL_ID4_MultpP.pow(effPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1980,7 +2001,7 @@ function ADL_ID5cost() {
 	const pricePcs = ADL_pricePcs("inf", 25)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = ADL_ID5_Startcost
+	let v = new Decimal(0).add(ADL_ID5_Startcost)
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID5_Basecost.pow(pricePcs))
@@ -1996,9 +2017,10 @@ function ADL_ID5mult() {
 	const effPcs = ADL_effPcs("inf", 25)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
-	let v = ADL_ID5_MultpP.pow(effPcs)
+	v = v.times(ADL_ID5_MultpP.pow(effPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2015,7 +2037,7 @@ function ADL_ID6cost() {
 	const pricePcs = ADL_pricePcs("inf", 26)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = ADL_ID6_Startcost
+	let v = new Decimal(0).add(ADL_ID6_Startcost)
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID6_Basecost.pow(pricePcs))
@@ -2031,9 +2053,10 @@ function ADL_ID6mult() {
 	const effPcs = ADL_effPcs("inf", 26)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
-	let v = ADL_ID6_MultpP.pow(effPcs)
+	v = v.times(ADL_ID6_MultpP.pow(effPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2050,7 +2073,7 @@ function ADL_ID7cost() {
 	const pricePcs = ADL_pricePcs("inf", 27)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = ADL_ID7_Startcost
+	let v = new Decimal(0).add(ADL_ID7_Startcost)
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID7_Basecost.pow(pricePcs))
@@ -2066,9 +2089,10 @@ function ADL_ID7mult() {
 	const effPcs = ADL_effPcs("inf", 27)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
-	let v = ADL_ID7_MultpP.pow(effPcs)
+	v = v.times(ADL_ID7_MultpP.pow(effPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2085,7 +2109,7 @@ function ADL_ID8cost() {
 	const pricePcs = ADL_pricePcs("inf", 28)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = ADL_ID8_Startcost
+	let v = new Decimal(0).add(ADL_ID8_Startcost)
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADL_ID8_Basecost.pow(pricePcs))
@@ -2101,9 +2125,10 @@ function ADL_ID8mult() {
 	const effPcs = ADL_effPcs("inf", 28)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^effPcs 是「来源倍率的幂」→ 归乘除）——
-	let v = ADL_ID8_MultpP.pow(effPcs)
+	v = v.times(ADL_ID8_MultpP.pow(effPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2227,6 +2252,7 @@ function ADL_repCost(id) {
 	const pcs = ADL_pricePcs("rep", id)
 
 	// —— 第一步：加减（指数的常数项 + 线性项）——
+	let v = new Decimal(1)
 	const expBase = id === ADL_REP_INTERVAL_ID
 		? new Decimal(50).add(pcs.times(20))
 		: new Decimal(50).add(pcs.times(10))
@@ -2237,7 +2263,7 @@ function ADL_repCost(id) {
 		? divPart.pow(2)
 		: new Decimal(0.2).times(divPart.pow(1.5))
 	const exp = expBase.add(tail)
-	const v = new Decimal(10).pow(exp)
+	v = v.times(new Decimal(10).pow(exp))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2249,10 +2275,11 @@ function ADL_repInterval() {
 	const lr = new Decimal(1).add(ADL_repAmt()).log10()
 
 	// —— 第一步：加减 ——
+	let v = new Decimal(1)
 	const base = new Decimal(1).add(lr.times(0.01))
 
 	// —— 第二步：乘除（有底数的幂全在这里）——
-	const v = new Decimal(2).times(base)
+	v = v.times(new Decimal(2).times(base))
 		.times(new Decimal(2).pow(lr.div(500)))
 		.times(new Decimal(0.95).pow(ADL_effPcs("rep", ADL_REP_INTERVAL_ID)))
 
@@ -2278,10 +2305,11 @@ function ADL_repPower() {
 // 复制品倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率
 function ADL_repMult() {
 	// —— 第一步：加减 ——
+	let v = new Decimal(1)
 	const base = new Decimal(10).add(ADL_repAmt()).log10()
 
 	// —— 第二步：乘除（有底数的幂归乘除）——
-	const v = base.pow(3)
+	v = v.times(base.pow(3))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2352,11 +2380,12 @@ function ADL_ipb11Cost() {
 	const costPcs = ADL_pricePcs("inf", ADL_IPB11_ID)
 
 	// —— 第一步：加减（底数 1+costPcs、指数 1+costPcs^0.75 都是加减来源的内部构成 → 归加减）——
+	let v = new Decimal(1)
 	const base = new Decimal(1).add(costPcs)
 	const exp = new Decimal(1).add(costPcs.pow(new Decimal(0.75)))
 
 	// —— 第二步：乘除（base^exp —— 有底数的幂 → 归乘除）——
-	const v = base.pow(exp)
+	v = v.times(base.pow(exp))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2382,9 +2411,10 @@ function ADL_ipb12Cost() {
 	const costPcs = ADL_pricePcs("inf", ADL_IPB12_ID)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（10^(costPcs²) —— 底数 10、指数是 costPcs² → 归乘除）——
-	const v = new Decimal(10).pow(costPcs.pow(2))
+	v = v.times(new Decimal(10).pow(costPcs.pow(2)))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2396,9 +2426,10 @@ function ADL_ipb13Effect() {
 	const effPcs = ADL_effPcs("inf", ADL_IPB13_ID)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（2^effPcs —— 有底数 2 → 归乘除）——
-	const v = ADL_IPB13_Base.pow(effPcs)
+	v = v.times(ADL_IPB13_Base.pow(effPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2410,9 +2441,10 @@ function ADL_ipb13Cost() {
 	const costPcs = ADL_pricePcs("inf", ADL_IPB13_ID)
 
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 
 	// —— 第二步：乘除（16^(costPcs^1.1) —— 底数 16 → 归乘除）——
-	const v = ADL_IPB13_PriceBase.pow(costPcs.pow(ADL_IPB13_PriceExp))
+	v = v.times(ADL_IPB13_PriceBase.pow(costPcs.pow(ADL_IPB13_PriceExp)))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -2472,10 +2504,11 @@ function ADL_infTimes() {
 // 本次无限可获得的无限次数：C13B 完成后 = max(1, 本次无限 DB 峰值^0.75)，否则 1
 function ADL_infTimesGain() {
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 	const base = new Decimal(1)
 
 	// —— 第二步：乘除（有底数的幂归乘除）——
-	let v = base
+	v = v.times(base)
 	if (ADL_chDone(13)) {
 		const peak = (player.a && player.a.peakDimBoost) || new Decimal(0)
 		v = peak.pow(0.75).max(1)
@@ -2509,10 +2542,11 @@ function ADL_completedChallenges() {
 function ADL_iu11Effect() {
 	if (!ADL_iuOn(ADL_IU11_ID)) return new Decimal(1)
 	// —— 第一步：加减（10 + 游玩分钟数）——
+	let v = new Decimal(1)
 	const minutes = new Decimal(player.timePlayed || 0).div(60)
 	const base = new Decimal(10).add(minutes)
 	// —— 第二步：乘除（log10 是函数不是幂 → 归乘除）——
-	const v = base.log10()
+	v = v.times(base.log10())
 	// —— 第三步：乘方（暂无）——
 	return v
 }
@@ -2521,9 +2555,10 @@ function ADL_iu11Effect() {
 function ADL_iu12Effect() {
 	if (!ADL_iuOn(ADL_IU12_ID)) return new Decimal(1)
 	// —— 第一步：加减（1 + 无限次数）——
+	let v = new Decimal(1)
 	const base = new Decimal(1).add(ADL_infTimes())
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
-	const v = new Decimal(1).div(base.pow(2))
+	v = v.div(base.pow(2))
 	// —— 第三步：乘方（暂无）——
 	return v
 }
@@ -2537,9 +2572,10 @@ function ADL_iu13TBExtra() {
 function ADL_iu21Effect() {
 	if (!ADL_iuOn(ADL_IU21_ID)) return new Decimal(0)
 	// —— 第一步：加减（1 + 无限次数）——
+	let v = new Decimal(1)
 	const base = new Decimal(1).add(ADL_infTimes())
 	// —— 第二步：乘除（log10 是函数不是幂 → 归乘除）——
-	const v = base.log10()
+	v = v.times(base.log10())
 	// —— 第三步：乘方（暂无）——
 	return v
 }
@@ -2548,8 +2584,9 @@ function ADL_iu21Effect() {
 function ADL_iu22Effect() {
 	if (!ADL_iuOn(ADL_IU22_ID)) return new Decimal(1)
 	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
 	// —— 第二步：乘除（2^完成数 —— 有底数 → 归乘除）——
-	const v = new Decimal(2).pow(ADL_completedChallenges())
+	v = v.times(new Decimal(2).pow(ADL_completedChallenges()))
 	// —— 第三步：乘方（暂无）——
 	return v
 }
@@ -2559,9 +2596,10 @@ function ADL_iu23Effect() {
 	if (!ADL_iuOn(ADL_IU23_ID)) return new Decimal(1)
 	const ip = ADL_infPoints()
 	// —— 第一步：加减（100 + IP）——
+	let v = new Decimal(1)
 	const base = new Decimal(100).add(ip)
 	// —— 第二步：乘除（IP^0.1 有底数 → 归乘除；log10 也是乘除来源）——
-	const v = ip.pow(new Decimal(0.1)).times(base.log10())
+	v = v.times(ip.pow(new Decimal(0.1)).times(base.log10()))
 	// —— 第三步：乘方（暂无）——
 	return v
 }
@@ -2571,10 +2609,11 @@ function ADL_iu31Effect() {
 	if (!ADL_iuOn(ADL_IU31_ID)) return new Decimal(1)
 	const am = (player && player.points) ? new Decimal(player.points) : new Decimal(0)
 	// —— 第一步：加减（100 + 当前反物质）——
+	let v = new Decimal(1)
 	const base = new Decimal(100).add(am)
 	// —— 第二步：乘除（log10 结果再平方 → 有底数的幂归乘除）——
 	const divisor = base.log10().pow(2)
-	const v = new Decimal(1).div(divisor)
+	v = v.div(divisor)
 	// —— 第三步：乘方（暂无）——
 	return v
 }
