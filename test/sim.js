@@ -221,7 +221,8 @@ if (gameLayers.length === 0) {
     const body = coreSrc.slice(at, coreSrc.indexOf("\n}", at));
     const powCount = body.split(".pow(").length - 1;
     if (powCount !== 1) bad.push("A" + i + "Dmult 的乘方次数 = " + powCount + "（应只有 MultpP^effpcs 一处）");
-    if (body.indexOf("_MultpP.times(ADL_ipb12Effect()).pow(effpcs)") < 0) bad.push("A" + i + "Dmult 的底数应是 MultpP × IPB1.2 效果");
+    // YG 2026-11-28 C4B/C4C 后底数改走 ADL_ch4Base(i)（内含 MultpP +0.1 / ^0.75），仍属「来源倍率的幂」
+    if (body.indexOf("ADL_ch4Base(" + i + ").times(ADL_ipb12Effect()).pow(effpcs)") < 0) bad.push("A" + i + "Dmult 的底数应是 ch4Base × IPB1.2 效果");
   }
   // YG 2026-11-28 最终判据：**有底数的幂一律归乘除**（底数 + 稳定函数/变量）；
   // 乘方步只留给「对最终结果生效、没有底数/函数/变量」的乘方 —— 当前项目一处都没有，所以乘方步必须全空。
@@ -840,9 +841,9 @@ if (gameLayers.length === 0) {
     .times(new Decimal(2).pow(repLr.div(500))).times(new Decimal(0.95));
   if (!sandbox.ADL_repInterval().sub(repIv).abs().lt(repIv.times(1e-12))) fails.push("Rep 间隔公式不符，实为 " + sandbox.ADL_repInterval().toString());
   if (!sandbox.ADL_repPower().sub(1.01).abs().lt(1e-12)) fails.push("Rep 能力应为 1.01，实为 " + sandbox.ADL_repPower().toString());
-  // Rep 倍率接进 ID：ID6 一级 40 × (1+lg2)^3
-  const repMult = new Decimal(1).add(new Decimal(2).log10()).pow(3);
-  if (!sandbox.ADL_repMult().sub(repMult).abs().lt(repMult.times(1e-12))) fails.push("Rep 倍率应为 (1+lg2)^3");
+  // Rep 倍率接进 ID：ID6 一级 40 × (lg(10+1))^3（YG 2026-11-28 改；此时 Rep=1）
+  const repMult = new Decimal(11).log10().pow(3);
+  if (!sandbox.ADL_repMult().sub(repMult).abs().lt(repMult.times(1e-12))) fails.push("Rep 倍率应为 (lg11)^3");
   p.inf.buyables[26] = new Decimal(1);
   if (!sandbox.ADL_idMult(6).sub(new Decimal(40).times(repMult)).abs().lt(1e-9)) fails.push("ID6 倍率应乘 Rep 因子");
   p.inf.buyables[26] = new Decimal(0);
@@ -1052,6 +1053,140 @@ if (gameLayers.length === 0) {
   iuClear();
   p.inf.times = new Decimal(0);
   p.inf.points = new Decimal(0);
+  // ⑱ 普通挑战 C1–C13（CnC 进行中 / CnB 完成奖励）
+  const CH_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 51, 52];
+  if (sandbox.ADL_chId(13) !== 52 || sandbox.ADL_chNum(52) !== 13) fails.push("挑战 id 表错位，c13 应为 52");
+  if (!sandbox.ADL_chGoal().eq(new Decimal("1.79e308"))) fails.push("挑战目标应为 1.79e308");
+  if (!sandbox.layers.ch.challenges || Object.keys(sandbox.layers.ch.challenges).length !== 13) fails.push("ch 层应有 13 个挑战卡");
+
+  // 复位到干净状态
+  p.ch.challenges = {};
+  for (const cid of CH_IDS) p.ch.challenges[cid] = 0;
+  p.ch.activeChallenge = null;
+  for (let i = 1; i <= 8; i++) { p.a.buyables[10 + (i <= 4 ? i : i)] = new Decimal(0); }
+  for (const bid of [11,12,13,14,21,22,23,24,31,32,33,34]) p.a.buyables[bid] = new Decimal(0);
+  for (let i = 1; i <= 8; i++) p.a["prod" + i] = new Decimal(0);
+  p.a.dsMult = new Decimal(1);
+  p.a.infTimer = 0;
+  p.a.lastBuy = 0;
+  p.timePlayed = 0;
+  p.points = new Decimal("1e40");
+
+  // 基准值：A1D 买 4 次 → 数量 4、效果数 4
+  p.a.buyables[11] = new Decimal(4);
+  const baseAmt1 = sandbox.ADL_dimAmt(1).toNumber();
+  const baseEff1 = sandbox.ADL_effPcs("a", 11).toNumber();
+  if (Math.abs(baseAmt1 - 4) > 1e-9 || Math.abs(baseEff1 - 4) > 1e-9) fails.push("挑战基准：A1D 数量/效果数应为 4");
+
+  // C1C：A1D 数量 ^0.5、效果数量 ×0.5
+  p.ch.activeChallenge = 11;
+  if (!sandbox.ADL_c(1)) fails.push("ADL_c(1) 应识别当前 c1");
+  if (Math.abs(sandbox.ADL_dimAmt(1).toNumber() - 2) > 1e-9) fails.push("C1C：A1D 数量应 4^0.5=2");
+  if (Math.abs(sandbox.ADL_effPcs("a", 11).toNumber() - 2) > 1e-9) fails.push("C1C：A1D 效果数应 4×0.5=2");
+  p.ch.activeChallenge = null;
+
+  // C5C：价格 costPcs ×1.25（A1D pcs=4 → 5）
+  p.ch.activeChallenge = 22;
+  if (Math.abs(sandbox.ADL_pricePcs("a", 11).toNumber() - 5) > 1e-9) fails.push("C5C：costPcs 应 4×1.25=5");
+  p.ch.activeChallenge = null;
+
+  // C7C：奇数维度数量 ^0.75、效果数量 ×0.5（A3D pcs=4 → amt 4^0.75、eff 2）
+  p.a.buyables[13] = new Decimal(4);
+  p.ch.activeChallenge = 31;
+  if (Math.abs(sandbox.ADL_effPcs("a", 13).toNumber() - 2) > 1e-9) fails.push("C7C：A3D 效果数应 4×0.5=2");
+  if (Math.abs(sandbox.ADL_dimAmt(3).toNumber() - Math.pow(4, 0.75)) > 1e-9) fails.push("C7C：A3D 数量应 4^0.75");
+  p.ch.activeChallenge = null;
+  p.a.buyables[13] = new Decimal(0);
+
+  // C2C：AD 倍率 ÷3^序号（用 ADL_ch2Curse 直接验乘数）
+  p.ch.activeChallenge = 12;
+  if (!sandbox.ADL_ch2Curse(3).sub(27).abs().lt(1e-9)) fails.push("C2C：序号 3 应 ÷3^3=27");
+  p.ch.activeChallenge = null;
+
+  // C12C：TB 第一效果 ×0、第二效果系数 −15
+  p.a.buyables[34] = new Decimal(4);
+  p.ch.activeChallenge = 51;
+  if (!sandbox.ADL_tbEff1().eq(0)) fails.push("C12C：TB 第一效果应为 0");
+  const tbEff2Curse = new Decimal(4).pow(0.75).times(5);
+  if (!sandbox.ADL_tbEff2().sub(tbEff2Curse).abs().lt(1e-9)) fails.push("C12C：TB 第二效果系数应 20−15=5");
+  p.ch.activeChallenge = null;
+
+  // C9C：Tkspd 有效购买数 ×0.5
+  p.a.buyables[31] = new Decimal(3);
+  const tsPcsBase = sandbox.ADL_tsEffPcs().toNumber();
+  p.ch.activeChallenge = 33;
+  if (Math.abs(sandbox.ADL_tsEffPcs().toNumber() - tsPcsBase / 2) > 1e-9) fails.push("C9C：Ts 有效数应减半");
+  p.ch.activeChallenge = null;
+  p.a.buyables[31] = new Decimal(0);
+
+  // C13C：偶数维度倍率 ×0；9 个 IU 全失效
+  p.a.buyables[12] = new Decimal(2);
+  const a2Before = sandbox.ADL_A2Dmult().toNumber();
+  p.ch.activeChallenge = 52;
+  if (!sandbox.ADL_A2Dmult().eq(0)) fails.push("C13C：A2D 倍率应为 0");
+  if (a2Before <= 0) fails.push("C13C 基准：A2D 倍率应 >0");
+  p.inf.upgrades = [11, 12, 13, 21, 22, 23, 31, 32, 33];
+  if (!sandbox.ADL_iu11Effect().eq(1) || !sandbox.ADL_iu21Effect().eq(0)) fails.push("C13C：IU 效果应全部失效");
+  p.ch.activeChallenge = null;
+  p.inf.upgrades = [];
+  p.a.buyables[12] = new Decimal(0);
+
+  // C1B：完成数 ≥1 → Startcost ÷4^完成数
+  p.ch.challenges[11] = 1;
+  if (!sandbox.ADL_ch1StartDiv().eq(4)) fails.push("C1B：完成 1 个应 Startcost ÷4");
+  p.ch.challenges[11] = 0;
+
+  // C2B：(1+DB×0.1+TB×0.25+G×1.5)^2
+  p.a.buyables[32] = new Decimal(2);
+  p.a.buyables[34] = new Decimal(4);
+  p.a.buyables[33] = new Decimal(1);
+  p.ch.challenges[12] = 1;
+  const c2Expect = new Decimal(1).add(0.2).add(1).add(1.5).pow(2);
+  if (!sandbox.ADL_ch2Reward().sub(c2Expect).abs().lt(1e-9)) fails.push("C2B：奖励倍率应 (1+0.2+1+1.5)^2");
+  p.ch.challenges[12] = 0;
+
+  // C3B：×(1+0.1×本次无限秒数)
+  p.a.infTimer = 10;
+  p.ch.challenges[13] = 1;
+  if (!sandbox.ADL_ch3Reward().eq(2)) fails.push("C3B：10 秒应 ×2");
+  p.ch.challenges[13] = 0;
+  p.a.infTimer = 0;
+
+  // C9B：Tkspd MultpP +0.02
+  p.ch.challenges[33] = 1;
+  const ch9Base = sandbox.ADL_tsUpgEffect().toNumber();
+  p.ch.challenges[33] = 0;
+  const ch9No = sandbox.ADL_tsUpgEffect().toNumber();
+  const ch9G2 = sandbox.ADL_geffect2().toNumber();
+  if (Math.abs(ch9Base - ch9No - 0.02 * ch9G2) > 1e-9) fails.push("C9B：Tkspd 底数应 +0.02（再乘星系效果）");
+  p.ch.challenges[33] = 1;
+
+  // C11B / C12B（完成奖励）
+  if (!sandbox.ADL_chDone(9)) fails.push("C9B 完成判定失败");
+  if (sandbox.ADL_chDone(11)) fails.push("C11B 未完成时不应生效");
+  p.ch.challenges[33] = 0;
+
+  // C13B：无限次数 = max(1, DB峰值^0.75)；被动 IP 系数 = 0.02/(lg(100+gain))^0.5
+  p.ch.challenges[52] = 1;
+  p.a.peakDimBoost = new Decimal(16);
+  if (!sandbox.ADL_infTimesGain().sub(8).abs().lt(1e-9)) fails.push("C13B：DB 峰值 16 应给 8 次无限次数");
+  p.a.peakDimBoost = new Decimal(0);
+  if (!sandbox.ADL_infTimesGain().eq(1)) fails.push("C13B：峰值为 0 应保底 1 次");
+  p.points = new Decimal("1.79e308");
+  const ipGain = sandbox.ADL_infGain();
+  const passiveExpect = new Decimal(0.02).div(ipGain.add(100).log10().pow(0.5));
+  if (!sandbox.ADL_ch13PassiveIPRate().sub(passiveExpect).abs().lt(passiveExpect.times(1e-9))) fails.push("C13B：被动 IP 系数不符");
+  p.ch.challenges[52] = 0;
+
+  // 进出挑战的 fullReset 不崩、不给 IP / 无限次数
+  p.inf.points = new Decimal(0);
+  p.inf.times = new Decimal(0);
+  p.a.infTimer = 12;
+  sandbox.ADL_fullReset();
+  if (!p.inf.points.eq(0) || !p.inf.times.eq(0)) fails.push("挑战进出不该给 IP / 无限次数");
+  if (Number(p.inf.lastDuration) !== 12) fails.push("fullReset 应先记本次时长 12s");
+  if (p.a.infTimer !== 0) fails.push("fullReset 应清本次计时");
+
   p.timePlayed = 0;
   p.points = new Decimal(0);
   delete p.ch.challenges;
@@ -1059,7 +1194,7 @@ if (gameLayers.length === 0) {
   p.a.buyables[34] = new Decimal(0);
   p.a.buyables[32] = new Decimal(0);
 
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 普通挑战 C1–C13）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADL_SIM_SECS || 600);

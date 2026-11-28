@@ -149,11 +149,22 @@ function ADL_ui_text_a() {
 
 function ADL_ui_text_ch() {
 	return '<div class="side-note">' +
-		"<h3>挑战（C）</h3>" +
-		"暂无内容。<br>" +
-		"待 YG 给定：挑战清单、目标值、<br>" +
-		"进行中限制（CnC）与完成奖励（CnB）。<br>" +
-		"标注规则：CnB 永久生效，CnC 只在挑战进行中生效，两者不可互换。" +
+		"<h3>普通挑战 C1–C13</h3>" +
+		"目标统一 <b>1.79e308 反物质</b>；进入 / 退出挑战会完整重置AM层，但不给 IP / 无限次数。<br>" +
+		"标注规则：<b>CnB</b> 完成奖励（永久）、<b>CnC</b> 进行中限制，两者不可互换。<br><br>" +
+		"<b>C1C</b> A1D 数量^0.5、效果数量 ×0.5　|　<b>C1B</b> 自动 A1D；AD Startcost ÷4^完成数<br>" +
+		"<b>C2C</b> AD 倍率 ÷3^序号　|　<b>C2B</b> 自动 A2D；AD 倍率 ×(1+DB×0.1+TB×0.25+G×1.5)^2<br>" +
+		"<b>C3C</b> 买维度/Ts 后倍率降至 0.1%，每秒 +0.1%　|　<b>C3B</b> 自动 A3D；AD 倍率 ×(1+0.1×本次无限秒数)<br>" +
+		"<b>C4C</b> MultpP^0.75　|　<b>C4B</b> 自动 A4D；AD MultpP +0.1<br>" +
+		"<b>C5C</b> costPcs ×1.25　|　<b>C5B</b> 自动 A5D；AD Basecost ×0.95<br>" +
+		"<b>C6C</b> A7D/A8D 倍率 ×0；DB/星系改吃 A6D 且价格 ×2　|　<b>C6B</b> 自动 A6D；DB/TB/G Basecost ×0.95<br>" +
+		"<b>C7C</b> 奇数维度数量^0.75、效果数量 ×0.5　|　<b>C7B</b> 自动 A7D；AD 倍率 ×(lg(100+AD数量))^2<br>" +
+		"<b>C8C</b> DB/星系失效；献祭 = 现倍率 × 获得倍率　|　<b>C8B</b> 自动 A8D；献祭倍率 ×(1+献祭前 A8D 有效数量)^3<br>" +
+		"<b>C9C</b> Ts 有效数量 ×0.5（不取整）　|　<b>C9B</b> 自动 Ts；Ts MultpP +0.02<br>" +
+		"<b>C10C</b> DB 效果失效，改以 ^2 降价　|　<b>C10B</b> 自动 DB；DB 保留当前反物质数量<br>" +
+		"<b>C11C</b> 星系效果 ×0.2　|　<b>C11B</b> 自动星系；星系第一效果系数 +0.01<br>" +
+		"<b>C12C</b> TB 第一效果 ×0、第二效果系数 −15　|　<b>C12B</b> 自动 TB；TB 保留 DB 数量<br>" +
+		"<b>C13C</b> 偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效　|　<b>C13B</b> 被动 IP = 可获IP×0.02/(lg(100+可获IP))^0.5；无限次数 = DB峰值^0.75（保底 1）<br>" +
 		"</div>"
 }
 
@@ -171,7 +182,7 @@ function ADL_ui_text_inf() {
 		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)<br>" +
 		"IDmult = MultpP^effPcs；产量 = amt × IDmult（不吃 Tickspeed）<br>" +
 		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^4<br>" +
-		"8 组数值照旧版；Rep 倍率 (1+lg(1+Rep))^3 已接入；IC 奖励因子因 IC 层占位暂不接。<br>" +
+		"8 组数值照旧版；Rep 倍率 (lg(10+Rep))^3 已接入；IC 奖励因子因 IC 层占位暂不接。<br>" +
 		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br><br>" +
 		"<b>重置门槛</b>：当前反物质 ≥ 1.79e308。<br>" +
 		"<b>显示条件</b>：达成「1 NG 点」里程碑后，本层才出现在树上。<br>" +
@@ -185,7 +196,7 @@ function ADL_ui_text_rep() {
 		"<span style='font-size:12px;opacity:.7'>Rep = 复制品数量；pcs = 购买次数（新版口径 effPcs = pricePcs = pcs）。数值照旧版 v0.1.20。</span><br><br>" +
 		"<b>复制间隔</b> = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)÷500) × 0.95^pcs 秒<br>" +
 		"<b>复制能力</b> = 1 + pcs÷100；每间隔秒 Rep 数量 × 复制能力<br>" +
-		"<b>复制品倍率</b> = (1 + lg(1+Rep))^3，乘进每个 ID 的倍率<br><br>" +
+		"<b>复制品倍率</b> = (lg(10+Rep))^3，乘进每个 ID 的倍率<br><br>" +
 		"<b>【复制品升级 · 花 IP】</b><br>" +
 		"RepU1（复制间隔）效果 = 间隔 × 0.95^pcs；价格 = 10^(50 + 20×pcs + (pcs÷10)^2)<br>" +
 		"RepU2（复制能力）效果 = 1 + pcs÷100；价格 = 10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)<br><br>" +

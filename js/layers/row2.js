@@ -49,6 +49,9 @@ addLayer("inf", {
 		return d
 	},
 
+	// C13B：原生被动 IP = 可获 IP × 0.02 / (lg(100+可获IP))^0.5（引擎按 resetGain × 系数 × diff 入账）
+	passiveGeneration() { return ADL_ch13PassiveIPRate() },
+
 	// ID 链式生产：ID8→…→ID1→Infinity Power（每 tick；引擎对 normal 层照样调 update）
 	update(diff) {
 		ADL_idProduce(diff)
@@ -406,7 +409,7 @@ addLayer("rep", {
 	position: 1,
 	branches: ["ic"],
 	type: "none",
-	tooltip: "复制品 · 每 interval 秒数量 × 复制能力，ID 倍率 ×(1+lg(1+Rep))^3",
+	tooltip: "复制品 · 每 interval 秒数量 × 复制能力，ID 倍率 ×(lg(10+Rep))^3",
 	// "Rep" 三个字母在 100px 圆里贴着边，略缩字号（纯排版）
 	nodeStyle: { "font-size": "30px" },
 

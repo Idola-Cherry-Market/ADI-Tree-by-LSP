@@ -8,7 +8,7 @@
 
 **v0.1.24：9 个层已全部登记**（侧边栏 4 + 树 5）。反物质层 `a` 的机制基本成型（8 维 / Tkspd / DS / DB / 星系 G / 保底 / 测试倍速），
 永久升级 `pu` 有 PU1.1 / PU1.2 两个买断项（见 2.2），新游戏 `ng` 已实装（每次 +1 NG 点、只保留 stat/pu/ng，见 2.1）。
-挑战 `ch`、无限挑战 `ic`、自动化 `auto` 仍是占位页；无限 `inf`、复制品 `rep` 已实装。
+普通挑战 `ch`、无限 `inf`、复制品 `rep` 已实装；无限挑战 `ic`、自动化 `auto` 仍是占位页。
 
 ## 1. 层（layer）
 
@@ -28,7 +28,7 @@
 | 反物质 | Antimatter | AM / `a` | 0 / 0 | 主资源层，资源 = `player.points` |
 | 挑战 | Challenge | C / `ch` | 0 / 1 | 普通挑战层 `C1`…，机制待定 |
 | 无限 | Infinity | I / `inf` | 1 / 0 | 重置层：清反物质层（AM）全部内容、**不动挑战层**，换 IP（见 2.1） |
-| 复制品 | Replicanti | Rep / `rep` | 1 / 1 | 资源 `player.rep.points`（初值 1）；每间隔秒 × 复制能力；倍率 `(1+lg(1+Rep))^3` 接进 ID（见 2.7） |
+| 复制品 | Replicanti | Rep / `rep` | 1 / 1 | 资源 `player.rep.points`（初值 1）；每间隔秒 × 复制能力；倍率 `(lg(10+Rep))^3` 接进 ID（见 2.7） |
 | 无限挑战 | Infinity Challenge | IC / `ic` | 1 / 2 | 无限挑战层 `IC1`…，机制待定 |
 
 约定：
@@ -104,7 +104,7 @@
 | 计数频率强化 | Tickspeed Boost | TB | `player.a.buyables[34]` | 不产出、没有 MultpP；效果把 Tkspd 的**有效购买数**加上 `8×TB + 20×TB^0.75` |
 | 新游戏点 | New Game Point | NG | `player.ng.points`（ng 层原生资源，`type:"static"`） | NG 重置的产物，每次 +1（引擎 `doReset("ng")` + `addPoints`）；**永不减少**（用途待 YG 给定） |
 | 无限点数 | Infinity Point | IP | `player.inf.points` | 无限重置的产物 = `10^(log10(当前反物质) ÷ (300+20×NG点))`；**NG 会清掉**（层级链 NG > I > AM）；用途待 YG 给定 |
-| 无限维度 | Infinity Dimension | ID1–ID8 | 数量 `player.inf.idAmt1…idAmt8`；购买次数 `player.inf.buyables[21–28]` | 花 IP 购买；链式生产 Infinity Power；产量 = amt × IDmult（`IDmult = multpP^effPcs × (1+lg(1+Rep))^3`） |
+| 无限维度 | Infinity Dimension | ID1–ID8 | 数量 `player.inf.idAmt1…idAmt8`；购买次数 `player.inf.buyables[21–28]` | 花 IP 购买；链式生产 Infinity Power；产量 = amt × IDmult（`IDmult = multpP^effPcs × (lg(10+Rep))^3`） |
 | Infinity Power | Infinity Power | IPW / power | `player.inf.power` | ID 链的产物；ADMult × `max(1,power)^4`（旧版数值）；无限重置清零 |
 | 无限升级 | Infinity Buyable | IPB1.1–1.3 | `player.inf.buyables[11–13]` | 花 IP 购买；分别改 DBMult 底数 / ADMult 底数 / IP gain |
 | 无限升级 | Infinity Upgrade | IU1.1–3.3 | `player.inf.upgrades[11–19]`（`11/12/13`、`21/22/23`、`31/32/33`） | 固定 IP 价格、一次性买断；9 项效果见 3.0.2 |
@@ -202,8 +202,9 @@
 | `ADL_onInfPrestige()` | 引擎 `doReset("inf")` 的 onPrestige：AM 层复原 + 反物质归 0 + 无限次数 +1 + ID 数量回价格次数、power 清零（IP 由引擎 addPoints 入账） | `js/layers/core.js` |
 | `ADL_infTimesGain()` | 本次无限可获得的无限次数（三段式；当前固定 1，等挑战 / 次数升级接入） | `js/layers/core.js` |
 | `ADL_doInfReset()` | 兼容入口：转发引擎原生 `doReset("inf")` | `js/layers/core.js` |
+| `ADL_c(n)` / `ADL_chDone(n)` / `ADL_chId(n)` | 挑战进行中 / 已完成 / 编号→id（13 条） | `js/layers/core.js` |
 | `ADL_repAmt()` / `ADL_repCost(id)` | 复制品数量 / 两条升级价格（10^(50+20pcs+(pcs÷10)^2) / 10^(50+10pcs+0.2(pcs÷10)^1.5)） | `js/layers/core.js` |
-| `ADL_repInterval()` / `ADL_repPower()` / `ADL_repMult()` | 复制间隔 / 复制能力 / Rep 倍率 `(1+lg(1+Rep))^3` | `js/layers/core.js` |
+| `ADL_repInterval()` / `ADL_repPower()` / `ADL_repMult()` | 复制间隔 / 复制能力 / Rep 倍率 `(lg(10+Rep))^3` | `js/layers/core.js` |
 | `ADL_repTick(diff)` / `ADL_buyRep(id)` | 每间隔秒 × 能力 / 花 IP 买复制品升级（pcs +1） | `js/layers/core.js` |
 | `ADL_ID<n>cost()` / `ADL_ID<n>mult()` | 各维价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)` / 效果 `MultpP^effPcs`（n=1…8） | `js/layers/core.js` |
 | `ADL_idCost(i)` / `ADL_idMult(i)` / `ADL_dimCost(i)` | 无限维度价格/倍率分发（i=1…8） | `js/layers/core.js` |
@@ -214,7 +215,7 @@
 | `ADL_ipb13Effect()` / `ADL_ipb13Cost()` | IPB1.3 效果 `2^effPcs`（乘 IP gain）/ 价格 `16^(costPcs^1.1)` | `js/layers/core.js` |
 | `ADL_buyIpb(n)` | 买 IPB n（1–3）：花 IP、价格次数 +1 | `js/layers/core.js` |
 | `ADL_infTimes()` / `ADL_infTimesGain()` | 无限次数读数 / 本次可获无限次数（当前固定 1，挑战未实装） | `js/layers/core.js` |
-| `ADL_completedChallenges()` | 已完成的挑战数（ch 层占位 → 0） | `js/layers/core.js` |
+| `ADL_completedChallenges()` | 已完成的普通挑战数（读 `player.ch.challenges`） | `js/layers/core.js` |
 | `ADL_iu11Effect()` … `ADL_iu33Effect()` | 9 个 IU 的效果/加数（未购买返回中性值）；IU1.3 为 `ADL_iu13TBExtra()`、IU3.2 为 `ADL_iu32StartCut()` | `js/layers/core.js` |
 | `ADL_tbCost()` | TB 价格 = `2 + 2×costpcs + (1 + 0.1×costpcs)^2` | `js/layers/core.js` |
 | `ADL_tbEff1()` / `ADL_tbEff2()` / `ADL_tbEffect()` | TB 第一效果 `8×TB` / 第二效果 `20×TB^0.75` / 两者之和（按钮显示的就是它） | `js/layers/core.js` |

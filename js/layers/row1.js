@@ -64,7 +64,8 @@ addLayer("a", {
 		// 生产累积存 prod1…prod8；数量不单独存（= 有效购买数 + 生产累积，见 core.js 的 ADL_dimAmt）
 		// dsMult = 上一次维度献祭拿到的倍率（初值 1 = 未献祭；0 会让 A8D 停产，见 core.js 注释）
 		// dsCount = 献祭次数（只做统计）
-		const d = { unlocked: true, dsMult: new Decimal(1), dsCount: new Decimal(0) }
+		const d = { unlocked: true, dsMult: new Decimal(1), dsCount: new Decimal(0),
+			infTimer: 0, lastBuy: 0, autoTimer: 0, peakDimBoost: new Decimal(0) }   // C3B/C3C/C13B/自动购买用
 		for (let i = 1; i <= 8; i++) d["prod" + i] = new Decimal(0)
 		return d
 	},
@@ -74,7 +75,9 @@ addLayer("a", {
 		ADL_trackMaxPoints()     // 历史最高反物质（PU1.2 与统计页用；先记，避免把保底补的钱算进历史）
 		ADL_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
 		ADL_produceDims(diff)
+		player.a.infTimer = (player.a.infTimer || 0) + diff   // 本次无限经过秒数（C3B）
 		ADL_repTick(diff)        // 复制品 tick：每 interval 秒数量 × 复制能力（旧版同在 AM 层 update 驱动）
+		ADL_autoTick(diff)       // 挑战完成奖励的自动购买（C1B–C12B）
 	},
 
 	buyables: Object.assign(ADL_DIM_BUYABLES, {
@@ -236,7 +239,7 @@ addLayer("ch", {
 	displayRow: 0,
 	position: 1,
 	type: "none",
-	tooltip: "挑战 · 清单待定",
+	tooltip: "普通挑战 C1–C13 · 目标 1.79e308 反物质",
 
 	layerShown() { return true },
 
@@ -244,26 +247,18 @@ addLayer("ch", {
 		return { unlocked: true }
 	},
 
+	challenges: ADL_CHALLENGES,
+
 	tabFormat: {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>挑战</h2></div>'
+					return '<div class="side-note">已完成 <b>' + ADL_normalDone() + ' / 13</b>' +
+						(player.ch.activeChallenge ? '　当前：c' + ADL_chNum(player.ch.activeChallenge) : '') +
+						'</div>'
 				}],
 				"blank",
-				["display-text", function () {
-					return '<div class="side-note">待 YG 给定：<br>' +
-						"· 挑战清单（编号 C1、C2…）<br>" +
-						"· 每个挑战的目标值<br>" +
-						"· 进行中的限制（CnC）<br>" +
-						"· 完成奖励（CnB）" +
-						"</div>"
-				}],
-				"blank",
-				["display-text", function () {
-					return '<div class="side-note"><i>清单到手后用 TMT 原生 challenges 网格；' +
-						"目标走 goal，进出重置挂 onEnter/onExit。</i></div>"
-				}],
+				"challenges",
 			],
 		},
 		"说明": {
@@ -273,3 +268,4 @@ addLayer("ch", {
 		},
 	},
 })
+

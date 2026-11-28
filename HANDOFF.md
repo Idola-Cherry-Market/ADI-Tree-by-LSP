@@ -1,8 +1,8 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.41`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
-> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**；**v0.1.34 = NG 门槛改为「已购 PU 数 ≥ 需求数」，需求随新解锁 PU 递增**；**v0.1.35 = 无限门槛落地（AM ≥ 1.79e308）**；**v0.1.36 = 无限维度 ID1–ID8（旧版数值 + 新版写法）**；**v0.1.37 = 无限升级 IPB1.1–1.3**；**v0.1.38 = 9 个无限升级 IU1.1–3.3**；**v0.1.39 = 取消写法自检命名禁令、inf 改 normal 原生重置、无限次数三段式、无限页重排**；**v0.1.40 = 无限维度产量取消旧版固定 ×2.5，改为 amt × IDMult**；**v0.1.41 = 复制品 Rep 实装（旧版数值 + 新版写法），Rep 倍率接进 ID**。
+> 当前版本 **`v0.1.42`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> v0.1.22 = 验证工具链；v0.1.23 = Tkspd 每级倍率 + PU 开平方；v0.1.24 = NG 层；v0.1.25 = NG 门槛 + 里程碑；v0.1.26 = PU 重新编号 + Nerf；v0.1.27 = 无限层；v0.1.28 = TB；v0.1.29–31 = 运算顺序归位；**v0.1.32 = 有底数的幂全部归乘除（乘方步全空）+ 全文件自检**；**v0.1.33 = AM 重置走原生 keep、NG 改 static + 原生层资源**；**v0.1.34 = NG 门槛改为「已购 PU 数 ≥ 需求数」，需求随新解锁 PU 递增**；**v0.1.35 = 无限门槛落地（AM ≥ 1.79e308）**；**v0.1.36 = 无限维度 ID1–ID8（旧版数值 + 新版写法）**；**v0.1.37 = 无限升级 IPB1.1–1.3**；**v0.1.38 = 9 个无限升级 IU1.1–3.3**；**v0.1.39 = 取消写法自检命名禁令、inf 改 normal 原生重置、无限次数三段式、无限页重排**；**v0.1.40 = 无限维度产量取消旧版固定 ×2.5，改为 amt × IDMult**；**v0.1.41 = 复制品 Rep 实装（旧版数值 + 新版写法），Rep 倍率接进 ID**；**v0.1.42 = 普通挑战 C1–C13 实装、Rep 倍率改 lg(10+Rep)^3**。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -218,7 +218,7 @@ NG 点只增不减 → 里程碑永久。
 
 - **数值**：8 组常量逐维展开在 core.js（`ADL_ID<n>_MultpP/Startcost/Basecost/Basescale`），逐字照旧版 `ADL_ID` 表；Infinity Power 效果指数 4 也是旧版数值。
 - **价格** = `Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)`（新版写法：三段式、有底数的幂归乘除）。
-- **效果** = `MultpP^effPcs × (1+log10(1+Rep))^3`（Rep 因子 v0.1.41 已接入，数值照旧版）；IC1 / IC8 奖励因子因 `ic` 仍是占位 → **暂不接**。
+- **效果** = `MultpP^effPcs × (lg(10+Rep))^3`（Rep 因子；YG 2026-11-28 改，原 `(1+lg(1+Rep))^3` 已废）；IC1 / IC8 奖励因子因 `ic` 仍是占位 → **暂不接**。
 - **产量** = `amt × IDmult`（YG 2026-11-28 取消旧版 `ADL_TICKS=2.5 × ADL_SPEED=1` 固定速度；**不吃 Tickspeed**）。
 - **链式生产**：ID8→ID7→…→ID1→Infinity Power（`player.inf.power`）；同一 tick 先算完增量再统一累加，避免连锁加速。
 - **AD 倍率**：8 个 `ADL_A<n>Dmult` 的乘除步末尾都乘 `ADL_powerMult() = max(1,power)^4`；power=0 时 ×1，不影响既有数值。
@@ -253,7 +253,7 @@ NG 点只增不减 → 里程碑永久。
   - IU3.1 `1/log10(100+当前AM)^2` → `ADL_tsCost()`。
   - IU3.2 `Startcost − 1.5` → DB / TB / G 三个 cost 的起点。
   - IU3.3 `本次可获无限次数 × 1%` / 秒 → `inf.update(diff)`。
-- **未实装依赖**：`ch` 层仍是占位 → `ADL_completedChallenges()` 恒 0（IU2.2 暂 ×1）；`ADL_infTimesGain()` 暂固定 1（IU3.3 暂 +0.01/s）。等挑战实装后再接。
+- **挑战已实装（v0.1.42）**：`ADL_completedChallenges()` 现在读 `player.ch.challenges`；`ADL_infTimesGain()` 在 C13B 完成后 = DB 峰值^0.75（保底 1），否则 1。
 - **命名（v0.1.39 起）**：写法自检已取消 `ADL_*Bonus` / `ADL_*Reduction` 命名禁令；当时为绕禁令改的 `ADL_iu13TBExtra()` / `ADL_iu32StartCut()` 保留不回退。
 
 ### 2.7 复制品 Rep（v0.1.41，数值照旧版 v0.1.20）
@@ -261,10 +261,28 @@ NG 点只增不减 → 里程碑永久。
 - **资源**：`player.rep.points`（初值 **1**）、`player.rep.timer`（秒累加器）；两条升级花 IP，`buyable id 11 / 12`（新版口径 `effPcs = pricePcs = pcs`，**不照旧版双字段 effectPcs**）。
 - **间隔** = `2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs` 秒；**能力** = `1 + pcs/100`；每间隔秒 `Rep 数量 × 能力`（`ADL_repTick(diff)` 在 `a.update()` 驱动，与旧版同）。
 - **价格**：RepU1 = `10^(50 + 20×pcs + (pcs÷10)^2)`；RepU2 = `10^(50 + 10×pcs + 0.2×(pcs÷10)^1.5)`。
-- **Rep 倍率** = `(1 + lg(1+Rep))^3`，乘进 `ADL_idMult(i)`（每个 ID 的倍率）。
+- **Rep 倍率** = `(lg(10+Rep))^3`（YG 2026-11-28 改，原 `(1+lg(1+Rep))^3` 已废），乘进 `ADL_idMult(i)`（每个 ID 的倍率）。
 - **重置**：无限重置清 Rep 数量与计时、等级保留；旧版 IC6「保留 Rep」与 IC7「升级反转/加速」分支因 `ic` 层占位**暂不接**。NG 重置按重建版既有「除 stat/pu/ng 外全清」→ Rep 也清（与旧版 row 层级不同，属重建版既定规则）。
 - **三处暂未接**：IC6C 的 AD 倍率 `Rep^0.5`、power 指数 4→2、IC7 反转与加速；等 `ic` 实装后再补。
 - 函数：`ADL_repAmt()` / `ADL_repCost(id)` / `ADL_repInterval()` / `ADL_repPower()` / `ADL_repMult()` / `ADL_repTick(diff)` / `ADL_buyRep(id)`。
+
+### 2.8 普通挑战 C1–C13（v0.1.42，YG 给定数值）
+
+- **13 张原生挑战卡**：`ADL_CH_IDS = [11,12,13,21,22,23,31,32,33,41,42,51,52]`；目标统一 `ADL_CH_GOAL = 1.79e308`；`onEnter/onExit` 都走 `ADL_fullReset()`（不送 IP / 无限次数，先记时长再清 a 层）。
+- **C1C A1D 数量^0.5/效果数 ×0.5；C1B Startcost ÷4^完成数 + 自动 A1D**
+- **C2C ADmult ÷3^序号；C2B ×(1+DB×0.1+TB×0.25+G×1.5)^2 + 自动 A2D**
+- **C3C 买维度/Ts 后倍率降至 0.1%，每秒 +0.1%；C3B ×(1+0.1×本次无限秒数) + 自动 A3D**
+- **C4C MultpP^0.75；C4B MultpP +0.1 + 自动 A4D**
+- **C5C costPcs ×1.25；C5B Basecost ×0.95 + 自动 A5D**
+- **C6C A7D/A8D 倍率 ×0、DB/星系改吃 A6D 且价格 ×2；C6B DB/TB/G Basecost ×0.95 + 自动 A6D**
+- **C7C 奇数维度数量^0.75/效果数 ×0.5；C7B ×(lg(100+AD数量))^2 + 自动 A7D**
+- **C8C DB/星系失效、献祭相乘；C8B 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D**
+- **C9C Ts 有效数 ×0.5（不取整）；C9B Ts MultpP +0.02 + 自动 Ts**
+- **C10C DB 效果失效改 ^2 降价；C10B DB 保留当前反物质 + 自动 DB**
+- **C11C 星系效果 ×0.2；C11B 星系第一效果系数 +0.01 + 自动星系**
+- **C12C TB 第一效果 ×0、第二效果系数 −15；C12B TB 保留 DB 数量 + 自动 TB**
+- **C13C 偶数 AD 倍率 ×0、奇数维度链式生成、IU 全失效；C13B 被动 IP = 可获IP×0.02/(lg(100+可获IP))^0.5 + 无限次数 = DB峰值^0.75**
+- 自动购买 `ADL_autoTick(diff)` 在 `a.update` 每 0.25s 一轮；DB > TB > G 优先级。挑战判定：`ADL_c(n)`（进行中）/ `ADL_chDone(n)`（完成）。
 
 ## 3.5 原生函数使用清单（v0.1.16 全量审查）
 

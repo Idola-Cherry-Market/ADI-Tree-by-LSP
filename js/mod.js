@@ -27,14 +27,19 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.41",
+	num: "0.1.42",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.42</h3><br>
+		- 普通挑战 C1–C13 实装：13 张挑战卡（目标 1.79e308 反物质），进出做 fullReset（不给 IP / 无限次数）；完成数驱动自动购买与各项永久奖励。<br>
+		- CnC：数量/效果数打折、倍率 ÷3^序号、买后倍率 0.1% 每秒 +0.1%、MultpP^0.75、costPcs ×1.25、A7D/A8D ×0、奇数维度链式、DB/星系失效、Ts 减半、TB 系数 −15、IU 全失效等。<br>
+		- CnB：AD Startcost ÷4^完成数、倍率 ×(1+DB×0.1+TB×0.25+G×1.5)^2、自动 A1D–A8D/Ts/DB/G/TB、C13B 被动 IP 与无限次数获取（DB 峰值^0.75）。<br>
+		- Rep 倍率按 YG 改动同步为 (lg(10+Rep))^3；sim 加 C1–C13 断言；三关与浏览器实测通过。<br>
 	<h3>v0.1.41</h3><br>
 		- 复制品 Rep 实装（数值照旧版 v0.1.20、写法按新版四类口径+三段式）：初值 1，两条升级花 IP；间隔 2×(1+0.01×lg(1+Rep))×2^(lg(1+Rep)/500)×0.95^pcs，能力 1+pcs/100，每间隔秒数量×能力。<br>
-		- 价格 RepU1 = 10^(50+20×pcs+(pcs÷10)^2)、RepU2 = 10^(50+10×pcs+0.2×(pcs÷10)^1.5)；Rep 倍率 (1+lg(1+Rep))^3 接进 ID 倍率。<br>
+		- 价格 RepU1 = 10^(50+20×pcs+(pcs÷10)^2)、RepU2 = 10^(50+10×pcs+0.2×(pcs÷10)^1.5)；Rep 倍率 (lg(10+Rep))^3 接进 ID 倍率（YG 2026-11-28 改；原 (1+lg(1+Rep))^3 已废）。<br>
 		- 无限重置清 Rep 数量与计时、等级保留；IC6/IC7 分支因 IC 层占位暂不接。sim 加价格/间隔/能力/倍率/tick/购买/重置断言；三关与浏览器实测通过。<br>
 	<h3>v0.1.40</h3><br>
 		- 无限维度产量按 YG 定：「效果就是 IDMult」，删除旧版 ADL_prodFactor() 带来的固定 ×2.5；产量 = amt × IDMult（仍不吃 Tickspeed）。<br>
