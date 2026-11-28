@@ -66,7 +66,7 @@ function ADL_ui_text_pu() {
 		"<h3>永久升级（PU）</h3>" +
 		"一次买断，效果永久生效。<br>" +
 		"<b>PU0.1 维度自强</b>　价格 1e67 反物质<br>" +
-		"所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
+		"所有维度的倍率 ×(1 + 0.25 × 自己的有效购买数)^3 × (1 + 0.15 × 同种维度的总有效购买数)<br>" +
 		"「自己的」= 每个维度各用自己的 effpcs。<br>" +
 		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加。<br><br>" +
 		"<b>PU0.2 历史之力</b>　价格 1.79e308 反物质<br>" +
@@ -88,7 +88,7 @@ function ADL_ui_text_a() {
 		"<b>ADMult（维度倍率）</b><br>" +
 		"A[n]Dmult = MultpP^effpcs × DBMult × PU0.1倍率 × PU0.2倍率<br>" +
 		"A8D 再额外 × DSMult<br>" +
-		"PU0.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
+		"PU0.1倍率 = (1 + 0.25 × 该维度自己的effpcs)^3 × (1 + 0.15 × 同种维度的总有效购买数)<br>" +
 		"PU0.2倍率 = (log10(历史最高反物质))^0.5<br><br>" +
 		"<b>Tkspd（计数频率）</b><br>" +
 		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
@@ -122,7 +122,7 @@ function ADL_ui_text_a() {
 		"<b>星系（G）</b><br>" +
 		"花费：A8D；重置之前所有内容（含 TB）<br>" +
 		"Gcost = 5 + 3 × costpcs + (1 + 0.4 × costpcs)^2<br>" +
-		"Geffect1 = 0.02 × G^1.25（加进 Tkspd 的底数）<br>" +
+		"Geffect1 = 0.015 × (1+G)^1.5（加进 Tkspd 的底数）<br>" +
 		"Geffect2 = 1.01^G（再乘一次）" +"<br><br>" +
 		"<b>保底</b><br>" +
 		"没有 A1D且反物质不足以买 1 个 A1D 时，自动把反物质补到 1 个 A1D 的价格。" +
