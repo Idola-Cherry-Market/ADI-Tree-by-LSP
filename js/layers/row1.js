@@ -144,7 +144,8 @@ addLayer("a", {
 					"TBcost = 3 + 2 × costpcs + (0.4 × costpcs)^2<br>" +
 					"第一效果：Tkspd 有效数量 +4 × TB 有效数量<br>" +
 					"第二效果：Tkspd 有效数量 +10 × TB 有效数量^0.75<br>" +
-					"已买 " + formatWhole(ADL_tbPcs()) + " 次"
+					"已买 " + formatWhole(ADL_tbPcs()) + " 次<br>" +
+					(ADL_tbKeepAM() ? "<b>里程碑已达成：TB 重置保留反物质</b>" : "里程碑：TB 买满 30 次 → TB 重置保留反物质（" + formatWhole(ADL_tbPcs()) + "/30）")
 			},
 			cost: function () { return ADL_tbCost() },
 			canAfford: function () { return ADL_canBuyTB() },

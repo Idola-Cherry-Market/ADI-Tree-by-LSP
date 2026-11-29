@@ -1715,6 +1715,14 @@ function ADL_tbPcs() {
 	return ADL_pcs("a", ADL_TB_BUYABLE_ID)
 }
 
+// inf 层里程碑 12：TB 购买数达到 30 后，TB 重置保留反物质数量。
+// 锁存标记 adTbKeepAM 存 player 根字段（TB 次数会被星系 / 无限重置清零，故必须锁存）；NG 重置时清。
+const ADL_TB_KEEP_AM_THRESHOLD = new Decimal(30)
+function ADL_tbKeepAM() {
+	if (!player.adTbKeepAM && ADL_tbPcs().gte(ADL_TB_KEEP_AM_THRESHOLD)) player.adTbKeepAM = true
+	return player.adTbKeepAM === true
+}
+
 // TB 有效购买数（效果读它；当前 = pcs）
 function ADL_tbEffPcs() {
 	return ADL_effPcs("a", ADL_TB_BUYABLE_ID)
@@ -1805,7 +1813,8 @@ function ADL_doTBReset() {
 	// C12B：TB 保留 DB 数量（其它重置照旧：清维度 / Tkspd / DS / 反物质）
 	const keep = [ADL_TB_BUYABLE_ID, ADL_G_BUYABLE_ID]
 	if (ADL_chDone(12)) keep.push(ADL_DB_BUYABLE_ID)
-	ADL_resetLayerA(keep)
+	// inf 层里程碑 12：TB 购买数达到 30 后，TB 重置保留反物质数量（与 C12B 保留 DB 可叠加）
+	ADL_resetLayerA(keep, ADL_tbKeepAM())
 }
 
 // @@ [09] PU 永久升级 @@
@@ -2105,9 +2114,10 @@ function ADL_doNGReset() {
 	// 无限次数永不重置：NG 清 inf 层前先存，重置后还原
 	const savedInfTimes = ADL_infTimes()
 
-	// 最高层重置：两个免费里程碑的锁存标记都清除
+	// 最高层重置：里程碑锁存标记都清除
 	player.adAmFree = false
 	player.adIdFree = false
+	player.adTbKeepAM = false
 
 	const ids = ADL_ngResetLayers()
 	for (let i = 0; i < ids.length; i++) {

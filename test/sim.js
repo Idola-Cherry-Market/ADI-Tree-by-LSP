@@ -149,7 +149,7 @@ for (const f of LAYER_FILES) {
 // 按层定义建 player：startData() 之后补齐引擎在运行时才会建的容器字段（buyables / upgrades / ...）
 function newPlayer() {
   const p = { points: new Decimal(10), timePlayed: 0, maxPoints: new Decimal(0),
-    adAmFree: false, adIdFree: false };   // 免费里程碑锁存标记（mod.js addedPlayerData 根字段）
+    adAmFree: false, adIdFree: false, adTbKeepAM: false };   // 里程碑锁存标记（mod.js addedPlayerData 根字段）
   playerRef = p;
   sandbox.player = p;
 
@@ -788,6 +788,24 @@ if (gameLayers.length === 0) {
   p.a.buyables[24] = new Decimal(1000);
   sandbox.ADL_buyG();
   if (!p.a.buyables[34].eq(0)) fails.push("星系重置应清掉 TB，实为 " + p.a.buyables[34].toString());
+
+  // inf 层里程碑 12：TB 购买数达到 30 → TB 重置保留反物质（锁存，跨星系/无限重置）
+  p.adTbKeepAM = false;
+  p.a.buyables[34] = new Decimal(29);
+  if (sandbox.ADL_tbKeepAM() || sandbox.layers.inf.milestones[12].done()) fails.push("TB 29 次不该达成保留 AM 里程碑");
+  p.a.buyables[34] = new Decimal(30);
+  if (!sandbox.ADL_tbKeepAM() || !sandbox.layers.inf.milestones[12].done()) fails.push("TB 30 次应达成保留 AM 里程碑");
+  // 达成后 TB 次数被星系清零，里程碑仍锁存
+  p.a.buyables[34] = new Decimal(0);
+  if (!sandbox.layers.inf.milestones[12].done()) fails.push("TB 次数清零后保留 AM 里程碑应仍锁存");
+  // 实际 TB 重置：反物质不再归零
+  p.points = new Decimal("1e50");
+  p.a.buyables[11] = new Decimal(5);
+  p.a.buyables[32] = new Decimal(3);
+  sandbox.ADL_doTBReset();
+  if (!p.points.eq("1e50")) fails.push("里程碑达成后 TB 重置应保留反物质，实为 " + p.points.toString());
+  if (!p.a.buyables[11].eq(0) || !p.a.buyables[32].eq(0)) fails.push("保留 AM 的 TB 重置仍应清维度/DB");
+  p.adTbKeepAM = false;   // 还原，避免污染后续断言
 
   p.ng.points = new Decimal(0);
   p.a.buyables[34] = new Decimal(0);
@@ -1597,20 +1615,21 @@ if (gameLayers.length === 0) {
   p.auto.owned = {};
   p.auto.enabled = {};
 
-  // 免费里程碑的失效时机（放在末尾：这些重置会清层数据，避免污染前面的测试）
-  p.adAmFree = true; p.adIdFree = true;
+  // 里程碑的失效时机（放在末尾：这些重置会清层数据，避免污染前面的测试）
+  p.adAmFree = true; p.adIdFree = true; p.adTbKeepAM = true;
   // 本层（a 层）重置不清除：DB / 星系 / 挑战进出走 ADL_resetLayerA / ADL_fullReset
   sandbox.ADL_resetLayerA([], false);
-  if (!p.adAmFree || !p.adIdFree) fails.push("a 层重置不该清除免费里程碑标记");
+  if (!p.adAmFree || !p.adIdFree || !p.adTbKeepAM) fails.push("a 层重置不该清除里程碑标记");
   sandbox.ADL_fullReset();
-  if (!p.adAmFree || !p.adIdFree) fails.push("挑战重置不该清除免费里程碑标记");
-  // inf 无限重置：清 a 层标记，保留 inf 层标记（本层）
+  if (!p.adAmFree || !p.adIdFree || !p.adTbKeepAM) fails.push("挑战重置不该清除里程碑标记");
+  // inf 无限重置：清 a 层标记，保留 inf 层标记（本层，含 TB 保留 AM）
   sandbox.ADL_onInfPrestige(new Decimal(0));
   if (p.adAmFree) fails.push("inf 无限重置后 a 层免费标记应清除");
   if (!p.adIdFree) fails.push("inf 无限重置后 inf 层免费标记应保留（本层）");
-  // NG 重置：两个标记都清
+  if (!p.adTbKeepAM) fails.push("inf 无限重置后 TB保留AM 里程碑应保留（inf 层）");
+  // NG 重置：所有标记都清
   sandbox.ADL_doNGReset();
-  if (p.adAmFree || p.adIdFree) fails.push("NG 重置后两个免费标记都应清除");
+  if (p.adAmFree || p.adIdFree || p.adTbKeepAM) fails.push("NG 重置后所有里程碑标记都应清除");
 
   // === A0D（PU1.1）：数量 ≥1、自产吃全体倍率^0.5、不吃 Ts、Ts×A0D ===
   {

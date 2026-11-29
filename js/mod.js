@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.95",
+	num: "0.1.96",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.96</h3><br>
+		- 无限层新增里程碑「TB 购买数达到 30」：达成后 TB 重置保留反物质数量（达成一次永久锁存，TB 次数被星系/无限重置清零也不失效，只在 NG 重置时清除）。里程碑状态在 TB 卡片悬停显示；与 C12B 保留 DB 可叠加。<br>
 	<h3>v0.1.95</h3><br>
 		- IC8C 改为：无限力量效果指数 ×0（效果归 1）、星系效果数量 ×0.2、DB 效果数量 ×星系效果数量；移除原「ID 倍率 ×0」。IC8B 完成奖励「自动 I8D + Power 指数 +0.5」不变。<br>
 	<h3>v0.1.94</h3><br>
@@ -275,8 +277,10 @@ function addedPlayerData() {
 		// 免费购买里程碑的达成标记：一旦达成一次就锁存（跨本层重置保留），只在更高层重置时清除。
 		// adAmFree：a 层「反物质 > 1.79e308 → AD/Ts 免费」，在 inf 无限重置 / NG 重置时清。
 		// adIdFree：inf 层「IP > 1e1000 → ID 免费」，只在 NG 重置时清。
+		// adTbKeepAM：inf 层里程碑「TB 购买数达到 30 → TB 重置保留反物质」，跨 TB/星系/无限重置保留，只在 NG 重置时清。
 		adAmFree: false,
 		adIdFree: false,
+		adTbKeepAM: false,
 	}
 }
 
