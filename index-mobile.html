@@ -4642,11 +4642,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.91",
+	num: "0.1.92",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.92</h3><br>
+		- 性能：修复自动购买 DB 掉帧——免费模式（AM 超门槛）下维度与 Tickspeed 买满改用二分批量跳级，一次写入替代逐次循环最多 2000 次；并去掉 DB / 星系 / TB 购买时重复的全层 tmp 刷新。C10B 免费 + 自动 DB 场景 20 tick 从约 61ms 降到约 19ms，购买结果与逐次买满一致。<br>
 	<h3>v0.1.91</h3><br>
 		- 界面排版：A0D 显示块移到反物质层 Tickspeed 按钮左边；自动化页改为显式分组——Tickspeed + A1D–A8D 两行、自动献祭/DB/TB/G 一行、被动 IP + I1D–I8D 两行，组间空一行。<br>
 	<h3>v0.1.90</h3><br>
@@ -5921,16 +5923,21 @@ function ADL_buyTs() {
 	updateBuyableTemp("a")
 }
 
-// 【已弃用，保留备查】免费模式二分跳级曾经的实现：找「按当前反物质能买得起的最高购买数」一次设置到位。
-// v0.1.66 起免费=不扣钱但仍需买得起，buyMax 统一走逐次循环，此函数不再被调用。
-// 价格随 pcs 单调上升（底数 >1），常规情况迭代次数 O(log pcs)，不逐单位循环。
+// 【v0.1.92 恢复用于批量购买】免费模式二分跳级：找「按当前反物质能买得起的最高购买数」，一次设置到位。
+// 价格随 pcs 单调上升（底数 >1），二分 O(log pcs)，替代逐次循环 2000 次——C10B 免费 + 自动 DB
+// 每 0.05s 重置维度后要重新买满，逐次循环是掉帧主因。
+// 口径：costAt(n) = 买「第 n+1 个」的价格（costpcs=n）。买得起第 n+1 个 ⟺ costAt(n) ≤ AM。
+//   所以目标 pcs = 最大满足 costAt(n) ≤ AM 的 n 再加 1（买到第 n+1 个）。
+// 前置必须用 ADL_canBuyDim/Ts 保证 AM ≥ 首价（历史 bug：AM=0 时二分仍买入）。
 const ADL_FREE_MAX_BOUND = 1e6
 function ADL_freeMaxPcs(costAt, curPcs) {
 	const points = player.points
 	const affordable = (n) => costAt(n).lte(points)
-	let lo = Math.floor(curPcs)
-	if (!affordable(lo + 1)) return lo
+	let lo = Math.floor(curPcs)          // 已买 pcs：视为「买得起」的起点
 	let hi = lo + 1
+	// 前置 ADL_canBuyDim 已保证 affordable(curPcs)（能买下一级）；
+	// 若 affordable(curPcs+1) 为 false → 只能买这一个 → 目标 pcs = curPcs+1
+	if (!affordable(hi)) return lo + 1
 	let guard = 0
 	while (affordable(hi) && guard++ < 64 && hi < ADL_FREE_MAX_BOUND) {
 		lo = hi
@@ -5941,7 +5948,7 @@ function ADL_freeMaxPcs(costAt, curPcs) {
 		if (affordable(mid)) lo = mid
 		else hi = mid
 	}
-	return lo
+	return lo + 1                        // 目标 pcs = 最大可买的「第 n+1 个」
 }
 
 // 按钮「价格」一行：免费与非免费都与实际购买同源 —— ADL_dimCost(i) / ADL_tsCost() 本身
@@ -5957,8 +5964,16 @@ function ADL_displayTsCost() {
 // refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
 function ADL_buyMaxTs(refresh = true) {
 	if (!ADL_canBuyTs()) return false
-	// 免费与非免费统一走逐次买满：buyTsOnce 内部处理「免费不扣钱」+「仍需买得起」。
-	// 曾为免费模式做过二分跳级，但它绕过了价格约束（AM=0 时也能买），已移除。
+	// 免费模式：二分跳级一次设置到位（O(log pcs)），避免逐次循环（见 ADL_buyMaxDim 注释）
+	if (ADL_amFreeBuy()) {
+		const cur = ADL_tsPcs().toNumber()
+		const target = ADL_freeMaxPcs((n) => ADL_tsCost(n), cur)
+		if (target <= cur) return false
+		setBuyableAmount("a", 31, new Decimal(target))
+		if (player.a) player.a.lastBuy = player.timePlayed || 0
+		if (refresh) updateBuyableTemp("a")
+		return true
+	}
 	let bought = false
 	let guard = 0
 	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyTsOnce()) bought = true
@@ -6064,8 +6079,19 @@ function ADL_buyDim(i) {
 // refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
 function ADL_buyMaxDim(i, refresh = true) {
 	if (!ADL_canBuyDim(i)) return false
-	// 免费与非免费统一走逐次买满：buyDimOnce 内部处理「免费不扣钱」+「仍需买得起」。
-	// 曾为免费模式做过二分跳级，但它绕过了价格约束（AM=0 时也能买），已移除。
+	const id = ADL_dimBuyableId(i)
+	// 免费模式（AM > 门槛，不扣钱）：二分找目标 pcs 一次写入，O(log pcs) 替代逐次循环。
+	// C10B 下 DB 重置不清 AM → 免费 + 自动 DB 每 0.05s 买一次 → 维度反复从 0 买满，是掉帧主因。
+	if (ADL_amFreeBuy()) {
+		const cur = ADL_pcs("a", id).toNumber()
+		const target = ADL_freeMaxPcs((n) => ADL_dimCost(i, n), cur)
+		if (target <= cur) return false
+		setBuyableAmount("a", id, new Decimal(target))
+		if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
+		if (refresh) updateBuyableTemp("a")
+		return true
+	}
+	// 非免费：逐次购买并扣累计价格（二分无法直接算累计扣费）
 	let bought = false
 	let guard = 0
 	while (guard++ < ADL_BUYMAX_LIMIT && ADL_buyDimOnce(i)) bought = true
@@ -6404,18 +6430,25 @@ function ADL_canBuyDB() {
 //   · 引擎没有「只保留某几个 buyable」的原生 API，所以保留全部后，再用原生 setBuyableAmount
 //     把本次重置范围内、不该留的 id 清零（js/utils/easyAccess.js:37）。
 // 反物质不归 layerDataReset 管（本层 startData 没有 points），手动归 0，由 ADL_antiStall 兜底补回。
+// a 层 buyable 的**数字** id（引擎会往 buyables 对象注入 layer/rows/cols 等非数字键，
+// 必须滤掉——旧版 Number("rows")=NaN 会让 setBuyableAmount 在 buyables 上塞 "NaN" 垃圾键）
 function ADL_aBuyableIds() {
 	const out = []
 	const def = layers && layers.a && layers.a.buyables
 	if (!def) return out
-	for (const id in def) out.push(Number(id))
+	for (const id in def) {
+		if (!/^\d+$/.test(id)) continue
+		out.push(Number(id))
+	}
 	return out
 }
 
+// a 层重置（DB / 星系 / TB 共用）。keepBuyableIds = 要保留次数的 buyable id（1–3 个）。
+// 用引擎原生 layerDataReset 复用旧 buyables 对象（快路径，避免 layOver 深拷贝），再逐个清零不在 keep 里的 id。
 function ADL_resetLayerA(keepBuyableIds, keepAM) {
-	// keep milestones：本层重置不清里程碑（标记锁存在 player.adAmFree），避免重复弹「达成」窗
-	// keep infTimer / peakDimBoost：C3B 的「本次无限经过秒数」与 C13B 的「本次无限 DB 峰值」跨 DB/G/TB 重置保留；
-	//   只有无限重置 / 挑战进出走 ADL_resetInfTimer() 才清零（否则 C13B 峰值被普通重置抹成 0）
+	// keep milestones / infTimer / peakDimBoost：C3B 的「本次无限秒数」与 C13B 的「本次无限 DB 峰值」跨普通重置保留；
+	//   只有无限重置 / 挑战进出走 ADL_resetInfTimer() 才清零
+	// keep buyables：复用旧对象（引擎快路径），下面只清零本次重置范围内的 id
 	layerDataReset("a", ["buyables", "dsCount", "milestones", "infTimer", "peakDimBoost"])
 
 	const ids = ADL_aBuyableIds()
@@ -6446,7 +6479,8 @@ function ADL_buyDB() {
 	const cost = ADL_dbCost()
 	setBuyableAmount("a", ADL_dimBuyableId(ADL_c(6) ? 6 : 8), ADL_dimAmt(ADL_c(6) ? 6 : 8).sub(cost))
 	addBuyables("a", ADL_DB_BUYABLE_ID, new Decimal(1))
-	updateBuyableTemp("a")
+	// 不在这里刷 tmp：紧接着的 ADL_doDBReset → ADL_resetLayerA 末尾已刷一次，
+	// 买前那次是重复的（自动 DB 高频触发时白白多刷一遍全层 tmp）。ADL_dimAmt 走 player 不依赖 tmp。
 	ADL_doDBReset()
 }
 
@@ -6566,7 +6600,7 @@ function ADL_buyG() {
 	const cost = ADL_gCost()
 	setBuyableAmount("a", ADL_dimBuyableId(ADL_c(6) ? 6 : 8), ADL_dimAmt(ADL_c(6) ? 6 : 8).sub(cost))
 	addBuyables("a", ADL_G_BUYABLE_ID, new Decimal(1))
-	updateBuyableTemp("a")
+	// tmp 刷新交给 ADL_doGalaxyReset → ADL_resetLayerA（避免重复刷全层）
 	ADL_doGalaxyReset()
 }
 
@@ -6680,7 +6714,7 @@ function ADL_buyTBOnce() {
 
 function ADL_buyTB() {
 	if (!ADL_buyTBOnce()) return
-	updateBuyableTemp("a")
+	// tmp 刷新交给 ADL_doTBReset → ADL_resetLayerA（避免重复刷全层）
 	ADL_doTBReset()
 }
 

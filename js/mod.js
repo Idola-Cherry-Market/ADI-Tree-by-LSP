@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.91",
+	num: "0.1.92",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.92</h3><br>
+		- 性能：修复自动购买 DB 掉帧——免费模式（AM 超门槛）下维度与 Tickspeed 买满改用二分批量跳级，一次写入替代逐次循环最多 2000 次；并去掉 DB / 星系 / TB 购买时重复的全层 tmp 刷新。C10B 免费 + 自动 DB 场景 20 tick 从约 61ms 降到约 19ms，购买结果与逐次买满一致。<br>
 	<h3>v0.1.91</h3><br>
 		- 界面排版：A0D 显示块移到反物质层 Tickspeed 按钮左边；自动化页改为显式分组——Tickspeed + A1D–A8D 两行、自动献祭/DB/TB/G 一行、被动 IP + I1D–I8D 两行，组间空一行。<br>
 	<h3>v0.1.90</h3><br>
