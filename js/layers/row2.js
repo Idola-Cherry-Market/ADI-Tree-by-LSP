@@ -83,7 +83,7 @@ addLayer("inf", {
 		},
 		12: {
 			title: "IU1.2 无限减速",
-			description: function () { return "AD 价格 ÷ (1 + 无限次数)^2<br><i>当前：" + format(new Decimal(1).div(ADL_iu12Effect())) + "</i>" },
+			description: function () { return "AD 价格 ÷ (1 + IP)<br><i>当前：" + format(new Decimal(1).div(ADL_iu12Effect())) + "</i>" },
 			cost: ADL_IU12_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -91,7 +91,7 @@ addLayer("inf", {
 		},
 		13: {
 			title: "IU1.3 TB 强化",
-			description: function () { return "TB 第一效果系数 +1（4 → 5）<br><i>当前：" + format(ADL_iu13TBExtra()) + "</i>" },
+			description: function () { return "TB 第一效果系数 +2（4 → 6）<br><i>当前：" + format(ADL_iu13TBExtra()) + "</i>" },
 			cost: ADL_IU13_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",

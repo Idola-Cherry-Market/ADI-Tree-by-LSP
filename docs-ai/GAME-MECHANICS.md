@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.85）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.86）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -92,8 +92,8 @@
 | 编号 | 效果 | 价格 | 接入点 |
 |---|---|---|---|
 | IU1.1 | AD 倍率 × `(log10(10 + 4×游玩分钟))^2` | 100 | 8 个 ADMult |
-| IU1.2 | AD 价格 ÷ `(1+无限次数)^2` | 325 | 8 个 ADcost |
-| IU1.3 | TB 第一效果系数 4→5 | 2880 | `ADL_tbEff1()` |
+| IU1.2 | AD 价格 ÷ `(1+IP)` | 325 | 8 个 ADcost |
+| IU1.3 | TB 第一效果系数 4→6 | 2880 | `ADL_tbEff1()` |
 | IU2.1 | AD 的 effPcs + `2×log10(1+无限次数)` | 666 | `ADL_effPcs("a",11–24)` |
 | IU2.2 | Tkspd × `2^(完成挑战数)`；完成数 = 普通数 + 2×IC 数 | 4444 | `ADL_tsMult()` |
 | IU2.3 | AD 倍率 × `IP^0.1 × (log10(100+IP))^2` | 114514 | 8 个 ADMult |
