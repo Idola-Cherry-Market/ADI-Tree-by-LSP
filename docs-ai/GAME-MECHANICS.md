@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.92）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.93）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -19,7 +19,7 @@
 链：A1D 产反物质；A(n)D 产 A(n−1)D（n=2…8）。
 `ADMult = MultpP^effPcs`；**产量 = 数量 × ADMult × Tkspd**；**数量 = effPcs + 上一维度本 tick 生产累积**（存 `player.a.prod1…8`）；同 tick 先算完全部增量再统一累加。
 
-**A0D（第 0 维度，PU1.1 解锁）**：数量存 `player.a.prod0`（初值 1，解锁后 ≥1）；**自产 = 数量^0.5 × 全体倍率^0.5 × diff**，**不吃 Tickspeed**；数量乘进 Tickspeed 倍率。A0D 倍率 = `(DBMult × PU0.2 × Power × IU1.1 × IU2.3 × C2B × C3B × C7B × C3C惩罚)^0.5`（专属倍率 `MultpP^effPcs` / PU0.1 / DSMult / IC7C Rep 不作用于 A0D）。
+**A0D（第 0 维度，PU1.1 解锁）**：数量存 `player.a.prod0`（初值 1，解锁后 ≥1）；**自产 = 数量^0.5 × 全体倍率^0.5 × diff**，**不吃 Tickspeed**；数量乘进 Tickspeed 倍率。A0D 倍率 = `(DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5`；IC4B 达成后再整体 `^1.05`。其中 PU0.1 全体项 = `1+0.1×8维总有效数`（需买 PU0.1）。**不吃** C3C 惩罚 / IC4C / 专属倍率（`MultpP^effPcs` / PU0.1 自己那项 / DSMult / IC7C Rep）。
 
 | 维度 | MultpP | Startcost | Basecost | Basescale |
 |---|---|---|---|---|
