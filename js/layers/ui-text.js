@@ -66,8 +66,8 @@ function ADL_ui_text_pu() {
 	return '<div class="side-note">' +
 		"<h3>永久升级（PU）</h3>" +
 		"一次买断，效果永久生效。<br>" +
-		"<b>PU0.1 维度自强</b>　价格 1e67 反物质<br>" +
-		"所有维度的倍率 ×(1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
+		"<b>PU0.1 维度自强</b>　价格 1e69 反物质<br>" +
+		"所有维度的倍率 ×(1 + 0.25 × 自己的有效购买数)^2 × (1 + 0.1 × 同种维度的总有效购买数)<br>" +
 		"「自己的」= 每个维度各用自己的 effpcs。<br>" +
 		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加。<br><br>" +
 		"<b>PU0.2 历史之力</b>　价格 1.79e308 反物质<br>" +
@@ -89,7 +89,7 @@ function ADL_ui_text_a() {
 		"<b>ADMult（维度倍率）</b><br>" +
 		"A[n]Dmult = MultpP^effpcs × DBMult × PU0.1倍率 × PU0.2倍率<br>" +
 		"A8D 再额外 × DSMult<br>" +
-		"PU0.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
+		"PU0.1倍率 = (1 + 0.25 × 该维度自己的effpcs)^2 × (1 + 0.1 × 同种维度的总有效购买数)<br>" +
 		"PU0.2倍率 = (log10(历史最高反物质))^0.75<br><br>" +
 		"<b>Tkspd（计数频率）</b><br>" +
 		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
@@ -110,7 +110,7 @@ function ADL_ui_text_a() {
 		"<b>维度提升（DB）</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +
 		"重置维度 / Tkspd / DS / 反物质；保留 DB / TB / 星系次数<br>" +
-		"DBMult = 2.5^effpcs<br>" +
+		"DBMult = 3^effpcs<br>" +
 		"DBcost = 2 + 1.25 × costpcs + (0.2 × costpcs)^2<br><br>" +
 		"<b>计数频率强化（TB）</b>　<b>解锁：1 NG 点里程碑</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ TBcost 才能买<br>" +
@@ -156,7 +156,7 @@ function ADL_ui_text_ch() {
 		"<b>C10C</b> DB 效果失效，AD 价格 ÷ DBMult^2　|　<b>C10B</b> 自动 DB；DB 保留当前反物质数量<br>" +
 		"<b>C11C</b> 星系效果 ×0.2　|　<b>C11B</b> 自动星系；星系第一效果系数 +0.01<br>" +
 		"<b>C12C</b> TB 第一效果 ×0、第二效果系数 −6　|　<b>C12B</b> 自动 TB；TB 保留 DB 数量<br>" +
-		"<b>C13C</b> 偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效　|　<b>C13B</b> 被动 IP = 可获IP×0.02/(lg(100+可获IP))^0.5；无限次数 = DB峰值^0.75（保底 1）<br>" +
+		"<b>C13C</b> 偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效　|　<b>C13B</b> 被动 IP = 可获IP×0.01%/(lg(1e10+可获IP))^2；无限次数 = 最高DB^0.5（保底 1）<br>" +
 		"</div>"
 }
 
