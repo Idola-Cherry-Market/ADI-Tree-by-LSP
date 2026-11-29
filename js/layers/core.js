@@ -4,7 +4,7 @@
  *
  * 铁律：
  *   1. 这里的每个数值、每个指数都由 YG 给定，不许「为了平衡」改。
- *   2. 一个公式只在这一个地方实现；ui-text.js 的说明页文字、docs/GAME-MECHANICS.md 都必须与这里一致。
+ *   2. 一个公式只在这一个地方实现；ui-text.js 的说明页文字、docs-ai/GAME-MECHANICS.md 都必须与这里一致。
  *   3. 公式改了，说明页同步改（以代码为准，不反问「以哪个为准」）。
  *
  * 章节布局：见下方「定位索引」；每段以 @@ 编号标记，Ctrl+F 搜编号即可跳转。
@@ -65,7 +65,7 @@
 //   · 顺序固定：先做完所有加减 → 再做所有乘除 → 最后做乘方（除非 YG 另有说明）
 //   · 升级（upgrades）的效果同样按这个顺序算
 //
-// 与 TMT 原生能力的关系（查过引擎，结论见 HANDOFF 2.0）：
+// 与 TMT 原生能力的关系（查过引擎，结论见 docs-ai/HANDOFF.md §3.5）：
 //   · ① 读：原生 `getBuyableAmount(layer, id)`；写：`setBuyableAmount` / `addBuyables`
 //     （写的是 pcs；写完要 `updateBuyableTemp(layer)` 刷 tmp，否则效果显示是旧值）
 //   · ②③ 引擎没有对应物——这是本项目唯一必须自造的部分

@@ -4642,11 +4642,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.72",
+	num: "0.1.73",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.73</h3><br>
+		- AI 文档集中到 docs-ai 并精简约一半：常驻速览瘦身，规则/命名/交接/引擎手册按需查阅；同步修正维度价格与复制品口径的文本偏差。<br>
 	<h3>v0.1.72</h3><br>
 		- 游戏规则与公式迁至 docs/GAME-MECHANICS.md 并精简；HANDOFF 只保留交接与工程约定。<br>
 	<h3>v0.1.71</h3><br>
@@ -4890,7 +4892,7 @@ function fixOldSave(oldVersion) {
  *
  * 铁律：
  *   1. 这里的每个数值、每个指数都由 YG 给定，不许「为了平衡」改。
- *   2. 一个公式只在这一个地方实现；ui-text.js 的说明页文字、docs/GAME-MECHANICS.md 都必须与这里一致。
+ *   2. 一个公式只在这一个地方实现；ui-text.js 的说明页文字、docs-ai/GAME-MECHANICS.md 都必须与这里一致。
  *   3. 公式改了，说明页同步改（以代码为准，不反问「以哪个为准」）。
  *
  * 章节布局：见下方「定位索引」；每段以 @@ 编号标记，Ctrl+F 搜编号即可跳转。
@@ -4951,7 +4953,7 @@ function fixOldSave(oldVersion) {
 //   · 顺序固定：先做完所有加减 → 再做所有乘除 → 最后做乘方（除非 YG 另有说明）
 //   · 升级（upgrades）的效果同样按这个顺序算
 //
-// 与 TMT 原生能力的关系（查过引擎，结论见 HANDOFF 2.0）：
+// 与 TMT 原生能力的关系（查过引擎，结论见 docs-ai/HANDOFF.md §3.5）：
 //   · ① 读：原生 `getBuyableAmount(layer, id)`；写：`setBuyableAmount` / `addBuyables`
 //     （写的是 pcs；写完要 `updateBuyableTemp(layer)` 刷 tmp，否则效果显示是旧值）
 //   · ②③ 引擎没有对应物——这是本项目唯一必须自造的部分
@@ -7942,7 +7944,7 @@ function ADL_speedClickable(i) {
  *
  * 写法约定（YG 指定）：
  *   - 一条一行：`机制名 = 公式`
- *   - 来源一律用简称（见 docs/GLOSSARY.md）；条件取值写成 `(来源 → 值)`
+ *   - 来源一律用简称（见 docs-ai/GLOSSARY.md）；条件取值写成 `(来源 → 值)`
  *   - 四类数量一律标口径：`pcs`（购买次数）/ `effPcs`（有效购买数，进效果）/ `pricePcs`（价格购买数，进价格）/ `amt`（数量，进生产）
  *   - 幂用 `^`、乘 `×`、除 `÷`；失效写成 `× (CnC → 0)`
  *   - 运算顺序「先加减 → 后乘除 → 最后乘方」，必要时用中间变量拆层
@@ -8156,7 +8158,7 @@ function ADL_ui_text_ic() {
  * 侧边栏顺序由 position 决定（与 YG 给定的顺序一致）：
  *   1 统计 Stat / 2 自动化 Auto / 3 新游戏 NG / 4 永久升级 PU
  *
- * 命名三要素见 docs/GLOSSARY.md 第 1 节；改显示名时层 id 不动（存档字段绑定）。
+ * 命名三要素见 docs-ai/GLOSSARY.md 第 1 节；改显示名时层 id 不动（存档字段绑定）。
  *
  * 当前状态：页面骨架。四层都是 type:"none"（无本层资源），只有标题、占位说明和「说明」页，
  * 没有任何数值、公式、按钮——等 YG 逐层给定内容后再改成对应类型（ng/pu 会用原生 prestige/static）。
@@ -9358,7 +9360,7 @@ addLayer("ic", {
 /* ==== js/layers/row3.js ==== */
 /* row3.js —— 树第 3 行（机制待定）
  *
- * 约定：先登记命名（docs/GLOSSARY.md），再写层；优先用 TMT 原生钩子/组件。
+ * 约定：先登记命名（docs-ai/GLOSSARY.md），再写层；优先用 TMT 原生钩子/组件。
  *
  * 当前状态：空。层树只有前两行时，本文件保留占位，modFiles 与 sim.js 的加载顺序不变。
  */
