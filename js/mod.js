@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.81",
+	num: "0.1.82",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.82</h3><br>
+		- 无限升级按钮显示统一为「当前：」；小于 1 的价格系数（IU1.2 / IU3.1）改显示倒数避免精度问题；IU3.3 显示 +[n]/s。<br>
 	<h3>v0.1.81</h3><br>
 		- IU2.1 改为 effPcs + 2×log10(1+无限次数)；IU2.3 的 IP^0.1→IP^0.04；无限次数加入统计且永不重置（NG 也保留）；IU1.2/IU3.1 按钮显示倍率形式。<br>
 	<h3>v0.1.80</h3><br>
