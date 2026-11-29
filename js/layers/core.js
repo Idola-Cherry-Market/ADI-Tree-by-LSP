@@ -1385,23 +1385,23 @@ function ADL_autoTick(diff) {
 //   · 收益：DBMult = MultpP^effpcs（DB 的有效购买数）
 //   · 生效：ADMult × DBMult（8 个维度的倍率全部乘上，见各 ADL_A<n>Dmult）
 //   · 花费：**A8D**（不是反物质）。数量 ≥ DBcost 才能买
-//   · 价格：DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
+//   · 价格：DBcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
 //       线性项与平方项都用**价格购买数**（pricePcs）；Scalebase 0.1
 // ============================================================
 
 const ADL_DB_BUYABLE_ID = 32          // 购买项 id（与 Tkspd 的 31 同一行）
 const ADL_DB_MultpP = new Decimal(2.5)
-const ADL_DB_Startcost = new Decimal(1)
-const ADL_DB_Basecost = new Decimal(1.2)
-const ADL_DB_Scalebase = new Decimal(0.1)
+const ADL_DB_Startcost = new Decimal(2)
+const ADL_DB_Basecost = new Decimal(1.25)
+const ADL_DB_Scalebase = new Decimal(0.2)
 
-// DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
+// DBcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
 function ADL_dbCost() {
 	const costpcs = ADL_pricePcs("a", ADL_DB_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = new Decimal(0).add(ADL_DB_Startcost.sub(ADL_iu32StartCut()).add(ADL_DB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
-	v = v.add(new Decimal(1).add(ADL_DB_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs)).pow(2))
+	v = v.add(ADL_DB_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADL_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
@@ -1495,8 +1495,8 @@ function ADL_buyDB() {
 //       反物质：归 0（由 ADL_antiStall 补回能买 1 个 A1D 的钱，不会死锁）
 //   · 保留：星系自己的购买次数、反物质
 //   · 花费：**A8D**（与 DB 同）；A8D 数量 ≥ Gcost 才能买
-//   · 价格：Gcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
-//       4.25 + 3.75 × costpcs + (1 + 0.4 × costpcs)^2  (Startcost 4.25 / Basecost 3.75 / Scalebase 0.4)
+//   · 价格：Gcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
+//       5.05 + 4.25 × costpcs + (0.75 × costpcs)^2  (Startcost 5.05 / Basecost 4.25 / Scalebase 0.75)
 //       两项都用**价格购买数**（与 DB 同口径；当前 pricePcs = pcs，数值无差别）
 //   · 效果（没有 MultpP）：
 //       Geffect1 = 0.015 × (1 + G)^1.5
@@ -1506,9 +1506,9 @@ function ADL_buyDB() {
 // ============================================================
 
 const ADL_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32 DB / 33 星系）
-const ADL_G_Startcost = new Decimal(4.25)
-const ADL_G_Basecost = new Decimal(3.75)
-const ADL_G_Scalebase = new Decimal(0.4)
+const ADL_G_Startcost = new Decimal(5.05)
+const ADL_G_Basecost = new Decimal(4.25)
+const ADL_G_Scalebase = new Decimal(0.75)
 const ADL_G_Eff1Coef = new Decimal(0.015)  // Geffect1 的系数
 const ADL_G_Eff1Exp = new Decimal(1.5)   // Geffect1 的指数 (1+G)^1.5
 const ADL_G_Eff2Base = new Decimal(1.01)   // Geffect2 的底数
@@ -1518,13 +1518,13 @@ function ADL_gPcs() {
 	return ADL_effPcs("a", ADL_G_BUYABLE_ID)
 }
 
-// Gcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
+// Gcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
 function ADL_gCost() {
 	const costpcs = ADL_pricePcs("a", ADL_G_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = new Decimal(0).add(ADL_G_Startcost.sub(ADL_iu32StartCut()).add(ADL_G_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
-	v = v.add(new Decimal(1).add(ADL_G_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs)).pow(2))
+	v = v.add(ADL_G_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADL_c(6) ? 2 : 1)   // C6C：价格 ×2
@@ -1611,8 +1611,8 @@ function ADL_buyG() {
 //
 //   · 解锁：达成「1 NG 点」里程碑后才出现（ADL_ngMilestone1()）
 //   · 花费：**A8D**（数量 ≥ TBcost），与 DB / 星系同一套重置价格公式
-//       TBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
-//       Startcost 2 / Basecost 2 / Scalebase 0.2
+//       TBcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
+//       Startcost 3 / Basecost 2 / Scalebase 0.4
 //   · 重置范围：**DB 及 DB 之前的一切** —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB 次数、反物质归 0；
 //       保留 TB 自己、星系、献祭次数。→ 层级顺序：DS < DB < TB < 星系
 //   · **会被星系（G）重置**（G 的重置范围含 TB）
@@ -1623,9 +1623,9 @@ function ADL_buyG() {
 // ============================================================
 
 const ADL_TB_BUYABLE_ID = 34          // 购买项 id（页面排在 DB 32 与星系 33 之间）
-const ADL_TB_Startcost = new Decimal(2)
+const ADL_TB_Startcost = new Decimal(3)
 const ADL_TB_Basecost = new Decimal(2)
-const ADL_TB_Scalebase = new Decimal(0.2)
+const ADL_TB_Scalebase = new Decimal(0.4)
 const ADL_TB_Eff1Coef = new Decimal(4)     // 第一效果系数
 const ADL_TB_Eff2Coef = new Decimal(10)    // 第二效果系数
 const ADL_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数
@@ -1639,13 +1639,13 @@ function ADL_tbEffPcs() {
 	return ADL_effPcs("a", ADL_TB_BUYABLE_ID)
 }
 
-// TBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
+// TBcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
 function ADL_tbCost() {
 	const costpcs = ADL_pricePcs("a", ADL_TB_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = new Decimal(0).add(ADL_TB_Startcost.sub(ADL_iu32StartCut()).add(ADL_TB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
-	v = v.add(new Decimal(1).add(ADL_TB_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs)).pow(2))
+	v = v.add(ADL_TB_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs).pow(2))
 
 	// —— 第二步：乘除（暂无）——
 
