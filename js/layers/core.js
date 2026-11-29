@@ -159,6 +159,13 @@ const ADL_IC_INFO = {
 function ADL_icId(n) { return ADL_IC_IDS[n - 1] }
 function ADL_ic(n) { return inChallenge("ic", ADL_icId(n)) }
 function ADL_icDone(n) { return hasChallenge("ic", ADL_icId(n)) }
+// 是否处于任意挑战中（普通 C1–C13 或无限 IC1–IC8）；含 IC1 内同时生效的普通挑战。
+// 用途：挑战中进行无限重置不获得 IP。
+function ADL_inAnyChallenge() {
+	for (let n = 1; n <= 13; n++) if (ADL_c(n)) return true
+	for (let n = 1; n <= 8; n++) if (ADL_ic(n)) return true
+	return false
+}
 // 目标：1e(308×n²) 反物质
 function ADL_icGoal(n) { return new Decimal(10).pow(308 * n * n) }
 
@@ -1182,9 +1189,17 @@ function ADL_doSacrifice() {
 	// C8C：现倍率 × 获得倍率（否则替换为本次获得倍率）
 	if (ADL_c(8)) gain = ADL_dsMult().times(gain)
 
-	// 只清生产累积；购买次数（→ 有效购买数 → 数量的一部分）**不动**
-	// IC2B：DS 不重置任何东西
-	if (!ADL_icDone(2)) {
+	if (ADL_c(8)) {
+		// C8C：献祭重置所有维度 —— A1D–A8D 的购买次数 + 生产累积全清（A8D 也清）
+		// Tkspd / DB / 星系 不在「维度」内，保持不动。gain 已在上面用献祭前的数据算好。
+		for (let i = 1; i <= 8; i++) {
+			if (!player.a) break
+			player.a.buyables[ADL_dimBuyableId(i)] = new Decimal(0)
+			player.a["prod" + i] = new Decimal(0)
+		}
+	} else if (!ADL_icDone(2)) {
+		// 普通献祭：只清 A1D–A7D 生产累积；购买次数（→ 有效购买数 → 数量的一部分）不动，A8D 不动
+		// IC2B：DS 不重置任何东西
 		for (let i = 1; i <= 7; i++) {
 			if (player.a) player.a["prod" + i] = new Decimal(0)
 		}
@@ -1481,7 +1496,7 @@ function ADL_buyDB() {
 //   · 保留：星系自己的购买次数、反物质
 //   · 花费：**A8D**（与 DB 同）；A8D 数量 ≥ Gcost 才能买
 //   · 价格：Gcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2
-//       4.5 + 3.5 × costpcs + (1 + 0.4 × costpcs)^2  (Startcost 4.5 / Basecost 3.5 / Scalebase 0.4)
+//       4.25 + 3.75 × costpcs + (1 + 0.4 × costpcs)^2  (Startcost 4.25 / Basecost 3.75 / Scalebase 0.4)
 //       两项都用**价格购买数**（与 DB 同口径；当前 pricePcs = pcs，数值无差别）
 //   · 效果（没有 MultpP）：
 //       Geffect1 = 0.015 × (1 + G)^1.5
@@ -1491,8 +1506,8 @@ function ADL_buyDB() {
 // ============================================================
 
 const ADL_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32 DB / 33 星系）
-const ADL_G_Startcost = new Decimal(4.5)
-const ADL_G_Basecost = new Decimal(3.5)
+const ADL_G_Startcost = new Decimal(4.25)
+const ADL_G_Basecost = new Decimal(3.75)
 const ADL_G_Scalebase = new Decimal(0.4)
 const ADL_G_Eff1Coef = new Decimal(0.015)  // Geffect1 的系数
 const ADL_G_Eff1Exp = new Decimal(1.5)   // Geffect1 的指数 (1+G)^1.5
@@ -1720,7 +1735,7 @@ function ADL_doTBReset() {
 //       效果：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 总有效购买数)
 //       「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）
 //   PU0.2（升级 id 12，价格 1.79e308 反物质）
-//       效果：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5
+//       效果：所有反物质维度的倍率 × (log10(历史最高反物质))^0.75
 //       倍率写在按钮描述里（随历史最高反物质实时变）
 //
 //   买一次永久生效：存档在 player.pu.upgrades（引擎原生 upgrades 数组），
@@ -1737,7 +1752,7 @@ const ADL_PU12_Price = new Decimal("1.79e308")
 const ADL_PU11_Coef = new Decimal(0.2)     // (1 + 0.2 × effpcs)
 const ADL_PU11_Exp = new Decimal(2)        // ^2
 const ADL_PU11_TotalCoef = new Decimal(0.05)  // 1 + 0.05 × 同种维度的总有效购买数
-const ADL_PU12_Exp = new Decimal(0.5)      // (log10(历史最高反物质))^0.5
+const ADL_PU12_Exp = new Decimal(0.75)      // (log10(历史最高反物质))^0.75
 
 // —— PU 显示名（PU1.1/1.2 → PU0.1/0.2，PU2.1/2.2 → PU1.1/1.2）——
 // 只改显示名，**存档 id 与函数名一律不动**（player.pu.upgrades 里存的是 11/12/21/22）：
@@ -1813,7 +1828,7 @@ function ADL_pu11Mult(i) {
 	return v
 }
 
-// PU0.2 的「效果值」= (log10(历史最高反物质))^0.5（不管买没买，按钮上显示的就是这个数）
+// PU0.2 的「效果值」= (log10(历史最高反物质))^0.75（不管买没买，按钮上显示的就是这个数）
 function ADL_pu12Effect() {
 	const best = ADL_maxPoints()
 	if (best.lte(0)) return new Decimal(0)
@@ -1821,7 +1836,7 @@ function ADL_pu12Effect() {
 	// —— 第一步：加减（暂无）——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（(log10(历史最高反物质))^0.5 —— 有底数（log10 的结果）、指数 0.5 → 归乘除）——
+	// —— 第二步：乘除（(log10(历史最高反物质))^0.75 —— 有底数（log10 的结果）、指数 0.75 → 归乘除）——
 	v = v.times(best.log10().pow(ADL_PU12_Exp))
 
 	// —— 第三步：乘方（暂无）——
@@ -1829,7 +1844,7 @@ function ADL_pu12Effect() {
 	return v
 }
 
-// PU0.2：所有反物质维度的倍率 × (log10(历史最高反物质))^0.5（没买则 ×1）
+// PU0.2：所有反物质维度的倍率 × (log10(历史最高反物质))^0.75（没买则 ×1）
 function ADL_pu12Mult() {
 	if (!ADL_puHas(ADL_PU_UPG_PU12)) return new Decimal(1)
 	return ADL_pu12Effect()
@@ -2051,6 +2066,8 @@ const ADL_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母
 function ADL_infIPGain() {
 	const am = (player && player.points) ? player.points : new Decimal(0)
 	if (am.lte(0)) return new Decimal(0)
+	// 任何挑战中（普通 / 无限）进行无限重置都不获得 IP；重置本身照常执行。
+	if (ADL_inAnyChallenge()) return new Decimal(0)
 
 	// —— 第一步：加减（分母 = 300 + 20 × NG 点）——
 	let v = new Decimal(1)
@@ -2852,14 +2869,23 @@ function ADL_ch13PassiveIPRate() {
 	return new Decimal(0.02).div(gain.add(100).log10().pow(0.5))
 }
 
-// 已完成的挑战数（IU2.2 的输入）。ch 层暂无 challenges 定义 → 0。
+// 已完成的挑战数（IU2.2 的输入）= 普通挑战完成数 + 2 × 无限挑战完成数。
+// 每个 IC 完成视为 2 个额外普通挑战完成数（YG 2026-11-29）。
 function ADL_completedChallenges() {
 	let n = 0
 	const ch = player.ch && player.ch.challenges
-	if (!ch) return 0
-	for (const id in ch) {
-		if (!/^\d+$/.test(id)) continue
-		n += Number(ch[id]) || 0
+	if (ch) {
+		for (const id in ch) {
+			if (!/^\d+$/.test(id)) continue
+			n += Number(ch[id]) || 0
+		}
+	}
+	const ic = player.ic && player.ic.challenges
+	if (ic) {
+		for (const id in ic) {
+			if (!/^\d+$/.test(id)) continue
+			n += 2 * (Number(ic[id]) || 0)
+		}
 	}
 	return n
 }

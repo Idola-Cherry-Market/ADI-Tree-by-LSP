@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.68`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.69`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -113,7 +113,7 @@
 - **星系 G**：
   - 花费 **A8D**：`A8D 数量 ≥ Gcost`。
   - 重置范围：**所有维度（A1D–A8D） + Tkspd + DS（dsMult 归 1） + DB（购买次数归 0 → DBMult 归 1） + 反物质（归 0）**；星系自身次数与 dsCount 保留。
-  - 价格：`Gcost = 4.5 + 3.5 × costpcs + (1 + 0.4 × costpcs)^2`（两项都用价格购买数，与 DB 同口径）。
+  - 价格：`Gcost = 4.25 + 3.75 × costpcs + (1 + 0.4 × costpcs)^2`（两项都用价格购买数，与 DB 同口径）。
   - 效果（**没有 MultpP**）：`Geffect1 = 0.015 × (1 + G)^1.5`、`Geffect2 = 1.01^G`、`Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2`，只影响 Tkspd 底数，不影响维度倍率。
   - G 取 `effPcs(33)`（效果读有效购买数；当前 = pcs）。
   - 按钮是 buyable **id 33**（第 3 行：31 Tkspd / 32 DB / 33 星系）。
@@ -139,8 +139,8 @@
     「同种维度的总有效购买数」= `ADL_dimTotalEffPcs`，目前只有反物质维度一种 → A1D–A8D 的 effPcs 全部相加（8 维共用同一个数）。
     函数：`ADL_pu11Mult(i)`（= 自己那项^2 × 全体那项）、`ADL_pu11AllFactor`（全体那项，未购买也能算，供界面显示）。
     系数 `ADL_PU11_Coef` = 0.2、`ADL_PU11_TotalCoef` = 0.05、`ADL_PU11_Exp` = 2。
-  - **PU0.2**（1.79e308 反物质，原名 PU1.2）：`所有反物质维度的倍率 × (log10(历史最高反物质))^0.5`。
-    函数 `ADL_pu12Effect`（纯效果值 = log10 再 ^0.5，按钮上显示它）与 `ADL_pu12Mult`（没买时 ×1，买了 = 效果值）；常量 `ADL_PU12_Exp` = 0.5。
+  - **PU0.2**（1.79e308 反物质，原名 PU1.2）：`所有反物质维度的倍率 × (log10(历史最高反物质))^0.75`。
+    函数 `ADL_pu12Effect`（纯效果值 = log10 再 ^0.75，按钮上显示它）与 `ADL_pu12Mult`（没买时 ×1，买了 = 效果值）；常量 `ADL_PU12_Exp` = 0.75。
   - 挂载点：8 个 `ADL_A<n>Dmult` 末尾统一 `v = v.times(ADL_pu11Mult(i)).times(ADL_pu12Mult)`
     （在 DBMult 之后；A8D 的顺序是 DSMult → DBMult → PU0.1 → PU0.2，乘法可交换）。
   - 常量：`ADL_PU11_Price` / `ADL_PU12_Price` / `ADL_PU11_Coef`(0.2) / `ADL_PU11_Exp`(2) / `ADL_PU_UPG_PU11` / `ADL_PU_UPG_PU12` / `ADL_PU_DISPLAY_NAMES`。
@@ -214,6 +214,7 @@ NG 点只增不减 → 里程碑永久。
   随后清 `player.inf.power`、ID 数量回价格次数。**inf 层自身不在这里复原**，否则会抹掉本次要入账的 IP 与已买的 IU / IPB / ID。
 - **收益 IP**：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))`（= Nerf1.2 的公式 `ADL_infIPGain`，经 `ADL_infGain` 调用）。
   反物质取**重置前**的值；**不取整**。NG 点越多 → 分母越大 → IP 越少。
+  **任何挑战中（普通 C1–C13 或无限 IC1–IC8）进行无限重置都不获得 IP**（`ADL_inAnyChallenge()` → `ADL_infIPGain()` 返回 0；重置本身照常执行）。
 - **存档**：IP 在 `player.inf.points`（inf 层 `startData` 里声明）。
   层级链 **NG > I > AM**：NG 的重置范围是「除 stat/pu/ng 外所有层」→ 含 `inf`，**所以 NG 会把 IP 清零**（sim 有断言）。
 - **门槛**：当前反物质 **≥ 1.79e308** 才能重置；常量 `ADL_INF_THRESHOLD`，`ADL_canInf` 读它（按钮自动灰显/点亮）。
@@ -254,7 +255,7 @@ NG 点只增不减 → 里程碑永久。
   - IU1.2 `1/(1+无限次数)^2` → 8 个 `ADL_A<n>Dcost` 乘除步。
   - IU1.3 TB 第一效果系数 `4 → 5`，价格 2880 IP → `ADL_tbEff1`。
   - IU2.1 `log10(1+无限次数)` → `ADL_effPcs("a", 11–24)` 第一步加减（仅 AM 的 8 个维度，不碰 inf 层 buyable）。
-  - IU2.2 `2^(已完成挑战数)` → `ADL_tsMult`。
+  - IU2.2 `2^(已完成挑战数)` → `ADL_tsMult`；完成数 = 普通挑战完成数 + 2 × 无限挑战完成数（`ADL_completedChallenges()`，YG 2026-11-29：每个 IC 完成算 2 个额外普通挑战完成数）。
   - IU2.3 `IP^0.1 × log10(100+IP)` → 8 个 `ADL_A<n>Dmult` 乘除步。
   - IU3.1 `1/log10(100+当前AM)^2` → `ADL_tsCost`。
   - IU3.2 `Startcost − 1.5` → DB / TB / G 三个 cost 的起点。
@@ -282,7 +283,7 @@ NG 点只增不减 → 里程碑永久。
 - **C5C costPcs ×1.25；C5B Basecost ×0.95 + 自动 A5D**
 - **C6C A7D/A8D 倍率 ×0、DB/星系改吃 A6D 且价格 ×2；C6B DB/TB/G Basecost ×0.95 + 自动 A6D**
 - **C7C 奇数维度数量（按 effPcs）^0.75/效果数 ×0.5；C7B ×(lg(100+AD数量))^2 + 自动 A7D**
-- **C8C DB/星系失效、献祭相乘；C8B 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D**
+- **C8C DB/星系失效、献祭相乘且重置所有维度（A1D–A8D 购买次数 + 生产累积全清，A8D 也清；Tkspd/DB/G 不动）；C8B 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D**
 - **C9C Ts 有效数 ×0.5（不取整）；C9B Ts MultpP +0.02 + 自动 Ts**
 - **C10C DB 效果失效，AD 价格 ÷ DBMult^2；C10B DB 保留当前反物质 + 自动 DB**
 - **C11C 星系效果 ×0.2；C11B 星系第一效果系数 +0.01 + 自动星系**
@@ -368,7 +369,7 @@ NG 点只增不减 → 里程碑永久。
 | DB 四个参数 | `ADL_DB_MultpP`(2.5) / `_Startcost`(1) / `_Basecost`(1.2) / `_Scalebase`(0.1) | 675–678 |
 | DB 价格 / 倍率 | `ADL_dbCost` / `ADL_dbMult` | 681 / 694 |
 | DB 与星系的重置范围（共用） | `ADL_resetLayerA(keepBuyableIds)` | 719 |
-| 星系六个参数 | `ADL_G_Startcost`(4.5) / `_Basecost`(3.5) / `_Scalebase`(0.4) / `_Eff1Coef`(0.015) / `_Eff1Exp`(1.5) / `_Eff2Base`(1.01) | 772–777 |
+| 星系六个参数 | `ADL_G_Startcost`(4.25) / `_Basecost`(3.75) / `_Scalebase`(0.4) / `_Eff1Coef`(0.015) / `_Eff1Exp`(1.5) / `_Eff2Base`(1.01) | 772–777 |
 | 星系价格 / 两个效果 | `ADL_gCost` / `ADL_geffect1` / `ADL_geffect2` | 785 / 798 / 810 |
 | **TB 三个参数** | `ADL_TB_Startcost`(2) / `_Basecost`(2) / `_Scalebase`(0.2) | core.js TB 段 |
 | **TB 两个效果的系数** | `ADL_TB_Eff1Coef`(4) / `ADL_TB_Eff2Coef`(10) / `_Eff2Exp`(0.75) | core.js TB 段 |
@@ -378,7 +379,7 @@ NG 点只增不减 → 里程碑永久。
 | 保底（没有 A1D 时补钱） | `ADL_antiStall` | 866 |
 | **测试倍速档位**（调试，非玩法数值） | `ADL_SPEED_PRESETS` = 1/2/5/10/20/50/100/1000 | core.js 末尾 |
 | 测试倍速 读 / 写 / 步进 / 按钮 | `ADL_devSpeed` · `ADL_setDevSpeed(x)` · `ADL_stepDevSpeed(dir)` · `ADL_speedClickable(i)` | core.js 末尾 |
-| **PU 价格 / 系数** | `ADL_PU11_Price`(1e67) · `ADL_PU12_Price`(1.79e308) · `ADL_PU11_Coef`(0.2) · `ADL_PU11_Exp`(2) · `ADL_PU11_TotalCoef`(0.05) · `ADL_PU12_Exp`(0.5) | core.js PU 段 |
+| **PU 价格 / 系数** | `ADL_PU11_Price`(1e67) · `ADL_PU12_Price`(1.79e308) · `ADL_PU11_Coef`(0.2) · `ADL_PU11_Exp`(2) · `ADL_PU11_TotalCoef`(0.05) · `ADL_PU12_Exp`(0.75) | core.js PU 段 |
 | PU 效果函数 | `ADL_pu11Mult(i)` / `ADL_pu11AllFactor` / `ADL_pu12Effect` / `ADL_pu12Mult` / `ADL_puHas(id)` | core.js PU 段 |
 | 同种维度总有效购买数 | `ADL_dimTotalEffPcs`（目前 = A1D–A8D 的 effpcs 之和） | core.js PU 段 |
 | 历史最高反物质 | `ADL_maxPoints` / `ADL_trackMaxPoints`；字段在 `mod.js` 的 `addedPlayerData` | core.js / mod.js |

@@ -1,4 +1,4 @@
-# ADI-Tree-by-LSP · 常驻速览（v0.1.68）
+# ADI-Tree-by-LSP · 常驻速览（v0.1.69）
 
 > TMT 增量游戏。仓库 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
 > **本文件是给 AI 的常驻上下文（约 3k tokens）。** 完整交接文档在 `docs/HANDOFF-full.md`，只在下面「按需查阅」表指到的场景里读对应小节，**不要整份塞进上下文**。
@@ -67,12 +67,12 @@
 |---|---|---|---|
 | 维度 A1D–A8D | 反物质 `Startcost×Basecost^pricePcs×Basescale^((pricePcs/8)^2)` | — | 产量 = 数量 × ADMult × Tkspd；A(n)D 产 A(n−1)D；数量 = effPcs + 生产累积；反物质 >1.79e308 后买 AD/Ts 免花费但仍需买得起（a 层里程碑 11，锁存至 inf/NG 重置），按钮价格显示实际购买价 cost(pcs) |
 | Tkspd (31) | 同上式（1 / 20 / 3） | — | 全维 × `Tkspd_upg_effect ^ Tkspd有效购买数` |
-| DS 献祭 | 有 A8D 且本次收益严格更高 | 清 `prod1–7`（**保留 pcs**） | A8D × `(log10(A1D数量)/7)^2`，初值 1 |
+| DS 献祭 | 有 A8D 且本次收益严格更高 | 普通：清 `prod1–7`（**保留 pcs**）；**C8C：A1D–A8D 购买次数+prod 全清**，Tkspd/DB/G 不动 | A8D × `(log10(A1D数量)/7)^2`，初值 1；C8C 倍率 = 当前 × 获得 |
 | DB (32) | 花 A8D：`1+1.2p+(1+0.05p)^2` | 全维 + Tkspd + DS + 反物质（保留 DB / TB / 星系次数） | 全维 × `2.5^effpcs` |
-| 星系 G (33) | 花 A8D：`4.5+3.5p+(1+0.4p)^2` | 全维 + Tkspd + DS + DB + 反物质 | 只改 Tkspd 底数：`(1.13+0.015×(1+G)^1.5)×1.01^G` |
+| 星系 G (33) | 花 A8D：`4.25+3.75p+(1+0.4p)^2` | 全维 + Tkspd + DS + DB + 反物质 | 只改 Tkspd 底数：`(1.13+0.015×(1+G)^1.5)×1.01^G` |
 | TB (34) | 花 A8D：`2+2p+(1+0.1p)^2`；需 1 NG 点 | DB 及之前全部 | Tkspd 指数 **+ `4·TB + 10·TB^0.75`** |
 | PU0.1 (1e67) | 买断，任何重置都不清 | — | 全维 × `(1+0.2·本维effPcs)^2 × (1+0.05·全维effPcs之和)` |
-| PU0.2 (1.79e308) | 买断 | — | 全维 × `√log10(历史最高反物质)` |
+| PU0.2 (1.79e308) | 买断 | — | 全维 × `(log10(历史最高反物质))^0.75` |
 | NG 重置 | **已购买 PU 数 ≥ 需求数**（初值 2，每次 NG 后 += 本次新解锁 PU 数；待定价 PU 也计入） | 除 `stat`/`pu`/`ng`/`auto` 外所有已注册层 | +1 NG 点（`ADL_NG_GAIN=1`，只增不减） |
 | NG 里程碑 1 | 1 NG 点 | — | 显示 `inf`/`rep`/`ic`；启用 Nerf1.1 / Nerf1.2；显示 PU1.1 / PU1.2 |
 | Nerf1.1 | 里程碑 1 后自动 | — | AD Basecost × `(5×2^i)^(0.5+0.5NG点)`（i=维度序号）；TS Basecost × `3^(0.5+0.5NG点)` |
@@ -80,10 +80,10 @@
 | 无限 I | 当前 AM ≥ **1.79e308** | 原生 `doReset("inf")` → `ADL_onInfPrestige()`：`a` 层全部 + 反物质归 0（不动 `ch`） | IP（同 Nerf1.2 公式，引擎 addPoints 入账） |
 | 无限维度 ID1–ID8 | 花 IP 买，8 组数值照旧版 v0.1.20；IP >1e1000 后免费（inf 层里程碑 11） | 无限重置时等级保留、数量回 pcs、power 清 0 | `IDcost = start × base^pricePcs × scale^((pricePcs/8)^2)`；效果 `IDMult = multpP^effPcs × (lg(10+Rep))^3`；产量 `amt × IDMult`；ID8→…→ID1→Infinity Power，AD 倍率 × `max(1,power)^4` |
 | 普通挑战 C1–C13 | 目标 1.79e308 反物质；进出 fullReset（不送 IP / IT） | 完成奖励永久生效；C1B–C12B 解锁自动 A1D–A8D/Ts/DB/G/TB | 13 条 CnC/CnB 详见游戏「说明」页；C13B 被动 IP 属自动化，无限次数增加才是奖励；自动化：维度每帧买满 / 重置类 0.05s，优先级 G>TB>DB |
-| 无限挑战 IC1–IC8 | 目标 1e(308×n²) 反物质；进出 fullReset | IC1C 同开 8 条 CnC；IC2C 只能自动献祭等 | IC1B–IC8B 自动 I1D–I8D + 倍率奖励；IC2 额外自动 DS |
+| 无限挑战 IC1–IC8 | 目标 1e(308×n²) 反物质；进出 fullReset | IC1C 同开 8 条 CnC；IC2C 只能自动献祭等 | IC1B–IC8B 自动 I1D–I8D + 倍率奖励；IC2 额外自动 DS；每个 IC 完成 = 2 个额外普通挑战完成数；挑战中无限重置不获得 IP |
 | 复制品 Rep | 初值 1；两条升级花 IP（buyable 11/12） | 无限重置清数量与计时、等级保留（NG 也清） | 间隔 `2×(1+0.01lg(1+Rep))×2^(lg(1+Rep)/500)×0.95^pcs`；能力 `1+pcs/100`；倍率 `(lg(10+Rep))^3` 接进 ID |
 | 无限升级 IPB1.1–1.3 | 花 IP 买（buyable 11–13） | 改 DB/AD 的底数与 IP gain，不重置 | IPB1.1 底数 ×`(1+0.25·effPcs^0.5)`、价 `6^(1+costPcs)`；IPB1.2 底数 ×`(1+0.1·effPcs^0.75)`、价 `10^(costPcs²)`；IPB1.3 IP gain ×`2^effPcs`、价 `16^(costPcs^1.1)` |
-| 无限升级 IU1.1–3.3 | 固定价一次性买断（upgrades 11–19，花 IP） | 不重置；新增 `player.inf.times`（无限重置 +1，IU3.3 每秒 +1%） | IU1.1 AD倍率×(log10(10+4×分钟))^2；IU1.2 AD价÷(1+IT)^2；IU1.3 TB系数+1（4→5）；IU2.1 AD effPcs+log10(1+IT)；IU2.2 TS×2^完成C数；IU2.3 AD倍率×IP^0.1×log10(100+IP)；IU3.1 TS价÷log10(100+AM)^2；IU3.2 DB/TB/G Start−1.5；IU3.3 自动IT |
+| 无限升级 IU1.1–3.3 | 固定价一次性买断（upgrades 11–19，花 IP） | 不重置；新增 `player.inf.times`（无限重置 +1，IU3.3 每秒 +1%） | IU1.1 AD倍率×(log10(10+4×分钟))^2；IU1.2 AD价÷(1+IT)^2；IU1.3 TB系数+1（4→5）；IU2.1 AD effPcs+log10(1+IT)；IU2.2 TS×2^(完成C数+2×完成IC数)；IU2.3 AD倍率×IP^0.1×log10(100+IP)；IU3.1 TS价÷log10(100+AM)^2；IU3.2 DB/TB/G Start−1.5；IU3.3 自动IT |
 
 补充：DB / 星系 / 无限 / NG 把反物质归 0 后，靠 `ADL_antiStall()`（a 层 `update` 每 tick 先跑）把反物质补到正好 1 个 A1D 的价钱，避免死锁。PU1.1 / PU1.2 是占位卡（`cost = Infinity`，不挡 NG 门槛）。
 

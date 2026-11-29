@@ -282,7 +282,7 @@ addLayer("pu", {
 			currencyInternalName: "points",   // 花 player.points（反物质）
 			currencyDisplayName: "反物质",
 		},
-		// PU0.2：所有反物质维度倍率 × (log10(历史最高反物质))^0.5，1.79e308 反物质
+		// PU0.2：所有反物质维度倍率 × (log10(历史最高反物质))^0.75，1.79e308 反物质
 		12: {
 			title: "PU0.2 历史之力",
 			description: function () {
