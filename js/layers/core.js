@@ -98,8 +98,8 @@ function ADL_effPcs(layer, id) {
 	// IC2C：DB/G/TB 有效数量 ×0.25；IC8C：DB 有效数量 × 星系有效数量（星系本身正常）
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADL_ic(2)) v = v.times(0.25)
 	if (layer === "a" && id === 32 && ADL_ic(8)) v = v.times(ADL_effPcs("a", 33))
-	// Nerf1.3：Tickspeed（31）与星系（33）的效果购买数 ×0.9（NG1 里程碑后；作用于 effPcs）
-	if (layer === "a" && (id === 31 || id === 33) && ADL_ngMilestone1()) v = v.times(0.9)
+	// Nerf1.3：星系（33）的效果购买数 ×0.9（NG1 里程碑后）；Tickspeed 的最终效果 pcs 在 ADL_tsEffPcs() 里 ×0.9
+	if (layer === "a" && id === 33 && ADL_ngMilestone1()) v = v.times(0.9)
 
 	// —— 第三步：乘方 ——
 	// 暂无
@@ -1699,6 +1699,8 @@ function ADL_tsEffPcs() {
 	let v = ADL_effPcs("a", 31).add(ADL_tbEffect())
 	if (ADL_c(9)) v = v.times(0.5)   // C9C：有效购买数 ×0.5（不取整）
 	if (ADL_ic(3)) v = v.pow(0.75)   // IC3C：有效数量 ^0.75
+	// Nerf1.3：Tickspeed 最终效果 pcs ×0.9（NG1 里程碑后；含 TB 加成、在 C9C/IC3C 之后）
+	if (ADL_ngMilestone1()) v = v.times(0.9)
 	return v
 }
 
@@ -2062,9 +2064,9 @@ function ADL_nerf11TsMult() {
 //   分母越大 → 指数越小 → 一次无限拿到的 IP 越少（这就是"降低"）
 //   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
 //   由无限层使用：ADL_infGain() → 本函数。
-// Nerf1.3：**Tickspeed / 星系的效果购买数 ×0.9**（NG1 里程碑后）
-//   实现在 ADL_effPcs：layer=a 且 id=31(Tickspeed) 或 id=33(星系) → effPcs ×0.9
-//   Tickspeed 效果指数走 ADL_tsEffPcs()（自己 effPcs + TB），星系效果走 ADL_gPcs()= effPcs("a",33)
+// Nerf1.3：**Tickspeed / 星系的效果 pcs ×0.9**（NG1 里程碑后）
+//   Tickspeed：作用在**最终**效果 pcs = ADL_tsEffPcs()（自己 effPcs + TB，再吃 C9C/IC3C）的最后 ×0.9
+//   星系：作用在 effPcs，即 ADL_effPcs("a",33) → ADL_gPcs() → Geffect1/2 的 G
 //   未达成里程碑 → ×1（= Nerf 未生效，效果与原来完全一致）
 const ADL_INF_IPGainBase = new Decimal(300)      // 分母底数
 const ADL_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母

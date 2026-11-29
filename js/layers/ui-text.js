@@ -57,7 +57,7 @@ function ADL_ui_text_ng() {
 		"Nerf1.1：AD 的 Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)；Tickspeed Basecost × 3^(0.5 + 0.5 × NG点)<br>" +
 		"　—— 序号 = 维度序号（A1D = 1 … A8D = 8）<br>" +
 		"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
-		"Nerf1.3：Tickspeed 与星系的效果购买数 ×0.9（作用于 effPcs）<br>" +
+		"Nerf1.3：Tickspeed 最终效果 pcs ×0.9（含 TB 加成）；星系效果购买数 ×0.9<br>" +
 		"三者都在「1 NG 点」里程碑后生效<br><br>" +
 		"</div>"
 }

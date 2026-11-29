@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.76",
+	num: "0.1.77",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.77</h3><br>
+		- Nerf1.3 的 Tickspeed 部分改为作用于最终效果 pcs（含 TB 加成），不再乘在自己的 effPcs 上。<br>
 	<h3>v0.1.76</h3><br>
 		- 取消 Nerf1.1 的价格购买数 ×1.05；新增 Nerf1.3：Tickspeed 与星系的效果购买数 ×0.9。<br>
 	<h3>v0.1.75</h3><br>
