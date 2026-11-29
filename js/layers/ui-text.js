@@ -72,7 +72,11 @@ function ADL_ui_text_pu() {
 		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加。<br><br>" +
 		"<b>PU0.2 历史之力</b>　价格 1.79e308 反物质<br>" +
 		"所有反物质维度的倍率 × (log10(历史最高反物质))^0.75<br>"  +
-		"<b>PU1.1 / PU1.2</b>　价格与效果待 YG 给定<br>" +
+		"<b>PU1.1 第零维度</b>　价格 1e85 IP（花无限点数）<br>" +
+		"解锁第 0 反物质维度 A0D：初始数量 1，自产 = 数量^0.5 × (全体维度倍率)^0.5，<b>不吃 Tickspeed</b>。<br>" +
+		"A0D 数量乘进 Tickspeed 倍率；全体倍率 = DBMult × PU0.2 × Power × IU1.1 × IU2.3 × C2B × C3B × C7B × C3C惩罚，再整体 ^0.5。<br>" +
+		"专属倍率（MultpP^effPcs / PU0.1 / DSMult / IC7C Rep）不作用于 A0D。<br>" +
+		"<b>PU1.2</b>　价格与效果待 YG 给定<br>" +
 		"达成「1 NG 点」里程碑后才出现（见新游戏页的里程碑）。<br><br>" +
 		"<b>统计项</b><br>" +
 		"游玩时间与历史最高反物质<b>永远不重置</b>。" +
@@ -84,7 +88,8 @@ function ADL_ui_text_pu() {
 function ADL_ui_text_a() {
 	return '<div class="side-note">' +
 		"<h3>反物质（AM）</h3>" +
-		"<b>维度</b>：A1D–A8D，A1D 生产反物质，A2D→A1D … A8D→A7D。<br>" +
+		"<b>维度</b>：A0D（PU1.1 解锁）与 A1D–A8D；A1D 生产反物质，A2D→A1D … A8D→A7D。<br>" +
+		"<b>A0D</b>：初始数量 1；自产 = 数量^0.5 × (全体维度倍率)^0.5，不吃 Tickspeed；其数量乘进 Tickspeed 倍率。<br>" +
 		"【一键买满】把 8 个维度与 Tkspd 各买到买不起为止。快捷键 <b>M</b>。<br><br>" +
 		"<b>ADMult（维度倍率）</b><br>" +
 		"A[n]Dmult = MultpP^effpcs × DBMult × PU0.1倍率 × PU0.2倍率<br>" +

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.89）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.90）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -18,6 +18,8 @@
 
 链：A1D 产反物质；A(n)D 产 A(n−1)D（n=2…8）。
 `ADMult = MultpP^effPcs`；**产量 = 数量 × ADMult × Tkspd**；**数量 = effPcs + 上一维度本 tick 生产累积**（存 `player.a.prod1…8`）；同 tick 先算完全部增量再统一累加。
+
+**A0D（第 0 维度，PU1.1 解锁）**：数量存 `player.a.prod0`（初值 1，解锁后 ≥1）；**自产 = 数量^0.5 × 全体倍率^0.5 × diff**，**不吃 Tickspeed**；数量乘进 Tickspeed 倍率。A0D 倍率 = `(DBMult × PU0.2 × Power × IU1.1 × IU2.3 × C2B × C3B × C7B × C3C惩罚)^0.5`（专属倍率 `MultpP^effPcs` / PU0.1 / DSMult / IC7C Rep 不作用于 A0D）。
 
 | 维度 | MultpP | Startcost | Basecost | Basescale |
 |---|---|---|---|---|
@@ -40,9 +42,10 @@
 - **维度提升 DB**：花 A8D；重置所有维度 + Tkspd + DS + 反物质，保留 DB / TB / G 次数。`DBMult = 3^effPcs` 乘所有维度；价格 = `2 + 1.25×pricePcs + (0.2×pricePcs)^2`。
 - **计数频率强化 TB**：花 A8D，需 1 NG 点。重置 DB 及之前一切（维度 / Tkspd / DS / DB / 反物质），保留 TB、星系与献祭次数；会被星系重置。无 MultpP，效果加在 Tkspd 有效购买数上：第一效果 `4×TB`，第二效果 `10×TB^0.75`（C12C 系数 −6）；即 `Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效数 + 4×TB + 10×TB^0.75)`。价格 = `3 + 2×pricePcs + (0.4×pricePcs)^2`。
 - **星系 G**：花 A8D；重置所有维度 + Tkspd + DS + DB + TB + 反物质，保留星系次数。`Geffect1 = 0.015×(1+G)^1.5`、`Geffect2 = 1.01^G`，只改 Tkspd 底数，不动维度倍率。价格 = `4.1 + 4.5×pricePcs + (0.8×pricePcs)^2`。
-- **永久升级 PU**（买断，花反物质，任何重置都不清）：
+- **永久升级 PU**（买断，任何重置都不清）：
   - PU0.1（1e69）：所有维度倍率 × `(1 + 0.25×自己effPcs)^2 × (1 + 0.1×全维effPcs之和)`。
-  - PU0.2（1.79e308）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
+  - PU0.2（1.79e308 反物质）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
+  - PU1.1（**1e85 IP**，花 `player.inf.points`）：解锁第 0 反物质维度 A0D（见第 2 节），NG1 后显示。
   - 挂载顺序（A8D）：DSMult → DBMult → PU0.1 → PU0.2。
 - **永不重置**：`player.timePlayed`、`player.maxPoints`、`player.devSpeed`。
 
@@ -51,7 +54,7 @@
 - **门槛**：已购买 PU 数 ≥ 需求数；需求初值 = 已解锁 PU 数（当前 2），每次 NG 后 += 本次新解锁数（NG1 解锁 PU1.1/PU1.2 → 2→4）。价格待定 PU 也计入，所以第二次 NG 目前卡住。
 - **收益**：每次 +1 NG 点（`ADL_NG_GAIN = 1`），`player.ng.points` 只增不减。
 - **重置范围**：除 `stat`/`pu`/`ng`/`auto` 外所有已注册层全清（含反物质层、挑战、无限、复制品、无限挑战），新层自动纳入。`timePlayed`/`maxPoints`/`devSpeed` 天然保留；反物质归 0 后由保底补回；挑战状态置空。
-- **里程碑（1 NG 点，永久）**：① 显示 `inf` / `rep` / `ic`；② Nerf1.1 / Nerf1.2 / Nerf1.3 生效；③ 显示 PU1.1 / PU1.2（占位卡，`cost = Infinity`，不挡 NG 门槛）。
+- **里程碑（1 NG 点，永久）**：① 显示 `inf` / `rep` / `ic`；② Nerf1.1 / Nerf1.2 / Nerf1.3 生效；③ 显示 PU1.1（花 1e85 IP 解锁 A0D）/ PU1.2（占位卡，`cost = Infinity`，不挡 NG 门槛）。
   - Nerf1.1：AD Basecost × `(5×2^序号)^(0.5+0.5NG点)`（i=维度序号）；Tkspd Basecost × `3^(0.5+0.5NG点)`。
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点))`。
   - Nerf1.3：星系的**价格购买数 ×1.11**（`ADL_pricePcs("a",33)`，作用于 pricePcs）。
