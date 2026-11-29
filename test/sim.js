@@ -1264,6 +1264,15 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_infTimesGain().sub(4).abs().lt(1e-9)) fails.push("C13B：最高 DB 16 应给 4 次无限次数（16^0.5）");
   p.a.peakDimBoost = new Decimal(0);
   if (!sandbox.ADL_infTimesGain().eq(1)) fails.push("C13B：峰值为 0 应保底 1 次");
+  // 峰值须跨 DB/G/TB 等 a 层普通重置保留（否则 C13B 永远读到 0）
+  p.a.peakDimBoost = new Decimal(16);
+  p.a.infTimer = 7;
+  sandbox.ADL_doDBReset();
+  if (!p.a.peakDimBoost.eq(16)) fails.push("C13B：DB 重置不该清 DB 峰值，实为 " + (p.a.peakDimBoost || 0).toString());
+  if (p.a.infTimer !== 7) fails.push("C3B：DB 重置不该清本次无限计时，实为 " + p.a.infTimer);
+  if (!sandbox.ADL_infTimesGain().sub(4).abs().lt(1e-9)) fails.push("C13B：DB 重置后峰值仍应给 4 次");
+  p.a.peakDimBoost = new Decimal(0);
+  p.a.infTimer = 0;
   p.points = new Decimal("1.79e308");
   const ipGain = sandbox.ADL_infGain();
   const passiveExpect = new Decimal(0.0001).div(ipGain.add("1e10").log10().pow(2));
