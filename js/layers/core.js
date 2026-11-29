@@ -1879,6 +1879,15 @@ function ADL_dimTotalEffPcs() {
 	return total
 }
 
+// 8 个无限维度（ID1–ID8，buyable 21–28）的有效购买数总和（供 PU0.1 全体项用）
+function ADL_idTotalEffPcs() {
+	let total = new Decimal(0)
+	for (let i = 1; i <= 8; i++) {
+		total = total.add(ADL_effPcs("inf", 20 + i))
+	}
+	return total
+}
+
 // PU0.1 的第二项：1 + 0.1 × 同种维度的总有效购买数
 // （8 个反物质维度共用这一项；没买 PU0.1 时也要能算，供界面显示用）
 function ADL_pu11AllFactor() {
@@ -1907,6 +1916,19 @@ function ADL_pu11Mult(i) {
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
 
 	return v
+}
+
+// PU0.1 对无限维度：与反物质维度同款两项 —— (1+0.25×该ID effpcs)^2 × (1+0.1×8个ID effpcs总和)
+// 需买 PU0.1；系数沿用 ADL_PU11_* 常量，8 个 ID 共用同一个全体项。
+function ADL_pu11IdMult(i) {
+	if (!ADL_puHas(ADL_PU_UPG_PU11)) return new Decimal(1)
+	if (i < 1 || i > 8) return new Decimal(1)
+
+	const effpcs = ADL_effPcs("inf", 20 + i)
+	const selfBase = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
+	const allBase = new Decimal(1).add(ADL_PU11_TotalCoef.times(ADL_idTotalEffPcs()))
+
+	return selfBase.pow(ADL_PU11_Exp).times(allBase)
 }
 
 // PU0.2 的「效果值」= (log10(历史最高反物质))^0.75（不管买没买，按钮上显示的就是这个数）
@@ -2563,6 +2585,8 @@ function ADL_idMult(i) {
 	// IC8C：ID 倍率 ×0；IC6C：Rep 效果改为降低 IDMult
 	if (ADL_ic(8)) return new Decimal(0)
 	let v = ADL_ic(6) ? base.div(ADL_repMult()) : base.times(ADL_repMult())
+	// PU0.1：ID 也吃与反物质维度同款两项倍率（需买 PU0.1）
+	v = v.times(ADL_pu11IdMult(i))
 	// IC1B：ID 倍率 × log10(Tickspeed 效果)；条件 = IC1 已完成 且 该 ID 的自动化开启。
 	// IC1 完成状态用 auto 层 i1 的解锁标记判定（跨 NG 保留，NG 清 ic 层也不会掉）。
 	if (ADL_autoOwned(101) && ADL_autoActive(100 + i)) v = v.times(ADL_tsMult().log10())

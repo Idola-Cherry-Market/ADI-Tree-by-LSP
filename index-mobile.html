@@ -4642,11 +4642,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.93",
+	num: "0.1.94",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.94</h3><br>
+		- PU0.1 现对无限维度 ID1–ID8 也生效：与反物质维度同款两项，ID倍率 × (1+0.25×该ID effpcs)^2 × (1+0.1×8个ID effpcs总和)，两组各自独立求和（需买 PU0.1）。<br>
 	<h3>v0.1.93</h3><br>
 		- A0D 倍率清单重定：吃维度提升 DBMult、C2B、C3B、C7B、无限力量、PU0.1 第二个部分（全体项 1+0.1×8维总有效数，需买 PU0.1）、PU0.2、IU1.1、IU2.3 与 IC4B（整体 ^0.5 后再 ^1.05）；移除 C3C 惩罚，不吃 IC4C 与专属倍率。<br>
 	<h3>v0.1.92</h3><br>
@@ -6807,6 +6809,15 @@ function ADL_dimTotalEffPcs() {
 	return total
 }
 
+// 8 个无限维度（ID1–ID8，buyable 21–28）的有效购买数总和（供 PU0.1 全体项用）
+function ADL_idTotalEffPcs() {
+	let total = new Decimal(0)
+	for (let i = 1; i <= 8; i++) {
+		total = total.add(ADL_effPcs("inf", 20 + i))
+	}
+	return total
+}
+
 // PU0.1 的第二项：1 + 0.1 × 同种维度的总有效购买数
 // （8 个反物质维度共用这一项；没买 PU0.1 时也要能算，供界面显示用）
 function ADL_pu11AllFactor() {
@@ -6835,6 +6846,19 @@ function ADL_pu11Mult(i) {
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
 
 	return v
+}
+
+// PU0.1 对无限维度：与反物质维度同款两项 —— (1+0.25×该ID effpcs)^2 × (1+0.1×8个ID effpcs总和)
+// 需买 PU0.1；系数沿用 ADL_PU11_* 常量，8 个 ID 共用同一个全体项。
+function ADL_pu11IdMult(i) {
+	if (!ADL_puHas(ADL_PU_UPG_PU11)) return new Decimal(1)
+	if (i < 1 || i > 8) return new Decimal(1)
+
+	const effpcs = ADL_effPcs("inf", 20 + i)
+	const selfBase = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
+	const allBase = new Decimal(1).add(ADL_PU11_TotalCoef.times(ADL_idTotalEffPcs()))
+
+	return selfBase.pow(ADL_PU11_Exp).times(allBase)
 }
 
 // PU0.2 的「效果值」= (log10(历史最高反物质))^0.75（不管买没买，按钮上显示的就是这个数）
@@ -7491,6 +7515,8 @@ function ADL_idMult(i) {
 	// IC8C：ID 倍率 ×0；IC6C：Rep 效果改为降低 IDMult
 	if (ADL_ic(8)) return new Decimal(0)
 	let v = ADL_ic(6) ? base.div(ADL_repMult()) : base.times(ADL_repMult())
+	// PU0.1：ID 也吃与反物质维度同款两项倍率（需买 PU0.1）
+	v = v.times(ADL_pu11IdMult(i))
 	// IC1B：ID 倍率 × log10(Tickspeed 效果)；条件 = IC1 已完成 且 该 ID 的自动化开启。
 	// IC1 完成状态用 auto 层 i1 的解锁标记判定（跨 NG 保留，NG 清 ic 层也不会掉）。
 	if (ADL_autoOwned(101) && ADL_autoActive(100 + i)) v = v.times(ADL_tsMult().log10())
@@ -8146,7 +8172,8 @@ function ADL_ui_text_pu() {
 		"<b>PU0.1 维度自强</b>　价格 1e69 反物质<br>" +
 		"所有维度的倍率 ×(1 + 0.25 × 自己的有效购买数)^2 × (1 + 0.1 × 同种维度的总有效购买数)<br>" +
 		"「自己的」= 每个维度各用自己的 effpcs。<br>" +
-		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加。<br><br>" +
+		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加（A1D–A8D 一组、ID1–ID8 另一组，各自独立求和）。<br>" +
+		"即对反物质维度和无限维度 ID 都生效，两组各算各的两项。<br><br>" +
 		"<b>PU0.2 历史之力</b>　价格 1.79e308 反物质<br>" +
 		"所有反物质维度的倍率 × (log10(历史最高反物质))^0.75<br>"  +
 		"<b>PU1.1 第零维度</b>　价格 1e85 IP（花无限点数）<br>" +
@@ -8253,7 +8280,8 @@ function ADL_ui_text_inf() {
 		"反物质取<b>重置前</b>的值；不取整。<br>" +
 		"<b>无限维度（ID1–ID8）</b><br>" +
 		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-		"IDmult = MultpP^effPcs；产量 = amt × IDmult（不吃 Tickspeed）<br>" +
+		"IDmult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率；产量 = amt × IDmult（不吃 Tickspeed）<br>" +
+		"PU0.1 对 ID 也生效（需买 PU0.1）：ID倍率 × (1 + 0.25 × 该ID effPcs)^2 × (1 + 0.1 × 8个ID effPcs总和)，与反物质维度同款两项。<br>" +
 		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^2.5<br>" +
 		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br>" +
 		"<b>IP 超过 1e1000 后，购买 ID 不再消耗 IP</b>（等于门槛时仍照常扣费；对应无限层的「ID 免费」里程碑）。<br><br>" +
@@ -8574,17 +8602,19 @@ addLayer("pu", {
 	},
 
 	upgrades: {
-		// PU0.1：所有维度倍率 × (1 + 0.25 × 自己的有效购买数)^2，1e69 反物质
+		// PU0.1：所有维度倍率 × (1 + 0.25 × 自己的有效购买数)^2，1e69 反物质（AD 与 ID 两组各自生效）
 		11: {
 			title: "PU0.1 维度自强",
 			description: "所有维度的倍率 ×(1 + 0.25 × 自己的有效购买数)<sup>2</sup>" +
 				"<br>×(1 + 0.1 × 同种维度的总有效购买数)",
 			tooltip: function () {
-				return "两项相乘：<br>" +
-					"① (1 + 0.2 × 该维度<b>自己</b>的 effpcs)^2 —— A1D 用 A1D 的、A8D 用 A8D 的<br>" +
-					"② 1 + 0.1 × 同种维度的总有效购买数（目前 = 8 个反物质维度的 effpcs 之和）<br><br>" +
-					"当前总有效数：" + format(ADL_dimTotalEffPcs()) +
-					" → ② 项 ×" + format(ADL_pu11AllFactor())
+				return "两项相乘，对反物质维度与无限维度 ID 各自生效：<br>" +
+					"① (1 + 0.25 × 该维度<b>自己</b>的 effpcs)^2 —— A1D 用 A1D 的、ID3 用 ID3 的<br>" +
+					"② 1 + 0.1 × 同种维度的总有效购买数（A1D–A8D 一组、ID1–ID8 另一组，各自求和）<br><br>" +
+					"当前 AD 总有效数：" + format(ADL_dimTotalEffPcs()) +
+					" → AD ② 项 ×" + format(ADL_pu11AllFactor()) + "<br>" +
+					"当前 ID 总有效数：" + format(ADL_idTotalEffPcs()) +
+					" → ID ② 项 ×" + format(new Decimal(1).add(ADL_PU11_TotalCoef.times(ADL_idTotalEffPcs())))
 			},
 			cost: ADL_PU11_Price,
 			currencyInternalName: "points",   // 花 player.points（反物质）
@@ -9187,7 +9217,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID1cost() },
@@ -9205,7 +9235,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID2cost() },
@@ -9223,7 +9253,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID3cost() },
@@ -9241,7 +9271,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID4cost() },
@@ -9259,7 +9289,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID5cost() },
@@ -9277,7 +9307,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID6cost() },
@@ -9295,7 +9325,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID7cost() },
@@ -9313,7 +9343,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID8cost() },
@@ -9374,7 +9404,7 @@ addLayer("inf", {
 						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.2×effPcs^0.75)、价格 6^(1+costPcs)；" +
 						"IPB1.2 底数 ×(1+0.15×effPcs)、价格 10^(costPcs²)；IPB1.3 IP gain ×2^effPcs、价格 16^(costPcs^1.1)。<br>" +
 						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)；" +
-						"IDmult = MultpP^effPcs；产量 = amt × IDmult；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^2.5）。" +
+						"IDmult = MultpP^effPcs × Rep因子 × PU0.1倍率（与 AD 同款两项：(1+0.25×该ID effPcs)² × (1+0.1×8ID effPcs总和)，需买 PU0.1）；产量 = amt × IDmult；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^2.5）。" +
 						"</div>"
 				}],
 				"blank",
