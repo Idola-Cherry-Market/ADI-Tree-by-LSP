@@ -4642,11 +4642,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.90",
+	num: "0.1.91",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.91</h3><br>
+		- 界面排版：A0D 显示块移到反物质层 Tickspeed 按钮左边；自动化页改为显式分组——Tickspeed + A1D–A8D 两行、自动献祭/DB/TB/G 一行、被动 IP + I1D–I8D 两行，组间空一行。<br>
 	<h3>v0.1.90</h3><br>
 		- PU1.1 实装：花 1e85 IP 解锁第 0 反物质维度 A0D（初始数量 1）。A0D 自产 = 数量^0.5 × (全体维度倍率)^0.5，不吃 Tickspeed；A0D 数量乘进 Tickspeed 倍率。全体倍率 = DBMult × PU0.2 × Power × IU1.1 × IU2.3 × C2B × C3B × C7B × C3C 惩罚，再整体 ^0.5；专属倍率不作用于 A0D。<br>
 	<h3>v0.1.89</h3><br>
@@ -8380,7 +8382,16 @@ addLayer("auto", {
 					return '<div class="side-note"><h2>自动化</h2>已解锁 ' + n + ' / 22（NG 不重置）</div>'
 				}],
 				"blank",
-				"clickables",
+				// 排版（YG 2026-11-29）：行1 Tickspeed + A1D–A4D；行2 A5D–A8D
+				["row", [["clickable", 33], ["clickable", 11], ["clickable", 12], ["clickable", 13], ["clickable", 21]]],
+				["row", [["clickable", 22], ["clickable", 23], ["clickable", 31], ["clickable", 32]]],
+				"blank",
+				// 自动献祭 / 自动 DB / 自动 TB / 自动 G 同一行
+				["row", [["clickable", 61], ["clickable", 41], ["clickable", 43], ["clickable", 42]]],
+				"blank",
+				// 被动 IP + I1D–I8D 两行：行1 被动IP + I1D–I4D；行2 I5D–I8D
+				["row", [["clickable", 51], ["clickable", 62], ["clickable", 63], ["clickable", 71], ["clickable", 72]]],
+				["row", [["clickable", 73], ["clickable", 81], ["clickable", 82], ["clickable", 83]]],
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note"><i>完成 C1–C13 / IC1–IC8 解锁对应自动化；解锁永久保留，挑战倍率奖励 NG 后失效。</i></div>'
@@ -8853,8 +8864,19 @@ addLayer("a", {
 						"</div>"
 				}],
 				"blank",
-				// Tickspeed 单独一行、加宽；右侧是一键买满
-				["row", [["buyable", 31], ["clickable", 12]]],
+				// A0D 显示块（PU1.1 解锁后显示数量/倍率）在左，Tickspeed 按钮居中，右侧一键买满
+				["row", [
+					["display-text", function () {
+						if (!ADL_a0Unlocked()) return '<div class="side-note" style="width:120px;text-align:center;color:#888">A0D<br>PU1.1 解锁</div>'
+						return '<div class="side-note" style="width:120px;text-align:center">' +
+							"<b>A0D 第零维度</b><br>" +
+							"数量 " + format(ADL_a0Amt()) + "<br>" +
+							"倍率 ×" + format(ADL_a0Mult()) + "<br>" +
+							"<i>自产，不吃 Ts</i></div>"
+					}],
+					["buyable", 31],
+					["clickable", 12],
+				]],
 				["blank", 14],
 				// 8 个维度：4 列 × 2 行
 				["row", [["buyable", 11], ["buyable", 12], ["buyable", 13], ["buyable", 14]]],
