@@ -391,7 +391,7 @@ addLayer("inf", {
 						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.25×effPcs^0.5)、价格 6^(1+costPcs)；" +
 						"IPB1.2 底数 ×(1+0.1×effPcs^0.75)、价格 10^(costPcs²)；IPB1.3 IP gain ×2^effPcs、价格 16^(costPcs^1.1)。<br>" +
 						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)；" +
-						"IDmult = MultpP^effPcs；产量 = amt × IDmult；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^4）。" +
+						"IDmult = MultpP^effPcs；产量 = amt × IDmult；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^2.5）。" +
 						"</div>"
 				}],
 				"blank",
@@ -440,7 +440,7 @@ addLayer("rep", {
 			tooltip: function () {
 				return "效果：复制间隔 × 0.95^pcs（买得越多间隔越短）<br>" +
 					"间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs<br>" +
-					"价格 = 10^(50 + 16×pcs + (pcs÷7)^2)"
+					"价格 = 10^(70 + 16×pcs + (pcs÷7)^2)"
 			},
 			cost: function () { return ADL_repCost(ADL_REP_INTERVAL_ID) },
 			canAfford: function () { return ADL_infPoints().gte(ADL_repCost(ADL_REP_INTERVAL_ID)) },
@@ -456,7 +456,7 @@ addLayer("rep", {
 			title: "复制能力升级",
 			tooltip: function () {
 				return "效果：复制能力 = 1 + pcs%（每 interval 秒数量 × 能力）<br>" +
-					"价格 = 10^(50 + 8×pcs + 0.2×(pcs÷7)^1.5)"
+					"价格 = 10^(70 + 8×pcs + 0.2×(pcs÷7)^1.5)"
 			},
 			cost: function () { return ADL_repCost(ADL_REP_POWER_ID) },
 			canAfford: function () { return ADL_infPoints().gte(ADL_repCost(ADL_REP_POWER_ID)) },

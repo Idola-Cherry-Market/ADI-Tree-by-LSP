@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.77）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.78）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -39,7 +39,7 @@
 - **维度献祭 DS**：清 A1D–A7D 生产累积（购买次数保留，A8D 不动）；`DSMult = (log10(献祭前 A1D 数量) ÷ 7)^2`，只乘 A8D 倍率；初值 1。条件：有 A8D 且本次收益严格更高。
 - **维度提升 DB**：花 A8D；重置所有维度 + Tkspd + DS + 反物质，保留 DB / TB / G 次数。`DBMult = 2.5^effPcs` 乘所有维度；价格 = `2 + 1.25×pricePcs + (0.2×pricePcs)^2`。
 - **计数频率强化 TB**：花 A8D，需 1 NG 点。重置 DB 及之前一切（维度 / Tkspd / DS / DB / 反物质），保留 TB、星系与献祭次数；会被星系重置。无 MultpP，效果加在 Tkspd 有效购买数上：第一效果 `4×TB`，第二效果 `10×TB^0.75`（C12C 系数 −6）；即 `Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效数 + 4×TB + 10×TB^0.75)`。价格 = `3 + 2×pricePcs + (0.4×pricePcs)^2`。
-- **星系 G**：花 A8D；重置所有维度 + Tkspd + DS + DB + TB + 反物质，保留星系次数。`Geffect1 = 0.015×(1+G)^1.5`、`Geffect2 = 1.01^G`，只改 Tkspd 底数，不动维度倍率。价格 = `5.05 + 4.25×pricePcs + (0.75×pricePcs)^2`。
+- **星系 G**：花 A8D；重置所有维度 + Tkspd + DS + DB + TB + 反物质，保留星系次数。`Geffect1 = 0.015×(1+G)^1.5`、`Geffect2 = 1.01^G`，只改 Tkspd 底数，不动维度倍率。价格 = `4.1 + 4.5×pricePcs + (0.8×pricePcs)^2`。
 - **永久升级 PU**（买断，花反物质，任何重置都不清）：
   - PU0.1（1e67）：所有维度倍率 × `(1 + 0.2×自己effPcs)^2 × (1 + 0.05×全维effPcs之和)`。
   - PU0.2（1.79e308）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
@@ -54,7 +54,7 @@
 - **里程碑（1 NG 点，永久）**：① 显示 `inf` / `rep` / `ic`；② Nerf1.1 / Nerf1.2 / Nerf1.3 生效；③ 显示 PU1.1 / PU1.2（占位卡，`cost = Infinity`，不挡 NG 门槛）。
   - Nerf1.1：AD Basecost × `(5×2^序号)^(0.5+0.5NG点)`（i=维度序号）；Tkspd Basecost × `3^(0.5+0.5NG点)`。
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点))`。
-  - Nerf1.3：Tickspeed 的**最终效果 pcs ×0.9**（`ADL_tsEffPcs()` = 自己 effPcs + TB 效果，再吃 C9C/IC3C，最后 ×0.9）；星系的**效果购买数 ×0.9**（`ADL_effPcs("a",33)` → `ADL_gPcs()` → Geffect1/2）。
+  - Nerf1.3：星系的**价格购买数 ×1.11**（`ADL_pricePcs("a",33)`，作用于 pricePcs）。
 
 ## 4. 无限 `inf`
 
@@ -74,11 +74,11 @@
 | ID3 | 25 | 1e16 | 1e6 | 30 |
 | ID4 | 30 | 1e25 | 1e8 | 100 |
 | ID5 | 35 | 1e40 | 3e12 | 400 |
-| ID6 | 40 | 1e70 | 1e16 | 2.5e3 |
-| ID7 | 45 | 1e100 | 1e24 | 4e4 |
-| ID8 | 50 | 1e150 | 1e30 | 1e6 |
+| ID6 | 40 | 1e100 | 1e16 | 2.5e3 |
+| ID7 | 45 | 1e150 | 1e24 | 4e4 |
+| ID8 | 50 | 1e240 | 1e30 | 1e6 |
 
-- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3`；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`；IC7C：Rep 因子改除数；IC8C：整条倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^4`。
+- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3`；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`；IC7C：Rep 因子改除数；IC8C：整条倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^2.5`（IC6C 指数 ÷5 → ^0.5；IC8B +0.5）。
 - **IPB**（花 IP，价格用 `costPcs`）：
 
 | 编号 | 效果 | 价格 | 接入点 |
@@ -105,7 +105,7 @@
 
 - 资源初值 **1**（重置后按 1 计），计时器按秒累加；两条升级花 IP。
 - **间隔** = `2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^effPcs` 秒；**能力** = `1 + effPcs/100`；每间隔秒 Rep 数量 × 能力。
-- 价格：RepU1 = `10^(50 + 16×pricePcs + (pricePcs÷7)^2)`；RepU2 = `10^(50 + 8×pricePcs + 0.2×(pricePcs÷7)^1.5)`。
+- 价格：RepU1 = `10^(70 + 16×pricePcs + (pricePcs÷7)^2)`；RepU2 = `10^(70 + 8×pricePcs + 0.2×(pricePcs÷7)^1.5)`。
 - **Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。
 - 无限重置清数量与计时、等级保留（IC6B 完成后不清）；NG 重置会清。
 
@@ -135,10 +135,10 @@ IC1–IC8：目标 `10^(308×n²)`，进出 fullReset；IC1C 同时生效 C1/C2/
 |---|---|---|
 | IC1 | 同步上述 8 条 CnC | 自动 I1D；ID 倍率 ×`log10(Tickspeed 效果)` |
 | IC2 | 只能自动献祭，间隔 `0.2×max(1,DS次数)` 秒；DS 倍率 ×`A1D^0.25`；DB/TB/G 有效数 ×0.25 | 自动 I2D/DS；DS 倍率 ×`A1D^0.02`；DS 不重置 |
-| IC3 | Ts 有效数 ^0.75；Ts 效果 ×`1.1^G` | 自动 I3D；星系第二效果底数 +0.01 |
+| IC3 | Ts 有效数 ^0.75；Ts 效果 ×`1.1^G` | 自动 I3D；星系第二效果底数 +0.005 |
 | IC4 | ADMult ^0.75 | 自动 I4D；ADMult ^1.05 |
-| IC5 | AD/Ts/DB/TB/G 价格 pcs ×1.5 | 自动 I5D；DB/TB/G 的 ScaleBase ×0.9 |
-| IC6 | Power 指数 4→1；ADMult ×`Rep^0.5` | 自动 I6D；复制品不被无限重置 |
+| IC5 | AD/Ts/DB/TB/G 价格 pcs ×1.5 | 自动 I5D；DB/TB/G 的效果 pcs ×1.05 |
+| IC6 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I6D；复制品不被无限重置 |
 | IC7 | 复制品升级效果 pcs = 10；Rep 因子改为除数 | 自动 I7D；复制速度 ×`(Ts有效数量^0.25)` |
 | IC8 | ID 倍率 ×0；DB 有效数 = 星系有效数 | 自动 I8D；Power 指数 +0.5 |
 
