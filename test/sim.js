@@ -731,8 +731,10 @@ if (gameLayers.length === 0) {
   // NG 的**范围重置**会把无限层一起清掉（层级链 NG > I > AM）：IP 归 0
   // 此时需求 4 未满足（PU1.1/1.2 待定价），直接走范围重置函数验范围，不走 doReset 门槛
   p.pu.upgrades = [11, 12];
+  p.inf.times = new Decimal(42);   // 无限次数永不重置
   sandbox.ADL_doNGReset();
   if (!sandbox.ADL_infPoints().eq(0)) fails.push("NG 重置应把 IP 清零，实为 " + sandbox.ADL_infPoints().toString());
+  if (!sandbox.ADL_infTimes().eq(42)) fails.push("NG 重置不该清无限次数（应保留 42），实为 " + sandbox.ADL_infTimes().toString());
   delete p.ch.marker;
   p.ng.points = new Decimal(0);
   p.inf.points = new Decimal(0);
@@ -1041,12 +1043,12 @@ if (gameLayers.length === 0) {
   p.inf.upgrades = [11, 12, 13, 21, 22, 23, 31, 32, 33];
   const iu11E = new Decimal(50).log10().pow(2);   // 10 分钟 → (log10(10+4×10))^2
   const iu12E = new Decimal(1).div(9);
-  const iu21E = new Decimal(3).log10();
-  const iu23E = new Decimal("1e4").pow(0.1).times(new Decimal(10100).log10());
+  const iu21E = new Decimal(3).log10().times(2);
+  const iu23E = new Decimal("1e4").pow(0.04).times(new Decimal(10100).log10());
   if (!sandbox.ADL_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 (log10 50)^2，实为 " + sandbox.ADL_iu11Effect().toString());
   if (!sandbox.ADL_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/9，实为 " + sandbox.ADL_iu12Effect().toString());
   if (!sandbox.ADL_iu13TBExtra().eq(1)) fails.push("IU1.3 加成应为 +1");
-  if (!sandbox.ADL_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 log10(3)，实为 " + sandbox.ADL_iu21Effect().toString());
+  if (!sandbox.ADL_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 2×log10(3)，实为 " + sandbox.ADL_iu21Effect().toString());
   if (!sandbox.ADL_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADL_iu22Effect().toString());
   if (!sandbox.ADL_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
   if (!sandbox.ADL_iu31Effect().sub(0.25).abs().lt(1e-9)) fails.push("IU3.1 效果应为 1/log10(100)^2=0.25，实为 " + sandbox.ADL_iu31Effect().toString());
@@ -1078,7 +1080,7 @@ if (gameLayers.length === 0) {
   const a1NoIu = sandbox.ADL_A1Dmult();
   const iuMultExpect = iu11E.times(iu23E);
   if (!a1WithIu.sub(a1NoIu.times(iuMultExpect)).abs().lt(a1NoIu.times(1e-12))) {
-    fails.push("IU1.1 + IU2.3 应让 A1Dmult × (log10 50)^2 × IP^0.1×log10(10100)");
+    fails.push("IU1.1 + IU2.3 应让 A1Dmult × (log10 50)^2 × IP^0.04×log10(10100)");
   }
   p.inf.upgrades = [13];
   p.a.buyables[34] = new Decimal(2);

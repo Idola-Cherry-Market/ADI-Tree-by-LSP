@@ -4642,11 +4642,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.80",
+	num: "0.1.81",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.81</h3><br>
+		- IU2.1 改为 effPcs + 2×log10(1+无限次数)；IU2.3 的 IP^0.1→IP^0.04；无限次数加入统计且永不重置（NG 也保留）；IU1.2/IU3.1 按钮显示倍率形式。<br>
 	<h3>v0.1.80</h3><br>
 		- C9B Tickspeed MultpP 加成 +0.02→+0.01；C11B 星系第一效果系数加成 +0.01→+0.005。<br>
 	<h3>v0.1.79</h3><br>
@@ -4990,7 +4992,7 @@ function ADL_effPcs(layer, id) {
 	if (layer === "rep" && ADL_ic(7)) v = new Decimal(10)
 
 	// —— 第一步：加减（增加/减少有效购买数的效果都写在这一段，直接写表达式，不包函数）——
-	// IU2.1：所有反物质维度（A1D–A8D，buyable 11–24）的 effPcs + log10(1 + 无限次数)
+	// IU2.1：所有反物质维度（A1D–A8D，buyable 11–24）的 effPcs + 2×log10(1 + 无限次数)
 	if (layer === "a" && id >= 11 && id <= 24 && ADL_iuOn(21)) v = v.add(ADL_iu21Effect())
 
 	// —— 第二步：乘除 ——
@@ -5383,7 +5385,7 @@ function ADL_A1Dmult() {
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
-		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.04 × log10(100+IP)
 		.div(ADL_ch2Curse(1))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
 		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
@@ -5436,7 +5438,7 @@ function ADL_A2Dmult() {
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
-		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.04 × log10(100+IP)
 		.div(ADL_ch2Curse(2))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
 		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
@@ -5489,7 +5491,7 @@ function ADL_A3Dmult() {
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
-		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.04 × log10(100+IP)
 		.div(ADL_ch2Curse(3))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
 		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
@@ -5542,7 +5544,7 @@ function ADL_A4Dmult() {
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
-		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.04 × log10(100+IP)
 		.div(ADL_ch2Curse(4))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
 		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
@@ -5595,7 +5597,7 @@ function ADL_A5Dmult() {
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
-		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.04 × log10(100+IP)
 		.div(ADL_ch2Curse(5))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
 		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
@@ -5648,7 +5650,7 @@ function ADL_A6Dmult() {
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
-		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.04 × log10(100+IP)
 		.div(ADL_ch2Curse(6))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
 		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
@@ -5701,7 +5703,7 @@ function ADL_A7Dmult() {
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
-		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.04 × log10(100+IP)
 		.div(ADL_ch2Curse(7))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
 		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
@@ -5755,7 +5757,7 @@ function ADL_A8Dmult() {
 		.times(ADL_pu12Mult())                              // PU0.2：全体
 		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
-		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
+		.times(ADL_iu23Effect())                            // IU2.3：IP^0.04 × log10(100+IP)
 		.div(ADL_ch2Curse(8))                        // C2C：倍率 ÷3^序号
 		.times(ADL_c3Penalty())                       // C3C：买后降到 0.1%%、每秒 +0.1%%
 		.times(ADL_ch2Reward())                       // C2B：(1+DB×0.1+TB×0.25+G×0.5)^2
@@ -6903,6 +6905,9 @@ function ADL_canNG() {
 function ADL_doNGReset() {
 	if (!player.ng) return false
 
+	// 无限次数永不重置：NG 清 inf 层前先存，重置后还原
+	const savedInfTimes = ADL_infTimes()
+
 	// 最高层重置：两个免费里程碑的锁存标记都清除
 	player.adAmFree = false
 	player.adIdFree = false
@@ -6915,6 +6920,9 @@ function ADL_doNGReset() {
 			player[ids[i]].activeChallenge = null
 		}
 	}
+
+	// 还原无限次数（inf 层已被清，直接写回 player.inf）
+	if (player.inf) player.inf.times = savedInfTimes
 
 	player.points = new Decimal(0)     // 反物质归 0（下一 tick 保底补回 1 个 A1D 的价钱）
 	updateBuyableTemp("a")
@@ -7835,14 +7843,14 @@ function ADL_iu13TBExtra() {
 	return ADL_iuOn(ADL_IU13_ID) ? new Decimal(1) : new Decimal(0)
 }
 
-// IU2.1 效果（加到 AD 的 effPcs）= log10(1 + 无限次数)
+// IU2.1 效果（加到 AD 的 effPcs）= 2 × log10(1 + 无限次数)
 function ADL_iu21Effect() {
 	if (!ADL_iuOn(ADL_IU21_ID)) return new Decimal(0)
 	// —— 第一步：加减（1 + 无限次数）——
 	let v = new Decimal(1)
 	const base = new Decimal(1).add(ADL_infTimes())
 	// —— 第二步：乘除（log10 是函数不是幂 → 归乘除）——
-	v = v.times(base.log10())
+	v = v.times(base.log10()).times(2)
 	// —— 第三步：乘方（暂无）——
 	return v
 }
@@ -7858,15 +7866,15 @@ function ADL_iu22Effect() {
 	return v
 }
 
-// IU2.3 效果（乘进 ADMult）= IP^0.1 × log10(100 + IP)
+// IU2.3 效果（乘进 ADMult）= IP^0.04 × log10(100 + IP)
 function ADL_iu23Effect() {
 	if (!ADL_iuOn(ADL_IU23_ID)) return new Decimal(1)
 	const ip = ADL_infPoints()
 	// —— 第一步：加减（100 + IP）——
 	let v = new Decimal(1)
 	const base = new Decimal(100).add(ip)
-	// —— 第二步：乘除（IP^0.1 有底数 → 归乘除；log10 也是乘除来源）——
-	v = v.times(ip.pow(new Decimal(0.1)).times(base.log10()))
+	// —— 第二步：乘除（IP^0.04 有底数 → 归乘除；log10 也是乘除来源）——
+	v = v.times(ip.pow(new Decimal(0.04)).times(base.log10()))
 	// —— 第三步：乘方（暂无）——
 	return v
 }
@@ -7986,7 +7994,7 @@ function ADL_speedClickable(i) {
 function ADL_ui_text_stat() {
 	return '<div class="side-note">' +
 		"<h3>统计（Stat）</h3>" +
-		"只读页面：反物质、每秒产量、游玩时间。<br>" +
+		"只读页面：反物质、每秒产量、历史最高反物质、无限次数、游玩时间（后三项永不重置）。<br>" +
 		"<b>测试倍速（调试工具，不是玩法内容）</b><br>" +
 		"×1 到 ×1000 共 8 档，点按钮或按 [ 减速 / ] 加速 / 0 复位。<br>" +
 		"倍速会写进存档，也会同时加速「游玩时间」；右上角会显示 Dev Speed: Nx。<br>" +
@@ -8015,7 +8023,7 @@ function ADL_ui_text_ng() {
 		"<b>已购买当前所有 PU</b> 才能重置。<br>" +
 		"每次 NG 重置 <b>+1 NG 点</b>（定值，不是公式）。<br>" +
 		"<b>重置</b>" +
-		"除 stat / pu / ng 之外的一切，逐层回到各自的初始状态。<br>" +
+		"除 stat / pu / ng 之外的一切，逐层回到各自的初始状态（唯一例外：无限次数永不重置，含 NG）。<br>" +
 		"测试倍速（player.devSpeed）是调试工具，不在重置范围内。<br><br>" +
 		"<b>NG 里程碑</b>（NG 点是解锁条件，里程碑决定新内容是否生效<br>" +
 		"· <b>1 NG 点</b>：TB/无限（I）/ 复制品（Rep）/ 无限挑战（IC）开始显示；" +
@@ -8245,6 +8253,7 @@ addLayer("stat", {
 						"反物质：" + format(player.points) + "<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
 						"历史最高反物质：" + format(ADL_maxPoints()) + "　<i>（永不重置）</i><br>" +
+						"无限次数：" + format(ADL_infTimes()) + "　<i>（永不重置）</i><br>" +
 						"游玩时间：" + formatTime(player.timePlayed) + "　<i>（永不重置）</i>" +
 						"</div>"
 				}],
@@ -8888,7 +8897,7 @@ addLayer("inf", {
 	startData() {
 		// points = IP（无限点数）；NG 会重置整个 inf 层，所以 IP 在 NG 后归 0（层级链 NG > I > AM）
 		// power = Infinity Power（ID 链的产物）；idAmt1..8 = 8 个无限维度的生产数量（amt）
-		// times = 无限次数（每次无限重置 +1；IU3.3 还会每秒自动加）
+		// times = 无限次数（每次无限重置 +1；IU3.3 还会每秒自动加；永不重置，NG 会保留）
 		const d = { unlocked: true, points: new Decimal(0), power: new Decimal(0), times: new Decimal(0) }
 		for (let i = 1; i <= 8; i++) d["idAmt" + i] = new Decimal(0)
 		return d
@@ -8918,7 +8927,7 @@ addLayer("inf", {
 		},
 		12: {
 			title: "IU1.2 无限减速",
-			description: function () { return "AD 价格 ÷ (1 + 无限次数)^2<br><i>当前除数：" + format(ADL_iu12Effect()) + "</i>" },
+			description: function () { return "AD 价格 ÷ (1 + 无限次数)^2<br><i>当前倍率：×" + format(ADL_iu12Effect()) + "</i>" },
 			cost: ADL_IU12_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -8934,7 +8943,7 @@ addLayer("inf", {
 		},
 		21: {
 			title: "IU2.1 效果加成",
-			description: function () { return "所有反物质维度 effPcs + log10(1 + 无限次数)<br><i>当前加数：+" + format(ADL_iu21Effect()) + "</i>" },
+			description: function () { return "所有反物质维度 effPcs + 2×log10(1 + 无限次数)<br><i>当前加数：+" + format(ADL_iu21Effect()) + "</i>" },
 			cost: ADL_IU21_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -8950,7 +8959,7 @@ addLayer("inf", {
 		},
 		23: {
 			title: "IU2.3 IP 加成",
-			description: function () { return "所有反物质维度倍率 × IP^0.1 × log10(100 + IP)<br><i>当前倍率：×" + format(ADL_iu23Effect()) + "</i>" },
+			description: function () { return "所有反物质维度倍率 × IP^0.04 × log10(100 + IP)<br><i>当前倍率：×" + format(ADL_iu23Effect()) + "</i>" },
 			cost: ADL_IU23_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -8958,7 +8967,7 @@ addLayer("inf", {
 		},
 		31: {
 			title: "IU3.1 TS 降价",
-			description: function () { return "Tickspeed 价格 ÷ (log10(100 + 当前反物质))^2<br><i>当前除数：" + format(ADL_iu31Effect()) + "</i>" },
+			description: function () { return "Tickspeed 价格 ÷ (log10(100 + 当前反物质))^2<br><i>当前倍率：×" + format(ADL_iu31Effect()) + "</i>" },
 			cost: ADL_IU31_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
