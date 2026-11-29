@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.72",
+	num: "0.1.73",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.73</h3><br>
+		- AI 文档集中到 docs-ai 并精简约一半：常驻速览瘦身，规则/命名/交接/引擎手册按需查阅；同步修正维度价格与复制品口径的文本偏差。<br>
 	<h3>v0.1.72</h3><br>
 		- 游戏规则与公式迁至 docs/GAME-MECHANICS.md 并精简；HANDOFF 只保留交接与工程约定。<br>
 	<h3>v0.1.71</h3><br>
