@@ -163,7 +163,7 @@ addLayer("a", {
 					"Geffect2 = 1.01^G<br>" +
 					"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
 					"Tkspd 效果 = Tkspd_upg_effect ^ effpcs<br>" +
-					"Gcost = 4.5 + 3.5 × costpcs + (1 + 0.4 × costpcs)^2<br>" +
+					"Gcost = 4.25 + 3.75 × costpcs + (1 + 0.4 × costpcs)^2<br>" +
 					"已有 " + formatWhole(ADL_gPcs()) + " 个星系"
 			},
 			cost: function () { return ADL_gCost() },

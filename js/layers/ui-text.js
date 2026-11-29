@@ -70,7 +70,7 @@ function ADL_ui_text_pu() {
 		"「自己的」= 每个维度各用自己的 effpcs。<br>" +
 		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加。<br><br>" +
 		"<b>PU0.2 历史之力</b>　价格 1.79e308 反物质<br>" +
-		"所有反物质维度的倍率 × (log10(历史最高反物质))^0.5<br>"  +
+		"所有反物质维度的倍率 × (log10(历史最高反物质))^0.75<br>"  +
 		"<b>PU1.1 / PU1.2</b>　价格与效果待 YG 给定<br>" +
 		"达成「1 NG 点」里程碑后才出现（见新游戏页的里程碑）。<br><br>" +
 		"<b>统计项</b><br>" +
@@ -89,7 +89,7 @@ function ADL_ui_text_a() {
 		"A[n]Dmult = MultpP^effpcs × DBMult × PU0.1倍率 × PU0.2倍率<br>" +
 		"A8D 再额外 × DSMult<br>" +
 		"PU0.1倍率 = (1 + 0.2 × 该维度自己的effpcs)^2 × (1 + 0.05 × 同种维度的总有效购买数)<br>" +
-		"PU0.2倍率 = (log10(历史最高反物质))^0.5<br><br>" +
+		"PU0.2倍率 = (log10(历史最高反物质))^0.75<br><br>" +
 		"<b>Tkspd（计数频率）</b><br>" +
 		"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
 		"Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效购买数 + TB效果)<br>" +
@@ -121,7 +121,7 @@ function ADL_ui_text_a() {
 		"　按钮上显示两者之和（总效果）<br><br>" +
 		"<b>星系（G）</b><br>" +
 		"花费：A8D；重置之前所有内容（含 TB）<br>" +
-		"Gcost = 4.5 + 3.5 × costpcs + (1 + 0.4 × costpcs)^2<br>" +
+		"Gcost = 4.25 + 3.75 × costpcs + (1 + 0.4 × costpcs)^2<br>" +
 		"Geffect1 = 0.015 × (1+G)^1.5（加进 Tkspd 的底数）<br>" +
 		"Geffect2 = 1.01^G（再乘一次）" +"<br><br>" +
 		"<b>保底</b><br>" +
@@ -150,7 +150,7 @@ function ADL_ui_text_ch() {
 		"<b>C5C</b> costPcs ×1.25　|　<b>C5B</b> 自动 A5D；AD Basecost ×0.95<br>" +
 		"<b>C6C</b> A7D/A8D 倍率 ×0；DB/星系改吃 A6D 且价格 ×2　|　<b>C6B</b> 自动 A6D；DB/TB/G Basecost ×0.95<br>" +
 		"<b>C7C</b> 奇数维度数量（按 effPcs）^0.75、效果数量 ×0.5　|　<b>C7B</b> 自动 A7D；AD 倍率 ×(lg(100+AD数量))^2<br>" +
-		"<b>C8C</b> DB/星系失效；献祭 = 现倍率 × 获得倍率　|　<b>C8B</b> 自动 A8D；献祭倍率 ×(1+献祭前 A8D 有效数量)^3<br>" +
+		"<b>C8C</b> DB/星系失效；献祭 = 现倍率 × 获得倍率，且重置所有维度（A1D–A8D 购买次数与生产累积全清）　|　<b>C8B</b> 自动 A8D；献祭倍率 ×(1+献祭前 A8D 有效数量)^3<br>" +
 		"<b>C9C</b> Ts 有效数量 ×0.5（不取整）　|　<b>C9B</b> 自动 Ts；Ts MultpP +0.02<br>" +
 		"<b>C10C</b> DB 效果失效，AD 价格 ÷ DBMult^2　|　<b>C10B</b> 自动 DB；DB 保留当前反物质数量<br>" +
 		"<b>C11C</b> 星系效果 ×0.2　|　<b>C11B</b> 自动星系；星系第一效果系数 +0.01<br>" +
@@ -174,7 +174,8 @@ function ADL_ui_text_inf() {
 		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^4<br>" +
 		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br>" +
 		"<b>IP 超过 1e1000 后，购买 ID 不再消耗 IP</b>（等于门槛时仍照常扣费；对应无限层的「ID 免费」里程碑）。<br><br>" +
-		"<b>重置门槛</b>：当前反物质 ≥ 1.79e308。<br>" +
+		"<b>重置门槛</b>：当前反物质 ≥ 1.79e308。<b>在任何挑战中（普通 / 无限）重置都不获得 IP</b>（重置本身照常执行）。<br>" +
+		"<b>无限挑战完成数</b>：每个 IC 完成视为 2 个额外的普通挑战完成数（IU2.2 的 2^完成数）。<br>" +
 		"<b>显示条件</b>：达成「1 NG 点」里程碑后，本层才出现在树上。<br>" +
 		"</div>"
 }
