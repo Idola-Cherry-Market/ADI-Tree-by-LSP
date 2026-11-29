@@ -53,7 +53,7 @@ addLayer("inf", {
 	startData() {
 		// points = IP（无限点数）；NG 会重置整个 inf 层，所以 IP 在 NG 后归 0（层级链 NG > I > AM）
 		// power = Infinity Power（ID 链的产物）；idAmt1..8 = 8 个无限维度的生产数量（amt）
-		// times = 无限次数（每次无限重置 +1；IU3.3 还会每秒自动加）
+		// times = 无限次数（每次无限重置 +1；IU3.3 还会每秒自动加；永不重置，NG 会保留）
 		const d = { unlocked: true, points: new Decimal(0), power: new Decimal(0), times: new Decimal(0) }
 		for (let i = 1; i <= 8; i++) d["idAmt" + i] = new Decimal(0)
 		return d
@@ -83,7 +83,7 @@ addLayer("inf", {
 		},
 		12: {
 			title: "IU1.2 无限减速",
-			description: function () { return "AD 价格 ÷ (1 + 无限次数)^2<br><i>当前除数：" + format(ADL_iu12Effect()) + "</i>" },
+			description: function () { return "AD 价格 ÷ (1 + 无限次数)^2<br><i>当前倍率：×" + format(ADL_iu12Effect()) + "</i>" },
 			cost: ADL_IU12_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -99,7 +99,7 @@ addLayer("inf", {
 		},
 		21: {
 			title: "IU2.1 效果加成",
-			description: function () { return "所有反物质维度 effPcs + log10(1 + 无限次数)<br><i>当前加数：+" + format(ADL_iu21Effect()) + "</i>" },
+			description: function () { return "所有反物质维度 effPcs + 2×log10(1 + 无限次数)<br><i>当前加数：+" + format(ADL_iu21Effect()) + "</i>" },
 			cost: ADL_IU21_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -115,7 +115,7 @@ addLayer("inf", {
 		},
 		23: {
 			title: "IU2.3 IP 加成",
-			description: function () { return "所有反物质维度倍率 × IP^0.1 × log10(100 + IP)<br><i>当前倍率：×" + format(ADL_iu23Effect()) + "</i>" },
+			description: function () { return "所有反物质维度倍率 × IP^0.04 × log10(100 + IP)<br><i>当前倍率：×" + format(ADL_iu23Effect()) + "</i>" },
 			cost: ADL_IU23_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -123,7 +123,7 @@ addLayer("inf", {
 		},
 		31: {
 			title: "IU3.1 TS 降价",
-			description: function () { return "Tickspeed 价格 ÷ (log10(100 + 当前反物质))^2<br><i>当前除数：" + format(ADL_iu31Effect()) + "</i>" },
+			description: function () { return "Tickspeed 价格 ÷ (log10(100 + 当前反物质))^2<br><i>当前倍率：×" + format(ADL_iu31Effect()) + "</i>" },
 			cost: ADL_IU31_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
