@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.88",
+	num: "0.1.89",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.89</h3><br>
+		- IC6 与 IC7 除自动化外的效果互换：IC6C 变「Rep 效果改除数 + 复制品升级 pcs=10」、IC6B 变「复制速度 ×Ts^0.25」；IC7C 变「Power 指数 ÷5 + ADMult ×Rep^0.5」、IC7B 变「无限重置保留复制品」。自动 I6D / 自动 I7D 不变。<br>
 	<h3>v0.1.88</h3><br>
 		- IC5C 价格 pcs ×1.5 的范围从 AD/Ts/DB/TB/G 缩小为 DB/TB/G；IPB1.1 系数 0.25→0.2。<br>
 	<h3>v0.1.87</h3><br>

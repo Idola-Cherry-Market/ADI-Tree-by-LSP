@@ -84,8 +84,8 @@ function ADL_pcs(layer, id) {
 // ② 有效购买数：pcs 起算，先加减 → 后乘除 → 再乘方
 function ADL_effPcs(layer, id) {
 	let v = new Decimal(0).add(ADL_pcs(layer, id))
-	// IC7C：复制品两个升级的效果购买数固定 10
-	if (layer === "rep" && ADL_ic(7)) v = new Decimal(10)
+	// IC6C：复制品两个升级的效果购买数固定 10
+	if (layer === "rep" && ADL_ic(6)) v = new Decimal(10)
 
 	// —— 第一步：加减（增加/减少有效购买数的效果都写在这一段，直接写表达式，不包函数）——
 	// IU2.1：所有反物质维度（A1D–A8D，buyable 11–24）的 effPcs + 2×log10(1 + 无限次数)
@@ -156,8 +156,8 @@ const ADL_IC_INFO = {
 	13: { name: "IC3", desc: "Tickspeed 有效数量^0.75；Tickspeed upg 效果 ×1.1^G", reward: "自动 I3D；星系第二效果的底数 +0.005" },
 	21: { name: "IC4", desc: "ADMult^0.75", reward: "自动 I4D；ADMult^1.05" },
 	22: { name: "IC5", desc: "DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
-	23: { name: "IC6", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I6D；复制器不被无限重置" },
-	31: { name: "IC7", desc: "复制品两个升级的效果 pcs=10；Rep 效果改为降低 IDMult", reward: "自动 I7D；复制速度 ×(Tickspeed 有效数量^0.25)" },
+	23: { name: "IC6", desc: "复制品两个升级的效果 pcs=10；Rep 效果改为降低 IDMult", reward: "自动 I6D；复制速度 ×(Tickspeed 有效数量^0.25)" },
+	31: { name: "IC7", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I7D；复制器不被无限重置" },
 	32: { name: "IC8", desc: "ID 倍率 ×0；DB 效果数量 ×星系效果数量（星系数量正常）", reward: "自动 I8D；Infinity Power 效果 +0.5" },
 }
 function ADL_icId(n) { return ADL_IC_IDS[n - 1] }
@@ -488,7 +488,7 @@ function ADL_A1Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(1))                     // C13C：偶数维度倍率 ×0
-		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
+		.times(ADL_ic(7) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -541,7 +541,7 @@ function ADL_A2Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(2))                     // C13C：偶数维度倍率 ×0
-		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
+		.times(ADL_ic(7) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -594,7 +594,7 @@ function ADL_A3Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(3))                     // C13C：偶数维度倍率 ×0
-		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
+		.times(ADL_ic(7) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -647,7 +647,7 @@ function ADL_A4Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(4))                     // C13C：偶数维度倍率 ×0
-		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
+		.times(ADL_ic(7) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -700,7 +700,7 @@ function ADL_A5Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(5))                     // C13C：偶数维度倍率 ×0
-		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
+		.times(ADL_ic(7) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -753,7 +753,7 @@ function ADL_A6Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(6))                     // C13C：偶数维度倍率 ×0
-		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
+		.times(ADL_ic(7) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -806,7 +806,7 @@ function ADL_A7Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(7))                     // C13C：偶数维度倍率 ×0
-		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
+		.times(ADL_ic(7) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -860,7 +860,7 @@ function ADL_A8Dmult() {
 		.times(ADL_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADL_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADL_ch13Curse(8))                     // C13C：偶数维度倍率 ×0
-		.times(ADL_ic(6) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC6C：ADMult ×Rep^0.5
+		.times(ADL_ic(7) ? ADL_repAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADL_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -2154,8 +2154,8 @@ function ADL_onInfPrestige(gain) {
 	player.inf.power = new Decimal(0)
 	for (let i = 1; i <= 8; i++) ADL_idSetAmt(i, ADL_pcs("inf", 20 + i))
 
-	// 复制品：默认在无限重置时清数量与计时（升级等级保留）；IC6B 完成后保留
-	if (player.rep && !ADL_icDone(6)) {
+	// 复制品：默认在无限重置时清数量与计时（升级等级保留）；IC7B 完成后保留
+	if (player.rep && !ADL_icDone(7)) {
 		player.rep.points = new Decimal(0)
 		player.rep.timer = 0
 	}
@@ -2176,7 +2176,7 @@ function ADL_doInfReset() {
 //   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 照旧版表。
 //   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
 //   · 效果 = MultpP^effPcs × (lg(10+Rep))^3（Rep 因子）
-//       IC1B：×log10(Tickspeed 效果)；IC7C：Rep 因子改为除数；IC8C：整条倍率 ×0
+//       IC1B：×log10(Tickspeed 效果)；IC6C：Rep 因子改为除数；IC8C：整条倍率 ×0
 //   · 产量 = amt × IDMult（不吃 Tickspeed）
 //   · 链式生产：ID8→ID7→…→ID1→Infinity Power（player.inf.power）
 //   · 购买：花 IP，价格次数 +1 且数量 +1；无限重置时等级保留、数量回到价格次数、power 清零。
@@ -2485,9 +2485,9 @@ function ADL_idMult(i) {
 		case 7: base = ADL_ID7mult(); break
 		case 8: base = ADL_ID8mult(); break
 	}
-	// IC8C：ID 倍率 ×0；IC7C：Rep 效果改为降低 IDMult
+	// IC8C：ID 倍率 ×0；IC6C：Rep 效果改为降低 IDMult
 	if (ADL_ic(8)) return new Decimal(0)
-	let v = ADL_ic(7) ? base.div(ADL_repMult()) : base.times(ADL_repMult())
+	let v = ADL_ic(6) ? base.div(ADL_repMult()) : base.times(ADL_repMult())
 	// IC1B：ID 倍率 × log10(Tickspeed 效果)；条件 = IC1 已完成 且 该 ID 的自动化开启。
 	// IC1 完成状态用 auto 层 i1 的解锁标记判定（跨 NG 保留，NG 清 ic 层也不会掉）。
 	if (ADL_autoOwned(101) && ADL_autoActive(100 + i)) v = v.times(ADL_tsMult().log10())
@@ -2533,10 +2533,10 @@ function ADL_infPower() {
 	return new Decimal(player.inf.power)
 }
 
-// powerMult = max(1, Infinity Power)^2.5（IC6C 指数 ÷5 → 0.5；IC8B 指数 +0.5）
+// powerMult = max(1, Infinity Power)^2.5（IC7C 指数 ÷5 → 0.5；IC8B 指数 +0.5）
 function ADL_powerMult() {
 	let exp = new Decimal(2.5)
-	if (ADL_ic(6)) exp = exp.div(5)   // IC6C：指数 ÷5（2.5→0.5）
+	if (ADL_ic(7)) exp = exp.div(5)   // IC7C：指数 ÷5（2.5→0.5）
 	if (ADL_icDone(8)) exp = exp.add(0.5)   // IC8B：指数 +0.5
 	return new Decimal(1).max(ADL_infPower()).pow(exp)
 }
@@ -2595,7 +2595,7 @@ function ADL_buyId(i) {
 //   · 间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs
 //   · 能力 = 1 + pcs/100；每 interval 秒 Rep 数量 × 能力
 //   · Rep 倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率（ADL_idMult）
-//   · 无限重置清 Rep 数量与计时（等级保留）；IC6B 完成后不清
+//   · 无限重置清 Rep 数量与计时（等级保留）；IC7B 完成后不清
 // ============================================================
 
 const ADL_REP_INTERVAL_ID = 11
@@ -2641,7 +2641,7 @@ function ADL_repInterval() {
 	v = v.times(new Decimal(2).times(base))
 		.times(new Decimal(2).pow(lr.div(500)))
 		.times(new Decimal(0.95).pow(ADL_effPcs("rep", ADL_REP_INTERVAL_ID)))
-	if (ADL_icDone(7)) v = v.div(ADL_tsEffPcs().pow(0.25).max(1))   // IC7B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
+	if (ADL_icDone(6)) v = v.div(ADL_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 
 	// —— 第三步：乘方（暂无）——
 
