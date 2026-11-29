@@ -1044,7 +1044,7 @@ if (gameLayers.length === 0) {
   const iu11E = new Decimal(50).log10().pow(2);   // 10 分钟 → (log10(10+4×10))^2
   const iu12E = new Decimal(1).div(9);
   const iu21E = new Decimal(3).log10().times(2);
-  const iu23E = new Decimal("1e4").pow(0.04).times(new Decimal(10100).log10());
+  const iu23E = new Decimal("1e4").pow(0.1).times(new Decimal(10100).log10().pow(2));
   if (!sandbox.ADL_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 (log10 50)^2，实为 " + sandbox.ADL_iu11Effect().toString());
   if (!sandbox.ADL_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/9，实为 " + sandbox.ADL_iu12Effect().toString());
   if (!sandbox.ADL_iu13TBExtra().eq(1)) fails.push("IU1.3 加成应为 +1");
@@ -1080,7 +1080,7 @@ if (gameLayers.length === 0) {
   const a1NoIu = sandbox.ADL_A1Dmult();
   const iuMultExpect = iu11E.times(iu23E);
   if (!a1WithIu.sub(a1NoIu.times(iuMultExpect)).abs().lt(a1NoIu.times(1e-12))) {
-    fails.push("IU1.1 + IU2.3 应让 A1Dmult × (log10 50)^2 × IP^0.04×log10(10100)");
+    fails.push("IU1.1 + IU2.3 应让 A1Dmult × (log10 50)^2 × IP^0.1×(log10(10100))^2");
   }
   p.inf.upgrades = [13];
   p.a.buyables[34] = new Decimal(2);
@@ -1335,13 +1335,25 @@ if (gameLayers.length === 0) {
   if (Math.abs(sandbox.ADL_dimAmt(1).toNumber() - Math.pow(2, 0.5)) > 1e-9) fails.push("IC1C 应让 C1C 同时生效");
   p.ic.activeChallenge = null;
 
-  // IC1B：ID 倍率 × log10(Tickspeed 效果)
-  p.ic.challenges[11] = 1;
-  const ic1On = sandbox.ADL_idMult(1).toNumber();
-  p.ic.challenges[11] = 0;
-  const ic1Off = sandbox.ADL_idMult(1).toNumber();
+  // IC1B：条件 = IC1 已完成 且 该 ID 自动化开启（IC1 完成状态用 auto 层 i1 解锁标记，跨 NG 保留）
+  const savedOwned = Object.assign({}, p.auto.owned);
+  const savedEnabled = Object.assign({}, p.auto.enabled);
   const ic1Expect = sandbox.ADL_tsMult().log10().toNumber();
-  if (Math.abs(ic1On / ic1Off - ic1Expect) > 1e-6) fails.push("IC1B：ID 倍率应 ×log10(Tickspeed 效果)");
+  // IC1 未完成（i1 未解锁）：即使自动化开着也不生效
+  p.auto.owned = {}; p.auto.enabled = {};
+  for (let i = 1; i <= 8; i++) { p.auto.owned["i" + i] = 1; p.auto.enabled["i" + i] = 1; }
+  delete p.auto.owned.i1;
+  if (Math.abs(sandbox.ADL_idMult(1).toNumber() - sandbox.ADL_idMult(2).toNumber()) > 1e-9) fails.push("IC1B：IC1 未完成时 ID1 不该吃到倍率");
+  // IC1 完成（i1 解锁）：8 个 ID 只要自己的自动化开着就吃倍率
+  p.auto.owned.i1 = 1;
+  for (let i = 1; i <= 8; i++) {
+    const on = sandbox.ADL_idMult(i).toNumber();
+    p.auto.enabled["i" + i] = 0;
+    const off = sandbox.ADL_idMult(i).toNumber();
+    p.auto.enabled["i" + i] = 1;
+    if (Math.abs(on / off - ic1Expect) > 1e-6) fails.push("IC1B：ID" + i + " 开启自动化后倍率应 ×log10(Tickspeed 效果)");
+  }
+  p.auto.owned = savedOwned; p.auto.enabled = savedEnabled;
 
   // IC2C：DB/G/TB 有效数量 ×0.25；DS 倍率 ×A1D^0.25
   const ic2DbBase = sandbox.ADL_effPcs("a", 32).toNumber();

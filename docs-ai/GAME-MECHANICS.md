@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.83）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.84）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -78,7 +78,7 @@
 | ID7 | 45 | 1e150 | 1e24 | 4e4 |
 | ID8 | 50 | 1e240 | 1e30 | 1e6 |
 
-- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3`；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`；IC7C：Rep 因子改除数；IC8C：整条倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^2.5`（IC6C 指数 ÷5 → ^0.5；IC8B +0.5）。
+- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3`；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对所有开启对应自动化的 ID 生效，跨 NG 保留）；IC7C：Rep 因子改除数；IC8C：整条倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^2.5`（IC6C 指数 ÷5 → ^0.5；IC8B +0.5）。
 - **IPB**（花 IP，价格用 `costPcs`）：
 
 | 编号 | 效果 | 价格 | 接入点 |
@@ -96,7 +96,7 @@
 | IU1.3 | TB 第一效果系数 4→5 | 2880 | `ADL_tbEff1()` |
 | IU2.1 | AD 的 effPcs + `2×log10(1+无限次数)` | 666 | `ADL_effPcs("a",11–24)` |
 | IU2.2 | Tkspd × `2^(完成挑战数)`；完成数 = 普通数 + 2×IC 数 | 4444 | `ADL_tsMult()` |
-| IU2.3 | AD 倍率 × `IP^0.04 × log10(100+IP)` | 114514 | 8 个 ADMult |
+| IU2.3 | AD 倍率 × `IP^0.1 × (log10(100+IP))^2` | 114514 | 8 个 ADMult |
 | IU3.1 | Tkspd 价格 ÷ `log10(100+当前AM)^2` | 9961 | `ADL_tsCost()` |
 | IU3.2 | DB / TB / G 的 Startcost −1.5 | 1919810 | 三个 cost 起点 |
 | IU3.3 | 每秒自动获得本次可获无限次数的 1% | 1e8 | `inf.update(diff)` |
@@ -134,7 +134,7 @@ IC1–IC8：目标 `10^(308×n²)`，进出 fullReset；IC1C 同时生效 C1/C2/
 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
-| IC1 | 同步上述 8 条 CnC | 自动 I1D；ID 倍率 ×`log10(Tickspeed 效果)` |
+| IC1 | 同步上述 8 条 CnC | 自动 I1D；ID 倍率 ×`log10(Tickspeed 效果)`（对开启对应自动化的 ID 生效） |
 | IC2 | 只能自动献祭，间隔 `0.2×max(1,DS次数)` 秒；DS 倍率 ×`A1D^0.25`；DB/TB/G 有效数 ×0.25 | 自动 I2D/DS；DS 倍率 ×`A1D^0.02`；DS 不重置 |
 | IC3 | Ts 有效数 ^0.75；Ts 效果 ×`1.1^G` | 自动 I3D；星系第二效果底数 +0.005 |
 | IC4 | ADMult ^0.75 | 自动 I4D；ADMult ^1.05 |

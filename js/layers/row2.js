@@ -115,7 +115,7 @@ addLayer("inf", {
 		},
 		23: {
 			title: "IU2.3 IP 加成",
-			description: function () { return "所有反物质维度倍率 × IP^0.04 × log10(100 + IP)<br><i>当前：" + format(ADL_iu23Effect()) + "</i>" },
+			description: function () { return "所有反物质维度倍率 × IP^0.1 × (log10(100 + IP))^2<br><i>当前：" + format(ADL_iu23Effect()) + "</i>" },
 			cost: ADL_IU23_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",

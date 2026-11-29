@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.83",
+	num: "0.1.84",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.84</h3><br>
+		- IC1B 倍率改为对所有开启对应自动化的 ID 生效（原依赖 IC1 完成状态，NG 后失效）；IU2.3 公式改为 IP^0.1×(lg(100+IP))^2。<br>
 	<h3>v0.1.83</h3><br>
 		- 修复 C13B 的「本次无限最高 DB 峰值」被 DB / G / TB 重置清零的 bug（IU3.3 因此拿不到加成）；C3B 的本次无限计时一并保留。<br>
 	<h3>v0.1.82</h3><br>
