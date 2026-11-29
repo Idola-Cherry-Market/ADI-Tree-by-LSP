@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.90",
+	num: "0.1.91",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.91</h3><br>
+		- 界面排版：A0D 显示块移到反物质层 Tickspeed 按钮左边；自动化页改为显式分组——Tickspeed + A1D–A8D 两行、自动献祭/DB/TB/G 一行、被动 IP + I1D–I8D 两行，组间空一行。<br>
 	<h3>v0.1.90</h3><br>
 		- PU1.1 实装：花 1e85 IP 解锁第 0 反物质维度 A0D（初始数量 1）。A0D 自产 = 数量^0.5 × (全体维度倍率)^0.5，不吃 Tickspeed；A0D 数量乘进 Tickspeed 倍率。全体倍率 = DBMult × PU0.2 × Power × IU1.1 × IU2.3 × C2B × C3B × C7B × C3C 惩罚，再整体 ^0.5；专属倍率不作用于 A0D。<br>
 	<h3>v0.1.89</h3><br>

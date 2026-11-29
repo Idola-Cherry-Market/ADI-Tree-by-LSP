@@ -224,8 +224,19 @@ addLayer("a", {
 						"</div>"
 				}],
 				"blank",
-				// Tickspeed 单独一行、加宽；右侧是一键买满
-				["row", [["buyable", 31], ["clickable", 12]]],
+				// A0D 显示块（PU1.1 解锁后显示数量/倍率）在左，Tickspeed 按钮居中，右侧一键买满
+				["row", [
+					["display-text", function () {
+						if (!ADL_a0Unlocked()) return '<div class="side-note" style="width:120px;text-align:center;color:#888">A0D<br>PU1.1 解锁</div>'
+						return '<div class="side-note" style="width:120px;text-align:center">' +
+							"<b>A0D 第零维度</b><br>" +
+							"数量 " + format(ADL_a0Amt()) + "<br>" +
+							"倍率 ×" + format(ADL_a0Mult()) + "<br>" +
+							"<i>自产，不吃 Ts</i></div>"
+					}],
+					["buyable", 31],
+					["clickable", 12],
+				]],
 				["blank", 14],
 				// 8 个维度：4 列 × 2 行
 				["row", [["buyable", 11], ["buyable", 12], ["buyable", 13], ["buyable", 14]]],

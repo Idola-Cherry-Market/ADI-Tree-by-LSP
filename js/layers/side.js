@@ -126,7 +126,16 @@ addLayer("auto", {
 					return '<div class="side-note"><h2>自动化</h2>已解锁 ' + n + ' / 22（NG 不重置）</div>'
 				}],
 				"blank",
-				"clickables",
+				// 排版（YG 2026-11-29）：行1 Tickspeed + A1D–A4D；行2 A5D–A8D
+				["row", [["clickable", 33], ["clickable", 11], ["clickable", 12], ["clickable", 13], ["clickable", 21]]],
+				["row", [["clickable", 22], ["clickable", 23], ["clickable", 31], ["clickable", 32]]],
+				"blank",
+				// 自动献祭 / 自动 DB / 自动 TB / 自动 G 同一行
+				["row", [["clickable", 61], ["clickable", 41], ["clickable", 43], ["clickable", 42]]],
+				"blank",
+				// 被动 IP + I1D–I8D 两行：行1 被动IP + I1D–I4D；行2 I5D–I8D
+				["row", [["clickable", 51], ["clickable", 62], ["clickable", 63], ["clickable", 71], ["clickable", 72]]],
+				["row", [["clickable", 73], ["clickable", 81], ["clickable", 82], ["clickable", 83]]],
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note"><i>完成 C1–C13 / IC1–IC8 解锁对应自动化；解锁永久保留，挑战倍率奖励 NG 后失效。</i></div>'
