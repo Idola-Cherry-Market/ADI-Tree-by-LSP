@@ -63,7 +63,7 @@
 |---|---|---|
 | Nerf1.1 | 1 NG 点里程碑 | AD Basecost ×`(5×2^序号)^(0.5+0.5NG点)`（`ADL_nerf11Mult(i)`）；Tkspd Basecost ×`3^(0.5+0.5NG点)`（`ADL_nerf11TsMult()`）；未达成 ×1 |
 | Nerf1.2 | 1 NG 点里程碑（NG=0 自动退化为原式） | IP gain = `10^(log10(当前反物质) ÷ (300+20×NG点))`（`ADL_infIPGain()`） |
-| Nerf1.3 | 1 NG 点里程碑 | Tickspeed：**最终效果 pcs ×0.9**（`ADL_tsEffPcs()` 最后一步，含 TB 加成）；星系（id33）：效果购买数 ×0.9（`ADL_effPcs`）；未达成 ×1 |
+| Nerf1.3 | 1 NG 点里程碑 | 星系（id33）：**价格购买数 ×1.11**（`ADL_pricePcs`，作用于 pricePcs）；未达成 ×1 |
 
 Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只改 core.js 对应函数体并接进目标公式。
 
@@ -78,7 +78,7 @@ Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只�
 | 新游戏点 | New Game Point | NG | `player.ng.points`（`type:"static"`） | 每次 NG +1，永不减少 |
 | 无限点数 | Infinity Point | IP | `player.inf.points` | 无限重置产物；NG 会清（层级链 NG > I > AM） |
 | 无限维度 | Infinity Dimension | ID1–ID8 | 生产累积 `player.inf.idAmt1…idAmt8`；购买次数 `player.inf.buyables[21–28]` | 花 IP；链式产 Infinity Power；产量 = amt × IDmult |
-| Infinity Power | Infinity Power | IPW / power | `player.inf.power` | ADMult ×`max(1,power)^4`；无限重置清零 |
+| Infinity Power | Infinity Power | IPW / power | `player.inf.power` | ADMult ×`max(1,power)^2.5`（IC6C 指数 ÷5 → ^0.5）；无限重置清零 |
 | 无限升级 | Infinity Buyable | IPB1.1–1.3 | `player.inf.buyables[11–13]` | 花 IP；改 DBMult / ADMult 底数 / IP gain |
 | 无限升级 | Infinity Upgrade | IU1.1–3.3 | `player.inf.upgrades[11–19]` | 固定 IP 价一次性买断；9 项效果见 `GAME-MECHANICS.md` §5 |
 | 无限次数 | Infinity Times | IT | `player.inf.times` | 每次无限重置 +1；IU1.2 / IU2.1 输入，IU3.3 每秒 +1% |

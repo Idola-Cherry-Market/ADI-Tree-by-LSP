@@ -98,8 +98,8 @@ function ADL_effPcs(layer, id) {
 	// IC2C：DB/G/TB 有效数量 ×0.25；IC8C：DB 有效数量 × 星系有效数量（星系本身正常）
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADL_ic(2)) v = v.times(0.25)
 	if (layer === "a" && id === 32 && ADL_ic(8)) v = v.times(ADL_effPcs("a", 33))
-	// Nerf1.3：星系（33）的效果购买数 ×0.9（NG1 里程碑后）；Tickspeed 的最终效果 pcs 在 ADL_tsEffPcs() 里 ×0.9
-	if (layer === "a" && id === 33 && ADL_ngMilestone1()) v = v.times(0.9)
+	// IC5B：DB / TB / G 的效果购买数 ×1.05
+	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADL_icDone(5)) v = v.times(1.05)
 
 	// —— 第三步：乘方 ——
 	// 暂无
@@ -119,6 +119,8 @@ function ADL_pricePcs(layer, id, rawOverride) {
 	if (layer === "a" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24)) && ADL_c(5)) v = v.times(1.25)
 	// IC5C：AD / Tickspeed / DB / TB / G 的价格购买数 ×1.5
 	if (layer === "a" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24) || (id >= 31 && id <= 34)) && ADL_ic(5)) v = v.times(1.5)
+	// Nerf1.3：星系（33）的价格购买数 ×1.11（NG1 里程碑后；作用于 costPcs）
+	if (layer === "a" && id === 33 && ADL_ngMilestone1()) v = v.times(1.11)
 
 	// —— 第三步：乘方 ——
 	// 暂无
@@ -151,10 +153,10 @@ const ADL_IC1_CHS = [1, 2, 3, 4, 5, 9, 11, 12]
 const ADL_IC_INFO = {
 	11: { name: "IC1", desc: "同时进行 C1/C2/C3/C4/C5/C9/C11/C12", reward: "自动 I1D；ID 倍率 ×lg(Tickspeed)" },
 	12: { name: "IC2", desc: "只能自动献祭，间隔 0.2×DS次数 秒；DS倍率 ×A1D^0.25；DB/TB/G 有效数量 ×0.25", reward: "自动 I2D / 自动 DS；DS倍率 ×A1D^0.02；DS 不重置任何东西" },
-	13: { name: "IC3", desc: "Tickspeed 有效数量^0.75；Tickspeed upg 效果 ×1.1^G", reward: "自动 I3D；星系第二效果的底数 +0.01" },
+	13: { name: "IC3", desc: "Tickspeed 有效数量^0.75；Tickspeed upg 效果 ×1.1^G", reward: "自动 I3D；星系第二效果的底数 +0.005" },
 	21: { name: "IC4", desc: "ADMult^0.75", reward: "自动 I4D；ADMult^1.05" },
-	22: { name: "IC5", desc: "AD / Tickspeed upg / DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的 ScaleBase ×0.9" },
-	23: { name: "IC6", desc: "Infinity Power 效果/4；ADMult ×Replicanti^0.5", reward: "自动 I6D；复制器不被无限重置" },
+	22: { name: "IC5", desc: "AD / Tickspeed upg / DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
+	23: { name: "IC6", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I6D；复制器不被无限重置" },
 	31: { name: "IC7", desc: "复制品两个升级的效果 pcs=10；Rep 效果改为降低 IDMult", reward: "自动 I7D；复制速度 ×(Tickspeed 有效数量^0.25)" },
 	32: { name: "IC8", desc: "ID 倍率 ×0；DB 效果数量 ×星系效果数量（星系数量正常）", reward: "自动 I8D；Infinity Power 效果 +0.5" },
 }
@@ -477,7 +479,7 @@ function ADL_A1Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(1))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(1))                        // C2C：倍率 ÷3^序号
@@ -530,7 +532,7 @@ function ADL_A2Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(2))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(2))                        // C2C：倍率 ÷3^序号
@@ -583,7 +585,7 @@ function ADL_A3Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(3))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(3))                        // C2C：倍率 ÷3^序号
@@ -636,7 +638,7 @@ function ADL_A4Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(4))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(4))                        // C2C：倍率 ÷3^序号
@@ -689,7 +691,7 @@ function ADL_A5Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(5))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(5))                        // C2C：倍率 ÷3^序号
@@ -742,7 +744,7 @@ function ADL_A6Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(6))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(6))                        // C2C：倍率 ÷3^序号
@@ -795,7 +797,7 @@ function ADL_A7Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(7))                            // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(7))                        // C2C：倍率 ÷3^序号
@@ -849,7 +851,7 @@ function ADL_A8Dmult() {
 		.times(ADL_dbMult())                                // DBMult：所有维度共用
 		.times(ADL_pu11Mult(8))                             // PU0.1：读该维自己的 effpcs
 		.times(ADL_pu12Mult())                              // PU0.2：全体
-		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^4
+		.times(ADL_powerMult())                             // ID 产的 Infinity Power：×max(1,power)^2.5
 		.times(ADL_iu11Effect())                            // IU1.1：(log10(10+4×游玩分钟数))^2
 		.times(ADL_iu23Effect())                            // IU2.3：IP^0.1 × log10(100+IP)
 		.div(ADL_ch2Curse(8))                        // C2C：倍率 ÷3^序号
@@ -1403,7 +1405,7 @@ function ADL_dbCost() {
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = new Decimal(0).add(ADL_DB_Startcost.sub(ADL_iu32StartCut()).add(ADL_DB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
-	v = v.add(ADL_DB_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs).pow(2))
+	v = v.add(ADL_DB_Scalebase.times(costpcs).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADL_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
@@ -1498,7 +1500,7 @@ function ADL_buyDB() {
 //   · 保留：星系自己的购买次数、反物质
 //   · 花费：**A8D**（与 DB 同）；A8D 数量 ≥ Gcost 才能买
 //   · 价格：Gcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
-//       5.05 + 4.25 × costpcs + (0.75 × costpcs)^2  (Startcost 5.05 / Basecost 4.25 / Scalebase 0.75)
+//       4.1 + 4.5 × costpcs + (0.8 × costpcs)^2  (Startcost 4.1 / Basecost 4.5 / Scalebase 0.8)
 //       两项都用**价格购买数**（与 DB 同口径；当前 pricePcs = pcs，数值无差别）
 //   · 效果（没有 MultpP）：
 //       Geffect1 = 0.015 × (1 + G)^1.5
@@ -1508,9 +1510,9 @@ function ADL_buyDB() {
 // ============================================================
 
 const ADL_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32 DB / 33 星系）
-const ADL_G_Startcost = new Decimal(5.05)
-const ADL_G_Basecost = new Decimal(4.25)
-const ADL_G_Scalebase = new Decimal(0.75)
+const ADL_G_Startcost = new Decimal(4.1)
+const ADL_G_Basecost = new Decimal(4.5)
+const ADL_G_Scalebase = new Decimal(0.8)
 const ADL_G_Eff1Coef = new Decimal(0.015)  // Geffect1 的系数
 const ADL_G_Eff1Exp = new Decimal(1.5)   // Geffect1 的指数 (1+G)^1.5
 const ADL_G_Eff2Base = new Decimal(1.01)   // Geffect2 的底数
@@ -1526,7 +1528,7 @@ function ADL_gCost() {
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = new Decimal(0).add(ADL_G_Startcost.sub(ADL_iu32StartCut()).add(ADL_G_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
-	v = v.add(ADL_G_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs).pow(2))
+	v = v.add(ADL_G_Scalebase.times(costpcs).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADL_c(6) ? 2 : 1)   // C6C：价格 ×2
@@ -1563,7 +1565,7 @@ function ADL_geffect2() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（1.01^G —— 有底数 1.01、指数是星系数 → 归乘除）——
-	v = v.times(ADL_G_Eff2Base.add(ADL_icDone(3) ? 0.01 : 0).pow(G))
+	v = v.times(ADL_G_Eff2Base.add(ADL_icDone(3) ? 0.005 : 0).pow(G))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1647,7 +1649,7 @@ function ADL_tbCost() {
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
 	let v = new Decimal(0).add(ADL_TB_Startcost.sub(ADL_iu32StartCut()).add(ADL_TB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
-	v = v.add(ADL_TB_Scalebase.times(ADL_icDone(5) ? 0.9 : 1).times(costpcs).pow(2))
+	v = v.add(ADL_TB_Scalebase.times(costpcs).pow(2))
 
 	// —— 第二步：乘除（暂无）——
 
@@ -1699,8 +1701,6 @@ function ADL_tsEffPcs() {
 	let v = ADL_effPcs("a", 31).add(ADL_tbEffect())
 	if (ADL_c(9)) v = v.times(0.5)   // C9C：有效购买数 ×0.5（不取整）
 	if (ADL_ic(3)) v = v.pow(0.75)   // IC3C：有效数量 ^0.75
-	// Nerf1.3：Tickspeed 最终效果 pcs ×0.9（NG1 里程碑后；含 TB 加成、在 C9C/IC3C 之后）
-	if (ADL_ngMilestone1()) v = v.times(0.9)
 	return v
 }
 
@@ -2064,10 +2064,9 @@ function ADL_nerf11TsMult() {
 //   分母越大 → 指数越小 → 一次无限拿到的 IP 越少（这就是"降低"）
 //   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
 //   由无限层使用：ADL_infGain() → 本函数。
-// Nerf1.3：**Tickspeed / 星系的效果 pcs ×0.9**（NG1 里程碑后）
-//   Tickspeed：作用在**最终**效果 pcs = ADL_tsEffPcs()（自己 effPcs + TB，再吃 C9C/IC3C）的最后 ×0.9
-//   星系：作用在 effPcs，即 ADL_effPcs("a",33) → ADL_gPcs() → Geffect1/2 的 G
-//   未达成里程碑 → ×1（= Nerf 未生效，效果与原来完全一致）
+// Nerf1.3：**星系的价格购买数 ×1.11**（NG1 里程碑后）
+//   实现在 ADL_pricePcs：layer=a 且 id=33(星系) → costPcs ×1.11
+//   未达成里程碑 → ×1（= Nerf 未生效，价格与原来完全一致）
 const ADL_INF_IPGainBase = new Decimal(300)      // 分母底数
 const ADL_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母
 
@@ -2358,7 +2357,7 @@ function ADL_ID5mult() {
 }
 // ---------------- ID6 ----------------
 const ADL_ID6_MultpP = new Decimal(40)
-const ADL_ID6_Startcost = new Decimal("1e70")
+const ADL_ID6_Startcost = new Decimal("1e100")
 const ADL_ID6_Basecost = new Decimal("1e16")
 const ADL_ID6_Basescale = new Decimal("2.5e3")
 
@@ -2394,7 +2393,7 @@ function ADL_ID6mult() {
 }
 // ---------------- ID7 ----------------
 const ADL_ID7_MultpP = new Decimal(45)
-const ADL_ID7_Startcost = new Decimal("1e100")
+const ADL_ID7_Startcost = new Decimal("1e150")
 const ADL_ID7_Basecost = new Decimal("1e24")
 const ADL_ID7_Basescale = new Decimal("4e4")
 
@@ -2430,7 +2429,7 @@ function ADL_ID7mult() {
 }
 // ---------------- ID8 ----------------
 const ADL_ID8_MultpP = new Decimal(50)
-const ADL_ID8_Startcost = new Decimal("1e150")
+const ADL_ID8_Startcost = new Decimal("1e240")
 const ADL_ID8_Basecost = new Decimal("1e30")
 const ADL_ID8_Basescale = new Decimal("1e6")
 
@@ -2525,10 +2524,11 @@ function ADL_infPower() {
 	return new Decimal(player.inf.power)
 }
 
-// powerMult = max(1, Infinity Power)^4（IC6C 指数 ÷4；IC8B 指数 +0.5）
+// powerMult = max(1, Infinity Power)^2.5（IC6C 指数 ÷5 → 0.5；IC8B 指数 +0.5）
 function ADL_powerMult() {
-	let exp = ADL_ic(6) ? 1 : 4
-	if (ADL_icDone(8)) exp = exp + 0.5
+	let exp = new Decimal(2.5)
+	if (ADL_ic(6)) exp = exp.div(5)   // IC6C：指数 ÷5（2.5→0.5）
+	if (ADL_icDone(8)) exp = exp.add(0.5)   // IC8B：指数 +0.5
 	return new Decimal(1).max(ADL_infPower()).pow(exp)
 }
 
@@ -2582,7 +2582,7 @@ function ADL_buyId(i) {
 // 复制品 / Replicanti / Rep（数值照旧版，写法按新版四类口径 + 三段式）
 //   · 资源 = player.rep.points（初值 1）；player.rep.timer = 秒累加器
 //   · 两条升级花 IP：11 = 复制间隔（间隔 ×0.95^pcs），12 = 复制能力（能力 = 1 + pcs%）
-//   · 价格：11 = 10^(50 + 16×pcs + (pcs÷7)^2)；12 = 10^(50 + 8×pcs + 0.2×(pcs÷7)^1.5)
+//   · 价格：11 = 10^(70 + 16×pcs + (pcs÷7)^2)；12 = 10^(70 + 8×pcs + 0.2×(pcs÷7)^1.5)
 //   · 间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs
 //   · 能力 = 1 + pcs/100；每 interval 秒 Rep 数量 × 能力
 //   · Rep 倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率（ADL_idMult）
@@ -2604,8 +2604,8 @@ function ADL_repCost(id) {
 	// —— 第一步：加减（指数的常数项 + 线性项）——
 	let v = new Decimal(1)
 	const expBase = id === ADL_REP_INTERVAL_ID
-		? new Decimal(50).add(pcs.times(16))
-		: new Decimal(50).add(pcs.times(8))
+		? new Decimal(70).add(pcs.times(16))
+		: new Decimal(70).add(pcs.times(8))
 
 	// —— 第二步：乘除（(pcs÷7)^n 与 10^指数 都归乘除）——
 	const divPart = pcs.div(7)

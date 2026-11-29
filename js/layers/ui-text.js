@@ -57,7 +57,7 @@ function ADL_ui_text_ng() {
 		"Nerf1.1：AD 的 Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)；Tickspeed Basecost × 3^(0.5 + 0.5 × NG点)<br>" +
 		"　—— 序号 = 维度序号（A1D = 1 … A8D = 8）<br>" +
 		"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
-		"Nerf1.3：Tickspeed 最终效果 pcs ×0.9（含 TB 加成）；星系效果购买数 ×0.9<br>" +
+		"Nerf1.3：星系的价格购买数 ×1.11<br>" +
 		"三者都在「1 NG 点」里程碑后生效<br><br>" +
 		"</div>"
 }
@@ -122,7 +122,7 @@ function ADL_ui_text_a() {
 		"　按钮上显示两者之和（总效果）<br><br>" +
 		"<b>星系（G）</b><br>" +
 		"花费：A8D；重置之前所有内容（含 TB）<br>" +
-		"Gcost = 5.05 + 4.25 × costpcs + (0.75 × costpcs)^2<br>" +
+		"Gcost = 4.1 + 4.5 × costpcs + (0.8 × costpcs)^2<br>" +
 		"Geffect1 = 0.015 × (1+G)^1.5（加进 Tkspd 的底数）<br>" +
 		"Geffect2 = 1.01^G（再乘一次）" +"<br><br>" +
 		"<b>保底</b><br>" +
@@ -172,7 +172,7 @@ function ADL_ui_text_inf() {
 		"<b>无限维度（ID1–ID8）</b><br>" +
 		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
 		"IDmult = MultpP^effPcs；产量 = amt × IDmult（不吃 Tickspeed）<br>" +
-		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^4<br>" +
+		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^2.5<br>" +
 		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br>" +
 		"<b>IP 超过 1e1000 后，购买 ID 不再消耗 IP</b>（等于门槛时仍照常扣费；对应无限层的「ID 免费」里程碑）。<br><br>" +
 		"<b>重置门槛</b>：当前反物质 ≥ 1.79e308。<b>在任何挑战中（普通 / 无限）重置都不获得 IP</b>（重置本身照常执行）。<br>" +
@@ -189,8 +189,8 @@ function ADL_ui_text_rep() {
 		"<b>复制能力</b> = 1 + pcs÷100；每间隔秒 Rep 数量 × 复制能力<br>" +
 		"<b>复制品倍率</b> = (lg(10+Rep))^3，乘进每个 ID 的倍率<br><br>" +
 		"<b>【复制品升级 · 花 IP】</b><br>" +
-		"RepU1（复制间隔）效果 = 间隔 × 0.95^pcs；价格 = 10^(50 + 16×pcs + (pcs÷7)^2)<br>" +
-		"RepU2（复制能力）效果 = 1 + pcs÷100；价格 = 10^(50 + 8×pcs + 0.2×(pcs÷7)^1.5)<br><br>" +
+		"RepU1（复制间隔）效果 = 间隔 × 0.95^pcs；价格 = 10^(70 + 16×pcs + (pcs÷7)^2)<br>" +
+		"RepU2（复制能力）效果 = 1 + pcs÷100；价格 = 10^(70 + 8×pcs + 0.2×(pcs÷7)^1.5)<br><br>" +
 		"<i>初始 1 个复制品，数量下限 1（无限重置后仍按 1 计）。升级等级保留。IC6/IC7 相关分支因 IC 层占位暂未接。</i>" +
 		"</div>"
 }
@@ -201,10 +201,10 @@ function ADL_ui_text_ic() {
 		"目标统一为 1e(308×n²) 反物质；进/出挑战都会 fullReset，不送 IP / 无限次数。<br>" +
 		"IC1C：同时进行 C1/C2/C3/C4/C5/C9/C11/C12　|　IC1B：自动 I1D；ID倍率 ×lg(Tickspeed)<br>" +
 		"IC2C：只能自动献祭（间隔 0.2×DS次数 秒）、DS倍率 ×A1D^0.25、DB/TB/G 有效数量 ×0.25　|　IC2B：自动 I2D / 自动 DS；DS倍率 ×A1D^0.02；DS 不重置<br>" +
-		"IC3C：Ts 有效数量^0.75、Ts upg 效果 ×1.1^G　|　IC3B：自动 I3D；星系第二效果底数 +0.01<br>" +
+		"IC3C：Ts 有效数量^0.75、Ts upg 效果 ×1.1^G　|　IC3B：自动 I3D；星系第二效果底数 +0.005<br>" +
 		"IC4C：ADMult^0.75　|　IC4B：自动 I4D；ADMult^1.05<br>" +
-		"IC5C：AD / Ts / DB / TB / G 价格 pcs ×1.5　|　IC5B：自动 I5D；DB/TB/G 的 ScaleBase ×0.9<br>" +
-		"IC6C：Infinity Power 效果/4（指数 4→1）、ADMult ×Rep^0.5　|　IC6B：自动 I6D；复制器不被无限重置<br>" +
+		"IC5C：AD / Ts / DB / TB / G 价格 pcs ×1.5　|　IC5B：自动 I5D；DB/TB/G 的效果 pcs ×1.05<br>" +
+		"IC6C：Infinity Power 指数 ÷5（^0.5）、ADMult ×Rep^0.5　|　IC6B：自动 I6D；复制器不被无限重置<br>" +
 		"IC7C：复制品升级效果 pcs=10、Rep 效果改为降低 IDMult　|　IC7B：自动 I7D；复制速度 ×(Ts 有效数量^0.25)<br>" +
 		"IC8C：ID倍率 ×0、DB 有效数量 ×星系有效数量　|　IC8B：自动 I8D；Infinity Power 效果 +0.5（指数 +0.5）<br><br>" +
 		"完成奖励中的自动化解锁永久保留（NG 不清），倍率奖励 NG 后失效。" +
