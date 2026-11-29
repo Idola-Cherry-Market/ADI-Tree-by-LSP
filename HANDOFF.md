@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.70`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.71`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -12,7 +12,7 @@
 
 **新对话接手按这个顺序读**：`docs/GLOSSARY.md`（命名真相源）→ 本文第 0/1/2 节 + 待办 → `docs/PROMPT-rebuild.md`（开发规则全文）。
 
-**本次是重建**：目录、git 仓库、文件结构全部新建；**机制内容为零**——所有数值与公式由 YG 分批给，给一批实现一批。
+**本次是重建**：目录、git 仓库、文件结构全部新建；所有数值与公式由 YG 分批给，给一批实现一批。
 不要从旧项目 `LSP's-ADI-Tree` 照抄数值（旧项目保留作参考，只在 YG 明确说「照旧项目某个」时去查）。
 
 - 骨架已就绪的东西：
@@ -28,17 +28,16 @@
 
 ## 1. 当前状态
 
-**反物质层已可玩**（8 维 + 计数频率 + 维度献祭），其余层仍是页面骨架。
+**反物质层已可玩**（8 维 + 计数频率 + 维度献祭）；无限 / 复制品 / 挑战 / 无限挑战均已实装。
 
 - `js/layers/side.js`：**侧边栏四层**（`stat`/`auto`/`ng`/`pu`）。统计页 = 只读数据（含永不重置的游玩时间 / 历史最高反物质）+ **测试倍速**按钮组；永久升级页 = PU0.1 / PU0.2 两个可买升级 + PU1.1 / PU1.2 占位卡（1 NG 点后出现）；**新游戏页 = NG 点 + NG 重置按钮 + NG 里程碑**（机制见 2.2）；自动化页 = 22 个挑战解锁的开关（C1–C13 / IC1–IC8，NG 不重置）。
-- `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层；主页 = 数据行 + A1D–A8D/Tkspd 购买网格 + 维度献祭按钮）、挑战 `ch`（C，挑战清单待定）。
+- `js/layers/row1.js`：**树第 1 行** —— 反物质 `a`（AM，主资源层；主页 = 数据行 + A1D–A8D/Tkspd 购买网格 + 维度献祭按钮）、挑战 `ch`（C，C1–C13 已实装）。
 - `js/layers/row2.js`：**树第 2 行** —— 无限 `inf`（I）、复制品 `rep`（Rep）已实装；无限挑战 `ic`（IC1–IC8）已实装。
 - `js/layers/row3.js`：空（第 3 行未定）。
-- `js/layers/core.js`：只有**四类数量的取值函数**（`ADL_pcs` 走原生 `getBuyableAmount`；`ADL_effPcs` / `ADL_pricePcs` 是「pcs + 三段顺序」的空壳），**没有常量也没有公式**（等 YG）；口径见第 2.0 节。
-- `js/layers/ui-text.js`：9 个 `ADL_ui_text_<id>`（4 侧边栏 + 5 树层）「说明」页，内容都是「待 YG 给定」。
+- `js/layers/core.js`：全部常量与 `ADL_` 计算函数；四类数量口径见第 2.0 节。
+- `js/layers/ui-text.js`：9 个 `ADL_ui_text_<id>`（4 侧边栏 + 5 树层）「说明」页，已写现行公式。
 - `js/tree.js`：`layoutInfo`（`treeLayout:""` → 用自动排布 `TREE_LAYERS`）+ `tree-tab`。
-- `js/mod.js`：`modInfo`（`name:"ADI-Tree-by-LSP"`、`id:"adi-tree-by-lsp"`、`modFiles` 7 项）、`VERSION.num`、`getPointGen`（调 `ADL_pointGen`，未实现时返回 0）。
-- 各层的资源、价格、效果公式：**尚未定**，YG 给一层就先登记到 `docs/GLOSSARY.md` 再写代码。
+- `js/mod.js`：`modInfo`（`name:"ADI-Tree-by-LSP"`、`id:"adi-tree-by-lsp"`、`modFiles` 7 项）、`VERSION.num`、`getPointGen`（调 `ADL_pointGen`）。
 
 ## 2. 公式清单
 
@@ -51,7 +50,7 @@
 | 价格购买数 | `pricePcs` | **价格增长**（价格公式只认它） | `ADL_pricePcs(layer,id)` = pcs − 减项 |
 | 数量 | `amt` | **维度生产**（生产公式只认它） | 各层自存字段（如 `player.a.amt1…`） |
 
-- 初始：`effPcs = pcs`、`pricePcs = pcs`（变化项现在为空）。
+- 初始：`effPcs = pcs`、`pricePcs = pcs`（变化项由挑战 / IU 等按需接入）。
 - **写法**：②③ 允许自造函数，但**变化项不许再包函数**——加减乘除乘方直接写在 `ADL_effPcs` / `ADL_pricePcs` 的函数体里，固定三段顺序：**先加减 → 后乘除 → 最后乘方**；升级效果同一规则。单独的运算步骤不算"共用中间量"，只有被多处的中间量（如「DB 效果」）才按 YG 要求抽函数。
 - **加减段初值**：有加减项时 `let v = new Decimal(0).add(...)`；无加减项时 `let v = new Decimal(1)`，乘除段从初值继续 `v = v.times(...)` / `v = v.div(...)`（不改数值，只让三段结构显式）。
 - 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
@@ -129,7 +128,7 @@
   各购买项的 `buyMax` → `ADL_buyMaxDim(i)` / `ADL_buyMaxTs`，内部循环 `ADL_buyDimOnce` / `ADL_buyTsOnce`
   （不刷 tmp 的单次购买），最后统一刷一次；`ADL_BUYMAX_LIMIT = 2000` 只是防死循环，不是玩法数值。
 - **永久升级 PU**：侧边栏 `pu` 层，引擎原生 `upgrades`。
-  **显示名以 为准**：id `11` = **PU0.1**、`12` = **PU0.2**、`21` = **PU1.1**、`22` = **PU1.2**
+  **显示名**：id `11` = **PU0.1**、`12` = **PU0.2**、`21` = **PU1.1**、`22` = **PU1.2**
   （原称 PU1.1 / PU1.2 / PU2.1 / PU2.2）。**存档 id 与函数名一律没改**（改会牵连存档与 8 个维度倍率），
   显示名统一由 `ADL_puDisplayName(id)` 给。
   买断制，存档在 `player.pu.upgrades`，任何重置（DB / 星系 / NG）都不清。
@@ -149,7 +148,6 @@
   因为它不属于任何层，`layerDataReset("a")` / DB / 星系 / 以后的新游戏都碰不到它。
 - **永久统计项**：`player.timePlayed`（游玩时间，引擎 `addTime` 累加，没有任何重置链路会清）与 `player.maxPoints`。
   统计页把这两个标了「（永不重置）」。
-- **待 YG 给的数值**：暂无（维度价格、倍率、Tkspd、献祭、提升都已接上）。
 
 - **计数频率强化 TB**：AM 层第 4 个重置项，页面排在 **DB 与星系之间**（buyable id **34**）。
   - **解锁**：达成「1 NG 点」里程碑后才出现（buyable `unlocked:  => ADL_ngMilestone1`）。
@@ -196,10 +194,8 @@ NG 点只增不减 → 里程碑永久。
 - **Nerf1.1**：`AD 的 Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)`（序号 = 维度序号 A1D=1…A8D=8）；`Tickspeed 的 Basecost × 3^(0.5 + 0.5 × NG点)`（`ADL_nerf11TsMult()`）。
   函数 `ADL_nerf11Mult(i)`，被 8 个 `ADL_A<n>Dcost` 各乘一次（乘在 Basecost 上，再整体 ^costpcs）；未达成里程碑 → ×1。
 - **Nerf1.2**：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))`，函数 `ADL_infIPGain`；
-  常量 `ADL_INF_IPGainBase`(300) / `ADL_INF_IPGainNGCoef`(20)。**无限层还没实装 → 该函数暂无调用点**，等无限重置落地时直接拿它当 IP 收益。
+  常量 `ADL_INF_IPGainBase`(300) / `ADL_INF_IPGainNGCoef`(20)。
 - **PU1.1 / PU1.2 占位**：`pu` 层 upgrades 21 / 22，`fullDisplay` 自绘（"效果待定 / 价格待定"），`cost = new Decimal(Infinity)` → 买不了、也不挡 NG 门槛。
-
-（暂无其它公式）
 
 ### 2.3 无限
 
@@ -219,7 +215,7 @@ NG 点只增不减 → 里程碑永久。
   层级链 **NG > I > AM**：NG 的重置范围是「除 stat/pu/ng 外所有层」→ 含 `inf`，**所以 NG 会把 IP 清零**（sim 有断言）。
 - **门槛**：当前反物质 **≥ 1.79e308** 才能重置；常量 `ADL_INF_THRESHOLD`，`ADL_canInf` 读它（按钮自动灰显/点亮）。
 - 函数：`ADL_infPoints` / `ADL_infGain` / `ADL_canInf` / `ADL_onInfPrestige`（范围）/ `ADL_doInfReset`（转发引擎）。
-- 无限次数收益：`ADL_infTimesGain` 按三段式（加减→乘除→乘方）写，当前仍固定 1，后续「无限次数获取升级」在对应段接入。
+- 无限次数收益：`ADL_infTimesGain` 按三段式（加减→乘除→乘方）写；C13B 完成后 = DB 峰值^0.75（保底 1），否则 1。
 
 ### 2.4 无限维度 ID1–ID8
 
@@ -249,7 +245,7 @@ NG 点只增不减 → 里程碑永久。
 
 - **形态**：固定价格、**一次性买断** → TMT 原生 `upgrades`（`player.inf.upgrades`，id 11/12/13、21/22/23、31/32/33），花 `player.inf.points`（`currencyLayer: "inf"`）。
 - **无限次数**：新增 `player.inf.times`；每次无限重置 +1（在 `ADL_onInfPrestige` 里）；IU3.3 每秒再加 `ADL_iu33Effect × diff`；
-  本次可获次数 `ADL_infTimesGain` 为三段式结构（当前固定 1）。
+  本次可获次数 `ADL_infTimesGain` 为三段式结构（C13B 完成后按 DB 峰值^0.75）。
 - **九项效果与接入**：
   - IU1.1 `(log10(10 + 4 × 游玩分钟数))^2` → 8 个 `ADL_A<n>Dmult` 乘除步。
   - IU1.2 `1/(1+无限次数)^2` → 8 个 `ADL_A<n>Dcost` 乘除步。
@@ -261,7 +257,6 @@ NG 点只增不减 → 里程碑永久。
   - IU3.2 `Startcost − 1.5` → DB / TB / G 三个 cost 的起点。
   - IU3.3 `本次可获无限次数 × 1%` / 秒 → `inf.update(diff)`。
 - **挑战已实装**：`ADL_completedChallenges` 现在读 `player.ch.challenges`；`ADL_infTimesGain` 在 C13B 完成后 = DB 峰值^0.75（保底 1），否则 1。
-- **命名**：写法自检已取消 `ADL_*Bonus` / `ADL_*Reduction` 命名禁令；当时为绕禁令改的 `ADL_iu13TBExtra` / `ADL_iu32StartCut` 保留不回退。
 
 ### 2.7 复制品 Rep
 
@@ -270,7 +265,6 @@ NG 点只增不减 → 里程碑永久。
 - **价格**：RepU1 = `10^(50 + 20×pcs + (pcs÷8)^2)`；RepU2 = `10^(50 + 10×pcs + 0.2×(pcs÷8)^1.5)`。
 - **Rep 倍率** = `(lg(10+Rep))^3`，乘进 `ADL_idMult(i)`（每个 ID 的倍率）。
 - **重置**：无限重置清 Rep 数量与计时、等级保留；IC6B 完成后不清。NG 重置按重建版既有「除 stat/pu/ng/auto 外全清」→ Rep 也清。
-- **三处暂未接**：IC6C 的 AD 倍率 `Rep^0.5`、power 指数 4→2、IC7 反转与加速；等 `ic` 实装后再补。
 - 函数：`ADL_repAmt` / `ADL_repCost(id)` / `ADL_repInterval` / `ADL_repPower` / `ADL_repMult` / `ADL_repTick(diff)` / `ADL_buyRep(id)`。
 
 ### 2.8 普通挑战 C1–C13
@@ -342,7 +336,7 @@ NG 点只增不减 → 里程碑永久。
 
 ## 3.6 数值 / 公式 / 文本 位置索引（YG 亲自调平衡用）
 
-> 行号以 为准，改过代码后会漂移；**以「函数名 / 常量名」为准搜索**最稳（VSCode 里 Ctrl+F 直接搜名字）。
+> 行号改过代码后会漂移；**以「函数名 / 常量名」为准搜索**最稳（VSCode 里 Ctrl+F 直接搜名字）。
 
 ### 3.6.1 数值与公式——全在 `js/layers/core.js`
 
@@ -446,13 +440,8 @@ NG 点只增不减 → 里程碑永久。
 
 ## 4. 已知问题 / 待办
 
-- **等 YG 给下一批内容**：PU1.1 / PU1.2 价格与效果、NG 后续里程碑。挑战清单（C）、复制品（Rep）、自动化开关（Auto）、无限挑战（IC）已实装。
-- **无限层还差 YG 一块**：IP 的用途（现只累计显示）；门槛已给（AM ≥ 1.79e308）。
+- **等 YG 给下一批内容**：PU1.1 / PU1.2 价格与效果、NG 后续里程碑。
 - **NG 这条链还差 YG 两块**：① PU1.1 / PU1.2 的价格与效果（现为占位卡，`cost = Infinity`）；② 后续 NG 点里程碑档位（现只有 1 点这一档）。
-- **Nerf1.2 已接上**：`ADL_infIPGain` 就是无限层的 IP 收益公式（`ADL_infGain` 转发）；无限重置与门槛均已实装，IP 用途仍待 YG。
-- 目前 8 个层是 `type:"none"`，`ng` 已是 `type:"static"`；其余层拿到数值后按机制改成原生 `normal`/`static`/`prestige`。
-- 骨架阶段的占位项（等 YG 给内容后替换）：`winText`、`changelog`。
-- 旧项目的已知问题（NG 第 3 次卡住、PU2.x 无效果、C13 文本占位等）**不属于本项目**——重建后按 YG 新给的机制重新判定。
 
 ## 5. 与旧项目的关系
 
@@ -543,7 +532,7 @@ NG 点只增不减 → 里程碑永久。
 14. **`buyBuyable` / `buyMaxBuyable` 不扣费**：引擎只 `run` 层里的 `buy`/`buyMax`，扣钱、加等级、`buyMax` 的循环数学都要自己写在层里。
 15. **sim 用到新原生函数要补 shim**：`test/sim.js` 没有 `easyAccess.js`，`getBuyableAmount` / `setBuyableAmount` / `addBuyables` / `updateBuyableTemp` 已在 sandbox 里补过；再用别的原生函数（如 `canBuyBuyable`）记得照样补，否则 sim 直接 ReferenceError。
 16. **运算顺序固定 + 不许再包函数**（第 2.0 节 / GLOSSARY 第 5 节）：任一值 = 一个函数 + 三段代码（加减 → 乘除 → 乘方），段内直接写表达式；别把变化项或单步运算抽成 `xxxBonus` / `xxxReduction` 这类子函数。升级效果同样三段。sim 有源码级自检，违规和缺三段标记都会报。
-17. **有两条并行提交**（`a32740f` 主张②③干脆不设函数、公式处直算；`479d64c` 保留函数 + 三段式）。**最终采用后者**，并以 `` 发布；看到「②③ 不设函数」的说法属于废弃方案，以当前 `core.js` 为准。
+17. **有两条并行提交**（`a32740f` 主张②③干脆不设函数、公式处直算；`479d64c` 保留函数 + 三段式）。**最终采用后者**；看到「②③ 不设函数」的说法属于废弃方案，以当前 `core.js` 为准。
 18. **本机 PATH 里没有 `node` / `python` / `git`**：`Get-Command` 拿到的 WindowsApps 别名是空壳，`Test-Path` 为真但执行报「系统找不到指定的路径」。用 6.3 的工具链绝对路径，或直接 `tools\gates.ps1`。
 19. **受限沙箱下浏览器关必失败**：Edge 无头的 mojo 命名管道被拒（`platform_channel.cc:152 … Access denied`），DevTools 端口永不开；换不受限会话再跑，别去改 `verify.mjs`。
 20. **本机 360 主动防御会拦住 `git.exe` 写某个「目录对象」**：`git add` 在 `ADI-Tree-rebuild` 里报
