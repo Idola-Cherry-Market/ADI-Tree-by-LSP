@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.75）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.76）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -51,9 +51,10 @@
 - **门槛**：已购买 PU 数 ≥ 需求数；需求初值 = 已解锁 PU 数（当前 2），每次 NG 后 += 本次新解锁数（NG1 解锁 PU1.1/PU1.2 → 2→4）。价格待定 PU 也计入，所以第二次 NG 目前卡住。
 - **收益**：每次 +1 NG 点（`ADL_NG_GAIN = 1`），`player.ng.points` 只增不减。
 - **重置范围**：除 `stat`/`pu`/`ng`/`auto` 外所有已注册层全清（含反物质层、挑战、无限、复制品、无限挑战），新层自动纳入。`timePlayed`/`maxPoints`/`devSpeed` 天然保留；反物质归 0 后由保底补回；挑战状态置空。
-- **里程碑（1 NG 点，永久）**：① 显示 `inf` / `rep` / `ic`；② Nerf1.1 / Nerf1.2 生效；③ 显示 PU1.1 / PU1.2（占位卡，`cost = Infinity`，不挡 NG 门槛）。
-  - Nerf1.1：AD Basecost × `(5×2^序号)^(0.5+0.5NG点)`（i=维度序号）；Tkspd Basecost × `3^(0.5+0.5NG点)`；另 AD 与 Tickspeed 的**价格购买数 ×1.05**（作用于 pricePcs，不是价格整体）。
+- **里程碑（1 NG 点，永久）**：① 显示 `inf` / `rep` / `ic`；② Nerf1.1 / Nerf1.2 / Nerf1.3 生效；③ 显示 PU1.1 / PU1.2（占位卡，`cost = Infinity`，不挡 NG 门槛）。
+  - Nerf1.1：AD Basecost × `(5×2^序号)^(0.5+0.5NG点)`（i=维度序号）；Tkspd Basecost × `3^(0.5+0.5NG点)`。
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点))`。
+  - Nerf1.3：Tickspeed 与星系的**效果购买数 ×0.9**（作用于 effPcs；Tickspeed 效果指数走 `ADL_tsEffPcs()`，星系效果走 `ADL_gPcs()`）。
 
 ## 4. 无限 `inf`
 

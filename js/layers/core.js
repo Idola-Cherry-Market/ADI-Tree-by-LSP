@@ -98,6 +98,8 @@ function ADL_effPcs(layer, id) {
 	// IC2C：DB/G/TB 有效数量 ×0.25；IC8C：DB 有效数量 × 星系有效数量（星系本身正常）
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADL_ic(2)) v = v.times(0.25)
 	if (layer === "a" && id === 32 && ADL_ic(8)) v = v.times(ADL_effPcs("a", 33))
+	// Nerf1.3：Tickspeed（31）与星系（33）的效果购买数 ×0.9（NG1 里程碑后；作用于 effPcs）
+	if (layer === "a" && (id === 31 || id === 33) && ADL_ngMilestone1()) v = v.times(0.9)
 
 	// —— 第三步：乘方 ——
 	// 暂无
@@ -113,8 +115,6 @@ function ADL_pricePcs(layer, id, rawOverride) {
 	// 暂无
 
 	// —— 第二步：乘除 ——
-	// Nerf1.1：所有反物质维度 + Tickspeed 的价格购买数 ×1.05（NG1 里程碑后；作用于 costPcs，不是把价格整体 ×1.05）
-	if (layer === "a" && ADL_ngMilestone1() && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24) || id === 31)) v = v.times(1.05)
 	// C5C：所有反物质维度的价格购买数 ×1.25（作用于 costPcs，不是把价格整体 ^1.25）
 	if (layer === "a" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24)) && ADL_c(5)) v = v.times(1.25)
 	// IC5C：AD / Tickspeed / DB / TB / G 的价格购买数 ×1.5
@@ -2033,10 +2033,9 @@ function ADL_ngMilestone1() {
 // —— Nerf（削弱）：NG 解锁的反向效果，达成「1 NG 点」里程碑后开始生效 ——
 // 注意：Nerf 编号与 PU 编号是两套东西（Nerf1.1 ≠ PU1.1）。
 
-// Nerf1.1：**AD / Tickspeed 的价格变贵**（两条 Basecost + 一条价格 pcs）
+// Nerf1.1：**AD / Tickspeed 的 Basecost 变大**
 //   AD Basecost'  = Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)，序号 = 维度序号（A1D = 1 … A8D = 8）
 //   Ts Basecost'  = Basecost × 3^(0.5 + 0.5 × NG点)
-//   AD / Ts 价格购买数 ×1.05（实现在 ADL_pricePcs 里，作用于 costPcs）
 //   未达成里程碑 → ×1（= Nerf 未生效，价格与原来完全一致）
 function ADL_nerf11Mult(i) {
 	if (!ADL_ngMilestone1()) return new Decimal(1)
@@ -2063,6 +2062,10 @@ function ADL_nerf11TsMult() {
 //   分母越大 → 指数越小 → 一次无限拿到的 IP 越少（这就是"降低"）
 //   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
 //   由无限层使用：ADL_infGain() → 本函数。
+// Nerf1.3：**Tickspeed / 星系的效果购买数 ×0.9**（NG1 里程碑后）
+//   实现在 ADL_effPcs：layer=a 且 id=31(Tickspeed) 或 id=33(星系) → effPcs ×0.9
+//   Tickspeed 效果指数走 ADL_tsEffPcs()（自己 effPcs + TB），星系效果走 ADL_gPcs()= effPcs("a",33)
+//   未达成里程碑 → ×1（= Nerf 未生效，效果与原来完全一致）
 const ADL_INF_IPGainBase = new Decimal(300)      // 分母底数
 const ADL_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母
 

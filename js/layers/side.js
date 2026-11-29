@@ -184,7 +184,7 @@ addLayer("ng", {
 		11: {
 			requirementDescription: "1 NG 点",
 			effectDescription: "<br>无限（I）/ 复制品（Rep）/ 无限挑战（IC）开始显示<br>" +
-				"Nerf1.1、Nerf1.2 开始生效（效果待定）<br>" +
+				"Nerf1.1、Nerf1.2、Nerf1.3 开始生效<br>" +
 				"PU1.1、PU1.2 开始显示（价格/效果待定）",
 			tooltip: "NG 点是里程碑的解锁条件，里程碑决定新内容是否生效。",
 			done() { return ADL_ngMilestone1() },

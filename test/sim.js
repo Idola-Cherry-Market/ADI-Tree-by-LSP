@@ -604,31 +604,31 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_nerf11Mult(8).sub(new Decimal(5 * Math.pow(2, 8)).pow(1)).abs().lt(1e-3)) {
     fails.push("Nerf1.1 序号 8（NG=1）应为 (5×2^8)^1，实为 " + sandbox.ADL_nerf11Mult(8).toString());
   }
-  // 而且真的乘进了 Basecost：NG=1 时价格 pcs ×1.05 → costpcs = 2×1.05 = 2.1
-// A1D 价格 = 10 × (1e2 × 10^1)^2.1 × 3^((2.1÷7)^2)
+  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 10^1)^2 × 3^((2÷7)^2)
   p.a.buyables[11] = new Decimal(2);
-  const nerfPcs = new Decimal(2).times(1.05);
   const nerfA1 = new Decimal(10)
-    .times(new Decimal(100).times(nerf1).pow(nerfPcs))
-    .times(new Decimal(3).pow(nerfPcs.div(7).pow(2)));
+    .times(new Decimal(100).times(nerf1).pow(2))
+    .times(new Decimal(3).pow(new Decimal(2).div(7).pow(2)));
   if (!sandbox.ADL_A1Dcost().sub(nerfA1).abs().lt(1e-6)) {
     fails.push("Nerf1.1 生效后 A1D 价格应为 " + nerfA1.toString() + "，实为 " + sandbox.ADL_A1Dcost().toString());
   }
   p.a.buyables[11] = new Decimal(0);
-  // Nerf1.1 新增：价格购买数 ×1.05（只作用 AD + Ts，不含 DB/TB/G）
+  // Nerf1.3：Tickspeed / 星系的效果购买数 ×0.9（只作用 id31/id33，NG1 后）
   p.a.buyables[11] = new Decimal(4);
-  p.a.buyables[32] = new Decimal(4);
-  if (!sandbox.ADL_pricePcs("a", 11).sub(4.2).abs().lt(1e-9)) fails.push("Nerf1.1：AD 价格 pcs 应 4×1.05=4.2，实为 " + sandbox.ADL_pricePcs("a", 11).toString());
-  if (!sandbox.ADL_pricePcs("a", 31).sub(0).abs().lt(1e-9)) fails.push("Nerf1.1：Ts 零级价格 pcs 应为 0");
   p.a.buyables[31] = new Decimal(4);
-  if (!sandbox.ADL_pricePcs("a", 31).sub(4.2).abs().lt(1e-9)) fails.push("Nerf1.1：Ts 价格 pcs 应 4×1.05=4.2，实为 " + sandbox.ADL_pricePcs("a", 31).toString());
-  if (!sandbox.ADL_pricePcs("a", 32).sub(4).abs().lt(1e-9)) fails.push("Nerf1.1：DB 价格 pcs 不该 ×1.05");
+  p.a.buyables[33] = new Decimal(4);
+  p.a.buyables[32] = new Decimal(4);
+  if (!sandbox.ADL_effPcs("a", 31).sub(3.6).abs().lt(1e-9)) fails.push("Nerf1.3：Ts 效果 pcs 应 4×0.9=3.6，实为 " + sandbox.ADL_effPcs("a", 31).toString());
+  if (!sandbox.ADL_effPcs("a", 33).sub(3.6).abs().lt(1e-9)) fails.push("Nerf1.3：星系效果 pcs 应 4×0.9=3.6，实为 " + sandbox.ADL_effPcs("a", 33).toString());
+  if (!sandbox.ADL_effPcs("a", 11).sub(4).abs().lt(1e-9)) fails.push("Nerf1.3：AD 效果 pcs 不该 ×0.9");
+  if (!sandbox.ADL_effPcs("a", 32).sub(4).abs().lt(1e-9)) fails.push("Nerf1.3：DB 效果 pcs 不该 ×0.9");
   p.ng.points = new Decimal(0);
-  if (!sandbox.ADL_pricePcs("a", 11).sub(4).abs().lt(1e-9)) fails.push("NG=0 时 AD 价格 pcs 应为 4");
+  if (!sandbox.ADL_effPcs("a", 31).sub(4).abs().lt(1e-9)) fails.push("NG=0 时 Ts 效果 pcs 应为 4");
   p.ng.points = new Decimal(1);
   p.a.buyables[11] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
   p.a.buyables[32] = new Decimal(0);
+  p.a.buyables[33] = new Decimal(0);
   // Tickspeed 的 Basecost 也吃 Nerf1.1：NG=1 时 ×3^1=3（costpcs=1 → 价格比 3 倍）
   if (!sandbox.ADL_nerf11TsMult().sub(3).abs().lt(1e-9)) fails.push("Nerf1.1：Ts Basecost 倍率 NG=1 应为 3，实为 " + sandbox.ADL_nerf11TsMult().toString());
   p.a.buyables[31] = new Decimal(1);
@@ -636,13 +636,7 @@ if (gameLayers.length === 0) {
   p.ng.points = new Decimal(0);
   const tsNerfOff = sandbox.ADL_tsCost().toNumber();
   p.ng.points = new Decimal(1);
-  // NG=1 时 Ts 价格 pcs 也 ×1.05，pcs=1→1.05，Basescale 项跟着变，故用完整期望而非简单 ×3
-  const tsOffPcs = new Decimal(1);
-  const tsOnPcs = new Decimal(1).times(1.05);
-  const tsNerfOffExpect = new Decimal(20).pow(tsOffPcs).times(new Decimal(3).pow(tsOffPcs.div(7).pow(2)));
-  const tsNerfOnExpect = new Decimal(60).pow(tsOnPcs).times(new Decimal(3).pow(tsOnPcs.div(7).pow(2)));
-  if (Math.abs(tsNerfOff / tsNerfOffExpect - 1) > 1e-6) fails.push("NG=0 时 Ts 价格应为 " + tsNerfOffExpect.toString());
-  if (Math.abs(tsNerfOn / tsNerfOnExpect - 1) > 1e-6) fails.push("NG=1 时 Ts 价格应含 Basecost×3 与 pricePcs×1.05，实为 " + tsNerfOn);
+  if (Math.abs(tsNerfOn / tsNerfOff - 3) > 1e-6) fails.push("Nerf1.1 应让 Tkspd 价格 ×3（NG=1、costpcs=1）");
   p.a.buyables[31] = new Decimal(0);
 
   // Nerf1.2：NG=1 时 IP gain = 10^(log10(1e300) ÷ 320)，比 NG=0 时低（= 削弱）
@@ -761,7 +755,8 @@ if (gameLayers.length === 0) {
   // 效果：tb = 4 → 4×4 = 16、10×4^0.75 → 总 +16+10×4^0.75
   const tb4E2 = new Decimal(10).times(new Decimal(4).pow(0.75));
   const tb4Total = new Decimal(16).add(tb4E2);
-  const tsExpTB = new Decimal(2).add(tb4Total);
+  // NG=1 时 Nerf1.3 让 Tickspeed 自己的 effPcs ×0.9（2→1.8），TB 效果不加成这层
+  const tsExpTB = new Decimal(2).times(0.9).add(tb4Total);
   p.a.buyables[34] = new Decimal(4);
   if (!sandbox.ADL_tbEff1().eq(16)) fails.push("TB 第一效果应为 16，实为 " + sandbox.ADL_tbEff1().toString());
   if (!sandbox.ADL_tbEff2().sub(tb4E2).abs().lt(1e-9)) fails.push("TB 第二效果应为 " + tb4E2.toString() + "，实为 " + sandbox.ADL_tbEff2().toString());

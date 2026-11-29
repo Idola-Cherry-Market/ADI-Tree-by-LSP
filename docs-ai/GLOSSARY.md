@@ -31,7 +31,7 @@
 
 - 挑战写 `C<n>`（普通）/ `IC<n>`（无限），禁写 `c13`、`13挑战`。
 - 四种标注不可互换：`C[n]B`（完成奖励，永久）/ `C[n]C`（进行中限制）/ `IC[n]B` / `IC[n]C`。
-- **NG 里程碑 1**（NG Milestone 1 / NG1）：1 NG 点；解锁 `inf`/`rep`/`ic` 显示、Nerf1.1 + Nerf1.2 生效、PU1.1 / PU1.2 显示。
+- **NG 里程碑 1**（NG Milestone 1 / NG1）：1 NG 点；解锁 `inf`/`rep`/`ic` 显示、Nerf1.1 + Nerf1.2 + Nerf1.3 生效、PU1.1 / PU1.2 显示。
 
 | 中文名 | 英文名 | 简称 | 层 | 清什么（口径级） | 收益 / 花费 |
 |---|---|---|---|---|---|
@@ -61,8 +61,9 @@
 
 | 编号 | 生效条件 | 对象 / 公式 |
 |---|---|---|
-| Nerf1.1 | 1 NG 点里程碑 | AD Basecost ×`(5×2^序号)^(0.5+0.5NG点)`（`ADL_nerf11Mult(i)`）；Tkspd Basecost ×`3^(0.5+0.5NG点)`（`ADL_nerf11TsMult()`）；AD / Tickspeed 价格购买数 ×1.05（`ADL_pricePcs`）；未达成 ×1 |
+| Nerf1.1 | 1 NG 点里程碑 | AD Basecost ×`(5×2^序号)^(0.5+0.5NG点)`（`ADL_nerf11Mult(i)`）；Tkspd Basecost ×`3^(0.5+0.5NG点)`（`ADL_nerf11TsMult()`）；未达成 ×1 |
 | Nerf1.2 | 1 NG 点里程碑（NG=0 自动退化为原式） | IP gain = `10^(log10(当前反物质) ÷ (300+20×NG点))`（`ADL_infIPGain()`） |
+| Nerf1.3 | 1 NG 点里程碑 | Tickspeed（id31）与星系（id33）的**效果购买数 ×0.9**（`ADL_effPcs`，作用于 effPcs）；未达成 ×1 |
 
 Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只改 core.js 对应函数体并接进目标公式。
 
