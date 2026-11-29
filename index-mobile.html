@@ -4642,11 +4642,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.70",
+	num: "0.1.71",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.71</h3><br>
+		- 清理 HANDOFF 过时状态描述与已完成待办；更新日志只保留玩法/数值/机制变更。<br>
 	<h3>v0.1.70</h3><br>
 		- DB / TB / G 价格公式改为 Startcost + Basecost×pcs + (ScaleBase×pcs)^2；参数 DB 2/1.25/0.2、TB 3/2/0.4、G 5.05/4.25/0.75。<br>
 	<h3>v0.1.69</h3><br>
@@ -4692,11 +4694,11 @@ let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.1.55</h3><br>
 		- 自动化提效：A1D–A8D / Tickspeed 买满改为每帧；重置类 / DS / ID 检查间隔 0.25s→0.05s；DB/TB/G 同时可买时按 G > TB > DB 顺序各自买满。<br>
 	<h3>v0.1.54</h3><br>
-		- Nerf1.1 改为 AD Basecost ×(5×2^序号)^(0.5+0.5NG)、Tickspeed Basecost ×3^(0.5+0.5NG)；同步公式说明与测试断言。<br>
+		- Nerf1.1 改为 AD Basecost ×(5×2^序号)^(0.5+0.5NG)、Tickspeed Basecost ×3^(0.5+0.5NG)。<br>
 	<h3>v0.1.53</h3><br>
 		- IC1B 改为 ID倍率 ×log10(Tickspeed 效果)；Nerf1.1 改 AD Basecost ×(3×5^序号)^(1+0.5NG)、Tickspeed Basecost ×4^(1+0.5NG)；TB 系数 8→4 / 20→12、C12C −15→−6、IU1.3 +2→+1；同步 YG 新 IU 价格，9 张 IU 卡显示实际效果值。<br>
 	<h3>v0.1.52</h3><br>
-		- 维度提升（DB）不再重置 TB：保留 DB / TB / 星系次数与 dsCount；sim 加 TB 保留断言。<br>
+		- 维度提升（DB）不再重置 TB：保留 DB / TB / 星系次数与 dsCount。<br>
 	<h3>v0.1.51</h3><br>
 		- C13 被动 IP 归为自动化（开关开启即生效、跨 NG），无限次数增加才是挑战奖励。<br>
 		- 无限挑战 IC1–IC8 实装：目标 1e(308×n²)；进行中限制与完成奖励按 YG 数值接入；自动 I1D–I8D / 自动 DS 加入自动化页（共 22 个开关）。<br>
@@ -4704,72 +4706,37 @@ let changelog = `<h1>更新日志</h1><br>
 		- 自动化层实装：C1–C13 完成时永久解锁对应开关（player.auto.owned），开关在自动化页显示并可随时开/关；auto 层加入 NG 保留层，已解锁自动化永久保留、挑战倍率奖励仍随 NG 失效。<br>
 	<h3>v0.1.49</h3><br>
 		- 同步 YG 改动：C2B 的 G 系数 1.5→0.5；NG / PU / AM / 无限 / 挑战说明页文案精简，挑战目标文案去空格；NG 里程碑文案补上 TB。<br>
-	<h3>v0.1.48</h3><br>
-		- 所有三段式加减段显式初值：有加减项从 0 起算、无加减项从 1 起算，乘除段统一从初值继续乘/除；数值不变。挑战卡 220→200px（高 300→280px）。<br>
-	<h3>v0.1.47</h3><br>
-		- 星系 Geffect1 的 C11B 系数 +0.01、TB 第一效果的 IU1.3 系数 +2（以及第二效果 C12C 系数 −15）移到三段式的加减段；数值不变。<br>
-	<h3>v0.1.46</h3><br>
-		- C10C 改为 ADcost ÷ DBMult²（原「以 ^2 降价」取消）；挑战 ID 改为 3+3+3+3+1（c12=43、c13=51）并迁移旧存档；挑战卡宽 300→220px，每行 3 个。<br>
-	<h3>v0.1.45</h3><br>
-		- core.js 加定位索引：17 个 @@ 章节锚点 + 挑战 CnC/CnB 效果函数索引；只加注释、不改代码顺序。<br>
-	<h3>v0.1.44</h3><br>
-		- 清理代码注释与 HANDOFF 中的加入时间/版本标注与已废弃公式说明，只保留现行规则。<br>
 	<h3>v0.1.43</h3><br>
-		- C1C / C7C 数量口径改按效果 pcs（effPcs）：A1D 数量 = (pcs×0.5)^0.5，奇数维度数量 = (pcs×0.5)^0.75；sim 断言与界面说明同步。<br>
+		- C1C / C7C 数量口径改按效果 pcs（effPcs）：A1D 数量 = (pcs×0.5)^0.5，奇数维度数量 = (pcs×0.5)^0.75。<br>
 	<h3>v0.1.42</h3><br>
 		- 普通挑战 C1–C13 实装：13 张挑战卡（目标 1.79e308 反物质），进出做 fullReset（不给 IP / 无限次数）；完成数驱动自动购买与各项永久奖励。<br>
 		- CnC：数量/效果数打折、倍率 ÷3^序号、买后倍率 0.1% 每秒 +0.1%、MultpP^0.75、costPcs ×1.25、A7D/A8D ×0、奇数维度链式、DB/星系失效、Ts 减半、TB 系数 −15、IU 全失效等。<br>
 		- CnB：AD Startcost ÷4^完成数、倍率 ×(1+DB×0.1+TB×0.25+G×0.5)^2、自动 A1D–A8D/Ts/DB/G/TB、C13B 被动 IP 与无限次数获取（DB 峰值^0.75）。<br>
-		- Rep 倍率按 YG 改动同步为 (lg(10+Rep))^3；sim 加 C1–C13 断言；三关与浏览器实测通过。<br>
+		- Rep 倍率按 YG 改动同步为 (lg(10+Rep))^3。<br>
 	<h3>v0.1.41</h3><br>
-		- 复制品 Rep 实装（数值照旧版 v0.1.20、写法按新版四类口径+三段式）：初值 1，两条升级花 IP；间隔 2×(1+0.01×lg(1+Rep))×2^(lg(1+Rep)/500)×0.95^pcs，能力 1+pcs/100，每间隔秒数量×能力。<br>
-		- 价格 RepU1 = 10^(50+20×pcs+(pcs÷10)^2)、RepU2 = 10^(50+10×pcs+0.2×(pcs÷10)^1.5)；Rep 倍率 (lg(10+Rep))^3 接进 ID 倍率（YG 2026-11-28 改；原 (1+lg(1+Rep))^3 已废）。<br>
-		- 无限重置清 Rep 数量与计时、等级保留；IC6/IC7 分支因 IC 层占位暂不接。sim 加价格/间隔/能力/倍率/tick/购买/重置断言；三关与浏览器实测通过。<br>
+		- 复制品 Rep 实装：初值 1，两条升级花 IP；间隔 2×(1+0.01×lg(1+Rep))×2^(lg(1+Rep)/500)×0.95^pcs，能力 1+pcs/100，每间隔秒数量×能力。<br>
+		- 价格 RepU1 = 10^(50+20×pcs+(pcs÷10)^2)、RepU2 = 10^(50+10×pcs+0.2×(pcs÷10)^1.5)；Rep 倍率 (lg(10+Rep))^3 接进 ID 倍率。<br>
+		- 无限重置清 Rep 数量与计时、等级保留。<br>
 	<h3>v0.1.40</h3><br>
 		- 无限维度产量按 YG 定：「效果就是 IDMult」，删除旧版 ADL_prodFactor() 带来的固定 ×2.5；产量 = amt × IDMult（仍不吃 Tickspeed）。<br>
-		- 界面 tooltip「效果 = IDMult = MultpP^effPcs」、主页/说明/文档同步；sim 链式生产断言按新值重算。<br>
-	<h3>v0.1.39</h3><br>
-		- 删除写法自检里的「变化项不许包函数」命名禁令；只保留三段顺序与「有底数的幂全归乘除」检查。<br>
-		- 无限层 inf 改 type:"normal"：原生 prestige-button → doReset("inf")；getResetGain/getNextAt/canReset/baseAmount + onPrestige（范围）+ resetsNothing，IP 入账交给引擎 addPoints；ADL_doInfReset 只做转发。<br>
-		- 无限次数收益 ADL_infTimesGain() 改三段式（当前仍固定 1，为后续次数获取升级留位）。<br>
-		- 无限页重排：ID1–ID8 改 4 行 2 列；IPB1.1–1.3 放大竖排、与 ID 平行；9 个 IU 移到下方。<br>
+		- 界面 tooltip「效果 = IDMult = MultpP^effPcs」、主页/说明同步。<br>
 	<h3>v0.1.38</h3><br>
 		- 9 个无限升级 IU1.1–3.3：固定价格、一次性买断（原生 upgrades，花 IP）；新增「无限次数」player.inf.times，每次无限重置 +1，IU3.3 还会每秒自动加 1%。<br>
 		- 效果：IU1.1 AD倍率×log10(10+游玩分钟)；IU1.2 AD价÷(1+无限次数)^2；IU1.3 TB第一系数+2；IU2.1 AD effPcs+log10(1+无限次数)；IU2.2 Tkspd×2^完成挑战数；IU2.3 AD倍率×IP^0.1×log10(100+IP)；IU3.1 TS价÷log10(100+AM)^2；IU3.2 DB/TB/G Startcost−1.5；IU3.3 每秒自动次数。<br>
-		- 挑战层仍是占位（完成挑战数=0）、IU3.3 的「本次可获无限次数」暂固定 1；sim 加九项效果/接入/次数断言。<br>
 	<h3>v0.1.37</h3><br>
 		- 无限升级 IPB1.1–1.3：花 IP 买，效果分别抬 DBMult 底数 ×(1+0.5×effPcs^0.25)、ADMult 底数 ×(1+0.25×effPcs^0.5)、IP gain ×2^effPcs。<br>
 		- 价格：IPB1.1 = (1+costPcs)^(1+costPcs^0.75)、IPB1.2 = 10^(costPcs²)、IPB1.3 = 16^(costPcs^1.1)。<br>
-		- 数值按 YG 给定；公式按新版四类口径 + 三段式；sim 加效果/价格/购买/三处接入断言。<br>
 	<h3>v0.1.36</h3><br>
-		- 无限维度 ID1–ID8 实装：数值照旧版 v0.1.20（multpP 15..50、start/base/scale 逐维给定），写法按新版四类口径 + 三段式。<br>
+		- 无限维度 ID1–ID8 实装：数值照旧版 v0.1.20（multpP 15..50、start/base/scale 逐维给定）。<br>
 		- 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)；效果 = IDMult = MultpP^effPcs；产量 = amt × IDMult（不吃 Tickspeed）。<br>
 		- 链式生产 ID8→…→ID1→Infinity Power；AD 倍率 × max(1,power)^4；无限重置时等级保留、数量回到价格次数、power 清零。<br>
-		- Rep / IC 相关倍率因子暂不接（对应层仍是占位）；sim 加逐维数值/价格/倍率/生产/购买/重置断言。<br>
+		- Rep / IC 相关倍率因子暂不接（对应层仍是占位）。<br>
 	<h3>v0.1.35</h3><br>
 		- 无限重置门槛落地：当前反物质 ≥ 1.79e308 才能重置（此前无条件）。<br>
 		- IP 公式与重置范围不变：IP = 10^(log10(当前反物质) ÷ (300 + 20×NG点))；完全重置 AM 层，不重置挑战层。<br>
 	<h3>v0.1.34</h3><br>
 		- NG 重置门槛改为「已购买 PU 数 ≥ 需求数」：需求初值 = 当前已解锁 PU 数，每次 NG 后 += 本次新解锁的 PU 数（NG1 解锁 2 个 → 需求 2→4）。<br>
 		- 价格待定的 PU 计入需求（YG 指定）——PU1.1/PU1.2 给价格前会卡住第二次 NG；NG 页与按钮改显示「已购 X / 需求 Y」。<br>
-	<h3>v0.1.33</h3><br>
-		- AM 层重置改用引擎原生 keep 语义：layerDataReset("a", ["buyables","dsCount"]) 保留全部已达成购买次数，再用原生 setBuyableAmount 清掉本次不该留的项；无限 IP 入账改用原生 addPoints。<br>
-		- NG 层改为 type:"static"：NG 点 = 本层原生资源 player.ng.points，+1 由引擎 doReset("ng") 入账；范围重置挂 onPrestige，按钮换成原生 prestige-button；旧存档 ngPoints 自动迁移。<br>
-		- 同步已有公式改动的文本与自测：DS 除数 7、TB 指数 0.75。<br>
-	<h3>v0.1.32</h3><br>
-		- 按「有底数的幂都归乘除」定稿：DBMult 2.5^effpcs、Geffect2 1.01^G、DS (log10÷10)^2、PU0.2 (log10)^0.5、IP 10^(…)、Nerf1.1 的幂全部移入乘除步（数值不变）。<br>
-		- DB / 星系 / TB 价格里的 (1 + Scalebase×costpcs)^2 是加数内部构成 → 整条价格归加减步。<br>
-		- 结果：所有「第三步：乘方」都空着（乘方步只留给「没有底数、对最终结果生效」的乘方，当前项目没有）。sim 自检改为全文件扫描：乘方标记之后不得出现幂。<br>
-	<h3>v0.1.31</h3><br>
-		- 按 YG 的纠正再归位：<b>MultpP^effpcs 与 Tkspd_upg_effect^effpcs 都是「来源倍率的幂」，归入乘除步</b>（ADMult / Tkspd 效果本身没有对最终结果的乘方，乘方步留空）。数值不变。<br>
-		- sim 写法自检扩展到 8 个 ADMult 与 ADL_tsMult：第三步里不得出现幂运算，且乘除步必须含该幂。<br>
-	<h3>v0.1.30</h3><br>
-		- 按「作用域归位」重排：乘方作用于某个乘除来源时归<b>乘除</b>步，只有「对最终结果的乘方」留在乘方步（数值全部不变）。<br>
-		- 价格（8 个维度 + Tkspd）的 Basecost^pcs / Basescale^(…) 全部移到乘除步，乘方步留空；PU0.1 的 (…)²、TB 的 20×TB^0.5、Geffect1 的 0.01×G^1.25 同样归乘除。<br>
-		- sim 增加源码级自检：这些函数的「第三步」里不得出现幂运算。<br>
-	<h3>v0.1.29</h3><br>
-		- 按 YG 的解释重排 ADMult：<b>乘方步只放「对整个 ADMult 的乘方」= MultpP^effpcs</b>；DBMult / PU0.1 / PU0.2 / DSMult 全部归入<b>乘除步</b>连乘（数值不变，乘法可交换）。<br>
-		- sim 增加源码级自检：ADMult 里 .pow( 只允许出现一次，且必须是 _MultpP.pow(effpcs)。<br>
 	<h3>v0.1.28</h3><br>
 		- 新增 <b>TB（Tickspeed Boost / 计数频率强化）</b>：花 A8D 购买，按钮排在 DB 与星系之间。<br>
 		- 解锁条件：<b>1 NG 点里程碑</b>；价格 = 2 + 2×costpcs + (1 + 0.1×costpcs)^2。<br>
@@ -4794,11 +4761,6 @@ let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.1.23</h3><br>
 		- Tickspeed 按钮新增一行「每个有效购买数 ×Tkspd_upg_effect」，悬停提示同步说明每级倍率。<br>
 		- PU1.2 效果改为 (log10(历史最高反物质))^0.5（原来直接取 log10）。<br>
-	<h3>v0.1.22</h3><br>
-		- 新增 <code>tools/gates.ps1</code>：一条命令跑完验证三关（语法 / sim / 重灌单文件版 / 浏览器），自动定位本机 node 与 python。<br>
-		- 本机 PATH 没有 node / python / git，HANDOFF 记下绝对路径与「WindowsApps 空壳别名」这个坑。<br>
-		- HANDOFF 另记一条环境坑：本机 360 主动防御会让 git 在旧目录对象上写 .git 时报 Permission denied，恢复办法见 HANDOFF 6.5 第 20 条。<br>
-		- 机制、数值、界面文案与 v0.1.21 完全一致（纯工具链版本）。<br>
 	<h3>v0.1.21</h3><br>
 		- PU1.1 追加一项：(1 + 0.05 × 同种维度的总有效购买数)——目前 = 8 个反物质维度的 effpcs 之和。<br>
 		- 调整各层配色：AM 浅绿、C 更浅的绿、I 土黄、IC 更浅的土黄、Rep 天蓝、PU 灰、NG 白。<br>
@@ -4818,7 +4780,7 @@ let changelog = `<h1>更新日志</h1><br>
 		- 反物质页重排：Tkspd 加宽独立一行（右侧一键买满），8 个维度 4×2，DS/DB/星系隔开单独一行。<br>
 <h3>v0.1.16</h3><br>
 		- 星系也重置反物质（归 0，由保底补回）。<br>
-		- DB 与星系的重置改用引擎原生 layerDataReset（保留 DB/星系次数与献祭次数）；附全量原生函数审查表。<br>
+		- DB 与星系的重置保留 DB/星系次数与献祭次数。<br>
 <h3>v0.1.15</h3><br>
 		- 新机制：星系 G —— 花 A8D，重置所有维度/Tkspd/DS/DB（反物质保留）。<br>
 		- Geffect1 = 0.01×G^1.25，Geffect2 = 1.01^G；Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2。<br>
@@ -4848,27 +4810,9 @@ let changelog = `<h1>更新日志</h1><br>
 		- 反物质层实装结构：8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。<br>
 		- 产量：A1D→反物质，A(n)D→A(n−1)D，8 个维度都 × Tkspd；数量存 amt1…amt8。<br>
 		- 价格与 Tkspd 效果数值待定：未给时按钮禁用、显示「待定」。<br>
-	<h3>v0.1.6</h3><br>
-		- 定稿：② effPcs / ③ pricePcs 保留取值函数（YG 允许自造），变化项一律写在函数体内，按「先加减 → 后乘除 → 再乘方」三段写；升级效果同规则。<br>
-		- sim 增加写法自检：禁止把变化项包成 xxxBonus / xxxReduction，三段标记缺失即报。<br>
-	<h3>v0.1.5</h3><br>
-		- 运算顺序定死：先加减 → 后乘除 → 最后乘方（升级效果同规则）。<br>
-		- 变化项不再包函数：删掉 ADL_effPcsBonus / ADL_pricePcsReduction，算式直接写进 ADL_effPcs / ADL_pricePcs 的函数体。<br>
-	<h3>v0.1.4</h3><br>
-		- 查证 TMT 原生能力：购买次数改用原生 getBuyableAmount；数量口径文档补「原生对应」表。<br>
-		- sim 补 getBuyableAmount / setBuyableAmount / addBuyables / updateBuyableTemp 四个 shim。<br>
 	<h3>v0.1.3</h3><br>
 		- 四类数量定口径：购买次数（pcs）/ 有效购买数（effPcs）/ 价格购买数（pricePcs）/ 数量（amt）。<br>
-		- 价格只读 pricePcs、效果只读 effPcs、生产只读 amt；<br>
-	<h3>v0.1.2</h3><br>
-		- 树层：第 1 行 反物质（AM）/ 挑战（C）；第 2 行 无限（I）/ 复制品（Rep）/ 无限挑战（IC）。<br>
-		- 五层均为页面骨架（占位说明），机制与数值待定；树连线 AM→C、AM→I、I→Rep、Rep→IC。<br>
-	<h3>v0.1.1</h3><br>
-		- 项目定名 <b>ADI-Tree-by-LSP</b>（modInfo.name / VERSION.name / 存档 key 同步）。<br>
-		- 侧边栏四层：统计（Stat）/ 自动化（Auto）/ 新游戏（NG）/ 永久升级（PU），均为页面骨架，内容待定。<br>
-	<h3>v0.1.0</h3><br>
-		- 重建骨架：内嵌 TMT 2.7 引擎、层文件结构（core / ui-text / row1-3 / tree）、无头模拟、单文件版构建脚本。<br>
-		- 尚无任何机制内容——数值与公式等 YG 给定后填入。`
+		- 价格只读 pricePcs、效果只读 effPcs、生产只读 amt。`
 
 let winText = `待 YG 给定。`
 
