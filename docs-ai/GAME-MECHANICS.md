@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.87）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.88）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -83,7 +83,7 @@
 
 | 编号 | 效果 | 价格 | 接入点 |
 |---|---|---|---|
-| IPB1.1 | DBMult 底数 × `(1 + 0.25×effPcs^0.75)` | `6^(1+costPcs)` | `ADL_dbMult()` |
+| IPB1.1 | DBMult 底数 × `(1 + 0.2×effPcs^0.75)` | `6^(1+costPcs)` | `ADL_dbMult()` |
 | IPB1.2 | ADMult 底数 × `(1 + 0.15×effPcs)` | `10^(costPcs²)` | 8 个 `ADL_A<n>Dmult()` |
 | IPB1.3 | IP gain × `2^effPcs` | `16^(costPcs^1.1)` | `ADL_infIPGain()` |
 
@@ -138,7 +138,7 @@ IC1–IC8：目标 `10^(308×n²)`，进出 fullReset；IC1C 同时生效 C1/C2/
 | IC2 | 只能自动献祭，间隔 `0.2×max(1,DS次数)` 秒；DS 倍率 ×`A1D^0.25`；DB/TB/G 有效数 ×0.25 | 自动 I2D/DS；DS 倍率 ×`A1D^0.02`；DS 不重置 |
 | IC3 | Ts 有效数 ^0.75；Ts 效果 ×`1.1^G` | 自动 I3D；星系第二效果底数 +0.005 |
 | IC4 | ADMult ^0.75 | 自动 I4D；ADMult ^1.05 |
-| IC5 | AD/Ts/DB/TB/G 价格 pcs ×1.5 | 自动 I5D；DB/TB/G 的效果 pcs ×1.05 |
+| IC5 | DB/TB/G 价格 pcs ×1.5 | 自动 I5D；DB/TB/G 的效果 pcs ×1.05 |
 | IC6 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I6D；复制品不被无限重置 |
 | IC7 | 复制品升级效果 pcs = 10；Rep 因子改为除数 | 自动 I7D；复制速度 ×`(Ts有效数量^0.25)` |
 | IC8 | ID 倍率 ×0；DB 有效数 = 星系有效数 | 自动 I8D；Power 指数 +0.5 |

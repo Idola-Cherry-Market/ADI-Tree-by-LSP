@@ -154,7 +154,7 @@ addLayer("inf", {
 			// 竖向排列、稍大于 ID 卡（150×134），三张合计高度与 ID 四行大致平行
 			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () {
-				return "效果：DBMult 的底数 × (1 + 0.25 × effPcs^0.75)<br>" +
+				return "效果：DBMult 的底数 × (1 + 0.2 × effPcs^0.75)<br>" +
 					"价格 = 6^(1 + costPcs)<br>" +
 					"DBMult = (DBMultpP × 本效果)^effPcs"
 			},
@@ -388,7 +388,7 @@ addLayer("inf", {
 						"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
 						"—— NG 点越多，同一次无限拿到的 IP 越少（Nerf1.2）。<br>" +
 						"<b>无限升级 IU</b>：9 个固定价格一次性买断，详见「说明」页与悬停提示；IU2.1 直接加 AD 的 effPcs，IU3.3 每秒自动获得无限次数。<br>" +
-						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.25×effPcs^0.75)、价格 6^(1+costPcs)；" +
+						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.2×effPcs^0.75)、价格 6^(1+costPcs)；" +
 						"IPB1.2 底数 ×(1+0.15×effPcs)、价格 10^(costPcs²)；IPB1.3 IP gain ×2^effPcs、价格 16^(costPcs^1.1)。<br>" +
 						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)；" +
 						"IDmult = MultpP^effPcs；产量 = amt × IDmult；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^2.5）。" +

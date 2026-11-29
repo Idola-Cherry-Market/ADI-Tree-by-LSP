@@ -117,8 +117,8 @@ function ADL_pricePcs(layer, id, rawOverride) {
 	// —— 第二步：乘除 ——
 	// C5C：所有反物质维度的价格购买数 ×1.25（作用于 costPcs，不是把价格整体 ^1.25）
 	if (layer === "a" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24)) && ADL_c(5)) v = v.times(1.25)
-	// IC5C：AD / Tickspeed / DB / TB / G 的价格购买数 ×1.5
-	if (layer === "a" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24) || (id >= 31 && id <= 34)) && ADL_ic(5)) v = v.times(1.5)
+	// IC5C：DB / TB / G 的价格购买数 ×1.5
+	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADL_ic(5)) v = v.times(1.5)
 	// Nerf1.3：星系（33）的价格购买数 ×1.11（NG1 里程碑后；作用于 costPcs）
 	if (layer === "a" && id === 33 && ADL_ngMilestone1()) v = v.times(1.11)
 
@@ -155,7 +155,7 @@ const ADL_IC_INFO = {
 	12: { name: "IC2", desc: "只能自动献祭，间隔 0.2×DS次数 秒；DS倍率 ×A1D^0.25；DB/TB/G 有效数量 ×0.25", reward: "自动 I2D / 自动 DS；DS倍率 ×A1D^0.02；DS 不重置任何东西" },
 	13: { name: "IC3", desc: "Tickspeed 有效数量^0.75；Tickspeed upg 效果 ×1.1^G", reward: "自动 I3D；星系第二效果的底数 +0.005" },
 	21: { name: "IC4", desc: "ADMult^0.75", reward: "自动 I4D；ADMult^1.05" },
-	22: { name: "IC5", desc: "AD / Tickspeed upg / DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
+	22: { name: "IC5", desc: "DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
 	23: { name: "IC6", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I6D；复制器不被无限重置" },
 	31: { name: "IC7", desc: "复制品两个升级的效果 pcs=10；Rep 效果改为降低 IDMult", reward: "自动 I7D；复制速度 ×(Tickspeed 有效数量^0.25)" },
 	32: { name: "IC8", desc: "ID 倍率 ×0；DB 效果数量 ×星系效果数量（星系数量正常）", reward: "自动 I8D；Infinity Power 效果 +0.5" },
@@ -2705,7 +2705,7 @@ function ADL_buyRep(id) {
 // 无限升级 / Infinity Buyable / IPB1.1–1.3
 //   · 花 IP 购买，buyable id 11 / 12 / 13（inf 层已无 clickable，重置按钮走原生 prestige-button）
 //   · 四类口径：pricePcs = ADL_pricePcs("inf", id)；effPcs = ADL_effPcs("inf", id)
-//   · IPB1.1：DBMult 的**底数** × (1 + 0.25 × effPcs^0.75)
+//   · IPB1.1：DBMult 的**底数** × (1 + 0.2 × effPcs^0.75)
 //   · IPB1.2：ADMult 的**底数** × (1 + 0.15 × effPcs)
 //   · IPB1.3：IP gain × 2^effPcs
 // ============================================================
@@ -2713,7 +2713,7 @@ function ADL_buyRep(id) {
 const ADL_IPB11_ID = 11
 const ADL_IPB12_ID = 12
 const ADL_IPB13_ID = 13
-const ADL_IPB11_Coef = new Decimal(0.25)
+const ADL_IPB11_Coef = new Decimal(0.2)
 const ADL_IPB11_Exp = new Decimal(0.75)
 const ADL_IPB12_Coef = new Decimal(0.15)
 const ADL_IPB12_Exp = new Decimal(1)   // 线性：effPcs^1 = effPcs
@@ -2721,7 +2721,7 @@ const ADL_IPB13_Base = new Decimal(2)
 const ADL_IPB13_PriceBase = new Decimal(16)
 const ADL_IPB13_PriceExp = new Decimal(1.1)
 
-// IPB1.1 效果 = 1 + 0.25 × effPcs^0.75（DBMult 底数的倍率）
+// IPB1.1 效果 = 1 + 0.2 × effPcs^0.75（DBMult 底数的倍率）
 function ADL_ipb11Effect() {
 	const effPcs = ADL_effPcs("inf", ADL_IPB11_ID)
 
