@@ -136,8 +136,8 @@ addLayer("inf", {
 			currencyDisplayName: "IP",
 		},
 		32: {
-			title: "IU3.2 起始降价",
-			description: function () { return "DB / TB / G 的 Startcost − 1.5<br><i>当前：" + format(ADL_iu32StartCut()) + "</i>" },
+			title: "IU3.2 有效数量强化",
+			description: function () { return "DB / TB / G 的有效数量 + 0.1×(log10(IP))^0.25<br><i>当前：+" + format(ADL_iu32Effect()) + "</i>" },
 			cost: ADL_IU32_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
