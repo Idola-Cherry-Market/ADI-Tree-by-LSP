@@ -4642,11 +4642,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.67",
+	num: "0.1.68",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.68</h3><br>
+		- 修复：免费模式下 AD / Tickspeed 按钮价格改为与实际购买同源（原先多显示一级）。<br>
+		- TB 第二效果指数 0.5 → 0.75（系数 10 不变）。<br>
 	<h3>v0.1.67</h3><br>
 		- 星系价格 Startcost 5→4.5 / Basecost 3→3.5。<br>
 		- TB 第二效果 12×TB^0.75 → 10×TB^0.5（C12C 的 −6 不变）。<br>
@@ -5904,18 +5907,14 @@ function ADL_freeMaxPcs(costAt, curPcs) {
 	return lo
 }
 
-// 免费模式下，按钮「价格」一行显示「当前购买 pcs + 1」对应的价格（下一次单买的价格）。
-// 非免费模式照常返回 cost(当前 pcs)。免费模式不扣费，价格仅作参考。
+// 按钮「价格」一行：免费与非免费都与实际购买同源 —— ADL_dimCost(i) / ADL_tsCost() 本身
+// 就是「买下一级」的价格（pricePcs = 当前 pcs，buyOnce 用同一个值扣费/判定）。
+// 注意不要再 +1：曾按「当前 pcs + 1」显示，比实际购买价格贵一级，造成显示与实际不符。免费模式不扣费，价格仅作参考。
 function ADL_displayDimCost(i) {
-	const cost = ADL_dimCost(i)
-	if (cost === null || !ADL_amFreeBuy()) return cost
-	const id = ADL_dimBuyableId(i)
-	const next = ADL_pcs("a", id).toNumber() + 1
-	return ADL_dimCost(i, next)
+	return ADL_dimCost(i)
 }
 function ADL_displayTsCost() {
-	if (!ADL_amFreeBuy()) return ADL_tsCost()
-	return ADL_tsCost(ADL_tsPcs().toNumber() + 1)
+	return ADL_tsCost()
 }
 
 // refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
@@ -6537,7 +6536,7 @@ function ADL_buyG() {
 //   · **会被星系（G）重置**（G 的重置范围含 TB）
 //   · **没有 MultpP**；效果直接加在「Tkspd 的有效购买数」上：
 //       第一效果 = 4 × TB 有效购买数
-//       第二效果 = 10 × (TB 有效购买数)^0.5
+//       第二效果 = 10 × (TB 有效购买数)^0.75
 //       Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd 有效购买数 + 第一效果 + 第二效果)
 // ============================================================
 
@@ -6547,7 +6546,7 @@ const ADL_TB_Basecost = new Decimal(2)
 const ADL_TB_Scalebase = new Decimal(0.2)
 const ADL_TB_Eff1Coef = new Decimal(4)     // 第一效果系数
 const ADL_TB_Eff2Coef = new Decimal(10)    // 第二效果系数
-const ADL_TB_Eff2Exp = new Decimal(0.5)    // 第二效果的指数
+const ADL_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数
 
 function ADL_tbPcs() {
 	return ADL_pcs("a", ADL_TB_BUYABLE_ID)
@@ -6590,7 +6589,7 @@ function ADL_tbEff1() {
 	return v
 }
 
-// 第二效果 = 10 × (TB 有效购买数)^0.5
+// 第二效果 = 10 × (TB 有效购买数)^0.75
 function ADL_tbEff2() {
 	const tb = ADL_tbEffPcs()
 
@@ -6598,7 +6597,7 @@ function ADL_tbEff2() {
 	let v = new Decimal(1)
 	let coef = ADL_TB_Eff2Coef.sub(ADL_c(12) ? 6 : 0)   // C12C：系数 −6
 
-	// —— 第二步：乘除（TB^0.5 是「作用于该因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（TB^0.75 是「作用于该因子的乘方」→ 归乘除）——
 	v = v.times(coef.times(tb.pow(ADL_TB_Eff2Exp)))
 
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
@@ -8065,7 +8064,7 @@ function ADL_ui_text_a() {
 		"A[n]Dcost = Startcost × (Basecost × Nerf1.1倍率)^costpcs × Basescale^((costpcs ÷ 8)^2)<br>" +
 		"Nerf1.1倍率 = AD (5 × 2^序号)^(0.5 + 0.5 × NG点)、Tickspeed 3^(0.5 + 0.5 × NG点)（里程碑后生效，未生效 = ×1）<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
-		"<b>反物质超过 1.79e308 后，购买 AD 与 Tickspeed 不再消耗反物质</b>（等于门槛时仍照常扣费；对应反物质层的「免费购买」里程碑）。<b>免费只免花费，不免价格门槛</b>：仍需反物质 ≥ 价格才能买，反物质不足时按钮变灰、一键买满停在买得起的最高等级；按钮价格显示的是<b>当前购买数 + 1</b>对应的价格（下一次单买的价格，仅供参照）。<br><br>" +
+		"<b>反物质超过 1.79e308 后，购买 AD 与 Tickspeed 不再消耗反物质</b>（等于门槛时仍照常扣费；对应反物质层的「免费购买」里程碑）。<b>免费只免花费，不免价格门槛</b>：仍需反物质 ≥ 价格才能买，反物质不足时按钮变灰、一键买满停在买得起的最高等级；按钮价格显示的就是<b>下一次购买的实际价格</b>（与购买判定同源，仅供参照）。<br><br>" +
 		"<b>维度提升（DB）</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +
 		"重置维度 / Tkspd / DS / 反物质；保留 DB / TB / 星系次数<br>" +
@@ -8077,7 +8076,7 @@ function ADL_ui_text_a() {
 		"重置：<b>DB 及 DB 之前</b><br>" +
 		"会被<b>星系</b>重置<br>" +
 		"　第一效果 = 4 × TB有效购买数<br>" +
-		"　第二效果 = 10 × (TB有效购买数)^0.5<br>" +
+		"　第二效果 = 10 × (TB有效购买数)^0.75<br>" +
 		"　按钮上显示两者之和（总效果）<br><br>" +
 		"<b>星系（G）</b><br>" +
 		"花费：A8D；重置之前所有内容（含 TB）<br>" +
@@ -8679,7 +8678,7 @@ addLayer("a", {
 					"会被星系重置<br>" +
 					"TBcost = 2 + 2 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
 					"第一效果：Tkspd 有效数量 +4 × TB 有效数量<br>" +
-					"第二效果：Tkspd 有效数量 +10 × TB 有效数量^0.5<br>" +
+					"第二效果：Tkspd 有效数量 +10 × TB 有效数量^0.75<br>" +
 					"已买 " + formatWhole(ADL_tbPcs()) + " 次"
 			},
 			cost: function () { return ADL_tbCost() },

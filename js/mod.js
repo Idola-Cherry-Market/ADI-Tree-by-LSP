@@ -27,11 +27,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.67",
+	num: "0.1.68",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.68</h3><br>
+		- 修复：免费模式下 AD / Tickspeed 按钮价格改为与实际购买同源（原先多显示一级）。<br>
+		- TB 第二效果指数 0.5 → 0.75（系数 10 不变）。<br>
 	<h3>v0.1.67</h3><br>
 		- 星系价格 Startcost 5→4.5 / Basecost 3→3.5。<br>
 		- TB 第二效果 12×TB^0.75 → 10×TB^0.5（C12C 的 −6 不变）。<br>

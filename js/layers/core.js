@@ -974,18 +974,14 @@ function ADL_freeMaxPcs(costAt, curPcs) {
 	return lo
 }
 
-// 免费模式下，按钮「价格」一行显示「当前购买 pcs + 1」对应的价格（下一次单买的价格）。
-// 非免费模式照常返回 cost(当前 pcs)。免费模式不扣费，价格仅作参考。
+// 按钮「价格」一行：免费与非免费都与实际购买同源 —— ADL_dimCost(i) / ADL_tsCost() 本身
+// 就是「买下一级」的价格（pricePcs = 当前 pcs，buyOnce 用同一个值扣费/判定）。
+// 注意不要再 +1：曾按「当前 pcs + 1」显示，比实际购买价格贵一级，造成显示与实际不符。免费模式不扣费，价格仅作参考。
 function ADL_displayDimCost(i) {
-	const cost = ADL_dimCost(i)
-	if (cost === null || !ADL_amFreeBuy()) return cost
-	const id = ADL_dimBuyableId(i)
-	const next = ADL_pcs("a", id).toNumber() + 1
-	return ADL_dimCost(i, next)
+	return ADL_dimCost(i)
 }
 function ADL_displayTsCost() {
-	if (!ADL_amFreeBuy()) return ADL_tsCost()
-	return ADL_tsCost(ADL_tsPcs().toNumber() + 1)
+	return ADL_tsCost()
 }
 
 // refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
@@ -1607,7 +1603,7 @@ function ADL_buyG() {
 //   · **会被星系（G）重置**（G 的重置范围含 TB）
 //   · **没有 MultpP**；效果直接加在「Tkspd 的有效购买数」上：
 //       第一效果 = 4 × TB 有效购买数
-//       第二效果 = 10 × (TB 有效购买数)^0.5
+//       第二效果 = 10 × (TB 有效购买数)^0.75
 //       Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd 有效购买数 + 第一效果 + 第二效果)
 // ============================================================
 
@@ -1617,7 +1613,7 @@ const ADL_TB_Basecost = new Decimal(2)
 const ADL_TB_Scalebase = new Decimal(0.2)
 const ADL_TB_Eff1Coef = new Decimal(4)     // 第一效果系数
 const ADL_TB_Eff2Coef = new Decimal(10)    // 第二效果系数
-const ADL_TB_Eff2Exp = new Decimal(0.5)    // 第二效果的指数
+const ADL_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数
 
 function ADL_tbPcs() {
 	return ADL_pcs("a", ADL_TB_BUYABLE_ID)
@@ -1660,7 +1656,7 @@ function ADL_tbEff1() {
 	return v
 }
 
-// 第二效果 = 10 × (TB 有效购买数)^0.5
+// 第二效果 = 10 × (TB 有效购买数)^0.75
 function ADL_tbEff2() {
 	const tb = ADL_tbEffPcs()
 
@@ -1668,7 +1664,7 @@ function ADL_tbEff2() {
 	let v = new Decimal(1)
 	let coef = ADL_TB_Eff2Coef.sub(ADL_c(12) ? 6 : 0)   // C12C：系数 −6
 
-	// —— 第二步：乘除（TB^0.5 是「作用于该因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除（TB^0.75 是「作用于该因子的乘方」→ 归乘除）——
 	v = v.times(coef.times(tb.pow(ADL_TB_Eff2Exp)))
 
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——

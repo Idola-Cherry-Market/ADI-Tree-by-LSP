@@ -733,8 +733,8 @@ if (gameLayers.length === 0) {
   p.ng.points = new Decimal(1);
   if (!sandbox.ADL_canBuyTB()) fails.push("1 NG 点 + A8D 充足时应能买 TB");
 
-  // 效果：tb = 4 → 4×4 = 16、10×4^0.5 → 总 +16+10×4^0.5
-  const tb4E2 = new Decimal(10).times(new Decimal(4).pow(0.5));
+  // 效果：tb = 4 → 4×4 = 16、10×4^0.75 → 总 +16+10×4^0.75
+  const tb4E2 = new Decimal(10).times(new Decimal(4).pow(0.75));
   const tb4Total = new Decimal(16).add(tb4E2);
   const tsExpTB = new Decimal(2).add(tb4Total);
   p.a.buyables[34] = new Decimal(4);
@@ -1170,7 +1170,7 @@ if (gameLayers.length === 0) {
   p.a.buyables[34] = new Decimal(4);
   p.ch.activeChallenge = 43;
   if (!sandbox.ADL_tbEff1().eq(0)) fails.push("C12C：TB 第一效果应为 0");
-  const tbEff2Curse = new Decimal(4).pow(0.5).times(4);
+  const tbEff2Curse = new Decimal(4).pow(0.75).times(4);
   if (!sandbox.ADL_tbEff2().sub(tbEff2Curse).abs().lt(1e-9)) fails.push("C12C：TB 第二效果系数应 10−6=4");
   p.ch.activeChallenge = null;
 
@@ -1479,14 +1479,14 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_pcs("a", 11).eq(pcsBeforePoor)) fails.push("AM=0 时免费 buyMax 不该买入");
   p.points = new Decimal("1e309");   // 恢复，供下面价格显示断言
 
-  // 免费模式下按钮价格显示 cost(当前 pcs + 1)（下一次单买的价格）
+  // 免费模式下按钮价格必须与实际购买同源：ADL_dimCost/ADL_tsCost 本身就是「买下一级」的价格，不能再 +1
   const dispDim = sandbox.ADL_displayDimCost(1);
   const dispTs = sandbox.ADL_displayTsCost();
-  if (!dispDim.eq(sandbox.ADL_A1Dcost(freePcs + 1))) {
-    fails.push("免费模式 AD 显示价格应为 cost(pcs+1)，实为 " + dispDim.toString());
+  if (!dispDim.eq(sandbox.ADL_dimCost(1)) || !dispDim.eq(sandbox.ADL_A1Dcost(freePcs))) {
+    fails.push("免费模式 AD 显示价格应等于实际购买价 cost(pcs)，实为 " + dispDim.toString());
   }
-  if (!dispTs.eq(sandbox.ADL_tsCost(freeTs + 1))) {
-    fails.push("免费模式 Ts 显示价格应为 cost(pcs+1)，实为 " + dispTs.toString());
+  if (!dispTs.eq(sandbox.ADL_tsCost())) {
+    fails.push("免费模式 Ts 显示价格应等于实际购买价 cost(pcs)，实为 " + dispTs.toString());
   }
 
   p.timePlayed = 0;

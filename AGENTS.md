@@ -1,4 +1,4 @@
-# ADI-Tree-by-LSP · 常驻速览（v0.1.67）
+# ADI-Tree-by-LSP · 常驻速览（v0.1.68）
 
 > TMT 增量游戏。仓库 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
 > **本文件是给 AI 的常驻上下文（约 3k tokens）。** 完整交接文档在 `docs/HANDOFF-full.md`，只在下面「按需查阅」表指到的场景里读对应小节，**不要整份塞进上下文**。
@@ -65,12 +65,12 @@
 
 | 机制 | 触发 / 花费 | 重置范围 | 效果 |
 |---|---|---|---|
-| 维度 A1D–A8D | 反物质 `Startcost×Basecost^pricePcs×Basescale^((pricePcs/8)^2)` | — | 产量 = 数量 × ADMult × Tkspd；A(n)D 产 A(n−1)D；数量 = effPcs + 生产累积；反物质 >1.79e308 后买 AD/Ts 免花费但仍需买得起（a 层里程碑 11，锁存至 inf/NG 重置），免费时按钮价格显示 cost(pcs+1) |
+| 维度 A1D–A8D | 反物质 `Startcost×Basecost^pricePcs×Basescale^((pricePcs/8)^2)` | — | 产量 = 数量 × ADMult × Tkspd；A(n)D 产 A(n−1)D；数量 = effPcs + 生产累积；反物质 >1.79e308 后买 AD/Ts 免花费但仍需买得起（a 层里程碑 11，锁存至 inf/NG 重置），按钮价格显示实际购买价 cost(pcs) |
 | Tkspd (31) | 同上式（1 / 20 / 3） | — | 全维 × `Tkspd_upg_effect ^ Tkspd有效购买数` |
 | DS 献祭 | 有 A8D 且本次收益严格更高 | 清 `prod1–7`（**保留 pcs**） | A8D × `(log10(A1D数量)/7)^2`，初值 1 |
 | DB (32) | 花 A8D：`1+1.2p+(1+0.05p)^2` | 全维 + Tkspd + DS + 反物质（保留 DB / TB / 星系次数） | 全维 × `2.5^effpcs` |
 | 星系 G (33) | 花 A8D：`4.5+3.5p+(1+0.4p)^2` | 全维 + Tkspd + DS + DB + 反物质 | 只改 Tkspd 底数：`(1.13+0.015×(1+G)^1.5)×1.01^G` |
-| TB (34) | 花 A8D：`2+2p+(1+0.1p)^2`；需 1 NG 点 | DB 及之前全部 | Tkspd 指数 **+ `4·TB + 10·TB^0.5`** |
+| TB (34) | 花 A8D：`2+2p+(1+0.1p)^2`；需 1 NG 点 | DB 及之前全部 | Tkspd 指数 **+ `4·TB + 10·TB^0.75`** |
 | PU0.1 (1e67) | 买断，任何重置都不清 | — | 全维 × `(1+0.2·本维effPcs)^2 × (1+0.05·全维effPcs之和)` |
 | PU0.2 (1.79e308) | 买断 | — | 全维 × `√log10(历史最高反物质)` |
 | NG 重置 | **已购买 PU 数 ≥ 需求数**（初值 2，每次 NG 后 += 本次新解锁 PU 数；待定价 PU 也计入） | 除 `stat`/`pu`/`ng`/`auto` 外所有已注册层 | +1 NG 点（`ADL_NG_GAIN=1`，只增不减） |

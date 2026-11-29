@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.67`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.68`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -57,7 +57,7 @@
 - 写公式一律标口径：`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`。禁写裸「数量」。
 - **「乘方」步指什么（定稿）**：**按有没有底数判断**。
   · **任何有底数（指数是稳定函数 / 变量）的幂 → 乘除步**：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、
-    `Basescale^((pcs÷8)^2)`、`2.5^effpcs`、`1.01^G`、`10×TB^0.5`、`0.015×(1+G)^1.5`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`、`3^(0.5+0.5NG点)`。
+    `Basescale^((pcs÷8)^2)`、`2.5^effpcs`、`1.01^G`、`10×TB^0.75`、`0.015×(1+G)^1.5`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`、`3^(0.5+0.5NG点)`。
   · **乘方步只留给「没有底数、对最终结果生效」的乘方**（`v = 某整体.pow(x)`）——**本项目目前一处都没有，所以乘方步全空**。
   · 幂属于某个加数的内部构成时归**加减**：DB / 星系 / TB 价格里的 `(1 + Scalebase×costpcs)^2` 就是这种。
   sim 有源码级自检：扫描每一处「第三步：乘方」标记，其后函数体里不得出现 `.pow(`（全项目 34 段检查通过）；
@@ -76,7 +76,7 @@
   **免费效果做成里程碑**（YG 2026-11-29）：`a` 层里程碑 11 = 「反物质 > 1.79e308 → AD/Ts 免费」、`inf` 层里程碑 11 = 「IP > 1e1000 → ID 免费」，挂在各自主页 tabFormat；`done()` 读 `ADL_amFreeBuy` / `ADL_idFreeBuy`，展示与效果同源。
   **里程碑锁存 / 失效时机**（YG 2026-11-29）：达成一次即锁存到 player 根字段（`mod.js` addedPlayerData）：`adAmFree`（AM 免费）、`adIdFree`（ID 免费）；判定函数达标时写标记、之后读标记，数值回落不失效。清除只在**更高层重置**：`adAmFree` 在 `ADL_onInfPrestige`（inf 无限重置）与 `ADL_doNGReset` 清；`adIdFree` 只在 `ADL_doNGReset` 清。本层重置（DB / 星系 / 挑战进出走 `ADL_resetLayerA` / `ADL_fullReset`）不清除。根字段不属于任何层 → 引擎 `layerDataReset` 碰不到。
   **重复弹窗修复**（YG 2026-11-29）：引擎 `layerDataReset("a")` 会清 `player.a.milestones`，下 tick `updateMilestones` 见 `done()` 仍为真（锁存标记在）就重新 push → 反复弹「里程碑达成」。修法：`ADL_resetLayerA` / `ADL_fullReset` 的 `layerDataReset("a", keep)` 里加 `"milestones"`，本层重置保留里程碑数组，不再重弹。
-  **按钮价格显示**：免费模式下 `ADL_displayDimCost(i)` / `ADL_displayTsCost()` 显示 `cost(当前 pcs + 1)`（下一次单买的价格，仅作参照）；非免费模式照常显示 `cost(当前 pcs)`。
+  **按钮价格显示**：`ADL_displayDimCost(i)` / `ADL_displayTsCost()` 与实际购买同源 —— `ADL_dimCost(i)` / `ADL_tsCost()` 本身就是「买下一级」的价格（`pricePcs = 当前 pcs`，`buyOnce` 用同一个值判定/扣费）。曾按「当前 pcs + 1」显示，比实际购买贵一级、造成显示与实际不符；免费模式同样显示这个实际价格（不扣费，仅作参照）。
   **ID 免费购买**：IP **严格大于** `ADL_ID_FREE_THRESHOLD`(1e1000) 时 `ADL_idFreeBuy()` 为真，`ADL_buyId(i)` 不扣 IP、按钮 `canAfford` 走 `ADL_canBuyId(i)`（等于门槛仍扣费）。
 
   | 维度 | MultpP | Startcost | Basecost | Basescale |
@@ -161,7 +161,7 @@
     所以 `Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd有效购买数 + 第一效果 + 第二效果)`（见 `ADL_tsEffPcs` / `ADL_tsMult`）。
   - **按钮上显示总效果**（`ADL_tbEffect` = 第一 + 第二效果），另显示等级与价格。
   - 函数：`ADL_tbPcs` / `ADL_tbEffPcs` / `ADL_tbCost` / `ADL_tbEff1` / `ADL_tbEff2` / `ADL_tbEffect` / `ADL_tsEffPcs` / `ADL_canBuyTB` / `ADL_buyTB` / `ADL_doTBReset`；
-    常量 `ADL_TB_BUYABLE_ID`(34) / `_Startcost`(2) / `_Basecost`(2) / `_Scalebase`(0.2) / `_Eff1Coef`(4) / `_Eff2Coef`(10) / `_Eff2Exp`(0.5)。
+    常量 `ADL_TB_BUYABLE_ID`(34) / `_Startcost`(2) / `_Basecost`(2) / `_Scalebase`(0.2) / `_Eff1Coef`(4) / `_Eff2Coef`(10) / `_Eff2Exp`(0.75)。
 
 ### 2.2 新游戏 NG
 
@@ -371,7 +371,7 @@ NG 点只增不减 → 里程碑永久。
 | 星系六个参数 | `ADL_G_Startcost`(4.5) / `_Basecost`(3.5) / `_Scalebase`(0.4) / `_Eff1Coef`(0.015) / `_Eff1Exp`(1.5) / `_Eff2Base`(1.01) | 772–777 |
 | 星系价格 / 两个效果 | `ADL_gCost` / `ADL_geffect1` / `ADL_geffect2` | 785 / 798 / 810 |
 | **TB 三个参数** | `ADL_TB_Startcost`(2) / `_Basecost`(2) / `_Scalebase`(0.2) | core.js TB 段 |
-| **TB 两个效果的系数** | `ADL_TB_Eff1Coef`(4) / `ADL_TB_Eff2Coef`(10) / `_Eff2Exp`(0.5) | core.js TB 段 |
+| **TB 两个效果的系数** | `ADL_TB_Eff1Coef`(4) / `ADL_TB_Eff2Coef`(10) / `_Eff2Exp`(0.75) | core.js TB 段 |
 | **TB 价格 / 效果 / 重置** | `ADL_tbCost` · `ADL_tbEff1` · `ADL_tbEff2` · `ADL_tbEffect` · `ADL_doTBReset` | core.js TB 段 |
 | **Tkspd 效果指数（含 TB）** | `ADL_tsEffPcs`（被 `ADL_tsMult` 使用） | core.js TB 段 / Tkspd 段 |
 | Tkspd 底数（星系加成后） | `ADL_tsUpgEffect` | 824 |
