@@ -1,7 +1,7 @@
-# ADI-Tree-by-LSP · 常驻速览（v0.1.71）
+# ADI-Tree-by-LSP · 常驻速览（v0.1.72）
 
-> TMT 增量游戏。仓库 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> **本文件是给 AI 的常驻上下文（约 3k tokens）。** 完整交接文档在 `docs/HANDOFF-full.md`，只在下面「按需查阅」表指到的场景里读对应小节，**不要整份塞进上下文**。
+> TMT 增量游戏。仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号，命令行不必加引号）。
+> **本文件是给 AI 的常驻上下文（约 3k tokens）。** 完整交接文档在仓库根目录 `HANDOFF.md`，只在下面「按需查阅」表指到的场景里读对应小节，**不要整份塞进上下文**。
 
 ## 0. 铁律（违反即返工）
 
@@ -112,8 +112,8 @@
 | 场景 | 读什么 |
 |---|---|
 | 改某个维度的数值 | `core.js` 里该维那 4 个常量 + `ADL_A<n>Dcost/mult`（按函数名 Ctrl+F） |
-| 加新机制 / 搞清某机制全部细节 | `HANDOFF-full.md` 第 2.x 对应节 |
-| 查引擎原生能力 | `docs/TMT-functions.md`（已用 / 故意不用的清单见 full 3.5） |
+| 加新机制 / 搞清某机制全部细节 | `docs/GAME-MECHANICS.md` |
+| 查引擎原生能力 | `docs/TMT-functions.md`（已用 / 故意不用的清单见 `HANDOFF.md` 3.5） |
 | 命名、口径争议 | `docs/GLOSSARY.md`（命名唯一真相源） |
 | 开发规则全文 | `docs/PROMPT-rebuild.md` |
 | 为什么这么改 / 变更史 | `git log`（**不要写进交接文档**） |
