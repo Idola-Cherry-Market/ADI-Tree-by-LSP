@@ -3,7 +3,7 @@
 > **用途**：改机制前先查这份表，确认引擎已有原生函数就直接用，别手写等价逻辑（YG 2026-11-25 指定的长期规则）。
 > **版本**：引擎 TMT **2.7（Δ）**，见 `js/game.js` 顶部 `TMT_VERSION`。本文档随 v0.1.19 建立，函数清单按源码逐个核对。
 > **覆盖范围**：`js/game.js`、`js/utils.js`、`js/utils/*.js`、`js/components.js`、`js/technical/*.js`。
-> **不含**：`break_eternity.js`（Decimal 大数库，第三方）、`vue.min.js`（Vue 2 运行时）、`js/Demo/*`（上游示例）、`js/layers/*`（mod 自己的层内容，见 HANDOFF 第 2 节）。
+> **不含**：`break_eternity.js`（Decimal 大数库，第三方）、`vue.min.js`（Vue 2 运行时）、`js/Demo/*`（上游示例）、`js/layers/*`（mod 自己的层内容，见 `docs/GAME-MECHANICS.md`）。
 >
 > **记号约定**：`D` = 返回 `Decimal` 对象（不能当普通数字用，需 `.add/.mul/.gte` 等）；`this` = 引擎用 `run()` 调用时绑定的对象（该层的层定义对象，或该升级/挑战/购买项对象）。
 > 标注 **★** 的是容易踩坑或行为与直觉不同的地方。

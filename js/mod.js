@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.71",
+	num: "0.1.72",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.72</h3><br>
+		- 游戏规则与公式迁至 docs/GAME-MECHANICS.md 并精简；HANDOFF 只保留交接与工程约定。<br>
 	<h3>v0.1.71</h3><br>
 		- 清理 HANDOFF 过时状态描述与已完成待办；更新日志只保留玩法/数值/机制变更。<br>
 	<h3>v0.1.70</h3><br>

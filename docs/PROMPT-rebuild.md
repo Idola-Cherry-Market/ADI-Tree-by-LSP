@@ -100,7 +100,7 @@ const proc = spawn(EDGE, ['--headless=new','--disable-gpu','--no-first-run',
 
 1. `core.js` 里的可执行函数（**唯一真相**）
 2. `ui-text.js` 对应层的「说明」页文字
-3. `HANDOFF.md` 第 2 节「公式清单」
+3. `docs/GAME-MECHANICS.md`（游戏规则与公式）
 
 说明页写法约定（YG 指定）：`机制名 = 公式`；来源一律用简称；条件取值写成 `(来源 → 值)`；幂用 `^`、乘 `×`、除 `÷`；失效写成 `× (CnC → 0)`；运算顺序「先加减 → 后乘除 → 最后乘方」，必要时用中间变量拆层。**说明页只描述当前代码，不改任何数值。**
 
@@ -113,7 +113,8 @@ const proc = spawn(EDGE, ['--headless=new','--disable-gpu','--no-first-run',
 
 ### 8. 文档体系
 
-- `HANDOFF.md`：接手速览 + 当前状态 + 公式清单 + 待办 + 协作者约定。**只保留当前有效内容**，历史验证据只写进 git commit，不堆积在文档里。
+- `HANDOFF.md`：接手速览 + 当前状态 + 待办 + 协作者约定 + 代码位置索引。**只保留当前有效内容**，历史验证据只写进 git commit，不堆积在文档里。
+- `docs/GAME-MECHANICS.md`：游戏规则与公式（四类数量口径 / 各层机制数值 / 挑战奖励）。
 - `docs/AGENT-HANDOFF.md`：接力板。若采用双对话分工（机制 / UI 文字两个对话**串行**接力），每次改完在对应区登记「改了哪些机制、哪些文案要对方跟进、当前版本」，**工作区干净后另一段才开工**。
 - `docs/GLOSSARY.md`：命名真相源（§5）。
 - `docs/PROMPT-mechanism.md` / `PROMPT-ui.md`：两端各自的边界与必读清单。
@@ -140,7 +141,7 @@ const proc = spawn(EDGE, ['--headless=new','--disable-gpu','--no-first-run',
 ### 11. 开工前必读（按顺序）
 
 1. `docs/GLOSSARY.md`（命名真相源）
-2. `HANDOFF.md` 第 0 节（接手速览）+ 第 2 节（公式清单）+ 待办
+2. `HANDOFF.md` 第 0 节（接手速览）+ 待办 + `docs/GAME-MECHANICS.md`（游戏规则与公式）
 3. 若沿用双对话分工：`docs/AGENT-HANDOFF.md` 接力板 + 自己的 PROMPT
 4. `git status` 确认工作区干净、`git log --oneline -5` 看最近改了什么
 
