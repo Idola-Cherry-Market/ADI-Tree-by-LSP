@@ -459,7 +459,7 @@ function ADL_A1Dcost(rawPcs) {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A1D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(1)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A1D_Basescale.pow(costpcs.div(7).pow(2)))
-	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADL_ch10CostDiv(1))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
@@ -512,7 +512,7 @@ function ADL_A2Dcost(rawPcs) {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A2D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(2)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A2D_Basescale.pow(costpcs.div(7).pow(2)))
-	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADL_ch10CostDiv(2))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
@@ -565,7 +565,7 @@ function ADL_A3Dcost(rawPcs) {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A3D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(3)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A3D_Basescale.pow(costpcs.div(7).pow(2)))
-	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADL_ch10CostDiv(3))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
@@ -618,7 +618,7 @@ function ADL_A4Dcost(rawPcs) {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A4D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(4)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A4D_Basescale.pow(costpcs.div(7).pow(2)))
-	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADL_ch10CostDiv(4))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
@@ -671,7 +671,7 @@ function ADL_A5Dcost(rawPcs) {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A5D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(5)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A5D_Basescale.pow(costpcs.div(7).pow(2)))
-	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADL_ch10CostDiv(5))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
@@ -724,7 +724,7 @@ function ADL_A6Dcost(rawPcs) {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A6D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(6)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A6D_Basescale.pow(costpcs.div(7).pow(2)))
-	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADL_ch10CostDiv(6))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
@@ -777,7 +777,7 @@ function ADL_A7Dcost(rawPcs) {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A7D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(7)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A7D_Basescale.pow(costpcs.div(7).pow(2)))
-	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADL_ch10CostDiv(7))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
@@ -830,7 +830,7 @@ function ADL_A8Dcost(rawPcs) {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_A8D_Basecost.times(ADL_chDone(5) ? 0.95 : 1).times(ADL_nerf11Mult(8)).pow(costpcs))   // C5B：Basecost ×0.95
 	v = v.times(ADL_A8D_Basescale.pow(costpcs.div(7).pow(2)))
-	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+无限次数)^2
+	v = v.times(ADL_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADL_ch10CostDiv(8))   // C10C：ADcost ÷ DBMult^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
@@ -1665,9 +1665,9 @@ function ADL_tbEff1() {
 	if (ADL_c(12)) return new Decimal(0)   // C12C：第一效果失效
 	const tb = ADL_tbEffPcs()
 
-	// —— 第一步：加减（TB 第一效果的系数：4 + IU1.3 的 1）——
+	// —— 第一步：加减（TB 第一效果的系数：4 + IU1.3 的 2）——
 	let v = new Decimal(1)
-	let coef = ADL_TB_Eff1Coef.add(ADL_iu13TBExtra())   // IU1.3：系数 +1
+	let coef = ADL_TB_Eff1Coef.add(ADL_iu13TBExtra())   // IU1.3：系数 +2
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb))
@@ -2925,21 +2925,21 @@ function ADL_iu11Effect() {
 	return v
 }
 
-// IU1.2 效果（乘进 AD 价格）= 1 / (1 + 无限次数)^2
+// IU1.2 效果（乘进 AD 价格）= 1 / (1 + IP)
 function ADL_iu12Effect() {
 	if (!ADL_iuOn(ADL_IU12_ID)) return new Decimal(1)
-	// —— 第一步：加减（1 + 无限次数）——
+	// —— 第一步：加减（1 + IP）——
 	let v = new Decimal(1)
-	const base = new Decimal(1).add(ADL_infTimes())
-	// —— 第二步：乘除（有底数的幂 → 归乘除）——
-	v = v.div(base.pow(2))
+	const base = new Decimal(1).add(ADL_infPoints())
+	// —— 第二步：乘除（IP 无幂，直接除）——
+	v = v.div(base)
 	// —— 第三步：乘方（暂无）——
 	return v
 }
 
-// IU1.3 加成（加到 TB 第一效果系数）= +1
+// IU1.3 加成（加到 TB 第一效果系数）= +2
 function ADL_iu13TBExtra() {
-	return ADL_iuOn(ADL_IU13_ID) ? new Decimal(1) : new Decimal(0)
+	return ADL_iuOn(ADL_IU13_ID) ? new Decimal(2) : new Decimal(0)
 }
 
 // IU2.1 效果（加到 AD 的 effPcs）= 2 × log10(1 + 无限次数)

@@ -1042,12 +1042,12 @@ if (gameLayers.length === 0) {
   p.ch.challenges = { 11: 1 };
   p.inf.upgrades = [11, 12, 13, 21, 22, 23, 31, 32, 33];
   const iu11E = new Decimal(50).log10().pow(2);   // 10 分钟 → (log10(10+4×10))^2
-  const iu12E = new Decimal(1).div(9);
+  const iu12E = new Decimal(1).div(new Decimal(1).add(p.inf.points));  // 1/(1+IP)
   const iu21E = new Decimal(3).log10().times(2);
   const iu23E = new Decimal("1e4").pow(0.1).times(new Decimal(10100).log10().pow(2));
   if (!sandbox.ADL_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 (log10 50)^2，实为 " + sandbox.ADL_iu11Effect().toString());
-  if (!sandbox.ADL_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/9，实为 " + sandbox.ADL_iu12Effect().toString());
-  if (!sandbox.ADL_iu13TBExtra().eq(1)) fails.push("IU1.3 加成应为 +1");
+  if (!sandbox.ADL_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/(1+IP)，实为 " + sandbox.ADL_iu12Effect().toString());
+  if (!sandbox.ADL_iu13TBExtra().eq(2)) fails.push("IU1.3 加成应为 +2");
   if (!sandbox.ADL_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 2×log10(3)，实为 " + sandbox.ADL_iu21Effect().toString());
   if (!sandbox.ADL_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADL_iu22Effect().toString());
   if (!sandbox.ADL_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
@@ -1068,7 +1068,7 @@ if (gameLayers.length === 0) {
   iuClear();
   const ad1NoIu = sandbox.ADL_A1Dcost();
   if (!ad1WithIu.sub(ad1NoIu.times(iu12E)).abs().lt(ad1NoIu.times(1e-12))) {
-    fails.push("IU1.2 应让 A1D 价格 × 1/9");
+    fails.push("IU1.2 应让 A1D 价格 × 1/(1+IP)");
   }
   // 只买 IU1.1 / IU2.3：排除 IU2.1 对 effPcs 的改变（上面已单独验证），使 A1Dmult 的比值恰好等于这两个效果
   p.inf.upgrades = [11, 23];
@@ -1084,7 +1084,7 @@ if (gameLayers.length === 0) {
   }
   p.inf.upgrades = [13];
   p.a.buyables[34] = new Decimal(2);
-  if (!sandbox.ADL_tbEff1().eq(10)) fails.push("IU1.3 接入后 TB 第一效果应为 (4+1)×2=10，实为 " + sandbox.ADL_tbEff1().toString());
+  if (!sandbox.ADL_tbEff1().eq(12)) fails.push("IU1.3 接入后 TB 第一效果应为 (4+2)×2=12，实为 " + sandbox.ADL_tbEff1().toString());
   p.inf.upgrades = [22];
   if (!sandbox.ADL_tsMult().sub(sandbox.ADL_tsUpgEffect().pow(sandbox.ADL_tsEffPcs()).times(2)).abs().lt(1e-9)) {
     fails.push("IU2.2 应让 Tkspd × 2^(完成挑战数)");

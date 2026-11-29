@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.85",
+	num: "0.1.86",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.86</h3><br>
+		- IU1.2 改为 AD 价格 ÷(1+IP)（原 ÷(1+无限次数)^2）；IU1.3 加成 +1→+2（TB 第一效果系数 4→6）。<br>
 	<h3>v0.1.85</h3><br>
 		- 修复 8 张无限维度卡片的「倍率」只显示基础 IDMult（漏掉 Rep 因子与 IC1B），改为显示实际生效的完整倍率，与产量同源。<br>
 	<h3>v0.1.84</h3><br>
