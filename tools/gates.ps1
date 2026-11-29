@@ -1,5 +1,5 @@
 <#
-  tools/gates.ps1 - one-shot runner for the three verification gates + mobile rebuild (docs-ai/HANDOFF.md 6.2)
+  tools/gates.ps1 - one-shot runner for the three verification gates + mobile rebuild (docs-ai/AGENTS.md 1)
 
   Usage (from the project root, or anywhere - the script finds the root itself):
     powershell -ExecutionPolicy Bypass -File tools\gates.ps1

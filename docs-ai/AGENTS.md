@@ -1,7 +1,7 @@
-# AGENTS.md · 常驻速览（v0.1.73）
+# AGENTS.md · 常驻速览（v0.1.74）
 
-> 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**（约 1.2k tokens）。
-> AI 文档全部集中在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
+> 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
+> AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
 
 ## 0. 铁律（违反即返工）
 
@@ -55,7 +55,7 @@
 
 PU1.1 / PU1.2 的价格与效果；NG 1 点之后的里程碑档位。
 
-## 5. 高频坑（全表见 `HANDOFF.md` §6.5）
+## 5. 高频坑（完整 22 条见 git 历史 `git show v0.1.73:docs-ai/HANDOFF.md`）
 
 1. `modFiles` 漏 `tree.js` → `layoutInfo is not defined`，整页白屏；core 靠后会 `ADL_* is not defined`。
 2. `tabFormat` 每页必须 `{ content: [...] }`，裸数组会「按钮在、内容空」。
@@ -66,6 +66,11 @@ PU1.1 / PU1.2 的价格与效果；NG 1 点之后的里程碑档位。
 7. 手改 `pcs` 后必须 `updateBuyableTemp(layer)`；`buyBuyable` / `buyMaxBuyable` 不扣费，循环数学自己写。
 8. `changelog` / `winText` 模板字符串里**禁写反引号**：`node --check` 照样过，只有浏览器关会炸。
 9. sim 没有 `tmp` 树：新用原生函数要补 shim，否则 ReferenceError。
+10. 节点 id = 行×10+列；写了 `rows`/`cols` 就不推断位置。
+11. 侧边栏 `type:"none"` 层必须自带 `tooltip`（否则「0 undefined」）；简称 ≤3 字符，样式已调 72×72/17px。
+12. 层页签长文本必须包 `<div class="side-note">`，否则按 max-content 撑宽被裁。
+13. `a32740f`（`effPcs`/`pricePcs` 不设函数）是废弃方案，最终采用 `479d64c`（函数 + 三段式）。
+14. 360 拦 git 写 `.git/index.lock`（只有 git 写不动）→ 目录改名再原样复制回同名新目录，别改代码。
 
 ## 6. 按需查阅（不要全文读）
 
@@ -73,7 +78,6 @@ PU1.1 / PU1.2 的价格与效果；NG 1 点之后的里程碑档位。
 |---|---|
 | 游戏怎么算 / 改任何数值 | `GAME-MECHANICS.md`（规则与公式唯一汇总） |
 | 命名、简称、口径争议 | `GLOSSARY.md`（命名唯一真相源） |
-| 交接状态 / 代码位置索引 / 全部 22 条坑 | `HANDOFF.md` |
-| 新对话完整提示词 | `PROMPT-rebuild.md` |
 | 改机制前查引擎原生能力 | `TMT-functions.md`（先查再用，别手写） |
-| 为什么这么改 | `git log`（**不要写进交接文档**） |
+| 历史状态 / 旧提示词 / 完整坑表 | `git log` 或 `git show v0.1.73:docs-ai/HANDOFF.md` |
+| 为什么这么改 | `git log`（**不要写进文档**） |

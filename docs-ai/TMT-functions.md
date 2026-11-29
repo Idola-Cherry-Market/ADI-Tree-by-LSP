@@ -96,7 +96,7 @@
 启动：`loader.js` 按 `modFiles` 插 `<script>`（core → ui-text → row1-3 → tree）→ `load()` 读存储 → `getStartPlayer()` 兜底 → `fixSave()` → `versionCheck()/fixOldSave()` → `changeTheme()/changeTreeQuality()/updateLayers()/setupModInfo()` → `setupTemp()` → `updateTemp()` ×2 → `updateTabFormats()` → `loadVue()` 挂 `#app`。
 每 50ms：diff（离线补偿 / devSpeed）→ `resizeCanvas()`（需重绘时）→ **`updateTemp()`（所有层函数在此求值成 tmp 快照）** → `updateOomps()/updateWidth()/updateTabFormats()` → `gameLoop(diff)`（产量 → `update`/`passiveGeneration` → `autoPrestige`/`automate`/`autoUpgrade` → 里程碑/成就）→ `fixNaNs()` → `adjustPopupTime()/updateParticles()`。
 
-## 13. 已知坑（与 HANDOFF §6.4 互补）
+## 13. 已知坑（与 AGENTS.md §5 互补）
 
 1. `type:"none"` 的 `doReset` 早退（`game.js:176`）——挑战进出手写并挂 `onEnter/onExit`。
 2. `buyMaxBuyable` 只转发，买满数学自己写在层 `buyMax()`。
@@ -111,4 +111,4 @@
 
 ---
 
-*维护：本表只记**引擎自带**函数；mod 自己的机制函数见 `HANDOFF.md` §3.6 与 `GAME-MECHANICS.md`。换 TMT 版本后需重新核对。*
+*维护：本表只记**引擎自带**函数；mod 自己的机制函数按名字 Ctrl+F `js/layers/core.js`，规则见 `GAME-MECHANICS.md`。换 TMT 版本后需重新核对。*
