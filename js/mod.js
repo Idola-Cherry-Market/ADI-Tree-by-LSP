@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.94",
+	num: "0.1.95",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.95</h3><br>
+		- IC8C 改为：无限力量效果指数 ×0（效果归 1）、星系效果数量 ×0.2、DB 效果数量 ×星系效果数量；移除原「ID 倍率 ×0」。IC8B 完成奖励「自动 I8D + Power 指数 +0.5」不变。<br>
 	<h3>v0.1.94</h3><br>
 		- PU0.1 现对无限维度 ID1–ID8 也生效：与反物质维度同款两项，ID倍率 × (1+0.25×该ID effpcs)^2 × (1+0.1×8个ID effpcs总和)，两组各自独立求和（需买 PU0.1）。<br>
 	<h3>v0.1.93</h3><br>

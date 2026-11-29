@@ -96,8 +96,10 @@ function ADL_effPcs(layer, id) {
 	// C1C：A1D 效果数量 ×0.5；C7C：奇数维度（A1D/A3D/A5D/A7D）效果数量 ×0.5
 	if (layer === "a" && id === 11 && ADL_c(1)) v = v.times(0.5)
 	if (layer === "a" && (id === 11 || id === 13 || id === 21 || id === 23) && ADL_c(7)) v = v.times(0.5)
-	// IC2C：DB/G/TB 有效数量 ×0.25；IC8C：DB 有效数量 × 星系有效数量（星系本身正常）
+	// IC2C：DB/G/TB 有效数量 ×0.25；IC8C：DB 有效数量 × 星系有效数量
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADL_ic(2)) v = v.times(0.25)
+	// IC8C：星系（33）效果数量 ×0.2
+	if (layer === "a" && id === 33 && ADL_ic(8)) v = v.times(0.2)
 	if (layer === "a" && id === 32 && ADL_ic(8)) v = v.times(ADL_effPcs("a", 33))
 	// IC5B：DB / TB / G 的效果购买数 ×1.05
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADL_icDone(5)) v = v.times(1.05)
@@ -159,7 +161,7 @@ const ADL_IC_INFO = {
 	22: { name: "IC5", desc: "DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
 	23: { name: "IC6", desc: "复制品两个升级的效果 pcs=10；Rep 效果改为降低 IDMult", reward: "自动 I6D；复制速度 ×(Tickspeed 有效数量^0.25)" },
 	31: { name: "IC7", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I7D；复制器不被无限重置" },
-	32: { name: "IC8", desc: "ID 倍率 ×0；DB 效果数量 ×星系效果数量（星系数量正常）", reward: "自动 I8D；Infinity Power 效果 +0.5" },
+	32: { name: "IC8", desc: "无限力量效果指数 ×0；星系效果数量 ×0.2；DB 效果数量 ×星系效果数量", reward: "自动 I8D；Infinity Power 效果 +0.5" },
 }
 function ADL_icId(n) { return ADL_IC_IDS[n - 1] }
 function ADL_ic(n) { return inChallenge("ic", ADL_icId(n)) }
@@ -2273,7 +2275,7 @@ function ADL_doInfReset() {
 //   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 照旧版表。
 //   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
 //   · 效果 = MultpP^effPcs × (lg(10+Rep))^3（Rep 因子）
-//       IC1B：×log10(Tickspeed 效果)；IC6C：Rep 因子改为除数；IC8C：整条倍率 ×0
+//       IC1B：×log10(Tickspeed 效果)；IC6C：Rep 因子改为除数
 //   · 产量 = amt × IDMult（不吃 Tickspeed）
 //   · 链式生产：ID8→ID7→…→ID1→Infinity Power（player.inf.power）
 //   · 购买：花 IP，价格次数 +1 且数量 +1；无限重置时等级保留、数量回到价格次数、power 清零。
@@ -2582,8 +2584,7 @@ function ADL_idMult(i) {
 		case 7: base = ADL_ID7mult(); break
 		case 8: base = ADL_ID8mult(); break
 	}
-	// IC8C：ID 倍率 ×0；IC6C：Rep 效果改为降低 IDMult
-	if (ADL_ic(8)) return new Decimal(0)
+	// IC6C：Rep 效果改为降低 IDMult（IC8C 的 ID倍率×0 已移除，改为无限力量指数×0）
 	let v = ADL_ic(6) ? base.div(ADL_repMult()) : base.times(ADL_repMult())
 	// PU0.1：ID 也吃与反物质维度同款两项倍率（需买 PU0.1）
 	v = v.times(ADL_pu11IdMult(i))
@@ -2632,11 +2633,14 @@ function ADL_infPower() {
 	return new Decimal(player.inf.power)
 }
 
-// powerMult = max(1, Infinity Power)^2.5（IC7C 指数 ÷5 → 0.5；IC8B 指数 +0.5）
+// powerMult = max(1, Infinity Power)^2.5（IC7C 指数 ÷5 → 0.5；IC8C 指数 ×0；IC8B 指数 +0.5）
 function ADL_powerMult() {
 	let exp = new Decimal(2.5)
-	if (ADL_ic(7)) exp = exp.div(5)   // IC7C：指数 ÷5（2.5→0.5）
+	// —— 第一步：加减 ——
 	if (ADL_icDone(8)) exp = exp.add(0.5)   // IC8B：指数 +0.5
+	// —— 第二步：乘除 ——
+	if (ADL_ic(7)) exp = exp.div(5)   // IC7C：指数 ÷5（2.5→0.5）
+	if (ADL_ic(8)) exp = exp.times(0)  // IC8C：指数 ×0（无限力量效果归 1）
 	return new Decimal(1).max(ADL_infPower()).pow(exp)
 }
 
