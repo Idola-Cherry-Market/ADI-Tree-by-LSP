@@ -2705,8 +2705,8 @@ function ADL_buyRep(id) {
 // 无限升级 / Infinity Buyable / IPB1.1–1.3
 //   · 花 IP 购买，buyable id 11 / 12 / 13（inf 层已无 clickable，重置按钮走原生 prestige-button）
 //   · 四类口径：pricePcs = ADL_pricePcs("inf", id)；effPcs = ADL_effPcs("inf", id)
-//   · IPB1.1：DBMult 的**底数** × (1 + 0.25 × effPcs^0.5)
-//   · IPB1.2：ADMult 的**底数** × (1 + 0.1 × effPcs^0.75)
+//   · IPB1.1：DBMult 的**底数** × (1 + 0.25 × effPcs^0.75)
+//   · IPB1.2：ADMult 的**底数** × (1 + 0.15 × effPcs)
 //   · IPB1.3：IP gain × 2^effPcs
 // ============================================================
 
@@ -2714,14 +2714,14 @@ const ADL_IPB11_ID = 11
 const ADL_IPB12_ID = 12
 const ADL_IPB13_ID = 13
 const ADL_IPB11_Coef = new Decimal(0.25)
-const ADL_IPB11_Exp = new Decimal(0.5)
-const ADL_IPB12_Coef = new Decimal(0.1)
-const ADL_IPB12_Exp = new Decimal(0.75)
+const ADL_IPB11_Exp = new Decimal(0.75)
+const ADL_IPB12_Coef = new Decimal(0.15)
+const ADL_IPB12_Exp = new Decimal(1)   // 线性：effPcs^1 = effPcs
 const ADL_IPB13_Base = new Decimal(2)
 const ADL_IPB13_PriceBase = new Decimal(16)
 const ADL_IPB13_PriceExp = new Decimal(1.1)
 
-// IPB1.1 效果 = 1 + 0.25 × effPcs^0.5（DBMult 底数的倍率）
+// IPB1.1 效果 = 1 + 0.25 × effPcs^0.75（DBMult 底数的倍率）
 function ADL_ipb11Effect() {
 	const effPcs = ADL_effPcs("inf", ADL_IPB11_ID)
 
@@ -2752,7 +2752,7 @@ function ADL_ipb11Cost() {
 	return v
 }
 
-// IPB1.2 效果 = 1 + 0.1 × effPcs^0.75（ADMult 底数的倍率）
+// IPB1.2 效果 = 1 + 0.15 × effPcs（ADMult 底数的倍率）
 function ADL_ipb12Effect() {
 	const effPcs = ADL_effPcs("inf", ADL_IPB12_ID)
 

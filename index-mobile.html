@@ -4642,11 +4642,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.86",
+	num: "0.1.87",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.87</h3><br>
+		- IPB1.1 效果改为 1+0.25×effPcs^0.75（原 ^0.5）；IPB1.2 改为 1+0.15×effPcs（原 1+0.1×effPcs^0.75）。<br>
 	<h3>v0.1.86</h3><br>
 		- IU1.2 改为 AD 价格 ÷(1+IP)（原 ÷(1+无限次数)^2）；IU1.3 加成 +1→+2（TB 第一效果系数 4→6）。<br>
 	<h3>v0.1.85</h3><br>
@@ -7619,8 +7621,8 @@ function ADL_buyRep(id) {
 // 无限升级 / Infinity Buyable / IPB1.1–1.3
 //   · 花 IP 购买，buyable id 11 / 12 / 13（inf 层已无 clickable，重置按钮走原生 prestige-button）
 //   · 四类口径：pricePcs = ADL_pricePcs("inf", id)；effPcs = ADL_effPcs("inf", id)
-//   · IPB1.1：DBMult 的**底数** × (1 + 0.25 × effPcs^0.5)
-//   · IPB1.2：ADMult 的**底数** × (1 + 0.1 × effPcs^0.75)
+//   · IPB1.1：DBMult 的**底数** × (1 + 0.25 × effPcs^0.75)
+//   · IPB1.2：ADMult 的**底数** × (1 + 0.15 × effPcs)
 //   · IPB1.3：IP gain × 2^effPcs
 // ============================================================
 
@@ -7628,14 +7630,14 @@ const ADL_IPB11_ID = 11
 const ADL_IPB12_ID = 12
 const ADL_IPB13_ID = 13
 const ADL_IPB11_Coef = new Decimal(0.25)
-const ADL_IPB11_Exp = new Decimal(0.5)
-const ADL_IPB12_Coef = new Decimal(0.1)
-const ADL_IPB12_Exp = new Decimal(0.75)
+const ADL_IPB11_Exp = new Decimal(0.75)
+const ADL_IPB12_Coef = new Decimal(0.15)
+const ADL_IPB12_Exp = new Decimal(1)   // 线性：effPcs^1 = effPcs
 const ADL_IPB13_Base = new Decimal(2)
 const ADL_IPB13_PriceBase = new Decimal(16)
 const ADL_IPB13_PriceExp = new Decimal(1.1)
 
-// IPB1.1 效果 = 1 + 0.25 × effPcs^0.5（DBMult 底数的倍率）
+// IPB1.1 效果 = 1 + 0.25 × effPcs^0.75（DBMult 底数的倍率）
 function ADL_ipb11Effect() {
 	const effPcs = ADL_effPcs("inf", ADL_IPB11_ID)
 
@@ -7666,7 +7668,7 @@ function ADL_ipb11Cost() {
 	return v
 }
 
-// IPB1.2 效果 = 1 + 0.1 × effPcs^0.75（ADMult 底数的倍率）
+// IPB1.2 效果 = 1 + 0.15 × effPcs（ADMult 底数的倍率）
 function ADL_ipb12Effect() {
 	const effPcs = ADL_effPcs("inf", ADL_IPB12_ID)
 
@@ -9011,7 +9013,7 @@ addLayer("inf", {
 			// 竖向排列、稍大于 ID 卡（150×134），三张合计高度与 ID 四行大致平行
 			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () {
-				return "效果：DBMult 的底数 × (1 + 0.25 × effPcs^0.5)<br>" +
+				return "效果：DBMult 的底数 × (1 + 0.25 × effPcs^0.75)<br>" +
 					"价格 = 6^(1 + costPcs)<br>" +
 					"DBMult = (DBMultpP × 本效果)^effPcs"
 			},
@@ -9028,7 +9030,7 @@ addLayer("inf", {
 			title: "IPB1.2",
 			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () {
-				return "效果：ADMult 的底数 × (1 + 0.1 × effPcs^0.75)<br>" +
+				return "效果：ADMult 的底数 × (1 + 0.15 × effPcs)<br>" +
 					"价格 = 10^(costPcs^2)<br>" +
 					"ADMult = (该维 MultpP × 本效果)^effPcs × 其它倍率"
 			},
@@ -9245,8 +9247,8 @@ addLayer("inf", {
 						"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
 						"—— NG 点越多，同一次无限拿到的 IP 越少（Nerf1.2）。<br>" +
 						"<b>无限升级 IU</b>：9 个固定价格一次性买断，详见「说明」页与悬停提示；IU2.1 直接加 AD 的 effPcs，IU3.3 每秒自动获得无限次数。<br>" +
-						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.25×effPcs^0.5)、价格 6^(1+costPcs)；" +
-						"IPB1.2 底数 ×(1+0.1×effPcs^0.75)、价格 10^(costPcs²)；IPB1.3 IP gain ×2^effPcs、价格 16^(costPcs^1.1)。<br>" +
+						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.25×effPcs^0.75)、价格 6^(1+costPcs)；" +
+						"IPB1.2 底数 ×(1+0.15×effPcs)、价格 10^(costPcs²)；IPB1.3 IP gain ×2^effPcs、价格 16^(costPcs^1.1)。<br>" +
 						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)；" +
 						"IDmult = MultpP^effPcs；产量 = amt × IDmult；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^2.5）。" +
 						"</div>"

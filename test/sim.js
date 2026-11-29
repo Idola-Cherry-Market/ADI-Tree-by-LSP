@@ -984,7 +984,7 @@ if (gameLayers.length === 0) {
   p.inf.buyables[12] = new Decimal(1);
   p.inf.buyables[13] = new Decimal(1);
   if (!sandbox.ADL_ipb11Effect().sub(1.25).abs().lt(1e-9)) fails.push("IPB1.1 一级效果应为 1+0.25=1.25，实为 " + sandbox.ADL_ipb11Effect().toString());
-  if (!sandbox.ADL_ipb12Effect().sub(1.1).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.1=1.1，实为 " + sandbox.ADL_ipb12Effect().toString());
+  if (!sandbox.ADL_ipb12Effect().sub(1.15).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.15=1.15，实为 " + sandbox.ADL_ipb12Effect().toString());
   if (!sandbox.ADL_ipb13Effect().eq(2)) fails.push("IPB1.3 一级效果应为 2，实为 " + sandbox.ADL_ipb13Effect().toString());
   if (!sandbox.ADL_ipb11Cost().sub(36).abs().lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 6^2=36");
   if (!sandbox.ADL_ipb12Cost().sub(10).abs().lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 10^1=10");
@@ -1000,7 +1000,7 @@ if (gameLayers.length === 0) {
   // 接入：IPB1.2 抬 ADMult 底数（A1D 次数 1、DB=0、PU 空、power=0 → 2.125×1.1）
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[11] = new Decimal(1);
-  const ipb12Expect = new Decimal("2.125").times(1.1);
+  const ipb12Expect = new Decimal("2.125").times(1.15);
   if (!sandbox.ADL_A1Dmult().sub(ipb12Expect).abs().lt(1e-9)) {
     fails.push("IPB1.2 接入后 A1Dmult 应为 " + ipb12Expect.toString() + "，实为 " + sandbox.ADL_A1Dmult().toString());
   }
