@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.89",
+	num: "0.1.90",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.90</h3><br>
+		- PU1.1 实装：花 1e85 IP 解锁第 0 反物质维度 A0D（初始数量 1）。A0D 自产 = 数量^0.5 × (全体维度倍率)^0.5，不吃 Tickspeed；A0D 数量乘进 Tickspeed 倍率。全体倍率 = DBMult × PU0.2 × Power × IU1.1 × IU2.3 × C2B × C3B × C7B × C3C 惩罚，再整体 ^0.5；专属倍率不作用于 A0D。<br>
 	<h3>v0.1.89</h3><br>
 		- IC6 与 IC7 除自动化外的效果互换：IC6C 变「Rep 效果改除数 + 复制品升级 pcs=10」、IC6B 变「复制速度 ×Ts^0.25」；IC7C 变「Power 指数 ÷5 + ADMult ×Rep^0.5」、IC7B 变「无限重置保留复制品」。自动 I6D / 自动 I7D 不变。<br>
 	<h3>v0.1.88</h3><br>

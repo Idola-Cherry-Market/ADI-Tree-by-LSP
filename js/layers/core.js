@@ -23,6 +23,7 @@
  *   [07] 星系 G         ADL_gCost / ADL_geffect1 / ADL_geffect2 / ADL_doGalaxyReset / ADL_buyG
  *   [08] TB             ADL_tbCost / ADL_tbEff1 / ADL_tbEff2 / ADL_doTBReset
  *   [09] PU             ADL_pu11Mult / ADL_pu12Mult / ADL_puHas / ADL_puDisplayName
+ *                       A0D：ADL_a0Unlocked / ADL_a0Amt / ADL_a0Mult / ADL_a0Produce（PU1.1 解锁）
  *   [10] 保底           ADL_antiStall
  *   [11] NG / Nerf      ADL_ngPoints / ADL_canNG / ADL_doNGReset / ADL_ngMilestone1 / ADL_nerf11Mult / ADL_infIPGain
  *   [12] 无限 I         ADL_infGain / ADL_onInfPrestige / ADL_doInfReset
@@ -899,6 +900,39 @@ function ADL_totalDimAmt() {
 	return t
 }
 
+// —— 第 0 反物质维度 A0D（PU1.1 解锁）——
+//   · 数量存 player.a.prod0（初值 1；解锁后不低于 1），没有 buyable，靠自产增长
+//   · 自产：每 tick 数量 += 数量^0.5 × A0D倍率；**不吃 Tickspeed**
+//   · A0D 倍率 = 所有「全体共用倍率」连乘后 ^0.5（专属倍率 MultpP^effPcs / PU0.1 / DSMult / IC7C 不作用）
+//   · A0D 数量乘进 Tickspeed 倍率（见 ADL_tsMult）
+function ADL_a0Unlocked() { return ADL_puHas(ADL_PU_UPG_PU21) }
+function ADL_a0Amt() {
+	if (!ADL_a0Unlocked() || !player.a) return new Decimal(0)
+	const v = player.a.prod0
+	return (v === undefined ? new Decimal(0) : new Decimal(v)).max(1)
+}
+function ADL_a0Mult() {
+	let v = new Decimal(1)
+		.times(ADL_dbMult())          // DBMult：所有维度共用
+		.times(ADL_pu12Mult())        // PU0.2：全体
+		.times(ADL_powerMult())       // Infinity Power
+		.times(ADL_iu11Effect())      // IU1.1
+		.times(ADL_iu23Effect())      // IU2.3
+		.times(ADL_c3Penalty())       // C3C 惩罚
+		.times(ADL_ch2Reward())       // C2B
+		.times(ADL_ch3Reward())       // C3B
+		.times(ADL_ch7Reward())       // C7B
+	return v.pow(0.5)
+}
+// 自产：数量 += 数量^0.5 × A0D倍率 × diff（不吃 Tickspeed）
+function ADL_a0Produce(diff) {
+	if (!ADL_a0Unlocked() || !player.a) return
+	const amt = ADL_a0Amt()
+	const gain = amt.pow(0.5).times(ADL_a0Mult()).times(diff)
+	const cur = player.a.prod0 === undefined ? new Decimal(1) : new Decimal(player.a.prod0)
+	player.a.prod0 = cur.max(1).add(gain)
+}
+
 // —— 计数频率（Tkspd）——
 // 与维度同构：MultpP = 1.13，价格 Startcost 1 / Basecost 20 / Basescale 3
 const ADL_Tkspd_MultpP = new Decimal(1.13)
@@ -918,6 +952,7 @@ function ADL_tsMult() {
 	// —— 第一步：加减 / 第二步：乘除（底数在 ADL_tsUpgEffect 里：MultpP + Geffect1，再 × Geffect2）——
 	// Tkspd_upg_effect^effpcs 也是「来源倍率的幂」→ 归乘除
 	let v = ADL_tsUpgEffect().pow(effpcs).times(ADL_iu22Effect())   // IU2.2：×2^(已完成挑战数)
+	if (ADL_a0Unlocked()) v = v.times(ADL_a0Amt())             // A0D：Tickspeed 倍率 × A0D 数量（PU1.1 解锁后）
 
 	// —— 第三步：乘方（暂无：Tkspd 效果就是这一项，没有「对最终结果」的乘方）——
 
@@ -1753,8 +1788,10 @@ function ADL_doTBReset() {
 
 const ADL_PU_UPG_PU11 = 11
 const ADL_PU_UPG_PU12 = 12
+const ADL_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
 const ADL_PU11_Price = new Decimal("1e69")
 const ADL_PU12_Price = new Decimal("1.79e308")
+const ADL_PU21_Price = new Decimal("1e85")   // PU1.1：1e85 IP（花 player.inf.points）
 const ADL_PU11_Coef = new Decimal(0.25)     // (1 + 0.25 × effpcs)
 const ADL_PU11_Exp = new Decimal(2)        // ^2
 const ADL_PU11_TotalCoef = new Decimal(0.1)  // 1 + 0.1 × 同种维度的总有效购买数
@@ -1764,8 +1801,8 @@ const ADL_PU12_Exp = new Decimal(0.75)      // (log10(历史最高反物质))^0.
 // 只改显示名，**存档 id 与函数名一律不动**（player.pu.upgrades 里存的是 11/12/21/22）：
 //   id 11 = PU0.1（原名 PU1.1，效果函数 ADL_pu11Mult）  ← 函数名保留历史命名，勿改，会牵连 8 个维度倍率
 //   id 12 = PU0.2（原名 PU1.2，效果函数 ADL_pu12Effect / ADL_pu12Mult）
-//   id 21 = PU0.1（占位，价格/效果待 YG 给定）
-//   id 22 = PU0.2（占位，价格/效果待 YG 给定）
+//   id 21 = PU1.1（已实装：花 1e85 IP 解锁 A0D；ADL_a0Unlocked / ADL_a0Amt / ADL_a0Mult）
+//   id 22 = PU1.2（占位，价格/效果待 YG 给定）
 const ADL_PU_DISPLAY_NAMES = { "11": "PU0.1", "12": "PU0.2", "21": "PU1.1", "22": "PU1.2" }
 
 function ADL_puDisplayName(id) {

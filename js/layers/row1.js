@@ -75,7 +75,8 @@ addLayer("a", {
 		// dsMult = 上一次维度献祭拿到的倍率（初值 1 = 未献祭；0 会让 A8D 停产，见 core.js 注释）
 		// dsCount = 献祭次数（只做统计）
 		const d = { unlocked: true, dsMult: new Decimal(1), dsCount: new Decimal(0),
-			infTimer: 0, lastBuy: 0, autoTimer: 0, peakDimBoost: new Decimal(0) }   // C3B/C3C/C13B/自动购买用
+			infTimer: 0, lastBuy: 0, autoTimer: 0, peakDimBoost: new Decimal(0),   // C3B/C3C/C13B/自动购买用
+			prod0: new Decimal(1) }   // A0D 数量（PU1.1 解锁后 ≥1；没有 buyable，靠自产增长）
 		for (let i = 1; i <= 8; i++) d["prod" + i] = new Decimal(0)
 		return d
 	},
@@ -84,6 +85,7 @@ addLayer("a", {
 	update(diff) {
 		ADL_trackMaxPoints()     // 历史最高反物质（PU1.2 与统计页用；先记，避免把保底补的钱算进历史）
 		ADL_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
+		ADL_a0Produce(diff)      // A0D 自产：数量 += 数量^0.5 × A0D倍率（PU1.1 解锁后；不吃 Tickspeed）
 		ADL_produceDims(diff)
 		player.a.infTimer = (player.a.infTimer || 0) + diff   // 本次无限经过秒数（C3B）
 		ADL_repTick(diff)        // 复制品 tick：每 interval 秒数量 × 复制能力（在 AM 层 update 驱动）

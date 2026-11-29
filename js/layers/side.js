@@ -300,20 +300,30 @@ addLayer("pu", {
 			currencyInternalName: "points",
 			currencyDisplayName: "反物质",
 		},
-		// PU1.1 / PU1.2：1 NG 点里程碑后**才开始显示**。
-		// 价格与效果 YG 尚未给定：cost 用 Infinity 表示"待定"（买不了），
-		// 用 fullDisplay 自己排版，避免界面出现「Cost: Infinity」这种唬人的数字。
-		// 它们在 ADL_puGateIds() 里被 "cost 非有限 → 不参与 NG 门槛" 跳过，不会卡住 NG。
+		// PU1.1：1 NG 点里程碑后显示；花 1e85 IP 解锁第 0 反物质维度 A0D。
+		// 与其它 PU 不同，它花 IP（player.inf.points）→ 用 currencyLayer:"inf"；
+		// cost 有限 → 会参与 NG 门槛，但 1e85 IP 可买，不会卡住 NG。
 		21: {
-			fullDisplay: function () {
-				return "<h3>PU1.1</h3><br>效果待定<br>价格待定"
+			title: "PU1.1 第零维度",
+			description: function () {
+				return "解锁第 0 反物质维度 A0D<br>" +
+					"A0D 数量 = 自身数量^0.5 × 全体倍率^0.5 自产（不吃 Tickspeed）<br>" +
+					"Tickspeed 倍率 × A0D 数量；初始数量 1<br>" +
+					(ADL_a0Unlocked() ? "<b>当前 A0D 数量：" + format(ADL_a0Amt()) + "</b>" : "")
 			},
-			tooltip: "PU1.1：达成「1 NG 点」里程碑后显示；价格与效果待 YG 给定",
-			cost: new Decimal(Infinity),
+			tooltip: function () {
+				return "价格 1e85 IP（花无限点数，NG 重置后 IP 归零但本升级永久保留）<br>" +
+					"A0D 是第 0 个反物质维度：初始数量 1，每 tick 按 数量^0.5 × 全体倍率^0.5 生产自己；<br>" +
+					"所有对全体反物质维度生效的倍率以 ^0.5 的效果作用于 A0D；<br>" +
+					"A0D 数量乘进 Tickspeed 倍率，但 A0D 自身生产不吃 Tickspeed。"
+			},
+			cost: ADL_PU21_Price,
 			currencyInternalName: "points",
-			currencyDisplayName: "反物质",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
 			unlocked: function () { return ADL_ngMilestone1() },
 		},
+		// PU1.2：价格与效果 YG 尚未给定，用 Infinity 占位买不了、不卡 NG。
 		22: {
 			fullDisplay: function () {
 				return "<h3>PU1.2</h3><br>效果待定<br>价格待定"
@@ -346,8 +356,8 @@ addLayer("pu", {
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note">' +
-						"<i>价格是反物质（会被 DB / 星系重置），但买到的效果不会丢。</i>" +
-						(ADL_ngMilestone1() ? "<br><i>PU1.1 / PU1.2 已显示，价格与效果待 YG 给定。</i>" : "") +
+						"<i>PU0.1 / PU0.2 价格是反物质（会被 DB / 星系重置），但买到的效果不会丢。</i>" +
+						"<br><i>PU1.1 花 IP（1e85）；PU1.2 价格与效果待 YG 给定。</i>" +
 						"</div>"
 				}],
 			],

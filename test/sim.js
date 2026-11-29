@@ -1574,6 +1574,48 @@ if (gameLayers.length === 0) {
   sandbox.ADL_doNGReset();
   if (p.adAmFree || p.adIdFree) fails.push("NG 重置后两个免费标记都应清除");
 
+  // === A0D（PU1.1）：数量 ≥1、自产吃全体倍率^0.5、不吃 Ts、Ts×A0D ===
+  {
+    // 未解锁：a0Amt=0（中性，不乘 Ts）；prod0 初值 1 但不起作用
+    p.pu.upgrades = [];
+    p.a.prod0 = new Decimal(1);
+    if (!sandbox.ADL_a0Amt().eq(0)) fails.push("PU1.1 未解锁时 A0D 数量应为 0（不乘 Ts）");
+    if (sandbox.ADL_a0Unlocked()) fails.push("PU1.1 未购买时 a0Unlocked 应为 false");
+    // 解锁：数量不低于 1（prod0 设 0 也返回 1）
+    p.pu.upgrades = [21];
+    if (!sandbox.ADL_a0Unlocked()) fails.push("PU1.1 购买后 a0Unlocked 应为 true");
+    p.a.prod0 = new Decimal(0);
+    if (!sandbox.ADL_a0Amt().eq(1)) fails.push("A0D 数量应不低于 1，实为 " + sandbox.ADL_a0Amt().toString());
+    // 自产：数量^0.5 × a0Mult，不吃 Ts（Ts 很大但 prod0 增长不依赖它）
+    p.a.prod0 = new Decimal(16);
+    p.a.buyables[31] = new Decimal(0);   // Ts=0
+    const a0Mult = sandbox.ADL_a0Mult();
+    const a0Expect = new Decimal(16).pow(0.5).times(a0Mult);
+    sandbox.ADL_a0Produce(1);
+    if (!p.a.prod0.sub(new Decimal(16).add(a0Expect)).abs().lt(1e-9)) {
+      fails.push("A0D 自产应为 16 + 16^0.5×a0Mult，实为 " + p.a.prod0.toString());
+    }
+    // A0D 倍率 = 全体倍率连乘后 ^0.5（逐项核对）
+    const expectMult = sandbox.ADL_dbMult().times(sandbox.ADL_pu12Mult()).times(sandbox.ADL_powerMult())
+      .times(sandbox.ADL_iu11Effect()).times(sandbox.ADL_iu23Effect()).times(sandbox.ADL_c3Penalty())
+      .times(sandbox.ADL_ch2Reward()).times(sandbox.ADL_ch3Reward()).times(sandbox.ADL_ch7Reward()).pow(0.5);
+    if (!a0Mult.sub(expectMult).abs().lt(1e-9)) fails.push("A0D 倍率应为全体倍率^0.5，实为 " + a0Mult.toString());
+    // Ts×A0D：同 pcs 下 Ts 倍率之比 = A0D 数量
+    p.a.prod0 = new Decimal(4);
+    p.a.buyables[31] = new Decimal(2);
+    const tsWithA0 = sandbox.ADL_tsMult();
+    p.pu.upgrades = [];
+    const tsNoA0 = sandbox.ADL_tsMult();
+    p.pu.upgrades = [21];
+    if (!tsWithA0.sub(tsNoA0.times(4)).abs().lt(1e-9)) {
+      fails.push("Ts 倍率应 × A0D 数量(4)，比值实为 " + tsWithA0.div(tsNoA0).toString());
+    }
+    // 清理
+    p.a.prod0 = new Decimal(1);
+    p.a.buyables[31] = new Decimal(0);
+    p.pu.upgrades = [];
+  }
+
   // === YG 2026-11-29 三条新机制（放末尾，避免污染前面测试）===
 
   // ① C8C：献祭重置所有维度（A1D–A8D 购买次数 + 生产累积全清），Tkspd/DB/G 不动；倍率 = 当前 × 获得
