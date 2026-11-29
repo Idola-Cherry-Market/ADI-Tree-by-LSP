@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.84",
+	num: "0.1.85",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.85</h3><br>
+		- 修复 8 张无限维度卡片的「倍率」只显示基础 IDMult（漏掉 Rep 因子与 IC1B），改为显示实际生效的完整倍率，与产量同源。<br>
 	<h3>v0.1.84</h3><br>
 		- IC1B 倍率改为对所有开启对应自动化的 ID 生效（原依赖 IC1 完成状态，NG 后失效）；IU2.3 公式改为 IP^0.1×(lg(100+IP))^2。<br>
 	<h3>v0.1.83</h3><br>
