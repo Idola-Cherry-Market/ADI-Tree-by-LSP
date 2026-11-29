@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.86",
+	num: "0.1.87",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.87</h3><br>
+		- IPB1.1 效果改为 1+0.25×effPcs^0.75（原 ^0.5）；IPB1.2 改为 1+0.15×effPcs（原 1+0.1×effPcs^0.75）。<br>
 	<h3>v0.1.86</h3><br>
 		- IU1.2 改为 AD 价格 ÷(1+IP)（原 ÷(1+无限次数)^2）；IU1.3 加成 +1→+2（TB 第一效果系数 4→6）。<br>
 	<h3>v0.1.85</h3><br>
