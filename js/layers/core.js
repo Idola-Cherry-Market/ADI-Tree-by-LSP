@@ -91,6 +91,8 @@ function ADL_effPcs(layer, id) {
 	// —— 第一步：加减（增加/减少有效购买数的效果都写在这一段，直接写表达式，不包函数）——
 	// IU2.1：所有反物质维度（A1D–A8D，buyable 11–24）的 effPcs + 2×log10(1 + 无限次数)
 	if (layer === "a" && id >= 11 && id <= 24 && ADL_iuOn(21)) v = v.add(ADL_iu21Effect())
+	// IU3.2：DB / TB / G（buyable 32/34/33）的 effPcs + 0.1×(log10(IP))^0.25
+	if (layer === "a" && (id === 32 || id === 33 || id === 34)) v = v.add(ADL_iu32Effect())
 
 	// —— 第二步：乘除 ——
 	// C1C：A1D 效果数量 ×0.5；C7C：奇数维度（A1D/A3D/A5D/A7D）效果数量 ×0.5
@@ -1471,7 +1473,7 @@ function ADL_dbCost() {
 	const costpcs = ADL_pricePcs("a", ADL_DB_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
-	let v = new Decimal(0).add(ADL_DB_Startcost.sub(ADL_iu32StartCut()).add(ADL_DB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
+	let v = new Decimal(0).add(ADL_DB_Startcost.add(ADL_DB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADL_DB_Scalebase.times(costpcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -1604,7 +1606,7 @@ function ADL_gCost() {
 	const costpcs = ADL_pricePcs("a", ADL_G_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
-	let v = new Decimal(0).add(ADL_G_Startcost.sub(ADL_iu32StartCut()).add(ADL_G_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
+	let v = new Decimal(0).add(ADL_G_Startcost.add(ADL_G_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADL_G_Scalebase.times(costpcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -1733,7 +1735,7 @@ function ADL_tbCost() {
 	const costpcs = ADL_pricePcs("a", ADL_TB_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
-	let v = new Decimal(0).add(ADL_TB_Startcost.sub(ADL_iu32StartCut()).add(ADL_TB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
+	let v = new Decimal(0).add(ADL_TB_Startcost.add(ADL_TB_Basecost.times(ADL_chDone(6) ? 0.95 : 1).times(costpcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADL_TB_Scalebase.times(costpcs).pow(2))
 
 	// —— 第二步：乘除（暂无）——
@@ -2955,7 +2957,7 @@ const ADL_IU21_PRICE = new Decimal(666)
 const ADL_IU22_PRICE = new Decimal(4444)
 const ADL_IU23_PRICE = new Decimal(114514)
 const ADL_IU31_PRICE = new Decimal(9961)
-const ADL_IU32_PRICE = new Decimal(1919810)
+const ADL_IU32_PRICE = new Decimal("1e233")
 const ADL_IU33_PRICE = new Decimal("1e8")
 
 const ADL_IU11_ID = 11
@@ -3105,9 +3107,14 @@ function ADL_iu31Effect() {
 	return v
 }
 
-// IU3.2 减项（DB / TB / G 的 Startcost）= 1.5
-function ADL_iu32StartCut() {
-	return ADL_iuOn(ADL_IU32_ID) ? new Decimal(1.5) : new Decimal(0)
+// IU3.2 效果（加进 DB / TB / G 的有效购买数）= 0.1 × (log10(IP))^0.25
+// IP=0 时 log10 无意义（负无穷）→ 返回 0（中性加项），与「有效数量 +0」一致。
+function ADL_iu32Effect() {
+	if (!ADL_iuOn(ADL_IU32_ID)) return new Decimal(0)
+	const ip = ADL_infPoints()
+	if (ip.lte(1)) return new Decimal(0)   // log10(IP) ≤ 0 时幂无正实意义，按 0 处理
+	// —— 第二步：乘除（0.1 × (log10 IP)^0.25，有底数的幂归乘除）——
+	return new Decimal(0.1).times(ip.log10().pow(new Decimal(0.25)))
 }
 
 // IU3.3 每秒自动获得的无限次数 = 本次无限可获得的无限次数（ADL_infTimesGain，含 C13B 的 DB 峰值^0.5）× 1%

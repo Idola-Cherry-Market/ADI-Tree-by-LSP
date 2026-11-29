@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.96）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.97）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -102,7 +102,7 @@
 | IU2.2 | Tkspd × `2^(完成挑战数)`；完成数 = 普通数 + 2×IC 数 | 4444 | `ADL_tsMult()` |
 | IU2.3 | AD 倍率 × `IP^0.1 × (log10(100+IP))^2` | 114514 | 8 个 ADMult |
 | IU3.1 | Tkspd 价格 ÷ `log10(100+当前AM)^2` | 9961 | `ADL_tsCost()` |
-| IU3.2 | DB / TB / G 的 Startcost −1.5 | 1919810 | 三个 cost 起点 |
+| IU3.2 | DB / TB / G 的 effPcs + `0.1×(log10(IP))^0.25` | 1e233 | `ADL_effPcs("a",32/33/34)`；IP≤1 时加 0 |
 | IU3.3 | 每秒自动获得本次可获无限次数的 1% | 1e8 | `inf.update(diff)` |
 
   按钮显示口径：效果一律以「当前：」开头；小于 1 的价格系数（IU1.2 / IU3.1）显示**倒数**（即实际除数，避免精度不足显示 0.00）；IU3.3 显示 `+[n]/s`。

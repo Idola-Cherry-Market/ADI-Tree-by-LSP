@@ -1062,7 +1062,7 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_iu11Effect().eq(1) || !sandbox.ADL_iu12Effect().eq(1) ||
       !sandbox.ADL_iu13TBExtra().eq(0) || !sandbox.ADL_iu21Effect().eq(0) ||
       !sandbox.ADL_iu22Effect().eq(1) || !sandbox.ADL_iu23Effect().eq(1) ||
-      !sandbox.ADL_iu31Effect().eq(1) || !sandbox.ADL_iu32StartCut().eq(0) ||
+      !sandbox.ADL_iu31Effect().eq(1) || !sandbox.ADL_iu32Effect().eq(0) ||
       !sandbox.ADL_iu33Effect().eq(0)) {
     fails.push("IU 未购买时应全部为中性值（乘=1、加=0）");
   }
@@ -1084,7 +1084,8 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADL_iu22Effect().toString());
   if (!sandbox.ADL_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
   if (!sandbox.ADL_iu31Effect().sub(0.25).abs().lt(1e-9)) fails.push("IU3.1 效果应为 1/log10(100)^2=0.25，实为 " + sandbox.ADL_iu31Effect().toString());
-  if (!sandbox.ADL_iu32StartCut().eq(1.5)) fails.push("IU3.2 减项应为 1.5");
+  const iu32E = new Decimal(0.1).times(new Decimal(4).pow(0.25));   // IP=1e4 → log10=4 → 0.1×4^0.25
+  if (!sandbox.ADL_iu32Effect().sub(iu32E).abs().lt(1e-9)) fails.push("IU3.2 效果应为 0.1×(log10(IP))^0.25，实为 " + sandbox.ADL_iu32Effect().toString());
   if (!sandbox.ADL_iu33Effect().sub(0.01).abs().lt(1e-9)) fails.push("IU3.3 每秒次数应为 0.01");
 
   // 九处接入：effPcs / ADcost / ADMult / TB 系数 / Tkspd / Tkspd 价格 / DB·TB·G Startcost
@@ -1129,17 +1130,20 @@ if (gameLayers.length === 0) {
     fails.push("IU3.1 应让 Tkspd 价格 × 0.25（AM=0）");
   }
   p.inf.upgrades = [32];
-  const dbIu = sandbox.ADL_dbCost();
-  const tbIu = sandbox.ADL_tbCost();
-  const gIu = sandbox.ADL_gCost();
+  // IU3.2 加进 DB/TB/G 的 effPcs（+iu32E），不改价格；先设三维 pcs=1 便于比较
+  p.a.buyables[32] = new Decimal(1);
+  p.a.buyables[33] = new Decimal(1);
+  p.a.buyables[34] = new Decimal(1);
+  const effDbIu = sandbox.ADL_effPcs("a", 32), effTbIu = sandbox.ADL_effPcs("a", 34), effGIu = sandbox.ADL_effPcs("a", 33);
+  const dbIu = sandbox.ADL_dbCost(), tbIu = sandbox.ADL_tbCost(), gIu = sandbox.ADL_gCost();
   iuClear();
-  const dbPlain = sandbox.ADL_dbCost();
-  const tbPlain = sandbox.ADL_tbCost();
-  const gPlain = sandbox.ADL_gCost();
-  if (!dbIu.sub(dbPlain.sub(1.5)).abs().lt(1e-9) ||
-      !tbIu.sub(tbPlain.sub(1.5)).abs().lt(1e-9) ||
-      !gIu.sub(gPlain.sub(1.5)).abs().lt(1e-9)) {
-    fails.push("IU3.2 应让 DB/TB/G 的 Startcost −1.5");
+  if (!effDbIu.sub(new Decimal(1).add(iu32E)).abs().lt(1e-9) ||
+      !effTbIu.sub(new Decimal(1).add(iu32E)).abs().lt(1e-9) ||
+      !effGIu.sub(new Decimal(1).add(iu32E)).abs().lt(1e-9)) {
+    fails.push("IU3.2 应让 DB/TB/G 的 effPcs +0.1×(log10 IP)^0.25");
+  }
+  if (!dbIu.eq(sandbox.ADL_dbCost()) || !tbIu.eq(sandbox.ADL_tbCost()) || !gIu.eq(sandbox.ADL_gCost())) {
+    fails.push("IU3.2 不该改 DB/TB/G 的价格");
   }
 
   // 无限次数：重置 +1；IU3.3 每 tick 自动 +0.01
