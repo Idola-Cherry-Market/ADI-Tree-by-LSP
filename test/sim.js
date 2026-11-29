@@ -1084,8 +1084,8 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADL_iu22Effect().toString());
   if (!sandbox.ADL_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
   if (!sandbox.ADL_iu31Effect().sub(0.25).abs().lt(1e-9)) fails.push("IU3.1 效果应为 1/log10(100)^2=0.25，实为 " + sandbox.ADL_iu31Effect().toString());
-  const iu32E = new Decimal(0.1).times(new Decimal(4).pow(0.25));   // IP=1e4 → log10=4 → 0.1×4^0.25
-  if (!sandbox.ADL_iu32Effect().sub(iu32E).abs().lt(1e-9)) fails.push("IU3.2 效果应为 0.1×(log10(IP))^0.25，实为 " + sandbox.ADL_iu32Effect().toString());
+  const iu32E = new Decimal(0.4).times(new Decimal(10010).log10().pow(0.4));   // IP=1e4 → log10(10+1e4)=log10(10010) → 0.4×^0.4
+  if (!sandbox.ADL_iu32Effect().sub(iu32E).abs().lt(1e-9)) fails.push("IU3.2 效果应为 0.4×(log10(10+IP))^0.4，实为 " + sandbox.ADL_iu32Effect().toString());
   if (!sandbox.ADL_iu33Effect().sub(0.01).abs().lt(1e-9)) fails.push("IU3.3 每秒次数应为 0.01");
 
   // 九处接入：effPcs / ADcost / ADMult / TB 系数 / Tkspd / Tkspd 价格 / DB·TB·G Startcost
@@ -1140,7 +1140,7 @@ if (gameLayers.length === 0) {
   if (!effDbIu.sub(new Decimal(1).add(iu32E)).abs().lt(1e-9) ||
       !effTbIu.sub(new Decimal(1).add(iu32E)).abs().lt(1e-9) ||
       !effGIu.sub(new Decimal(1).add(iu32E)).abs().lt(1e-9)) {
-    fails.push("IU3.2 应让 DB/TB/G 的 effPcs +0.1×(log10 IP)^0.25");
+    fails.push("IU3.2 应让 DB/TB/G 的 effPcs +0.4×(log10(10+IP))^0.4");
   }
   if (!dbIu.eq(sandbox.ADL_dbCost()) || !tbIu.eq(sandbox.ADL_tbCost()) || !gIu.eq(sandbox.ADL_gCost())) {
     fails.push("IU3.2 不该改 DB/TB/G 的价格");
