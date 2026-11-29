@@ -1527,6 +1527,23 @@ if (gameLayers.length === 0) {
     fails.push("免费 buyMax Ts 未买到价格边界，实为 " + freeTs);
   }
   if (!p.points.eq(new Decimal("1e309"))) fails.push("免费 buyMax 不该扣反物质");
+  // 免费二分批量 vs 逐次买满：结果必须一致（普通量级 AM 避免大数精度丢失）
+  if (p.adAmFree) {
+    for (const amt of ["1e3", "1e6", "1e10"]) {
+      p.points = new Decimal(amt);
+      p.a.buyables[11] = new Decimal(0);
+      const t = sandbox.ADL_freeMaxPcs((n) => sandbox.ADL_dimCost(1, n), 0);
+      sandbox.ADL_buyMaxDim(1);
+      if (!p.a.buyables[11].eq(t)) fails.push("免费二分批量应买到 pcs=" + t + "，实为 " + p.a.buyables[11].toString());
+      // 逐次对照：免费不扣钱，按单级价格判定买到买不起为止
+      p.a.buyables[11] = new Decimal(0);
+      let g = 0;
+      while (sandbox.ADL_canBuyDim(1) && g++ < 2000) p.a.buyables[11] = p.a.buyables[11].add(1);
+      if (!p.a.buyables[11].eq(t)) fails.push("免费二分批量(" + t + ")与逐次买满(" + p.a.buyables[11].toString() + ")不一致，AM=" + amt);
+    }
+    p.points = new Decimal("1e309");
+    p.a.buyables[11] = new Decimal(freePcs);   // 恢复，供下面的显示价格断言使用
+  }
 
   // 反物质不足时（AM=0）免费也不该能买：按钮灰、买满不动
   p.points = new Decimal(0);
