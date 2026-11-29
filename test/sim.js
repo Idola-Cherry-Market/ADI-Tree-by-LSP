@@ -983,19 +983,19 @@ if (gameLayers.length === 0) {
   p.inf.buyables[11] = new Decimal(1);
   p.inf.buyables[12] = new Decimal(1);
   p.inf.buyables[13] = new Decimal(1);
-  if (!sandbox.ADL_ipb11Effect().sub(1.25).abs().lt(1e-9)) fails.push("IPB1.1 一级效果应为 1+0.25=1.25，实为 " + sandbox.ADL_ipb11Effect().toString());
+  if (!sandbox.ADL_ipb11Effect().sub(1.2).abs().lt(1e-9)) fails.push("IPB1.1 一级效果应为 1+0.2=1.2，实为 " + sandbox.ADL_ipb11Effect().toString());
   if (!sandbox.ADL_ipb12Effect().sub(1.15).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.15=1.15，实为 " + sandbox.ADL_ipb12Effect().toString());
   if (!sandbox.ADL_ipb13Effect().eq(2)) fails.push("IPB1.3 一级效果应为 2，实为 " + sandbox.ADL_ipb13Effect().toString());
   if (!sandbox.ADL_ipb11Cost().sub(36).abs().lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 6^2=36");
   if (!sandbox.ADL_ipb12Cost().sub(10).abs().lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 10^1=10");
   if (!sandbox.ADL_ipb13Cost().sub(16).abs().lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 16^1=16");
 
-  // 接入：IPB1.1 抬 DBMult 底数（DB 次数 1 → 3×1.25=3.75）
+  // 接入：IPB1.1 抬 DBMult 底数（DB 次数 1 → 3×1.2=3.6）
   p.pu.upgrades = [];
   p.inf.power = new Decimal(0);
   p.a.buyables[32] = new Decimal(1);
-  if (!sandbox.ADL_dbMult().sub(3.75).abs().lt(1e-9)) {
-    fails.push("IPB1.1 接入后 DBMult 应为 3×1.25=3.75，实为 " + sandbox.ADL_dbMult().toString());
+  if (!sandbox.ADL_dbMult().sub(3.6).abs().lt(1e-9)) {
+    fails.push("IPB1.1 接入后 DBMult 应为 3×1.2=3.6，实为 " + sandbox.ADL_dbMult().toString());
   }
   // 接入：IPB1.2 抬 ADMult 底数（A1D 次数 1、DB=0、PU 空、power=0 → 2.125×1.1）
   p.a.buyables[32] = new Decimal(0);
@@ -1392,10 +1392,12 @@ if (gameLayers.length === 0) {
   if (Math.abs(sandbox.ADL_A1Dmult().toNumber() / ic4Base - Math.pow(ic4Base, 0.05)) > 1e-6) fails.push("IC4B：ADMult 应 ^1.05");
   p.ic.challenges[21] = 0;
 
-  // IC5C：价格 pcs ×1.5；IC5B：DB/TB/G 效果 pcs ×1.05
-  const ic5PcsBase = sandbox.ADL_pricePcs("a", 11).toNumber();
+  // IC5C：仅 DB/TB/G 价格 pcs ×1.5（AD/Ts 不再吃）；IC5B：DB/TB/G 效果 pcs ×1.05
+  const ic5PcsBase = { 11: sandbox.ADL_pricePcs("a", 11).toNumber(), 31: sandbox.ADL_pricePcs("a", 31).toNumber(),
+    32: sandbox.ADL_pricePcs("a", 32).toNumber(), 33: sandbox.ADL_pricePcs("a", 33).toNumber(), 34: sandbox.ADL_pricePcs("a", 34).toNumber() };
   p.ic.activeChallenge = 22;
-  if (Math.abs(sandbox.ADL_pricePcs("a", 11).toNumber() / ic5PcsBase - 1.5) > 1e-9) fails.push("IC5C：价格 pcs 应 ×1.5");
+  for (const id of [11, 31]) if (Math.abs(sandbox.ADL_pricePcs("a", id).toNumber() / ic5PcsBase[id] - 1) > 1e-9) fails.push("IC5C：AD/Ts 价格 pcs 不该 ×1.5（id" + id + "）");
+  for (const id of [32, 33, 34]) if (Math.abs(sandbox.ADL_pricePcs("a", id).toNumber() / ic5PcsBase[id] - 1.5) > 1e-9) fails.push("IC5C：DB/TB/G 价格 pcs 应 ×1.5（id" + id + "）");
   p.ic.activeChallenge = null;
   const ic5EffBase = sandbox.ADL_effPcs("a", 32).toNumber();
   p.ic.challenges[22] = 1;

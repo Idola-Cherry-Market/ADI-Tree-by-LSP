@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.87",
+	num: "0.1.88",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.88</h3><br>
+		- IC5C 价格 pcs ×1.5 的范围从 AD/Ts/DB/TB/G 缩小为 DB/TB/G；IPB1.1 系数 0.25→0.2。<br>
 	<h3>v0.1.87</h3><br>
 		- IPB1.1 效果改为 1+0.25×effPcs^0.75（原 ^0.5）；IPB1.2 改为 1+0.15×effPcs（原 1+0.1×effPcs^0.75）。<br>
 	<h3>v0.1.86</h3><br>

@@ -203,7 +203,7 @@ function ADL_ui_text_ic() {
 		"IC2C：只能自动献祭（间隔 0.2×DS次数 秒）、DS倍率 ×A1D^0.25、DB/TB/G 有效数量 ×0.25　|　IC2B：自动 I2D / 自动 DS；DS倍率 ×A1D^0.02；DS 不重置<br>" +
 		"IC3C：Ts 有效数量^0.75、Ts upg 效果 ×1.1^G　|　IC3B：自动 I3D；星系第二效果底数 +0.005<br>" +
 		"IC4C：ADMult^0.75　|　IC4B：自动 I4D；ADMult^1.05<br>" +
-		"IC5C：AD / Ts / DB / TB / G 价格 pcs ×1.5　|　IC5B：自动 I5D；DB/TB/G 的效果 pcs ×1.05<br>" +
+		"IC5C：DB / TB / G 价格 pcs ×1.5　|　IC5B：自动 I5D；DB/TB/G 的效果 pcs ×1.05<br>" +
 		"IC6C：Infinity Power 指数 ÷5（^0.5）、ADMult ×Rep^0.5　|　IC6B：自动 I6D；复制器不被无限重置<br>" +
 		"IC7C：复制品升级效果 pcs=10、Rep 效果改为降低 IDMult　|　IC7B：自动 I7D；复制速度 ×(Ts 有效数量^0.25)<br>" +
 		"IC8C：ID倍率 ×0、DB 有效数量 ×星系有效数量　|　IC8B：自动 I8D；Infinity Power 效果 +0.5（指数 +0.5）<br><br>" +
