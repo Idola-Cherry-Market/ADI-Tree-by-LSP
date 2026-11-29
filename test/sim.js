@@ -220,7 +220,7 @@ if (gameLayers.length === 0) {
     const at = coreSrc.indexOf(head);
     if (at < 0) { bad.push("找不到 " + head); continue; }
     const body = coreSrc.slice(at, coreSrc.indexOf("\n}", at));
-    // 四处：MultpP^effpcs、IC6C Rep^0.5、IC4C ^0.75、IC4B ^1.05
+    // 四处：MultpP^effpcs、IC7C Rep^0.5、IC4C ^0.75、IC4B ^1.05
     const powCount = body.split(".pow(").length - 1;
     if (powCount !== 4) bad.push("A" + i + "Dmult 的乘方次数 = " + powCount + "（应为 4）");
     // YG 2026-11-28 C4B/C4C 后底数改走 ADL_ch4Base(i)（内含 MultpP +0.1 / ^0.75），仍属「来源倍率的幂」
@@ -1406,19 +1406,19 @@ if (gameLayers.length === 0) {
   if (Math.abs(sandbox.ADL_effPcs("a", 34).toNumber() / sandbox.ADL_pcs("a", 34).toNumber() - 1.05) > 1e-9) fails.push("IC5B：TB 效果 pcs 应 ×1.05");
   p.ic.challenges[22] = 0;
 
-  // IC6C：Power 指数 ÷5（2.5→0.5）；IC6B：无限重置保留 Rep
-  const ic6PowerBase = sandbox.ADL_powerMult().toNumber();
-  p.ic.activeChallenge = 23;
-  const ic6Expect = new Decimal(16).pow(0.5).toNumber();
-  if (Math.abs(sandbox.ADL_powerMult().toNumber() - ic6Expect) > 1e-6) fails.push("IC6C：Power 指数应 ÷5（^0.5），实为 " + sandbox.ADL_powerMult().toString());
+  // 交换后 IC7C：Power 指数 ÷5（2.5→0.5）；IC7B：无限重置保留 Rep
+  const ic7PowerBase = sandbox.ADL_powerMult().toNumber();
+  p.ic.activeChallenge = 31;
+  const ic7Expect = new Decimal(16).pow(0.5).toNumber();
+  if (Math.abs(sandbox.ADL_powerMult().toNumber() - ic7Expect) > 1e-6) fails.push("IC7C：Power 指数应 ÷5（^0.5），实为 " + sandbox.ADL_powerMult().toString());
   p.ic.activeChallenge = null;
-  p.ic.challenges[23] = 1;
+  p.ic.challenges[31] = 1;
   p.rep.points = new Decimal(5);
   p.rep.timer = 3;
   sandbox.ADL_onInfPrestige();
-  if (!p.rep.points.eq(5)) fails.push("IC6B：无限重置应保留 Rep 数量");
-  p.ic.challenges[23] = 0;
-  if (!(ic6PowerBase > ic6Expect)) fails.push("IC6C 基线 Power 指数应大于 0.5");
+  if (!p.rep.points.eq(5)) fails.push("IC7B：无限重置应保留 Rep 数量");
+  p.ic.challenges[31] = 0;
+  if (!(ic7PowerBase > ic7Expect)) fails.push("IC7C 基线 Power 指数应大于 0.5");
   // onInfPrestige 清了 a 层与 power，后续断言重建夹具
   p.a.buyables[11] = new Decimal(4);
   p.a.buyables[31] = new Decimal(3);
@@ -1426,14 +1426,16 @@ if (gameLayers.length === 0) {
   p.a.buyables[33] = new Decimal(2);
   p.inf.power = new Decimal(16);
 
-  // IC7C：复制品升级效果 pcs 固定 10；IC7B：复制速度 ×Ts有效数量^0.25
-  p.ic.activeChallenge = 31;
-  if (!sandbox.ADL_effPcs("rep", 11).eq(10)) fails.push("IC7C：复制品升级效果 pcs 应为 10");
+  // 交换后 IC6C：复制品升级效果 pcs 固定 10 + Rep 因子改除数；IC6B：复制速度 ×Ts有效数量^0.25
+  p.ic.activeChallenge = 23;
+  if (!sandbox.ADL_effPcs("rep", 11).eq(10)) fails.push("IC6C：复制品升级效果 pcs 应为 10");
+  const repFactorNormal = sandbox.ADL_repMult();
+  if (!sandbox.ADL_idMult(6).eq(sandbox.ADL_ID6mult().div(repFactorNormal))) fails.push("IC6C：ID 倍率应把 Rep 因子改除数");
   p.ic.activeChallenge = null;
-  const ic7IntervalBase = sandbox.ADL_repInterval().toNumber();
-  p.ic.challenges[31] = 1;
-  if (!(sandbox.ADL_repInterval().toNumber() < ic7IntervalBase)) fails.push("IC7B：复制速度应加快");
-  p.ic.challenges[31] = 0;
+  const ic6IntervalBase = sandbox.ADL_repInterval().toNumber();
+  p.ic.challenges[23] = 1;
+  if (!(sandbox.ADL_repInterval().toNumber() < ic6IntervalBase)) fails.push("IC6B：复制速度应加快");
+  p.ic.challenges[23] = 0;
 
   // IC8C：ID 倍率 ×0、DB 有效数量 ×星系有效数量；IC8B：Power 指数 +0.5
   const ic8DbBase = sandbox.ADL_effPcs("a", 32).toNumber();

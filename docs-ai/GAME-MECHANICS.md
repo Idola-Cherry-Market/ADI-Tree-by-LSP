@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.88）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.89）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -78,7 +78,7 @@
 | ID7 | 45 | 1e150 | 1e24 | 4e4 |
 | ID8 | 50 | 1e240 | 1e30 | 1e6 |
 
-- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3`；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对所有开启对应自动化的 ID 生效，跨 NG 保留）；IC7C：Rep 因子改除数；IC8C：整条倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^2.5`（IC6C 指数 ÷5 → ^0.5；IC8B +0.5）。
+- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3`；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对所有开启对应自动化的 ID 生效，跨 NG 保留）；IC6C：Rep 因子改除数；IC8C：整条倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^2.5`（IC7C 指数 ÷5 → ^0.5；IC8B +0.5）。
 - **IPB**（花 IP，价格用 `costPcs`）：
 
 | 编号 | 效果 | 价格 | 接入点 |
@@ -108,7 +108,7 @@
 - **间隔** = `2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^effPcs` 秒；**能力** = `1 + effPcs/100`；每间隔秒 Rep 数量 × 能力。
 - 价格：RepU1 = `10^(70 + 16×pricePcs + (pricePcs÷7)^2)`；RepU2 = `10^(70 + 8×pricePcs + 0.2×(pricePcs÷7)^1.5)`。
 - **Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。
-- 无限重置清数量与计时、等级保留（IC6B 完成后不清）；NG 重置会清。
+- 无限重置清数量与计时、等级保留（IC7B 完成后不清）；NG 重置会清。
 
 ## 7. 挑战
 
@@ -139,8 +139,8 @@ IC1–IC8：目标 `10^(308×n²)`，进出 fullReset；IC1C 同时生效 C1/C2/
 | IC3 | Ts 有效数 ^0.75；Ts 效果 ×`1.1^G` | 自动 I3D；星系第二效果底数 +0.005 |
 | IC4 | ADMult ^0.75 | 自动 I4D；ADMult ^1.05 |
 | IC5 | DB/TB/G 价格 pcs ×1.5 | 自动 I5D；DB/TB/G 的效果 pcs ×1.05 |
-| IC6 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I6D；复制品不被无限重置 |
-| IC7 | 复制品升级效果 pcs = 10；Rep 因子改为除数 | 自动 I7D；复制速度 ×`(Ts有效数量^0.25)` |
+| IC6 | 复制品升级效果 pcs = 10；Rep 因子改为除数 | 自动 I6D；复制速度 ×`(Ts有效数量^0.25)` |
+| IC7 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I7D；复制品不被无限重置 |
 | IC8 | ID 倍率 ×0；DB 有效数 = 星系有效数 | 自动 I8D；Power 指数 +0.5 |
 
 > 自动化：A1D–A8D / Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属自动化，无限次数增加才是奖励。
