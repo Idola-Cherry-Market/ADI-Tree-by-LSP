@@ -903,7 +903,8 @@ function ADL_totalDimAmt() {
 // —— 第 0 反物质维度 A0D（PU1.1 解锁）——
 //   · 数量存 player.a.prod0（初值 1；解锁后不低于 1），没有 buyable，靠自产增长
 //   · 自产：每 tick 数量 += 数量^0.5 × A0D倍率；**不吃 Tickspeed**
-//   · A0D 倍率 = 所有「全体共用倍率」连乘后 ^0.5（专属倍率 MultpP^effPcs / PU0.1 / DSMult / IC7C 不作用）
+//   · A0D 倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5，IC4B 再 ^1.05
+//     不吃 C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1 自己那项 / DSMult / IC7C）
 //   · A0D 数量乘进 Tickspeed 倍率（见 ADL_tsMult）
 function ADL_a0Unlocked() { return ADL_puHas(ADL_PU_UPG_PU21) }
 function ADL_a0Amt() {
@@ -912,17 +913,22 @@ function ADL_a0Amt() {
 	return (v === undefined ? new Decimal(0) : new Decimal(v)).max(1)
 }
 function ADL_a0Mult() {
+	// 【v0.1.93 YG 口径】A0D 倍率吃：维度提升 DBMult、C2B、C3B、C7B、无限力量 Power、
+	//   PU0.1 第二个部分（全体项 1+0.1×8维总有效数）、PU0.2、IC4B、IU1.1、IU2.3；
+	//   **不吃** C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1 自己那项 / DSMult / IC7C）。
 	let v = new Decimal(1)
-		.times(ADL_dbMult())          // DBMult：所有维度共用
-		.times(ADL_pu12Mult())        // PU0.2：全体
-		.times(ADL_powerMult())       // Infinity Power
-		.times(ADL_iu11Effect())      // IU1.1
-		.times(ADL_iu23Effect())      // IU2.3
-		.times(ADL_c3Penalty())       // C3C 惩罚
+		.times(ADL_dbMult())          // 维度提升：DBMult
 		.times(ADL_ch2Reward())       // C2B
 		.times(ADL_ch3Reward())       // C3B
 		.times(ADL_ch7Reward())       // C7B
-	return v.pow(0.5)
+		.times(ADL_powerMult())       // 无限力量 Power
+		.times(ADL_pu12Mult())        // PU0.2：全体
+		.times(ADL_iu11Effect())      // IU1.1
+		.times(ADL_iu23Effect())      // IU2.3
+	if (ADL_puHas(ADL_PU_UPG_PU11)) v = v.times(ADL_pu11AllFactor())   // PU0.1 第二个部分（全体项；需买 PU0.1）
+	v = v.pow(0.5)                    // 全部以 ^0.5 效果作用于 A0D
+	if (ADL_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.5 之后再 ^1.05）
+	return v
 }
 // 自产：数量 += 数量^0.5 × A0D倍率 × diff（不吃 Tickspeed）
 function ADL_a0Produce(diff) {

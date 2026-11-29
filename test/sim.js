@@ -1612,11 +1612,20 @@ if (gameLayers.length === 0) {
     if (!p.a.prod0.sub(new Decimal(16).add(a0Expect)).abs().lt(1e-9)) {
       fails.push("A0D 自产应为 16 + 16^0.5×a0Mult，实为 " + p.a.prod0.toString());
     }
-    // A0D 倍率 = 全体倍率连乘后 ^0.5（逐项核对）
-    const expectMult = sandbox.ADL_dbMult().times(sandbox.ADL_pu12Mult()).times(sandbox.ADL_powerMult())
-      .times(sandbox.ADL_iu11Effect()).times(sandbox.ADL_iu23Effect()).times(sandbox.ADL_c3Penalty())
-      .times(sandbox.ADL_ch2Reward()).times(sandbox.ADL_ch3Reward()).times(sandbox.ADL_ch7Reward()).pow(0.5);
-    if (!a0Mult.sub(expectMult).abs().lt(1e-9)) fails.push("A0D 倍率应为全体倍率^0.5，实为 " + a0Mult.toString());
+    // A0D 倍率 = (DBMult×C2B×C3B×C7B×Power×PU0.1全体项×PU0.2×IU1.1×IU2.3)^0.5，IC4B 再 ^1.05；不吃 C3C/IC4C
+    let expectMult = sandbox.ADL_dbMult().times(sandbox.ADL_ch2Reward()).times(sandbox.ADL_ch3Reward())
+      .times(sandbox.ADL_ch7Reward()).times(sandbox.ADL_powerMult()).times(sandbox.ADL_pu12Mult())
+      .times(sandbox.ADL_iu11Effect()).times(sandbox.ADL_iu23Effect());
+    // p.pu.upgrades=[21]：PU0.1(11) 未买 → 不吃 pu11AllFactor
+    if (!a0Mult.sub(expectMult.pow(0.5)).abs().lt(1e-9)) fails.push("A0D 倍率应为清单倍率^0.5（PU0.1未买不吃全体项），实为 " + a0Mult.toString());
+    // 买 PU0.1 → 吃全体项；再完成 IC4 → ^1.05
+    p.pu.upgrades = [21, 11];
+    expectMult = expectMult.times(sandbox.ADL_pu11AllFactor());
+    if (!sandbox.ADL_a0Mult().sub(expectMult.pow(0.5)).abs().lt(1e-9)) fails.push("A0D 买了 PU0.1 后应吃全体项");
+    p.ic.challenges[sandbox.ADL_icId(4)] = 1;   // IC4 完成（ADL_icId(4)=21）
+    if (!sandbox.ADL_a0Mult().sub(expectMult.pow(0.5).pow(1.05)).abs().lt(1e-9)) fails.push("A0D IC4B 后应整体再 ^1.05，实为 " + sandbox.ADL_a0Mult().toString());
+    p.ic.challenges[sandbox.ADL_icId(4)] = 0;
+    p.pu.upgrades = [21];
     // Ts×A0D：同 pcs 下 Ts 倍率之比 = A0D 数量
     p.a.prod0 = new Decimal(4);
     p.a.buyables[31] = new Decimal(2);

@@ -74,8 +74,8 @@ function ADL_ui_text_pu() {
 		"所有反物质维度的倍率 × (log10(历史最高反物质))^0.75<br>"  +
 		"<b>PU1.1 第零维度</b>　价格 1e85 IP（花无限点数）<br>" +
 		"解锁第 0 反物质维度 A0D：初始数量 1，自产 = 数量^0.5 × (全体维度倍率)^0.5，<b>不吃 Tickspeed</b>。<br>" +
-		"A0D 数量乘进 Tickspeed 倍率；全体倍率 = DBMult × PU0.2 × Power × IU1.1 × IU2.3 × C2B × C3B × C7B × C3C惩罚，再整体 ^0.5。<br>" +
-		"专属倍率（MultpP^effPcs / PU0.1 / DSMult / IC7C Rep）不作用于 A0D。<br>" +
+		"A0D 数量乘进 Tickspeed 倍率；A0D 倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5，IC4B 再 ^1.05。<br>" +
+		"PU0.1 全体项 = 1 + 0.1 × 8维总有效数（需买 PU0.1）；不吃 C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1自己那项 / DSMult / IC7C Rep）。<br>" +
 		"<b>PU1.2</b>　价格与效果待 YG 给定<br>" +
 		"达成「1 NG 点」里程碑后才出现（见新游戏页的里程碑）。<br><br>" +
 		"<b>统计项</b><br>" +

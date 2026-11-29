@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.92",
+	num: "0.1.93",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.93</h3><br>
+		- A0D 倍率清单重定：吃维度提升 DBMult、C2B、C3B、C7B、无限力量、PU0.1 第二个部分（全体项 1+0.1×8维总有效数，需买 PU0.1）、PU0.2、IU1.1、IU2.3 与 IC4B（整体 ^0.5 后再 ^1.05）；移除 C3C 惩罚，不吃 IC4C 与专属倍率。<br>
 	<h3>v0.1.92</h3><br>
 		- 性能：修复自动购买 DB 掉帧——免费模式（AM 超门槛）下维度与 Tickspeed 买满改用二分批量跳级，一次写入替代逐次循环最多 2000 次；并去掉 DB / 星系 / TB 购买时重复的全层 tmp 刷新。C10B 免费 + 自动 DB 场景 20 tick 从约 61ms 降到约 19ms，购买结果与逐次买满一致。<br>
 	<h3>v0.1.91</h3><br>
