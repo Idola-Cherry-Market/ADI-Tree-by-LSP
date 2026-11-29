@@ -204,7 +204,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID1cost() },
@@ -222,7 +222,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID2cost() },
@@ -240,7 +240,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID3cost() },
@@ -258,7 +258,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID4cost() },
@@ -276,7 +276,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID5cost() },
@@ -294,7 +294,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID6cost() },
@@ -312,7 +312,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID7cost() },
@@ -330,7 +330,7 @@ addLayer("inf", {
 			tooltip: function () {
 				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
 					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × IC1B倍率<br>" +
+					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
 			cost: function () { return ADL_ID8cost() },
@@ -391,7 +391,7 @@ addLayer("inf", {
 						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.2×effPcs^0.75)、价格 6^(1+costPcs)；" +
 						"IPB1.2 底数 ×(1+0.15×effPcs)、价格 10^(costPcs²)；IPB1.3 IP gain ×2^effPcs、价格 16^(costPcs^1.1)。<br>" +
 						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)；" +
-						"IDmult = MultpP^effPcs；产量 = amt × IDmult；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^2.5）。" +
+						"IDmult = MultpP^effPcs × Rep因子 × PU0.1倍率（与 AD 同款两项：(1+0.25×该ID effPcs)² × (1+0.1×8ID effPcs总和)，需买 PU0.1）；产量 = amt × IDmult；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^2.5）。" +
 						"</div>"
 				}],
 				"blank",

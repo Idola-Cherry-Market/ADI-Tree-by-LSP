@@ -276,17 +276,19 @@ addLayer("pu", {
 	},
 
 	upgrades: {
-		// PU0.1：所有维度倍率 × (1 + 0.25 × 自己的有效购买数)^2，1e69 反物质
+		// PU0.1：所有维度倍率 × (1 + 0.25 × 自己的有效购买数)^2，1e69 反物质（AD 与 ID 两组各自生效）
 		11: {
 			title: "PU0.1 维度自强",
 			description: "所有维度的倍率 ×(1 + 0.25 × 自己的有效购买数)<sup>2</sup>" +
 				"<br>×(1 + 0.1 × 同种维度的总有效购买数)",
 			tooltip: function () {
-				return "两项相乘：<br>" +
-					"① (1 + 0.2 × 该维度<b>自己</b>的 effpcs)^2 —— A1D 用 A1D 的、A8D 用 A8D 的<br>" +
-					"② 1 + 0.1 × 同种维度的总有效购买数（目前 = 8 个反物质维度的 effpcs 之和）<br><br>" +
-					"当前总有效数：" + format(ADL_dimTotalEffPcs()) +
-					" → ② 项 ×" + format(ADL_pu11AllFactor())
+				return "两项相乘，对反物质维度与无限维度 ID 各自生效：<br>" +
+					"① (1 + 0.25 × 该维度<b>自己</b>的 effpcs)^2 —— A1D 用 A1D 的、ID3 用 ID3 的<br>" +
+					"② 1 + 0.1 × 同种维度的总有效购买数（A1D–A8D 一组、ID1–ID8 另一组，各自求和）<br><br>" +
+					"当前 AD 总有效数：" + format(ADL_dimTotalEffPcs()) +
+					" → AD ② 项 ×" + format(ADL_pu11AllFactor()) + "<br>" +
+					"当前 ID 总有效数：" + format(ADL_idTotalEffPcs()) +
+					" → ID ② 项 ×" + format(new Decimal(1).add(ADL_PU11_TotalCoef.times(ADL_idTotalEffPcs())))
 			},
 			cost: ADL_PU11_Price,
 			currencyInternalName: "points",   // 花 player.points（反物质）

@@ -835,6 +835,20 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_idCost(3).eq(sandbox.ADL_ID3cost())) fails.push("ADL_idCost(3) 应转发 ID3cost");
   if (!sandbox.ADL_idMult(6).eq(sandbox.ADL_ID6mult().times(repFactor))) fails.push("ADL_idMult(6) 应转发 ID6mult 并乘 Rep 因子");
 
+  // PU0.1 对 ID 生效：完整复刻 AD 两项 —— (1+0.25×该ID effpcs)^2 × (1+0.1×8个ID effpcs总和)
+  if (!sandbox.ADL_pu11IdMult(1).eq(1)) fails.push("没买 PU0.1 时 ID 不该吃倍率");
+  p.pu.upgrades = [11];
+  p.inf.buyables[21] = new Decimal(3);
+  p.inf.buyables[22] = new Decimal(0);
+  if (!sandbox.ADL_idTotalEffPcs().eq(3)) fails.push("8个ID 总有效数应为 3，实为 " + sandbox.ADL_idTotalEffPcs().toString());
+  const idPu11a = new Decimal(1.75).pow(2).times(new Decimal(1.3));   // 3.98125
+  if (!sandbox.ADL_pu11IdMult(1).sub(idPu11a).abs().lt(1e-9)) fails.push("PU0.1 ID1 倍率应为 " + idPu11a.toString() + "，实为 " + sandbox.ADL_pu11IdMult(1).toString());
+  if (!sandbox.ADL_pu11IdMult(2).sub(new Decimal(1.3)).abs().lt(1e-9)) fails.push("PU0.1 ID2 应只吃全体那项 ×1.3");
+  const id1Full = new Decimal(15).pow(3).times(repFactor).times(idPu11a);
+  if (!sandbox.ADL_idMult(1).sub(id1Full).abs().lt(1e-9)) fails.push("ID1 倍率应含 PU0.1 两项");
+  p.inf.buyables[21] = new Decimal(0);
+  p.pu.upgrades = [];
+
   // 购买：花 IP、价格次数 +1、数量 +1
   p.inf.points = new Decimal("1e10");
   const ipBeforeBuy = sandbox.ADL_infPoints();

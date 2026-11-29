@@ -69,7 +69,8 @@ function ADL_ui_text_pu() {
 		"<b>PU0.1 维度自强</b>　价格 1e69 反物质<br>" +
 		"所有维度的倍率 ×(1 + 0.25 × 自己的有效购买数)^2 × (1 + 0.1 × 同种维度的总有效购买数)<br>" +
 		"「自己的」= 每个维度各用自己的 effpcs。<br>" +
-		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加。<br><br>" +
+		"「同种维度的总有效购买数」= 同一种维度所有 effpcs 相加（A1D–A8D 一组、ID1–ID8 另一组，各自独立求和）。<br>" +
+		"即对反物质维度和无限维度 ID 都生效，两组各算各的两项。<br><br>" +
 		"<b>PU0.2 历史之力</b>　价格 1.79e308 反物质<br>" +
 		"所有反物质维度的倍率 × (log10(历史最高反物质))^0.75<br>"  +
 		"<b>PU1.1 第零维度</b>　价格 1e85 IP（花无限点数）<br>" +
@@ -176,7 +177,8 @@ function ADL_ui_text_inf() {
 		"反物质取<b>重置前</b>的值；不取整。<br>" +
 		"<b>无限维度（ID1–ID8）</b><br>" +
 		"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-		"IDmult = MultpP^effPcs；产量 = amt × IDmult（不吃 Tickspeed）<br>" +
+		"IDmult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率；产量 = amt × IDmult（不吃 Tickspeed）<br>" +
+		"PU0.1 对 ID 也生效（需买 PU0.1）：ID倍率 × (1 + 0.25 × 该ID effPcs)^2 × (1 + 0.1 × 8个ID effPcs总和)，与反物质维度同款两项。<br>" +
 		"链式生产：ID8→ID7→…→ID1→Infinity Power；ADMult × max(1, Infinity Power)^2.5<br>" +
 		"无限重置：ID 等级保留、数量回到价格次数、Infinity Power 清零。<br>" +
 		"<b>IP 超过 1e1000 后，购买 ID 不再消耗 IP</b>（等于门槛时仍照常扣费；对应无限层的「ID 免费」里程碑）。<br><br>" +

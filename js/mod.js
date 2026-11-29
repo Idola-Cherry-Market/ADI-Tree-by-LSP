@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.93",
+	num: "0.1.94",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.94</h3><br>
+		- PU0.1 现对无限维度 ID1–ID8 也生效：与反物质维度同款两项，ID倍率 × (1+0.25×该ID effpcs)^2 × (1+0.1×8个ID effpcs总和)，两组各自独立求和（需买 PU0.1）。<br>
 	<h3>v0.1.93</h3><br>
 		- A0D 倍率清单重定：吃维度提升 DBMult、C2B、C3B、C7B、无限力量、PU0.1 第二个部分（全体项 1+0.1×8维总有效数，需买 PU0.1）、PU0.2、IU1.1、IU2.3 与 IC4B（整体 ^0.5 后再 ^1.05）；移除 C3C 惩罚，不吃 IC4C 与专属倍率。<br>
 	<h3>v0.1.92</h3><br>
