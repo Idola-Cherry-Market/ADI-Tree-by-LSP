@@ -141,7 +141,7 @@ addLayer("a", {
 					"会被星系重置<br>" +
 					"TBcost = 2 + 2 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
 					"第一效果：Tkspd 有效数量 +4 × TB 有效数量<br>" +
-					"第二效果：Tkspd 有效数量 +10 × TB 有效数量^0.5<br>" +
+					"第二效果：Tkspd 有效数量 +10 × TB 有效数量^0.75<br>" +
 					"已买 " + formatWhole(ADL_tbPcs()) + " 次"
 			},
 			cost: function () { return ADL_tbCost() },
