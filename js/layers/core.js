@@ -1394,7 +1394,7 @@ function ADL_autoTick(diff) {
 // ============================================================
 
 const ADL_DB_BUYABLE_ID = 32          // 购买项 id（与 Tkspd 的 31 同一行）
-const ADL_DB_MultpP = new Decimal(2.5)
+const ADL_DB_MultpP = new Decimal(3)
 const ADL_DB_Startcost = new Decimal(2)
 const ADL_DB_Basecost = new Decimal(1.25)
 const ADL_DB_Scalebase = new Decimal(0.2)
@@ -1735,8 +1735,8 @@ function ADL_doTBReset() {
 // ============================================================
 // 永久升级 / Permanent Upgrade / PU
 //
-//   PU0.1（升级 id 11，价格 1e67 反物质）
-//       效果：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 总有效购买数)
+//   PU0.1（升级 id 11，价格 1e69 反物质）
+//       效果：所有维度的倍率 × (1 + 0.25 × 自己的有效购买数)^2 × (1 + 0.1 × 总有效购买数)
 //       「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）
 //   PU0.2（升级 id 12，价格 1.79e308 反物质）
 //       效果：所有反物质维度的倍率 × (log10(历史最高反物质))^0.75
@@ -1751,11 +1751,11 @@ function ADL_doTBReset() {
 
 const ADL_PU_UPG_PU11 = 11
 const ADL_PU_UPG_PU12 = 12
-const ADL_PU11_Price = new Decimal("1e67")
+const ADL_PU11_Price = new Decimal("1e69")
 const ADL_PU12_Price = new Decimal("1.79e308")
-const ADL_PU11_Coef = new Decimal(0.2)     // (1 + 0.2 × effpcs)
+const ADL_PU11_Coef = new Decimal(0.25)     // (1 + 0.25 × effpcs)
 const ADL_PU11_Exp = new Decimal(2)        // ^2
-const ADL_PU11_TotalCoef = new Decimal(0.05)  // 1 + 0.05 × 同种维度的总有效购买数
+const ADL_PU11_TotalCoef = new Decimal(0.1)  // 1 + 0.1 × 同种维度的总有效购买数
 const ADL_PU12_Exp = new Decimal(0.75)      // (log10(历史最高反物质))^0.75
 
 // —— PU 显示名（PU1.1/1.2 → PU0.1/0.2，PU2.1/2.2 → PU1.1/1.2）——
@@ -1802,24 +1802,24 @@ function ADL_dimTotalEffPcs() {
 	return total
 }
 
-// PU0.1 的第二项：1 + 0.05 × 同种维度的总有效购买数
+// PU0.1 的第二项：1 + 0.1 × 同种维度的总有效购买数
 // （8 个反物质维度共用这一项；没买 PU0.1 时也要能算，供界面显示用）
 function ADL_pu11AllFactor() {
 	const total = ADL_dimTotalEffPcs()
 
-	// —— 第一步：加减（1 + 0.05 × 总有效数，乘法在加数里）——
+	// —— 第一步：加减（1 + 0.1 × 总有效数，乘法在加数里）——
 	const v = new Decimal(1).add(ADL_PU11_TotalCoef.times(total))
 
 	return v
 }
 
-// PU0.1：所有维度的倍率 × (1 + 0.2 × 自己的有效购买数)^2 × (1 + 0.05 × 同种维度的总有效购买数)
+// PU0.1：所有维度的倍率 × (1 + 0.25 × 自己的有效购买数)^2 × (1 + 0.1 × 同种维度的总有效购买数)
 function ADL_pu11Mult(i) {
 	if (!ADL_puHas(ADL_PU_UPG_PU11)) return new Decimal(1)
 
 	const effpcs = ADL_effPcs("a", ADL_dimBuyableId(i))
 
-	// —— 第一步：加减（自己那项：1 + 0.2 × 自己的 effpcs）——
+	// —— 第一步：加减（自己那项：1 + 0.25 × 自己的 effpcs）——
 	let v = new Decimal(1)
 	const selfBase = new Decimal(1).add(ADL_PU11_Coef.times(effpcs))
 
@@ -2852,7 +2852,7 @@ function ADL_infTimes() {
 	return new Decimal(player.inf.times)
 }
 
-// 本次无限可获得的无限次数：C13B 完成后 = max(1, 本次无限 DB 峰值^0.75)，否则 1
+// 本次无限可获得的无限次数：C13B 完成后 = max(1, 本次无限最高 DB^0.5)，否则 1（IU3.3 的输入）
 function ADL_infTimesGain() {
 	// —— 第一步：加减（暂无）——
 	let v = new Decimal(1)
@@ -2862,7 +2862,7 @@ function ADL_infTimesGain() {
 	v = v.times(base)
 	if (ADL_chDone(13)) {
 		const peak = (player.a && player.a.peakDimBoost) || new Decimal(0)
-		v = peak.pow(0.75).max(1)
+		v = peak.pow(0.5).max(1)
 	}
 
 	// —— 第三步：乘方（暂无）——
@@ -2871,10 +2871,15 @@ function ADL_infTimesGain() {
 }
 
 // C13B 的被动 IP 属于自动化（开关开启即生效，跨 NG 保留）
+// 每秒 IP = 可获得IP × 0.01% / (log10(1e10 + 可获得IP))^2；
+// 本函数返回「系数」，由引擎 passiveGeneration 按 resetGain(=ADL_infGain()) × 系数 × diff 入账。
 function ADL_ch13PassiveIPRate() {
 	if (!ADL_autoActive(13)) return new Decimal(0)
 	const gain = ADL_infGain()
-	return new Decimal(0.02).div(gain.add(100).log10().pow(0.5))
+	// —— 第一步：加减（1e10 + 可获得 IP）——
+	const base = new Decimal("1e10").add(gain)
+	// —— 第二步：乘除（0.0001 ÷ (log10(base))^2）——
+	return new Decimal(0.0001).div(base.log10().pow(2))
 }
 
 // 已完成的挑战数（IU2.2 的输入）= 普通挑战完成数 + 2 × 无限挑战完成数。
@@ -2983,7 +2988,7 @@ function ADL_iu32StartCut() {
 	return ADL_iuOn(ADL_IU32_ID) ? new Decimal(1.5) : new Decimal(0)
 }
 
-// IU3.3 每秒自动获得的无限次数 = 本次可获无限次数 × 1%
+// IU3.3 每秒自动获得的无限次数 = 本次无限可获得的无限次数（ADL_infTimesGain，含 C13B 的 DB 峰值^0.5）× 1%
 function ADL_iu33Effect() {
 	if (!ADL_iuOn(ADL_IU33_ID)) return new Decimal(0)
 	return ADL_infTimesGain().times(new Decimal(0.01))

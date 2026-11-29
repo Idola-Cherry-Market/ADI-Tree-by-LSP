@@ -59,7 +59,7 @@ addLayer("inf", {
 		return d
 	},
 
-	// C13B：原生被动 IP = 可获 IP × 0.02 / (lg(100+可获IP))^0.5（引擎按 resetGain × 系数 × diff 入账）
+	// C13B：原生被动 IP = 可获 IP × 0.01% / (lg(1e10+可获IP))^2（引擎按 resetGain × 系数 × diff 入账）
 	passiveGeneration() { return ADL_ch13PassiveIPRate() },
 
 	// ID 链式生产：ID8→…→ID1→Infinity Power（每 tick；引擎对 normal 层照样调 update）
