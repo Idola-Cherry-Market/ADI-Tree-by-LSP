@@ -75,7 +75,7 @@ addLayer("inf", {
 	upgrades: {
 		11: {
 			title: "IU1.1 游玩加成",
-			description: function () { return "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前倍率：×" + format(ADL_iu11Effect()) + "</i>" },
+			description: function () { return "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前：" + format(ADL_iu11Effect()) + "</i>" },
 			cost: ADL_IU11_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -83,7 +83,7 @@ addLayer("inf", {
 		},
 		12: {
 			title: "IU1.2 无限减速",
-			description: function () { return "AD 价格 ÷ (1 + 无限次数)^2<br><i>当前倍率：×" + format(ADL_iu12Effect()) + "</i>" },
+			description: function () { return "AD 价格 ÷ (1 + 无限次数)^2<br><i>当前：" + format(new Decimal(1).div(ADL_iu12Effect())) + "</i>" },
 			cost: ADL_IU12_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -91,7 +91,7 @@ addLayer("inf", {
 		},
 		13: {
 			title: "IU1.3 TB 强化",
-			description: function () { return "TB 第一效果系数 +1（4 → 5）<br><i>当前加成：+" + format(ADL_iu13TBExtra()) + "</i>" },
+			description: function () { return "TB 第一效果系数 +1（4 → 5）<br><i>当前：" + format(ADL_iu13TBExtra()) + "</i>" },
 			cost: ADL_IU13_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -99,7 +99,7 @@ addLayer("inf", {
 		},
 		21: {
 			title: "IU2.1 效果加成",
-			description: function () { return "所有反物质维度 effPcs + 2×log10(1 + 无限次数)<br><i>当前加数：+" + format(ADL_iu21Effect()) + "</i>" },
+			description: function () { return "所有反物质维度 effPcs + 2×log10(1 + 无限次数)<br><i>当前：" + format(ADL_iu21Effect()) + "</i>" },
 			cost: ADL_IU21_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -107,7 +107,7 @@ addLayer("inf", {
 		},
 		22: {
 			title: "IU2.2 挑战加成",
-			description: function () { return "Tickspeed × 2^(已完成挑战数)<br><i>当前倍率：×" + format(ADL_iu22Effect()) + "</i>" },
+			description: function () { return "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADL_iu22Effect()) + "</i>" },
 			cost: ADL_IU22_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -115,7 +115,7 @@ addLayer("inf", {
 		},
 		23: {
 			title: "IU2.3 IP 加成",
-			description: function () { return "所有反物质维度倍率 × IP^0.04 × log10(100 + IP)<br><i>当前倍率：×" + format(ADL_iu23Effect()) + "</i>" },
+			description: function () { return "所有反物质维度倍率 × IP^0.04 × log10(100 + IP)<br><i>当前：" + format(ADL_iu23Effect()) + "</i>" },
 			cost: ADL_IU23_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -123,7 +123,7 @@ addLayer("inf", {
 		},
 		31: {
 			title: "IU3.1 TS 降价",
-			description: function () { return "Tickspeed 价格 ÷ (log10(100 + 当前反物质))^2<br><i>当前倍率：×" + format(ADL_iu31Effect()) + "</i>" },
+			description: function () { return "Tickspeed 价格 ÷ (log10(100 + 当前反物质))^2<br><i>当前：" + format(new Decimal(1).div(ADL_iu31Effect())) + "</i>" },
 			cost: ADL_IU31_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -131,7 +131,7 @@ addLayer("inf", {
 		},
 		32: {
 			title: "IU3.2 起始降价",
-			description: function () { return "DB / TB / G 的 Startcost − 1.5<br><i>当前减项：" + format(ADL_iu32StartCut()) + "</i>" },
+			description: function () { return "DB / TB / G 的 Startcost − 1.5<br><i>当前：" + format(ADL_iu32StartCut()) + "</i>" },
 			cost: ADL_IU32_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -139,7 +139,7 @@ addLayer("inf", {
 		},
 		33: {
 			title: "IU3.3 自动无限次数",
-			description: function () { return "每秒自动获得本次无限可获得无限次数的 1%<br><i>当前每秒：" + format(ADL_iu33Effect()) + "</i>" },
+			description: function () { return "每秒自动获得本次无限可获得无限次数的 1%<br><i>当前：+" + format(ADL_iu33Effect()) + "/s</i>" },
 			cost: ADL_IU33_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
