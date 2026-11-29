@@ -1234,18 +1234,26 @@ if (gameLayers.length === 0) {
   p.ch.challenges[13] = 0;
   p.a.infTimer = 0;
 
-  // C9B：Tkspd MultpP +0.02
+  // C9B：Tkspd MultpP +0.01
   p.ch.challenges[33] = 1;
   const ch9Base = sandbox.ADL_tsUpgEffect().toNumber();
   p.ch.challenges[33] = 0;
   const ch9No = sandbox.ADL_tsUpgEffect().toNumber();
   const ch9G2 = sandbox.ADL_geffect2().toNumber();
-  if (Math.abs(ch9Base - ch9No - 0.02 * ch9G2) > 1e-9) fails.push("C9B：Tkspd 底数应 +0.02（再乘星系效果）");
+  if (Math.abs(ch9Base - ch9No - 0.01 * ch9G2) > 1e-9) fails.push("C9B：Tkspd 底数应 +0.01（再乘星系效果）");
   p.ch.challenges[33] = 1;
 
   // C11B / C12B（完成奖励）
   if (!sandbox.ADL_chDone(9)) fails.push("C9B 完成判定失败");
   if (sandbox.ADL_chDone(11)) fails.push("C11B 未完成时不应生效");
+  // C11B：星系第一效果系数 +0.005（底数 1+G 的 G=1 → 系数从 0.015 变 0.02）
+  p.a.buyables[33] = new Decimal(1);
+  const c11Off = sandbox.ADL_geffect1().toNumber();
+  p.ch.challenges[42] = 1;
+  const c11On = sandbox.ADL_geffect1().toNumber();
+  p.ch.challenges[42] = 0;
+  p.a.buyables[33] = new Decimal(0);
+  if (Math.abs(c11On / c11Off - 0.02 / 0.015) > 1e-9) fails.push("C11B：星系第一效果系数应 +0.005");
   p.ch.challenges[33] = 0;
 
   // C13B：无限次数 = max(1, 最高DB^0.5)；被动 IP 系数 = 0.0001/(lg(1e10+gain))^2

@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.79",
+	num: "0.1.80",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.80</h3><br>
+		- C9B Tickspeed MultpP 加成 +0.02→+0.01；C11B 星系第一效果系数加成 +0.01→+0.005。<br>
 	<h3>v0.1.79</h3><br>
 		- C13B 被动 IP 改为 可获IP×0.01%/(lg(1e10+可获IP))^2；无限次数改为最高DB^0.5；IU3.3 基于本次可获无限次数。同步 DB 倍率 3、PU0.1 价格 1e69 与系数 0.25/0.1。<br>
 	<h3>v0.1.78</h3><br>
