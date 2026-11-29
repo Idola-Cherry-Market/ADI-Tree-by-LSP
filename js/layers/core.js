@@ -1455,7 +1455,9 @@ function ADL_aBuyableIds() {
 
 function ADL_resetLayerA(keepBuyableIds, keepAM) {
 	// keep milestones：本层重置不清里程碑（标记锁存在 player.adAmFree），避免重复弹「达成」窗
-	layerDataReset("a", ["buyables", "dsCount", "milestones"])
+	// keep infTimer / peakDimBoost：C3B 的「本次无限经过秒数」与 C13B 的「本次无限 DB 峰值」跨 DB/G/TB 重置保留；
+	//   只有无限重置 / 挑战进出走 ADL_resetInfTimer() 才清零（否则 C13B 峰值被普通重置抹成 0）
+	layerDataReset("a", ["buyables", "dsCount", "milestones", "infTimer", "peakDimBoost"])
 
 	const ids = ADL_aBuyableIds()
 	for (let i = 0; i < ids.length; i++) {

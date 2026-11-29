@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.82",
+	num: "0.1.83",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.83</h3><br>
+		- 修复 C13B 的「本次无限最高 DB 峰值」被 DB / G / TB 重置清零的 bug（IU3.3 因此拿不到加成）；C3B 的本次无限计时一并保留。<br>
 	<h3>v0.1.82</h3><br>
 		- 无限升级按钮显示统一为「当前：」；小于 1 的价格系数（IU1.2 / IU3.1）改显示倒数避免精度问题；IU3.3 显示 +[n]/s。<br>
 	<h3>v0.1.81</h3><br>
