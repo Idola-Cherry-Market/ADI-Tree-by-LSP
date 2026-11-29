@@ -52,12 +52,13 @@ function ADL_ui_text_ng() {
 		"测试倍速（player.devSpeed）是调试工具，不在重置范围内。<br><br>" +
 		"<b>NG 里程碑</b>（NG 点是解锁条件，里程碑决定新内容是否生效<br>" +
 		"· <b>1 NG 点</b>：TB/无限（I）/ 复制品（Rep）/ 无限挑战（IC）开始显示；" +
-		"Nerf1.1、Nerf1.2 开始生效；PU1.1、PU1.2 开始显示。<br><br>" +
+		"Nerf1.1、Nerf1.2、Nerf1.3 开始生效；PU1.1、PU1.2 开始显示。<br><br>" +
 		"<b>Nerf（削弱）</b><br>" +
-		"Nerf1.1：AD 的 Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)；Tickspeed Basecost × 3^(0.5 + 0.5 × NG点)；AD 与 Tickspeed 价格 pcs ×1.05（作用于价格购买数）<br>" +
+		"Nerf1.1：AD 的 Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)；Tickspeed Basecost × 3^(0.5 + 0.5 × NG点)<br>" +
 		"　—— 序号 = 维度序号（A1D = 1 … A8D = 8）<br>" +
 		"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
-		"两者都在「1 NG 点」里程碑后生效<br><br>" +
+		"Nerf1.3：Tickspeed 与星系的效果购买数 ×0.9（作用于 effPcs）<br>" +
+		"三者都在「1 NG 点」里程碑后生效<br><br>" +
 		"</div>"
 }
 
@@ -103,7 +104,7 @@ function ADL_ui_text_a() {
 		"（同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速）<br><br>" +
 		"<b>价格</b><br>" +
 		"A[n]Dcost = Startcost × (Basecost × Nerf1.1倍率)^costpcs × Basescale^((costpcs ÷ 7)^2)<br>" +
-		"Nerf1.1倍率 = AD (5 × 2^序号)^(0.5 + 0.5 × NG点)、Tickspeed 3^(0.5 + 0.5 × NG点)，另 AD / Tickspeed 价格 pcs ×1.05（里程碑后生效，未生效 = ×1）<br>" +
+		"Nerf1.1倍率 = AD (5 × 2^序号)^(0.5 + 0.5 × NG点)、Tickspeed 3^(0.5 + 0.5 × NG点)（里程碑后生效，未生效 = ×1）<br>" +
 		"costpcs = 价格购买数（pricePcs）；effpcs = 有效购买数（effPcs）<br>" +
 		"<b>反物质超过 1.79e308 后，购买 AD 与 Tickspeed 不再消耗反物质</b>（等于门槛时仍照常扣费；对应反物质层的「免费购买」里程碑）。<b>免费只免花费，不免价格门槛</b>：仍需反物质 ≥ 价格才能买，反物质不足时按钮变灰、一键买满停在买得起的最高等级；按钮价格显示的就是<b>下一次购买的实际价格</b>（与购买判定同源，仅供参照）。<br><br>" +
 		"<b>维度提升（DB）</b><br>" +
