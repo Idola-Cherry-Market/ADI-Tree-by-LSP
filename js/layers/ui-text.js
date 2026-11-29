@@ -110,10 +110,10 @@ function ADL_ui_text_a() {
 		"花费：<b>A8D</b>，A8D 数量 ≥ DBcost 才能买<br>" +
 		"重置维度 / Tkspd / DS / 反物质；保留 DB / TB / 星系次数<br>" +
 		"DBMult = 2.5^effpcs<br>" +
-		"DBcost = 1 + 1.2 × costpcs + (1 + 0.1 × costpcs)^2<br><br>" +
+		"DBcost = 2 + 1.25 × costpcs + (0.2 × costpcs)^2<br><br>" +
 		"<b>计数频率强化（TB）</b>　<b>解锁：1 NG 点里程碑</b><br>" +
 		"花费：<b>A8D</b>，A8D 数量 ≥ TBcost 才能买<br>" +
-		"TBcost = 2 + 2 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
+		"TBcost = 3 + 2 × costpcs + (0.4 × costpcs)^2<br>" +
 		"重置：<b>DB 及 DB 之前</b><br>" +
 		"会被<b>星系</b>重置<br>" +
 		"　第一效果 = 4 × TB有效购买数<br>" +
@@ -121,7 +121,7 @@ function ADL_ui_text_a() {
 		"　按钮上显示两者之和（总效果）<br><br>" +
 		"<b>星系（G）</b><br>" +
 		"花费：A8D；重置之前所有内容（含 TB）<br>" +
-		"Gcost = 4.25 + 3.75 × costpcs + (1 + 0.4 × costpcs)^2<br>" +
+		"Gcost = 5.05 + 4.25 × costpcs + (0.75 × costpcs)^2<br>" +
 		"Geffect1 = 0.015 × (1+G)^1.5（加进 Tkspd 的底数）<br>" +
 		"Geffect2 = 1.01^G（再乘一次）" +"<br><br>" +
 		"<b>保底</b><br>" +

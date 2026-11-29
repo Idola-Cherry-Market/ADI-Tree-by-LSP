@@ -333,16 +333,16 @@ if (gameLayers.length === 0) {
   p.a.buyables[24] = new Decimal(1);
   if (!sandbox.ADL_dimMult(8).eq(12)) fails.push("A8D 倍率应为 4×3=12，实为 " + sandbox.ADL_dimMult(8).toString());
 
-  // ⑧ 维度提升 DB：DBcost = 1 + 1.2×costpcs + (1 + 0.1×costpcs)^2（花 A8D）；DBMult = 2.5^effpcs
+  // ⑧ 维度提升 DB：DBcost = 2 + 1.25×costpcs + (0.2×costpcs)^2（花 A8D）；DBMult = 2.5^effpcs
   resetDims();
   p.a.dsMult = new Decimal(1);
   p.a.buyables[32] = new Decimal(0);
-  if (!sandbox.ADL_dbCost().eq(2)) fails.push("DB 首次价格应为 2，实为 " + sandbox.ADL_dbCost().toString());
+  if (!sandbox.ADL_dbCost().eq(2)) fails.push("DB 首次价格应为 2（首价 = Startcost），实为 " + sandbox.ADL_dbCost().toString());
   p.a.buyables[32] = new Decimal(1);
-  const dbC1 = new Decimal(1).add(new Decimal(1.2)).add(new Decimal(1.1).pow(2));   // 3.41
+  const dbC1 = new Decimal(2).add(new Decimal(1.25)).add(new Decimal(0.2).pow(2));   // 3.29
   if (!sandbox.ADL_dbCost().eq(dbC1)) fails.push("DB 第 2 次价格应为 " + dbC1.toString() + "，实为 " + sandbox.ADL_dbCost().toString());
   p.a.buyables[32] = new Decimal(10);
-  const dbC10 = new Decimal(1).add(new Decimal(12)).add(new Decimal(2).pow(2));    // 17
+  const dbC10 = new Decimal(2).add(new Decimal(12.5)).add(new Decimal(2).pow(2));    // 18.5
   if (!sandbox.ADL_dbCost().eq(dbC10)) fails.push("DB 第 11 次价格应为 " + dbC10.toString() + "，实为 " + sandbox.ADL_dbCost().toString());
   p.a.buyables[32] = new Decimal(1);
   if (!sandbox.ADL_dbMult().eq(new Decimal(2.5))) fails.push("DB 1 级倍率应为 2.5，实为 " + sandbox.ADL_dbMult().toString());
@@ -414,13 +414,13 @@ if (gameLayers.length === 0) {
   if (sandbox.ADL_pcs("a", 11).lte(0)) fails.push("一键买满后 A1D 次数应 > 0");
   if (sandbox.ADL_pcs("a", 31).lte(0)) fails.push("一键买满后 Tkspd 等级应 > 0");
 
-  // ⑪ 星系 G：Gcost = 4.25 + 3.75×costpcs + (1 + 0.4×costpcs)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
+  // ⑪ 星系 G：Gcost = 5.05 + 4.25×costpcs + (0.75×costpcs)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
   resetDims();
   p.a.buyables[33] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
-  if (!sandbox.ADL_gCost().eq(5.25)) fails.push("星系首价应为 5.25（4.25+1），实为 " + sandbox.ADL_gCost().toString());
+  if (!sandbox.ADL_gCost().eq(5.05)) fails.push("星系首价应为 5.05（= Startcost），实为 " + sandbox.ADL_gCost().toString());
   p.a.buyables[33] = new Decimal(1);
-  const gC1 = new Decimal(4.25).add(new Decimal(3.75)).add(new Decimal(1.4).pow(2));   // 9.96
+  const gC1 = new Decimal(5.05).add(new Decimal(4.25)).add(new Decimal(0.75).pow(2));   // 9.8625
   if (!sandbox.ADL_gCost().eq(gC1)) fails.push("星系第 2 个价格应为 " + gC1.toString() + "，实为 " + sandbox.ADL_gCost().toString());
 
   // G=0：Geffect1 = 0.015×(1+0)^1.5 = 0.015、Geffect2 = 1 → 底数 1.145
@@ -445,7 +445,7 @@ if (gameLayers.length === 0) {
   // 卖/买星系的重置范围：维度 + Tkspd + DS + DB 全清，反物质与星系次数保留
   p.a.buyables[11] = new Decimal(4);
   p.a.prod2 = new Decimal(3);
-  p.a.buyables[24] = new Decimal(7);            // A8D 数量 7 < 9.96，先给够
+  p.a.buyables[24] = new Decimal(7);            // A8D 数量 7 < 9.8625，先给够
   p.a.buyables[24] = new Decimal(20);
   p.a.buyables[32] = new Decimal(3);            // DB 3 级
   p.a.dsMult = new Decimal(2.5);
@@ -725,9 +725,9 @@ if (gameLayers.length === 0) {
   // ⑮ 计数频率强化 TB：价格 / 解锁（NG1）/ 效果加在 Tkspd 有效数量 / 重置范围（DB 及之前，被 G 清）
   resetDims();
   p.a.buyables[34] = new Decimal(0);
-  if (!sandbox.ADL_tbCost().eq(3)) fails.push("TB 首价应为 3（2+0+(1+0)^2），实为 " + sandbox.ADL_tbCost().toString());
+  if (!sandbox.ADL_tbCost().eq(3)) fails.push("TB 首价应为 3（= Startcost），实为 " + sandbox.ADL_tbCost().toString());
   p.a.buyables[34] = new Decimal(1);
-  const tbCost1 = new Decimal(2).add(new Decimal(2)).add(new Decimal(1.2).pow(2));   // 5.44
+  const tbCost1 = new Decimal(3).add(new Decimal(2)).add(new Decimal(0.4).pow(2));   // 5.16
   if (!sandbox.ADL_tbCost().sub(tbCost1).abs().lt(1e-9)) fails.push("TB 第 2 个价格应为 5.44，实为 " + sandbox.ADL_tbCost().toString());
   p.a.buyables[34] = new Decimal(0);
 

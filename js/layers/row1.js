@@ -119,7 +119,7 @@ addLayer("a", {
 					"重置维度 / Tkspd / DS / 反物质<br>" +
 					"保留 DB / TB / 星系次数<br>" +
 					"增强所有维度<br>" +
-					"DBcost = 1 + 1.2 × costpcs + (1 + 0.1 × costpcs)^2<br>" +
+					"DBcost = 2 + 1.25 × costpcs + (0.2 × costpcs)^2<br>" +
 					"已提升 " + formatWhole(ADL_pcs("a", 32)) + " 次"
 			},
 			cost: function () { return ADL_dbCost() },
@@ -139,7 +139,7 @@ addLayer("a", {
 				return "解锁：达成「1 NG 点」里程碑<br>" +
 					"花费 A8D；重置 <b>DB 及 DB 之前</b>的一切（维度 / Tkspd / DS / DB 次数 / 反物质）<br>" +
 					"会被星系重置<br>" +
-					"TBcost = 2 + 2 × costpcs + (1 + 0.2 × costpcs)^2<br>" +
+					"TBcost = 3 + 2 × costpcs + (0.4 × costpcs)^2<br>" +
 					"第一效果：Tkspd 有效数量 +4 × TB 有效数量<br>" +
 					"第二效果：Tkspd 有效数量 +10 × TB 有效数量^0.75<br>" +
 					"已买 " + formatWhole(ADL_tbPcs()) + " 次"
@@ -163,7 +163,7 @@ addLayer("a", {
 					"Geffect2 = 1.01^G<br>" +
 					"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
 					"Tkspd 效果 = Tkspd_upg_effect ^ effpcs<br>" +
-					"Gcost = 4.25 + 3.75 × costpcs + (1 + 0.4 × costpcs)^2<br>" +
+					"Gcost = 5.05 + 4.25 × costpcs + (0.75 × costpcs)^2<br>" +
 					"已有 " + formatWhole(ADL_gPcs()) + " 个星系"
 			},
 			cost: function () { return ADL_gCost() },

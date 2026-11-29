@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.69",
+	num: "0.1.70",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.70</h3><br>
+		- DB / TB / G 价格公式改为 Startcost + Basecost×pcs + (ScaleBase×pcs)^2；参数 DB 2/1.25/0.2、TB 3/2/0.4、G 5.05/4.25/0.75。<br>
 	<h3>v0.1.69</h3><br>
 		- C8C：献祭重置所有维度（A1D–A8D 购买次数 + 生产累积全清），倍率仍为 当前 × 获得。<br>
 		- 任何挑战中（普通 / 无限）进行无限重置都不获得 IP；重置本身照常执行。<br>

@@ -1,7 +1,7 @@
 # HANDOFF.md · 交接状态
 
 > 项目：**`ADI-Tree-by-LSP`**（TMT 增量游戏）。源目录 `D:\wbdworkspace\ADI-Tree-rebuild`（无撇号，命令行不必加引号）。
-> 当前版本 **`v0.1.69`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
+> 当前版本 **`v0.1.70`**（层骨架 + 四类数量口径 + 维度/Tkspd/TB 计数频率强化/献祭 DS/提升 DB/星系 G + 保底 + 一键买满 + M 快捷键 + 测试倍速 + 永久升级 PU0.1·PU0.2（+PU1.1·PU1.2 占位）+ 新游戏 NG（门槛 / 里程碑 / Nerf）+ 无限 I（IP））。规则全文见 `docs/PROMPT-rebuild.md`；引擎能力见 `docs/TMT-functions.md`。
 >
 > **铁律速记**：数值/公式一律 YG 定 → 不改、不「平衡」；公式数值优先于文本数值；每次对话改文件必须 commit + 版本末位 +1；
 > 没跑完验证三关不许多说「改好了」；模糊指代先复述成 GLOSSARY 标准名。
@@ -59,7 +59,7 @@
   · **任何有底数（指数是稳定函数 / 变量）的幂 → 乘除步**：`MultpP^effpcs`、`Tkspd_upg_effect^effpcs`、`Basecost^costpcs`、
     `Basescale^((pcs÷8)^2)`、`2.5^effpcs`、`1.01^G`、`10×TB^0.75`、`0.015×(1+G)^1.5`、`(log10÷7)^2`、`(log10)^0.5`、`10^(指数)`、`(5×2^序号)^(0.5+0.5NG点)`、`3^(0.5+0.5NG点)`。
   · **乘方步只留给「没有底数、对最终结果生效」的乘方**（`v = 某整体.pow(x)`）——**本项目目前一处都没有，所以乘方步全空**。
-  · 幂属于某个加数的内部构成时归**加减**：DB / 星系 / TB 价格里的 `(1 + Scalebase×costpcs)^2` 就是这种。
+  · 幂属于某个加数的内部构成时归**加减**：DB / 星系 / TB 价格里的 `(Scalebase×costpcs)^2` 就是这种。
   sim 有源码级自检：扫描每一处「第三步：乘方」标记，其后函数体里不得出现 `.pow(`（全项目 34 段检查通过）；
   另有 `ADL_A<n>Dmult` 的幂必须是 `_MultpP.pow(effpcs)`。
 - **原生能力对照**：① `pcs` 读 `getBuyableAmount`、写 `setBuyableAmount`/`addBuyables`（写完 `updateBuyableTemp(layer)` 刷 `tmp`）；效果读 `buyableEffect`；判定买得起 `canBuyBuyable`（含 `canAfford` 钩子 + `purchaseLimit`）；`buyBuyable`/`buyMaxBuyable` **只转发层里的 `buy`/`buyMax`，不代扣费、无买满数学**；`cost(x)`/`effect(x)` 不传参时 `x` 自动 = 当前 `pcs`。②③ 无原生等价，必须自造；④ 数量不是 buyable 等级，不能塞进 `buyables`。
@@ -107,13 +107,13 @@
   - **花费 A8D**（不是反物质）：`A8D 数量 ≥ DBcost` 才能买；扣款后再重置（A8D 也会被重置清零，所以扣款实际等价于门槛检查，代码仍先扣）。
   - 重置范围：**所有维度（A1D–A8D，购买次数 + 生产累积） + Tkspd + 反物质（归 0） + DSMult（归 1）**；保留 DB 自己的购买次数、TB 次数、星系次数与 dsCount（**DB 不重置 TB**）。
   - 收益：`DBMult = MultpP^effpcs`（MultpP 2.5）；生效：**所有维度倍率 × DBMult**（`ADMult × DBMult`，8 个 `ADL_A<n>Dmult` 里都乘一次）。
-  - 价格：`DBcost = Startcost + Basecost × costpcs + (1 + Scalebase × costpcs)^2` = `1 + 1.2×costpcs + (1 + 0.1×costpcs)^2`。
+  - 价格：`DBcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2` = `2 + 1.25×costpcs + (0.2×costpcs)^2`（首价 = Startcost = 2）。
   - 按钮是 buyable **id 32**（与 Tkspd 的 31 同一行）；存档直接用 `player.a.buyables[32]`。
   - 函数：`ADL_dbCost` / `ADL_dbMult` / `ADL_canBuyDB` / `ADL_doDBReset` / `ADL_buyDB`；常量 `ADL_DB_BUYABLE_ID` / `_MultpP` / `_Startcost` / `_Basecost` / `_Scalebase`。
 - **星系 G**：
   - 花费 **A8D**：`A8D 数量 ≥ Gcost`。
   - 重置范围：**所有维度（A1D–A8D） + Tkspd + DS（dsMult 归 1） + DB（购买次数归 0 → DBMult 归 1） + 反物质（归 0）**；星系自身次数与 dsCount 保留。
-  - 价格：`Gcost = 4.25 + 3.75 × costpcs + (1 + 0.4 × costpcs)^2`（两项都用价格购买数，与 DB 同口径）。
+  - 价格：`Gcost = 5.05 + 4.25 × costpcs + (0.75 × costpcs)^2`（两项都用价格购买数，与 DB 同口径）。
   - 效果（**没有 MultpP**）：`Geffect1 = 0.015 × (1 + G)^1.5`、`Geffect2 = 1.01^G`、`Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2`，只影响 Tkspd 底数，不影响维度倍率。
   - G 取 `effPcs(33)`（效果读有效购买数；当前 = pcs）。
   - 按钮是 buyable **id 33**（第 3 行：31 Tkspd / 32 DB / 33 星系）。
@@ -153,7 +153,7 @@
 
 - **计数频率强化 TB**：AM 层第 4 个重置项，页面排在 **DB 与星系之间**（buyable id **34**）。
   - **解锁**：达成「1 NG 点」里程碑后才出现（buyable `unlocked:  => ADL_ngMilestone1`）。
-  - **花费 A8D**：`TBcost = 2 + 2×costpcs + (1 + 0.2×costpcs)^2`（Startcost 2 / Basecost 2 / Scalebase 0.2，与 DB / 星系同一套公式）。
+  - **花费 A8D**：`TBcost = 3 + 2×costpcs + (0.4×costpcs)^2`（Startcost 3 / Basecost 2 / Scalebase 0.4，与 DB / 星系同一套公式）。
   - **重置范围**：**DB 及 DB 之前的一切** —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB 次数、反物质归 0；保留 TB 自己、星系、献祭次数。
     层级顺序：`DS < DB < TB < 星系`。**会被星系重置**（G 的重置范围含 TB）。
   - **没有 MultpP**；效果直接加在 **Tkspd 的有效购买数**上：
@@ -161,7 +161,7 @@
     所以 `Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd有效购买数 + 第一效果 + 第二效果)`（见 `ADL_tsEffPcs` / `ADL_tsMult`）。
   - **按钮上显示总效果**（`ADL_tbEffect` = 第一 + 第二效果），另显示等级与价格。
   - 函数：`ADL_tbPcs` / `ADL_tbEffPcs` / `ADL_tbCost` / `ADL_tbEff1` / `ADL_tbEff2` / `ADL_tbEffect` / `ADL_tsEffPcs` / `ADL_canBuyTB` / `ADL_buyTB` / `ADL_doTBReset`；
-    常量 `ADL_TB_BUYABLE_ID`(34) / `_Startcost`(2) / `_Basecost`(2) / `_Scalebase`(0.2) / `_Eff1Coef`(4) / `_Eff2Coef`(10) / `_Eff2Exp`(0.75)。
+    常量 `ADL_TB_BUYABLE_ID`(34) / `_Startcost`(3) / `_Basecost`(2) / `_Scalebase`(0.4) / `_Eff1Coef`(4) / `_Eff2Coef`(10) / `_Eff2Exp`(0.75)。
 
 ### 2.2 新游戏 NG
 
@@ -366,12 +366,12 @@ NG 点只增不减 → 里程碑永久。
 | DS 两个常量 | `ADL_DS_LogDivisor`(10) / `ADL_DS_Exponent`(2) | 610–611 |
 | DS 倍率公式 | `ADL_dsMultGain` = `(log10(A1D数量) ÷ 10)^2` | 622 |
 | DS 条件 / 执行（清哪些） | `ADL_canSacrifice` / `ADL_doSacrifice` | 638 / 644 |
-| DB 四个参数 | `ADL_DB_MultpP`(2.5) / `_Startcost`(1) / `_Basecost`(1.2) / `_Scalebase`(0.1) | 675–678 |
+| DB 四个参数 | `ADL_DB_MultpP`(2.5) / `_Startcost`(2) / `_Basecost`(1.25) / `_Scalebase`(0.2) | 675–678 |
 | DB 价格 / 倍率 | `ADL_dbCost` / `ADL_dbMult` | 681 / 694 |
 | DB 与星系的重置范围（共用） | `ADL_resetLayerA(keepBuyableIds)` | 719 |
-| 星系六个参数 | `ADL_G_Startcost`(4.25) / `_Basecost`(3.75) / `_Scalebase`(0.4) / `_Eff1Coef`(0.015) / `_Eff1Exp`(1.5) / `_Eff2Base`(1.01) | 772–777 |
+| 星系六个参数 | `ADL_G_Startcost`(5.05) / `_Basecost`(4.25) / `_Scalebase`(0.75) / `_Eff1Coef`(0.015) / `_Eff1Exp`(1.5) / `_Eff2Base`(1.01) | 772–777 |
 | 星系价格 / 两个效果 | `ADL_gCost` / `ADL_geffect1` / `ADL_geffect2` | 785 / 798 / 810 |
-| **TB 三个参数** | `ADL_TB_Startcost`(2) / `_Basecost`(2) / `_Scalebase`(0.2) | core.js TB 段 |
+| **TB 三个参数** | `ADL_TB_Startcost`(3) / `_Basecost`(2) / `_Scalebase`(0.4) | core.js TB 段 |
 | **TB 两个效果的系数** | `ADL_TB_Eff1Coef`(4) / `ADL_TB_Eff2Coef`(10) / `_Eff2Exp`(0.75) | core.js TB 段 |
 | **TB 价格 / 效果 / 重置** | `ADL_tbCost` · `ADL_tbEff1` · `ADL_tbEff2` · `ADL_tbEffect` · `ADL_doTBReset` | core.js TB 段 |
 | **Tkspd 效果指数（含 TB）** | `ADL_tsEffPcs`（被 `ADL_tsMult` 使用） | core.js TB 段 / Tkspd 段 |
