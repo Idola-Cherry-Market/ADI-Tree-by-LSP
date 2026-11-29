@@ -223,9 +223,9 @@ const ADL_CH_INFO = {
 	23: { name: "c6", desc: "A7D/A8D 倍率 ×0；DB/星系改吃 A6D 且价格 ×2", reward: "自动 A6D；DB/TB/G Basecost ×0.95" },
 	31: { name: "c7", desc: "奇数维度数量（按 effPcs）^0.75、效果数量 ×0.5", reward: "自动 A7D；AD 倍率 ×(lg(100+AD数量))^2" },
 	32: { name: "c8", desc: "DB/星系失效；献祭 = 现倍率 × 获得倍率", reward: "自动 A8D；献祭倍率 ×(1+献祭前 A8D 有效数量)^3" },
-	33: { name: "c9", desc: "Tickspeed 有效数量 ×0.5（不取整）", reward: "自动 Tickspeed；Tickspeed MultpP +0.02" },
+	33: { name: "c9", desc: "Tickspeed 有效数量 ×0.5（不取整）", reward: "自动 Tickspeed；Tickspeed MultpP +0.01" },
 	41: { name: "c10", desc: "DB 效果失效，AD 价格 ÷ DBMult^2", reward: "自动 DB；DB 保留当前反物质数量" },
-	42: { name: "c11", desc: "星系效果 ×0.2", reward: "自动星系；星系第一效果系数 +0.01" },
+	42: { name: "c11", desc: "星系效果 ×0.2", reward: "自动星系；星系第一效果系数 +0.005" },
 	43: { name: "c12", desc: "TB 第一效果 ×0、第二效果系数 −6", reward: "自动 TB；TB 保留 DB 数量" },
 	51: { name: "c13", desc: "偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效", reward: "被动 IP/秒 + 无限次数获取（DB 峰值）" },
 }
@@ -1543,9 +1543,9 @@ function ADL_geffect1() {
 	let G = ADL_gPcs()
 	if (ADL_c(11)) G = G.times(0.2)   // C11C：计算加成时 G ×0.2
 
-	// —— 第一步：加减（系数 0.015 + C11B 的 0.01；底数 1 + G）——
+	// —— 第一步：加减（系数 0.015 + C11B 的 0.005；底数 1 + G）——
 	let v = new Decimal(1)
-	let coef = ADL_G_Eff1Coef.add(ADL_chDone(11) ? 0.01 : 0)   // C11B：系数 +0.01
+	let coef = ADL_G_Eff1Coef.add(ADL_chDone(11) ? 0.005 : 0)   // C11B：系数 +0.005
 	let base = new Decimal(1).add(G)
 
 	// —— 第二步：乘除（(1+G)^1.5 是「作用于该因子的乘方」→ 归乘除）——
@@ -1575,7 +1575,7 @@ function ADL_geffect2() {
 // Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2
 function ADL_tsUpgEffect() {
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADL_Tkspd_MultpP.add(ADL_chDone(9) ? 0.02 : 0).add(ADL_geffect1()))   // C9B：MultpP +0.02
+	let v = new Decimal(0).add(ADL_Tkspd_MultpP.add(ADL_chDone(9) ? 0.01 : 0).add(ADL_geffect1()))   // C9B：MultpP +0.01
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADL_geffect2())
