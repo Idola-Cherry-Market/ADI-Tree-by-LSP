@@ -1062,7 +1062,7 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_iu11Effect().eq(1) || !sandbox.ADL_iu12Effect().eq(1) ||
       !sandbox.ADL_iu13TBExtra().eq(0) || !sandbox.ADL_iu21Effect().eq(0) ||
       !sandbox.ADL_iu22Effect().eq(1) || !sandbox.ADL_iu23Effect().eq(1) ||
-      !sandbox.ADL_iu31Effect().eq(1) || !sandbox.ADL_iu32Effect().eq(0) ||
+      !sandbox.ADL_iu31Effect().eq(0) || !sandbox.ADL_iu32Effect().eq(0) ||
       !sandbox.ADL_iu33Effect().eq(0)) {
     fails.push("IU 未购买时应全部为中性值（乘=1、加=0）");
   }
@@ -1083,7 +1083,8 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 2×log10(3)，实为 " + sandbox.ADL_iu21Effect().toString());
   if (!sandbox.ADL_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADL_iu22Effect().toString());
   if (!sandbox.ADL_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
-  if (!sandbox.ADL_iu31Effect().sub(0.25).abs().lt(1e-9)) fails.push("IU3.1 效果应为 1/log10(100)^2=0.25，实为 " + sandbox.ADL_iu31Effect().toString());
+  const iu31E = new Decimal(8).times(sandbox.ADL_effPcs("a", 33));   // 8 × 星系有效数量
+  if (!sandbox.ADL_iu31Effect().sub(iu31E).abs().lt(1e-9)) fails.push("IU3.1 效果应为 8×星系有效数量，实为 " + sandbox.ADL_iu31Effect().toString());
   const iu32E = new Decimal(0.4).times(new Decimal(10010).log10().pow(0.4));   // IP=1e4 → log10(10+1e4)=log10(10010) → 0.4×^0.4
   if (!sandbox.ADL_iu32Effect().sub(iu32E).abs().lt(1e-9)) fails.push("IU3.2 效果应为 0.4×(log10(10+IP))^0.4，实为 " + sandbox.ADL_iu32Effect().toString());
   if (!sandbox.ADL_iu33Effect().sub(0.01).abs().lt(1e-9)) fails.push("IU3.3 每秒次数应为 0.01");
@@ -1123,11 +1124,18 @@ if (gameLayers.length === 0) {
     fails.push("IU2.2 应让 Tkspd × 2^(完成挑战数)");
   }
   p.inf.upgrades = [31];
+  // IU3.1 加进 Ts 有效数量（+8×星系有效数量），不改价格
+  p.a.buyables[33] = new Decimal(2);
+  const tsPcsIu = sandbox.ADL_tsEffPcs();
   const tsCostIu = sandbox.ADL_tsCost();
   iuClear();
+  const tsPcsPlain = sandbox.ADL_tsEffPcs();
   const tsCostPlain = sandbox.ADL_tsCost();
-  if (!tsCostIu.sub(tsCostPlain.times(0.25)).abs().lt(tsCostPlain.times(1e-12))) {
-    fails.push("IU3.1 应让 Tkspd 价格 × 0.25（AM=0）");
+  if (!tsPcsIu.sub(tsPcsPlain.add(new Decimal(8).times(2))).abs().lt(1e-9)) {
+    fails.push("IU3.1 应让 Ts 有效数量 +8×星系有效数量，实为 " + tsPcsIu.minus(tsPcsPlain).toString());
+  }
+  if (!tsCostIu.eq(tsCostPlain)) {
+    fails.push("IU3.1 不该改 Tkspd 价格");
   }
   p.inf.upgrades = [32];
   // IU3.2 加进 DB/TB/G 的 effPcs（+iu32E），不改价格；先设三维 pcs=1 便于比较

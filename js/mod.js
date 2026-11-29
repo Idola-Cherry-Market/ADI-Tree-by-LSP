@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.98",
+	num: "0.1.99",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.99</h3><br>
+		- IU3.1 改为「Tkspd 有效数量 +8×星系有效数量」（原价格 ÷log10(100+AM)^2），价格改为 1e270 IP（原 9961）。加项在 C9C/IC3C 之前并入 Ts 有效数量。<br>
 	<h3>v0.1.98</h3><br>
 		- IU3.2 公式改为 0.4×(log10(10 + IP))^0.4（原 0.1×(log10(IP))^0.25）；IP=0 时加项为 0.4，不再按 0 处理。价格仍 1e233 IP。<br>
 	<h3>v0.1.97</h3><br>

@@ -128,8 +128,8 @@ addLayer("inf", {
 			currencyDisplayName: "IP",
 		},
 		31: {
-			title: "IU3.1 TS 降价",
-			description: function () { return "Tickspeed 价格 ÷ (log10(100 + 当前反物质))^2<br><i>当前：" + format(new Decimal(1).div(ADL_iu31Effect())) + "</i>" },
+			title: "IU3.1 Ts 有效数量强化",
+			description: function () { return "Tickspeed 有效数量 + 8×星系有效数量<br><i>当前：+" + format(ADL_iu31Effect()) + "</i>" },
 			cost: ADL_IU31_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
