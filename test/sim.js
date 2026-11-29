@@ -613,17 +613,19 @@ if (gameLayers.length === 0) {
     fails.push("Nerf1.1 生效后 A1D 价格应为 " + nerfA1.toString() + "，实为 " + sandbox.ADL_A1Dcost().toString());
   }
   p.a.buyables[11] = new Decimal(0);
-  // Nerf1.3：Tickspeed / 星系的效果购买数 ×0.9（只作用 id31/id33，NG1 后）
+  // Nerf1.3：星系 effect pcs ×0.9（id33）；Tickspeed 作用在最终 tsEffPcs（含 TB），不是 effPcs
   p.a.buyables[11] = new Decimal(4);
   p.a.buyables[31] = new Decimal(4);
   p.a.buyables[33] = new Decimal(4);
   p.a.buyables[32] = new Decimal(4);
-  if (!sandbox.ADL_effPcs("a", 31).sub(3.6).abs().lt(1e-9)) fails.push("Nerf1.3：Ts 效果 pcs 应 4×0.9=3.6，实为 " + sandbox.ADL_effPcs("a", 31).toString());
+  p.a.buyables[34] = new Decimal(0);
+  if (!sandbox.ADL_effPcs("a", 31).sub(4).abs().lt(1e-9)) fails.push("Nerf1.3：Ts 自己的 effPcs 不该 ×0.9，实为 " + sandbox.ADL_effPcs("a", 31).toString());
+  if (!sandbox.ADL_tsEffPcs().sub(3.6).abs().lt(1e-9)) fails.push("Nerf1.3：Ts 最终效果 pcs 应 4×0.9=3.6，实为 " + sandbox.ADL_tsEffPcs().toString());
   if (!sandbox.ADL_effPcs("a", 33).sub(3.6).abs().lt(1e-9)) fails.push("Nerf1.3：星系效果 pcs 应 4×0.9=3.6，实为 " + sandbox.ADL_effPcs("a", 33).toString());
   if (!sandbox.ADL_effPcs("a", 11).sub(4).abs().lt(1e-9)) fails.push("Nerf1.3：AD 效果 pcs 不该 ×0.9");
   if (!sandbox.ADL_effPcs("a", 32).sub(4).abs().lt(1e-9)) fails.push("Nerf1.3：DB 效果 pcs 不该 ×0.9");
   p.ng.points = new Decimal(0);
-  if (!sandbox.ADL_effPcs("a", 31).sub(4).abs().lt(1e-9)) fails.push("NG=0 时 Ts 效果 pcs 应为 4");
+  if (!sandbox.ADL_tsEffPcs().sub(4).abs().lt(1e-9)) fails.push("NG=0 时 Ts 最终效果 pcs 应为 4");
   p.ng.points = new Decimal(1);
   p.a.buyables[11] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
@@ -755,8 +757,8 @@ if (gameLayers.length === 0) {
   // 效果：tb = 4 → 4×4 = 16、10×4^0.75 → 总 +16+10×4^0.75
   const tb4E2 = new Decimal(10).times(new Decimal(4).pow(0.75));
   const tb4Total = new Decimal(16).add(tb4E2);
-  // NG=1 时 Nerf1.3 让 Tickspeed 自己的 effPcs ×0.9（2→1.8），TB 效果不加成这层
-  const tsExpTB = new Decimal(2).times(0.9).add(tb4Total);
+  // NG=1 时 Nerf1.3 作用在最终 tsEffPcs（含 TB）：(2 + tb4Total) ×0.9
+  const tsExpTB = new Decimal(2).add(tb4Total).times(0.9);
   p.a.buyables[34] = new Decimal(4);
   if (!sandbox.ADL_tbEff1().eq(16)) fails.push("TB 第一效果应为 16，实为 " + sandbox.ADL_tbEff1().toString());
   if (!sandbox.ADL_tbEff2().sub(tb4E2).abs().lt(1e-9)) fails.push("TB 第二效果应为 " + tb4E2.toString() + "，实为 " + sandbox.ADL_tbEff2().toString());

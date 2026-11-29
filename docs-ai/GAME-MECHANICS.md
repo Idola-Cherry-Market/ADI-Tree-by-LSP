@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.76）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.77）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -54,7 +54,7 @@
 - **里程碑（1 NG 点，永久）**：① 显示 `inf` / `rep` / `ic`；② Nerf1.1 / Nerf1.2 / Nerf1.3 生效；③ 显示 PU1.1 / PU1.2（占位卡，`cost = Infinity`，不挡 NG 门槛）。
   - Nerf1.1：AD Basecost × `(5×2^序号)^(0.5+0.5NG点)`（i=维度序号）；Tkspd Basecost × `3^(0.5+0.5NG点)`。
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点))`。
-  - Nerf1.3：Tickspeed 与星系的**效果购买数 ×0.9**（作用于 effPcs；Tickspeed 效果指数走 `ADL_tsEffPcs()`，星系效果走 `ADL_gPcs()`）。
+  - Nerf1.3：Tickspeed 的**最终效果 pcs ×0.9**（`ADL_tsEffPcs()` = 自己 effPcs + TB 效果，再吃 C9C/IC3C，最后 ×0.9）；星系的**效果购买数 ×0.9**（`ADL_effPcs("a",33)` → `ADL_gPcs()` → Geffect1/2）。
 
 ## 4. 无限 `inf`
 
