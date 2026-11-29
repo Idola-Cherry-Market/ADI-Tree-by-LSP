@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.74",
+	num: "0.1.75",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.75</h3><br>
+		- Nerf1.1 新增：所有反物质维度与 Tickspeed 的价格购买数 ×1.05；AD/Ts/ID/Rep 价格 Basescale 除数 8→7；ID1–8 价格参数与 Rep 升级系数调整。<br>
 	<h3>v0.1.74</h3><br>
 		- AI 文档收敛为 1 份速览 + 3 份参考，删去交接与提示词模板；完整坑表转入 git 历史。<br>
 	<h3>v0.1.73</h3><br>

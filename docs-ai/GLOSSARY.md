@@ -61,7 +61,7 @@
 
 | 编号 | 生效条件 | 对象 / 公式 |
 |---|---|---|
-| Nerf1.1 | 1 NG 点里程碑 | AD Basecost ×`(5×2^序号)^(0.5+0.5NG点)`（`ADL_nerf11Mult(i)`）；Tkspd Basecost ×`3^(0.5+0.5NG点)`（`ADL_nerf11TsMult()`）；未达成 ×1 |
+| Nerf1.1 | 1 NG 点里程碑 | AD Basecost ×`(5×2^序号)^(0.5+0.5NG点)`（`ADL_nerf11Mult(i)`）；Tkspd Basecost ×`3^(0.5+0.5NG点)`（`ADL_nerf11TsMult()`）；AD / Tickspeed 价格购买数 ×1.05（`ADL_pricePcs`）；未达成 ×1 |
 | Nerf1.2 | 1 NG 点里程碑（NG=0 自动退化为原式） | IP gain = `10^(log10(当前反物质) ÷ (300+20×NG点))`（`ADL_infIPGain()`） |
 
 Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只改 core.js 对应函数体并接进目标公式。

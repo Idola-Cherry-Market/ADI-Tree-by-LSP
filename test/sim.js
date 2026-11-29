@@ -260,13 +260,13 @@ if (gameLayers.length === 0) {
   if (!p.a.prod7.eq(1)) fails.push("A8D→A7D 应为 1，实为 " + p.a.prod7.toString());
   if (!sandbox.ADL_dimAmt(1).eq(0)) fails.push("A1D 不该凭空涨，实为 " + sandbox.ADL_dimAmt(1).toString());
 
-  // ③ 价格：首次 = Startcost；A1D 第 2 次 = Startcost × Basecost × Basescale^((1/8)^2)
+  // ③ 价格：首次 = Startcost；A1D 第 2 次 = Startcost × Basecost × Basescale^((1/7)^2)
   resetDims();
   const c0 = sandbox.ADL_A1Dcost();
   if (!c0.eq(10)) fails.push("A1D 首次价格应为 10，实为 " + c0.toString());
   p.a.buyables[11] = new Decimal(1);
   const c1 = sandbox.ADL_A1Dcost();
-  const expect1 = new Decimal(10).times(100).times(new Decimal(3).pow(new Decimal(1).div(8).pow(2)));
+  const expect1 = new Decimal(10).times(100).times(new Decimal(3).pow(new Decimal(1).div(7).pow(2)));
   if (!c1.eq(expect1)) fails.push("A1D 第 2 次价格应为 " + expect1.toString() + "，实为 " + c1.toString());
 
   // ④ 倍率：ADMult = MultpP^effpcs；产量 = 数量 × 倍率 × Tkspd
@@ -604,15 +604,31 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_nerf11Mult(8).sub(new Decimal(5 * Math.pow(2, 8)).pow(1)).abs().lt(1e-3)) {
     fails.push("Nerf1.1 序号 8（NG=1）应为 (5×2^8)^1，实为 " + sandbox.ADL_nerf11Mult(8).toString());
   }
-  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 10^1)^2 × 3^((2÷8)^2)
+  // 而且真的乘进了 Basecost：NG=1 时价格 pcs ×1.05 → costpcs = 2×1.05 = 2.1
+// A1D 价格 = 10 × (1e2 × 10^1)^2.1 × 3^((2.1÷7)^2)
   p.a.buyables[11] = new Decimal(2);
+  const nerfPcs = new Decimal(2).times(1.05);
   const nerfA1 = new Decimal(10)
-    .times(new Decimal(100).times(nerf1).pow(2))
-    .times(new Decimal(3).pow(new Decimal(2).div(8).pow(2)));
+    .times(new Decimal(100).times(nerf1).pow(nerfPcs))
+    .times(new Decimal(3).pow(nerfPcs.div(7).pow(2)));
   if (!sandbox.ADL_A1Dcost().sub(nerfA1).abs().lt(1e-6)) {
     fails.push("Nerf1.1 生效后 A1D 价格应为 " + nerfA1.toString() + "，实为 " + sandbox.ADL_A1Dcost().toString());
   }
   p.a.buyables[11] = new Decimal(0);
+  // Nerf1.1 新增：价格购买数 ×1.05（只作用 AD + Ts，不含 DB/TB/G）
+  p.a.buyables[11] = new Decimal(4);
+  p.a.buyables[32] = new Decimal(4);
+  if (!sandbox.ADL_pricePcs("a", 11).sub(4.2).abs().lt(1e-9)) fails.push("Nerf1.1：AD 价格 pcs 应 4×1.05=4.2，实为 " + sandbox.ADL_pricePcs("a", 11).toString());
+  if (!sandbox.ADL_pricePcs("a", 31).sub(0).abs().lt(1e-9)) fails.push("Nerf1.1：Ts 零级价格 pcs 应为 0");
+  p.a.buyables[31] = new Decimal(4);
+  if (!sandbox.ADL_pricePcs("a", 31).sub(4.2).abs().lt(1e-9)) fails.push("Nerf1.1：Ts 价格 pcs 应 4×1.05=4.2，实为 " + sandbox.ADL_pricePcs("a", 31).toString());
+  if (!sandbox.ADL_pricePcs("a", 32).sub(4).abs().lt(1e-9)) fails.push("Nerf1.1：DB 价格 pcs 不该 ×1.05");
+  p.ng.points = new Decimal(0);
+  if (!sandbox.ADL_pricePcs("a", 11).sub(4).abs().lt(1e-9)) fails.push("NG=0 时 AD 价格 pcs 应为 4");
+  p.ng.points = new Decimal(1);
+  p.a.buyables[11] = new Decimal(0);
+  p.a.buyables[31] = new Decimal(0);
+  p.a.buyables[32] = new Decimal(0);
   // Tickspeed 的 Basecost 也吃 Nerf1.1：NG=1 时 ×3^1=3（costpcs=1 → 价格比 3 倍）
   if (!sandbox.ADL_nerf11TsMult().sub(3).abs().lt(1e-9)) fails.push("Nerf1.1：Ts Basecost 倍率 NG=1 应为 3，实为 " + sandbox.ADL_nerf11TsMult().toString());
   p.a.buyables[31] = new Decimal(1);
@@ -620,7 +636,13 @@ if (gameLayers.length === 0) {
   p.ng.points = new Decimal(0);
   const tsNerfOff = sandbox.ADL_tsCost().toNumber();
   p.ng.points = new Decimal(1);
-  if (Math.abs(tsNerfOn / tsNerfOff - 3) > 1e-6) fails.push("Nerf1.1 应让 Tkspd 价格 ×3（NG=1、costpcs=1）");
+  // NG=1 时 Ts 价格 pcs 也 ×1.05，pcs=1→1.05，Basescale 项跟着变，故用完整期望而非简单 ×3
+  const tsOffPcs = new Decimal(1);
+  const tsOnPcs = new Decimal(1).times(1.05);
+  const tsNerfOffExpect = new Decimal(20).pow(tsOffPcs).times(new Decimal(3).pow(tsOffPcs.div(7).pow(2)));
+  const tsNerfOnExpect = new Decimal(60).pow(tsOnPcs).times(new Decimal(3).pow(tsOnPcs.div(7).pow(2)));
+  if (Math.abs(tsNerfOff / tsNerfOffExpect - 1) > 1e-6) fails.push("NG=0 时 Ts 价格应为 " + tsNerfOffExpect.toString());
+  if (Math.abs(tsNerfOn / tsNerfOnExpect - 1) > 1e-6) fails.push("NG=1 时 Ts 价格应含 Basecost×3 与 pricePcs×1.05，实为 " + tsNerfOn);
   p.a.buyables[31] = new Decimal(0);
 
   // Nerf1.2：NG=1 时 IP gain = 10^(log10(1e300) ÷ 320)，比 NG=0 时低（= 削弱）
@@ -791,14 +813,14 @@ if (gameLayers.length === 0) {
   p.rep.points = new Decimal(0);   // 数量下限 1 → repMult = (lg11)^3，下面期望乘该因子
   const repFactor = sandbox.ADL_repMult();
   const ID_TABLE = [
-    { mult: 15, start: "1e4",   base: "1e2",  scale: 4 },
-    { mult: 20, start: "1e7",   base: "1e3",  scale: 10 },
-    { mult: 25, start: "1e13",  base: "1e4",  scale: 30 },
-    { mult: 30, start: "1e18",  base: "1e6",  scale: 100 },
-    { mult: 35, start: "1e25",  base: "1e10", scale: 400 },
-    { mult: 40, start: "1e40",  base: "1e15", scale: "2.5e3" },
-    { mult: 45, start: "1e70",  base: "1e20", scale: "4e4" },
-    { mult: 50, start: "1e120", base: "1e30", scale: "1e6" },
+    { mult: 15, start: "1e8",   base: "1e3",  scale: 4 },
+    { mult: 20, start: "1e11",  base: "2e4",  scale: 10 },
+    { mult: 25, start: "1e16",  base: "1e6",  scale: 30 },
+    { mult: 30, start: "1e25",  base: "1e8",  scale: 100 },
+    { mult: 35, start: "1e40",  base: "3e12", scale: 400 },
+    { mult: 40, start: "1e70",  base: "1e16", scale: "2.5e3" },
+    { mult: 45, start: "1e100", base: "1e24", scale: "4e4" },
+    { mult: 50, start: "1e150", base: "1e30", scale: "1e6" },
   ];
   for (let i = 1; i <= 8; i++) {
     const t = ID_TABLE[i - 1];
@@ -807,7 +829,7 @@ if (gameLayers.length === 0) {
     if (!sandbox["ADL_ID" + i + "cost"]().eq(t.start)) fails.push("ID" + i + " 首价应为 " + t.start);
     if (!sandbox["ADL_ID" + i + "mult"]().eq(1)) fails.push("ID" + i + " 零级倍率应为 1");
     p.inf.buyables[id] = new Decimal(1);
-    const idExpect = new Decimal(t.start).times(new Decimal(t.base)).times(new Decimal(t.scale).pow(new Decimal(1).div(8).pow(2)));
+    const idExpect = new Decimal(t.start).times(new Decimal(t.base)).times(new Decimal(t.scale).pow(new Decimal(1).div(7).pow(2)));
     const idGot = sandbox["ADL_ID" + i + "cost"]();
     if (!idGot.sub(idExpect).abs().lt(idExpect.times(1e-12))) {
       fails.push("ID" + i + " pcs=1 价格应为 " + idExpect.toString() + "，实为 " + idGot.toString());
@@ -885,8 +907,8 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADL_repCost(12).eq(new Decimal(10).pow(50))) fails.push("RepU2 首价应为 10^50");
   p.rep.buyables[11] = new Decimal(1);
   p.rep.buyables[12] = new Decimal(1);
-  const rc11 = new Decimal(10).pow(new Decimal(50).add(20).add(new Decimal(1).div(8).pow(2)));
-  const rc12 = new Decimal(10).pow(new Decimal(50).add(10).add(new Decimal(0.2).times(new Decimal(1).div(8).pow(1.5))));
+  const rc11 = new Decimal(10).pow(new Decimal(50).add(16).add(new Decimal(1).div(7).pow(2)));
+  const rc12 = new Decimal(10).pow(new Decimal(50).add(8).add(new Decimal(0.2).times(new Decimal(1).div(7).pow(1.5))));
   if (!sandbox.ADL_repCost(11).sub(rc11).abs().lt(rc11.times(1e-12))) fails.push("RepU1 pcs=1 价格应为 " + rc11.toString());
   if (!sandbox.ADL_repCost(12).sub(rc12).abs().lt(rc12.times(1e-12))) fails.push("RepU2 pcs=1 价格应为 " + rc12.toString());
   // 间隔：2 × (1+0.01×lg2) × 2^(lg2/500) × 0.95^1；能力 = 1.01

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.74）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.75）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -30,10 +30,10 @@
 | A7D | 2.875 | 1e20 | 1e15 | 24 |
 | A8D | 3 | 1e25 | 1e20 | 31 |
 
-- **价格**：`A[n]Dcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 8)^2)`，每维独立常量与函数。
+- **价格**：`A[n]Dcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`，每维独立常量与函数。
 - **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 3。
   效果 = `Tkspd_upg_effect^effPcs`，`Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2`（G=0 时 1.145）；
-  价格 = `1 × 20^pricePcs × 3^((pricePcs ÷ 8)^2)`。
+  价格 = `1 × 20^pricePcs × 3^((pricePcs ÷ 7)^2)`。
 - **免费购买**：AM > 1.79e308 → 买 AD/Ts 不扣费；IP > 1e1000 → 买 ID 不扣 IP。只免花费不免门槛（仍需 `points ≥ cost`，不足按钮灰、买满停）。里程碑锁存标记 `adAmFree` / `adIdFree`，数值回落不失效；前者在无限 / NG 重置清，后者只在 NG 清。
 - **保底**：A1D 数量 = 0 且反物质 < A1D 单价 → 每 tick 把反物质补到正好 1 个 A1D 的价格（只补钱，不代点购买）。
 - **维度献祭 DS**：清 A1D–A7D 生产累积（购买次数保留，A8D 不动）；`DSMult = (log10(献祭前 A1D 数量) ÷ 7)^2`，只乘 A8D 倍率；初值 1。条件：有 A8D 且本次收益严格更高。
@@ -52,7 +52,7 @@
 - **收益**：每次 +1 NG 点（`ADL_NG_GAIN = 1`），`player.ng.points` 只增不减。
 - **重置范围**：除 `stat`/`pu`/`ng`/`auto` 外所有已注册层全清（含反物质层、挑战、无限、复制品、无限挑战），新层自动纳入。`timePlayed`/`maxPoints`/`devSpeed` 天然保留；反物质归 0 后由保底补回；挑战状态置空。
 - **里程碑（1 NG 点，永久）**：① 显示 `inf` / `rep` / `ic`；② Nerf1.1 / Nerf1.2 生效；③ 显示 PU1.1 / PU1.2（占位卡，`cost = Infinity`，不挡 NG 门槛）。
-  - Nerf1.1：AD Basecost × `(5×2^序号)^(0.5+0.5NG点)`（i=维度序号）；Tkspd Basecost × `3^(0.5+0.5NG点)`。
+  - Nerf1.1：AD Basecost × `(5×2^序号)^(0.5+0.5NG点)`（i=维度序号）；Tkspd Basecost × `3^(0.5+0.5NG点)`；另 AD 与 Tickspeed 的**价格购买数 ×1.05**（作用于 pricePcs，不是价格整体）。
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点))`。
 
 ## 4. 无限 `inf`
@@ -68,16 +68,16 @@
 
 | 维度 | MultpP | Startcost | Basecost | Basescale |
 |---|---|---|---|---|
-| ID1 | 15 | 1e4 | 1e2 | 4 |
-| ID2 | 20 | 1e7 | 1e3 | 10 |
-| ID3 | 25 | 1e13 | 1e4 | 30 |
-| ID4 | 30 | 1e18 | 1e6 | 100 |
-| ID5 | 35 | 1e25 | 1e10 | 400 |
-| ID6 | 40 | 1e40 | 1e15 | 2.5e3 |
-| ID7 | 45 | 1e70 | 1e20 | 4e4 |
-| ID8 | 50 | 1e120 | 1e30 | 1e6 |
+| ID1 | 15 | 1e8 | 1e3 | 4 |
+| ID2 | 20 | 1e11 | 2e4 | 10 |
+| ID3 | 25 | 1e16 | 1e6 | 30 |
+| ID4 | 30 | 1e25 | 1e8 | 100 |
+| ID5 | 35 | 1e40 | 3e12 | 400 |
+| ID6 | 40 | 1e70 | 1e16 | 2.5e3 |
+| ID7 | 45 | 1e100 | 1e24 | 4e4 |
+| ID8 | 50 | 1e150 | 1e30 | 1e6 |
 
-- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 8)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3`；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`；IC7C：Rep 因子改除数；IC8C：整条倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^4`。
+- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3`；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`；IC7C：Rep 因子改除数；IC8C：整条倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^4`。
 - **IPB**（花 IP，价格用 `costPcs`）：
 
 | 编号 | 效果 | 价格 | 接入点 |
@@ -104,7 +104,7 @@
 
 - 资源初值 **1**（重置后按 1 计），计时器按秒累加；两条升级花 IP。
 - **间隔** = `2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^effPcs` 秒；**能力** = `1 + effPcs/100`；每间隔秒 Rep 数量 × 能力。
-- 价格：RepU1 = `10^(50 + 20×pricePcs + (pricePcs÷8)^2)`；RepU2 = `10^(50 + 10×pricePcs + 0.2×(pricePcs÷8)^1.5)`。
+- 价格：RepU1 = `10^(50 + 16×pricePcs + (pricePcs÷7)^2)`；RepU2 = `10^(50 + 8×pricePcs + 0.2×(pricePcs÷7)^1.5)`。
 - **Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。
 - 无限重置清数量与计时、等级保留（IC6B 完成后不清）；NG 重置会清。
 
