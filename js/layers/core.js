@@ -979,7 +979,6 @@ function ADL_tsCost(rawPcs) {
 	// —— 第二步：乘除（Basecost^costpcs、Basescale^((costpcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADL_Tkspd_Basecost.times(ADL_nerf11TsMult()).pow(costpcs))   // Nerf1.1：TS Basecost ×3^(0.5+0.5×NG点)
 	v = v.times(ADL_Tkspd_Basescale.pow(costpcs.div(7).pow(2)))
-	v = v.times(ADL_iu31Effect())   // IU3.1：价格 ÷(log10(100+AM))^2
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
 
@@ -1783,10 +1782,13 @@ function ADL_tbEffect() {
 	return ADL_tbEff1().add(ADL_tbEff2())
 }
 
-// Tkspd 的效果指数 = 自己买的数量 + TB 的总效果
+// Tkspd 的效果指数 = 自己买的数量 + TB 的总效果 + IU3.1 的 8×星系有效数量
 function ADL_tsEffPcs() {
-	let v = ADL_effPcs("a", 31).add(ADL_tbEffect())
+	// —— 第一步：加减 ——
+	let v = ADL_effPcs("a", 31).add(ADL_tbEffect()).add(ADL_iu31Effect())
+	// —— 第二步：乘除 ——
 	if (ADL_c(9)) v = v.times(0.5)   // C9C：有效购买数 ×0.5（不取整）
+	// —— 第三步：乘方 ——
 	if (ADL_ic(3)) v = v.pow(0.75)   // IC3C：有效数量 ^0.75
 	return v
 }
@@ -2956,7 +2958,7 @@ const ADL_IU13_PRICE = new Decimal(2880)
 const ADL_IU21_PRICE = new Decimal(666)
 const ADL_IU22_PRICE = new Decimal(4444)
 const ADL_IU23_PRICE = new Decimal(114514)
-const ADL_IU31_PRICE = new Decimal(9961)
+const ADL_IU31_PRICE = new Decimal("1e270")
 const ADL_IU32_PRICE = new Decimal("1e233")
 const ADL_IU33_PRICE = new Decimal("1e8")
 
@@ -3093,18 +3095,11 @@ function ADL_iu23Effect() {
 	return v
 }
 
-// IU3.1 效果（乘进 Tkspd 价格）= 1 / (log10(100 + 当前反物质))^2
+// IU3.1 效果（加进 Tkspd 有效购买数）= 8 × 星系有效购买数（未买则加 0）
 function ADL_iu31Effect() {
-	if (!ADL_iuOn(ADL_IU31_ID)) return new Decimal(1)
-	const am = (player && player.points) ? new Decimal(player.points) : new Decimal(0)
-	// —— 第一步：加减（100 + 当前反物质）——
-	let v = new Decimal(1)
-	const base = new Decimal(100).add(am)
-	// —— 第二步：乘除（log10 结果再平方 → 有底数的幂归乘除）——
-	const divisor = base.log10().pow(2)
-	v = v.div(divisor)
-	// —— 第三步：乘方（暂无）——
-	return v
+	if (!ADL_iuOn(ADL_IU31_ID)) return new Decimal(0)
+	// —— 第二步：乘除（8 × 星系有效数量）——
+	return new Decimal(8).times(ADL_effPcs("a", 33))
 }
 
 // IU3.2 效果（加进 DB / TB / G 的有效购买数）= 0.4 × (log10(10 + IP))^0.4
