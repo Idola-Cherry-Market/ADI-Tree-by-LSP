@@ -20,9 +20,13 @@
  */
 const ADI_NOTE_PRE_STYLE = "white-space:pre-wrap;overflow-wrap:break-word;text-align:left;font-family:Consolas,Monaco,monospace;font-size:15px;line-height:1.45;margin:0;padding:0;";
 
-// 统计页说明：YG 要求清空（页面只保留统计数字本身，不加说明文字）
+// 统计页说明：只保留 PU 相关量永不重置这一句
 function ADI_ui_text_stat() {
-	return ""
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+		[
+			"只有和PU相关的量永远不会重置",
+		].join("\n") +
+		'</pre></div>'
 }
 
 // 自动化说明：YG 要求只保留执行频率部分
@@ -43,23 +47,21 @@ function ADI_ui_text_auto() {
 function ADI_ui_text_ng() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
-			"新游戏（NG）· 清单",
-			"NG 点 = player.ng.points；每次 NG 重置 +1（定值）；只增不减",
-			"重置门槛：已购 PU 数量 ≥ 需求数（初值 2；每 NG 后再解锁新 PU 则需求 +2）",
-			"重置范围：除 stat / pu / ng / auto 外的所有层回初始状态",
-			"　例外：无限次数（inf.times）永不重置，含 NG；devSpeed 是调试工具不在范围",
+			"新游戏（NG）：",
+			"重置要求：购买当前所有PU",
 			"",
-			"里程碑 1（NG 点 ≥ 1）：",
-			"　* 显示 inf / rep / ic 三层；TB 可买",
-			"　* Nerf1.1 / 1.2 / 1.3 生效",
-			"　* PU1.1 / PU1.2 显示",
+			"当前解锁新内容：",
+			"计数频率提升（TB）",
+			"无限层级（I）",
+			"复制品（Rep）",
+			"无限挑战（IC）",
 			"",
-			"Nerf（1 NG 点后生效）：",
-			"　Nerf1.1：AD Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)",
-			"　　　　　 Ts Basecost × 3^(0.5 + 0.5 × NG点)",
-			"　　序号 = 维度序号（A1D = 1 … A8D = 8）",
-			"　Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))",
-			"　Nerf1.3：星系 costpcs ×1.11",
+			"当前Nerf：",
+			"Nerf1.1：AD Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)",
+			"　　　　  Ts Basecost × 3^(0.5 + 0.5 × NG点)",
+			"　　 序号 = 维度序号（A1D = 1 … A8D = 8）",
+			"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))",
+			"Nerf1.3：星系 costpcs ×1.11",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -67,26 +69,25 @@ function ADI_ui_text_ng() {
 function ADI_ui_text_pu() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
-			"永久升级（PU）· 清单",
-			"一次买断，效果永久；任何重置都不清（PU 层 NG 保留）",
+			"永久升级（PU）：",
+			"永久保留",
+			"PU0.1 维度自强",
+			"效果 = (1 + 0.25 × 自己的effpcs)^2",
+			"　　　 * (1 + 0.1 × 同种维度effpcs总和)",
+			"对 A0D–A8D 与 I1D-I8D 分别生效",
 			"",
-			"PU0.1 维度自强　价格 1e69 反物质",
-			"　维度倍率 *= (1 + 0.25 × 自己effpcs)^2",
-			"　　　　　　　 * (1 + 0.1 × 同种维度effpcs总和)",
-			"　对 A1D–A8D 与 ID1–ID8 各自生效，两组各自求和",
-			"PU0.2 历史之力　价格 1.79e308 反物质",
-			"　反物质维度倍率 *= (log10(maxPoints))^0.75",
-			"PU1.1 第零维度　价格 1e85 IP（1 NG 点后显示）",
-			"　解锁 A0D：amt = prod0（≥1）",
-			"　自产 += amt^0.5 × A0D倍率 × diff（不吃 Ts）",
-			"　A0D倍率 = (DBMult × C2B × C3B × C7B × Power",
-			"　　　　　　 * PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
-			"　　^ IC4B（^1.05）；不吃 C3C / IC4C / 专属倍率 / DSMult",
-			"　TsMult *= A0D数量",
-			"　PU0.1全体项 = 1 + 0.1 × 8维effpcs总和（需买 PU0.1）",
-			"PU1.2　价格与效果待定（1 NG 点后显示）",
+			"PU0.2 历史之力",
+			"效果= (log10(maxPoints))^0.75",
 			"",
-			"统计项：timePlayed / maxPoints 永远不重置",
+			"PU1.1 第零维度",
+			"解锁 A0D",
+			"产量 = A0D数量^0.5 × A0D倍率",
+			"A0D倍率 = (DBMult × C2B × C3B × C7B × Power",
+			"　　　　　 * PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
+			"　　　　　 ^ IC4B（^1.05）",
+			"Tickspeed * A0D数量",
+			"",
+			"PU1.2　内容待定，价格 1e320IP",
 		].join("\n") +
 		'</pre></div>'
 }

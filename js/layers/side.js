@@ -72,16 +72,13 @@ addLayer("stat", {
 					return '<div class="side-note">' +
 						"<b>测试倍速：×" + format(cur) + "</b>" +
 						(cur !== 1 ? "（<b>已开启</b>，会写进存档）" : "") + "<br>" +
-						"调试工具，不计入平衡；快捷键 [ 减速 / ] 加速 / 0 复位。<br>" +
+						"快捷键“[”减速、“]”加速、0复位。<br>" +
 						"倍速会同时加速「游玩时间」统计。" +
 						"</div>"
 				}],
 				["row", [["clickable", 11], ["clickable", 12], ["clickable", 13], ["clickable", 14]]],
 				["row", [["clickable", 15], ["clickable", 16], ["clickable", 17], ["clickable", 18]]],
 				["blank", 10],
-				["display-text", function () {
-					return '<div class="side-note"><i>统计本身只读；上方倍速是测试工具，不是玩法内容。</i></div>'
-				}],
 			],
 		},
 		"说明": {
@@ -186,10 +183,13 @@ addLayer("ng", {
 	milestones: {
 		11: {
 			requirementDescription: "1 NG 点",
-			effectDescription: "<br>无限（I）/ 复制品（Rep）/ 无限挑战（IC）开始显示<br>" +
-				"Nerf1.1、Nerf1.2、Nerf1.3 开始生效<br>" +
-				"PU1.1、PU1.2 开始显示",
+			effectDescription: "解锁一些新升级、新层级、新机制、新削弱、新永久升级",
 			done() { return ADI_ngMilestone1() },
+		},
+		21: {
+			requirementDescription: "2 NG 点",
+			effectDescription: "解锁一些新升级、新层级、新机制、新削弱、新永久升级",
+			done() { return ADI_ngPoints().gte(2) },
 		},
 	},
 
@@ -262,13 +262,13 @@ addLayer("pu", {
 		12: {
 			title: "PU0.2 历史之力",
 			description: function () {
-				return "所有反物质维度的倍率 × (log10(历史最高反物质))<sup>0.5</sup>" +
+				return "所有反物质维度的倍率 × (log10(历史最高反物质))<sup>0.75</sup>" +
 					"<br><b>倍率 ×" + format(ADI_pu12Effect()) + "</b>" +
 					(ADI_puHas(ADI_PU_UPG_PU12) ? "（生效中）" : "")
 			},
 			tooltip: function () {
 				return "历史最高反物质：" + format(ADI_maxPoints()) + "<br>" +
-					"先取 log10，再开平方（^0.5）就是倍率：×" + format(ADI_pu12Effect()) + "<br>" +
+					"先取 log10，再 0.75 次方（^0.75）就是倍率：×" + format(ADI_pu12Effect()) + "<br>" +
 					"这个值永不重置，所以倍率只涨不跌。"
 			},
 			cost: ADI_PU12_Price,
@@ -298,19 +298,20 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
-		// PU1.2：价格与效果 YG 尚未给定，用 Infinity 占位买不了、不卡 NG。
+		// PU1.2：1e320 IP；效果待 YG 给定（不改任何倍率）。花费走 player.inf.points。
 		// 字段结构与其余三个 PU 统一（title + description + tooltip），不单独用 fullDisplay。
 		22: {
 			title: "PU1.2",
 			description: function () {
-				return "效果待定<br>价格待定"
+				return "效果待定<br>价格 1e320 IP"
 			},
 			tooltip: function () {
-				return "达成「1 NG 点」里程碑后显示；价格与效果待 YG 给定"
+				return "达成「1 NG 点」里程碑后显示；价格 1e320 IP，效果待 YG 给定"
 			},
-			cost: new Decimal(Infinity),
+			cost: ADI_PU22_Price,
 			currencyInternalName: "points",
-			currencyDisplayName: "反物质",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
 	},
@@ -336,7 +337,7 @@ addLayer("pu", {
 				["display-text", function () {
 					return '<div class="side-note">' +
 						"<i>PU0.1 / PU0.2 价格是反物质（会被 DB / 星系重置），但买到的效果不会丢。</i>" +
-						"<br><i>PU1.1 花 IP（1e85）；PU1.2 价格与效果待 YG 给定。</i>" +
+						"<br><i>PU1.1 花 1e85 IP；PU1.2 花 1e320 IP（效果待定）。</i>" +
 						"</div>"
 				}],
 			],

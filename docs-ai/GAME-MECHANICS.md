@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.119）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.120）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -47,15 +47,16 @@
   - PU0.1（1e69）：所有维度倍率 × `(1 + 0.25×自己effPcs)^2 × (1 + 0.1×同种维度effPcs之和)`；对**反物质维度（A1D–A8D）与无限维度（ID1–ID8）各自独立生效**——两组各用自己的 effPcs 算自己那项、各自的 8 维 effPcs 之和算全体项（`ADI_pu11IdMult(i)` + `ADI_idTotalEffPcs()`）。
   - PU0.2（1.79e308 反物质）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
   - PU1.1（**1e85 IP**，花 `player.inf.points`）：解锁第 0 反物质维度 A0D（见第 2 节），NG1 后显示。
+  - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示，效果待定（无倍率）。
   - 挂载顺序（A8D）：DSMult → DBMult → PU0.1 → PU0.2。
 - **永不重置**：`player.timePlayed`、`player.maxPoints`、`player.devSpeed`。
 
 ## 3. 新游戏 NG
 
-- **门槛**：已购买 PU 数 ≥ 需求数；需求初值 = 已解锁 PU 数（当前 2），每次 NG 后 += 本次新解锁数（NG1 解锁 PU1.1/PU1.2 → 2→4）。价格待定 PU 也计入，所以第二次 NG 目前卡住。
+- **门槛**：已购买 PU 数 ≥ 需求数；需求初值 = 已解锁 PU 数（当前 2），每次 NG 后 += 本次新解锁数（NG1 解锁 PU1.1/PU1.2 → 2→4）。四个 PU 都有价格（PU0.1/0.2 花反物质，PU1.1 花 1e85 IP，PU1.2 花 1e320 IP）。
 - **收益**：每次 +1 NG 点（`ADI_NG_GAIN = 1`），`player.ng.points` 只增不减。
 - **重置范围**：除 `stat`/`pu`/`ng`/`auto` 外所有已注册层全清（含反物质层、挑战、无限、复制品、无限挑战），新层自动纳入。`timePlayed`/`maxPoints`/`devSpeed` 天然保留；反物质归 0 后由保底补回；挑战状态置空。
-- **里程碑（1 NG 点，永久）**：① 显示 `inf` / `rep` / `ic`；② Nerf1.1 / Nerf1.2 / Nerf1.3 生效；③ 显示 PU1.1（花 1e85 IP 解锁 A0D）/ PU1.2（占位卡，`cost = Infinity`，不挡 NG 门槛）。
+- **里程碑（永久）**：1 NG 点与 2 NG 点两项，文本相同：「解锁一些新升级、新层级、新机制、新削弱、新永久升级」。1 NG 点实际解锁 `inf` / `rep` / `ic` 显示、Nerf1.1 / 1.2 / 1.3 生效、PU1.1（1e85 IP）/ PU1.2（1e320 IP）显示；2 NG 点里程碑暂无额外机制。
   - Nerf1.1：AD Basecost × `(5×2^序号)^(0.5+0.5NG点)`（i=维度序号）；Tkspd Basecost × `3^(0.5+0.5NG点)`。
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点))`。
   - Nerf1.3：星系的**价格购买数 ×1.11**（`ADI_pricePcs("a",33)`，作用于 pricePcs）。
