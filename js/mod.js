@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.99",
+	num: "0.1.100",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.100</h3><br>
+		- AM 层「说明」页重写为紧凑公式清单格式（口径 → effpcs/costpcs/amt → 倍率 → 价格 → DB/TB/G → Ts → A0D → 产量），按代码补全此前缺的 IU / IC / IPB / Power / C9B·C11B·C13C 等修正项，并修正草稿三处笔误（DSMult 用 log10(A1D数量)、G 无 IC8C、DB/TB/G 价格用 costpcs）。纯文案改动，不改数值。<br>
 	<h3>v0.1.99</h3><br>
 		- IU3.1 改为「Tkspd 有效数量 +8×星系有效数量」（原价格 ÷log10(100+AM)^2），价格改为 1e270 IP（原 9961）。加项在 C9C/IC3C 之前并入 Ts 有效数量。<br>
 	<h3>v0.1.98</h3><br>
