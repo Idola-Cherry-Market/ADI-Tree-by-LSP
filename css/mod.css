@@ -46,6 +46,30 @@
 	margin: 0 0 3px 0;
 }
 
+/* 八个反物质维度按钮（a 层 11–14 / 21–24）的文字调大：10px→12px，标题 13px→15px。
+   只覆盖维度按钮，Tickspeed(31) / DB / TB / G 等仍用 .buyable 默认字号。 */
+#buyable-a-11,
+#buyable-a-12,
+#buyable-a-13,
+#buyable-a-14,
+#buyable-a-21,
+#buyable-a-22,
+#buyable-a-23,
+#buyable-a-24 {
+	font-size: 12px;
+}
+
+#buyable-a-11 h2,
+#buyable-a-12 h2,
+#buyable-a-13 h2,
+#buyable-a-14 h2,
+#buyable-a-21 h2,
+#buyable-a-22 h2,
+#buyable-a-23 h2,
+#buyable-a-24 h2 {
+	font-size: 15px !important;
+}
+
 /* 反物质层的两个 clickable：11 = 维度献祭 DS、12 = 一键买满。
    与维度卡（150×134）同尺寸，一起排进网格；引擎默认 .upg 是 120×120 / 圆角 25% */
 #clickable-a-11,

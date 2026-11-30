@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.113",
+	num: "0.1.114",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.114</h3><br>
+	UI 调整：维度按钮字号调大、维度/Tickspeed tooltip 只显示有效购买数、A0D 解锁前不显示、DS/DB/TB/G tooltip 精简、里程碑去掉 tooltip 与括号说明（纯文案/样式）。<br><br>
 	<h3>v0.1.113</h3><br>
 	IC8C 星系效果数量 ×0.2 → ×0.3；策略模拟的无限挑战改为遍历轮（未完成 IC 依次试、失败下轮重试）。<br><br>
 	<h3>v0.1.112</h3><br>

@@ -44,14 +44,12 @@ addLayer("inf", {
 	milestones: {
 		11: {
 			requirementDescription: "IP > 1e1000",
-			effectDescription: "购买 ID1–ID8 不再消耗 IP（购买一次加一级）",
-			tooltip: "严格大于门槛才生效；等于门槛时仍照常扣 IP。价格数字仅作参考。",
+			effectDescription: "购买 ID1–ID8 不再消耗 IP",
 			done() { return ADI_idFreeBuy() },
 		},
 		12: {
 			requirementDescription: "TB 购买数达到 30",
 			effectDescription: "TB 重置保留反物质数量",
-			tooltip: "达成一次即永久锁存：TB 购买数会被星系 / 无限重置清零，但该里程碑效果不失效；只在 NG 重置时清除。",
 			done() { return ADI_tbKeepAM() },
 		},
 	},
