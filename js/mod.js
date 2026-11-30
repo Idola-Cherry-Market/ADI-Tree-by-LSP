@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.106",
+	num: "0.1.107",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.107</h3><br>
+	条件效果写法统一：ADI_puHas 改走原生 hasUpgrade；IU3.3 的 update 守卫改走 ADI_iuOn（修复 C13C 绕过）。<br><br>
 	<h3>v0.1.106</h3><br>
 	代码全量重命名：ADL→ADI；存档锁存字段 ad*→adi*；购买数/价格购买数/有效购买数局部变量加内容前缀。<br><br>
 	<h3>v0.1.105</h3><br>

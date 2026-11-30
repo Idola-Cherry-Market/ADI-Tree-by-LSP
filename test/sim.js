@@ -54,9 +54,11 @@ const sandbox = {
     if (!b || typeof b.buyMax !== "function") return;
     b.buyMax();
   },
+  // 对齐引擎 easyAccess.js: hasUpgrade 同时兼容数字 / 字符串 id（存档两种格式都可能出现）
   hasUpgrade(layer, id) {
     const l = playerRef[layer];
-    return !!l && Array.isArray(l.upgrades) && l.upgrades.includes(Number(id));
+    return !!l && Array.isArray(l.upgrades) &&
+      (l.upgrades.includes(Number(id)) || l.upgrades.includes(String(id)));
   },
   hasChallenge(layer, id) {
     const l = playerRef[layer];
@@ -480,6 +482,12 @@ if (gameLayers.length === 0) {
   // 没买时两个 PU 都是 ×1
   if (!sandbox.ADI_pu11Mult(1).eq(1)) fails.push("没买 PU0.1 时应 ×1，实为 " + sandbox.ADI_pu11Mult(1).toString());
   if (!sandbox.ADI_pu12Mult().eq(1)) fails.push("没买 PU0.2 时应 ×1，实为 " + sandbox.ADI_pu12Mult().toString());
+  // ADI_puHas 改走原生 hasUpgrade 后，数字 / 字符串 id 都要识别
+  p.pu.upgrades = ["11"];
+  if (!sandbox.ADI_puHas(11)) fails.push("ADI_puHas 应识别字符串形式的 id");
+  p.pu.upgrades = [11];
+  if (!sandbox.ADI_puHas("11")) fails.push("ADI_puHas 应识别数字形式的存档 id");
+  p.pu.upgrades = [];
 
   // PU0.1 = (1 + 0.25 × 自己的 effpcs)^2 × (1 + 0.1 × 同种维度总有效数)
   // A1D effpcs = 3、其余维度 0 → 自己那项 1.75^2 = 3.0625，全体那项 1 + 0.1×3 = 1.3 → 3.98125
@@ -1255,6 +1263,10 @@ if (gameLayers.length === 0) {
   if (a2Before <= 0) fails.push("C13C 基准：A2D 倍率应 >0");
   p.inf.upgrades = [11, 12, 13, 21, 22, 23, 31, 32, 33];
   if (!sandbox.ADI_iu11Effect().eq(1) || !sandbox.ADI_iu21Effect().eq(0)) fails.push("C13C：IU 效果应全部失效");
+  // IU3.3 的 update 守卫也要走 ADI_iuOn（C13C 期间不自动加次数）
+  const c13Times = p.inf.times;
+  sandbox.layers.inf.update(1);
+  if (!p.inf.times.eq(c13Times)) fails.push("C13C：IU3.3 不该自动加无限次数，实为 " + p.inf.times.toString());
   p.ch.activeChallenge = null;
   p.inf.upgrades = [];
   p.a.buyables[12] = new Decimal(0);

@@ -72,7 +72,8 @@ addLayer("inf", {
 	update(diff) {
 		ADI_idProduce(diff)
 		// IU3.3：每秒自动获得「本次无限可获得无限次数」的 1%（当前无限层稳定 = 0.01/s）
-		if (hasUpgrade("inf", ADI_IU33_ID)) {
+		// 与其他 IU 统一走 ADI_iuOn（内含 C13C 全失效守卫），不直接调 hasUpgrade
+		if (ADI_iuOn(ADI_IU33_ID)) {
 			player.inf.times = ADI_infTimes().add(ADI_iu33Effect().times(diff))
 		}
 	},
