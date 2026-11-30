@@ -220,19 +220,19 @@ function ADI_c3Penalty() {
 }
 
 const ADI_CH_INFO = {
-	11: { name: "c1", desc: "A1D 数量（按 effPcs）^0.5、A1D 效果数量 ×0.5", reward: "自动 A1D；AD Startcost ÷ 4^完成数" },
-	12: { name: "c2", desc: "AD 倍率 ÷ 3^序号", reward: "自动 A2D；AD 倍率 ×(1+DB×0.1+TB×0.25+G×0.5)^2" },
-	13: { name: "c3", desc: "买维度 / Tickspeed 后倍率降至 0.1%，每秒 +0.1%", reward: "自动 A3D；AD 倍率 ×(1+0.1×本次无限秒数)" },
-	21: { name: "c4", desc: "维度 MultpP^0.75", reward: "自动 A4D；AD MultpP +0.1" },
-	22: { name: "c5", desc: "AD 价格的 costPcs ×1.25", reward: "自动 A5D；AD Basecost ×0.95" },
-	23: { name: "c6", desc: "A7D/A8D 倍率 ×0；DB/星系改吃 A6D 且价格 ×2", reward: "自动 A6D；DB/TB/G Basecost ×0.95" },
-	31: { name: "c7", desc: "奇数维度数量（按 effPcs）^0.75、效果数量 ×0.5", reward: "自动 A7D；AD 倍率 ×(lg(100+AD数量))^2" },
-	32: { name: "c8", desc: "DB/星系失效；献祭 = 现倍率 × 获得倍率", reward: "自动 A8D；献祭倍率 ×(1+献祭前 A8D 有效数量)^3" },
-	33: { name: "c9", desc: "Tickspeed 有效数量 ×0.5（不取整）", reward: "自动 Tickspeed；Tickspeed MultpP +0.01" },
-	41: { name: "c10", desc: "DB 效果失效，AD 价格 ÷ DBMult^2", reward: "自动 DB；DB 保留当前反物质数量" },
-	42: { name: "c11", desc: "星系效果 ×0.2", reward: "自动星系；星系第一效果系数 +0.005" },
-	43: { name: "c12", desc: "TB 第一效果 ×0、第二效果系数 −6", reward: "自动 TB；TB 保留 DB 数量" },
-	51: { name: "c13", desc: "偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效", reward: "被动 IP/秒 + 无限次数获取（DB 峰值）" },
+	11: { name: "c1", desc: "A1D amt ^0.5、effpcs ×0.5", reward: "自动 A1D；AD Startcost ÷ 4^完成数" },
+	12: { name: "c2", desc: "AD Mult ÷ 3^序号", reward: "自动 A2D；AD Mult × (1+DB×0.1+TB×0.25+G×0.5)^2" },
+	13: { name: "c3", desc: "买入后 c3Penalty = min(1, 0.001+0.001×距上次买入秒数)", reward: "自动 A3D；AD Mult × (1+0.1×本次无限秒数)" },
+	21: { name: "c4", desc: "MultpP ^0.75", reward: "自动 A4D；AD MultpP +0.1" },
+	22: { name: "c5", desc: "AD costpcs ×1.25", reward: "自动 A5D；AD Basecost ×0.95" },
+	23: { name: "c6", desc: "A7D/A8D Mult → 0；DB/G 改吃 A6D 且价格 ×2", reward: "自动 A6D；DB/TB/G Basecost ×0.95" },
+	31: { name: "c7", desc: "奇数维 amt ^0.75、effpcs ×0.5", reward: "自动 A7D；AD Mult × (Π(n=0..8) log10(100+AnD数量))^0.5" },
+	32: { name: "c8", desc: "DB/G 失效；献祭 = 现倍率 × 获得倍率，且清全部维度（A1D–A8D pcs + 生产累积）", reward: "自动 A8D；献祭倍率 × (1+献祭前 A8D amt)^3" },
+	33: { name: "c9", desc: "Ts effpcs ×0.5（不取整）", reward: "自动 Tickspeed；Ts MultpP +0.01" },
+	41: { name: "c10", desc: "DB 效果失效；AD Cost ÷ DBMult^2", reward: "自动 DB；DB 重置保留反物质" },
+	42: { name: "c11", desc: "星系 effpcs ×0.2（进 Geffect）", reward: "自动星系；Geffect1 系数 +0.005" },
+	43: { name: "c12", desc: "TBeffect1 → 0、TBeffect2 系数 −6", reward: "自动 TB；TB 重置保留 DB 数量" },
+	51: { name: "c13", desc: "偶数 AD Mult → 0；奇数维链式 A[n]D → A[n−2]D；IU 全失效", reward: "被动 IP 获取，产量为可获得IP的0.0001/(lg(1e10+可获IP))^2倍；无限次数获取 × max(1, 本次最高DB^0.5)" },
 }
 const ADI_CHALLENGES = {
 	11: {

@@ -238,7 +238,6 @@ function ADI_ui_text_inf() {
 			"产量 = amt × IDmult；ID8 → … → ID1 → Infinity Power",
 			"ADMult *= max(1, Power)^2.5",
 			"Power 指数 =（2.5 + IC8B）* IC7C * IC8C",
-			"IP > 1e1000后买 ID 不扣 IP",
 			"",
 			"无限次数获取 = 1 *C13B",
 		].join("\n") +

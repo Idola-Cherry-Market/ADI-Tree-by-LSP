@@ -21,7 +21,7 @@ addLayer("stat", {
 	position: 1,
 	type: "none",
 	// type:"none" 的层没有 points/resource，侧边栏节点默认会显示「0 undefined」，必须自带 tooltip
-	tooltip: "统计 · 只读数据页（无机制）",
+	tooltip: "统计",
 
 	layerShown() { return true },
 
@@ -105,7 +105,7 @@ addLayer("auto", {
 	row: "side",
 	position: 2,
 	type: "none",
-	tooltip: "自动化 · 挑战解锁的开关（NG 不重置）",
+	tooltip: "自动化",
 
 	layerShown() { return true },
 
@@ -159,7 +159,7 @@ addLayer("ng", {
 	row: "side",
 	position: 3,
 	type: "static",   // NG 点 = 本层原生重置资源（player.ng.points）
-	tooltip: "新游戏 · 重置一切，换 1 个 NG 点",
+	tooltip: "新游戏",
 	resource: "NG 点",
 	baseResource: "已购买的 PU",
 
@@ -266,7 +266,7 @@ addLayer("pu", {
 	row: "side",
 	position: 4,
 	type: "none",
-	tooltip: "永久升级 · 花反物质，买完永久生效",
+	tooltip: "永久升级",
 
 	layerShown() { return true },
 

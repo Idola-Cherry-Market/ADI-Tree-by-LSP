@@ -113,7 +113,7 @@ addLayer("a", {
 		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质 / DSMult，换来 DBMult（乘在所有维度倍率上）
 		32: {
 			title: "维度提升",
-			tooltip: function () { return "重置DS及之前内容，给所有维度倍率。" },
+			tooltip: function () { return "重置DS及之前内容，给所有维度倍率。<br>有效购买数：" + format(ADI_effPcs("a", 32)) },
 			cost: function () { return ADI_dbCost() },
 			canAfford: function () { return ADI_canBuyDB() },
 			buy: function () { ADI_buyDB() },
@@ -128,7 +128,7 @@ addLayer("a", {
 		34: {
 			title: "TB 计数频率强化",
 			unlocked: function () { return ADI_ngMilestone1() },
-			tooltip: function () { return "重置DB及之前内容，获得免费Tickspeed。" },
+			tooltip: function () { return "重置DB及之前内容，获得免费Tickspeed。<br>有效购买数：" + format(ADI_effPcs("a", 34)) },
 			cost: function () { return ADI_tbCost() },
 			canAfford: function () { return ADI_canBuyTB() },
 			buy: function () { ADI_buyTB() },
@@ -141,7 +141,7 @@ addLayer("a", {
 		// 星系：买一次重置维度 / Tkspd / DS / DB / TB（反物质保留），提升 Tkspd 的底数
 		33: {
 			title: "G 星系",
-			tooltip: function () { return "重置本层级所有内容，加强每个Tickspeed升级的效果" },
+			tooltip: function () { return "重置本层级所有内容，加强每个Tickspeed升级的效果<br>有效购买数：" + format(ADI_effPcs("a", 33)) },
 			cost: function () { return ADI_gCost() },
 			canAfford: function () { return ADI_canBuyG() },
 			buy: function () { ADI_buyG() },
@@ -233,7 +233,7 @@ addLayer("ch", {
 	displayRow: 0,
 	position: 1,
 	type: "none",
-	tooltip: "普通挑战 C1–C13 · 目标 1.79e308 反物质",
+	tooltip: "挑战",
 
 	layerShown() { return true },
 
