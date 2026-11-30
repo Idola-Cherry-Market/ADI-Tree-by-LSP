@@ -27,11 +27,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.102",
+	num: "0.1.103",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.103</h3><br>
+	9 个说明页统一 pre 左对齐排版：字体 15px、长行自动折行不再横向滚动；其余 8 页也转为紧凑清单格式。<br>
+	PU 四个升级按钮统一尺寸/字号，PU1.2 改用标准 title+description 字段。<br><br>
 	<h3>v0.1.102</h3><br>
 		- AM 说明页严格按新草稿重排（乘号改 *），改用 &lt;pre&gt; + 等宽字体 + text-align:left 实现网页内左对齐，换行与全角空格缩进原样保留。纯文案改动，不改数值。<br>
 	<h3>v0.1.101</h3><br>
