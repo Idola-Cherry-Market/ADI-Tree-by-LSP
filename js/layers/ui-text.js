@@ -287,7 +287,7 @@ function ADI_ui_text_ic() {
 			"IC6B：自动 I6D；复制间隔 ÷ max(1,Ts有效数^0.25)",
 			"IC7C：Power 指数 ÷5、ADMult × Rep^0.5",
 			"IC7B：自动 I7D；Rep 不被无限重置",
-			"IC8C：Power 指数 ×0、星系 effpcs ×0.2",
+			"IC8C：Power 指数 ×0、星系 effpcs ×0.3",
 			"　　　DB effpcs ×星系effpcs",
 			"IC8B：自动 I8D；Power 指数 +0.5",
 		].join("\n") +

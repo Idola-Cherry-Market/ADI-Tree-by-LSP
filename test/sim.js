@@ -1509,17 +1509,17 @@ if (gameLayers.length === 0) {
   if (!(sandbox.ADI_repInterval().toNumber() < ic6IntervalBase)) fails.push("IC6B：复制速度应加快");
   p.ic.challenges[23] = 0;
 
-  // IC8C：无限力量指数 ×0（效果=1）、星系有效数量 ×0.2、DB 有效数量 ×星系有效数量；IC8B：Power 指数 +0.5（保留）
-  // 星系效果数量 ×0.2：星系 pcs=2 → 挑战中 effPcs = 2×0.2 = 0.4
+  // IC8C：无限力量指数 ×0（效果=1）、星系有效数量 ×0.3、DB 有效数量 ×星系有效数量；IC8B：Power 指数 +0.5（保留）
+  // 星系效果数量 ×0.3：星系 pcs=2 → 挑战中 effPcs = 2×0.3 = 0.6
   p.ic.activeChallenge = null;
   const ic8GBase = sandbox.ADI_effPcs("a", 33).toNumber();
   const ic8DbBase = sandbox.ADI_effPcs("a", 32).toNumber();
   const ic8IdBase = sandbox.ADI_idMult(1).toString();
   p.ic.activeChallenge = 32;
-  if (Math.abs(sandbox.ADI_effPcs("a", 33).toNumber() / ic8GBase - 0.2) > 1e-9) fails.push("IC8C：星系有效数量应 ×0.2");
-  // DB 有效数量 = 基础 × 挑战中星系有效数量（星系已 ×0.2）
+  if (Math.abs(sandbox.ADI_effPcs("a", 33).toNumber() / ic8GBase - 0.3) > 1e-9) fails.push("IC8C：星系有效数量应 ×0.3");
+  // DB 有效数量 = 基础 × 挑战中星系有效数量（星系已 ×0.3）
   const ig = sandbox.ADI_effPcs("a", 33).toNumber();
-  if (Math.abs(sandbox.ADI_effPcs("a", 32).toNumber() / ic8DbBase - ig) > 1e-9) fails.push("IC8C：DB 有效数量应 ×星系有效数量（星系已×0.2）");
+  if (Math.abs(sandbox.ADI_effPcs("a", 32).toNumber() / ic8DbBase - ig) > 1e-9) fails.push("IC8C：DB 有效数量应 ×星系有效数量（星系已×0.3）");
   // 无限力量指数 ×0 → powerMult = max(1,power)^0 = 1
   if (!sandbox.ADI_powerMult().eq(1)) fails.push("IC8C：无限力量指数×0 后效果应为 1，实为 " + sandbox.ADI_powerMult().toString());
   // IC8C 不再让 ID 倍率 ×0
