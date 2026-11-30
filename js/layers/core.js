@@ -100,8 +100,8 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && (id === 11 || id === 13 || id === 21 || id === 23) && ADI_c(7)) v = v.times(0.5)
 	// IC2C：DB/G/TB 有效数量 ×0.25；IC8C：DB 有效数量 × 星系有效数量
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_ic(2)) v = v.times(0.25)
-	// IC8C：星系（33）效果数量 ×0.2
-	if (layer === "a" && id === 33 && ADI_ic(8)) v = v.times(0.2)
+	// IC8C：星系（33）效果数量 ×0.3
+	if (layer === "a" && id === 33 && ADI_ic(8)) v = v.times(0.3)
 	if (layer === "a" && id === 32 && ADI_ic(8)) v = v.times(ADI_effPcs("a", 33))
 	// IC5B：DB / TB / G 的效果购买数 ×1.05
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_icDone(5)) v = v.times(1.05)
@@ -163,7 +163,7 @@ const ADI_IC_INFO = {
 	22: { name: "IC5", desc: "DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
 	23: { name: "IC6", desc: "复制品两个升级的效果 pcs=10；Rep 效果改为降低 IDMult", reward: "自动 I6D；复制速度 ×(Tickspeed 有效数量^0.25)" },
 	31: { name: "IC7", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I7D；复制器不被无限重置" },
-	32: { name: "IC8", desc: "无限力量效果指数 ×0；星系效果数量 ×0.2；DB 效果数量 ×星系效果数量", reward: "自动 I8D；Infinity Power 效果 +0.5" },
+	32: { name: "IC8", desc: "无限力量效果指数 ×0；星系效果数量 ×0.3；DB 效果数量 ×星系效果数量", reward: "自动 I8D；Infinity Power 效果 +0.5" },
 }
 function ADI_icId(n) { return ADI_IC_IDS[n - 1] }
 function ADI_ic(n) { return inChallenge("ic", ADI_icId(n)) }

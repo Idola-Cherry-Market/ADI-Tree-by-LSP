@@ -270,7 +270,7 @@ let lastSacrifice = -99;
 let lastG = -99, lastTb = -99, lastDb = -99;
 let lastReset = -99;          // 最近一次重置（无限/挑战）后的起点
 let infCount = 0;
-let icIndex = 0;              // 下一个要尝试的 IC（0-based，含放弃的）
+let icRound = null;           // IC 遍历轮：{ queue:[未完成IC的n...], idx }；依次试，失败下轮重试
 let icDone = 0, icFail = 0;   // IC 通过 / 放弃次数
 let ipbBuys = 0;              // 本轮累计 IPB 升级次数（满 3 触发新一轮挑战）
 let chRound = null;           // 普通挑战轮：{ queue:[未完成挑战id...], idx }；依次试，每个 1min
@@ -380,7 +380,7 @@ while (t < MAX_T) {
 
   // 每购买一个 IU 或升级 3 次 IPB 后，启动一轮普通挑战：把所有未完成的依次尝试。
   // 「一轮结束后继续无限直到购买了新的 IU 或 3 次 IPB」→ 轮结束后清 ipbBuys，不再触发，等下次买入。
-  if ((boughtIU || ipbBuys >= 3) && !inCh && !attempt && !chRound) {
+  if ((boughtIU || ipbBuys >= 3) && !inCh && !attempt && !chRound && !icRound) {
     ipbBuys = 0;
     const queue = CH_IDS.filter(id => !(p.ch.challenges[id] > 0));
     if (queue.length) {
@@ -403,7 +403,7 @@ while (t < MAX_T) {
     const isIC = attempt.layer === "ic";
     const n = attempt.n;
     chResolve(true);
-    if (isIC) { icIndex++; icDone++; mark("通过 IC" + n, t, ""); }
+    if (isIC) { icRound.idx++; icDone++; mark("通过 IC" + n, t, ""); }
     else {
       mark("通过 C" + n, t, "");
       if (chRound) { chRound.idx++; }   // 轮内下一个
@@ -412,7 +412,7 @@ while (t < MAX_T) {
     const isIC = attempt.layer === "ic";
     const n = attempt.n;
     chResolve(false);
-    if (isIC) { icIndex++; icFail++; mark("放弃 IC" + n, t, "DB/TB/G 都 1min 未购买"); }
+    if (isIC) { icRound.idx++; icFail++; mark("放弃 IC" + n, t, "DB/TB/G 都 1min 未购买"); }
     else {
       mark("放弃 C" + n, t, "1min 未达标");
       if (chRound) { chRound.idx++; }
@@ -435,10 +435,24 @@ while (t < MAX_T) {
     }
   }
 
+  // IC 遍历轮：当前已结算，推进到下一个未完成 IC；队列走完则轮结束，回到无限循环
+  if (icRound && !attempt && p.ic.activeChallenge === null) {
+    const n = icRound.queue[icRound.idx];
+    if (n === undefined) {
+      mark("IC 遍历轮结束 → 继续无限（等下个 5 次无限）", t, "");
+      icRound = null;
+    } else if (!(p.ic.challenges[IC_IDS[n - 1]] > 0)) {
+      chEnter2("ic", IC_IDS[n - 1], n);
+      mark("IC 轮内下一个 → IC" + n, t, "");
+    } else {
+      icRound.idx++;   // 已被别处完成，跳过
+    }
+  }
+
   // 无限策略：可以无限后，1min 内没买到新 G/TB/DB 再无限
   // inCh 要在挑战 resolve 之后重算（上面刚退出挑战时本 tick 就可以继续推进）
   const inChNow = p.ch.activeChallenge !== null || p.ic.activeChallenge !== null;
-  if (ngReady && !inChNow && !chRound && S.ADI_canInf() && !attempt) {
+  if (ngReady && !inChNow && !chRound && !icRound && S.ADI_canInf() && !attempt) {
     if (t - lastReset === 0) lastInfProgress = t;
     if (t - lastInfProgress >= 60) {
       S.ADI_doInfReset();
@@ -446,11 +460,18 @@ while (t < MAX_T) {
       mark("无限重置 #" + infCount, t, "IP=" + fmtNum(p.inf.points));
       lastReset = t; lastInfProgress = t;
       prevReset = [S.ADI_pcs("a", 33), S.ADI_pcs("a", 34), S.ADI_pcs("a", 32)];
-      // 每无限 5 次尝试下一个 IC（策略同无限：等待 1min）
-      if (infCount % 5 === 0 && icIndex < IC_IDS.length) {
-        const n = icIndex + 1;
-        chEnter2("ic", IC_IDS[icIndex], n);
-        mark("尝试 IC" + n, t, "");
+      // 每 5 次无限启动一轮 IC 遍历：当前所有未完成 IC 依次尝试（失败不永久跳过，下轮重试）
+      if (infCount % 5 === 0) {
+        const queue = [];
+        for (let n = 1; n <= IC_IDS.length; n++) {
+          if (!(p.ic.challenges[IC_IDS[n - 1]] > 0)) queue.push(n);
+        }
+        if (queue.length) {
+          icRound = { queue, idx: 0 };
+          mark("IC 遍历轮开始（" + queue.length + " 个未完成）→ IC" + queue[0], t, "");
+        } else {
+          mark("IC 遍历轮：全部 IC 已完成，跳过", t, "");
+        }
       }
     }
   }

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.112）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.113）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -145,6 +145,6 @@ IC1–IC8：目标 `10^(308×n²)`，进出 fullReset；IC1C 同时生效 C1/C2/
 | IC5 | DB/TB/G 价格 pcs ×1.5 | 自动 I5D；DB/TB/G 的效果 pcs ×1.05 |
 | IC6 | 复制品升级效果 pcs = 10；Rep 因子改为除数 | 自动 I6D；复制速度 ×`(Ts有效数量^0.25)` |
 | IC7 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I7D；复制品不被无限重置 |
-| IC8 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ×0.2；DB 有效数 = DB基础 × 星系有效数（星系已×0.2） | 自动 I8D；Power 指数 +0.5 |
+| IC8 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ×0.3；DB 有效数 = DB基础 × 星系有效数（星系已×0.3） | 自动 I8D；Power 指数 +0.5 |
 
 > 自动化：A1D–A8D / Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属自动化，无限次数增加才是奖励。
