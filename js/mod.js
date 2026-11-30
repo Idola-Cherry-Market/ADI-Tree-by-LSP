@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.100",
+	num: "0.1.101",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.101</h3><br>
+		- 其余 8 个说明页（Stat / Auto / NG / PU / C / I / Rep / IC）统一改为 AM 层的紧凑清单格式，按代码补全此前缺的项（IPB1.3、Rep 因子、IC6/IC7 分支、C13C 的 c3Penalty 公式等），并修正三处过时文案（NG 保留层含 auto、Rep 页 IC6/IC7 已接入、C8B 用 A8D 数量非有效数量）。纯文案改动，不改数值。<br>
 	<h3>v0.1.100</h3><br>
 		- AM 层「说明」页重写为紧凑公式清单格式（口径 → effpcs/costpcs/amt → 倍率 → 价格 → DB/TB/G → Ts → A0D → 产量），按代码补全此前缺的 IU / IC / IPB / Power / C9B·C11B·C13C 等修正项，并修正草稿三处笔误（DSMult 用 log10(A1D数量)、G 无 IC8C、DB/TB/G 价格用 costpcs）。纯文案改动，不改数值。<br>
 	<h3>v0.1.99</h3><br>
