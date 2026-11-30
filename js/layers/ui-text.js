@@ -29,6 +29,9 @@ function ADI_ui_text_stat() {
 function ADI_ui_text_auto() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
+			"自动化（Auto）：",
+			"自动化一但解锁就永远不会重置。",
+			"",
 			"执行频率：",
 			"　维度 / Tkspd：每帧买满到买不起为止",
 			"　重置类 / DS / ID：每 0.05 秒一轮；单轮每种上限 1000 次",
@@ -265,7 +268,7 @@ function ADI_ui_text_rep() {
 			"每 interval 秒：Rep = Rep × 复制能力",
 			"Rep倍率 = (lg(10+Rep))^3",
 			"",
-			"复制品升级（花 IP）：",
+			"复制品升级：",
 			"RepU1 间隔：cost = 10^(70 + 16×pcs + (pcs÷7)^2)",
 			"RepU2 能力：cost = 10^(70 + 8×pcs + 0.2×(pcs÷7)^1.5)",
 			"IC6C： effpcs 固定 = 10",
