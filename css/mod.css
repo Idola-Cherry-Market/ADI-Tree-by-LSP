@@ -70,6 +70,30 @@
 	font-size: 15px !important;
 }
 
+/* 八个无限维度按钮（inf 层 21–28）的文字调大，与反物质维度按钮同款：正文 12px、标题 15px。
+   IPB(11–13) 自带 style font-size:12px，保持不动。 */
+#buyable-inf-21,
+#buyable-inf-22,
+#buyable-inf-23,
+#buyable-inf-24,
+#buyable-inf-25,
+#buyable-inf-26,
+#buyable-inf-27,
+#buyable-inf-28 {
+	font-size: 12px;
+}
+
+#buyable-inf-21 h2,
+#buyable-inf-22 h2,
+#buyable-inf-23 h2,
+#buyable-inf-24 h2,
+#buyable-inf-25 h2,
+#buyable-inf-26 h2,
+#buyable-inf-27 h2,
+#buyable-inf-28 h2 {
+	font-size: 15px !important;
+}
+
 /* Tickspeed(31) / DB(32) / TB(34) / G(33) 的按钮文本调大：
    正文 10px→12px、标题 13px→15px，与八个维度按钮统一。
    （两个 clickable 的字号在它们自己的规则块里一起调，见下） */

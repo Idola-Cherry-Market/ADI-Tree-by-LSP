@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.116",
+	num: "0.1.117",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.117</h3><br>
+	UI：IPB/ID tooltip 只显示有效购买数、IPB 公式移入说明页、ID 按钮文字放大、无限层两里程碑交换显示顺序（纯文案/样式）。<br><br>
 	<h3>v0.1.116</h3><br>
 	UI 文案：DB/TB/G tooltip 加有效购买数；8 个层级 tooltip 只留名称；13 个挑战元数据按说明页重写；无限界面顶端改三句、底端清空；无限说明删「买 ID 不扣 IP」（纯文案）。<br><br>
 	<h3>v0.1.115</h3><br>

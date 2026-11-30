@@ -158,11 +158,7 @@ addLayer("inf", {
 			title: "IPB1.1",
 			// 竖向排列、稍大于 ID 卡（150×134），三张合计高度与 ID 四行大致平行
 			style: { "width": "180px", "height": "176px", "font-size": "12px" },
-			tooltip: function () {
-				return "效果：DBMult 的底数 × (1 + 0.2 × effPcs^0.75)<br>" +
-					"价格 = 6^(1 + costPcs)<br>" +
-					"DBMult = (DBMultpP × 本效果)^effPcs"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 11)) },
 			cost: function () { return ADI_ipb11Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb11Cost()) },
 			buy: function () { ADI_buyIpb(1) },
@@ -175,11 +171,7 @@ addLayer("inf", {
 		12: {
 			title: "IPB1.2",
 			style: { "width": "180px", "height": "176px", "font-size": "12px" },
-			tooltip: function () {
-				return "效果：ADMult 的底数 × (1 + 0.15 × effPcs)<br>" +
-					"价格 = 10^(costPcs^2)<br>" +
-					"ADMult = (该维 MultpP × 本效果)^effPcs × 其它倍率"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 12)) },
 			cost: function () { return ADI_ipb12Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb12Cost()) },
 			buy: function () { ADI_buyIpb(2) },
@@ -191,10 +183,7 @@ addLayer("inf", {
 		13: {
 			title: "IPB1.3",
 			style: { "width": "180px", "height": "176px", "font-size": "12px" },
-			tooltip: function () {
-				return "效果：IP gain × 2^effPcs<br>" +
-					"价格 = 16^(costPcs^1.1)"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 13)) },
 			cost: function () { return ADI_ipb13Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb13Cost()) },
 			buy: function () { ADI_buyIpb(3) },
@@ -206,12 +195,7 @@ addLayer("inf", {
 		// 无限维度 ID1–ID8（buyable 21–28）：花 IP，数值按旧版，写法按新版四类口径
 		21: {
 			title: "无限维度 1",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 21)) },
 			cost: function () { return ADI_ID1cost() },
 			canAfford: function () { return ADI_canBuyId(1) },
 			buy: function () { ADI_buyId(1) },
@@ -224,12 +208,7 @@ addLayer("inf", {
 		},
 		22: {
 			title: "无限维度 2",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 22)) },
 			cost: function () { return ADI_ID2cost() },
 			canAfford: function () { return ADI_canBuyId(2) },
 			buy: function () { ADI_buyId(2) },
@@ -242,12 +221,7 @@ addLayer("inf", {
 		},
 		23: {
 			title: "无限维度 3",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 23)) },
 			cost: function () { return ADI_ID3cost() },
 			canAfford: function () { return ADI_canBuyId(3) },
 			buy: function () { ADI_buyId(3) },
@@ -260,12 +234,7 @@ addLayer("inf", {
 		},
 		24: {
 			title: "无限维度 4",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 24)) },
 			cost: function () { return ADI_ID4cost() },
 			canAfford: function () { return ADI_canBuyId(4) },
 			buy: function () { ADI_buyId(4) },
@@ -278,12 +247,7 @@ addLayer("inf", {
 		},
 		25: {
 			title: "无限维度 5",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 25)) },
 			cost: function () { return ADI_ID5cost() },
 			canAfford: function () { return ADI_canBuyId(5) },
 			buy: function () { ADI_buyId(5) },
@@ -296,12 +260,7 @@ addLayer("inf", {
 		},
 		26: {
 			title: "无限维度 6",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 26)) },
 			cost: function () { return ADI_ID6cost() },
 			canAfford: function () { return ADI_canBuyId(6) },
 			buy: function () { ADI_buyId(6) },
@@ -314,12 +273,7 @@ addLayer("inf", {
 		},
 		27: {
 			title: "无限维度 7",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 27)) },
 			cost: function () { return ADI_ID7cost() },
 			canAfford: function () { return ADI_canBuyId(7) },
 			buy: function () { ADI_buyId(7) },
@@ -332,12 +286,7 @@ addLayer("inf", {
 		},
 		28: {
 			title: "无限维度 8",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 28)) },
 			cost: function () { return ADI_ID8cost() },
 			canAfford: function () { return ADI_canBuyId(8) },
 			buy: function () { ADI_buyId(8) },
@@ -379,7 +328,8 @@ addLayer("inf", {
 				// 9 个无限升级 IU1.1–3.3（原生 upgrades 网格）：放在 IPB / ID 下方
 				"upgrades",
 				"blank",
-				"milestones",
+				// 里程碑显示顺序：TB 保留反物质(12) 在前、ID 免费(11) 在后；id 与存档字段不变
+				["milestones", [12, 11]],
 			],
 		},
 		"说明": {
