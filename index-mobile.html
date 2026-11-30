@@ -4642,11 +4642,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.101",
+	num: "0.1.102",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.102</h3><br>
+		- AM 说明页严格按新草稿重排（乘号改 *），改用 &lt;pre&gt; + 等宽字体 + text-align:left 实现网页内左对齐，换行与全角空格缩进原样保留。纯文案改动，不改数值。<br>
 	<h3>v0.1.101</h3><br>
 		- 其余 8 个说明页（Stat / Auto / NG / PU / C / I / Rep / IC）统一改为 AM 层的紧凑清单格式，按代码补全此前缺的项（IPB1.3、Rep 因子、IC6/IC7 分支、C13C 的 c3Penalty 公式等），并修正三处过时文案（NG 保留层含 auto、Rep 页 IC6/IC7 已接入、C8B 用 A8D 数量非有效数量）。纯文案改动，不改数值。<br>
 	<h3>v0.1.100</h3><br>
@@ -8227,111 +8229,97 @@ function ADL_ui_text_pu() {
 // ---------------- 树层 ----------------
 
 function ADL_ui_text_a() {
-	return '<div class="side-note">' +
-		"<h3>反物质（AM）· 公式清单</h3>" +
-		"口径：pcs = 购买数（buyable 等级）；costpcs = 价格购买数（仅进价格）；effpcs = 有效购买数（仅进效果）；amt = 数量（仅进生产）<br>" +
-		"pcs →（先加减 → 后乘除 → 再乘方）→ costpcs / effpcs；重置只清 pcs，effpcs 由 pcs 现算<br>" +
-		"反物质维度：A1D 生产反物质；A[n]D → A[n−1]D（n = 2…8）；A0D（PU1.1 解锁）自产自己<br><br>" +
-
-		"AD effpcs =（0 + ADpcs + IU2.1）<br>" +
-		"　* C1C（A1D ×0.5）<br>" +
-		"　* C7C（奇数维 ×0.5）<br>" +
-		"AD costpcs =（0 + ADpcs）<br>" +
-		"　* C5C（×1.25）<br>" +
-		"AD amt =（0 + AD effpcs + 上一维度生产amt）<br>" +
-		"　^ C1C（A1D ^0.5）<br>" +
-		"　^ C7C（奇数维 ^0.75）<br><br>" +
-
-		"AD MultpP Base：2.125 / 2.25 / 2.375 / 2.5 / 2.625 / 2.75 / 2.875 / 3<br>" +
-		"ADMultpP =（Base + C4B(+0.1)）<br>" +
-		"　^ C4C（^0.75）<br>" +
-		"　* IPB1.2（底数 ×(1 + 0.15 × effPcs)）<br>" +
-		"AD Mult = 1<br>" +
-		"　* MultpP ^ effpcs<br>" +
-		"　* DBMult<br>" +
-		"　* DSMult（仅 A8D）<br>" +
-		"　* PU0.1　* PU0.2<br>" +
-		"　* Power　* IU1.1　* IU2.3<br>" +
-		"　* C2C（÷3^序号）　* C2B<br>" +
-		"　* C3C　* C3B<br>" +
-		"　* C6C（A7D / A8D → 0）<br>" +
-		"　* C7B　* C13C（偶数维 → 0）<br>" +
-		"　* IC7C（×Rep^0.5）<br>" +
-		"　^ IC4C（^0.75）　^ IC4B（^1.05）<br><br>" +
-
-		"各 AD Startcost / Basecost / Basescale：<br>" +
-		"A1D 10 / 1e2 / 3　　A2D 100 / 1e3 / 4<br>" +
-		"A3D 1e4 / 1e4 / 6　　A4D 1e7 / 1e6 / 9<br>" +
-		"A5D 1e11 / 1e9 / 13　A6D 1e15 / 1e12 / 18<br>" +
-		"A7D 1e20 / 1e15 / 24　A8D 1e25 / 1e20 / 31<br>" +
-		"AD Costformula = Startcost<br>" +
-		"　* (Basecost × Nerf1.1) ^ costpcs<br>" +
-		"　* Basescale ^ ((costpcs / 7)^2)<br>" +
-		"AD Cost = 1<br>" +
-		"　* Costformula<br>" +
-		"　* C1B（Startcost ÷ 4^完成数）<br>" +
-		"　* IU1.2（÷ (1 + IP)）<br>" +
-		"　* C10C（÷ DBMult^2）<br>" +
-		"Nerf1.1（1 NG 点里程碑后生效，否则底数 ×1）：AD = (5 × 2^序号)^(0.5 + 0.5 × NG点)；Ts = 3^(0.5 + 0.5 × NG点)<br><br>" +
-
-		"DSMult = 1<br>" +
-		"　* (log10(A1D数量) ÷ 7)^2<br>" +
-		"　* IC2C（×A1D^0.25）　* IC2B（×A1D^0.02）<br>" +
-		"　* C8B（×(1 + A8D effpcs)^3）<br>" +
-		"　* C8C（现倍率 × 获得倍率）<br>" +
-		"献祭：清 A1D–A7D 生产累积（C8C 清全部维度）；DSMult 只乘 A8D<br><br>" +
-
-		"DBBase = 3　* IPB1.1（1 + 0.2 × effPcs^0.75）<br>" +
-		"DB effpcs = 0 + pcs<br>" +
-		"　* IC2C（×0.25）　* IC8C（×星系effpcs）　* IC5B（×1.05）<br>" +
-		"　* IU3.2（+0.4×(log10(10+IP))^0.4）<br>" +
-		"DB costpcs = 0 + pcs　* IC5C（×1.5）<br>" +
-		"DBMult = Base ^ effpcs<br><br>" +
-
-		"TB effpcs = 0 + pcs<br>" +
-		"　* IC2C（×0.25）　* IC5B（×1.05）<br>" +
-		"　* IU3.2（+0.4×(log10(10+IP))^0.4）<br>" +
-		"TB costpcs = 0 + pcs　* IC5C（×1.5）<br>" +
-		"TBeffect1 =（4 + IU1.3(+2)）* effpcs　* C12C（→ 0）<br>" +
-		"TBeffect2 =（10 − 6×C12C）* effpcs ^0.75<br><br>" +
-
-		"G effpcs = 0 + pcs<br>" +
-		"　* IC2C（×0.25）　* IC5B（×1.05）<br>" +
-		"　* IU3.2（+0.4×(log10(10+IP))^0.4）<br>" +
-		"G costpcs = 0 + pcs　* IC5C（×1.5）　* Nerf1.3（×1.11）<br>" +
-		"Geffect1 =（0.015 + C11B(+0.005)）* (1 + effpcs)^1.5　* C11C（effpcs ×0.2）<br>" +
-		"Geffect2 =（1.01 + IC3B(+0.005)）^ effpcs　* C11C<br><br>" +
-
-		"DB/TB/G Costformula =（Startcost + Basecost * costpcs + (Basescale * costpcs)^2）<br>" +
-		"　* C6B（Basecost ×0.95）　* C6C（价格 ×2）<br>" +
-		"Startcost / Basecost / Basescale：DB 2 / 1.25 / 0.2　TB 3 / 2 / 0.4　G 4.1 / 4.5 / 0.8<br><br>" +
-
-		"Tkspd_upg_effect =（1.13 + C9B(+0.01) + Geffect1）* Geffect2<br>" +
-		"　* IC3C（×1.1^G）<br>" +
-		"Ts effpcs =（0 + Tspcs + TBeffect1 + TBeffect2 + IU3.1(8×星系effpcs)）<br>" +
-		"　* C9C（×0.5）<br>" +
-		"　^ IC3C（^0.75）<br>" +
-		"TsMult = Tkspd_upg_effect ^ Ts effpcs<br>" +
-		"　* IU2.2（×2^挑战完成数）　* A0D数量<br>" +
-		"TsCost = 1 * (20 × Nerf1.1)^costpcs * 3^((costpcs / 7)^2)<br><br>" +
-
-		"A0D（PU1.1）：amt = prod0（≥1）<br>" +
-		"A0D 自产：amt += amt^0.5 × A0D倍率 × diff（不吃 Ts）<br>" +
-		"A0D倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5<br>" +
-		"　^ IC4B（^1.05）；不吃 C3C / IC4C / 专属倍率、DSMult；TsMult × A0D数量<br><br>" +
-
-		"A1D → 反物质 = A1Damt × A1Dmult × Tkspd<br>" +
-		"A[n]D → A[n−1]D = A[n]Damt × A[n]Dmult × Tkspd<br>" +
-		"同一 tick 先算完所有增量再统一累加，不会同 tick 连锁加速<br><br>" +
-
-		"其他：反物质 > 1.79e308 → AD / Ts 免费购买（严格大于，仍须 ≥ 价格）；<br>" +
-		"没有 A1D 且反物质不够买 1 个 A1D 时，自动补到 1 个 A1D 的价格；<br>" +
-		"一键买满把维度与 Tkspd 买到买不起为止（快捷键 M）；<br>" +
-		"TB 买满 30 次的里程碑：TB 重置保留反物质（只在 NG 重置时清除）<br>" +
-		"DB 重置维度 / Tkspd / DS / 反物质（保留 DB / TB / 星系次数）；TB 重置 DB 及之前；星系重置含 TB" +
-		"</div>"
+	return '<div class="side-note"><pre style="white-space:pre;text-align:left;font-family:Consolas,Monaco,monospace;font-size:13px;line-height:1.35;overflow-x:auto;margin:0;padding:0;">' +
+		[
+		"反物质（AM）· 公式清单：",
+		"pcs = 购买数（buyable 等级）；",
+		"costpcs = 价格购买数（仅进价格）；effpcs = 有效购买数（仅进效果）；amt = 数量（仅进生产）",
+		"反物质维度：A1D 生产反物质；A[n]D → A[n−1]D（n = 2…8）；A0D（PU1.1 解锁）自产自己",
+		"",
+		"AD effpcs =（0 + ADpcs + IU2.1）",
+		"　* C1C",
+		"　* C7C",
+		"AD costpcs =（0 + ADpcs）",
+		"　* C5C",
+		"AD amt =（0 + AD effpcs + 上一维度生产amt）",
+		"　^ C1C",
+		"　^ C7C",
+		"",
+		"AD MultpP Base：2.125 / 2.25 / 2.375 / 2.5 / 2.625 / 2.75 / 2.875 / 3",
+		"ADMultpP =（（Base + C4B）",
+		"　* IPB1.2）",
+		"　^ C4C",
+		"AD Mult = （1",
+		"　* MultpP ^ effpcs",
+		"　* DBMult",
+		"　* DSMult（仅 A8D）",
+		"　* PU0.1　* PU0.2",
+		"　* Power　* IU1.1　* IU2.3",
+		"　* C2C * C2B",
+		"　* C3C * C3B",
+		"　* C6C * C7B * C13C",
+		"　* IC7C）",
+		"　^ IC4C　^ IC4B（^1.05）",
+		"",
+		"各 AD Startcost / Basecost / Basescale：",
+		"A1D 10 / 1e2 / 3　　A2D 100 / 1e3 / 4",
+		"A3D 1e4 / 1e4 / 6　　A4D 1e7 / 1e6 / 9",
+		"A5D 1e11 / 1e9 / 13　A6D 1e15 / 1e12 / 18",
+		"A7D 1e20 / 1e15 / 24　A8D 1e25 / 1e20 / 31",
+		"AD Costformula = Startcost",
+		"　* (Basecost * Nerf1.1) ^ costpcs",
+		"　* Basescale ^ ((costpcs / 7)^2)",
+		"AD Cost = 1",
+		"　* Costformula",
+		"　* C1B",
+		"　* IU1.2",
+		"　* C10C",
+		"",
+		"DSMult = 1",
+		"　* (log10(A1Damt) ÷ 7)^2",
+		"　* IC2C * IC2B",
+		"　* C8B",
+		"　* C8C",
+		"",
+		"DBBase = 3　* IPB1.1",
+		"DB effpcs =（0 + pcs + IU3.2）",
+		"　* IC2C * IC8C * IC5B",
+		"DB costpcs =（0 + pcs ）* IC5C",
+		"DBMult = Base ^ effpcs",
+		"",
+		"TB effpcs =（0 + pcs + IU3.2）",
+		"　* IC2C * IC5B",
+		"TB costpcs =（0 + pcs）* IC5C",
+		"TBeffect1 =（4 + IU1.3）* effpcs * C12C",
+		"TBeffect2 =（10 + C12C）* effpcs ^0.75",
+		"",
+		"G effpcs =（0 + pcs + IU3.2）",
+		"　* IC2C * IC5B",
+		"G costpcs =（0 + pcs）* IC5C * Nerf1.3",
+		"Geffect1 =（0.015 + C11B）* (1 + effpcs)^1.5　* C11C",
+		"Geffect2 =（1.01 + IC3B）^ effpcs　* C11C",
+		"",
+		"DB/TB/G Costformula =（Startcost + Basecost * costpcs + (Basescale * costpcs)^2）",
+		"　* C6B * C6C",
+		"Startcost / Basecost / Basescale：DB 2 / 1.25 / 0.2　TB 3 / 2 / 0.4　G 4.1 / 4.5 / 0.8",
+		"",
+		"Tkspd_upg_effect =（1.13 + C9B + Geffect1）* Geffect2",
+		"　* IC3C",
+		"Ts effpcs =（（0 + Tspcs + TBeffect1 + TBeffect2 + IU3.1）",
+		"　* C9C）",
+		"　^ IC3C",
+		"TsMult = Tkspd_upg_effect ^ Ts effpcs",
+		"　* IU2.2 * A0Damt",
+		"TsCost = 1 * (20 * Nerf1.1)^costpcs * 3^((costpcs / 7)^2)",
+		"",
+		"A0D：以^0.5的数量生产自己，Tickspeed * A0D",
+		"A0D倍率 = (DBMult * C2B * C3B * C7B * Inf Power * PU0.1全体项 * PU0.2 * IU1.1 * IU2.3)^0.5",
+		"　^ IC4B",
+		"",
+		"没有 A1D 且反物质不够买 1 个 A1D 时，自动补到 1 个 A1D 的价格；",
+		].join("\n") +
+		'</pre></div>'
 }
-
 function ADL_ui_text_ch() {
 	return '<div class="side-note">' +
 		"<h3>普通挑战 C1–C13 · 清单</h3>" +

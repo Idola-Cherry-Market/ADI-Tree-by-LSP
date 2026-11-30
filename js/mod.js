@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.101",
+	num: "0.1.102",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.102</h3><br>
+		- AM 说明页严格按新草稿重排（乘号改 *），改用 &lt;pre&gt; + 等宽字体 + text-align:left 实现网页内左对齐，换行与全角空格缩进原样保留。纯文案改动，不改数值。<br>
 	<h3>v0.1.101</h3><br>
 		- 其余 8 个说明页（Stat / Auto / NG / PU / C / I / Rep / IC）统一改为 AM 层的紧凑清单格式，按代码补全此前缺的项（IPB1.3、Rep 因子、IC6/IC7 分支、C13C 的 c3Penalty 公式等），并修正三处过时文案（NG 保留层含 auto、Rep 页 IC6/IC7 已接入、C8B 用 A8D 数量非有效数量）。纯文案改动，不改数值。<br>
 	<h3>v0.1.100</h3><br>
