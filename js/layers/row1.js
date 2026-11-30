@@ -18,8 +18,7 @@ for (let i = 1; i <= 8; i++) {
 	ADI_DIM_BUYABLES[id] = {
 		title: "第" + dim + "反物质维度",
 		tooltip: function () {
-			const to = dim === 1 ? "反物质" : "A" + (dim - 1) + "D"
-			return "A" + dim + "D：生产 " + to + " · 已购 " + formatWhole(ADI_pcs("a", id)) + " 次"
+			return "有效购买数：" + format(ADI_effPcs("a", id))
 		},
 		cost: function () { return ADI_dimCost(dim) },
 		canAfford: function () { return ADI_canBuyDim(dim) },
@@ -64,8 +63,7 @@ addLayer("a", {
 	milestones: {
 		11: {
 			requirementDescription: "反物质 > 1.79e308",
-			effectDescription: "购买 A1D–A8D / Tickspeed 不再消耗反物质（仍需反物质 ≥ 价格才能买）",
-			tooltip: "严格大于门槛才生效；等于门槛时仍照常扣费。免费只免花费，不免价格门槛——反物质不足时按钮照样灰、买满照样停。",
+			effectDescription: "购买 A1D–A8D / Tickspeed 不再消耗反物质",
 			done() { return ADI_amFreeBuy() },
 		},
 	},
@@ -99,8 +97,7 @@ addLayer("a", {
 			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
 			style: { width: "330px" },
 			tooltip: function () {
-				return "A1D–A8D 的产量 × 计数频率 · 已购 " + formatWhole(ADI_tsPcs()) + " 次<br>" +
-					"每买 1 个有效购买数 ×Tkspd_upg_effect = ×" + format(ADI_tsUpgEffect())
+				return "有效购买数：" + format(ADI_tsEffPcs())
 			},
 			cost: function () { return ADI_tsCost() },
 			canAfford: function () { return ADI_canBuyTs() },
@@ -116,14 +113,7 @@ addLayer("a", {
 		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质 / DSMult，换来 DBMult（乘在所有维度倍率上）
 		32: {
 			title: "维度提升",
-			tooltip: function () {
-				return "花费 A8D<br>" +
-					"重置维度 / Tkspd / DS / 反物质<br>" +
-					"保留 DB / TB / 星系次数<br>" +
-					"增强所有维度<br>" +
-					"DBcost = 2 + 1.25 × costpcs + (0.2 × costpcs)^2<br>" +
-					"已提升 " + formatWhole(ADI_pcs("a", 32)) + " 次"
-			},
+			tooltip: function () { return "重置DS及之前内容，给所有维度倍率。" },
 			cost: function () { return ADI_dbCost() },
 			canAfford: function () { return ADI_canBuyDB() },
 			buy: function () { ADI_buyDB() },
@@ -137,16 +127,7 @@ addLayer("a", {
 		34: {
 			title: "TB 计数频率强化",
 			unlocked: function () { return ADI_ngMilestone1() },
-			tooltip: function () {
-				return "解锁：达成「1 NG 点」里程碑<br>" +
-					"花费 A8D；重置 <b>DB 及 DB 之前</b>的一切（维度 / Tkspd / DS / DB 次数 / 反物质）<br>" +
-					"会被星系重置<br>" +
-					"TBcost = 3 + 2 × costpcs + (0.4 × costpcs)^2<br>" +
-					"第一效果：Tkspd 有效数量 +4 × TB 有效数量<br>" +
-					"第二效果：Tkspd 有效数量 +10 × TB 有效数量^0.75<br>" +
-					"已买 " + formatWhole(ADI_tbPcs()) + " 次<br>" +
-					(ADI_tbKeepAM() ? "<b>里程碑已达成：TB 重置保留反物质</b>" : "里程碑：TB 买满 30 次 → TB 重置保留反物质（" + formatWhole(ADI_tbPcs()) + "/30）")
-			},
+			tooltip: function () { return "重置DB及之前内容，获得免费Tickspeed。" },
 			cost: function () { return ADI_tbCost() },
 			canAfford: function () { return ADI_canBuyTB() },
 			buy: function () { ADI_buyTB() },
@@ -159,16 +140,7 @@ addLayer("a", {
 		// 星系：买一次重置维度 / Tkspd / DS / DB / TB（反物质保留），提升 Tkspd 的底数
 		33: {
 			title: "G 星系",
-			tooltip: function () {
-				return "花费 A8D<br>" +
-					"重置之前所有内容</b><br>" +
-					"Geffect1 = 0.015 × (1+G)^1.5<br>" +
-					"Geffect2 = 1.01^G<br>" +
-					"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
-					"Tkspd 效果 = Tkspd_upg_effect ^ effpcs<br>" +
-					"Gcost = 4.1 + 4.5 × costpcs + (0.8 × costpcs)^2<br>" +
-					"已有 " + formatWhole(ADI_gPcs()) + " 个星系"
-			},
+			tooltip: function () { return "重置本层级所有内容，加强每个Tickspeed升级的效果" },
 			cost: function () { return ADI_gCost() },
 			canAfford: function () { return ADI_canBuyG() },
 			buy: function () { ADI_buyG() },
@@ -196,11 +168,7 @@ addLayer("a", {
 		},
 		11: {
 			title: "维度献祭 DS",
-			tooltip: function () {
-				return "清零 A1D–A7D 的生产累积（购买次数保留），获得 DSMult<br>" +
-					"DSMult = (log10(A1D数量) ÷ 7)^2<br>" +
-					"条件：有 A8D 且本次倍率高于当前倍率"
-			},
+			tooltip: function () { return "A1D到A7D的生产清空。" },
 			display: function () {
 				return "本次 ×" + format(ADI_dsMultGain()) +
 					"\n当前 ×" + format(ADI_dsMult())
@@ -227,9 +195,9 @@ addLayer("a", {
 				"blank",
 				// A0D 显示块（PU1.1 解锁后显示数量/倍率）在左，Tickspeed 按钮居中，右侧一键买满
 				["row", [
-					["display-text", function () {
-						if (!ADI_a0Unlocked()) return '<div class="side-note" style="width:120px;text-align:center;color:#888">A0D<br>PU1.1 解锁</div>'
-						return '<div class="side-note" style="width:120px;text-align:center">' +
+				["display-text", function () {
+					if (!ADI_a0Unlocked()) return ''
+					return '<div class="side-note" style="width:120px;text-align:center">' +
 							"<b>A0D 第零维度</b><br>" +
 							"数量 " + format(ADI_a0Amt()) + "<br>" +
 							"倍率 ×" + format(ADI_a0Mult()) + "<br>" +
