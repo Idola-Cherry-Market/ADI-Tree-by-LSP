@@ -14,8 +14,10 @@
  *  - 无限后能买 IU / IPB / RepU 立刻买（IPB / RepU 买满到买不起）
  *  - 每购买 1 个 IU 或升级 3 次 IPB 后，启动一轮：所有未完成普通挑战依次尝试，
  *    每个 1min 未通过就换下一个；一轮结束后继续无限，直到下次买到 IU 或 3 次 IPB
- *  - 每无限 5 次尝试下一个 IC，IC 策略和无限的等待策略相同
+ *  - 每无限 5 次尝试下一个 IC；IC 放弃条件 = DB/TB/G 都 1min 没购买（触发购买就重置计时）
  *  - 不等复制品
+ *  - 【测试专用】DB/TB 购买不重置任何东西（sandbox 覆盖 ADI_doDBReset/ADI_doTBReset 为空）；
+ *    自动化只开不关。这两条仅加速模拟，不改游戏源码。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -125,6 +127,13 @@ for (const f of LAYER_FILES) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, "js", "layers", f), "utf8"), sandbox, { filename: f });
 }
 
+// 【测试专用】YG 要求：DB / TB 购买时不重置任何东西（避免自动 DB/TB 反复清维度耗掉大量模拟时间）。
+// 只覆盖「重置动作」，购买函数的扣款 / 次数 +1 照常执行；游戏源码不变。
+vm.runInContext(`
+function ADI_doDBReset() {}
+function ADI_doTBReset() {}
+`, sandbox);
+
 function newPlayer() {
   const p = { points: new Decimal(10), timePlayed: 0, maxPoints: new Decimal(0),
     adiAmFree: false, adiIdFree: false, adiTbKeepAM: false };
@@ -170,12 +179,17 @@ const IC_IDS = [11, 12, 13, 21, 22, 23, 31, 32];
 // 统一挑战状态：进入 / 完成 / 放弃都走这里，避免普通挑战与 IC 的 chAttempt 互相污染
 let attempt = null;   // { layer, id, n, goal, endT }
 const CH_GOAL = new Decimal("1.79e308");   // ADI_CH_GOAL 是 vm const，取不到，这里硬编码同源值
+function resetPcsSnapshot() {
+  return [S.ADI_pcs("a", 33), S.ADI_pcs("a", 34), S.ADI_pcs("a", 32)]; // G / TB / DB
+}
 function chEnter2(layer, id, n) {
   const goal = layer === "ic" ? S.ADI_icGoal(n) : CH_GOAL;
   p[layer].activeChallenge = id;
   p[layer].challenges[id] = p[layer].challenges[id] || 0;
   S.ADI_fullReset();
-  attempt = { layer, id, n, goal, endT: t + 60 };
+  // IC 放弃条件：DB/TB/G 都 1min 没购买 → 用三个购买数快照 + 最近购买时刻
+  attempt = { layer, id, n, goal, endT: t + 60,
+    lastBuyT: t, buySnap: resetPcsSnapshot() };
 }
 function chResolve(passed) {
   if (!attempt) return;
@@ -236,6 +250,16 @@ function buyRepU() {
   for (const id of [11, 12]) {   // ADI_REP_INTERVAL_ID / POWER_ID
     let guard = 0;
     while (S.ADI_buyRep(id) && guard++ < 100) cnt++;
+  }
+  return cnt;
+}
+// IP 足够买 ID 时立刻买（8 个 ID 都买满到买不起）
+function buyIds() {
+  if (!S.ADI_ngMilestone1()) return 0;   // inf 层 NG1 才显示
+  let cnt = 0;
+  for (let i = 1; i <= 8; i++) {
+    let guard = 0;
+    while (S.ADI_buyId(i) && guard++ < 100) cnt++;
   }
   return cnt;
 }
@@ -306,6 +330,7 @@ while (t < MAX_T) {
   const { boughtIU } = buyUpgrades();
   const boughtIpb = buyIpb();
   buyRepU();   // 能买就立刻买，不触发挑战轮
+  buyIds();    // IP 够买 ID 就立刻买
   if (boughtIpb) { ipbBuys += boughtIpb; }
 
   // NG 策略：买够 PU 就立刻 NG（UG 给「PU 能购买时立刻购买」）。
@@ -355,7 +380,14 @@ while (t < MAX_T) {
     }
   }
 
-  // 挑战进行中：目标达成即完成，1min 未通过换下一个（普通轮 / IC 统一）
+  // IC 放弃计时：DB/TB/G 任一购买数增加 → 刷新「最近购买时刻」；都 1min 没买才放弃
+  if (attempt && attempt.layer === "ic") {
+    const now = resetPcsSnapshot();
+    const anyBought = now.some((v, i) => !v.eq(attempt.buySnap[i]));
+    if (anyBought) { attempt.lastBuyT = t; attempt.buySnap = now; }
+  }
+
+  // 挑战进行中：目标达成即完成；未达标则普通挑战 1min 换下一个、IC 按 DB/TB/G 停滞 1min 放弃
   if (attempt && p.points.gte(attempt.goal)) {
     const isIC = attempt.layer === "ic";
     const n = attempt.n;
@@ -365,11 +397,11 @@ while (t < MAX_T) {
       mark("通过 C" + n, t, "");
       if (chRound) { chRound.idx++; }   // 轮内下一个
     }
-  } else if (attempt && t >= attempt.endT) {
+  } else if (attempt && (attempt.layer === "ic" ? t - attempt.lastBuyT >= 60 : t >= attempt.endT)) {
     const isIC = attempt.layer === "ic";
     const n = attempt.n;
     chResolve(false);
-    if (isIC) { icIndex++; icFail++; mark("放弃 IC" + n, t, "1min 未达标"); }
+    if (isIC) { icIndex++; icFail++; mark("放弃 IC" + n, t, "DB/TB/G 都 1min 未购买"); }
     else {
       mark("放弃 C" + n, t, "1min 未达标");
       if (chRound) { chRound.idx++; }
