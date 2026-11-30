@@ -24,35 +24,35 @@ addLayer("inf", {
 
 	// 原生 prestige 配置：prestige-button → doReset("inf")
 	// → onPrestige（重置范围）→ 引擎 addPoints（IP 入账）。
-	getResetGain() { return ADL_infGain() },
-	getNextAt() { return ADL_INF_THRESHOLD },
-	canReset() { return ADL_canInf() },
+	getResetGain() { return ADI_infGain() },
+	getNextAt() { return ADI_INF_THRESHOLD },
+	canReset() { return ADI_canInf() },
 	baseAmount() { return (player && player.points) ? new Decimal(player.points) : new Decimal(0) },
-	requires: ADL_INF_THRESHOLD,
+	requires: ADI_INF_THRESHOLD,
 	exponent: new Decimal(1),     // 兜底：getResetGain 已覆写，引擎 normal 公式用不到
 	resetsNothing: true,          // 引擎 rowReset 会误清 ch 层并把反物质写成 10 → 范围交给 onPrestige
-	onPrestige() { ADL_onInfPrestige() },
+	onPrestige() { ADI_onInfPrestige() },
 	prestigeButtonText() {
-		return "无限重置<br>+" + format(ADL_infGain()) + " IP（当前 " + format(ADL_infPoints()) + "）<br>" +
-			(ADL_canInf() ? "条件已满足" : "门槛：反物质 ≥ 1.79e308")
+		return "无限重置<br>+" + format(ADI_infGain()) + " IP（当前 " + format(ADI_infPoints()) + "）<br>" +
+			(ADI_canInf() ? "条件已满足" : "门槛：反物质 ≥ 1.79e308")
 	},
 
 	// 1 NG 点里程碑后才显示
-	layerShown() { return ADL_ngMilestone1() },
+	layerShown() { return ADI_ngMilestone1() },
 
-	// 里程碑：IP 超过门槛后买 ID 不再消耗 IP（数值判定，与 ADL_idFreeBuy 同源；永久不倒退）
+	// 里程碑：IP 超过门槛后买 ID 不再消耗 IP（数值判定，与 ADI_idFreeBuy 同源；永久不倒退）
 	milestones: {
 		11: {
 			requirementDescription: "IP > 1e1000",
 			effectDescription: "购买 ID1–ID8 不再消耗 IP（购买一次加一级）",
 			tooltip: "严格大于门槛才生效；等于门槛时仍照常扣 IP。价格数字仅作参考。",
-			done() { return ADL_idFreeBuy() },
+			done() { return ADI_idFreeBuy() },
 		},
 		12: {
 			requirementDescription: "TB 购买数达到 30",
 			effectDescription: "TB 重置保留反物质数量",
 			tooltip: "达成一次即永久锁存：TB 购买数会被星系 / 无限重置清零，但该里程碑效果不失效；只在 NG 重置时清除。",
-			done() { return ADL_tbKeepAM() },
+			done() { return ADI_tbKeepAM() },
 		},
 	},
 
@@ -66,14 +66,14 @@ addLayer("inf", {
 	},
 
 	// C13B：原生被动 IP = 可获 IP × 0.01% / (lg(1e10+可获IP))^2（引擎按 resetGain × 系数 × diff 入账）
-	passiveGeneration() { return ADL_ch13PassiveIPRate() },
+	passiveGeneration() { return ADI_ch13PassiveIPRate() },
 
 	// ID 链式生产：ID8→…→ID1→Infinity Power（每 tick；引擎对 normal 层照样调 update）
 	update(diff) {
-		ADL_idProduce(diff)
+		ADI_idProduce(diff)
 		// IU3.3：每秒自动获得「本次无限可获得无限次数」的 1%（当前无限层稳定 = 0.01/s）
-		if (hasUpgrade("inf", ADL_IU33_ID)) {
-			player.inf.times = ADL_infTimes().add(ADL_iu33Effect().times(diff))
+		if (hasUpgrade("inf", ADI_IU33_ID)) {
+			player.inf.times = ADI_infTimes().add(ADI_iu33Effect().times(diff))
 		}
 	},
 
@@ -81,72 +81,72 @@ addLayer("inf", {
 	upgrades: {
 		11: {
 			title: "IU1.1 游玩加成",
-			description: function () { return "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前：" + format(ADL_iu11Effect()) + "</i>" },
-			cost: ADL_IU11_PRICE,
+			description: function () { return "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前：" + format(ADI_iu11Effect()) + "</i>" },
+			cost: ADI_IU11_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
 		},
 		12: {
 			title: "IU1.2 无限减速",
-			description: function () { return "AD 价格 ÷ (1 + IP)<br><i>当前：" + format(new Decimal(1).div(ADL_iu12Effect())) + "</i>" },
-			cost: ADL_IU12_PRICE,
+			description: function () { return "AD 价格 ÷ (1 + IP)<br><i>当前：" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
+			cost: ADI_IU12_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
 		},
 		13: {
 			title: "IU1.3 TB 强化",
-			description: function () { return "TB 第一效果系数 +2（4 → 6）<br><i>当前：" + format(ADL_iu13TBExtra()) + "</i>" },
-			cost: ADL_IU13_PRICE,
+			description: function () { return "TB 第一效果系数 +2（4 → 6）<br><i>当前：" + format(ADI_iu13TBExtra()) + "</i>" },
+			cost: ADI_IU13_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
 		},
 		21: {
 			title: "IU2.1 效果加成",
-			description: function () { return "所有反物质维度 effPcs + 2×log10(1 + 无限次数)<br><i>当前：" + format(ADL_iu21Effect()) + "</i>" },
-			cost: ADL_IU21_PRICE,
+			description: function () { return "所有反物质维度 effPcs + 2×log10(1 + 无限次数)<br><i>当前：" + format(ADI_iu21Effect()) + "</i>" },
+			cost: ADI_IU21_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
 		},
 		22: {
 			title: "IU2.2 挑战加成",
-			description: function () { return "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADL_iu22Effect()) + "</i>" },
-			cost: ADL_IU22_PRICE,
+			description: function () { return "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADI_iu22Effect()) + "</i>" },
+			cost: ADI_IU22_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
 		},
 		23: {
 			title: "IU2.3 IP 加成",
-			description: function () { return "所有反物质维度倍率 × IP^0.1 × (log10(100 + IP))^2<br><i>当前：" + format(ADL_iu23Effect()) + "</i>" },
-			cost: ADL_IU23_PRICE,
+			description: function () { return "所有反物质维度倍率 × IP^0.1 × (log10(100 + IP))^2<br><i>当前：" + format(ADI_iu23Effect()) + "</i>" },
+			cost: ADI_IU23_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
 		},
 		31: {
 			title: "IU3.1 Ts 有效数量强化",
-			description: function () { return "Tickspeed 有效数量 + 8×星系有效数量<br><i>当前：+" + format(ADL_iu31Effect()) + "</i>" },
-			cost: ADL_IU31_PRICE,
+			description: function () { return "Tickspeed 有效数量 + 8×星系有效数量<br><i>当前：+" + format(ADI_iu31Effect()) + "</i>" },
+			cost: ADI_IU31_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
 		},
 		32: {
 			title: "IU3.2 有效数量强化",
-			description: function () { return "DB / TB / G 的有效数量 + 0.4×(log10(10 + IP))^0.4<br><i>当前：+" + format(ADL_iu32Effect()) + "</i>" },
-			cost: ADL_IU32_PRICE,
+			description: function () { return "DB / TB / G 的有效数量 + 0.4×(log10(10 + IP))^0.4<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
+			cost: ADI_IU32_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
 		},
 		33: {
 			title: "IU3.3 自动无限次数",
-			description: function () { return "每秒自动获得本次无限可获得无限次数的 1%<br><i>当前：+" + format(ADL_iu33Effect()) + "/s</i>" },
-			cost: ADL_IU33_PRICE,
+			description: function () { return "每秒自动获得本次无限可获得无限次数的 1%<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
+			cost: ADI_IU33_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
@@ -164,13 +164,13 @@ addLayer("inf", {
 					"价格 = 6^(1 + costPcs)<br>" +
 					"DBMult = (DBMultpP × 本效果)^effPcs"
 			},
-			cost: function () { return ADL_ipb11Cost() },
-			canAfford: function () { return ADL_infPoints().gte(ADL_ipb11Cost()) },
-			buy: function () { ADL_buyIpb(1) },
+			cost: function () { return ADI_ipb11Cost() },
+			canAfford: function () { return ADI_infPoints().gte(ADI_ipb11Cost()) },
+			buy: function () { ADI_buyIpb(1) },
 			display: function () {
-				return "底数 ×" + format(ADL_ipb11Effect()) +
-					"\n当前 DBMult ×" + format(ADL_dbMult()) +
-					"\n价格 " + format(ADL_ipb11Cost()) + " IP"
+				return "底数 ×" + format(ADI_ipb11Effect()) +
+					"\n当前 DBMult ×" + format(ADI_dbMult()) +
+					"\n价格 " + format(ADI_ipb11Cost()) + " IP"
 			},
 		},
 		12: {
@@ -181,12 +181,12 @@ addLayer("inf", {
 					"价格 = 10^(costPcs^2)<br>" +
 					"ADMult = (该维 MultpP × 本效果)^effPcs × 其它倍率"
 			},
-			cost: function () { return ADL_ipb12Cost() },
-			canAfford: function () { return ADL_infPoints().gte(ADL_ipb12Cost()) },
-			buy: function () { ADL_buyIpb(2) },
+			cost: function () { return ADI_ipb12Cost() },
+			canAfford: function () { return ADI_infPoints().gte(ADI_ipb12Cost()) },
+			buy: function () { ADI_buyIpb(2) },
 			display: function () {
-				return "底数 ×" + format(ADL_ipb12Effect()) +
-					"\n价格 " + format(ADL_ipb12Cost()) + " IP"
+				return "底数 ×" + format(ADI_ipb12Effect()) +
+					"\n价格 " + format(ADI_ipb12Cost()) + " IP"
 			},
 		},
 		13: {
@@ -196,12 +196,12 @@ addLayer("inf", {
 				return "效果：IP gain × 2^effPcs<br>" +
 					"价格 = 16^(costPcs^1.1)"
 			},
-			cost: function () { return ADL_ipb13Cost() },
-			canAfford: function () { return ADL_infPoints().gte(ADL_ipb13Cost()) },
-			buy: function () { ADL_buyIpb(3) },
+			cost: function () { return ADI_ipb13Cost() },
+			canAfford: function () { return ADI_infPoints().gte(ADI_ipb13Cost()) },
+			buy: function () { ADI_buyIpb(3) },
 			display: function () {
-				return "IP gain ×" + format(ADL_ipb13Effect()) +
-					"\n价格 " + format(ADL_ipb13Cost()) + " IP"
+				return "IP gain ×" + format(ADI_ipb13Effect()) +
+					"\n价格 " + format(ADI_ipb13Cost()) + " IP"
 			},
 		},
 		// 无限维度 ID1–ID8（buyable 21–28）：花 IP，数值按旧版，写法按新版四类口径
@@ -213,14 +213,14 @@ addLayer("inf", {
 					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
-			cost: function () { return ADL_ID1cost() },
-			canAfford: function () { return ADL_canBuyId(1) },
-			buy: function () { ADL_buyId(1) },
+			cost: function () { return ADI_ID1cost() },
+			canAfford: function () { return ADI_canBuyId(1) },
+			buy: function () { ADI_buyId(1) },
 			display: function () {
-				return "数量 " + format(ADL_idAmt(1)) +
-					"\n倍率 ×" + format(ADL_idMult(1)) +
-					"\n产量 " + format(ADL_idProd(1)) + "/s" +
-					"\n价格 " + format(ADL_ID1cost()) + " IP"
+				return "数量 " + format(ADI_idAmt(1)) +
+					"\n倍率 ×" + format(ADI_idMult(1)) +
+					"\n产量 " + format(ADI_idProd(1)) + "/s" +
+					"\n价格 " + format(ADI_ID1cost()) + " IP"
 			},
 		},
 		22: {
@@ -231,14 +231,14 @@ addLayer("inf", {
 					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
-			cost: function () { return ADL_ID2cost() },
-			canAfford: function () { return ADL_canBuyId(2) },
-			buy: function () { ADL_buyId(2) },
+			cost: function () { return ADI_ID2cost() },
+			canAfford: function () { return ADI_canBuyId(2) },
+			buy: function () { ADI_buyId(2) },
 			display: function () {
-				return "数量 " + format(ADL_idAmt(2)) +
-					"\n倍率 ×" + format(ADL_idMult(2)) +
-					"\n产量 " + format(ADL_idProd(2)) + "/s" +
-					"\n价格 " + format(ADL_ID2cost()) + " IP"
+				return "数量 " + format(ADI_idAmt(2)) +
+					"\n倍率 ×" + format(ADI_idMult(2)) +
+					"\n产量 " + format(ADI_idProd(2)) + "/s" +
+					"\n价格 " + format(ADI_ID2cost()) + " IP"
 			},
 		},
 		23: {
@@ -249,14 +249,14 @@ addLayer("inf", {
 					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
-			cost: function () { return ADL_ID3cost() },
-			canAfford: function () { return ADL_canBuyId(3) },
-			buy: function () { ADL_buyId(3) },
+			cost: function () { return ADI_ID3cost() },
+			canAfford: function () { return ADI_canBuyId(3) },
+			buy: function () { ADI_buyId(3) },
 			display: function () {
-				return "数量 " + format(ADL_idAmt(3)) +
-					"\n倍率 ×" + format(ADL_idMult(3)) +
-					"\n产量 " + format(ADL_idProd(3)) + "/s" +
-					"\n价格 " + format(ADL_ID3cost()) + " IP"
+				return "数量 " + format(ADI_idAmt(3)) +
+					"\n倍率 ×" + format(ADI_idMult(3)) +
+					"\n产量 " + format(ADI_idProd(3)) + "/s" +
+					"\n价格 " + format(ADI_ID3cost()) + " IP"
 			},
 		},
 		24: {
@@ -267,14 +267,14 @@ addLayer("inf", {
 					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
-			cost: function () { return ADL_ID4cost() },
-			canAfford: function () { return ADL_canBuyId(4) },
-			buy: function () { ADL_buyId(4) },
+			cost: function () { return ADI_ID4cost() },
+			canAfford: function () { return ADI_canBuyId(4) },
+			buy: function () { ADI_buyId(4) },
 			display: function () {
-				return "数量 " + format(ADL_idAmt(4)) +
-					"\n倍率 ×" + format(ADL_idMult(4)) +
-					"\n产量 " + format(ADL_idProd(4)) + "/s" +
-					"\n价格 " + format(ADL_ID4cost()) + " IP"
+				return "数量 " + format(ADI_idAmt(4)) +
+					"\n倍率 ×" + format(ADI_idMult(4)) +
+					"\n产量 " + format(ADI_idProd(4)) + "/s" +
+					"\n价格 " + format(ADI_ID4cost()) + " IP"
 			},
 		},
 		25: {
@@ -285,14 +285,14 @@ addLayer("inf", {
 					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
-			cost: function () { return ADL_ID5cost() },
-			canAfford: function () { return ADL_canBuyId(5) },
-			buy: function () { ADL_buyId(5) },
+			cost: function () { return ADI_ID5cost() },
+			canAfford: function () { return ADI_canBuyId(5) },
+			buy: function () { ADI_buyId(5) },
 			display: function () {
-				return "数量 " + format(ADL_idAmt(5)) +
-					"\n倍率 ×" + format(ADL_idMult(5)) +
-					"\n产量 " + format(ADL_idProd(5)) + "/s" +
-					"\n价格 " + format(ADL_ID5cost()) + " IP"
+				return "数量 " + format(ADI_idAmt(5)) +
+					"\n倍率 ×" + format(ADI_idMult(5)) +
+					"\n产量 " + format(ADI_idProd(5)) + "/s" +
+					"\n价格 " + format(ADI_ID5cost()) + " IP"
 			},
 		},
 		26: {
@@ -303,14 +303,14 @@ addLayer("inf", {
 					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
-			cost: function () { return ADL_ID6cost() },
-			canAfford: function () { return ADL_canBuyId(6) },
-			buy: function () { ADL_buyId(6) },
+			cost: function () { return ADI_ID6cost() },
+			canAfford: function () { return ADI_canBuyId(6) },
+			buy: function () { ADI_buyId(6) },
 			display: function () {
-				return "数量 " + format(ADL_idAmt(6)) +
-					"\n倍率 ×" + format(ADL_idMult(6)) +
-					"\n产量 " + format(ADL_idProd(6)) + "/s" +
-					"\n价格 " + format(ADL_ID6cost()) + " IP"
+				return "数量 " + format(ADI_idAmt(6)) +
+					"\n倍率 ×" + format(ADI_idMult(6)) +
+					"\n产量 " + format(ADI_idProd(6)) + "/s" +
+					"\n价格 " + format(ADI_ID6cost()) + " IP"
 			},
 		},
 		27: {
@@ -321,14 +321,14 @@ addLayer("inf", {
 					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
-			cost: function () { return ADL_ID7cost() },
-			canAfford: function () { return ADL_canBuyId(7) },
-			buy: function () { ADL_buyId(7) },
+			cost: function () { return ADI_ID7cost() },
+			canAfford: function () { return ADI_canBuyId(7) },
+			buy: function () { ADI_buyId(7) },
 			display: function () {
-				return "数量 " + format(ADL_idAmt(7)) +
-					"\n倍率 ×" + format(ADL_idMult(7)) +
-					"\n产量 " + format(ADL_idProd(7)) + "/s" +
-					"\n价格 " + format(ADL_ID7cost()) + " IP"
+				return "数量 " + format(ADI_idAmt(7)) +
+					"\n倍率 ×" + format(ADI_idMult(7)) +
+					"\n产量 " + format(ADI_idProd(7)) + "/s" +
+					"\n价格 " + format(ADI_ID7cost()) + " IP"
 			},
 		},
 		28: {
@@ -339,14 +339,14 @@ addLayer("inf", {
 					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
 					"产量 = amt × IDMult（不吃 Tickspeed）"
 			},
-			cost: function () { return ADL_ID8cost() },
-			canAfford: function () { return ADL_canBuyId(8) },
-			buy: function () { ADL_buyId(8) },
+			cost: function () { return ADI_ID8cost() },
+			canAfford: function () { return ADI_canBuyId(8) },
+			buy: function () { ADI_buyId(8) },
 			display: function () {
-				return "数量 " + format(ADL_idAmt(8)) +
-					"\n倍率 ×" + format(ADL_idMult(8)) +
-					"\n产量 " + format(ADL_idProd(8)) + "/s" +
-					"\n价格 " + format(ADL_ID8cost()) + " IP"
+				return "数量 " + format(ADI_idAmt(8)) +
+					"\n倍率 ×" + format(ADI_idMult(8)) +
+					"\n产量 " + format(ADI_idProd(8)) + "/s" +
+					"\n价格 " + format(ADI_ID8cost()) + " IP"
 			},
 		},
 	},
@@ -360,10 +360,10 @@ addLayer("inf", {
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note">' +
-						"<b>IP（无限点数）：" + format(ADL_infPoints()) + "</b><br>" +
-						"Infinity Power：" + format(ADL_infPower()) + "（AD 倍率 ×" + format(ADL_powerMult()) + "）<br>" +
-						"无限次数：" + formatWhole(ADL_infTimes()) + "<br>" +
-						"本次无限可得：" + format(ADL_infGain()) + " IP<br>" +
+						"<b>IP（无限点数）：" + format(ADI_infPoints()) + "</b><br>" +
+						"Infinity Power：" + format(ADI_infPower()) + "（AD 倍率 ×" + format(ADI_powerMult()) + "）<br>" +
+						"无限次数：" + formatWhole(ADI_infTimes()) + "<br>" +
+						"本次无限可得：" + format(ADI_infGain()) + " IP<br>" +
 						"<i>IP 的用途待 YG 给定（目前只累计）</i>" +
 						"</div>"
 				}],
@@ -403,7 +403,7 @@ addLayer("inf", {
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note"><b>门槛</b>：当前反物质 ≥ 1.79e308' +
-						(ADL_canInf() ? "　<b>已满足</b>" : "　未满足") + "<br>" +
+						(ADI_canInf() ? "　<b>已满足</b>" : "　未满足") + "<br>" +
 						"<i>当前反物质：" + format(player.points) + "</i>" +
 						"</div>"
 				}],
@@ -411,7 +411,7 @@ addLayer("inf", {
 		},
 		"说明": {
 			content: [
-				["display-text", function () { return ADL_ui_text_inf() }],
+				["display-text", function () { return ADI_ui_text_inf() }],
 			],
 		},
 	},
@@ -432,7 +432,7 @@ addLayer("rep", {
 	nodeStyle: { "font-size": "30px" },
 
 	// 1 NG 点里程碑后才显示
-	layerShown() { return ADL_ngMilestone1() },
+	layerShown() { return ADI_ngMilestone1() },
 
 	startData() {
 		// points = 复制品数量（初值 1，照旧版）；timer = 秒累加器
@@ -448,14 +448,14 @@ addLayer("rep", {
 					"间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs<br>" +
 					"价格 = 10^(70 + 16×pcs + (pcs÷7)^2)"
 			},
-			cost: function () { return ADL_repCost(ADL_REP_INTERVAL_ID) },
-			canAfford: function () { return ADL_infPoints().gte(ADL_repCost(ADL_REP_INTERVAL_ID)) },
-			buy: function () { ADL_buyRep(ADL_REP_INTERVAL_ID) },
+			cost: function () { return ADI_repCost(ADI_REP_INTERVAL_ID) },
+			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_INTERVAL_ID)) },
+			buy: function () { ADI_buyRep(ADI_REP_INTERVAL_ID) },
 			display: function () {
-				return "已购 " + formatWhole(ADL_pcs("rep", ADL_REP_INTERVAL_ID)) + " 次<br>" +
-					"间隔 ×" + format(new Decimal(0.95).pow(ADL_pcs("rep", ADL_REP_INTERVAL_ID))) + "<br>" +
-					"当前间隔 " + format(ADL_repInterval()) + " 秒<br>" +
-					"价格 " + format(ADL_repCost(ADL_REP_INTERVAL_ID)) + " IP"
+				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_INTERVAL_ID)) + " 次<br>" +
+					"间隔 ×" + format(new Decimal(0.95).pow(ADI_pcs("rep", ADI_REP_INTERVAL_ID))) + "<br>" +
+					"当前间隔 " + format(ADI_repInterval()) + " 秒<br>" +
+					"价格 " + format(ADI_repCost(ADI_REP_INTERVAL_ID)) + " IP"
 			},
 		},
 		12: {
@@ -464,13 +464,13 @@ addLayer("rep", {
 				return "效果：复制能力 = 1 + pcs%（每 interval 秒数量 × 能力）<br>" +
 					"价格 = 10^(70 + 8×pcs + 0.2×(pcs÷7)^1.5)"
 			},
-			cost: function () { return ADL_repCost(ADL_REP_POWER_ID) },
-			canAfford: function () { return ADL_infPoints().gte(ADL_repCost(ADL_REP_POWER_ID)) },
-			buy: function () { ADL_buyRep(ADL_REP_POWER_ID) },
+			cost: function () { return ADI_repCost(ADI_REP_POWER_ID) },
+			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_POWER_ID)) },
+			buy: function () { ADI_buyRep(ADI_REP_POWER_ID) },
 			display: function () {
-				return "已购 " + formatWhole(ADL_pcs("rep", ADL_REP_POWER_ID)) + " 次<br>" +
-					"复制能力 ×" + format(ADL_repPower()) + "<br>" +
-					"价格 " + format(ADL_repCost(ADL_REP_POWER_ID)) + " IP"
+				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_POWER_ID)) + " 次<br>" +
+					"复制能力 ×" + format(ADI_repPower()) + "<br>" +
+					"价格 " + format(ADI_repCost(ADI_REP_POWER_ID)) + " IP"
 			},
 		},
 	},
@@ -484,9 +484,9 @@ addLayer("rep", {
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note">' +
-						"Replicanti：<b>" + format(ADL_repAmt()) + "</b>　" +
-						"（每 " + format(ADL_repInterval()) + " 秒 ×" + format(ADL_repPower()) + "）<br>" +
-						"ID 倍率 ×" + format(ADL_repMult()) +
+						"Replicanti：<b>" + format(ADI_repAmt()) + "</b>　" +
+						"（每 " + format(ADI_repInterval()) + " 秒 ×" + format(ADI_repPower()) + "）<br>" +
+						"ID 倍率 ×" + format(ADI_repMult()) +
 						"</div>"
 				}],
 				"blank",
@@ -501,7 +501,7 @@ addLayer("rep", {
 		},
 		"说明": {
 			content: [
-				["display-text", function () { return ADL_ui_text_rep() }],
+				["display-text", function () { return ADI_ui_text_rep() }],
 			],
 		},
 	},
@@ -519,21 +519,21 @@ addLayer("ic", {
 	tooltip: "无限挑战 IC1–IC8 · 目标 1e(308×n²) 反物质",
 
 	// 1 NG 点里程碑后才显示
-	layerShown() { return ADL_ngMilestone1() },
+	layerShown() { return ADI_ngMilestone1() },
 
 	startData() {
 		return { unlocked: true }
 	},
 
 	challenges: {
-		11: ADL_icChallenge(1, "1e308"),
-		12: ADL_icChallenge(2, "1e1232"),
-		13: ADL_icChallenge(3, "1e2772"),
-		21: ADL_icChallenge(4, "1e4928"),
-		22: ADL_icChallenge(5, "1e7700"),
-		23: ADL_icChallenge(6, "1e11088"),
-		31: ADL_icChallenge(7, "1e15092"),
-		32: ADL_icChallenge(8, "1e19712"),
+		11: ADI_icChallenge(1, "1e308"),
+		12: ADI_icChallenge(2, "1e1232"),
+		13: ADI_icChallenge(3, "1e2772"),
+		21: ADI_icChallenge(4, "1e4928"),
+		22: ADI_icChallenge(5, "1e7700"),
+		23: ADI_icChallenge(6, "1e11088"),
+		31: ADI_icChallenge(7, "1e15092"),
+		32: ADI_icChallenge(8, "1e19712"),
 	},
 
 	tabFormat: {
@@ -548,7 +548,7 @@ addLayer("ic", {
 		},
 		"说明": {
 			content: [
-				["display-text", function () { return ADL_ui_text_ic() }],
+				["display-text", function () { return ADI_ui_text_ic() }],
 			],
 		},
 	},

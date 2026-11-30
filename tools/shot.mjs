@@ -3,7 +3,7 @@
  * 用法：node tools/shot.mjs [页面] [输出png] [要打开的层id] [子页签名] [截图前执行的 JS]
  *   node tools/shot.mjs index.html shot.png stat
  *   node tools/shot.mjs index.html shot.png stat 说明
- *   node tools/shot.mjs index.html shot.png stat 主页 "ADL_setDevSpeed(100)"
+ *   node tools/shot.mjs index.html shot.png stat 主页 "ADI_setDevSpeed(100)"
  *   默认：index.html → shot.png → 不切页（停在树上）
  */
 import { spawn } from 'node:child_process';

@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.105",
+	num: "0.1.106",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.106</h3><br>
+	代码全量重命名：ADL→ADI；存档锁存字段 ad*→adi*；购买数/价格购买数/有效购买数局部变量加内容前缀。<br><br>
 	<h3>v0.1.105</h3><br>
 	C7B 改为 A0D–A8D 各取 log10(100+该维数量)，9 项叠乘后 ^0.5，对所有反物质维度生效。<br><br>
 	<h3>v0.1.104</h3><br>
@@ -172,7 +174,7 @@ let changelog = `<h1>更新日志</h1><br>
 		- 价格 RepU1 = 10^(50+20×pcs+(pcs÷10)^2)、RepU2 = 10^(50+10×pcs+0.2×(pcs÷10)^1.5)；Rep 倍率 (lg(10+Rep))^3 接进 ID 倍率。<br>
 		- 无限重置清 Rep 数量与计时、等级保留。<br>
 	<h3>v0.1.40</h3><br>
-		- 无限维度产量按 YG 定：「效果就是 IDMult」，删除旧版 ADL_prodFactor() 带来的固定 ×2.5；产量 = amt × IDMult（仍不吃 Tickspeed）。<br>
+		- 无限维度产量按 YG 定：「效果就是 IDMult」，删除旧版 ADI_prodFactor() 带来的固定 ×2.5；产量 = amt × IDMult（仍不吃 Tickspeed）。<br>
 		- 界面 tooltip「效果 = IDMult = MultpP^effPcs」、主页/说明同步。<br>
 	<h3>v0.1.38</h3><br>
 		- 9 个无限升级 IU1.1–3.3：固定价格、一次性买断（原生 upgrades，花 IP）；新增「无限次数」player.inf.times，每次无限重置 +1，IU3.3 还会每秒自动加 1%。<br>
@@ -281,10 +283,10 @@ function canGenPoints() {
 	return true
 }
 
-// 主资源产量。由 core.js 提供 ADL_pointGen()；未实现时返回 0（骨架阶段不产出）
+// 主资源产量。由 core.js 提供 ADI_pointGen()；未实现时返回 0（骨架阶段不产出）
 function getPointGen() {
-	if (typeof ADL_pointGen !== "function") return new Decimal(0)
-	return ADL_pointGen()
+	if (typeof ADI_pointGen !== "function") return new Decimal(0)
+	return ADI_pointGen()
 }
 
 function addedPlayerData() {
@@ -294,12 +296,12 @@ function addedPlayerData() {
 	return {
 		maxPoints: new Decimal(0),
 		// 免费购买里程碑的达成标记：一旦达成一次就锁存（跨本层重置保留），只在更高层重置时清除。
-		// adAmFree：a 层「反物质 > 1.79e308 → AD/Ts 免费」，在 inf 无限重置 / NG 重置时清。
-		// adIdFree：inf 层「IP > 1e1000 → ID 免费」，只在 NG 重置时清。
-		// adTbKeepAM：inf 层里程碑「TB 购买数达到 30 → TB 重置保留反物质」，跨 TB/星系/无限重置保留，只在 NG 重置时清。
-		adAmFree: false,
-		adIdFree: false,
-		adTbKeepAM: false,
+		// adiAmFree：a 层「反物质 > 1.79e308 → AD/Ts 免费」，在 inf 无限重置 / NG 重置时清。
+		// adiIdFree：inf 层「IP > 1e1000 → ID 免费」，只在 NG 重置时清。
+		// adiTbKeepAM：inf 层里程碑「TB 购买数达到 30 → TB 重置保留反物质」，跨 TB/星系/无限重置保留，只在 NG 重置时清。
+		adiAmFree: false,
+		adiIdFree: false,
+		adiTbKeepAM: false,
 	}
 }
 

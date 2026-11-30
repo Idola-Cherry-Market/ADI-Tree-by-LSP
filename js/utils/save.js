@@ -1,23 +1,23 @@
 // ************ Save stuff ************
 // 存储容错层：手机夸克等浏览器在 file:// 下会禁用 localStorage，直接调用会抛异常导致 load() 崩溃白屏。
 // 优先用 localStorage，不可用时自动降级为内存存档（本次会话内仍可正常游玩，只是关掉页面后不保留）。
-var ADL_memStore = {};
-var ADL_storageOK = (function () {
+var ADI_memStore = {};
+var ADI_storageOK = (function () {
 	try { window.localStorage.setItem('__adi_storage_test__', '1'); window.localStorage.removeItem('__adi_storage_test__'); return true; }
 	catch (e) { return false; }
 })();
-function ADL_getItem(k) {
-	if (ADL_storageOK) {
+function ADI_getItem(k) {
+	if (ADI_storageOK) {
 		try { return window.localStorage.getItem(k); }
-		catch (e) { ADL_storageOK = false; }
+		catch (e) { ADI_storageOK = false; }
 	}
-	return Object.prototype.hasOwnProperty.call(ADL_memStore, k) ? ADL_memStore[k] : null;
+	return Object.prototype.hasOwnProperty.call(ADI_memStore, k) ? ADI_memStore[k] : null;
 }
-function ADL_setItem(k, v) {
-	ADL_memStore[k] = String(v);
-	if (ADL_storageOK) {
+function ADI_setItem(k, v) {
+	ADI_memStore[k] = String(v);
+	if (ADI_storageOK) {
 		try { window.localStorage.setItem(k, v); return; }
-		catch (e) { ADL_storageOK = false; }
+		catch (e) { ADI_storageOK = false; }
 	}
 }
 
@@ -26,8 +26,8 @@ let getModID = () => modInfo.id ?? `${modInfo.name.replace(/\s+/g, '-')}-${modIn
 function save(force) {
 	NaNcheck(player)
 	if (NaNalert && !force) return
-	ADL_setItem(getModID(), btoa(unescape(encodeURIComponent(JSON.stringify(player)))));
-	ADL_setItem(getModID()+"_options", btoa(unescape(encodeURIComponent(JSON.stringify(options)))));
+	ADI_setItem(getModID(), btoa(unescape(encodeURIComponent(JSON.stringify(player)))));
+	ADI_setItem(getModID()+"_options", btoa(unescape(encodeURIComponent(JSON.stringify(options)))));
 
 }
 function startPlayerBase() {
@@ -209,7 +209,7 @@ function fixData(defaultData, newData) {
 	}
 }
 function load() {
-	let get = ADL_getItem(getModID());
+	let get = ADI_getItem(getModID());
 
 	if (get === null || get === undefined) {
 		player = getStartPlayer();
@@ -241,7 +241,7 @@ function load() {
 }
 
 function loadOptions() {
-	let get2 = ADL_getItem(getModID()+"_options");
+	let get2 = ADI_getItem(getModID()+"_options");
 	if (get2) 
 		options = Object.assign(getStartOptions(), JSON.parse(decodeURIComponent(escape(atob(get2)))));
 	else 

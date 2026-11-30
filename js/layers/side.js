@@ -28,22 +28,22 @@ addLayer("stat", {
 	// 统计页下方是「测试倍速」按钮组（调试用）：这一组快捷键也挂在这里
 	// 引擎按键处理见 js/utils.js 的 document.onkeydown；输入框聚焦时自动屏蔽
 	hotkeys: [
-		{ key: "[", description: "[：降一档游戏倍速（测试用）", onPress() { ADL_stepDevSpeed(-1) } },
-		{ key: "]", description: "]：升一档游戏倍速（测试用）", onPress() { ADL_stepDevSpeed(1) } },
-		{ key: "0", description: "0：游戏倍速复位 1×（测试用）", onPress() { ADL_setDevSpeed(1) } },
+		{ key: "[", description: "[：降一档游戏倍速（测试用）", onPress() { ADI_stepDevSpeed(-1) } },
+		{ key: "]", description: "]：升一档游戏倍速（测试用）", onPress() { ADI_stepDevSpeed(1) } },
+		{ key: "0", description: "0：游戏倍速复位 1×（测试用）", onPress() { ADI_setDevSpeed(1) } },
 	],
 
-	// 测试倍速按钮：id 与 ADL_SPEED_PRESETS 一一对应（11 → 档位 0，18 → 档位 7）
+	// 测试倍速按钮：id 与 ADI_SPEED_PRESETS 一一对应（11 → 档位 0，18 → 档位 7）
 	// 当前档位把 canClick 置 false → 引擎按 locked 灰显，一眼看出选中哪一个
 	clickables: {
-		11: ADL_speedClickable(0),
-		12: ADL_speedClickable(1),
-		13: ADL_speedClickable(2),
-		14: ADL_speedClickable(3),
-		15: ADL_speedClickable(4),
-		16: ADL_speedClickable(5),
-		17: ADL_speedClickable(6),
-		18: ADL_speedClickable(7),
+		11: ADI_speedClickable(0),
+		12: ADI_speedClickable(1),
+		13: ADI_speedClickable(2),
+		14: ADI_speedClickable(3),
+		15: ADI_speedClickable(4),
+		16: ADI_speedClickable(5),
+		17: ADI_speedClickable(6),
+		18: ADI_speedClickable(7),
 	},
 
 	startData() {
@@ -61,14 +61,14 @@ addLayer("stat", {
 					return '<div class="side-note">' +
 						"反物质：" + format(player.points) + "<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
-						"历史最高反物质：" + format(ADL_maxPoints()) + "　<i>（永不重置）</i><br>" +
-						"无限次数：" + format(ADL_infTimes()) + "　<i>（永不重置）</i><br>" +
+						"历史最高反物质：" + format(ADI_maxPoints()) + "　<i>（永不重置）</i><br>" +
+						"无限次数：" + format(ADI_infTimes()) + "　<i>（永不重置）</i><br>" +
 						"游玩时间：" + formatTime(player.timePlayed) + "　<i>（永不重置）</i>" +
 						"</div>"
 				}],
 				"blank",
 				["display-text", function () {
-					const cur = ADL_devSpeed()
+					const cur = ADI_devSpeed()
 					return '<div class="side-note">' +
 						"<b>测试倍速：×" + format(cur) + "</b>" +
 						(cur !== 1 ? "（<b>已开启</b>，会写进存档）" : "") + "<br>" +
@@ -86,7 +86,7 @@ addLayer("stat", {
 		},
 		"说明": {
 			content: [
-				["display-text", function () { return ADL_ui_text_stat() }],
+				["display-text", function () { return ADI_ui_text_stat() }],
 			],
 		},
 	},
@@ -94,9 +94,9 @@ addLayer("stat", {
 
 // ---------------- 自动化 / Automation / Auto ----------------
 // 自动化开关：普通挑战用挑战 id，IC 用独立 id（61 / 62–83），引擎按 3 列排版
-const ADL_AUTO_CLICKABLES = {}
-for (let n = 1; n <= 14; n++) ADL_AUTO_CLICKABLES[ADL_autoClickId(n)] = ADL_autoClickable(n)
-for (let n = 101; n <= 108; n++) ADL_AUTO_CLICKABLES[ADL_autoClickId(n)] = ADL_autoClickable(n)
+const ADI_AUTO_CLICKABLES = {}
+for (let n = 1; n <= 14; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
+for (let n = 101; n <= 108; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 
 addLayer("auto", {
 	name: "自动化",
@@ -114,15 +114,15 @@ addLayer("auto", {
 		return { unlocked: true, owned: {}, enabled: {} }
 	},
 
-	clickables: ADL_AUTO_CLICKABLES,
+	clickables: ADI_AUTO_CLICKABLES,
 
 	tabFormat: {
 		"主页": {
 			content: [
 				["display-text", function () {
 					let n = 0
-					for (let i = 1; i <= 14; i++) if (ADL_autoOwned(i)) n++
-					for (let i = 101; i <= 108; i++) if (ADL_autoOwned(i)) n++
+					for (let i = 1; i <= 14; i++) if (ADI_autoOwned(i)) n++
+					for (let i = 101; i <= 108; i++) if (ADI_autoOwned(i)) n++
 					return '<div class="side-note"><h2>自动化</h2>已解锁 ' + n + ' / 22（NG 不重置）</div>'
 				}],
 				"blank",
@@ -144,7 +144,7 @@ addLayer("auto", {
 		},
 		"说明": {
 			content: [
-				["display-text", function () { return ADL_ui_text_auto() }],
+				["display-text", function () { return ADI_ui_text_auto() }],
 			],
 		},
 	},
@@ -167,26 +167,26 @@ addLayer("ng", {
 
 	startData() {
 		// points = NG 点：引擎原生层资源，由 addPoints 入账（game.js:165）；只有 NG 自己会重置它
-		// puRequirement / seenPUs = NG 重置门槛的状态（惰性初始化，见 core.js 的 ADL_ngRequiredPUs）
+		// puRequirement / seenPUs = NG 重置门槛的状态（惰性初始化，见 core.js 的 ADI_ngRequiredPUs）
 		return { unlocked: true, points: new Decimal(0), puRequirement: 0, seenPUs: 0 }
 	},
 
 	// ---- 原生 prestige 配置 ----
 	// 收益固定 +1：getResetGain 钩子优先于引擎 static 公式（game.js:14-15），所以收益与 baseAmount 无关
-	getResetGain() { return ADL_NG_GAIN },
+	getResetGain() { return ADI_NG_GAIN },
 	getNextAt() { return new Decimal(1) },
-	canReset() { return ADL_canNG() },
-	baseAmount() { return ADL_canNG() ? new Decimal(1) : new Decimal(0) },
+	canReset() { return ADI_canNG() },
+	baseAmount() { return ADI_canNG() ? new Decimal(1) : new Decimal(0) },
 	requires: new Decimal(1),
 	// row:"side" 下引擎的 rowReset 不覆盖任何玩法层（game.js:221-224），
 	// 所以重置范围放在 onPrestige 里做，并用 resetsNothing 跳过引擎那套无效的收尾（含 points 归位 10）
 	exponent: new Decimal(1),     // 兜底：static 公式不会用到（hook 已覆写），避免 NaN
 	resetsNothing: true,
-	onPrestige() { ADL_doNGReset() },
+	onPrestige() { ADI_doNGReset() },
 	prestigeButtonText() {
-		return "NG 重置<br>+" + formatWhole(ADL_NG_GAIN) + " NG 点（当前 " + formatWhole(ADL_ngPoints()) + "）<br>" +
-			"已购 PU " + formatWhole(ADL_ngPurchasedPUs()) + " / 需求 " + formatWhole(ADL_ngRequiredPUs()) +
-			(ADL_canNG() ? " ✓" : "")
+		return "NG 重置<br>+" + formatWhole(ADI_NG_GAIN) + " NG 点（当前 " + formatWhole(ADI_ngPoints()) + "）<br>" +
+			"已购 PU " + formatWhole(ADI_ngPurchasedPUs()) + " / 需求 " + formatWhole(ADI_ngRequiredPUs()) +
+			(ADI_canNG() ? " ✓" : "")
 	},
 
 	// NG 点是里程碑的解锁条件。里程碑只增不减 → 达成后永久生效
@@ -197,7 +197,7 @@ addLayer("ng", {
 				"Nerf1.1、Nerf1.2、Nerf1.3 开始生效<br>" +
 				"PU1.1、PU1.2 开始显示（价格/效果待定）",
 			tooltip: "NG 点是里程碑的解锁条件，里程碑决定新内容是否生效。",
-			done() { return ADL_ngMilestone1() },
+			done() { return ADI_ngMilestone1() },
 		},
 	},
 
@@ -210,8 +210,8 @@ addLayer("ng", {
 				"blank",
 				["display-text", function () {
 					return '<div class="side-note">' +
-						"<b>NG 点：" + formatWhole(ADL_ngPoints()) + "</b><br>" +
-						"每次 NG 重置 +" + formatWhole(ADL_NG_GAIN) + " 个<br>" +
+						"<b>NG 点：" + formatWhole(ADI_ngPoints()) + "</b><br>" +
+						"每次 NG 重置 +" + formatWhole(ADI_NG_GAIN) + " 个<br>" +
 						"<i>NG 点是里程碑的解锁条件（见下方里程碑）</i>" +
 						"</div>"
 				}],
@@ -219,14 +219,14 @@ addLayer("ng", {
 				"prestige-button",
 				"blank",
 				["display-text", function () {
-					const need = ADL_ngRequiredPUs()
-					const have = ADL_ngPurchasedPUs()
-					const miss = ADL_ngMissingPUs()
+					const need = ADI_ngRequiredPUs()
+					const have = ADI_ngPurchasedPUs()
+					const miss = ADI_ngMissingPUs()
 					const names = []
-					for (let i = 0; i < miss.length; i++) names.push(ADL_puDisplayName(miss[i]))
+					for (let i = 0; i < miss.length; i++) names.push(ADI_puDisplayName(miss[i]))
 					return '<div class="side-note"><b>NG 重置需求</b>：已购买 PU ' + formatWhole(have) +
 						" / 需要 " + formatWhole(need) +
-						(ADL_canNG() ? "　<b>条件已满足</b>" : "　条件未满足") + "<br>" +
+						(ADI_canNG() ? "　<b>条件已满足</b>" : "　条件未满足") + "<br>" +
 						"<i>每次 NG 后，需求会加上本次新解锁的 PU 数量。</i>" +
 						(names.length ? "<br>还差：" + names.join(" / ") : "") +
 						"</div>"
@@ -251,7 +251,7 @@ addLayer("ng", {
 		},
 		"说明": {
 			content: [
-				["display-text", function () { return ADL_ui_text_ng() }],
+				["display-text", function () { return ADI_ui_text_ng() }],
 			],
 		},
 	},
@@ -285,12 +285,12 @@ addLayer("pu", {
 				return "两项相乘，对反物质维度与无限维度 ID 各自生效：<br>" +
 					"① (1 + 0.25 × 该维度<b>自己</b>的 effpcs)^2 —— A1D 用 A1D 的、ID3 用 ID3 的<br>" +
 					"② 1 + 0.1 × 同种维度的总有效购买数（A1D–A8D 一组、ID1–ID8 另一组，各自求和）<br><br>" +
-					"当前 AD 总有效数：" + format(ADL_dimTotalEffPcs()) +
-					" → AD ② 项 ×" + format(ADL_pu11AllFactor()) + "<br>" +
-					"当前 ID 总有效数：" + format(ADL_idTotalEffPcs()) +
-					" → ID ② 项 ×" + format(new Decimal(1).add(ADL_PU11_TotalCoef.times(ADL_idTotalEffPcs())))
+					"当前 AD 总有效数：" + format(ADI_dimTotalEffPcs()) +
+					" → AD ② 项 ×" + format(ADI_pu11AllFactor()) + "<br>" +
+					"当前 ID 总有效数：" + format(ADI_idTotalEffPcs()) +
+					" → ID ② 项 ×" + format(new Decimal(1).add(ADI_PU11_TotalCoef.times(ADI_idTotalEffPcs())))
 			},
-			cost: ADL_PU11_Price,
+			cost: ADI_PU11_Price,
 			currencyInternalName: "points",   // 花 player.points（反物质）
 			currencyDisplayName: "反物质",
 		},
@@ -299,15 +299,15 @@ addLayer("pu", {
 			title: "PU0.2 历史之力",
 			description: function () {
 				return "所有反物质维度的倍率 × (log10(历史最高反物质))<sup>0.5</sup>" +
-					"<br><b>倍率 ×" + format(ADL_pu12Effect()) + "</b>" +
-					(ADL_puHas(ADL_PU_UPG_PU12) ? "（生效中）" : "")
+					"<br><b>倍率 ×" + format(ADI_pu12Effect()) + "</b>" +
+					(ADI_puHas(ADI_PU_UPG_PU12) ? "（生效中）" : "")
 			},
 			tooltip: function () {
-				return "历史最高反物质：" + format(ADL_maxPoints()) + "<br>" +
-					"先取 log10，再开平方（^0.5）就是倍率：×" + format(ADL_pu12Effect()) + "<br>" +
+				return "历史最高反物质：" + format(ADI_maxPoints()) + "<br>" +
+					"先取 log10，再开平方（^0.5）就是倍率：×" + format(ADI_pu12Effect()) + "<br>" +
 					"这个值永不重置，所以倍率只涨不跌。"
 			},
-			cost: ADL_PU12_Price,
+			cost: ADI_PU12_Price,
 			currencyInternalName: "points",
 			currencyDisplayName: "反物质",
 		},
@@ -320,7 +320,7 @@ addLayer("pu", {
 				return "解锁第 0 反物质维度 A0D<br>" +
 					"A0D 数量 = 自身数量^0.5 × 全体倍率^0.5 自产（不吃 Tickspeed）<br>" +
 					"Tickspeed 倍率 × A0D 数量；初始数量 1<br>" +
-					(ADL_a0Unlocked() ? "<b>当前 A0D 数量：" + format(ADL_a0Amt()) + "</b>" : "")
+					(ADI_a0Unlocked() ? "<b>当前 A0D 数量：" + format(ADI_a0Amt()) + "</b>" : "")
 			},
 			tooltip: function () {
 				return "价格 1e85 IP（花无限点数，NG 重置后 IP 归零但本升级永久保留）<br>" +
@@ -328,11 +328,11 @@ addLayer("pu", {
 					"所有对全体反物质维度生效的倍率以 ^0.5 的效果作用于 A0D；<br>" +
 					"A0D 数量乘进 Tickspeed 倍率，但 A0D 自身生产不吃 Tickspeed。"
 			},
-			cost: ADL_PU21_Price,
+			cost: ADI_PU21_Price,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
-			unlocked: function () { return ADL_ngMilestone1() },
+			unlocked: function () { return ADI_ngMilestone1() },
 		},
 		// PU1.2：价格与效果 YG 尚未给定，用 Infinity 占位买不了、不卡 NG。
 		// 字段结构与其余三个 PU 统一（title + description + tooltip），不单独用 fullDisplay。
@@ -347,7 +347,7 @@ addLayer("pu", {
 			cost: new Decimal(Infinity),
 			currencyInternalName: "points",
 			currencyDisplayName: "反物质",
-			unlocked: function () { return ADL_ngMilestone1() },
+			unlocked: function () { return ADI_ngMilestone1() },
 		},
 	},
 
@@ -361,7 +361,7 @@ addLayer("pu", {
 				["display-text", function () {
 					return '<div class="side-note">' +
 						"花反物质买断，效果永久生效——DB、星系等重置都不会清掉。<br>" +
-						"历史最高反物质：" + format(ADL_maxPoints()) +
+						"历史最高反物质：" + format(ADI_maxPoints()) +
 						"<br>当前反物质：" + format(player.points) +
 						"</div>"
 				}],
@@ -379,7 +379,7 @@ addLayer("pu", {
 		},
 		"说明": {
 			content: [
-				["display-text", function () { return ADL_ui_text_pu() }],
+				["display-text", function () { return ADI_ui_text_pu() }],
 			],
 		},
 	},

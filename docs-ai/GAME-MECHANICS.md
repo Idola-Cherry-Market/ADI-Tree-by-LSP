@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.105）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.106）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -7,9 +7,9 @@
 
 | 口径 | 用途（只在这一处用） | 实现 |
 |---|---|---|
-| `pcs` | 只表示买到第几个，**不进公式** | `ADL_pcs(layer,id)` |
-| `effPcs` | 效果公式只认它 | `ADL_effPcs` = pcs + 增益 |
-| `pricePcs` | 价格公式只认它 | `ADL_pricePcs` = pcs − 减项 |
+| `pcs` | 只表示买到第几个，**不进公式** | `ADI_pcs(layer,id)` |
+| `effPcs` | 效果公式只认它 | `ADI_effPcs` = pcs + 增益 |
+| `pricePcs` | 价格公式只认它 | `ADI_pricePcs` = pcs − 减项 |
 | `amt` | 生产公式只认它 | 各层自存字段（如 `player.a.prodN`） |
 
 初始 `effPcs = pricePcs = pcs`。每个值 = **一个函数 + 三段**：加减 → 乘除 → 乘方；变化项直接写在函数体里，不再包子函数。有底数的幂（底数/指数为常量、函数或变量）归**乘除**；属于某加数内部构成的幂归**加减**；只有"无底数、作用于最终结果"的幂归**乘方**——本项目暂无，乘方步全空。写公式必须标口径（`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`），禁写裸「数量」。
@@ -36,15 +36,15 @@
 - **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 3。
   效果 = `Tkspd_upg_effect^effPcs`，`Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2`（G=0 时 1.145）；
   价格 = `1 × 20^pricePcs × 3^((pricePcs ÷ 7)^2)`。
-- **免费购买**：AM > 1.79e308 → 买 AD/Ts 不扣费；IP > 1e1000 → 买 ID 不扣 IP。只免花费不免门槛（仍需 `points ≥ cost`，不足按钮灰、买满停）。里程碑锁存标记 `adAmFree` / `adIdFree`，数值回落不失效；前者在无限 / NG 重置清，后者只在 NG 清。
-- **TB 保留 AM 里程碑**（inf 层，id 12）：TB 购买数达 30 → TB 重置保留反物质（`ADL_doTBReset` 传 `keepAM=ADL_tbKeepAM()`）。锁存标记 `adTbKeepAM` 跨 TB / 星系 / 无限重置保留，只在 NG 重置清。与 C12B 保留 DB 可叠加。
+- **免费购买**：AM > 1.79e308 → 买 AD/Ts 不扣费；IP > 1e1000 → 买 ID 不扣 IP。只免花费不免门槛（仍需 `points ≥ cost`，不足按钮灰、买满停）。里程碑锁存标记 `adiAmFree` / `adiIdFree`，数值回落不失效；前者在无限 / NG 重置清，后者只在 NG 清。
+- **TB 保留 AM 里程碑**（inf 层，id 12）：TB 购买数达 30 → TB 重置保留反物质（`ADI_doTBReset` 传 `keepAM=ADI_tbKeepAM()`）。锁存标记 `adiTbKeepAM` 跨 TB / 星系 / 无限重置保留，只在 NG 重置清。与 C12B 保留 DB 可叠加。
 - **保底**：A1D 数量 = 0 且反物质 < A1D 单价 → 每 tick 把反物质补到正好 1 个 A1D 的价格（只补钱，不代点购买）。
 - **维度献祭 DS**：清 A1D–A7D 生产累积（购买次数保留，A8D 不动）；`DSMult = (log10(献祭前 A1D 数量) ÷ 7)^2`，只乘 A8D 倍率；初值 1。条件：有 A8D 且本次收益严格更高。
 - **维度提升 DB**：花 A8D；重置所有维度 + Tkspd + DS + 反物质，保留 DB / TB / G 次数。`DBMult = 3^effPcs` 乘所有维度；价格 = `2 + 1.25×pricePcs + (0.2×pricePcs)^2`。
 - **计数频率强化 TB**：花 A8D，需 1 NG 点。重置 DB 及之前一切（维度 / Tkspd / DS / DB / 反物质），保留 TB、星系与献祭次数；会被星系重置。**达成「TB 购买数达 30」里程碑后 TB 重置保留反物质**（见第 3 节）。无 MultpP，效果加在 Tkspd 有效购买数上：第一效果 `4×TB`，第二效果 `10×TB^0.75`（C12C 系数 −6）；即 `Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效数 + 4×TB + 10×TB^0.75)`。价格 = `3 + 2×pricePcs + (0.4×pricePcs)^2`。
 - **星系 G**：花 A8D；重置所有维度 + Tkspd + DS + DB + TB + 反物质，保留星系次数。`Geffect1 = 0.015×(1+G)^1.5`、`Geffect2 = 1.01^G`，只改 Tkspd 底数，不动维度倍率。价格 = `4.1 + 4.5×pricePcs + (0.8×pricePcs)^2`。
 - **永久升级 PU**（买断，任何重置都不清）：
-  - PU0.1（1e69）：所有维度倍率 × `(1 + 0.25×自己effPcs)^2 × (1 + 0.1×同种维度effPcs之和)`；对**反物质维度（A1D–A8D）与无限维度（ID1–ID8）各自独立生效**——两组各用自己的 effPcs 算自己那项、各自的 8 维 effPcs 之和算全体项（`ADL_pu11IdMult(i)` + `ADL_idTotalEffPcs()`）。
+  - PU0.1（1e69）：所有维度倍率 × `(1 + 0.25×自己effPcs)^2 × (1 + 0.1×同种维度effPcs之和)`；对**反物质维度（A1D–A8D）与无限维度（ID1–ID8）各自独立生效**——两组各用自己的 effPcs 算自己那项、各自的 8 维 effPcs 之和算全体项（`ADI_pu11IdMult(i)` + `ADI_idTotalEffPcs()`）。
   - PU0.2（1.79e308 反物质）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
   - PU1.1（**1e85 IP**，花 `player.inf.points`）：解锁第 0 反物质维度 A0D（见第 2 节），NG1 后显示。
   - 挂载顺序（A8D）：DSMult → DBMult → PU0.1 → PU0.2。
@@ -53,12 +53,12 @@
 ## 3. 新游戏 NG
 
 - **门槛**：已购买 PU 数 ≥ 需求数；需求初值 = 已解锁 PU 数（当前 2），每次 NG 后 += 本次新解锁数（NG1 解锁 PU1.1/PU1.2 → 2→4）。价格待定 PU 也计入，所以第二次 NG 目前卡住。
-- **收益**：每次 +1 NG 点（`ADL_NG_GAIN = 1`），`player.ng.points` 只增不减。
+- **收益**：每次 +1 NG 点（`ADI_NG_GAIN = 1`），`player.ng.points` 只增不减。
 - **重置范围**：除 `stat`/`pu`/`ng`/`auto` 外所有已注册层全清（含反物质层、挑战、无限、复制品、无限挑战），新层自动纳入。`timePlayed`/`maxPoints`/`devSpeed` 天然保留；反物质归 0 后由保底补回；挑战状态置空。
 - **里程碑（1 NG 点，永久）**：① 显示 `inf` / `rep` / `ic`；② Nerf1.1 / Nerf1.2 / Nerf1.3 生效；③ 显示 PU1.1（花 1e85 IP 解锁 A0D）/ PU1.2（占位卡，`cost = Infinity`，不挡 NG 门槛）。
   - Nerf1.1：AD Basecost × `(5×2^序号)^(0.5+0.5NG点)`（i=维度序号）；Tkspd Basecost × `3^(0.5+0.5NG点)`。
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点))`。
-  - Nerf1.3：星系的**价格购买数 ×1.11**（`ADL_pricePcs("a",33)`，作用于 pricePcs）。
+  - Nerf1.3：星系的**价格购买数 ×1.11**（`ADI_pricePcs("a",33)`，作用于 pricePcs）。
 
 ## 4. 无限 `inf`
 
@@ -87,9 +87,9 @@
 
 | 编号 | 效果 | 价格 | 接入点 |
 |---|---|---|---|
-| IPB1.1 | DBMult 底数 × `(1 + 0.2×effPcs^0.75)` | `6^(1+costPcs)` | `ADL_dbMult()` |
-| IPB1.2 | ADMult 底数 × `(1 + 0.15×effPcs)` | `10^(costPcs²)` | 8 个 `ADL_A<n>Dmult()` |
-| IPB1.3 | IP gain × `2^effPcs` | `16^(costPcs^1.1)` | `ADL_infIPGain()` |
+| IPB1.1 | DBMult 底数 × `(1 + 0.2×effPcs^0.75)` | `6^(1+costPcs)` | `ADI_dbMult()` |
+| IPB1.2 | ADMult 底数 × `(1 + 0.15×effPcs)` | `10^(costPcs²)` | 8 个 `ADI_A<n>Dmult()` |
+| IPB1.3 | IP gain × `2^effPcs` | `16^(costPcs^1.1)` | `ADI_infIPGain()` |
 
 - **IU**（固定价一次性买断，3×3，花 IP）：
 
@@ -97,12 +97,12 @@
 |---|---|---|---|
 | IU1.1 | AD 倍率 × `(log10(10 + 4×游玩分钟))^2` | 100 | 8 个 ADMult |
 | IU1.2 | AD 价格 ÷ `(1+IP)` | 325 | 8 个 ADcost |
-| IU1.3 | TB 第一效果系数 4→6 | 2880 | `ADL_tbEff1()` |
-| IU2.1 | AD 的 effPcs + `2×log10(1+无限次数)` | 666 | `ADL_effPcs("a",11–24)` |
-| IU2.2 | Tkspd × `2^(完成挑战数)`；完成数 = 普通数 + 2×IC 数 | 4444 | `ADL_tsMult()` |
+| IU1.3 | TB 第一效果系数 4→6 | 2880 | `ADI_tbEff1()` |
+| IU2.1 | AD 的 effPcs + `2×log10(1+无限次数)` | 666 | `ADI_effPcs("a",11–24)` |
+| IU2.2 | Tkspd × `2^(完成挑战数)`；完成数 = 普通数 + 2×IC 数 | 4444 | `ADI_tsMult()` |
 | IU2.3 | AD 倍率 × `IP^0.1 × (log10(100+IP))^2` | 114514 | 8 个 ADMult |
-| IU3.1 | Tkspd 有效数量 + `8×星系有效数量` | 1e270 | `ADL_tsEffPcs()` |
-| IU3.2 | DB / TB / G 的 effPcs + `0.4×(log10(10+IP))^0.4` | 1e233 | `ADL_effPcs("a",32/33/34)` |
+| IU3.1 | Tkspd 有效数量 + `8×星系有效数量` | 1e270 | `ADI_tsEffPcs()` |
+| IU3.2 | DB / TB / G 的 effPcs + `0.4×(log10(10+IP))^0.4` | 1e233 | `ADI_effPcs("a",32/33/34)` |
 | IU3.3 | 每秒自动获得本次可获无限次数的 1% | 1e8 | `inf.update(diff)` |
 
   按钮显示口径：效果一律以「当前：」开头；小于 1 的价格系数（IU1.2）显示**倒数**（即实际除数，避免精度不足显示 0.00）；加项类（IU2.1 / IU3.1 / IU3.2）显示 `+[n]`；IU3.3 显示 `+[n]/s`。

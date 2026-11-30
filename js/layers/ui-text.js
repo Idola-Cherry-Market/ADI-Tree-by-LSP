@@ -10,7 +10,7 @@
  *   - 运算顺序「先加减 → 后乘除 → 最后乘方」，必要时用中间变量拆层
  *   - 只描述当前代码，不改任何数值
  *
- * 约定函数名：ADL_ui_text_<层id>()，返回 HTML 字符串，层定义的 tabFormat 引用这个函数。
+ * 约定函数名：ADI_ui_text_<层id>()，返回 HTML 字符串，层定义的 tabFormat 引用这个函数。
  * 排版：外层包 <div class="side-note">（mod.css 给宽度上限 + 允许换行），否则文字会被面板右边缘裁掉。
  *
  * 当前状态：四个侧边栏层只有「内容待定」说明——机制定下来后，这里必须与 core.js 的实现同步。
@@ -18,16 +18,16 @@
  * 排版统一（YG 指定）：9 个说明页都用 <pre> 左对齐 + 等宽字体；字体 15px；
  * 长行用 pre-wrap + break-word 自动折行（不再横向滚动、不裁切）。
  */
-const ADL_NOTE_PRE_STYLE = "white-space:pre-wrap;overflow-wrap:break-word;text-align:left;font-family:Consolas,Monaco,monospace;font-size:15px;line-height:1.45;margin:0;padding:0;";
+const ADI_NOTE_PRE_STYLE = "white-space:pre-wrap;overflow-wrap:break-word;text-align:left;font-family:Consolas,Monaco,monospace;font-size:15px;line-height:1.45;margin:0;padding:0;";
 
 // 统计页说明：YG 要求清空（页面只保留统计数字本身，不加说明文字）
-function ADL_ui_text_stat() {
+function ADI_ui_text_stat() {
 	return ""
 }
 
 // 自动化说明：YG 要求只保留执行频率部分
-function ADL_ui_text_auto() {
-	return '<div class="side-note"><pre style="' + ADL_NOTE_PRE_STYLE + '">' +
+function ADI_ui_text_auto() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"执行频率：",
 			"　维度 / Tkspd：每帧买满到买不起为止",
@@ -37,8 +37,8 @@ function ADL_ui_text_auto() {
 		'</pre></div>'
 }
 
-function ADL_ui_text_ng() {
-	return '<div class="side-note"><pre style="' + ADL_NOTE_PRE_STYLE + '">' +
+function ADI_ui_text_ng() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"新游戏（NG）· 清单",
 			"NG 点 = player.ng.points；每次 NG 重置 +1（定值）；只增不减",
@@ -61,8 +61,8 @@ function ADL_ui_text_ng() {
 		'</pre></div>'
 }
 
-function ADL_ui_text_pu() {
-	return '<div class="side-note"><pre style="' + ADL_NOTE_PRE_STYLE + '">' +
+function ADI_ui_text_pu() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"永久升级（PU）· 清单",
 			"一次买断，效果永久；任何重置都不清（PU 层 NG 保留）",
@@ -90,8 +90,8 @@ function ADL_ui_text_pu() {
 
 // ---------------- 树层 ----------------
 
-function ADL_ui_text_a() {
-	return '<div class="side-note"><pre style="' + ADL_NOTE_PRE_STYLE + '">' +
+function ADI_ui_text_a() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 		"反物质（AM）· 公式清单：",
 		"pcs = 购买数（buyable 等级）；",
@@ -182,8 +182,8 @@ function ADL_ui_text_a() {
 		].join("\n") +
 		'</pre></div>'
 }
-function ADL_ui_text_ch() {
-	return '<div class="side-note"><pre style="' + ADL_NOTE_PRE_STYLE + '">' +
+function ADI_ui_text_ch() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"普通挑战（C） ：",
 			"进入和退出挑战重置AM层",
@@ -222,8 +222,8 @@ function ADL_ui_text_ch() {
 		'</pre></div>'
 }
 
-function ADL_ui_text_inf() {
-	return '<div class="side-note"><pre style="' + ADL_NOTE_PRE_STYLE + '">' +
+function ADI_ui_text_inf() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"无限（I）：",
 			"当前反物质 ≥ 1.79e308可重置",
@@ -245,8 +245,8 @@ function ADL_ui_text_inf() {
 		'</pre></div>'
 }
 
-function ADL_ui_text_rep() {
-	return '<div class="side-note"><pre style="' + ADL_NOTE_PRE_STYLE + '">' +
+function ADI_ui_text_rep() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"复制品（Rep）：",
 			"复制品数量不低于1",
@@ -265,8 +265,8 @@ function ADL_ui_text_rep() {
 		'</pre></div>'
 }
 
-function ADL_ui_text_ic() {
-	return '<div class="side-note"><pre style="' + ADL_NOTE_PRE_STYLE + '">' +
+function ADI_ui_text_ic() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"无限挑战（IC）：",
 			"每个 IC 完成 = 2 个额外普通挑战完成数",

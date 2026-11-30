@@ -1,7 +1,7 @@
 # GLOSSARY.md · 命名唯一真相源
 
 > **指代协议**：对话、代码注释、说明页、文档提到实体一律用这里的标准名。遇到「这个/那个/上面的」先复述成标准名再动手。
-> 每个给三要素：**中文名 / 英文名 / 简称**。层 id、节点字母、`ADL_` 函数名与存档字段为兼容存档**不改名**，只统一中文显示名。
+> 每个给三要素：**中文名 / 英文名 / 简称**。层 id、节点字母、`ADI_` 函数名与存档字段为兼容存档**不改名**，只统一中文显示名。
 > 规则与公式细节见 `GAME-MECHANICS.md`；函数位置按名字 Ctrl+F `js/layers/core.js`；工程约定见 `AGENTS.md`。
 
 ## 1. 层（layer）
@@ -55,7 +55,7 @@
 | PU1.1 | 第零维度 | 1e85 IP | 解锁 A0D：自产 `数量^0.5 × 全体倍率^0.5`、不吃 Ts，数量 ×进 Ts 倍率；NG1 后显示 |
 | PU1.2 | 待 YG 定 | 待定 | 1 NG 点后显示，占位卡（价格 `Infinity`，不可购买） |
 
-- 显示名（YG 2026-11-27 重编号）：PU0.1 / PU0.2 / PU1.1 / PU1.2（原称 PU1.1 / PU1.2 / PU2.1 / PU2.2）。**存档 id 与函数名不改**：id `11`=PU0.1、`12`=PU0.2、`21`=PU1.1、`22`=PU1.2；`ADL_pu11Mult` 仍是 PU0.1、`ADL_pu12Effect`/`ADL_pu12Mult` 仍是 PU0.2。显示名统一走 `ADL_puDisplayName(id)`。
+- 显示名（YG 2026-11-27 重编号）：PU0.1 / PU0.2 / PU1.1 / PU1.2（原称 PU1.1 / PU1.2 / PU2.1 / PU2.2）。**存档 id 与函数名不改**：id `11`=PU0.1、`12`=PU0.2、`21`=PU1.1、`22`=PU1.2；`ADI_pu11Mult` 仍是 PU0.1、`ADI_pu12Effect`/`ADI_pu12Mult` 仍是 PU0.2。显示名统一走 `ADI_puDisplayName(id)`。
 - 买断制，任何重置都不清 `player.pu.upgrades`；PU0.1/PU0.2 花反物质（`currencyInternalName: "points"`），PU1.1 花 IP（`currencyInternalName: "points"` + `currencyLayer: "inf"`，即 `player.inf.points`）。
 - **NG 门槛口径**：已购买 PU 数 ≥ 需求数；需求初值 = 已解锁 PU 数（2），每次 NG 后 += 本次新解锁数；价格待定的 PU 也计入。
 
@@ -63,9 +63,9 @@
 
 | 编号 | 生效条件 | 对象 / 公式 |
 |---|---|---|
-| Nerf1.1 | 1 NG 点里程碑 | AD Basecost ×`(5×2^序号)^(0.5+0.5NG点)`（`ADL_nerf11Mult(i)`）；Tkspd Basecost ×`3^(0.5+0.5NG点)`（`ADL_nerf11TsMult()`）；未达成 ×1 |
-| Nerf1.2 | 1 NG 点里程碑（NG=0 自动退化为原式） | IP gain = `10^(log10(当前反物质) ÷ (300+20×NG点))`（`ADL_infIPGain()`） |
-| Nerf1.3 | 1 NG 点里程碑 | 星系（id33）：**价格购买数 ×1.11**（`ADL_pricePcs`，作用于 pricePcs）；未达成 ×1 |
+| Nerf1.1 | 1 NG 点里程碑 | AD Basecost ×`(5×2^序号)^(0.5+0.5NG点)`（`ADI_nerf11Mult(i)`）；Tkspd Basecost ×`3^(0.5+0.5NG点)`（`ADI_nerf11TsMult()`）；未达成 ×1 |
+| Nerf1.2 | 1 NG 点里程碑（NG=0 自动退化为原式） | IP gain = `10^(log10(当前反物质) ÷ (300+20×NG点))`（`ADI_infIPGain()`） |
+| Nerf1.3 | 1 NG 点里程碑 | 星系（id33）：**价格购买数 ×1.11**（`ADI_pricePcs`，作用于 pricePcs）；未达成 ×1 |
 
 Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只改 core.js 对应函数体并接进目标公式。
 
@@ -96,7 +96,7 @@ Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只�
 | ③ | 价格购买数 | price purchase | `pricePcs` | 价格增长（价格公式只认它） |
 | ④ | 数量 | amount | `amt` | 维度生产（生产公式只认它） |
 
-初始 `effPcs = pricePcs = pcs`；②③ 只允许在 `ADL_effPcs` / `ADL_pricePcs` 一个函数体内改，变化项不再包子函数；④ 不是 buyable 等级，各层自存。禁写 `数量^pcs`、`价格用 effPcs`、`效果用 amt`，也不许用裸词「数量」指代其中任何一个。
+初始 `effPcs = pricePcs = pcs`；②③ 只允许在 `ADI_effPcs` / `ADI_pricePcs` 一个函数体内改，变化项不再包子函数；④ 不是 buyable 等级，各层自存。禁写 `数量^pcs`、`价格用 effPcs`、`效果用 amt`，也不许用裸词「数量」指代其中任何一个。
 
 ## 5. 运算顺序与「不许再包函数」
 
@@ -105,5 +105,5 @@ Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只�
 - **有底数的幂一律写在乘除处**（底数/指数是常量、函数或变量都算）：`MultpP^effPcs`、`Basecost^pricePcs`、`3^effPcs`、`1.01^G`、`10×TB^0.75`、`(log10÷7)^2`、`10^(…)`。
 - **乘方处只放「无底数、对最终结果生效」的幂**（`v = 整体.pow(x)`）——本项目暂无，所有「第三步：乘方」都是空的。
 - 幂只是某个加数的内部构成时归**加减**处（DB / G / TB 价格里的 `(Scalebase×pricePcs)^2`）。
-- 一个值 = 一个函数 + 三段代码；允许自造 `effPcs` / `pricePcs` / 升级效果这类「值」函数，**不允许**把变化项或单步运算再包成子函数（如 `ADL_effPcsBonus` 已按此原则删除）。仅当中间量被多处复用（如 DB 效果）才抽函数。
+- 一个值 = 一个函数 + 三段代码；允许自造 `effPcs` / `pricePcs` / 升级效果这类「值」函数，**不允许**把变化项或单步运算再包成子函数（如 `ADI_effPcsBonus` 已按此原则删除）。仅当中间量被多处复用（如 DB 效果）才抽函数。
 - sim 有源码级自检：扫「第三步：乘方」标记，其后函数体不得出现 `.pow(`。
