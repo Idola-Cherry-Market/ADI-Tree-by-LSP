@@ -335,11 +335,15 @@ addLayer("pu", {
 			unlocked: function () { return ADL_ngMilestone1() },
 		},
 		// PU1.2：价格与效果 YG 尚未给定，用 Infinity 占位买不了、不卡 NG。
+		// 字段结构与其余三个 PU 统一（title + description + tooltip），不单独用 fullDisplay。
 		22: {
-			fullDisplay: function () {
-				return "<h3>PU1.2</h3><br>效果待定<br>价格待定"
+			title: "PU1.2",
+			description: function () {
+				return "效果待定<br>价格待定"
 			},
-			tooltip: "PU1.2：达成「1 NG 点」里程碑后显示；价格与效果待 YG 给定",
+			tooltip: function () {
+				return "达成「1 NG 点」里程碑后显示；价格与效果待 YG 给定"
+			},
 			cost: new Decimal(Infinity),
 			currencyInternalName: "points",
 			currencyDisplayName: "反物质",
