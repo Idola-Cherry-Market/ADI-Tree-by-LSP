@@ -70,6 +70,23 @@
 	font-size: 15px !important;
 }
 
+/* Tickspeed(31) / DB(32) / TB(34) / G(33) 的按钮文本调大：
+   正文 10px→12px、标题 13px→15px，与八个维度按钮统一。
+   （两个 clickable 的字号在它们自己的规则块里一起调，见下） */
+#buyable-a-31,
+#buyable-a-32,
+#buyable-a-33,
+#buyable-a-34 {
+	font-size: 12px;
+}
+
+#buyable-a-31 h2,
+#buyable-a-32 h2,
+#buyable-a-33 h2,
+#buyable-a-34 h2 {
+	font-size: 15px !important;
+}
+
 /* 反物质层的两个 clickable：11 = 维度献祭 DS、12 = 一键买满。
    与维度卡（150×134）同尺寸，一起排进网格；引擎默认 .upg 是 120×120 / 圆角 25% */
 #clickable-a-11,
@@ -77,14 +94,14 @@
 	width: 150px;
 	min-height: 134px;
 	border-radius: 18%;
-	font-size: 10px;
+	font-size: 12px;
 	line-height: 1.3;
 	padding: 5px 6px;
 }
 
 #clickable-a-11 h2,
 #clickable-a-12 h2 {
-	font-size: 13px !important;
+	font-size: 15px !important;
 	line-height: 1.15;
 	margin: 0 0 3px 0;
 }

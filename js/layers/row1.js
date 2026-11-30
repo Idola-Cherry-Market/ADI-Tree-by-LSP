@@ -119,6 +119,7 @@ addLayer("a", {
 			buy: function () { ADI_buyDB() },
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 32)) +
+					"\n当前：×" + format(ADI_dbMult()) +
 					"\n花费 " + format(ADI_dbCost()) + " A8D"
 			},
 		},
@@ -182,12 +183,10 @@ addLayer("a", {
 		"主页": {
 			content: [
 				["display-text", function () {
+					const color = layers.a.color   // 本层级颜色（#8fd97a 浅绿）
 					return '<div class="side-note">' +
-						"反物质：" + format(player.points) + "<br>" +
-						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
-						"维度提升倍率 DBMult：×" + format(ADI_dbMult()) + "<br>" +
-						"献祭倍率 DSMult：×" + format(ADI_dsMult()) + "<br>" +
-						"星系：" + formatWhole(ADI_gPcs()) + " 个" +
+						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" + format(player.points) + "</b> 反物质<br>" +
+						"每秒产量：" + format(getPointGen()) + " / 秒" +
 						// 只有开了测试倍速才显示，平时不占地方
 						(ADI_devSpeed() !== 1 ? "<br><b>测试倍速：×" + format(ADI_devSpeed()) + "</b>" : "") +
 						"</div>"
