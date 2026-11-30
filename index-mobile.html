@@ -959,6 +959,30 @@ a {
 	font-size: 15px !important;
 }
 
+/* 八个无限维度按钮（inf 层 21–28）的文字调大，与反物质维度按钮同款：正文 12px、标题 15px。
+   IPB(11–13) 自带 style font-size:12px，保持不动。 */
+#buyable-inf-21,
+#buyable-inf-22,
+#buyable-inf-23,
+#buyable-inf-24,
+#buyable-inf-25,
+#buyable-inf-26,
+#buyable-inf-27,
+#buyable-inf-28 {
+	font-size: 12px;
+}
+
+#buyable-inf-21 h2,
+#buyable-inf-22 h2,
+#buyable-inf-23 h2,
+#buyable-inf-24 h2,
+#buyable-inf-25 h2,
+#buyable-inf-26 h2,
+#buyable-inf-27 h2,
+#buyable-inf-28 h2 {
+	font-size: 15px !important;
+}
+
 /* Tickspeed(31) / DB(32) / TB(34) / G(33) 的按钮文本调大：
    正文 10px→12px、标题 13px→15px，与八个维度按钮统一。
    （两个 clickable 的字号在它们自己的规则块里一起调，见下） */
@@ -4687,11 +4711,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.116",
+	num: "0.1.117",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.117</h3><br>
+	UI：IPB/ID tooltip 只显示有效购买数、IPB 公式移入说明页、ID 按钮文字放大、无限层两里程碑交换显示顺序（纯文案/样式）。<br><br>
 	<h3>v0.1.116</h3><br>
 	UI 文案：DB/TB/G tooltip 加有效购买数；8 个层级 tooltip 只留名称；13 个挑战元数据按说明页重写；无限界面顶端改三句、底端清空；无限说明删「买 ID 不扣 IP」（纯文案）。<br><br>
 	<h3>v0.1.115</h3><br>
@@ -8445,6 +8471,11 @@ function ADI_ui_text_inf() {
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点))",
 			"　* IPB1.3",
 			"",
+			"IPB1.1–1.3（花 IP 买，效果当前值见按钮）：",
+			"IPB1.1 效果 = 1 + 0.2×effPcs^0.75；价格 = 6^(1+costPcs)",
+			"IPB1.2 效果 = 1 + 0.15×effPcs；价格 = 10^(costPcs^2)",
+			"IPB1.3 效果 = 2^effPcs（乘 IP gain）；价格 = 16^(costPcs^1.1)",
+			"",
 			"无限维度 ID1–ID8：",
 			"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)",
 			"IDmult = MultpP^effPcs × RepMult × PU0.1 × IC1B",
@@ -9327,11 +9358,7 @@ addLayer("inf", {
 			title: "IPB1.1",
 			// 竖向排列、稍大于 ID 卡（150×134），三张合计高度与 ID 四行大致平行
 			style: { "width": "180px", "height": "176px", "font-size": "12px" },
-			tooltip: function () {
-				return "效果：DBMult 的底数 × (1 + 0.2 × effPcs^0.75)<br>" +
-					"价格 = 6^(1 + costPcs)<br>" +
-					"DBMult = (DBMultpP × 本效果)^effPcs"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 11)) },
 			cost: function () { return ADI_ipb11Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb11Cost()) },
 			buy: function () { ADI_buyIpb(1) },
@@ -9344,11 +9371,7 @@ addLayer("inf", {
 		12: {
 			title: "IPB1.2",
 			style: { "width": "180px", "height": "176px", "font-size": "12px" },
-			tooltip: function () {
-				return "效果：ADMult 的底数 × (1 + 0.15 × effPcs)<br>" +
-					"价格 = 10^(costPcs^2)<br>" +
-					"ADMult = (该维 MultpP × 本效果)^effPcs × 其它倍率"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 12)) },
 			cost: function () { return ADI_ipb12Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb12Cost()) },
 			buy: function () { ADI_buyIpb(2) },
@@ -9360,10 +9383,7 @@ addLayer("inf", {
 		13: {
 			title: "IPB1.3",
 			style: { "width": "180px", "height": "176px", "font-size": "12px" },
-			tooltip: function () {
-				return "效果：IP gain × 2^effPcs<br>" +
-					"价格 = 16^(costPcs^1.1)"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 13)) },
 			cost: function () { return ADI_ipb13Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb13Cost()) },
 			buy: function () { ADI_buyIpb(3) },
@@ -9375,12 +9395,7 @@ addLayer("inf", {
 		// 无限维度 ID1–ID8（buyable 21–28）：花 IP，数值按旧版，写法按新版四类口径
 		21: {
 			title: "无限维度 1",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 21)) },
 			cost: function () { return ADI_ID1cost() },
 			canAfford: function () { return ADI_canBuyId(1) },
 			buy: function () { ADI_buyId(1) },
@@ -9393,12 +9408,7 @@ addLayer("inf", {
 		},
 		22: {
 			title: "无限维度 2",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 22)) },
 			cost: function () { return ADI_ID2cost() },
 			canAfford: function () { return ADI_canBuyId(2) },
 			buy: function () { ADI_buyId(2) },
@@ -9411,12 +9421,7 @@ addLayer("inf", {
 		},
 		23: {
 			title: "无限维度 3",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 23)) },
 			cost: function () { return ADI_ID3cost() },
 			canAfford: function () { return ADI_canBuyId(3) },
 			buy: function () { ADI_buyId(3) },
@@ -9429,12 +9434,7 @@ addLayer("inf", {
 		},
 		24: {
 			title: "无限维度 4",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 24)) },
 			cost: function () { return ADI_ID4cost() },
 			canAfford: function () { return ADI_canBuyId(4) },
 			buy: function () { ADI_buyId(4) },
@@ -9447,12 +9447,7 @@ addLayer("inf", {
 		},
 		25: {
 			title: "无限维度 5",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 25)) },
 			cost: function () { return ADI_ID5cost() },
 			canAfford: function () { return ADI_canBuyId(5) },
 			buy: function () { ADI_buyId(5) },
@@ -9465,12 +9460,7 @@ addLayer("inf", {
 		},
 		26: {
 			title: "无限维度 6",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 26)) },
 			cost: function () { return ADI_ID6cost() },
 			canAfford: function () { return ADI_canBuyId(6) },
 			buy: function () { ADI_buyId(6) },
@@ -9483,12 +9473,7 @@ addLayer("inf", {
 		},
 		27: {
 			title: "无限维度 7",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 27)) },
 			cost: function () { return ADI_ID7cost() },
 			canAfford: function () { return ADI_canBuyId(7) },
 			buy: function () { ADI_buyId(7) },
@@ -9501,12 +9486,7 @@ addLayer("inf", {
 		},
 		28: {
 			title: "无限维度 8",
-			tooltip: function () {
-				return "花 IP 购买；ID8→…→ID1 链式生产 Infinity Power<br>" +
-					"价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)<br>" +
-					"效果 = IDMult = MultpP^effPcs × Rep因子 × PU0.1倍率 × IC1B倍率<br>" +
-					"产量 = amt × IDMult（不吃 Tickspeed）"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 28)) },
 			cost: function () { return ADI_ID8cost() },
 			canAfford: function () { return ADI_canBuyId(8) },
 			buy: function () { ADI_buyId(8) },
@@ -9548,7 +9528,8 @@ addLayer("inf", {
 				// 9 个无限升级 IU1.1–3.3（原生 upgrades 网格）：放在 IPB / ID 下方
 				"upgrades",
 				"blank",
-				"milestones",
+				// 里程碑显示顺序：TB 保留反物质(12) 在前、ID 免费(11) 在后；id 与存档字段不变
+				["milestones", [12, 11]],
 			],
 		},
 		"说明": {
