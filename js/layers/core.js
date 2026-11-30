@@ -1868,13 +1868,10 @@ function ADI_puDisplayName(id) {
 	return ADI_PU_DISPLAY_NAMES[k] || ("PU" + k)
 }
 
-// 买过某个 PU 没有（存档里可能是数字也可能是字符串，统一按字符串比）
+// 买过某个 PU 没有：走引擎原生 hasUpgrade（内部同时兼容数字 / 字符串 id，与旧手写遍历行为一致）
 function ADI_puHas(id) {
 	if (!player.pu || !Array.isArray(player.pu.upgrades)) return false
-	for (let i = 0; i < player.pu.upgrades.length; i++) {
-		if (String(player.pu.upgrades[i]) === String(id)) return true
-	}
-	return false
+	return hasUpgrade("pu", id)
 }
 
 // —— 历史最高反物质（player 根字段，永不重置）——
