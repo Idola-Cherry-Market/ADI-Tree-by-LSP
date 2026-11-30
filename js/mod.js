@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.111",
+	num: "0.1.112",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.112</h3><br>
+	策略模拟工具修正四个漏算：inf 层 update 恢复（Power 不再恒 0）、C13B 被动 IP 入账、自动 13 解锁后开启、诊断 id 修正（不改玩法数值）。<br><br>
 	<h3>v0.1.111</h3><br>
 	策略模拟工具更新：测试时 DB/TB 不重置、自动化只开不关、IP 够就买 ID、IC 按 DB/TB/G 停滞 1min 放弃。<br><br>
 	<h3>v0.1.110</h3><br>
