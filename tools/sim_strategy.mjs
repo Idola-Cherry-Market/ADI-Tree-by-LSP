@@ -11,7 +11,9 @@
  *  - e300 反物质后：只打开自动 G；1min 买不了就打开自动 TB；1min 都不能买了打开自动 DB
  *  - PU 能购买时立刻购买（买够 PU 就 NG；NG1 后 inf / TB / IC 才解锁）
  *  - NG0 时忽略 TB（未解锁）；无限 / IC 只在 NG≥1 后进行
- *  - 每购买一个 IU 或升级两次 IPB 后尝试所有未完成的普通挑战，1min 内未通过则放弃
+ *  - 无限后能买 IU / IPB / RepU 立刻买（IPB / RepU 买满到买不起）
+ *  - 每购买 1 个 IU 或升级 3 次 IPB 后，启动一轮：所有未完成普通挑战依次尝试，
+ *    每个 1min 未通过就换下一个；一轮结束后继续无限，直到下次买到 IU 或 3 次 IPB
  *  - 每无限 5 次尝试下一个 IC，IC 策略和无限的等待策略相同
  *  - 不等复制品
  */
@@ -191,6 +193,7 @@ function chResolve(passed) {
 // 购买升级：遍历所有层 upgrades，花对应货币
 function buyUpgrades() {
   let bought = false;
+  let boughtIU = false;   // 只算 inf 层 IU（PU / IPB 不该触发挑战轮）
   for (const lid of gameLayers) {
     const def = layers[lid];
     if (!def.upgrades) continue;
@@ -206,23 +209,35 @@ function buyUpgrades() {
       target[u.currencyInternalName || "points"] = cur.sub(cost);
       p[lid].upgrades.push(Number(id));
       bought = true;
-      if (lid === "inf") mark("购买 IU" + id, t, "IP=" + fmtNum(p.inf.points));
+      if (lid === "inf") { boughtIU = true; mark("购买 IU" + id, t, "IP=" + fmtNum(p.inf.points)); }
       if (lid === "pu") mark("购买 PU" + id, t, "AM=" + fmtNum(p.points));
     }
   }
-  return bought;
+  return { bought, boughtIU };
 }
 function fmtNum(x) {
   const l = log10(x);
   return l >= 6 ? "1e" + l.toFixed(1) : x.toNumber().toFixed(2);
 }
 
-// IPB：每花两次买一个（策略里「升级两次 IPB」= 购买两次任意 IPB 后触发挑战尝试）
+// IPB / RepU：无限后能买就立刻买（买满到买不起，返回本 tick 买了几个）
+// 策略里「升级 3 次 IPB」按这三个买满循环自然累计。
 function buyIpb() {
+  let cnt = 0;
   for (const n of [1, 2, 3]) {
-    if (S.ADI_buyIpb(n)) return n;
+    let guard = 0;
+    while (S.ADI_buyIpb(n) && guard++ < 100) cnt++;
   }
-  return 0;
+  return cnt;
+}
+function buyRepU() {
+  if (!S.ADI_ngMilestone1()) return 0;   // rep 层 NG1 才显示
+  let cnt = 0;
+  for (const id of [11, 12]) {   // ADI_REP_INTERVAL_ID / POWER_ID
+    let guard = 0;
+    while (S.ADI_buyRep(id) && guard++ < 100) cnt++;
+  }
+  return cnt;
 }
 
 // ---------- 状态 ----------
@@ -233,8 +248,9 @@ let lastReset = -99;          // 最近一次重置（无限/挑战）后的起�
 let infCount = 0;
 let icIndex = 0;              // 下一个要尝试的 IC（0-based，含放弃的）
 let icDone = 0, icFail = 0;   // IC 通过 / 放弃次数
-let chAttempt = null;         // { endT, layer, id }
-let ipbBuys = 0;
+let ipbBuys = 0;              // 本轮累计 IPB 升级次数（满 3 触发新一轮挑战）
+let chRound = null;           // 普通挑战轮：{ queue:[未完成挑战id...], idx }；依次试，每个 1min
+let lastChTrigger = -99;      // 上次触发新一轮的时刻
 let autoStage = 0;            // 0=未开自动, 1=G, 2=G+TB, 3=G+TB+DB
 let autoStageStart = -99;
 let lastAutoProgress = -99;   // 最近一次自动 G/TB/DB 买成功
@@ -287,9 +303,10 @@ while (t < MAX_T) {
   progressBought();
 
   // 能购买升级时立刻购买（含 PU：买够 PU 后才能 NG）
-  const boughtIU = buyUpgrades();
+  const { boughtIU } = buyUpgrades();
   const boughtIpb = buyIpb();
-  if (boughtIpb) { ipbBuys++; }
+  buyRepU();   // 能买就立刻买，不触发挑战轮
+  if (boughtIpb) { ipbBuys += boughtIpb; }
 
   // NG 策略：买够 PU 就立刻 NG（UG 给「PU 能购买时立刻购买」）。
   // NG 是 static + resetsNothing，走引擎 doReset("ng") → onPrestige(ADI_doNGReset) + addPoints(+1 NG点)。
@@ -325,37 +342,60 @@ while (t < MAX_T) {
     }
   }
 
-  // 每购买一个 IU 或升级两次 IPB 后，尝试所有未完成普通挑战（1min 内未通过放弃）
-  if ((boughtIU || ipbBuys >= 2) && !inCh && !attempt) {
+  // 每购买一个 IU 或升级 3 次 IPB 后，启动一轮普通挑战：把所有未完成的依次尝试。
+  // 「一轮结束后继续无限直到购买了新的 IU 或 3 次 IPB」→ 轮结束后清 ipbBuys，不再触发，等下次买入。
+  if ((boughtIU || ipbBuys >= 3) && !inCh && !attempt && !chRound) {
     ipbBuys = 0;
-    // 所有未完成的普通挑战依次尝试（这里每次触发一个，完成后下一次触发继续找下一个）
-    const next = CH_IDS.find(id => !(p.ch.challenges[id] > 0));
-    if (next !== undefined) {
-      const n = S.ADI_chNum(next);
-      chEnter2("ch", next, n);
-      mark("尝试普通挑战 C" + n, t, "");
+    const queue = CH_IDS.filter(id => !(p.ch.challenges[id] > 0));
+    if (queue.length) {
+      chRound = { queue, idx: 0 };
+      const n = S.ADI_chNum(queue[0]);
+      chEnter2("ch", queue[0], n);
+      mark("挑战轮开始（" + queue.length + " 个未完成）→ C" + n, t, "");
     }
   }
 
-  // 挑战进行中：目标达成即完成，1min 放弃（普通 / IC 统一）
+  // 挑战进行中：目标达成即完成，1min 未通过换下一个（普通轮 / IC 统一）
   if (attempt && p.points.gte(attempt.goal)) {
     const isIC = attempt.layer === "ic";
     const n = attempt.n;
     chResolve(true);
     if (isIC) { icIndex++; icDone++; mark("通过 IC" + n, t, ""); }
-    else mark("通过 C" + n, t, "");
+    else {
+      mark("通过 C" + n, t, "");
+      if (chRound) { chRound.idx++; }   // 轮内下一个
+    }
   } else if (attempt && t >= attempt.endT) {
     const isIC = attempt.layer === "ic";
     const n = attempt.n;
     chResolve(false);
     if (isIC) { icIndex++; icFail++; mark("放弃 IC" + n, t, "1min 未达标"); }
-    else mark("放弃 C" + n, t, "1min 未达标");
+    else {
+      mark("放弃 C" + n, t, "1min 未达标");
+      if (chRound) { chRound.idx++; }
+    }
+  }
+
+  // 普通挑战轮：当前已结算，推进到下一个未完成；队列走完则轮结束，回到无限循环
+  if (chRound && !attempt && p.ch.activeChallenge === null) {
+    const id = chRound.queue[chRound.idx];
+    if (id === undefined) {
+      mark("挑战轮结束 → 继续无限（等新 IU 或 3 次 IPB）", t, "");
+      chRound = null;
+      ipbBuys = 0;
+    } else if (!(p.ch.challenges[id] > 0)) {
+      const n = S.ADI_chNum(id);
+      chEnter2("ch", id, n);
+      mark("轮内下一个 → C" + n, t, "");
+    } else {
+      chRound.idx++;   // 已被别处完成，跳过
+    }
   }
 
   // 无限策略：可以无限后，1min 内没买到新 G/TB/DB 再无限
   // inCh 要在挑战 resolve 之后重算（上面刚退出挑战时本 tick 就可以继续推进）
   const inChNow = p.ch.activeChallenge !== null || p.ic.activeChallenge !== null;
-  if (ngReady && !inChNow && S.ADI_canInf() && !attempt) {
+  if (ngReady && !inChNow && !chRound && S.ADI_canInf() && !attempt) {
     if (t - lastReset === 0) lastInfProgress = t;
     if (t - lastInfProgress >= 60) {
       S.ADI_doInfReset();

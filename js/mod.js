@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.109",
+	num: "0.1.110",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.110</h3><br>
+	策略模拟工具更新：无限后立刻买 IU/IPB/RepU；1 IU 或 3 次 IPB 触发一轮挑战轮（未完成普通挑战依次试 1min），轮结束后回到无限。<br><br>
 	<h3>v0.1.109</h3><br>
 	策略模拟工具补 NG 流程：买够 PU 立刻 NG、NG0 忽略 TB / 不做无限与 IC（修正「没 NG 就无限」的错误模拟）。<br><br>
 	<h3>v0.1.108</h3><br>
