@@ -1850,6 +1850,7 @@ const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
 const ADI_PU21_Price = new Decimal("1e85")   // PU1.1：1e85 IP（花 player.inf.points）
+const ADI_PU22_Price = new Decimal("1e320")  // PU1.2：1e320 IP（花 player.inf.points，效果待定）
 const ADI_PU11_Coef = new Decimal(0.25)     // (1 + 0.25 × effpcs)
 const ADI_PU11_Exp = new Decimal(2)        // ^2
 const ADI_PU11_TotalCoef = new Decimal(0.1)  // 1 + 0.1 × 同种维度的总有效购买数
@@ -1860,7 +1861,7 @@ const ADI_PU12_Exp = new Decimal(0.75)      // (log10(历史最高反物质))^0.
 //   id 11 = PU0.1（原名 PU1.1，效果函数 ADI_pu11Mult）  ← 函数名保留历史命名，勿改，会牵连 8 个维度倍率
 //   id 12 = PU0.2（原名 PU1.2，效果函数 ADI_pu12Effect / ADI_pu12Mult）
 //   id 21 = PU1.1（已实装：花 1e85 IP 解锁 A0D；ADI_a0Unlocked / ADI_a0Amt / ADI_a0Mult）
-//   id 22 = PU1.2（占位，价格/效果待 YG 给定）
+//   id 22 = PU1.2（1e320 IP；效果待 YG 给定）
 const ADI_PU_DISPLAY_NAMES = { "11": "PU0.1", "12": "PU0.2", "21": "PU1.1", "22": "PU1.2" }
 
 function ADI_puDisplayName(id) {

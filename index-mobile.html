@@ -4711,11 +4711,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.119",
+	num: "0.1.120",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.120</h3><br>
+	NG / PU 说明页按草稿重写；NG 里程碑文本改为「解锁一些新升级、新层级、新机制、新削弱、新永久升级」并新增 2 NG 点同文案里程碑；PU1.2 定价 1e320 IP（花 IP、效果仍待定）；统计页文案精简并补 PU 永久保留一句。<br><br>
 	<h3>v0.1.119</h3><br>
 	UI 文案：NG 主页只留 NG 点（本层色放大）与重置按钮下方一句说明，删除其余文案；自动化主页删解锁数与解锁说明，自动化说明页补两句总述；复制品说明页标题去「花 IP」（纯文案）。<br><br>
 	<h3>v0.1.118</h3><br>
@@ -6902,6 +6904,7 @@ const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
 const ADI_PU21_Price = new Decimal("1e85")   // PU1.1：1e85 IP（花 player.inf.points）
+const ADI_PU22_Price = new Decimal("1e320")  // PU1.2：1e320 IP（花 player.inf.points，效果待定）
 const ADI_PU11_Coef = new Decimal(0.25)     // (1 + 0.25 × effpcs)
 const ADI_PU11_Exp = new Decimal(2)        // ^2
 const ADI_PU11_TotalCoef = new Decimal(0.1)  // 1 + 0.1 × 同种维度的总有效购买数
@@ -6912,7 +6915,7 @@ const ADI_PU12_Exp = new Decimal(0.75)      // (log10(历史最高反物质))^0.
 //   id 11 = PU0.1（原名 PU1.1，效果函数 ADI_pu11Mult）  ← 函数名保留历史命名，勿改，会牵连 8 个维度倍率
 //   id 12 = PU0.2（原名 PU1.2，效果函数 ADI_pu12Effect / ADI_pu12Mult）
 //   id 21 = PU1.1（已实装：花 1e85 IP 解锁 A0D；ADI_a0Unlocked / ADI_a0Amt / ADI_a0Mult）
-//   id 22 = PU1.2（占位，价格/效果待 YG 给定）
+//   id 22 = PU1.2（1e320 IP；效果待 YG 给定）
 const ADI_PU_DISPLAY_NAMES = { "11": "PU0.1", "12": "PU0.2", "21": "PU1.1", "22": "PU1.2" }
 
 function ADI_puDisplayName(id) {
@@ -8263,9 +8266,13 @@ function ADI_speedClickable(i) {
  */
 const ADI_NOTE_PRE_STYLE = "white-space:pre-wrap;overflow-wrap:break-word;text-align:left;font-family:Consolas,Monaco,monospace;font-size:15px;line-height:1.45;margin:0;padding:0;";
 
-// 统计页说明：YG 要求清空（页面只保留统计数字本身，不加说明文字）
+// 统计页说明：只保留 PU 相关量永不重置这一句
 function ADI_ui_text_stat() {
-	return ""
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+		[
+			"只有和PU相关的量永远不会重置",
+		].join("\n") +
+		'</pre></div>'
 }
 
 // 自动化说明：YG 要求只保留执行频率部分
@@ -8286,23 +8293,21 @@ function ADI_ui_text_auto() {
 function ADI_ui_text_ng() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
-			"新游戏（NG）· 清单",
-			"NG 点 = player.ng.points；每次 NG 重置 +1（定值）；只增不减",
-			"重置门槛：已购 PU 数量 ≥ 需求数（初值 2；每 NG 后再解锁新 PU 则需求 +2）",
-			"重置范围：除 stat / pu / ng / auto 外的所有层回初始状态",
-			"　例外：无限次数（inf.times）永不重置，含 NG；devSpeed 是调试工具不在范围",
+			"新游戏（NG）：",
+			"重置要求：购买当前所有PU",
 			"",
-			"里程碑 1（NG 点 ≥ 1）：",
-			"　* 显示 inf / rep / ic 三层；TB 可买",
-			"　* Nerf1.1 / 1.2 / 1.3 生效",
-			"　* PU1.1 / PU1.2 显示",
+			"当前解锁新内容：",
+			"计数频率提升（TB）",
+			"无限层级（I）",
+			"复制品（Rep）",
+			"无限挑战（IC）",
 			"",
-			"Nerf（1 NG 点后生效）：",
-			"　Nerf1.1：AD Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)",
-			"　　　　　 Ts Basecost × 3^(0.5 + 0.5 × NG点)",
-			"　　序号 = 维度序号（A1D = 1 … A8D = 8）",
-			"　Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))",
-			"　Nerf1.3：星系 costpcs ×1.11",
+			"当前Nerf：",
+			"Nerf1.1：AD Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)",
+			"　　　　  Ts Basecost × 3^(0.5 + 0.5 × NG点)",
+			"　　 序号 = 维度序号（A1D = 1 … A8D = 8）",
+			"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))",
+			"Nerf1.3：星系 costpcs ×1.11",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -8310,26 +8315,25 @@ function ADI_ui_text_ng() {
 function ADI_ui_text_pu() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
-			"永久升级（PU）· 清单",
-			"一次买断，效果永久；任何重置都不清（PU 层 NG 保留）",
+			"永久升级（PU）：",
+			"永久保留",
+			"PU0.1 维度自强",
+			"效果 = (1 + 0.25 × 自己的effpcs)^2",
+			"　　　 * (1 + 0.1 × 同种维度effpcs总和)",
+			"对 A0D–A8D 与 I1D-I8D 分别生效",
 			"",
-			"PU0.1 维度自强　价格 1e69 反物质",
-			"　维度倍率 *= (1 + 0.25 × 自己effpcs)^2",
-			"　　　　　　　 * (1 + 0.1 × 同种维度effpcs总和)",
-			"　对 A1D–A8D 与 ID1–ID8 各自生效，两组各自求和",
-			"PU0.2 历史之力　价格 1.79e308 反物质",
-			"　反物质维度倍率 *= (log10(maxPoints))^0.75",
-			"PU1.1 第零维度　价格 1e85 IP（1 NG 点后显示）",
-			"　解锁 A0D：amt = prod0（≥1）",
-			"　自产 += amt^0.5 × A0D倍率 × diff（不吃 Ts）",
-			"　A0D倍率 = (DBMult × C2B × C3B × C7B × Power",
-			"　　　　　　 * PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
-			"　　^ IC4B（^1.05）；不吃 C3C / IC4C / 专属倍率 / DSMult",
-			"　TsMult *= A0D数量",
-			"　PU0.1全体项 = 1 + 0.1 × 8维effpcs总和（需买 PU0.1）",
-			"PU1.2　价格与效果待定（1 NG 点后显示）",
+			"PU0.2 历史之力",
+			"效果= (log10(maxPoints))^0.75",
 			"",
-			"统计项：timePlayed / maxPoints 永远不重置",
+			"PU1.1 第零维度",
+			"解锁 A0D",
+			"产量 = A0D数量^0.5 × A0D倍率",
+			"A0D倍率 = (DBMult × C2B × C3B × C7B × Power",
+			"　　　　　 * PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
+			"　　　　　 ^ IC4B（^1.05）",
+			"Tickspeed * A0D数量",
+			"",
+			"PU1.2　内容待定，价格 1e320IP",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -8625,16 +8629,13 @@ addLayer("stat", {
 					return '<div class="side-note">' +
 						"<b>测试倍速：×" + format(cur) + "</b>" +
 						(cur !== 1 ? "（<b>已开启</b>，会写进存档）" : "") + "<br>" +
-						"调试工具，不计入平衡；快捷键 [ 减速 / ] 加速 / 0 复位。<br>" +
+						"快捷键“[”减速、“]”加速、0复位。<br>" +
 						"倍速会同时加速「游玩时间」统计。" +
 						"</div>"
 				}],
 				["row", [["clickable", 11], ["clickable", 12], ["clickable", 13], ["clickable", 14]]],
 				["row", [["clickable", 15], ["clickable", 16], ["clickable", 17], ["clickable", 18]]],
 				["blank", 10],
-				["display-text", function () {
-					return '<div class="side-note"><i>统计本身只读；上方倍速是测试工具，不是玩法内容。</i></div>'
-				}],
 			],
 		},
 		"说明": {
@@ -8739,10 +8740,13 @@ addLayer("ng", {
 	milestones: {
 		11: {
 			requirementDescription: "1 NG 点",
-			effectDescription: "<br>无限（I）/ 复制品（Rep）/ 无限挑战（IC）开始显示<br>" +
-				"Nerf1.1、Nerf1.2、Nerf1.3 开始生效<br>" +
-				"PU1.1、PU1.2 开始显示",
+			effectDescription: "解锁一些新升级、新层级、新机制、新削弱、新永久升级",
 			done() { return ADI_ngMilestone1() },
+		},
+		21: {
+			requirementDescription: "2 NG 点",
+			effectDescription: "解锁一些新升级、新层级、新机制、新削弱、新永久升级",
+			done() { return ADI_ngPoints().gte(2) },
 		},
 	},
 
@@ -8815,13 +8819,13 @@ addLayer("pu", {
 		12: {
 			title: "PU0.2 历史之力",
 			description: function () {
-				return "所有反物质维度的倍率 × (log10(历史最高反物质))<sup>0.5</sup>" +
+				return "所有反物质维度的倍率 × (log10(历史最高反物质))<sup>0.75</sup>" +
 					"<br><b>倍率 ×" + format(ADI_pu12Effect()) + "</b>" +
 					(ADI_puHas(ADI_PU_UPG_PU12) ? "（生效中）" : "")
 			},
 			tooltip: function () {
 				return "历史最高反物质：" + format(ADI_maxPoints()) + "<br>" +
-					"先取 log10，再开平方（^0.5）就是倍率：×" + format(ADI_pu12Effect()) + "<br>" +
+					"先取 log10，再 0.75 次方（^0.75）就是倍率：×" + format(ADI_pu12Effect()) + "<br>" +
 					"这个值永不重置，所以倍率只涨不跌。"
 			},
 			cost: ADI_PU12_Price,
@@ -8851,19 +8855,20 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
-		// PU1.2：价格与效果 YG 尚未给定，用 Infinity 占位买不了、不卡 NG。
+		// PU1.2：1e320 IP；效果待 YG 给定（不改任何倍率）。花费走 player.inf.points。
 		// 字段结构与其余三个 PU 统一（title + description + tooltip），不单独用 fullDisplay。
 		22: {
 			title: "PU1.2",
 			description: function () {
-				return "效果待定<br>价格待定"
+				return "效果待定<br>价格 1e320 IP"
 			},
 			tooltip: function () {
-				return "达成「1 NG 点」里程碑后显示；价格与效果待 YG 给定"
+				return "达成「1 NG 点」里程碑后显示；价格 1e320 IP，效果待 YG 给定"
 			},
-			cost: new Decimal(Infinity),
+			cost: ADI_PU22_Price,
 			currencyInternalName: "points",
-			currencyDisplayName: "反物质",
+			currencyLayer: "inf",
+			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
 	},
@@ -8889,7 +8894,7 @@ addLayer("pu", {
 				["display-text", function () {
 					return '<div class="side-note">' +
 						"<i>PU0.1 / PU0.2 价格是反物质（会被 DB / 星系重置），但买到的效果不会丢。</i>" +
-						"<br><i>PU1.1 花 IP（1e85）；PU1.2 价格与效果待 YG 给定。</i>" +
+						"<br><i>PU1.1 花 1e85 IP；PU1.2 花 1e320 IP（效果待定）。</i>" +
 						"</div>"
 				}],
 			],

@@ -13,7 +13,7 @@
 | 统计 | statistic | Stat / `stat` | 1 | 只读数据页（反物质 / 每秒产量 / 游玩时间），不参与计算 |
 | 自动化 | Automation | Auto / `auto` | 2 | 22 个挑战解锁的开关（C1–C13 / IC1–IC8，NG 不重置） |
 | 新游戏 | New Game | NG / `ng` | 3 | 重置层：清除 `stat`/`pu`/`ng`/`auto` 外一切，每次 +1 NG 点 |
-| 永久升级 | Permanent Upgrade | PU / `pu` | 4 | 买断（PU0.1 / PU0.2 花反物质；PU1.1 花 1e85 IP；PU1.2 占位） |
+| 永久升级 | Permanent Upgrade | PU / `pu` | 4 | 买断（PU0.1 / PU0.2 花反物质；PU1.1 花 1e85 IP；PU1.2 花 1e320 IP） |
 
 树层（`row` / `displayRow` 从 0 起）：
 
@@ -31,7 +31,7 @@
 
 - 挑战写 `C<n>`（普通）/ `IC<n>`（无限），禁写 `c13`、`13挑战`。
 - 四种标注不可互换：`C[n]B`（完成奖励，永久）/ `C[n]C`（进行中限制）/ `IC[n]B` / `IC[n]C`。
-- **NG 里程碑 1**（NG Milestone 1 / NG1）：1 NG 点；解锁 `inf`/`rep`/`ic` 显示、Nerf1.1 + Nerf1.2 + Nerf1.3 生效、PU1.1 / PU1.2 显示。
+- **NG 里程碑**（NG Milestone）：1 NG 点与 2 NG 点两项，文本相同「解锁一些新升级、新层级、新机制、新削弱、新永久升级」；1 NG 点实际解锁 `inf`/`rep`/`ic` 显示、Nerf1.1 + Nerf1.2 + Nerf1.3 生效、PU1.1 / PU1.2 显示，2 NG 点无额外机制。
 - **A0D**（第 0 反物质维度）：PU1.1 解锁；数量存 `player.a.prod0`（≥1）；自产 = `数量^0.5 × 全体倍率^0.5`，不吃 Tickspeed；其数量乘进 Tickspeed 倍率。
 
 | 中文名 | 英文名 | 简称 | 层 | 清什么（口径级） | 收益 / 花费 |
@@ -53,11 +53,11 @@
 | PU0.1 | 维度自强 | 1e69 反物质 | 所有维度倍率 ×`(1 + 0.25×自己effPcs)^2 × (1 + 0.1×同种维度总有效购买数)` |
 | PU0.2 | 历史之力 | 1.79e308 反物质 | 所有反物质维度倍率 ×`(log10(历史最高反物质))^0.75`，显示在按钮上 |
 | PU1.1 | 第零维度 | 1e85 IP | 解锁 A0D：自产 `数量^0.5 × 全体倍率^0.5`、不吃 Ts，数量 ×进 Ts 倍率；NG1 后显示 |
-| PU1.2 | 待 YG 定 | 待定 | 1 NG 点后显示，占位卡（价格 `Infinity`，不可购买） |
+| PU1.2 | 效果待定 | 1e320 IP | 1 NG 点后显示，花 `player.inf.points`，暂无倍率效果 |
 
 - 显示名（YG 2026-11-27 重编号）：PU0.1 / PU0.2 / PU1.1 / PU1.2（原称 PU1.1 / PU1.2 / PU2.1 / PU2.2）。**存档 id 与函数名不改**：id `11`=PU0.1、`12`=PU0.2、`21`=PU1.1、`22`=PU1.2；`ADI_pu11Mult` 仍是 PU0.1、`ADI_pu12Effect`/`ADI_pu12Mult` 仍是 PU0.2。显示名统一走 `ADI_puDisplayName(id)`。
-- 买断制，任何重置都不清 `player.pu.upgrades`；PU0.1/PU0.2 花反物质（`currencyInternalName: "points"`），PU1.1 花 IP（`currencyInternalName: "points"` + `currencyLayer: "inf"`，即 `player.inf.points`）。
-- **NG 门槛口径**：已购买 PU 数 ≥ 需求数；需求初值 = 已解锁 PU 数（2），每次 NG 后 += 本次新解锁数；价格待定的 PU 也计入。
+- 买断制，任何重置都不清 `player.pu.upgrades`；PU0.1/PU0.2 花反物质（`currencyInternalName: "points"`），PU1.1 / PU1.2 花 IP（`currencyInternalName: "points"` + `currencyLayer: "inf"`，即 `player.inf.points`）。
+- **NG 门槛口径**：已购买 PU 数 ≥ 需求数；需求初值 = 已解锁 PU 数（2），每次 NG 后 += 本次新解锁数；四个 PU 均已定价（含 PU1.2 的 1e320 IP）。
 
 ### 2.2 削弱（Nerf）
 
