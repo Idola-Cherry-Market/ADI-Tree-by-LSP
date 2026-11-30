@@ -306,6 +306,17 @@ while (t < MAX_T) {
   p.maxPoints = p.maxPoints.max(p.points);
   p.timePlayed += DT;
 
+  // C13B：完成 C13 解锁自动 13（被动 IP）后立刻打开（纯收益、无副作用）。
+  if (S.ADI_autoOwned(13) && !S.ADI_autoActive(13)) setAuto(13, true);
+
+  // 引擎 gameLoop 的 passiveGeneration：C13B 自动开关开启后每 tick 入账被动 IP。
+  // 引擎：generatePoints(layer, diff×系数) → addPoints(layer, tmp.resetGain × diff×系数)
+  // 这里 resetGain = ADI_infGain()（一次无限可获得 IP），系数 = ADI_ch13PassiveIPRate()。
+  const passiveRate = typeof S.ADI_ch13PassiveIPRate === "function" ? S.ADI_ch13PassiveIPRate() : new Decimal(0);
+  if (passiveRate.gt(0)) {
+    p.inf.points = p.inf.points.add(S.ADI_infGain().times(passiveRate).times(DT));
+  }
+
   // 挑战进行中：只跑产量 + 买满，不重置/不无限/不尝试新挑战
   const inCh = p.ch.activeChallenge !== null || p.ic.activeChallenge !== null;
 
@@ -445,9 +456,11 @@ while (t < MAX_T) {
   }
 
   // 层 update（含 A0D 自产、ID 产物、复制品等；不等复制品=不主动买 Rep）
+  // inf 层 update 必须跑：ADI_idProduce 是 ID 链式生产 + Infinity Power 的唯一来源，
+  // 跳过会让 Power 恒 0、ADMult 少 Power^2.5 倍率，IP 卡在 1e33（真实引擎每 tick 都会调）。
   for (const lid of gameLayers) {
     const def = layers[lid];
-    if (typeof def.update === "function" && lid !== "inf") def.update(DT);
+    if (typeof def.update === "function") def.update(DT);
   }
 
   // NaN 检查
@@ -476,3 +489,12 @@ while (t < MAX_T) {
 console.log("\n===== 流程时长汇总 =====");
 for (const [name, tt] of Object.entries(milestones)) console.log(name + ": " + fmtT(tt));
 console.log("总模拟时长: " + fmtT(t) + "；无限次数: " + infCount + "；IC 通过: " + icDone + "；IC 放弃: " + icFail);
+console.log("---- 诊断：IPB / ID / Power / 挑战 ----");
+console.log("IPB1.1 pcs=" + S.ADI_pcs("inf", 11) + " IPB1.2 pcs=" + S.ADI_pcs("inf", 12) + " IPB1.3 pcs=" + S.ADI_pcs("inf", 13));
+console.log("IPB1.3 effect log10=" + log10(S.ADI_ipb13Effect()).toFixed(2) + "（乘在 IP gain 上）");
+console.log("IP gain 当前=" + S.ADI_infIPGain().toString());
+console.log("ID pcs=" + [1,2,3,4,5,6,7,8].map(i => S.ADI_pcs("inf", 20+i).toString()).join("/"));
+console.log("ID amt=" + [1,2,3,4,5,6,7,8].map(i => S.ADI_idAmt(i).toString()).join("/"));
+console.log("Infinity Power=" + S.ADI_infPower().toString());
+console.log("普通挑战完成数=" + S.ADI_normalDone() + "；各 C=" + CH_IDS.map(id => (p.ch.challenges[id]||0)).join("/"));
+console.log("IC 各=" + IC_IDS.map(id => (p.ic.challenges[id]||0)).join("/"));
