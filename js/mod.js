@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.117",
+	num: "0.1.118",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.118</h3><br>
+	UI 文案：IPB1.1 按钮显示加成后 DBBase、IPB1.2 显示 AD MultpP；说明页补 ID 的 Startcost/Basecost/Basescale、删 IPB 小标题；复制品主页精简为三句（数量与 ID 倍率放大并上本层色）、两个 Buyable tooltip 只留有效购买数；无限挑战主页删目标文案（纯文案）。<br><br>
 	<h3>v0.1.117</h3><br>
 	UI：IPB/ID tooltip 只显示有效购买数、IPB 公式移入说明页、ID 按钮文字放大、无限层两里程碑交换显示顺序（纯文案/样式）。<br><br>
 	<h3>v0.1.116</h3><br>

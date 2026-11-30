@@ -163,7 +163,7 @@ addLayer("inf", {
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb11Cost()) },
 			buy: function () { ADI_buyIpb(1) },
 			display: function () {
-				return "底数 ×" + format(ADI_ipb11Effect()) +
+				return "DBBase ×" + format(ADI_DB_MultpP.times(ADI_ipb11Effect())) +
 					"\n当前 DBMult ×" + format(ADI_dbMult()) +
 					"\n价格 " + format(ADI_ipb11Cost()) + " IP"
 			},
@@ -176,7 +176,7 @@ addLayer("inf", {
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb12Cost()) },
 			buy: function () { ADI_buyIpb(2) },
 			display: function () {
-				return "底数 ×" + format(ADI_ipb12Effect()) +
+				return "AD MultpP ×" + format(ADI_ipb12Effect()) +
 					"\n价格 " + format(ADI_ipb12Cost()) + " IP"
 			},
 		},
@@ -366,11 +366,7 @@ addLayer("rep", {
 	buyables: {
 		11: {
 			title: "复制间隔升级",
-			tooltip: function () {
-				return "效果：复制间隔 × 0.95^pcs（买得越多间隔越短）<br>" +
-					"间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs<br>" +
-					"价格 = 10^(70 + 16×pcs + (pcs÷7)^2)"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)) },
 			cost: function () { return ADI_repCost(ADI_REP_INTERVAL_ID) },
 			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_INTERVAL_ID)) },
 			buy: function () { ADI_buyRep(ADI_REP_INTERVAL_ID) },
@@ -383,10 +379,7 @@ addLayer("rep", {
 		},
 		12: {
 			title: "复制能力升级",
-			tooltip: function () {
-				return "效果：复制能力 = 1 + pcs%（每 interval 秒数量 × 能力）<br>" +
-					"价格 = 10^(70 + 8×pcs + 0.2×(pcs÷7)^1.5)"
-			},
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("rep", ADI_REP_POWER_ID)) },
 			cost: function () { return ADI_repCost(ADI_REP_POWER_ID) },
 			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_POWER_ID)) },
 			buy: function () { ADI_buyRep(ADI_REP_POWER_ID) },
@@ -402,20 +395,12 @@ addLayer("rep", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>复制品</h2></div>'
-				}],
-				"blank",
-				["display-text", function () {
+					const color = layers.rep.color   // 本层级颜色（#87ceeb 天蓝）
 					return '<div class="side-note">' +
-						"Replicanti：<b>" + format(ADI_repAmt()) + "</b>　" +
-						"（每 " + format(ADI_repInterval()) + " 秒 ×" + format(ADI_repPower()) + "）<br>" +
-						"ID 倍率 ×" + format(ADI_repMult()) +
-						"</div>"
-				}],
-				"blank",
-				["display-text", function () {
-					return '<div class="side-note"><i>初始为 1，购买「复制能力升级」后数量开始增长。</i><br>' +
-						"<i>无限重置会清空数量（等级保留）；IC6 保留效果因 IC 层占位暂未接。</i>" +
+						"你当前拥有 <b style=\"color:" + color + ";font-size:1.6em\">" + format(ADI_repAmt()) + "</b> 复制品，" +
+						"使ID倍率 <b style=\"color:" + color + ";font-size:1.6em\">×" + format(ADI_repMult()) + "</b><br>" +
+						"复制品每 " + format(ADI_repInterval()) + " 秒 ×" + format(ADI_repPower()) + "<br>" +
+						"无限时重置复制品数量" +
 						"</div>"
 				}],
 				"blank",
@@ -463,7 +448,7 @@ addLayer("ic", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>无限挑战</h2>目标 1e(308×n²) 反物质</div>'
+					return '<div class="side-note"><h2>无限挑战</h2></div>'
 				}],
 				"blank",
 				"challenges",
