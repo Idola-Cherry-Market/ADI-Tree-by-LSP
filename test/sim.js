@@ -1280,6 +1280,22 @@ if (gameLayers.length === 0) {
   p.ch.challenges[13] = 0;
   p.a.infTimer = 0;
 
+  // C7B：A0D–A8D 各 log10(100+该维数量)，9 项叠乘后再 ^0.5
+  p.pu.upgrades = [21];                 // 解锁 A0D
+  p.a.prod0 = new Decimal(4);
+  for (let i = 1; i <= 8; i++) {
+    p.a.buyables[sandbox.ADL_dimBuyableId(i)] = new Decimal(i);
+    p.a["prod" + i] = new Decimal(0);
+  }
+  p.ch.challenges[31] = 1;              // C7 完成的 id
+  let c7Prod = new Decimal(1);
+  for (let i = 0; i <= 8; i++) c7Prod = c7Prod.times(new Decimal(i === 0 ? 4 : i).add(100).log10());
+  if (!sandbox.ADL_ch7Reward().sub(c7Prod.pow(0.5)).abs().lt(1e-9)) {
+    fails.push("C7B：应为 A0D–A8D log10(100+数量) 叠乘 ^0.5，实为 " + sandbox.ADL_ch7Reward().toString());
+  }
+  p.ch.challenges[31] = 0;
+  p.pu.upgrades = [];
+
   // C9B：Tkspd MultpP +0.01
   p.ch.challenges[33] = 1;
   const ch9Base = sandbox.ADL_tsUpgEffect().toNumber();
