@@ -1,0 +1,383 @@
+/* 策略流程模拟：按 YG 给定策略跑，输出关键里程碑时间。
+ * 复用 test/sim.js 的 sandbox 搭建方式（vm 加载层文件 + shim），但用独立的策略循环。
+ * 用法：node tools/sim_strategy.mjs [最大秒数，默认 86400]
+ *
+ * 策略（YG 2026-11-30）：
+ *  - 每帧执行买满（玩家游玩时可长按快捷键触发；本模拟每 tick=0.2s 执行一次买满）
+ *  - 献祭：每隔 5s 看一眼，仅在当前 DSMult = 1（未献祭）时才献祭
+ *  - 优先购买 G > TB > DB
+ *  - 能购买升级时立刻购买
+ *  - 无限策略：可以无限后，1min 内没买到新的 G/TB/DB 再无限
+ *  - e300 反物质后：只打开自动 G；1min 买不了就打开自动 TB；1min 都不能买了打开自动 DB
+ *  - 每购买一个 IU 或升级两次 IPB 后尝试所有未完成的普通挑战，1min 内未通过则放弃
+ *  - 每无限 5 次尝试下一个 IC，IC 策略和无限的等待策略相同
+ *  - 不等复制品
+ */
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const decMod = await import(pathToFileURL(path.join(ROOT, "js", "technical", "break_eternity.js")).href);
+const Decimal = decMod.default || decMod;
+const LAYER_FILES = ["core.js", "ui-text.js", "side.js", "row1.js", "row2.js", "row3.js"];
+
+const layers = {};
+let playerRef = null;
+const sandbox = {
+  Decimal, console, Math, Number, Object, Array, JSON, String, Boolean, Date,
+  addLayer(id, def) { layers[id] = def; }, layers, tmp: {}, player: null,
+  getStartPoints() { return new Decimal(10); },
+  getBuyableAmount(layer, id) {
+    const l = playerRef[layer];
+    return l && l.buyables ? l.buyables[id] : undefined;
+  },
+  setBuyableAmount(layer, id, amt) {
+    const l = playerRef[layer];
+    if (l && l.buyables) l.buyables[id] = amt;
+  },
+  addBuyables(layer, id, amt) {
+    const l = playerRef[layer];
+    if (l && l.buyables) l.buyables[id] = l.buyables[id].add(amt);
+  },
+  updateBuyableTemp() {},
+  buyMaxBuyable(layer, id) {
+    const b = layers[layer] && layers[layer].buyables && layers[layer].buyables[id];
+    if (b && typeof b.buyMax === "function") b.buyMax();
+  },
+  hasUpgrade(layer, id) {
+    const l = playerRef[layer];
+    return !!l && Array.isArray(l.upgrades) &&
+      (l.upgrades.includes(Number(id)) || l.upgrades.includes(String(id)));
+  },
+  hasChallenge(layer, id) {
+    const l = playerRef[layer];
+    return !!(l && l.challenges && (l.challenges[Number(id)] || 0) > 0);
+  },
+  inChallenge(layer, id) {
+    const l = playerRef[layer];
+    return !!(l && l.activeChallenge === Number(id));
+  },
+  hasMilestone(layer, id) {
+    const l = playerRef[layer];
+    if (!l || !l.milestones) return false;
+    return l.milestones.includes(Number(id)) || l.milestones.includes(String(id));
+  },
+  format(x) { return String(x); }, formatWhole(x) { return String(x); },
+  Vue: { set(obj, key, val) { obj[key] = val; } },
+  layerDataReset(layer, keep = []) {
+    const p = playerRef[layer]; const def = layers[layer];
+    if (!p) return;
+    const saved = { unlocked: p.unlocked };
+    for (const k of keep) if (p[k] !== undefined) saved[k] = p[k];
+    for (const key of ["buyables", "clickables", "challenges", "grid"]) {
+      if (p[key] !== undefined) p[key] = {};
+    }
+    const st = (typeof def.startData === "function") ? (def.startData() || {}) : {};
+    for (const k in st) p[k] = st[k] instanceof Decimal ? new Decimal(st[k]) : st[k];
+    if (def.buyables) {
+      p.buyables = p.buyables || {};
+      for (const b in def.buyables) if (p.buyables[b] === undefined) p.buyables[b] = new Decimal(0);
+    }
+    if (def.clickables) {
+      p.clickables = p.clickables || {};
+      for (const c in def.clickables) if (p.clickables[c] === undefined) p.clickables[c] = 0;
+    }
+    if (def.challenges) {
+      p.challenges = p.challenges || {};
+      for (const c in def.challenges) if (p.challenges[c] === undefined) p.challenges[c] = 0;
+    }
+    p.upgrades = []; p.milestones = []; p.achievements = [];
+    for (const k in saved) p[k] = saved[k];
+  },
+  addPoints(layer, gain) {
+    const l = playerRef[layer]; if (!l) return;
+    l.points = l.points.add(gain).max(0);
+    if (l.best) l.best = l.best.max(l.points);
+    if (l.total) l.total = l.total.add(gain);
+  },
+  // 引擎 game.js:175 的 doReset：onPrestige（重置范围）+ addPoints（IP 入账）
+  doReset(layer, force = false) {
+    const def = layers[layer];
+    if (!def || (def.type || "none") === "none") return;
+    if (!force) {
+      if (def.canReset && !def.canReset.call(def)) return;
+      const baseAmount = def.baseAmount ? def.baseAmount.call(def) : new Decimal(0);
+      const requires = def.requires !== undefined ? new Decimal(def.requires) : new Decimal(0);
+      if (baseAmount.lt(requires)) return;
+      const gain = def.getResetGain ? def.getResetGain.call(def) : new Decimal(1);
+      const nextAt = def.getNextAt ? def.getNextAt.call(def, false) : new Decimal(1);
+      if (baseAmount.lt(nextAt)) return;
+      if (def.onPrestige) def.onPrestige.call(def, gain);
+      sandbox.addPoints(layer, gain);
+    }
+    if (def.resetsNothing) return;
+  },
+};
+
+vm.createContext(sandbox);
+for (const f of LAYER_FILES) {
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "js", "layers", f), "utf8"), sandbox, { filename: f });
+}
+
+function newPlayer() {
+  const p = { points: new Decimal(10), timePlayed: 0, maxPoints: new Decimal(0),
+    adiAmFree: false, adiIdFree: false, adiTbKeepAM: false };
+  playerRef = p; sandbox.player = p;
+  for (const id in layers) {
+    const def = layers[id];
+    if (typeof def.startData !== "function") continue;
+    const d = def.startData() || {};
+    if (def.buyables) { d.buyables = d.buyables || {}; for (const b in def.buyables) if (d.buyables[b] === undefined) d.buyables[b] = new Decimal(0); }
+    if (def.clickables) { d.clickables = d.clickables || {}; for (const c in def.clickables) if (d.clickables[c] === undefined) d.clickables[c] = 0; }
+    if (def.upgrades) d.upgrades = d.upgrades || [];
+    if (def.challenges) { d.challenges = d.challenges || {}; for (const c in def.challenges) if (d.challenges[c] === undefined) d.challenges[c] = 0; if (d.activeChallenge === undefined) d.activeChallenge = null; }
+    if (def.milestones) d.milestones = d.milestones || [];
+    p[id] = d;
+  }
+  return p;
+}
+const p = newPlayer();
+const gameLayers = Object.keys(layers).filter(id => !id.startsWith("tree"));
+
+// ---------- 工具 ----------
+const S = sandbox;
+const DT = 0.2;
+const MAX_T = Number(process.argv[2] || 86400);
+const log10 = x => {
+  const d = (x && typeof x.lte === "function") ? x : new Decimal(x || 0);
+  return d.lte(0) ? 0 : d.log10().toNumber();
+};
+const ev = [];
+function mark(name, t, detail) {
+  ev.push({ t, name, detail });
+  console.log("[" + fmtT(t) + "] " + name + (detail ? "  " + detail : ""));
+}
+function fmtT(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = Math.floor(sec % 60);
+  return (h ? h + "h" : "") + (m || h ? m + "m" : "") + s + "s";
+}
+
+// 挑战定义（type=normal / ic）
+// const 在 vm context 里不会挂到 sandbox 对象上，这里按 core.js 的元数据硬编码
+const CH_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51];
+const IC_IDS = [11, 12, 13, 21, 22, 23, 31, 32];
+// 统一挑战状态：进入 / 完成 / 放弃都走这里，避免普通挑战与 IC 的 chAttempt 互相污染
+let attempt = null;   // { layer, id, n, goal, endT }
+const CH_GOAL = new Decimal("1.79e308");   // ADI_CH_GOAL 是 vm const，取不到，这里硬编码同源值
+function chEnter2(layer, id, n) {
+  const goal = layer === "ic" ? S.ADI_icGoal(n) : CH_GOAL;
+  p[layer].activeChallenge = id;
+  p[layer].challenges[id] = p[layer].challenges[id] || 0;
+  S.ADI_fullReset();
+  attempt = { layer, id, n, goal, endT: t + 60 };
+}
+function chResolve(passed) {
+  if (!attempt) return;
+  const { layer, id, n } = attempt;
+  if (passed) {
+    p[layer].challenges[id] = (p[layer].challenges[id] || 0) + 1;
+    if (layer === "ic") S.ADI_unlockAuto(100 + n);
+    else S.ADI_unlockAuto(S.ADI_chNum(id));
+  }
+  p[layer].activeChallenge = null;
+  attempt = null;
+  S.ADI_fullReset();
+}
+
+// 购买升级：遍历所有层 upgrades，花对应货币
+function buyUpgrades() {
+  let bought = false;
+  for (const lid of gameLayers) {
+    const def = layers[lid];
+    if (!def.upgrades) continue;
+    for (const id in def.upgrades) {
+      const u = def.upgrades[id];
+      if (typeof u.unlocked === "function" && !u.unlocked.call(def)) continue;
+      if (S.hasUpgrade(lid, id)) continue;
+      const cost = typeof u.cost === "function" ? u.cost.call(def) : u.cost;
+      if (!cost || !cost.lt || !cost.lt(Infinity)) continue;
+      const cur = u.currencyLayer ? p[u.currencyLayer][u.currencyInternalName || "points"] : p[u.currencyInternalName || "points"];
+      if (!cur || cur.lt(cost)) continue;
+      const target = u.currencyLayer ? p[u.currencyLayer] : p;
+      target[u.currencyInternalName || "points"] = cur.sub(cost);
+      p[lid].upgrades.push(Number(id));
+      bought = true;
+      if (lid === "inf") mark("购买 IU" + id, t, "IP=" + fmtNum(p.inf.points));
+    }
+  }
+  return bought;
+}
+function fmtNum(x) {
+  const l = log10(x);
+  return l >= 6 ? "1e" + l.toFixed(1) : x.toNumber().toFixed(2);
+}
+
+// IPB：每花两次买一个（策略里「升级两次 IPB」= 购买两次任意 IPB 后触发挑战尝试）
+function buyIpb() {
+  for (const n of [1, 2, 3]) {
+    if (S.ADI_buyIpb(n)) return n;
+  }
+  return 0;
+}
+
+// ---------- 状态 ----------
+let t = 0;
+let lastSacrifice = -99;
+let lastG = -99, lastTb = -99, lastDb = -99;
+let lastReset = -99;          // 最近一次重置（无限/挑战）后的起点
+let infCount = 0;
+let icIndex = 0;              // 下一个要尝试的 IC（0-based，含放弃的）
+let icDone = 0, icFail = 0;   // IC 通过 / 放弃次数
+let chAttempt = null;         // { endT, layer, id }
+let ipbBuys = 0;
+let autoStage = 0;            // 0=未开自动, 1=G, 2=G+TB, 3=G+TB+DB
+let autoStageStart = -99;
+let lastAutoProgress = -99;   // 最近一次自动 G/TB/DB 买成功
+let lastInfProgress = -99;    // 最近一次手动买到新 G/TB/DB
+let e300Marked = false;
+const milestones = {};
+
+function progressBought() {
+  // 检查 G/TB/DB 次数是否增加（用上一 tick 的快照对比）
+  const now = [S.ADI_pcs("a", 33), S.ADI_pcs("a", 34), S.ADI_pcs("a", 32)];
+  const changed = now.some((v, i) => !v.eq(prevReset[i]));
+  if (changed) { lastInfProgress = t; lastAutoProgress = t; prevReset = now.map(v => new Decimal(v)); }
+  return changed;
+}
+let prevReset = [S.ADI_pcs("a", 33), S.ADI_pcs("a", 34), S.ADI_pcs("a", 32)];
+
+function setAuto(id, on) {
+  if (!S.ADI_autoOwned(id)) return false;
+  const active = S.ADI_autoActive(id);
+  if (active !== on) S.ADI_toggleAuto(id);
+  return true;
+}
+
+// 主循环
+while (t < MAX_T) {
+  // 每 tick 产资源
+  const gen = typeof S.ADI_pointGen === "function" ? S.ADI_pointGen() : new Decimal(0);
+  p.points = p.points.add(gen.times(DT));
+  p.maxPoints = p.maxPoints.max(p.points);
+  p.timePlayed += DT;
+
+  // 挑战进行中：只跑产量 + 买满，不重置/不无限/不尝试新挑战
+  const inCh = p.ch.activeChallenge !== null || p.ic.activeChallenge !== null;
+
+  // 每 0.2s 按一次最大
+  S.ADI_buyMaxAll();
+
+  // 献祭：每隔 5s 看一眼，仅在当前 DSMult = 1（未献祭过）时才按
+  if (!inCh && t - lastSacrifice >= 5 && S.ADI_dsMult().eq(1) && S.ADI_canSacrifice()) {
+    S.ADI_doSacrifice(); lastSacrifice = t;
+  }
+
+  // 优先购买 G > TB > DB（挑战中也买，只要买得起）
+  let gOTB = 0;
+  while (S.ADI_canBuyG() && gOTB++ < 20) S.ADI_buyG();
+  let tbOTB = 0;
+  while (S.ADI_canBuyTB() && tbOTB++ < 20) S.ADI_buyTB();
+  let dbOTB = 0;
+  while (S.ADI_canBuyDB() && dbOTB++ < 20) S.ADI_buyDB();
+  progressBought();
+
+  // 能购买升级时立刻购买
+  const boughtIU = buyUpgrades();
+  const boughtIpb = buyIpb();
+  if (boughtIpb) { ipbBuys++; }
+
+  // e300 后自动策略
+  if (!e300Marked && log10(p.points) >= 300) {
+    e300Marked = true; mark("首次达到 1e300 反物质", t, "");
+    autoStage = 1; autoStageStart = t; lastAutoProgress = t;
+    setAuto(11, true);
+  }
+  if (e300Marked && autoStage < 3) {
+    if (t - lastAutoProgress >= 60) {
+      if (autoStage === 1) { setAuto(12, true); autoStage = 2; mark("自动G 1min无进展 → 开自动TB", t, ""); }
+      else if (autoStage === 2) { setAuto(10, true); autoStage = 3; mark("自动G+TB 1min无进展 → 开自动DB", t, ""); }
+      lastAutoProgress = t;
+    }
+  }
+
+  // 每购买一个 IU 或升级两次 IPB 后，尝试所有未完成普通挑战（1min 内未通过放弃）
+  if ((boughtIU || ipbBuys >= 2) && !inCh && !attempt) {
+    ipbBuys = 0;
+    // 所有未完成的普通挑战依次尝试（这里每次触发一个，完成后下一次触发继续找下一个）
+    const next = CH_IDS.find(id => !(p.ch.challenges[id] > 0));
+    if (next !== undefined) {
+      const n = S.ADI_chNum(next);
+      chEnter2("ch", next, n);
+      mark("尝试普通挑战 C" + n, t, "");
+    }
+  }
+
+  // 挑战进行中：目标达成即完成，1min 放弃（普通 / IC 统一）
+  if (attempt && p.points.gte(attempt.goal)) {
+    const isIC = attempt.layer === "ic";
+    const n = attempt.n;
+    chResolve(true);
+    if (isIC) { icIndex++; icDone++; mark("通过 IC" + n, t, ""); }
+    else mark("通过 C" + n, t, "");
+  } else if (attempt && t >= attempt.endT) {
+    const isIC = attempt.layer === "ic";
+    const n = attempt.n;
+    chResolve(false);
+    if (isIC) { icIndex++; icFail++; mark("放弃 IC" + n, t, "1min 未达标"); }
+    else mark("放弃 C" + n, t, "1min 未达标");
+  }
+
+  // 无限策略：可以无限后，1min 内没买到新 G/TB/DB 再无限
+  // inCh 要在挑战 resolve 之后重算（上面刚退出挑战时本 tick 就可以继续推进）
+  const inChNow = p.ch.activeChallenge !== null || p.ic.activeChallenge !== null;
+  if (!inChNow && S.ADI_canInf() && !attempt) {
+    if (t - lastReset === 0) lastInfProgress = t;
+    if (t - lastInfProgress >= 60) {
+      S.ADI_doInfReset();
+      infCount++;
+      mark("无限重置 #" + infCount, t, "IP=" + fmtNum(p.inf.points));
+      lastReset = t; lastInfProgress = t;
+      prevReset = [S.ADI_pcs("a", 33), S.ADI_pcs("a", 34), S.ADI_pcs("a", 32)];
+      // 每无限 5 次尝试下一个 IC（策略同无限：等待 1min）
+      if (infCount % 5 === 0 && icIndex < IC_IDS.length) {
+        const n = icIndex + 1;
+        chEnter2("ic", IC_IDS[icIndex], n);
+        mark("尝试 IC" + n, t, "");
+      }
+    }
+  }
+
+  // 层 update（含 A0D 自产、ID 产物、复制品等；不等复制品=不主动买 Rep）
+  for (const lid of gameLayers) {
+    const def = layers[lid];
+    if (typeof def.update === "function" && lid !== "inf") def.update(DT);
+  }
+
+  // NaN 检查
+  if (p.points.isNaN && p.points.isNaN()) { mark("NaN 出现", t, "中止"); break; }
+
+  // 里程碑日志
+  for (const [name, cond] of [
+    ["首次 DB", () => S.ADI_pcs("a", 32).gte(1)],
+    ["首次 TB", () => S.ADI_pcs("a", 34).gte(1)],
+    ["首次 G",  () => S.ADI_pcs("a", 33).gte(1)],
+    ["首次 IU", () => p.inf.upgrades.length > 0],
+    ["首次 IPB", () => S.ADI_pcs("inf", 11).add(S.ADI_pcs("inf", 12)).add(S.ADI_pcs("inf", 13)).gte(1)],
+    ["1e308 AM", () => log10(p.points) >= 308],
+  ]) {
+    if (!milestones[name] && cond()) { milestones[name] = t; mark(name, t, ""); }
+  }
+
+  t += DT;
+  if (Math.floor(t / 600) > Math.floor((t - DT) / 600)) {
+    console.log("  ...t=" + fmtT(t) + " AM≈1e" + log10(p.points.max(1)).toFixed(1) +
+      " IP=" + fmtNum(p.inf.points) + " DB=" + S.ADI_pcs("a", 32) + " TB=" + S.ADI_pcs("a", 34) +
+      " G=" + S.ADI_pcs("a", 33) + " 无限=" + infCount);
+  }
+}
+
+console.log("\n===== 流程时长汇总 =====");
+for (const [name, tt] of Object.entries(milestones)) console.log(name + ": " + fmtT(tt));
+console.log("总模拟时长: " + fmtT(t) + "；无限次数: " + infCount + "；IC 通过: " + icDone + "；IC 放弃: " + icFail);

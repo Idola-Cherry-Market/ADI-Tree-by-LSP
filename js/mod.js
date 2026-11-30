@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.107",
+	num: "0.1.108",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.108</h3><br>
+	新增策略流程模拟工具 tools/sim_strategy.mjs（不改玩法数值）。<br><br>
 	<h3>v0.1.107</h3><br>
 	条件效果写法统一：ADI_puHas 改走原生 hasUpgrade；IU3.3 的 update 守卫改走 ADI_iuOn（修复 C13C 绕过）。<br><br>
 	<h3>v0.1.106</h3><br>
