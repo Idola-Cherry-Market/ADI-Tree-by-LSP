@@ -4711,11 +4711,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.118",
+	num: "0.1.119",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.119</h3><br>
+	UI 文案：NG 主页只留 NG 点（本层色放大）与重置按钮下方一句说明，删除其余文案；自动化主页删解锁数与解锁说明，自动化说明页补两句总述；复制品说明页标题去「花 IP」（纯文案）。<br><br>
 	<h3>v0.1.118</h3><br>
 	UI 文案：IPB1.1 按钮显示加成后 DBBase、IPB1.2 显示 AD MultpP；说明页补 ID 的 Startcost/Basecost/Basescale、删 IPB 小标题；复制品主页精简为三句（数量与 ID 倍率放大并上本层色）、两个 Buyable tooltip 只留有效购买数；无限挑战主页删目标文案（纯文案）。<br><br>
 	<h3>v0.1.117</h3><br>
@@ -8270,6 +8272,9 @@ function ADI_ui_text_stat() {
 function ADI_ui_text_auto() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
+			"自动化（Auto）：",
+			"自动化一但解锁就永远不会重置。",
+			"",
 			"执行频率：",
 			"　维度 / Tkspd：每帧买满到买不起为止",
 			"　重置类 / DS / ID：每 0.05 秒一轮；单轮每种上限 1000 次",
@@ -8506,7 +8511,7 @@ function ADI_ui_text_rep() {
 			"每 interval 秒：Rep = Rep × 复制能力",
 			"Rep倍率 = (lg(10+Rep))^3",
 			"",
-			"复制品升级（花 IP）：",
+			"复制品升级：",
 			"RepU1 间隔：cost = 10^(70 + 16×pcs + (pcs÷7)^2)",
 			"RepU2 能力：cost = 10^(70 + 8×pcs + 0.2×(pcs÷7)^1.5)",
 			"IC6C： effpcs 固定 = 10",
@@ -8668,10 +8673,7 @@ addLayer("auto", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					let n = 0
-					for (let i = 1; i <= 14; i++) if (ADI_autoOwned(i)) n++
-					for (let i = 101; i <= 108; i++) if (ADI_autoOwned(i)) n++
-					return '<div class="side-note"><h2>自动化</h2>已解锁 ' + n + ' / 22（NG 不重置）</div>'
+					return '<div class="side-note"><h2>自动化</h2></div>'
 				}],
 				"blank",
 				// 排版（YG 2026-11-29）：行1 Tickspeed + A1D–A4D；行2 A5D–A8D
@@ -8684,10 +8686,6 @@ addLayer("auto", {
 				// 被动 IP + I1D–I8D 两行：行1 被动IP + I1D–I4D；行2 I5D–I8D
 				["row", [["clickable", 51], ["clickable", 62], ["clickable", 63], ["clickable", 71], ["clickable", 72]]],
 				["row", [["clickable", 73], ["clickable", 81], ["clickable", 82], ["clickable", 83]]],
-				"blank",
-				["display-text", function () {
-					return '<div class="side-note"><i>完成 C1–C13 / IC1–IC8 解锁对应自动化；解锁永久保留，挑战倍率奖励 NG 后失效。</i></div>'
-				}],
 			],
 		},
 		"说明": {
@@ -8752,45 +8750,17 @@ addLayer("ng", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>新游戏</h2></div>'
-				}],
-				"blank",
-				["display-text", function () {
+					const color = layers.ng.color   // 本层级颜色（白）
 					return '<div class="side-note">' +
-						"<b>NG 点：" + formatWhole(ADI_ngPoints()) + "</b><br>" +
-						"每次 NG 重置 +" + formatWhole(ADI_NG_GAIN) + " 个<br>" +
-						"<i>NG 点是里程碑的解锁条件（见下方里程碑）</i>" +
+						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" + formatWhole(ADI_ngPoints()) + "</b> NG点" +
 						"</div>"
 				}],
 				"blank",
 				"prestige-button",
-				"blank",
 				["display-text", function () {
-					const need = ADI_ngRequiredPUs()
-					const have = ADI_ngPurchasedPUs()
-					const miss = ADI_ngMissingPUs()
-					const names = []
-					for (let i = 0; i < miss.length; i++) names.push(ADI_puDisplayName(miss[i]))
-					return '<div class="side-note"><b>NG 重置需求</b>：已购买 PU ' + formatWhole(have) +
-						" / 需要 " + formatWhole(need) +
-						(ADI_canNG() ? "　<b>条件已满足</b>" : "　条件未满足") + "<br>" +
-						"<i>每次 NG 后，需求会加上本次新解锁的 PU 数量。</i>" +
-						(names.length ? "<br>还差：" + names.join(" / ") : "") +
-						"</div>"
+					return '<div class="side-note">NG重置绝大多数层级，只有侧边栏保留。</div>'
 				}],
 				"blank",
-				["display-text", function () {
-					return '<div class="side-note">' +
-						"<b>重置</b>：反物质（AM）/ 挑战（C）/ 无限（I）/ 复制品（Rep）/ 无限挑战（IC）/ 自动化（Auto）<br>" +
-						"<b>保留</b>：统计（Stat）/ 永久升级（PU）/ 新游戏（NG）<br>" +
-						"— 具体保留：游玩时间、历史最高反物质、已买的 PU、NG 点<br>" +
-						"重置后反物质归 0，下一 tick 由保底补回 1 个 A1D 的价钱。" +
-						"</div>"
-				}],
-				"blank",
-				["display-text", function () {
-					return '<div class="side-note"><h3>NG 里程碑</h3></div>'
-				}],
 				// 注意：tabFormat 里"无数据的组件"要写成裸字符串（如 "blank"），
 				// 写成 ["milestones"] 会被 column 当成"长度为 1 的数组"→ 什么都不渲染
 				"milestones",
