@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.1.104）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.1.105）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core.js`；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -126,7 +126,7 @@
 | C4 | MultpP^0.75 | MultpP +0.1 + 自动 A4D |
 | C5 | costPcs ×1.25 | Basecost ×0.95 + 自动 A5D |
 | C6 | A7D/A8D 倍率 ×0；DB/星系改吃 A6D 且价格 ×2 | DB/TB/G Basecost ×0.95 + 自动 A6D |
-| C7 | 奇数维度数量^(0.75/效果数) ×0.5 | ×(lg(100+AD数量))^2 + 自动 A7D |
+| C7 | 奇数维度数量^(0.75/效果数) ×0.5 | ×`(Π(n=0..8) log10(100+AnD数量))^0.5` + 自动 A7D；A0D 倍率照旧调用该因子（整体再 ^0.5 → 实际 ^0.25） |
 | C8 | DB/星系失效；献祭倍率相乘且重置所有维度（A1D–A8D 购买次数 + 生产累积全清，Tkspd/DB/G 不动） | 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D |
 | C9 | Ts 有效数 ×0.5（不取整） | Ts MultpP +0.01 + 自动 Ts |
 | C10 | DB 效果失效；AD 价格 ÷ DBMult^2 | DB 保留当前反物质 + 自动 DB |

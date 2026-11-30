@@ -40,7 +40,7 @@
  *   C4  [03] ADL_ch4Base（8 个 ADL_A<n>Dmult 共用）
  *   C5  [03] ADL_pricePcs / ADL_A<n>Dcost
  *   C6  [03][06][07] ADL_dimMult / ADL_dbCost / ADL_gCost / ADL_buyDB / ADL_buyG
- *   C7  [03] ADL_effPcs / ADL_dimAmt / ADL_ch7Reward / ADL_totalDimAmt
+ *   C7  [03] ADL_effPcs / ADL_dimAmt / ADL_ch7Reward（A0D–A8D 逐维 log10(100+数量) 叠乘 ^0.5）
  *   C8  [04][06][07] ADL_canSacrifice / ADL_doSacrifice / ADL_canBuyDB / ADL_canBuyG
  *   C9  [03][05] ADL_tsEffPcs / ADL_tsUpgEffect / ADL_autoTick
  *   C10 [06] ADL_ch10CostDiv（÷DBMult²）/ ADL_doDBReset / ADL_autoTick
@@ -435,10 +435,15 @@ function ADL_ch4Base(n) {
 	if (ADL_c(4)) b = b.pow(0.75)
 	return b
 }
-// C7B：×(lg(100 + AD数量))^2
+// C7B：A0D–A8D 各取 log10(100 + 该维数量)，9 项叠乘后再 ^0.5
 function ADL_ch7Reward() {
 	if (!ADL_chDone(7)) return new Decimal(1)
-	return ADL_totalDimAmt().add(100).log10().pow(2)
+	let v = new Decimal(1)
+	for (let i = 0; i <= ADL_DIM_COUNT; i++) {
+		const amt = i === 0 ? ADL_a0Amt() : ADL_dimAmt(i)
+		v = v.times(amt.add(100).log10())
+	}
+	return v.pow(0.5)
 }
 // C13C：偶数反物质维度倍率 ×0
 function ADL_ch13Curse(n) { return (ADL_c(13) && n % 2 === 0) ? new Decimal(0) : new Decimal(1) }
@@ -897,7 +902,7 @@ function ADL_dimAmt(i) {
 	if (i % 2 === 1 && ADL_c(7)) v = v.pow(0.75)
 	return v
 }
-// C7B：所有 A1D–A8D 有效数量总和（= log10(100+AD数量) 的输入）
+// A1D–A8D 有效数量总和（旧 C7B 的输入；v0.1.105 起 C7B 改为逐维叠乘，此函数保留备用）
 function ADL_totalDimAmt() {
 	let t = new Decimal(0)
 	for (let i = 1; i <= ADL_DIM_COUNT; i++) t = t.add(ADL_dimAmt(i))

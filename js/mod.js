@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.104",
+	num: "0.1.105",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.105</h3><br>
+	C7B 改为 A0D–A8D 各取 log10(100+该维数量)，9 项叠乘后 ^0.5，对所有反物质维度生效。<br><br>
 	<h3>v0.1.104</h3><br>
 	按新草稿重写 C / 无限 / 复制品 / 无限挑战四页说明；统计页说明清空，Auto 说明只留执行频率。<br><br>
 	<h3>v0.1.103</h3><br>
