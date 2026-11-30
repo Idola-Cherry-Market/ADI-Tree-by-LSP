@@ -11,26 +11,26 @@
  */
 
 // 维度按钮：id = 11/12/13/14（第 1 行）+ 21/22/23/24（第 2 行）
-const ADL_DIM_BUYABLES = {}
+const ADI_DIM_BUYABLES = {}
 for (let i = 1; i <= 8; i++) {
 	const dim = i
 	const id = i <= 4 ? 10 + i : 20 + (i - 4)
-	ADL_DIM_BUYABLES[id] = {
+	ADI_DIM_BUYABLES[id] = {
 		title: "第" + dim + "反物质维度",
 		tooltip: function () {
 			const to = dim === 1 ? "反物质" : "A" + (dim - 1) + "D"
-			return "A" + dim + "D：生产 " + to + " · 已购 " + formatWhole(ADL_pcs("a", id)) + " 次"
+			return "A" + dim + "D：生产 " + to + " · 已购 " + formatWhole(ADI_pcs("a", id)) + " 次"
 		},
-		cost: function () { return ADL_dimCost(dim) },
-		canAfford: function () { return ADL_canBuyDim(dim) },
-		buy: function () { ADL_buyDim(dim) },
-		buyMax: function () { ADL_buyMaxDim(dim) },
+		cost: function () { return ADI_dimCost(dim) },
+		canAfford: function () { return ADI_canBuyDim(dim) },
+		buy: function () { ADI_buyDim(dim) },
+		buyMax: function () { ADI_buyMaxDim(dim) },
 		display: function () {
-			const cost = ADL_displayDimCost(dim)
-			return "数量 " + format(ADL_dimAmt(dim)) +
-				"\n倍率 ×" + format(ADL_dimMult(dim)) +
-				"\n产量 " + format(ADL_dimProd(dim)) + "/s" +
-				"\n价格 " + (cost === null ? "待定" : format(cost)) + (ADL_amFreeBuy() ? "（下一级价格，免费）" : "")
+			const cost = ADI_displayDimCost(dim)
+			return "数量 " + format(ADI_dimAmt(dim)) +
+				"\n倍率 ×" + format(ADI_dimMult(dim)) +
+				"\n产量 " + format(ADI_dimProd(dim)) + "/s" +
+				"\n价格 " + (cost === null ? "待定" : format(cost)) + (ADI_amFreeBuy() ? "（下一级价格，免费）" : "")
 		},
 	}
 }
@@ -56,22 +56,22 @@ addLayer("a", {
 		{
 			key: "m",
 			description: "M：一键买满（所有维度 + Tickspeed）",
-			onPress() { ADL_buyMaxAll() },
+			onPress() { ADI_buyMaxAll() },
 		},
 	],
 
-	// 里程碑：反物质超过无限门槛后 AD / Tickspeed 免费购买（数值判定，与 ADL_amFreeBuy 同源；永久不倒退）
+	// 里程碑：反物质超过无限门槛后 AD / Tickspeed 免费购买（数值判定，与 ADI_amFreeBuy 同源；永久不倒退）
 	milestones: {
 		11: {
 			requirementDescription: "反物质 > 1.79e308",
 			effectDescription: "购买 A1D–A8D / Tickspeed 不再消耗反物质（仍需反物质 ≥ 价格才能买）",
 			tooltip: "严格大于门槛才生效；等于门槛时仍照常扣费。免费只免花费，不免价格门槛——反物质不足时按钮照样灰、买满照样停。",
-			done() { return ADL_amFreeBuy() },
+			done() { return ADI_amFreeBuy() },
 		},
 	},
 
 	startData() {
-		// 生产累积存 prod1…prod8；数量不单独存（= 有效购买数 + 生产累积，见 core.js 的 ADL_dimAmt）
+		// 生产累积存 prod1…prod8；数量不单独存（= 有效购买数 + 生产累积，见 core.js 的 ADI_dimAmt）
 		// dsMult = 上一次维度献祭拿到的倍率（初值 1 = 未献祭；0 会让 A8D 停产，见 core.js 注释）
 		// dsCount = 献祭次数（只做统计）
 		const d = { unlocked: true, dsMult: new Decimal(1), dsCount: new Decimal(0),
@@ -83,34 +83,34 @@ addLayer("a", {
 
 	// 维度链生产：A2D→A1D … A8D→A7D（A1D 产反物质走 getPointGen）
 	update(diff) {
-		ADL_trackMaxPoints()     // 历史最高反物质（PU1.2 与统计页用；先记，避免把保底补的钱算进历史）
-		ADL_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
-		ADL_a0Produce(diff)      // A0D 自产：数量 += 数量^0.5 × A0D倍率（PU1.1 解锁后；不吃 Tickspeed）
-		ADL_produceDims(diff)
+		ADI_trackMaxPoints()     // 历史最高反物质（PU1.2 与统计页用；先记，避免把保底补的钱算进历史）
+		ADI_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
+		ADI_a0Produce(diff)      // A0D 自产：数量 += 数量^0.5 × A0D倍率（PU1.1 解锁后；不吃 Tickspeed）
+		ADI_produceDims(diff)
 		player.a.infTimer = (player.a.infTimer || 0) + diff   // 本次无限经过秒数（C3B）
-		ADL_repTick(diff)        // 复制品 tick：每 interval 秒数量 × 复制能力（在 AM 层 update 驱动）
-		ADL_autoTick(diff)       // 自动购买：维度每帧买满 / 重置类每 0.05s 按 G>TB>DB 买满
+		ADI_repTick(diff)        // 复制品 tick：每 interval 秒数量 × 复制能力（在 AM 层 update 驱动）
+		ADI_autoTick(diff)       // 自动购买：维度每帧买满 / 重置类每 0.05s 按 G>TB>DB 买满
 	},
 
-	buyables: Object.assign(ADL_DIM_BUYABLES, {
+	buyables: Object.assign(ADI_DIM_BUYABLES, {
 		// 计数频率：买等级，效果乘在 8 个维度的产量上（价格与每级效果待 YG）
 		31: {
 			title: "Tickspeed 计数频率",
 			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
 			style: { width: "330px" },
 			tooltip: function () {
-				return "A1D–A8D 的产量 × 计数频率 · 已购 " + formatWhole(ADL_tsPcs()) + " 次<br>" +
-					"每买 1 个有效购买数 ×Tkspd_upg_effect = ×" + format(ADL_tsUpgEffect())
+				return "A1D–A8D 的产量 × 计数频率 · 已购 " + formatWhole(ADI_tsPcs()) + " 次<br>" +
+					"每买 1 个有效购买数 ×Tkspd_upg_effect = ×" + format(ADI_tsUpgEffect())
 			},
-			cost: function () { return ADL_tsCost() },
-			canAfford: function () { return ADL_canBuyTs() },
-			buy: function () { ADL_buyTs() },
-			buyMax: function () { ADL_buyMaxTs() },
+			cost: function () { return ADI_tsCost() },
+			canAfford: function () { return ADI_canBuyTs() },
+			buy: function () { ADI_buyTs() },
+			buyMax: function () { ADI_buyMaxTs() },
 			display: function () {
-				return "等级 " + formatWhole(ADL_tsPcs()) +
-					"\n每个有效购买数 ×" + format(ADL_tsUpgEffect()) +
-					"\n当前计数频率 ×" + format(ADL_tsMult()) +
-					"\n价格 " + format(ADL_displayTsCost()) + (ADL_amFreeBuy() ? "（下一级价格，免费）" : "")
+				return "等级 " + formatWhole(ADI_tsPcs()) +
+					"\n每个有效购买数 ×" + format(ADI_tsUpgEffect()) +
+					"\n当前计数频率 ×" + format(ADI_tsMult()) +
+					"\n价格 " + format(ADI_displayTsCost()) + (ADI_amFreeBuy() ? "（下一级价格，免费）" : "")
 			},
 		},
 		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质 / DSMult，换来 DBMult（乘在所有维度倍率上）
@@ -122,21 +122,21 @@ addLayer("a", {
 					"保留 DB / TB / 星系次数<br>" +
 					"增强所有维度<br>" +
 					"DBcost = 2 + 1.25 × costpcs + (0.2 × costpcs)^2<br>" +
-					"已提升 " + formatWhole(ADL_pcs("a", 32)) + " 次"
+					"已提升 " + formatWhole(ADI_pcs("a", 32)) + " 次"
 			},
-			cost: function () { return ADL_dbCost() },
-			canAfford: function () { return ADL_canBuyDB() },
-			buy: function () { ADL_buyDB() },
+			cost: function () { return ADI_dbCost() },
+			canAfford: function () { return ADI_canBuyDB() },
+			buy: function () { ADI_buyDB() },
 			display: function () {
-				return "等级 " + formatWhole(ADL_pcs("a", 32)) +
-					"\n花费 " + format(ADL_dbCost()) + " A8D"
+				return "等级 " + formatWhole(ADI_pcs("a", 32)) +
+					"\n花费 " + format(ADI_dbCost()) + " A8D"
 			},
 		},
 		// 计数频率强化（TB）：NG1 解锁；花 A8D；重置 DB 及 DB 之前的一切；效果加在 Tkspd 有效数量上
 		// 页面位置排在 DB(32) 与星系(33) 之间，所以 id 用 34
 		34: {
 			title: "TB 计数频率强化",
-			unlocked: function () { return ADL_ngMilestone1() },
+			unlocked: function () { return ADI_ngMilestone1() },
 			tooltip: function () {
 				return "解锁：达成「1 NG 点」里程碑<br>" +
 					"花费 A8D；重置 <b>DB 及 DB 之前</b>的一切（维度 / Tkspd / DS / DB 次数 / 反物质）<br>" +
@@ -144,16 +144,16 @@ addLayer("a", {
 					"TBcost = 3 + 2 × costpcs + (0.4 × costpcs)^2<br>" +
 					"第一效果：Tkspd 有效数量 +4 × TB 有效数量<br>" +
 					"第二效果：Tkspd 有效数量 +10 × TB 有效数量^0.75<br>" +
-					"已买 " + formatWhole(ADL_tbPcs()) + " 次<br>" +
-					(ADL_tbKeepAM() ? "<b>里程碑已达成：TB 重置保留反物质</b>" : "里程碑：TB 买满 30 次 → TB 重置保留反物质（" + formatWhole(ADL_tbPcs()) + "/30）")
+					"已买 " + formatWhole(ADI_tbPcs()) + " 次<br>" +
+					(ADI_tbKeepAM() ? "<b>里程碑已达成：TB 重置保留反物质</b>" : "里程碑：TB 买满 30 次 → TB 重置保留反物质（" + formatWhole(ADI_tbPcs()) + "/30）")
 			},
-			cost: function () { return ADL_tbCost() },
-			canAfford: function () { return ADL_canBuyTB() },
-			buy: function () { ADL_buyTB() },
+			cost: function () { return ADI_tbCost() },
+			canAfford: function () { return ADI_canBuyTB() },
+			buy: function () { ADI_buyTB() },
 			display: function () {
-				return "等级 " + formatWhole(ADL_tbPcs()) +
-					"\n总效果 +" + format(ADL_tbEffect()) + " Tkspd有效数" +
-					"\n花费 " + format(ADL_tbCost()) + " A8D"
+				return "等级 " + formatWhole(ADI_tbPcs()) +
+					"\n总效果 +" + format(ADI_tbEffect()) + " Tkspd有效数" +
+					"\n花费 " + format(ADI_tbCost()) + " A8D"
 			},
 		},
 		// 星系：买一次重置维度 / Tkspd / DS / DB / TB（反物质保留），提升 Tkspd 的底数
@@ -167,19 +167,19 @@ addLayer("a", {
 					"Tkspd_upg_effect = (1.13 + Geffect1) × Geffect2<br>" +
 					"Tkspd 效果 = Tkspd_upg_effect ^ effpcs<br>" +
 					"Gcost = 4.1 + 4.5 × costpcs + (0.8 × costpcs)^2<br>" +
-					"已有 " + formatWhole(ADL_gPcs()) + " 个星系"
+					"已有 " + formatWhole(ADI_gPcs()) + " 个星系"
 			},
-			cost: function () { return ADL_gCost() },
-			canAfford: function () { return ADL_canBuyG() },
-			buy: function () { ADL_buyG() },
+			cost: function () { return ADI_gCost() },
+			canAfford: function () { return ADI_canBuyG() },
+			buy: function () { ADI_buyG() },
 			display: function () {
-				return "等级 " + formatWhole(ADL_gPcs()) +
-					"\n花费 " + format(ADL_gCost()) + " A8D" 
+				return "等级 " + formatWhole(ADI_gPcs()) +
+					"\n花费 " + format(ADI_gCost()) + " A8D" 
 			},
 		},
 	}),
 
-	// 维度献祭（DS）：清 A1D–A7D 生产累积，换 A8D 倍率（公式见 core.js 的 ADL_dsMultGain）
+	// 维度献祭（DS）：清 A1D–A7D 生产累积，换 A8D 倍率（公式见 core.js 的 ADI_dsMultGain）
 	// 文案只显示「本次倍率 / 当前倍率」；条件不满足时按钮直接不可点（引擎自动置灰）
 	clickables: {
 		// 一键买满：用引擎 buyMaxBuyable 把所有维度 + Tkspd 买到买不起为止
@@ -191,8 +191,8 @@ addLayer("a", {
 			display: function () {
 				return "维度 + Tkspd\n买到买不起"
 			},
-			canClick: function () { return ADL_canBuyMaxAny() },
-			onClick: function () { ADL_buyMaxAll() },
+			canClick: function () { return ADI_canBuyMaxAny() },
+			onClick: function () { ADI_buyMaxAll() },
 		},
 		11: {
 			title: "维度献祭 DS",
@@ -202,11 +202,11 @@ addLayer("a", {
 					"条件：有 A8D 且本次倍率高于当前倍率"
 			},
 			display: function () {
-				return "本次 ×" + format(ADL_dsMultGain()) +
-					"\n当前 ×" + format(ADL_dsMult())
+				return "本次 ×" + format(ADI_dsMultGain()) +
+					"\n当前 ×" + format(ADI_dsMult())
 			},
-			canClick: function () { return ADL_canSacrifice() },
-			onClick: function () { ADL_doSacrifice() },
+			canClick: function () { return ADI_canSacrifice() },
+			onClick: function () { ADI_doSacrifice() },
 		},
 	},
 
@@ -217,22 +217,22 @@ addLayer("a", {
 					return '<div class="side-note">' +
 						"反物质：" + format(player.points) + "<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
-						"维度提升倍率 DBMult：×" + format(ADL_dbMult()) + "<br>" +
-						"献祭倍率 DSMult：×" + format(ADL_dsMult()) + "<br>" +
-						"星系：" + formatWhole(ADL_gPcs()) + " 个" +
+						"维度提升倍率 DBMult：×" + format(ADI_dbMult()) + "<br>" +
+						"献祭倍率 DSMult：×" + format(ADI_dsMult()) + "<br>" +
+						"星系：" + formatWhole(ADI_gPcs()) + " 个" +
 						// 只有开了测试倍速才显示，平时不占地方
-						(ADL_devSpeed() !== 1 ? "<br><b>测试倍速：×" + format(ADL_devSpeed()) + "</b>" : "") +
+						(ADI_devSpeed() !== 1 ? "<br><b>测试倍速：×" + format(ADI_devSpeed()) + "</b>" : "") +
 						"</div>"
 				}],
 				"blank",
 				// A0D 显示块（PU1.1 解锁后显示数量/倍率）在左，Tickspeed 按钮居中，右侧一键买满
 				["row", [
 					["display-text", function () {
-						if (!ADL_a0Unlocked()) return '<div class="side-note" style="width:120px;text-align:center;color:#888">A0D<br>PU1.1 解锁</div>'
+						if (!ADI_a0Unlocked()) return '<div class="side-note" style="width:120px;text-align:center;color:#888">A0D<br>PU1.1 解锁</div>'
 						return '<div class="side-note" style="width:120px;text-align:center">' +
 							"<b>A0D 第零维度</b><br>" +
-							"数量 " + format(ADL_a0Amt()) + "<br>" +
-							"倍率 ×" + format(ADL_a0Mult()) + "<br>" +
+							"数量 " + format(ADI_a0Amt()) + "<br>" +
+							"倍率 ×" + format(ADI_a0Mult()) + "<br>" +
 							"<i>自产，不吃 Ts</i></div>"
 					}],
 					["buyable", 31],
@@ -251,7 +251,7 @@ addLayer("a", {
 		},
 		"说明": {
 			content: [
-				["display-text", function () { return ADL_ui_text_a() }],
+				["display-text", function () { return ADI_ui_text_a() }],
 			],
 		},
 	},
@@ -274,14 +274,14 @@ addLayer("ch", {
 		return { unlocked: true }
 	},
 
-	challenges: ADL_CHALLENGES,
+	challenges: ADI_CHALLENGES,
 
 	tabFormat: {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note">已完成 <b>' + ADL_normalDone() + ' / 13</b>' +
-						(player.ch.activeChallenge ? '　当前：c' + ADL_chNum(player.ch.activeChallenge) : '') +
+					return '<div class="side-note">已完成 <b>' + ADI_normalDone() + ' / 13</b>' +
+						(player.ch.activeChallenge ? '　当前：c' + ADI_chNum(player.ch.activeChallenge) : '') +
 						'</div>'
 				}],
 				"blank",
@@ -290,7 +290,7 @@ addLayer("ch", {
 		},
 		"说明": {
 			content: [
-				["display-text", function () { return ADL_ui_text_ch() }],
+				["display-text", function () { return ADI_ui_text_ch() }],
 			],
 		},
 	},

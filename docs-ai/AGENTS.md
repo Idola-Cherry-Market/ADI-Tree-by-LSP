@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.1.105）
+# AGENTS.md · 常驻速览（v0.1.106）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
 > AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
@@ -35,7 +35,7 @@
 
 | 文件 | 作用 |
 |---|---|
-| `js/layers/core.js` | 常量 + 全部 `ADL_*` 计算函数 + 机制元数据，最先加载 |
+| `js/layers/core.js` | 常量 + 全部 `ADI_*` 计算函数 + 机制元数据，最先加载 |
 | `js/layers/ui-text.js` | 各层「说明」页公式文字 |
 | `js/layers/side.js` | 侧边栏：`stat` / `auto` / `ng` / `pu` |
 | `js/layers/row1.js` / `row2.js` / `row3.js` | 树第 1 行 `a`(AM)/`ch`(C)；第 2 行 `inf`(I)/`rep`(Rep)/`ic`(IC)；第 3 行空 |
@@ -43,13 +43,13 @@
 | `js/mod.js` | `modInfo` / `modFiles` / 版本号 / `getPointGen` / `addedPlayerData` |
 | `test/sim.js`、`tools/build_mobile.py`、`tools/verify.mjs` | 无头模拟 / 单文件版构建 / 浏览器冒烟 |
 
-7 个层是 `type:"none"`（引擎 `doReset` 直接 return，重置都写在 `ADL_doXNxx` 里）；**`ng` 为 `type:"static"`**（NG 点 = 原生 `player.ng.points`，`resetsNothing: true`，范围重置挂 `ng.onPrestige`）；**`inf` 为 `type:"normal"`**（原生 prestige-button → `doReset("inf")`，范围在 `ADL_onInfPrestige()`，IP 由引擎 `addPoints` 入账）。
+7 个层是 `type:"none"`（引擎 `doReset` 直接 return，重置都写在 `ADI_doXNxx` 里）；**`ng` 为 `type:"static"`**（NG 点 = 原生 `player.ng.points`，`resetsNothing: true`，范围重置挂 `ng.onPrestige`）；**`inf` 为 `type:"normal"`**（原生 prestige-button → `doReset("inf")`，范围在 `ADI_onInfPrestige()`，IP 由引擎 `addPoints` 入账）。
 
 ## 3. 四类数量口径（写任何公式前必读）
 
-`pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADL_effPcs` = pcs + 增益）；`pricePcs` 只给价格（`ADL_pricePcs` = pcs − 减项）；`amt` 只给生产（各层自存字段）。
+`pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADI_effPcs` = pcs + 增益）；`pricePcs` 只给价格（`ADI_pricePcs` = pcs − 减项）；`amt` 只给生产（各层自存字段）。
 
-变化项直接写在 `ADL_effPcs` / `ADL_pricePcs` 函数体里，不再包子函数；三段顺序固定：**加减 → 乘除 → 乘方**。有底数的幂（含常量/函数/变量指数）归乘除；属于某加数内部的幂归加减；乘方步只放"无底数、作用于整体结果"的幂——**本项目暂无，乘方步全空**。公式必须标口径，禁写裸「数量」。
+变化项直接写在 `ADI_effPcs` / `ADI_pricePcs` 函数体里，不再包子函数；三段顺序固定：**加减 → 乘除 → 乘方**。有底数的幂（含常量/函数/变量指数）归乘除；属于某加数内部的幂归加减；乘方步只放"无底数、作用于整体结果"的幂——**本项目暂无，乘方步全空**。公式必须标口径，禁写裸「数量」。
 
 ## 4. 当前阻塞（等 YG）
 
@@ -57,11 +57,11 @@ PU1.2 的价格与效果；NG 1 点之后的里程碑档位。
 
 ## 5. 高频坑（完整 22 条见 git 历史 `git show v0.1.73:docs-ai/HANDOFF.md`）
 
-1. `modFiles` 漏 `tree.js` → `layoutInfo is not defined`，整页白屏；core 靠后会 `ADL_* is not defined`。
+1. `modFiles` 漏 `tree.js` → `layoutInfo is not defined`，整页白屏；core 靠后会 `ADI_* is not defined`。
 2. `tabFormat` 每页必须 `{ content: [...] }`，裸数组会「按钮在、内容空」。
 3. 无数据组件必须写**裸字符串** `"milestones"`；写成 `["milestones"]` 静默不渲染也不报错。
 4. 新副作用函数要加进 `mod.js` 的 `doNotCallTheseFunctionsEveryTick`，否则每 tick 被误调。
-5. `index.html` 的 `<head>` 禁任何外链 CSS/JS（白屏）；存储走 `ADL_getItem` / `ADL_setItem`。
+5. `index.html` 的 `<head>` 禁任何外链 CSS/JS（白屏）；存储走 `ADI_getItem` / `ADI_setItem`。
 6. 改了 `index.html` 或层文件必须重跑 `build_mobile.py`，否则手机端还是旧逻辑。
 7. 手改 `pcs` 后必须 `updateBuyableTemp(layer)`；`buyBuyable` / `buyMaxBuyable` 不扣费，循环数学自己写。
 8. `changelog` / `winText` 模板字符串里**禁写反引号**：`node --check` 照样过，只有浏览器关会炸。

@@ -82,7 +82,7 @@ const expression = `(() => {
   o.layerCount = typeof layers !== 'undefined' ? Object.keys(layers).length : -1;
   o.modFiles = typeof modInfo !== 'undefined' ? modInfo.modFiles.length : -1;
   o.uiTextFns = typeof layers !== 'undefined'
-    ? Object.keys(layers).filter(id => typeof window['ADL_ui_text_' + id] === 'function').length : 0;
+    ? Object.keys(layers).filter(id => typeof window['ADI_ui_text_' + id] === 'function').length : 0;
   o.bodyHasVersion = document.body ? document.body.innerText.includes('v${EXPECT_VERSION}') : false;
   o.bodyHead = document.body ? document.body.innerText.replace(/\\s+/g, ' ').trim().slice(0, 120) : '';
   return o;
