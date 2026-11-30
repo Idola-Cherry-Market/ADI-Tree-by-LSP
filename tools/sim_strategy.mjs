@@ -9,6 +9,8 @@
  *  - 能购买升级时立刻购买
  *  - 无限策略：可以无限后，1min 内没买到新的 G/TB/DB 再无限
  *  - e300 反物质后：只打开自动 G；1min 买不了就打开自动 TB；1min 都不能买了打开自动 DB
+ *  - PU 能购买时立刻购买（买够 PU 就 NG；NG1 后 inf / TB / IC 才解锁）
+ *  - NG0 时忽略 TB（未解锁）；无限 / IC 只在 NG≥1 后进行
  *  - 每购买一个 IU 或升级两次 IPB 后尝试所有未完成的普通挑战，1min 内未通过则放弃
  *  - 每无限 5 次尝试下一个 IC，IC 策略和无限的等待策略相同
  *  - 不等复制品
@@ -205,6 +207,7 @@ function buyUpgrades() {
       p[lid].upgrades.push(Number(id));
       bought = true;
       if (lid === "inf") mark("购买 IU" + id, t, "IP=" + fmtNum(p.inf.points));
+      if (lid === "pu") mark("购买 PU" + id, t, "AM=" + fmtNum(p.points));
     }
   }
   return bought;
@@ -283,10 +286,26 @@ while (t < MAX_T) {
   while (S.ADI_canBuyDB() && dbOTB++ < 20) S.ADI_buyDB();
   progressBought();
 
-  // 能购买升级时立刻购买
+  // 能购买升级时立刻购买（含 PU：买够 PU 后才能 NG）
   const boughtIU = buyUpgrades();
   const boughtIpb = buyIpb();
   if (boughtIpb) { ipbBuys++; }
+
+  // NG 策略：买够 PU 就立刻 NG（UG 给「PU 能购买时立刻购买」）。
+  // NG 是 static + resetsNothing，走引擎 doReset("ng") → onPrestige(ADI_doNGReset) + addPoints(+1 NG点)。
+  // NG 后 inf/rep/ic 才显示、TB 解锁、Nerf 生效；NG0 时这些层都不该参与。
+  if (S.ADI_canNG()) {
+    const ngBefore = S.ADI_ngPoints().toNumber();
+    S.doReset("ng");   // 内部调 onPrestige → ADI_doNGReset，再 addPoints(+1 NG点)
+    mark("NG 重置 #" + (ngBefore + 1), t, "NG点=" + S.ADI_ngPoints().toString());
+    lastReset = t; lastInfProgress = t;
+    prevReset = [S.ADI_pcs("a", 33), S.ADI_pcs("a", 34), S.ADI_pcs("a", 32)];
+    // NG 清层后本 tick 不再做无限 / 挑战尝试
+    continue;
+  }
+
+  // 以下高层机制（自动策略 / 无限 / TB / IC）都要 NG≥1 才生效
+  const ngReady = S.ADI_ngMilestone1();
 
   // e300 后自动策略
   if (!e300Marked && log10(p.points) >= 300) {
@@ -294,9 +313,13 @@ while (t < MAX_T) {
     autoStage = 1; autoStageStart = t; lastAutoProgress = t;
     setAuto(11, true);
   }
-  if (e300Marked && autoStage < 3) {
+  if (e300Marked && autoStage < 3 && ngReady) {
     if (t - lastAutoProgress >= 60) {
-      if (autoStage === 1) { setAuto(12, true); autoStage = 2; mark("自动G 1min无进展 → 开自动TB", t, ""); }
+      // NG0 时 TB 未解锁（需 1 NG 点），忽略 TB：1→开 DB（跳过 TB）
+      if (autoStage === 1) {
+        if (S.ADI_autoOwned(12)) { setAuto(12, true); autoStage = 2; mark("自动G 1min无进展 → 开自动TB", t, ""); }
+        else { setAuto(10, true); autoStage = 3; mark("自动G 1min无进展（TB未解锁）→ 开自动DB", t, ""); }
+      }
       else if (autoStage === 2) { setAuto(10, true); autoStage = 3; mark("自动G+TB 1min无进展 → 开自动DB", t, ""); }
       lastAutoProgress = t;
     }
@@ -332,7 +355,7 @@ while (t < MAX_T) {
   // 无限策略：可以无限后，1min 内没买到新 G/TB/DB 再无限
   // inCh 要在挑战 resolve 之后重算（上面刚退出挑战时本 tick 就可以继续推进）
   const inChNow = p.ch.activeChallenge !== null || p.ic.activeChallenge !== null;
-  if (!inChNow && S.ADI_canInf() && !attempt) {
+  if (ngReady && !inChNow && S.ADI_canInf() && !attempt) {
     if (t - lastReset === 0) lastInfProgress = t;
     if (t - lastInfProgress >= 60) {
       S.ADI_doInfReset();
