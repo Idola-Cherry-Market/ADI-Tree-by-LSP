@@ -18,7 +18,7 @@ addLayer("inf", {
 	position: 0,
 	branches: ["rep"],
 	type: "normal",
-	tooltip: "无限 · 重置反物质层，换 IP",
+	tooltip: "无限",
 	resource: "IP",
 	baseResource: "反物质",
 
@@ -354,16 +354,11 @@ addLayer("inf", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>无限</h2></div>'
-				}],
-				"blank",
-				["display-text", function () {
+					const color = layers.inf.color   // 本层级颜色（#c9a34e 土黄）
 					return '<div class="side-note">' +
-						"<b>IP（无限点数）：" + format(ADI_infPoints()) + "</b><br>" +
-						"Infinity Power：" + format(ADI_infPower()) + "（AD 倍率 ×" + format(ADI_powerMult()) + "）<br>" +
-						"无限次数：" + formatWhole(ADI_infTimes()) + "<br>" +
-						"本次无限可得：" + format(ADI_infGain()) + " IP<br>" +
-						"<i>IP 的用途待 YG 给定（目前只累计）</i>" +
+						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" + format(ADI_infPoints()) + "</b> 无限点数<br>" +
+						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" + formatWhole(ADI_infTimes()) + "</b> 无限次数<br>" +
+						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" + format(ADI_infPower()) + "</b> 无限力量，使所有维度的倍率 ×" + format(ADI_powerMult()) +
 						"</div>"
 				}],
 				"blank",
@@ -385,27 +380,6 @@ addLayer("inf", {
 				"upgrades",
 				"blank",
 				"milestones",
-				"blank",
-				["display-text", function () {
-					return '<div class="side-note">' +
-						"<b>重置</b>：反物质层（AM）全部内容 —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB、星系、反物质<br>" +
-						"<b>不重置</b>：挑战（C）/ 无限挑战（IC）/ 永久升级（PU）/ 新游戏（NG）；复制品（Rep）数量与计时清空、等级保留<br>" +
-						"IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))<br>" +
-						"—— NG 点越多，同一次无限拿到的 IP 越少（Nerf1.2）。<br>" +
-						"<b>无限升级 IU</b>：9 个固定价格一次性买断，详见「说明」页与悬停提示；IU2.1 直接加 AD 的 effPcs，IU3.3 每秒自动获得无限次数。<br>" +
-						"<b>无限升级 IPB</b>：IPB1.1 底数 ×(1+0.2×effPcs^0.75)、价格 6^(1+costPcs)；" +
-						"IPB1.2 底数 ×(1+0.15×effPcs)、价格 10^(costPcs²)；IPB1.3 IP gain ×2^effPcs、价格 16^(costPcs^1.1)。<br>" +
-						"<b>无限维度</b>：IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)；" +
-						"IDmult = MultpP^effPcs × Rep因子 × PU0.1倍率（与 AD 同款两项：(1+0.25×该ID effPcs)² × (1+0.1×8ID effPcs总和)，需买 PU0.1）；产量 = amt × IDmult；ID8→…→ID1→Infinity Power（AD 倍率 ×max(1,power)^2.5）。" +
-						"</div>"
-				}],
-				"blank",
-				["display-text", function () {
-					return '<div class="side-note"><b>门槛</b>：当前反物质 ≥ 1.79e308' +
-						(ADI_canInf() ? "　<b>已满足</b>" : "　未满足") + "<br>" +
-						"<i>当前反物质：" + format(player.points) + "</i>" +
-						"</div>"
-				}],
 			],
 		},
 		"说明": {
@@ -426,7 +400,7 @@ addLayer("rep", {
 	position: 1,
 	branches: ["ic"],
 	type: "none",
-	tooltip: "复制品 · 每 interval 秒数量 × 复制能力，ID 倍率 ×(lg(10+Rep))^3",
+	tooltip: "复制品",
 	// "Rep" 三个字母在 100px 圆里贴着边，略缩字号（纯排版）
 	nodeStyle: { "font-size": "30px" },
 
@@ -515,7 +489,7 @@ addLayer("ic", {
 	displayRow: 1,
 	position: 2,
 	type: "none",
-	tooltip: "无限挑战 IC1–IC8 · 目标 1e(308×n²) 反物质",
+	tooltip: "无限挑战",
 
 	// 1 NG 点里程碑后才显示
 	layerShown() { return ADI_ngMilestone1() },

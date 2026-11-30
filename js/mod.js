@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.1.115",
+	num: "0.1.116",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.1.116</h3><br>
+	UI 文案：DB/TB/G tooltip 加有效购买数；8 个层级 tooltip 只留名称；13 个挑战元数据按说明页重写；无限界面顶端改三句、底端清空；无限说明删「买 ID 不扣 IP」（纯文案）。<br><br>
 	<h3>v0.1.115</h3><br>
 	UI 调整：一键买满 / Tickspeed / DS / DB / TB / G 按钮文本加大；顶端只留反物质与产量（反物质用本层级颜色、数字放大）；DB 按钮显示当前倍率（纯文案/样式）。<br><br>
 	<h3>v0.1.114</h3><br>
