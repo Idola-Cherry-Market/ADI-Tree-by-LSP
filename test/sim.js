@@ -19,7 +19,15 @@ const vm = require("vm");
 const root = path.join(__dirname, "..");
 const Decimal = require(path.join(root, "js", "technical", "break_eternity.js"));
 
-const LAYER_FILES = ["core.js", "ui-text.js", "side.js", "row1.js", "row2.js", "row3.js"];
+// 与 js/mod.js 的 modFiles 同序（core-* 全部在 ui-text/side/row*/tree 之前）
+const LAYER_FILES = [
+  "core.js", "core-challenges.js", "core-pu.js", "core-ng.js",
+  "core-a.js", "core-auto.js", "core-inf.js", "core-rep.js", "core-stat.js",
+  "ui-text.js", "side.js", "row1.js", "row2.js", "row3.js",
+];
+// 源码级自检要扫全部 core 文件（原来只有一个 core.js），这里拼成一份
+const CORE_SRC = LAYER_FILES.filter((f) => f.startsWith("core"))
+  .map((f) => fs.readFileSync(path.join(root, "js", "layers", f), "utf8")).join("\n");
 
 const layers = {};
 let playerRef = null;
@@ -211,7 +219,7 @@ if (gameLayers.length === 0) {
 // YG 已取消「变化项不许包函数」的命名禁令，这里不再扫函数名。
 {
   const bad = [];
-  const coreSrc = fs.readFileSync(path.join(root, "js", "layers", "core.js"), "utf8");
+  const coreSrc = CORE_SRC;
   for (const marker of ["第一步：加减", "第二步：乘除", "第三步：乘方"]) {
     if (!coreSrc.includes(marker)) bad.push("core.js:缺三段标记「" + marker + "」");
   }
@@ -750,7 +758,7 @@ if (gameLayers.length === 0) {
   sandbox.doReset("inf");
   if (!sandbox.ADI_infPoints().eq(ipBeforeGate)) fails.push("门槛未达时原生 doReset 不该入账 IP");
   // 无限次数收益函数的三段式结构（后续升级接入点）
-  const coreForTimes = fs.readFileSync(path.join(root, "js", "layers", "core.js"), "utf8");
+  const coreForTimes = CORE_SRC;
   const timesAt = coreForTimes.indexOf("function ADI_infTimesGain()");
   const timesBody = coreForTimes.slice(timesAt, coreForTimes.indexOf("\n}", timesAt));
   for (const marker of ["第一步：加减", "第二步：乘除", "第三步：乘方"]) {

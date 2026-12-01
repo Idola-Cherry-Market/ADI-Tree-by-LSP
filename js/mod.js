@@ -7,10 +7,19 @@ const modInfo = {
 	id: "adi-tree-by-lsp",   // localStorage 存档 key；与旧项目（lsps-adi-tree）完全隔离
 	author: "LSP",
 	pointsName: "反物质",
-	// 加载顺序不能乱：core（常量+函数）→ ui-text（说明页文字）→ side（侧边栏层）
-	// → 按树行 row1/row2/row3 → tree.js 最后
+	// 加载顺序不能乱：core（通用口径）→ 各 core-*（挑战/PU/NG/AM/自动/无限/Rep/调试）
+	// → ui-text（说明页文字）→ side（侧边栏层）→ 按树行 row1/row2/row3 → tree.js 最后。
+	// test/sim.js 的 LAYER_FILES 必须与此同序。
 	modFiles: [
 		"layers/core.js",
+		"layers/core-challenges.js",
+		"layers/core-pu.js",
+		"layers/core-ng.js",
+		"layers/core-a.js",
+		"layers/core-auto.js",
+		"layers/core-inf.js",
+		"layers/core-rep.js",
+		"layers/core-stat.js",
 		"layers/ui-text.js",
 		"layers/side.js",
 		"layers/row1.js",
@@ -27,11 +36,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.3",
+	num: "0.2.4",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.4</h3><br>
+	工程重构（玩法无变化）：core.js 按层拆成 9 个 core-*.js，加载顺序与 sim 自检同步；数值与公式不变。<br><br>
 	<h3>v0.2.3</h3><br>
 	NG2 新 Nerf：Nerf1.3 仅 NG1 生效、NG2 起失效；Nerf2.1 在 NG2 生效——所有 buyable 的效果购买数 ÷(1+0.04×NG点)、价格购买数 ×(1+0.04×NG点)。<br><br>
 	<h3>v0.2.2</h3><br>

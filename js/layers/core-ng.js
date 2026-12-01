@@ -1,0 +1,231 @@
+/* core-ng.js —— 新游戏 NG、NG 里程碑、Nerf1.1 / 1.2 / 1.3 / 2.1
+ * 从 core.js 拆出（2026-12-01，原 @@ [11]）；函数名与数值不变，仅物理位置变化。
+ * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
+ */
+
+// @@ [11] NG / 里程碑 / Nerf @@
+// ============================================================
+// 新游戏 / New Game / NG
+//
+//   收益：每次 NG 重置 **+1 个 NG 点**（ADI_NG_GAIN = 1，不是公式；YG 原话「获得一个NG点」）
+//   重置范围：**只保留** 统计（stat）/ 永久升级（pu）/ 新游戏（ng），
+//             其余所有已注册层（反物质 a、挑战 ch、无限 inf、复制品 rep、无限挑战 ic、自动化 auto）
+//             一律用引擎原生 `layerDataReset` 复原到各自 startData()。
+//   反物质 player.points 不属于任何层数据，单独归 0；下一 tick 由 ADI_antiStall 补回 1 个 A1D 的价钱。
+//   player 根字段（timePlayed / maxPoints）与调试用的 player.devSpeed 不归任何层管 → 天然保留。
+//
+//   NG 点是 ng 层的原生重置资源 player.ng.points（ng 为 type:"static"）：
+//   收益由引擎 doReset("ng") 调 addPoints 入账（game.js:165），范围重置放在 ng.onPrestige；
+//   只有 NG 自己会重置本层，所以 NG 点永不因其它重置减少。
+//   **门槛**：已购买 PU 数 ≥ 需求数；需求按 NG 次数逐档给定（YG 每次指定：第一次 2 / 第二次 4 / 第三次 6 / 第四次 9）。
+// ============================================================
+
+const ADI_NG_GAIN = new Decimal(1)                       // 每次 NG 重置获得的 NG 点
+const ADI_NG_KEEP_LAYERS = ["stat", "pu", "ng", "auto"]          // 只保留这四层
+// NG 门槛逐档由 YG 指定；索引 = 已完成的 NG 次数（当前 NG 点数）。超出表尾则沿用最后一档，直到 YG 给下一档。
+const ADI_NG_REQUIREMENTS = [2, 4, 6, 9]
+
+// NG 点（ng 层原生资源 player.ng.points，初值 0；永不因其它重置减少）
+// 兼容未跑过 fixOldSave 迁移的旧存档：仍读 ngPoints，迁移后该字段会被删掉
+function ADI_ngPoints() {
+	if (!player.ng) return new Decimal(0)
+	if (player.ng.points !== undefined) return new Decimal(player.ng.points)
+	if (player.ng.ngPoints !== undefined) return new Decimal(player.ng.ngPoints)
+	return new Decimal(0)
+}
+
+// 会被 NG 重置清空的层：所有已注册层 − 保留层 − 树页（tree-tab 不是玩法层）
+function ADI_ngResetLayers() {
+	const out = []
+	for (const id in layers) {
+		if (ADI_NG_KEEP_LAYERS.indexOf(id) >= 0) continue
+		if (id.indexOf("tree") === 0) continue
+		out.push(id)
+	}
+	return out
+}
+
+// NG 门槛：**已购买的 PU 数量 ≥ 重置需求数**。
+//   · 需求数初值 = 首次计算时已解锁的 PU 数量（当前 2：PU0.1 / PU0.2）。
+//   · 每次 NG 之后，若新解锁了 PU（NG1 解锁 PU1.1 / PU1.2 共 2 个），
+//     需求数 += 新增的 PU 个数 → 下次 NG 要买到更多 PU。
+//   · 价格待定的 PU 也计入：PU1.1 / PU1.2 解锁后
+//     需求从 2 抬到 4，而它们买不了 → 当前会卡住第二次 NG，等 YG 给价格。
+//   动态枚举而不是写死 id：以后再加 PU 会自动被算进去。
+
+// 当前已解锁的 PU id（**不按价格过滤**，与下面 ADI_puGateIds 的用途区分）
+function ADI_puUnlockedIds() {
+	const out = []
+	const upg = layers.pu && layers.pu.upgrades
+	if (!upg) return out
+	for (const id in upg) {
+		// 引擎 layerSupport 会给 upgrades 对象注入 rows / cols 等非升级属性，必须滤掉
+		if (!/^\d+$/.test(id)) continue
+		const u = upg[id]
+		const visible = (typeof u.unlocked === "function") ? !!u.unlocked() : (u.unlocked !== false)
+		if (visible) out.push(id)
+	}
+	return out
+}
+
+// 已定价的 PU id（工具函数；NG 门槛不再用它，但保留给界面/自检）
+function ADI_puGateIds() {
+	const out = []
+	const ids = ADI_puUnlockedIds()
+	for (let i = 0; i < ids.length; i++) {
+		const u = layers.pu.upgrades[ids[i]]
+		const cost = (typeof u.cost === "function") ? u.cost() : u.cost
+		if (cost === undefined || cost === null) continue
+		if (!isFinite(Number(cost.toString()))) continue     // Infinity = 价格待定
+		out.push(ids[i])
+	}
+	return out
+}
+
+// 重置需求数：按已完成 NG 次数查表（YG 逐档指定），不再按已解锁 PU 数自增。
+// player.ng.puRequirement / seenPUs 保留为旧存档字段，不再参与计算。
+function ADI_ngRequiredPUs() {
+	if (!player.ng) return new Decimal(0)
+	const done = Math.floor(ADI_ngPoints().toNumber())
+	const idx = Math.max(0, Math.min(done, ADI_NG_REQUIREMENTS.length - 1))
+	return new Decimal(ADI_NG_REQUIREMENTS[idx])
+}
+
+// 已购买且已解锁的 PU 数量（待定价 PU 买不了，所以现在最多只有 2）
+function ADI_ngPurchasedPUs() {
+	const ids = ADI_puUnlockedIds()
+	let n = 0
+	for (let i = 0; i < ids.length; i++) if (ADI_puHas(ids[i])) n++
+	return new Decimal(n)
+}
+
+// 还差哪些 PU 没买（界面提示用；空数组 = 门槛已满足）
+function ADI_ngMissingPUs() {
+	const need = ADI_ngRequiredPUs().sub(ADI_ngPurchasedPUs())
+	if (need.lte(0)) return []
+	const out = []
+	const ids = ADI_puUnlockedIds()
+	for (let i = 0; i < ids.length; i++) {
+		if (ADI_puHas(ids[i])) continue
+		out.push(ids[i])
+		if (new Decimal(out.length).gte(need)) break
+	}
+	return out
+}
+
+// NG 门槛：已购买 PU 数 >= 需求数
+function ADI_canNG() {
+	if (!player.ng) return false
+	const need = ADI_ngRequiredPUs()
+	return need.gt(0) && ADI_ngPurchasedPUs().gte(need)
+}
+
+// 执行 NG 的**范围重置**：由 ng 层的 onPrestige 调用（game.js:189-192，在 addPoints 之前）。
+// +1 NG 点由引擎原生 doReset("ng") 在 onPrestige 之后 addPoints 入账，这里只负责清层。
+function ADI_doNGReset() {
+	if (!player.ng) return false
+
+	// 无限次数永不重置：NG 清 inf 层前先存，重置后还原
+	const savedInfTimes = ADI_infTimes()
+
+	// 最高层重置：里程碑锁存标记都清除
+	player.adiAmFree = false
+	player.adiIdFree = false
+	player.adiTbKeepAM = false
+
+	const ids = ADI_ngResetLayers()
+	for (let i = 0; i < ids.length; i++) {
+		layerDataReset(ids[i])
+		// 层数据复原不会清 activeChallenge（引擎只在 rowReset 里清），这里跟着清，避免重置后卡在挑战里
+		if (player[ids[i]] && player[ids[i]].activeChallenge !== undefined) {
+			player[ids[i]].activeChallenge = null
+		}
+	}
+
+	// 还原无限次数（inf 层已被清，直接写回 player.inf）
+	if (player.inf) player.inf.times = savedInfTimes
+
+	player.points = new Decimal(0)     // 反物质归 0（下一 tick 保底补回 1 个 A1D 的价钱）
+	updateBuyableTemp("a")
+
+	return true
+}
+
+// —— NG 里程碑 ——
+// NG 点是里程碑的解锁条件，里程碑决定新内容是否生效；NG 点永不减少 → 里程碑只增不减。
+// 【里程碑 1】1 NG 点：
+//     · 无限（inf）/ 复制品（rep）/ 无限挑战（ic）三个层级开始显示
+//     · Nerf1.1 / Nerf1.2 / Nerf1.3 开始生效（Nerf1.3 只在 NG1 生效，NG2 起失效）
+//     · PU1.1 / PU1.2 开始显示
+// 【里程碑 2】2 NG 点：
+//     · Nerf2.1 开始生效；同时 Nerf1.3 失效（两者互斥）
+const ADI_NG_MILESTONE_1 = new Decimal(1)
+const ADI_NG_MILESTONE_2 = new Decimal(2)
+
+function ADI_ngMilestone1() {
+	return ADI_ngPoints().gte(ADI_NG_MILESTONE_1)
+}
+
+function ADI_ngMilestone2() {
+	return ADI_ngPoints().gte(ADI_NG_MILESTONE_2)
+}
+
+// —— Nerf（削弱）：NG 解锁的反向效果，达成「1 NG 点」里程碑后开始生效 ——
+// 注意：Nerf 编号与 PU 编号是两套东西（Nerf1.1 ≠ PU1.1）。
+
+// Nerf1.1：**AD / Tickspeed 的 Basecost 变大**
+//   AD Basecost'  = Basecost × (5 × 2^序号)^(NG点)，序号 = 维度序号（A1D = 1 … A8D = 8）
+//   Ts Basecost'  = Basecost × 3^(NG点)
+//   未达成里程碑 → ×1（= Nerf 未生效，价格与原来完全一致）
+function ADI_nerf11Mult(i) {
+	if (!ADI_ngMilestone1()) return new Decimal(1)
+
+	// —— 第一步：加减（5 × 2^序号）——
+	let v = new Decimal(0).add(new Decimal(5).times(new Decimal(2).pow(i)))
+
+	// —— 第二步：乘除（底数 v、指数 NG点 —— 有底数的幂归乘除）——
+	v = v.pow(ADI_ngPoints())
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// Tickspeed 的 Nerf1.1 Basecost 倍率：3^(NG点)
+function ADI_nerf11TsMult() {
+	if (!ADI_ngMilestone1()) return new Decimal(1)
+	return new Decimal(3).pow(ADI_ngPoints())
+}
+
+// Nerf1.2：**降低 IP 获取**
+//   IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点^2))
+//   分母越大 → 指数越小 → 一次无限拿到的 IP 越少（这就是"降低"）
+//   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
+//   由无限层使用：ADI_infGain() → 本函数。
+// Nerf1.3：**星系的价格购买数 ×1.11**（仅 NG1 生效）
+//   实现在 ADI_pricePcs：layer=a 且 id=33(星系) → pricePcs ×1.11；条件 NG1 且未达成 NG2。
+//   到 NG2 时因 Nerf2.1 生效，Nerf1.3 不再生效（不叠加）。
+// Nerf2.1：**所有 buyable 的效果购买数 ÷(1+0.04×NG点)、价格购买数 ×(1+0.04×NG点)**
+//   2 NG 点里程碑后生效；实现在 ADI_effPcs / ADI_pricePcs 的乘除段，对所有层 buyable 通用。
+const ADI_INF_IPGainBase = new Decimal(300)      // 分母底数
+const ADI_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母
+
+function ADI_infIPGain() {
+	const am = (player && player.points) ? player.points : new Decimal(0)
+	if (am.lte(0)) return new Decimal(0)
+	// 任何挑战中（普通 / 无限）进行无限重置都不获得 IP；重置本身照常执行。
+	if (ADI_inAnyChallenge()) return new Decimal(0)
+
+	// —— 第一步：加减（分母 = 300 + 20 × NG点^2）——
+	let v = new Decimal(1)
+	const divisor = ADI_INF_IPGainBase.add(ADI_INF_IPGainNGCoef.times(ADI_ngPoints().pow(2)))
+
+	// —— 第二步：乘除（10^指数 —— 有底数 10 → 归乘除；再乘 IPB1.3 效果 2^effPcs）——
+	const exp = am.log10().div(divisor)
+	v = v.times(new Decimal(10).pow(exp).times(ADI_ipb13Effect()))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
