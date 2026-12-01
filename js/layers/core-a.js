@@ -90,7 +90,7 @@ function ADI_A1Dcost(rawPcs) {
 	const a1CostPcs = ADI_pricePcs("a", 11, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_A1D_Startcost.div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A1D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a1CostPcs、Basescale^((a1CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADI_A1D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(1)).pow(a1CostPcs))   // C5B：Basecost ×0.95
@@ -143,7 +143,7 @@ function ADI_A2Dcost(rawPcs) {
 	const a2CostPcs = ADI_pricePcs("a", 12, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_A2D_Startcost.div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A2D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a2CostPcs、Basescale^((a2CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADI_A2D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(2)).pow(a2CostPcs))   // C5B：Basecost ×0.95
@@ -196,7 +196,7 @@ function ADI_A3Dcost(rawPcs) {
 	const a3CostPcs = ADI_pricePcs("a", 13, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_A3D_Startcost.div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A3D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a3CostPcs、Basescale^((a3CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADI_A3D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(3)).pow(a3CostPcs))   // C5B：Basecost ×0.95
@@ -249,7 +249,7 @@ function ADI_A4Dcost(rawPcs) {
 	const a4CostPcs = ADI_pricePcs("a", 14, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_A4D_Startcost.div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A4D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a4CostPcs、Basescale^((a4CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADI_A4D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(4)).pow(a4CostPcs))   // C5B：Basecost ×0.95
@@ -302,7 +302,7 @@ function ADI_A5Dcost(rawPcs) {
 	const a5CostPcs = ADI_pricePcs("a", 21, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_A5D_Startcost.div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A5D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a5CostPcs、Basescale^((a5CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADI_A5D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(5)).pow(a5CostPcs))   // C5B：Basecost ×0.95
@@ -355,7 +355,7 @@ function ADI_A6Dcost(rawPcs) {
 	const a6CostPcs = ADI_pricePcs("a", 22, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_A6D_Startcost.div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A6D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a6CostPcs、Basescale^((a6CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADI_A6D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(6)).pow(a6CostPcs))   // C5B：Basecost ×0.95
@@ -408,7 +408,7 @@ function ADI_A7Dcost(rawPcs) {
 	const a7CostPcs = ADI_pricePcs("a", 23, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_A7D_Startcost.div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A7D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a7CostPcs、Basescale^((a7CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADI_A7D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(7)).pow(a7CostPcs))   // C5B：Basecost ×0.95
@@ -461,7 +461,7 @@ function ADI_A8Dcost(rawPcs) {
 	const a8CostPcs = ADI_pricePcs("a", 24, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_A8D_Startcost.div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A8D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a8CostPcs、Basescale^((a8CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
 	v = v.times(ADI_A8D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(8)).pow(a8CostPcs))   // C5B：Basecost ×0.95
@@ -997,9 +997,9 @@ function ADI_aBuyableIds() {
 }
 
 // a 层重置（DB / 星系 / TB / Ctn 共用）。keepBuyableIds = 要保留次数的 buyable id（1–3 个）。
-// keepCtnPoints：Ctn 重置时 true（CD+res 清零但保留 CP 入账），DB/TB/G 不传（连带清 Ctn 全部）。
-// 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I：高层重置清低层所有内容，
-// 所以 DB/TB/G 走这里都要连带清 Ctn（CP+CD+res），Ctn 自己走这里时只清自己的 CD+res。
+// keepCtnPoints：历史参数，当前所有调用方（DB/TB/G/Ctn）都不传 → 一律连带清 Ctn 全部（CP+CD+res）；
+// Ctn 的 CP 收益由引擎 doReset 在 onPrestige 之后 addPoints 入账，不靠这里保留。
+// 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I：高层重置清低层所有内容。
 // 用引擎原生 layerDataReset 复用旧 buyables 对象（快路径，避免 layOver 深拷贝），再逐个清零不在 keep 里的 id。
 function ADI_resetLayerA(keepBuyableIds, keepAM, keepCtnPoints) {
 	// keep milestones / infTimer / peakDimBoost：C3B 的「本次无限秒数」与 C13B 的「本次无限 DB 峰值」跨普通重置保留；
@@ -1128,7 +1128,7 @@ function ADI_geffect2() {
 // Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2
 function ADI_tsUpgEffect() {
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_pu22Effect()))   // C9B：MultpP +0.01；PU1.2：+0.02×PU数量
+	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_pu22Effect()))   // C9B：MultpP +0.01；PU1.2：+0.005×PU数量
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_geffect2())

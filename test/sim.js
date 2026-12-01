@@ -787,14 +787,35 @@ if (gameLayers.length === 0) {
   p.a.buyables[33] = new Decimal(0);
   p.inf.buyables[21] = new Decimal(0);
 
-  // PU1.2：Tickspeed MultpP +0.02×已购 PU 数量（NG2 买 PU1.2 → 3 个已购 → +0.06）
+  // Nerf2.2：NG2 后所有维度（AD/ID/CD）Startcost ×16 后 ^1.5；NG1 不生效
+  p.ng.points = new Decimal(1);
+  p.a.buyables[11] = new Decimal(0);
+  p.inf.buyables[21] = new Decimal(0);
+  p.ctn.buyables[11] = new Decimal(0);
+  const n22A1 = sandbox.ADI_A1Dcost(), n22ID1 = sandbox.ADI_idCost(1), n22CD1 = sandbox.ADI_cdCost(1);
+  p.ng.points = new Decimal(2);
+  // (S×16)^1.5 / S = 16^1.5 × √S（只有 S=1 时恰好等于 16^1.5）
+  const n22F = new Decimal(16).pow(1.5);
+  if (!sandbox.ADI_A1Dcost().sub(n22A1.times(n22F).times(new Decimal(10).sqrt())).abs().div(n22A1).lt(1e-9)) fails.push("Nerf2.2：A1D 首价应 (10×16)^1.5");
+  if (!sandbox.ADI_idCost(1).sub(n22ID1.times(n22F).times(new Decimal("1e8").sqrt())).abs().div(n22ID1).lt(1e-9)) fails.push("Nerf2.2：ID1 首价应 (1e8×16)^1.5");
+  if (!sandbox.ADI_cdCost(1).sub(n22CD1.times(n22F)).abs().div(n22CD1).lt(1e-9)) fails.push("Nerf2.2：CD1 首价应 (1×16)^1.5");
+  // Tkspd / DB / TB / G 不是维度，不受 Nerf2.2 影响（NG1 与 NG2 首价相同）
+  const n22TsNG2 = sandbox.ADI_tsCost(), n22DbNG2 = sandbox.ADI_dbCost();
+  p.ng.points = new Decimal(1);
+  if (!sandbox.ADI_tsCost().eq(n22TsNG2)) fails.push("Nerf2.2 不该影响 Tickspeed 价格");
+  if (!sandbox.ADI_dbCost().eq(n22DbNG2)) fails.push("Nerf2.2 不该影响 DB 价格");
+  p.ng.points = new Decimal(2);   // 复原 NG2：后续 PU1.2 断言依赖 NG2 已购数
+  p.a.buyables[11] = new Decimal(0);
+  p.inf.buyables[21] = new Decimal(0);
+
+  // PU1.2：Tickspeed MultpP +0.005×已购 PU 数量（NG2 买 PU1.2 → 3 个已购 → +0.015）
   p.pu.upgrades = [11, 12, 22];
   const pu22Effect = sandbox.ADI_pu22Effect();
-  if (!pu22Effect.eq(0.06)) fails.push("PU1.2 加值应为 0.02×3=0.06，实为 " + pu22Effect.toString());
+  if (!pu22Effect.eq(0.015)) fails.push("PU1.2 加值应为 0.005×3=0.015，实为 " + pu22Effect.toString());
   const tsUpgWith = sandbox.ADI_tsUpgEffect();
   p.pu.upgrades = [11, 12];
   const tsUpgWithout = sandbox.ADI_tsUpgEffect();
-  if (!tsUpgWith.sub(tsUpgWithout).sub(0.06).abs().lt(1e-9)) fails.push("PU1.2 应让 Tkspd_upg_effect +0.06");
+  if (!tsUpgWith.sub(tsUpgWithout).sub(0.015).abs().lt(1e-9)) fails.push("PU1.2 应让 Tkspd_upg_effect +0.015");
 
   p.ng.points = new Decimal(0);
 
@@ -862,10 +883,10 @@ if (gameLayers.length === 0) {
   // NG 的**范围重置**会把无限层一起清掉（层级链 NG > I > AM）：IP 归 0
   // 此时需求 4 未满足（PU1.1/1.2 待定价），直接走范围重置函数验范围，不走 doReset 门槛
   p.pu.upgrades = [11, 12];
-  p.inf.times = new Decimal(42);   // 无限次数永不重置
+  p.inf.times = new Decimal(42);
   sandbox.ADI_doNGReset();
   if (!sandbox.ADI_infPoints().eq(0)) fails.push("NG 重置应把 IP 清零，实为 " + sandbox.ADI_infPoints().toString());
-  if (!sandbox.ADI_infTimes().eq(42)) fails.push("NG 重置不该清无限次数（应保留 42），实为 " + sandbox.ADI_infTimes().toString());
+  if (!sandbox.ADI_infTimes().eq(0)) fails.push("NG 重置应清无限次数（不再永久保留），实为 " + sandbox.ADI_infTimes().toString());
   delete p.ch.marker;
   p.ng.points = new Decimal(0);
   p.inf.points = new Decimal(0);
@@ -1945,7 +1966,6 @@ if (gameLayers.length === 0) {
   p.a.buyables[34] = new Decimal(4);   // TB
   p.a.buyables[33] = new Decimal(6);   // G
   p.ctn["res1"] = new Decimal("1e9");
-  const ctnCPBefore = sandbox.ADI_ctnPoints();
   sandbox.ADI_onCtnPrestige();
   if (!p.points.eq(0)) fails.push("Ctn 重置后反物质应归 0");
   if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.dsMult.eq(1)) {
@@ -1954,7 +1974,7 @@ if (gameLayers.length === 0) {
   if (!p.a.buyables[32].eq(2) || !p.a.buyables[34].eq(4) || !p.a.buyables[33].eq(6)) {
     fails.push("Ctn 重置不该清 DB/TB/G（Ctn 在 DB 之下）");
   }
-  if (!sandbox.ADI_ctnPoints().eq(ctnCPBefore)) fails.push("Ctn 重置不该清 CP（收益入账保留）");
+  if (!sandbox.ADI_ctnPoints().eq(0)) fails.push("Ctn 重置应清 CP（本次 gain 由引擎随后入账）");
   if (!p.ctn.buyables[11].eq(0) || !p.ctn.res1.eq(0)) fails.push("Ctn 重置应清 CD 购买数与 4 种资源");
   if (!sandbox.ADI_infPoints().eq("1e50")) fails.push("Ctn 重置不该清 IP");
   // 更高层重置（DB / TB / G / I）连带清 Ctn 全部（CP+CD+res）

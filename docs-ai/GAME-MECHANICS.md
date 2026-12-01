@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.7）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.8）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -47,7 +47,7 @@
   - PU0.1（1e69）：所有维度倍率 × `(1 + 0.25×自己effPcs)^2 × (1 + 0.1×同种维度effPcs之和)`；对**反物质维度（A1D–A8D）与无限维度（ID1–ID8）各自独立生效**——两组各用自己的 effPcs 算自己那项、各自的 8 维 effPcs 之和算全体项（`ADI_pu11IdMult(i)` + `ADI_idTotalEffPcs()`）。
   - PU0.2（1.79e308 反物质）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
   - PU1.1（**1e85 IP**，花 `player.inf.points`）：解锁第 0 反物质维度 A0D（见第 2 节），NG1 后显示。
-  - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示；Tickspeed MultpP 加值 = `0.02 × 已购 PU 数量`（买 PU1.2 后生效，接进 `ADI_tsUpgEffect()`）。
+  - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示；Tickspeed MultpP 加值 = `0.005 × 已购 PU 数量`（买 PU1.2 后生效，接进 `ADI_tsUpgEffect()`）。
   - 挂载顺序（A8D）：DSMult → DBMult → PU0.1 → PU0.2。
 - **永不重置**：`player.timePlayed`、`player.maxPoints`、`player.devSpeed`。
 
@@ -62,13 +62,14 @@
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点^2))`。
   - Nerf1.3：**仅 NG1 生效**——星系的**价格购买数 ×1.11**（`ADI_pricePcs("a",33)`，作用于 pricePcs）；NG2 起因 Nerf2.1 而失效，两者不叠加。
   - Nerf2.1（NG2 里程碑解锁）：**所有 buyable** 的效果购买数 `effPcs ÷ (1 + 0.04×NG点)`、价格购买数 `pricePcs × (1 + 0.04×NG点)`。实现在 `ADI_effPcs` / `ADI_pricePcs` 的乘除段，对所有层通用。
+  - Nerf2.2（NG2 里程碑解锁）：**20 个维度**（AD A1D–A8D / ID ID1–ID8 / CD CD1–CD4）的 `Startcost' = (Startcost × 16)^1.5`；Tkspd / DB / TB / G 不受影响。实现在 `ADI_nerf22Start(start)`（core-ng.js），各价格函数在加减段调用。
 
 ## 3.1 连续 `ctn`（重置链 AD/Tkspd — DS — Ctn — DB — TB — G — I）
 
 - **显示条件**：`layerShown()` = NG2 达成（NG2 前隐藏）。**树链动态**：NG1 时 `a.branches = ["ch","inf"]`（AM 直连 I）；NG2 后改为 `["ch","ctn"]`，`ctn.branches = ["inf"]`（AM→Ctn→I）。Ctn 独占 `displayRow 1`，`inf`/`rep`/`ic` 顺移到 `displayRow 2`。
 - **CP gain**：`CP = A8DeffPcs ^ (A8DeffPcs^0.5 + 0.1×(lg(10+AM))^0.5)`；门槛 `A8DeffPcs > 1`（`ADI_effPcs("a",24)`，effPcs 口径）。CP 由引擎入账保留。
 - **重置链（YG 2026-12-01 定）**：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。
-  - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；清自己的 CD 购买数 + 4 种资源，CP 保留入账（`ADI_resetLayerA` 第三参 true）。
+  - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；清自己的 CP + CD 购买数 + 4 种资源，本次 CP gain 由引擎 `addPoints` 在 onPrestige 之后入账（等于 CP 不保留旧值）。
   - **DB / TB / G / I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_onInfPrestige`）**连带清 Ctn 全部**（CP+CD+res）。NG 重置遍历所有层，也含 Ctn。
 - **4 个连续维度 CD1–CD4**（互相独立，不链式、不参与 CP gain，都花 CP 买）：
 
@@ -87,7 +88,7 @@
 - **门槛**：当前反物质 ≥ 1.79e308（取重置前的值，不取整）。
 - **收益 IP**：`10^(log10(当前反物质) ÷ (300 + 20×NG点^2))`（即 Nerf1.2；引擎 `addPoints` 入账）。**任何挑战中（C1–C13 / IC1–IC8）无限重置都不获得 IP**，重置本身照常。
 - **重置范围**：反物质层全部 + 反物质归 0；`rep` 数量与计时清空、升级保留；`inf.power` 清零、ID 数量回 `pricePcs`；不动挑战层及 `ic`/`pu`/`ng`/`stat`/`auto`。层级链 NG > I > AM，NG 清 IP。
-- **无限次数**：`player.inf.times`，每次无限重置 +1、IU3.3 每秒再加本次可获次数的 1%；C13B 完成后本次可获次数 = 最高 DB^0.5（保底 1），否则 1。**永不重置**（含 NG 重置：清 inf 层前先存、清完还原）；统计界面显示。
+- **无限次数**：`player.inf.times`，每次无限重置 +1、IU3.3 每秒再加本次可获次数的 1%；C13B 完成后本次可获次数 = 最高 DB^0.5（保底 1），否则 1。**NG 重置会清零**（不再永久保留）；统计界面已删除该行。
 
 ## 5. 无限维度 ID / 无限升级
 

@@ -58,7 +58,7 @@
 | PU0.1 | 维度自强 | 1e69 反物质 | 所有维度倍率 ×`(1 + 0.25×自己effPcs)^2 × (1 + 0.1×同种维度总有效购买数)` |
 | PU0.2 | 历史之力 | 1.79e308 反物质 | 所有反物质维度倍率 ×`(log10(历史最高反物质))^0.75`，显示在按钮上 |
 | PU1.1 | 第零维度 | 1e85 IP | 解锁 A0D：自产 `数量^0.5 × 全体倍率^0.5`、不吃 Ts，数量 ×进 Ts 倍率；NG1 后显示 |
-| PU1.2 | 效果待 YG 定名 | 1e320 IP | 1 NG 点后显示，花 `player.inf.points`；Tickspeed MultpP 加值 = `0.02×已购 PU 数量` |
+| PU1.2 | 效果待 YG 定名 | 1e320 IP | 1 NG 点后显示，花 `player.inf.points`；Tickspeed MultpP 加值 = `0.005×已购 PU 数量` |
 
 - 显示名（YG 2026-11-27 重编号）：PU0.1 / PU0.2 / PU1.1 / PU1.2（原称 PU1.1 / PU1.2 / PU2.1 / PU2.2）。**存档 id 与函数名不改**：id `11`=PU0.1、`12`=PU0.2、`21`=PU1.1、`22`=PU1.2；`ADI_pu11Mult` 仍是 PU0.1、`ADI_pu12Effect`/`ADI_pu12Mult` 仍是 PU0.2。显示名统一走 `ADI_puDisplayName(id)`。
 - 买断制，任何重置都不清 `player.pu.upgrades`；PU0.1/PU0.2 花反物质（`currencyInternalName: "points"`），PU1.1 / PU1.2 花 IP（`currencyInternalName: "points"` + `currencyLayer: "inf"`，即 `player.inf.points`）。
@@ -89,7 +89,7 @@ Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只�
 | Infinity Power | Infinity Power | IPW / power | `player.inf.power` | ADMult ×`max(1,power)^2.5`（IC7C 指数 ÷5 → ^0.5）；无限重置清零 |
 | 无限升级 | Infinity Buyable | IPB1.1–1.3 | `player.inf.buyables[11–13]` | 花 IP；改 DBMult / ADMult 底数 / IP gain |
 | 无限升级 | Infinity Upgrade | IU1.1–3.3 | `player.inf.upgrades[11–19]` | 固定 IP 价一次性买断；9 项效果见 `GAME-MECHANICS.md` §5 |
-| 无限次数 | Infinity Times | IT | `player.inf.times` | 每次无限重置 +1；IU2.1 输入，IU3.3 每秒 +1%；**永不重置**（NG 也保留），统计界面显示 |
+| 无限次数 | Infinity Times | IT | `player.inf.times` | 每次无限重置 +1；IU2.1 输入，IU3.3 每秒 +1%；NG 重置清零（不再永久保留），统计界面已删该行 |
 
 **IP（无限点数）/ IT（无限次数）/ IPW（无限力量）是三个不同资源；C13（普通挑战）≠ IC3（无限挑战）。**
 
