@@ -37,11 +37,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.8",
+	num: "0.2.9",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.9</h3><br>
+	Nerf2.2 定稿：AD/ID/CD/Tickspeed 共 21 项的 Startcost'=(Startcost×9)^1.5、Basecost'=(Basecost×256)^1.25（挑战因子与 Nerf1.1 先进乘方）。新增 Nerf2.3：AD 与 Tickspeed 最终倍率 ^(1/(1+0.1×NG点))。<br><br>
 	<h3>v0.2.8</h3><br>
 	Nerf2.2（2 NG 点解锁）：AD/ID/CD 共 20 个维度的 Startcost ×16 后 ^1.5。Ctn 重置不再保留 CP（本次 gain 由引擎入账）。PU1.2 改为 +0.005×已购 PU 数量。取消无限次数的永久保留（NG 重置会清零），统计页删除「无限次数」整行。<br><br>
 	<h3>v0.2.7</h3><br>

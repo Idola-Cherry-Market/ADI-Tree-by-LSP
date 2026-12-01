@@ -113,7 +113,7 @@ function ADI_cdCost(i) {
 	let v = new Decimal(0).add(ADI_nerf22Start(info.start))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
-	v = v.times(info.base.pow(costPcs))
+	v = v.times(ADI_nerf22Base(info.base).pow(costPcs))
 	v = v.times(info.scale.pow(costPcs.div(7).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
