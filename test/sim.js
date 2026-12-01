@@ -572,7 +572,7 @@ if (gameLayers.length === 0) {
   p.pu.upgrades = [11, 12];
   if (!sandbox.ADI_canNG()) fails.push("PU0.1 + PU0.2 全买后应允许 NG");
   if (sandbox.ADI_ngMissingPUs().length !== 0) fails.push("PU 全买后不该还有缺的 PU");
-  // ADI_puGateIds 仍只列「已定价」PU（工具函数），NG 门槛已改看 ADI_puUnlockedIds（含待定）
+  // ADI_puGateIds 仍只列「已定价」PU（工具函数），NG 门槛改看逐档需求表（不再按解锁数自增）
   if (sandbox.ADI_puGateIds().indexOf("21") >= 0 || sandbox.ADI_puGateIds().indexOf("22") >= 0) {
     fails.push("已定价 PU 列表不该含待定价的 21/22：" + sandbox.ADI_puGateIds().join(","));
   }
@@ -667,12 +667,42 @@ if (gameLayers.length === 0) {
   if (p.timePlayed !== 1234) fails.push("NG 重置不该清游玩时间，实为 " + p.timePlayed);
   if (!sandbox.ADI_pu12Mult().sub(new Decimal(100).pow(0.75)).abs().lt(1e-9)) fails.push("NG 重置后 PU0.2 应仍生效（×100^0.75），实为 " + sandbox.ADI_pu12Mult().toString());
 
-  // 第一次 NG 达成 NG1 → PU1.1/PU1.2 解锁 → 需求 2+2=4；它们价格待定买不了 → 第二次门槛不满足
+  // 第一次 NG 达成 NG1 → 第二次需求按逐档表 = 4；PU1.1/1.2 解锁但没买 → 第二次门槛不满足
   if (!sandbox.ADI_ngRequiredPUs().eq(4)) fails.push("NG1 后需求应为 4，实为 " + sandbox.ADI_ngRequiredPUs().toString());
   if (!sandbox.ADI_ngPurchasedPUs().eq(2)) fails.push("NG1 后已购买 PU 应仍为 2，实为 " + sandbox.ADI_ngPurchasedPUs().toString());
   if (sandbox.ADI_canNG()) fails.push("需求 4、已购 2 时不该允许第二次 NG");
   sandbox.doReset("ng");
   if (!sandbox.ADI_ngPoints().eq(1)) fails.push("门槛不满足时 NG 点不该增加，实为 " + sandbox.ADI_ngPoints().toString());
+
+  // 需求逐档：NG2=6、NG3=9、NG≥4 沿用 9（YG 每次指定下一档）
+  p.ng.points = new Decimal(2);
+  if (!sandbox.ADI_ngRequiredPUs().eq(6)) fails.push("NG2 需求应为 6，实为 " + sandbox.ADI_ngRequiredPUs().toString());
+  p.ng.points = new Decimal(3);
+  if (!sandbox.ADI_ngRequiredPUs().eq(9)) fails.push("NG3 需求应为 9，实为 " + sandbox.ADI_ngRequiredPUs().toString());
+  p.ng.points = new Decimal(5);
+  if (!sandbox.ADI_ngRequiredPUs().eq(9)) fails.push("NG≥4 需求应沿用 9，实为 " + sandbox.ADI_ngRequiredPUs().toString());
+
+  // Nerf1.1 指数改为 NG点：NG=2 时 AD 序号1 = 10^2、Ts = 3^2
+  p.ng.points = new Decimal(2);
+  if (!sandbox.ADI_nerf11Mult(1).eq(100)) fails.push("NG2 时 Nerf1.1 序号1 应为 10^2=100，实为 " + sandbox.ADI_nerf11Mult(1).toString());
+  if (!sandbox.ADI_nerf11TsMult().eq(9)) fails.push("NG2 时 Ts Nerf1.1 应为 3^2=9，实为 " + sandbox.ADI_nerf11TsMult().toString());
+  // Nerf1.2 分母改为 300 + 20×NG点^2：NG=2 → 380
+  p.points = new Decimal("1e380");
+  const ipNg2 = new Decimal(10).pow(new Decimal(380).div(380));
+  if (!sandbox.ADI_infIPGain().sub(ipNg2).abs().lt(1e-9)) {
+    fails.push("NG2、AM=1e380 时 IP gain 应为 10，实为 " + sandbox.ADI_infIPGain().toString());
+  }
+  p.points = new Decimal(0);
+
+  // PU1.2：Tickspeed MultpP +0.02×已购 PU 数量（NG2 买 PU1.2 → 3 个已购 → +0.06）
+  p.pu.upgrades = [11, 12, 22];
+  const pu22Effect = sandbox.ADI_pu22Effect();
+  if (!pu22Effect.eq(0.06)) fails.push("PU1.2 加值应为 0.02×3=0.06，实为 " + pu22Effect.toString());
+  const tsUpgWith = sandbox.ADI_tsUpgEffect();
+  p.pu.upgrades = [11, 12];
+  const tsUpgWithout = sandbox.ADI_tsUpgEffect();
+  if (!tsUpgWith.sub(tsUpgWithout).sub(0.06).abs().lt(1e-9)) fails.push("PU1.2 应让 Tkspd_upg_effect +0.06");
+
   p.ng.points = new Decimal(0);
 
   // ⑭ 无限：重置 AM 层全部内容、不碰挑战层；IP = 10^(log10(AM) ÷ (300 + 20×NG点))

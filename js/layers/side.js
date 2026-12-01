@@ -183,12 +183,12 @@ addLayer("ng", {
 	milestones: {
 		11: {
 			requirementDescription: "1 NG 点",
-			effectDescription: "解锁一些新升级、新层级、新机制、新削弱、新永久升级",
+			effectDescription: "解锁很多新的内容",
 			done() { return ADI_ngMilestone1() },
 		},
 		21: {
 			requirementDescription: "2 NG 点",
-			effectDescription: "解锁一些新升级、新层级、新机制、新削弱、新永久升级",
+			effectDescription: "解锁很多新的内容",
 			done() { return ADI_ngPoints().gte(2) },
 		},
 	},
@@ -278,12 +278,13 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
-		// PU1.2：1e320 IP；效果待 YG 给定（不改任何倍率）。花费走 player.inf.points。
+		// PU1.2：1e320 IP；Tickspeed MultpP +0.02×已购 PU 数量。花费走 player.inf.points。
 		// 字段结构与其余三个 PU 统一（title + description），不单独用 fullDisplay。
 		22: {
 			title: "PU1.2",
 			description: function () {
-				return "效果待定<br>价格 1e320 IP"
+				return "Tickspeed MultpP +0.02×PU数量<br>" +
+					"当前：+" + format(ADI_pu22Effect()) + "<br>价格 1e320 IP"
 			},
 			cost: ADI_PU22_Price,
 			currencyInternalName: "points",
