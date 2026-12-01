@@ -247,6 +247,66 @@ if (gameLayers.length === 0) {
   }
   console.log("写法自检（加减→乘除→乘方 三段 + 有底数的幂全在乘除步）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));}
 
+// 静态防坑自检：把「改错会在浏览器炸 / 静默失效」的坑变成断言，不再靠人记。
+// 覆盖 AGENTS.md 坑表里已根治的几条：modFiles 顺序、loader.async、head 外链、tooltip、side-note。
+{
+  const bad = [];
+  const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+
+  // modFiles：core.js 第一、tree.js 最后、core-* 全在 ui-text 前、与 sim 的 LAYER_FILES 同序
+  const modSrc = read("js/mod.js");
+  const mfBlock = modSrc.match(/modFiles:\s*\[([\s\S]*?)\]/);
+  if (!mfBlock) bad.push("mod.js 读不到 modFiles 数组");
+  else {
+    const mf = [...mfBlock[1].matchAll(/"([^"]+\.js)"/g)].map((m) => m[1]);
+    if (mf[0] !== "layers/core.js") bad.push("modFiles 第一项必须是 layers/core.js");
+    if (mf[mf.length - 1] !== "tree.js") bad.push("modFiles 最后一项必须是 tree.js");
+    const uiAt = mf.indexOf("layers/ui-text.js");
+    mf.forEach((f, i) => {
+      if (f.startsWith("layers/core-") && uiAt >= 0 && i > uiAt) bad.push("core-* 必须在 ui-text 前：" + f);
+    });
+    const expect = LAYER_FILES.map((f) => "layers/" + f).concat(["tree.js"]);
+    if (mf.join(",") !== expect.join(",")) bad.push("modFiles 与 sim LAYER_FILES 不同序");
+  }
+
+  // loader.js：必须 IDL 属性 script.async = false，不能 setAttribute("async",...)（布尔属性陷阱）
+  // 先剥掉注释行——注释里会提到这个坑的字面写法，不能算违规。
+  const loaderSrc = read("js/technical/loader.js").split("\n")
+    .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line)).join("\n");
+  if (!/script\.async\s*=\s*false/.test(loaderSrc)) bad.push("loader.js 缺 script.async = false");
+  if (/setAttribute\(\s*['"]async['"]/.test(loaderSrc)) bad.push("loader.js 仍在用 setAttribute(async)");
+
+  // index.html：<head> 禁外链 CSS/JS（国内网络会白屏）
+  const head = read("index.html").split("</head>")[0];
+  if (/<(?:link|script)[^>]+(?:href|src)\s*=\s*["']https?:/i.test(head)) bad.push("index.html head 有外链 CSS/JS");
+
+  // 存储统一走 ADI_getItem / ADI_setItem：除 save.js 的封装内部外，禁裸 localStorage
+  const layerSrc = LAYER_FILES.map((f) => read("js/layers/" + f)).join("\n");
+  if (/localStorage\s*\.\s*(?:getItem|setItem|removeItem)/.test(layerSrc)) {
+    bad.push("层文件里有裸 localStorage 调用（应走 ADI_getItem/ADI_setItem）");
+  }
+  const saveSrc = read("js/utils/save.js");
+  if (!/function\s+ADI_getItem/.test(saveSrc) || !/function\s+ADI_setItem/.test(saveSrc)) {
+    bad.push("save.js 缺 ADI_getItem / ADI_setItem 封装");
+  }
+
+  // 侧边栏 type:"none" 层必须自带 tooltip（否则节点显示「0 undefined」）
+  for (const id of Object.keys(layers)) {
+    const def = layers[id];
+    if ((def.type || "none") === "none" && def.row === "side" && !def.tooltip) bad.push("侧边栏层 " + id + " 缺 tooltip");
+  }
+
+  // 说明页必须包 <div class="side-note">（否则长文本被裁）
+  for (const k in sandbox) {
+    if (k.startsWith("ADI_ui_text_") && typeof sandbox[k] === "function" &&
+        String(sandbox[k]()).indexOf('class="side-note"') < 0) bad.push(k + " 返回缺 side-note");
+  }
+
+  console.log("静态防坑自检（modFiles 顺序 / loader.async / head 外链 / 存储封装 / tooltip / side-note）：" +
+    (bad.length ? "违规 " + bad.join("；") : "通过"));
+  if (bad.length) process.exitCode = 1;
+}
+
 // 机制自测：维度链、数量口径、产量（含倍率与 Tkspd）、价格。
 // 这里用的数值只是测试夹具，不是配置数值；配置数值一律在 core.js 里逐维度声明。
 {

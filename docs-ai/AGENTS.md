@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.4）
+# AGENTS.md · 常驻速览（v0.2.5）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
 > AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
@@ -16,7 +16,7 @@
 | # | 命令 | 判据 |
 |---|---|---|
 | 1 | `node --check <改过的 js>` | 语法（引号 / 反引号写错在这抓） |
-| 2 | 项目根 `node test/sim.js` | 退出码 0、stderr 空、无 NaN、机制断言过 |
+| 2 | 项目根 `node test/sim.js` | 退出码 0、stderr 空、无 NaN、机制断言过、静态防坑自检通过 |
 | 3 | `python tools/build_mobile.py` → `node tools/verify.mjs` | 单文件版已重灌；`readyState=complete`、版本号一致、JS 异常 0 |
 
 一键：`powershell -ExecutionPolicy Bypass -File tools\gates.ps1`（可加 `-SkipBrowser` / `-SkipBuild`；退出码 0 = 全过）。
@@ -65,24 +65,18 @@
 
 NG 门槛表 `[2,4,6,9]` 的第五档；NG2 里程碑之后的新内容（Nerf2.1 已实装）。均由 YG 逐次指定。
 
-## 5. 高频坑（完整 22 条见 git 历史 `git show v0.1.73:docs-ai/HANDOFF.md`）
+## 5. 残留坑（引擎/环境限制，无法自检根治；其余已由 sim「静态防坑自检」拦截）
 
-1. `modFiles` 漏 `tree.js` → `layoutInfo is not defined`，整页白屏；core 靠后会 `ADI_* is not defined`。
-2. `tabFormat` 每页必须 `{ content: [...] }`，裸数组会「按钮在、内容空」。
-3. 无数据组件必须写**裸字符串** `"milestones"`；写成 `["milestones"]` 静默不渲染也不报错。
-4. 新副作用函数要加进 `mod.js` 的 `doNotCallTheseFunctionsEveryTick`，否则每 tick 被误调。
-5. `index.html` 的 `<head>` 禁任何外链 CSS/JS（白屏）；存储走 `ADI_getItem` / `ADI_setItem`。
-6. 改了 `index.html` 或层文件必须重跑 `build_mobile.py`，否则手机端还是旧逻辑。
-7. 手改 `pcs` 后必须 `updateBuyableTemp(layer)`；`buyBuyable` / `buyMaxBuyable` 不扣费，循环数学自己写。
-8. `changelog` / `winText` 模板字符串里**禁写反引号**：`node --check` 照样过，只有浏览器关会炸。
-9. sim 没有 `tmp` 树：新用原生函数要补 shim，否则 ReferenceError。
-10. 节点 id = 行×10+列；写了 `rows`/`cols` 就不推断位置。
-11. 侧边栏 `type:"none"` 层必须自带 `tooltip`（否则「0 undefined」）；简称 ≤3 字符，样式已调 72×72/17px。
-12. 层页签长文本必须包 `<div class="side-note">`，否则按 max-content 撑宽被裁。
-13. `a32740f`（`effPcs`/`pricePcs` 不设函数）是废弃方案，最终采用 `479d64c`（函数 + 三段式）。
-14. 360 拦 git 写 `.git/index.lock`（只有 git 写不动）→ 目录改名再原样复制回同名新目录，别改代码。
-15. core 已拆成 `core.js` + 8 个 `core-*.js`：`modFiles` 与 sim 的 `LAYER_FILES` 必须同序，且所有 core 文件在 ui-text 之前；新增 core 文件时两处都要加，sim 的源码自检读的是拼接后的全部 core 源码。写注释别用 `row*/tree` 这种会提前闭合 `*/` 的写法。
-16. **`loader.js` 必须用 `script.async = false`，不能用 `setAttribute("async","false")`**：async 是布尔属性，只要属性存在即为 true，`"false"` 只是字符串 → 动态脚本变异步、加载顺序随机，拆出小文件后必炸（`ADI_* is not defined`）。用 IDL 属性赋值才按 modFiles 顺序执行并延迟 `load()`。改完连跑 5 次 verify 确认不是靠运气。
+**已根治、不必再记**：`modFiles` 漏 `tree.js` / core 顺序、`<head>` 外链、裸 localStorage、侧边栏 tooltip、说明页 `side-note`、`loader.js` 的 `script.async`。这些写错会被 sim 的静态防坑自检直接判 fail（退出码 1）。`changelog`/`winText` 里的反引号会被 `node --check` 抓；注释里的 `row*/tree` 会提前闭合 `*/`、同样被 `node --check` 抓。完整 22 条旧坑表见 `git show v0.1.73:docs-ai/HANDOFF.md`。
+
+1. `tabFormat` 每页必须 `{ content: [...] }`，裸数组会「按钮在、内容空」。
+2. 无数据组件必须写**裸字符串** `"milestones"`；写成 `["milestones"]` 静默不渲染也不报错。
+3. 新副作用函数要加进 `mod.js` 的 `doNotCallTheseFunctionsEveryTick`，否则每 tick 被误调。
+4. 改了 `index.html` 或层文件必须重跑 `build_mobile.py`，否则手机端还是旧逻辑。
+5. 手改 `pcs` 后必须 `updateBuyableTemp(layer)`；`buyBuyable` / `buyMaxBuyable` 不扣费，循环数学自己写。
+6. sim 没有 `tmp` 树：新用原生函数要补 shim，否则 ReferenceError。
+7. 节点 id = 行×10+列；写了 `rows`/`cols` 就不推断位置。
+8. 360 拦 git 写 `.git/index.lock`（只有 git 写不动）→ 目录改名再原样复制回同名新目录，别改代码。
 
 ## 6. 按需查阅（不要全文读）
 
