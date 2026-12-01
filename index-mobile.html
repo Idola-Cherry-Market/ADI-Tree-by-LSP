@@ -4712,11 +4712,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.4",
+	num: "0.2.5",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.5</h3><br>
+	工程：sim 新增静态防坑自检（modFiles 顺序 / loader.async / head 外链 / 存储封装 / tooltip / side-note），精简 AGENTS 坑表；玩法无变化。<br><br>
 	<h3>v0.2.4</h3><br>
 	工程重构（玩法无变化）：core.js 按层拆成 9 个 core-*.js，加载顺序与 sim 自检同步；数值与公式不变。<br><br>
 	<h3>v0.2.3</h3><br>
