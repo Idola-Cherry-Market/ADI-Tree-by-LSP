@@ -236,14 +236,11 @@ if (gameLayers.length === 0) {
     // YG 2026-11-28 C4B/C4C 后底数改走 ADI_ch4Base(i)（内含 MultpP +0.1 / ^0.75），仍属「来源倍率的幂」
     if (body.indexOf("ADI_ch4Base(" + i + ").times(ADI_ipb12Effect()).pow(a" + i + "EffPcs)") < 0) bad.push("A" + i + "Dmult 的底数应是 ch4Base × IPB1.2 效果");
   }
-  // 最终判据：**有底数的幂一律归乘除**；乘方步只放「对最终结果生效、无底数」的乘方。
-  // IC4C 的 v.pow(0.75) / IC4B 的 v.pow(1.05) 属于后者，放行；其余仍报违规。
+  // 最终判据：**有底数的幂一律归乘除**；乘方步只放「对最终结果 v 生效、无底数」的乘方。
+  // YG 2026-12-01：放行所有 v.pow(...)（v 是最终结果、指数任意），其余 .pow( 仍报违规。
   const powSegs = coreSrc.split("// —— 第三步：乘方");
   for (let i = 1; i < powSegs.length; i++) {
-    const tail = powSegs[i].split("\n}")[0]
-      .split("v.pow(0.75)").join("")
-      .split("v.pow(1.05)").join("")
-      .split("v.pow(ADI_nerf23Exp())").join("");   // Nerf2.3：对最终倍率的乘方，合法乘方步
+    const tail = powSegs[i].split("\n}")[0].split("v.pow(").join("");
     if (tail.indexOf(".pow(") >= 0) bad.push("第 " + i + " 处「第三步：乘方」之后仍有幂运算");
   }
   console.log("写法自检（加减→乘除→乘方 三段 + 有底数的幂全在乘除步）：" + (bad.length ? "违规 " + bad.join("；") : "通过"));}
@@ -822,14 +819,15 @@ if (gameLayers.length === 0) {
   p.inf.buyables[21] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
 
-  // Nerf2.3：NG2 后 AD 与 Tickspeed 最终倍率 ^(1/(1+0.1×NG点))；NG1 不生效
+  // Nerf2.3：NG2 后 AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.1×NG点))；NG1 不生效
   p.ng.points = new Decimal(1);
-  const n23A1Base = sandbox.ADI_dimMult(1), n23TsBase = sandbox.ADI_tsMult();
+  const n23A1Base = sandbox.ADI_dimMult(1), n23TsBase = sandbox.ADI_tsMult(), n23A0Base = sandbox.ADI_a0Mult();
   p.ng.points = new Decimal(2);
   const n23Exp2 = new Decimal(1).div(1.2);
   if (!sandbox.ADI_nerf23Exp().sub(n23Exp2).abs().lt(1e-9)) fails.push("Nerf2.3：NG2 指数应 1/1.2");
   if (!sandbox.ADI_dimMult(1).sub(n23A1Base.pow(n23Exp2)).abs().div(n23A1Base).lt(1e-9)) fails.push("Nerf2.3：AD 最终倍率应 ^(1/1.2)");
   if (!sandbox.ADI_tsMult().sub(n23TsBase.pow(n23Exp2)).abs().div(n23TsBase).lt(1e-9)) fails.push("Nerf2.3：Tickspeed 最终倍率应 ^(1/1.2)");
+  if (!sandbox.ADI_a0Mult().sub(n23A0Base.pow(n23Exp2)).abs().div(n23A0Base).lt(1e-9)) fails.push("Nerf2.3：A0D 最终倍率应 ^(1/1.2)");
 
   // PU1.2：Tickspeed MultpP +0.005×已购 PU 数量（NG2 买 PU1.2 → 3 个已购 → +0.015）
   p.pu.upgrades = [11, 12, 22];
