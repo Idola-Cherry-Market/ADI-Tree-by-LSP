@@ -37,11 +37,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.6",
+	num: "0.2.7",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.7</h3><br>
+	重置链改为 AD/Tkspd — DS — Ctn — DB — TB — G — I（高层重置清低层所有内容）：Ctn 重置只清 DS 及之前、保留 DB/TB/G 与 CP，但清 CD 与 4 种资源；DB/TB/G/I 重置连带清 Ctn 全部。Ctn 层 NG2 前隐藏，NG1 时 AM 仍直连 I；CD 按钮横向间隔排列、文本调大，上方两行显示资源名与数量。<br><br>
 	<h3>v0.2.6</h3><br>
 	新层级连续（Ctn）：树链改为 AM→Ctn→I；CP gain = A8D effPcs^(A8D effPcs^0.5+0.1×lg(10+AM)^0.5)，门槛 A8D effPcs>1；4 个独立连续维度（i/√2/e/π）花 CP 买，产出 Continum/Square/exponent/circle；重置按钮上方只显示连续点数。<br><br>
 	<h3>v0.2.5</h3><br>

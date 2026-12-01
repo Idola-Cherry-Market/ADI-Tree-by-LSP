@@ -55,6 +55,8 @@ function ADI_onInfPrestige(gain) {
 	layerDataReset("a")                    // 维度次数 / 生产累积 / dsMult / dsCount / Tkspd / DB / 星系 全部回 startData
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
+	// 重置链 I 在最高级：连带清 Ctn 全部（CP+CD+res）；core-ctn.js 在 core-inf.js 之前加载，函数已定义
+	if (typeof ADI_resetCtnContent === "function") ADI_resetCtnContent(false)
 
 	// ID 等级保留（layerDataReset("a") 不动 inf 层）；数量回到价格次数、Infinity Power 清零（照旧版）
 	player.inf.power = new Decimal(0)

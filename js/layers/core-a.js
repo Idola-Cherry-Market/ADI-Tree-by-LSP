@@ -996,9 +996,12 @@ function ADI_aBuyableIds() {
 	return out
 }
 
-// a 层重置（DB / 星系 / TB 共用）。keepBuyableIds = 要保留次数的 buyable id（1–3 个）。
+// a 层重置（DB / 星系 / TB / Ctn 共用）。keepBuyableIds = 要保留次数的 buyable id（1–3 个）。
+// keepCtnPoints：Ctn 重置时 true（CD+res 清零但保留 CP 入账），DB/TB/G 不传（连带清 Ctn 全部）。
+// 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I：高层重置清低层所有内容，
+// 所以 DB/TB/G 走这里都要连带清 Ctn（CP+CD+res），Ctn 自己走这里时只清自己的 CD+res。
 // 用引擎原生 layerDataReset 复用旧 buyables 对象（快路径，避免 layOver 深拷贝），再逐个清零不在 keep 里的 id。
-function ADI_resetLayerA(keepBuyableIds, keepAM) {
+function ADI_resetLayerA(keepBuyableIds, keepAM, keepCtnPoints) {
 	// keep milestones / infTimer / peakDimBoost：C3B 的「本次无限秒数」与 C13B 的「本次无限 DB 峰值」跨普通重置保留；
 	//   只有无限重置 / 挑战进出走 ADI_resetInfTimer() 才清零
 	// keep buyables：复用旧对象（引擎快路径），下面只清零本次重置范围内的 id
@@ -1012,6 +1015,7 @@ function ADI_resetLayerA(keepBuyableIds, keepAM) {
 
 	if (!keepAM) player.points = new Decimal(0)
 	updateBuyableTemp("a")
+	if (typeof ADI_resetCtnContent === "function") ADI_resetCtnContent(keepCtnPoints === true)
 }
 
 // DB 的重置范围：所有维度 + Tkspd + 反物质 + DSMult

@@ -290,6 +290,15 @@ if (gameLayers.length === 0) {
     bad.push("save.js 缺 ADI_getItem / ADI_setItem 封装");
   }
 
+  // 树分支动态化：NG1 时 AM 直连 I；NG2 达成后走 AM→Ctn→I（a.branches 须为函数）
+  const row1Src = read("js/layers/row1.js"), row3Src = read("js/layers/row3.js");
+  if (!/branches\(\)\s*\{\s*return\s+ADI_ngMilestone2\(\)\s*\?\s*\["ch",\s*"ctn"\]\s*:\s*\["ch",\s*"inf"\]/.test(row1Src)) {
+    bad.push("row1.js a.branches 未按 NG2 动态返回 [ch,ctn]/[ch,inf]");
+  }
+  if (!/layerShown\(\)\s*\{\s*return\s+ADI_ngMilestone2\(\)/.test(row3Src)) {
+    bad.push("row3.js ctn.layerShown 不是 NG2 判定");
+  }
+
   // 侧边栏 type:"none" 层必须自带 tooltip（否则节点显示「0 undefined」）
   for (const id of Object.keys(layers)) {
     const def = layers[id];
@@ -1926,16 +1935,62 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_ctnPoints().eq(new Decimal("1e300").sub(new Decimal(1).times(64).times(Math.pow(2, Math.pow(3/7,2)))))) {
     fails.push("买 CD1 应扣 CP = 当前价格");
   }
-  // 连续重置：清 a 层、CP 入账由引擎负责（这里只验范围），不动 inf/ctn 自己
+  // 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I（YG 2026-12-01 定）
+  // Ctn 重置：清 DS 及之前（AD/Tkspd/DS + 反物质），保留 DB/TB/G；清自己 CD+res，CP 保留入账
   p.inf.points = new Decimal("1e50");
+  p.a.buyables[11] = new Decimal(3);
+  p.a.buyables[31] = new Decimal(3);
+  p.a.dsMult = new Decimal(5);
+  p.a.buyables[32] = new Decimal(2);   // DB
+  p.a.buyables[34] = new Decimal(4);   // TB
+  p.a.buyables[33] = new Decimal(6);   // G
+  p.ctn["res1"] = new Decimal("1e9");
+  const ctnCPBefore = sandbox.ADI_ctnPoints();
   sandbox.ADI_onCtnPrestige();
-  if (!p.points.eq(0)) fails.push("连续重置后反物质应归 0");
-  if (!sandbox.ADI_pcs("a", 24).eq(0)) fails.push("连续重置后 A8D 购买数应归 0");
-  if (!sandbox.ADI_infPoints().eq("1e50")) fails.push("连续重置不该清 IP");
-  if (!sandbox.ADI_ctnPoints().eq(new Decimal("1e300").sub(new Decimal(1).times(64).times(Math.pow(2, Math.pow(3/7,2)))))) {
-    fails.push("连续重置不该清 CP");
+  if (!p.points.eq(0)) fails.push("Ctn 重置后反物质应归 0");
+  if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.dsMult.eq(1)) {
+    fails.push("Ctn 重置应清 AD/Tkspd/DS（DS 及之前）");
+  }
+  if (!p.a.buyables[32].eq(2) || !p.a.buyables[34].eq(4) || !p.a.buyables[33].eq(6)) {
+    fails.push("Ctn 重置不该清 DB/TB/G（Ctn 在 DB 之下）");
+  }
+  if (!sandbox.ADI_ctnPoints().eq(ctnCPBefore)) fails.push("Ctn 重置不该清 CP（收益入账保留）");
+  if (!p.ctn.buyables[11].eq(0) || !p.ctn.res1.eq(0)) fails.push("Ctn 重置应清 CD 购买数与 4 种资源");
+  if (!sandbox.ADI_infPoints().eq("1e50")) fails.push("Ctn 重置不该清 IP");
+  // 更高层重置（DB / TB / G / I）连带清 Ctn 全部（CP+CD+res）
+  p.ctn.points = new Decimal("1e60");
+  p.ctn.buyables[12] = new Decimal(2);
+  p.ctn["res2"] = new Decimal("1e7");
+  sandbox.ADI_doGalaxyReset();
+  if (!sandbox.ADI_ctnPoints().eq(0) || !p.ctn.buyables[12].eq(0) || !p.ctn.res2.eq(0)) {
+    fails.push("G 重置应连带清 Ctn 全部（CP+CD+res）");
+  }
+  p.ctn.points = new Decimal("1e60");
+  p.ctn.buyables[12] = new Decimal(2);
+  p.ctn["res2"] = new Decimal("1e7");
+  sandbox.ADI_doTBReset();
+  if (!sandbox.ADI_ctnPoints().eq(0) || !p.ctn.buyables[12].eq(0) || !p.ctn.res2.eq(0)) {
+    fails.push("TB 重置应连带清 Ctn 全部");
+  }
+  p.ctn.points = new Decimal("1e60");
+  p.ctn.buyables[12] = new Decimal(2);
+  p.ctn["res2"] = new Decimal("1e7");
+  sandbox.ADI_doDBReset();
+  if (!sandbox.ADI_ctnPoints().eq(0) || !p.ctn.buyables[12].eq(0) || !p.ctn.res2.eq(0)) {
+    fails.push("DB 重置应连带清 Ctn 全部");
+  }
+  p.ctn.points = new Decimal("1e60");
+  p.ctn.buyables[12] = new Decimal(2);
+  p.ctn["res2"] = new Decimal("1e7");
+  p.points = new Decimal("1.79e308");
+  sandbox.ADI_doInfReset();
+  if (!sandbox.ADI_ctnPoints().eq(0) || !p.ctn.buyables[12].eq(0) || !p.ctn.res2.eq(0)) {
+    fails.push("I 重置应连带清 Ctn 全部");
   }
   p.a.buyables[24] = new Decimal(0);
+  p.a.buyables[32] = new Decimal(0);
+  p.a.buyables[33] = new Decimal(0);
+  p.a.buyables[34] = new Decimal(0);
   p.ctn.points = new Decimal(0);
   for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
 
