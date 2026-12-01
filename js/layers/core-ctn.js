@@ -1,0 +1,160 @@
+/* core-ctn.js —— 连续层 Ctn（YG 2026-12-01 给定）
+ *
+ * 位置：js/layers/core-ctn.js，modFiles 里排在 core-a 之后、ui-text 之前。
+ *
+ * 规格（YG 定，数值不许改）：
+ *   · 层资源 CP（连续点数），玩家可见名「连续点数」，简称 Ctn。
+ *   · CP gain = A8D效果数量^(A8D效果数量^0.5 + 0.1×(lg(10+AM))^0.5)；A8D效果数量 > 1 时可重置。
+ *     「A8D效果数量」= ADI_effPcs("a",24)（effPcs 口径，YG 明确）。
+ *   · 4 个 Continuous Dimension 互相独立（不链式、不参与 CP gain），都花 CP 买：
+ *       CD1 虚数 i      → Continum   multpP 1.25 / start 1 / base 64 / scale 5
+ *       CD2 根号 2      → Square     multpP √2   / start 128 / base 1250 / scale 9
+ *       CD3 自然对数 e  → exponent   multpP e    / start 5000 / base 25000 / scale 36
+ *       CD4 圆周率 π    → circle     multpP π    / start 1e7 / base 1e7 / scale 100
+ *   · 价格 / 效果 / 产量照 AD 标准口径（YG 确认）：
+ *       价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+ *       效果 = MultpP^effPcs
+ *       产量 = amt × 效果；amt = effPcs（独立维度无链式输入），每 tick 产出对应资源。
+ *   · 重置范围：清 AM 层全部（同 I 的 onPrestige），CP 由引擎入账；I 重置会清 CP（层级链 I > Ctn > AM）。
+ */
+
+// @@ [18] 连续 Ctn：CP gain / 门槛 @@
+
+// 连续点数（ctn 层原生资源 player.ctn.points）
+function ADI_ctnPoints() {
+	if (!player.ctn || player.ctn.points === undefined) return new Decimal(0)
+	return new Decimal(player.ctn.points)
+}
+
+// 本次连续重置可得 CP = A8DeffPcs^(A8DeffPcs^0.5 + 0.1×(lg(10+AM))^0.5)
+// 未满足门槛（A8DeffPcs ≤ 1）返回 0，引擎按钮据此灰显。
+function ADI_ctnGain() {
+	const a8 = ADI_effPcs("a", 24)
+	if (a8.lte(1)) return new Decimal(0)
+	const am = (player && player.points) ? new Decimal(player.points) : new Decimal(0)
+
+	// —— 第一步：加减（指数 = A8DeffPcs^0.5 + 0.1×lg(10+AM)^0.5）——
+	let exp = new Decimal(0)
+		.add(a8.pow(0.5))
+		.add(new Decimal(0.1).times(am.add(10).log10().pow(0.5)))
+
+	// —— 第二步：乘除（底数 a8、指数 exp —— 有底数的幂归乘除）——
+	let v = new Decimal(1).times(a8.pow(exp))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// 门槛：A8DeffPcs > 1
+function ADI_canCtn() {
+	return ADI_effPcs("a", 24).gt(1)
+}
+
+// 引擎原生重置的 onPrestige 钩子：只做重置范围，CP 入账由引擎 addPoints 负责。
+// 层级链 I > Ctn > AM：清 a 层全部（同 ADI_onInfPrestige），不动 inf / rep / ic / ch。
+function ADI_onCtnPrestige() {
+	if (!player.ctn) return
+
+	player.adiAmFree = false        // 更高层重置：清 AM 免费购买锁存标记
+	ADI_resetInfTimer()             // 先记录本次时长 / 峰值，再清 a 层
+	layerDataReset("a")             // 维度次数 / 累积 / DS / Tkspd / DB / 星系全部回 startData
+	player.points = new Decimal(0)
+	updateBuyableTemp("a")
+	if (player.a) player.a.lastBuy = 0   // C3C：下次购买从 0.1% 起算
+}
+
+// 兼容入口：sim 里的 ADI_doCtnReset() 转发到引擎 doReset("ctn")
+function ADI_doCtnReset() {
+	if (!player.ctn || typeof doReset !== "function") return false
+	doReset("ctn")
+	return true
+}
+
+// @@ [19] 连续维度 CD1–CD4 @@
+
+const ADI_CD_COUNT = 4
+const ADI_CD_BUYABLE_BASE = 11       // CD1..CD4 的 buyable id = 11..14
+const ADI_CTN_BUYMAX_LIMIT = 2000
+
+// 四组常量（顺序 CD1..CD4）；资源名：Continum / Square / exponent / circle
+const ADI_CD_INFO = [
+	{ name: "CD1 虚数 i",     resource: "Continum", multpP: new Decimal(1.25),
+	  start: new Decimal(1),    base: new Decimal(64),    scale: new Decimal(5) },
+	{ name: "CD2 根号 2",     resource: "Square",    multpP: new Decimal(2).sqrt(),
+	  start: new Decimal(128),  base: new Decimal(1250),  scale: new Decimal(9) },
+	{ name: "CD3 自然对数 e", resource: "exponent", multpP: new Decimal(1).exp(),
+	  start: new Decimal(5000), base: new Decimal(25000), scale: new Decimal(36) },
+	{ name: "CD4 圆周率 π",   resource: "circle",    multpP: new Decimal(Math.PI),
+	  start: new Decimal(1e7),  base: new Decimal(1e7),   scale: new Decimal(100) },
+]
+
+function ADI_cdBuyableId(i) { return ADI_CD_BUYABLE_BASE + i - 1 }
+
+// CD 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+function ADI_cdCost(i) {
+	const info = ADI_CD_INFO[i - 1]
+	const costPcs = ADI_pricePcs("ctn", ADI_cdBuyableId(i))
+
+	// —— 第一步：加减（价格起点就是 Startcost）——
+	let v = new Decimal(0).add(info.start)
+
+	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	v = v.times(info.base.pow(costPcs))
+	v = v.times(info.scale.pow(costPcs.div(7).pow(2)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// CD 效果 = MultpP^effPcs
+function ADI_cdMult(i) {
+	return ADI_CD_INFO[i - 1].multpP.pow(ADI_effPcs("ctn", ADI_cdBuyableId(i)))
+}
+
+// CD amt（数量口径）：独立维度没有链式输入，amt = 自己的 effPcs
+function ADI_cdAmt(i) {
+	return ADI_effPcs("ctn", ADI_cdBuyableId(i))
+}
+
+// 已产出的资源数量（Continum / Square / exponent / circle）
+function ADI_cdRes(i) {
+	if (!player.ctn || player.ctn["res" + i] === undefined) return new Decimal(0)
+	return new Decimal(player.ctn["res" + i])
+}
+
+// 每 tick 产出 = amt × 效果 × diff（四者独立，不链式）
+function ADI_cdProduce(diff) {
+	if (!player.ctn) return
+	for (let i = 1; i <= ADI_CD_COUNT; i++) {
+		const gain = ADI_cdAmt(i).times(ADI_cdMult(i)).times(diff)
+		player.ctn["res" + i] = ADI_cdRes(i).add(gain)
+	}
+}
+
+function ADI_canBuyCd(i) {
+	return ADI_ctnPoints().gte(ADI_cdCost(i))
+}
+
+// 手改 pcs 后必须 updateBuyableTemp("ctn")（坑表 #5）
+function ADI_buyCd(i) {
+	const id = ADI_cdBuyableId(i)
+	const cost = ADI_cdCost(i)
+	if (ADI_ctnPoints().lt(cost)) return
+	player.ctn.points = ADI_ctnPoints().sub(cost)
+	setBuyableAmount("ctn", id, ADI_pcs("ctn", id).add(1))
+	updateBuyableTemp("ctn")
+}
+
+// 一键买满：循环数学自己写（buyBuyable / buyMaxBuyable 不扣费，坑表 #5）
+function ADI_buyMaxCd(i) {
+	const id = ADI_cdBuyableId(i)
+	let n = 0
+	while (n < ADI_CTN_BUYMAX_LIMIT && ADI_canBuyCd(i)) {
+		player.ctn.points = ADI_ctnPoints().sub(ADI_cdCost(i))
+		setBuyableAmount("ctn", id, ADI_pcs("ctn", id).add(1))
+		updateBuyableTemp("ctn")
+		n++
+	}
+}

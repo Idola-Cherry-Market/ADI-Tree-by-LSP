@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.5）
+# AGENTS.md · 常驻速览（v0.2.6）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
 > AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
@@ -31,7 +31,7 @@
 
 ## 2. 架构
 
-`js/mod.js` 的 `modFiles` 写死顺序：**core → core-challenges → core-pu → core-ng → core-a → core-auto → core-inf → core-rep → core-stat → ui-text → side → row1 → row2 → row3 → tree**（tree 必须最后；sim 的 `LAYER_FILES` 同序但不载 tree.js）。
+`js/mod.js` 的 `modFiles` 写死顺序：**core → core-challenges → core-pu → core-ng → core-a → core-ctn → core-auto → core-inf → core-rep → core-stat → ui-text → side → row1 → row2 → row3 → tree**（tree 必须最后；sim 的 `LAYER_FILES` 同序但不载 tree.js）。
 
 核心计算已按层拆分（2026-12-01），函数名 / 常量 / 数值不变，只改物理位置。Ctrl+F 搜 `@@ [NN]` 跨文件定位；段号映射见 `core.js` 文件头。新增/改公式时先按层找对应 `core-*.js`，改完仍要三处同步（core → ui-text → GAME-MECHANICS）。
 
@@ -42,13 +42,14 @@
 | `js/layers/core-pu.js` | [09] PU0.1/0.2/1.1/1.2 |
 | `js/layers/core-ng.js` | [11] NG / 里程碑 / Nerf1.1/1.2/1.3/2.1 |
 | `js/layers/core-a.js` | [03][04][06][07][08][10] AM 层：A1D–A8D / Tkspd / DS / DB / G / TB / 保底 |
+| `js/layers/core-ctn.js` | [18][19] Ctn 层：CP gain / 门槛 / 4 个独立 CD |
 | `js/layers/core-auto.js` | [05] 自动化 |
 | `js/layers/core-inf.js` | [12][13][15][16] 无限 / ID / IPB / IU |
 | `js/layers/core-rep.js` | [14] 复制品 |
 | `js/layers/core-stat.js` | [17] 调试倍速 |
 | `js/layers/ui-text.js` | 各层「说明」页公式文字 |
 | `js/layers/side.js` | 侧边栏：`stat` / `auto` / `ng` / `pu` |
-| `js/layers/row1.js` / `row2.js` / `row3.js` | 树第 1 行 `a`(AM)/`ch`(C)；第 2 行 `inf`(I)/`rep`(Rep)/`ic`(IC)；第 3 行空 |
+| `js/layers/row1.js` / `row2.js` / `row3.js` | 树 displayRow 0 `a`(AM)/`ch`(C)；displayRow 1 `ctn`(Ctn)；displayRow 2 `inf`(I)/`rep`(Rep)/`ic`(IC) |
 | `js/tree.js` | `layoutInfo` + `tree-tab` |
 | `js/mod.js` | `modInfo` / `modFiles` / 版本号 / `getPointGen` / `addedPlayerData` |
 | `test/sim.js`、`tools/build_mobile.py`、`tools/verify.mjs` | 无头模拟 / 单文件版构建 / 浏览器冒烟 |
@@ -63,7 +64,7 @@
 
 ## 4. 当前阻塞（等 YG）
 
-NG 门槛表 `[2,4,6,9]` 的第五档；NG2 里程碑之后的新内容（Nerf2.1 已实装）。均由 YG 逐次指定。
+NG 门槛表 `[2,4,6,9]` 的第五档；NG2 里程碑之后的新内容（Nerf2.1、连续 Ctn 已实装）。均由 YG 逐次指定。
 
 ## 5. 残留坑（引擎/环境限制，无法自检根治；其余已由 sim「静态防坑自检」拦截）
 

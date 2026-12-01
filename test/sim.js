@@ -22,7 +22,7 @@ const Decimal = require(path.join(root, "js", "technical", "break_eternity.js"))
 // 与 js/mod.js 的 modFiles 同序（core-* 全部在 ui-text/side/row*/tree 之前）
 const LAYER_FILES = [
   "core.js", "core-challenges.js", "core-pu.js", "core-ng.js",
-  "core-a.js", "core-auto.js", "core-inf.js", "core-rep.js", "core-stat.js",
+  "core-a.js", "core-ctn.js", "core-auto.js", "core-inf.js", "core-rep.js", "core-stat.js",
   "ui-text.js", "side.js", "row1.js", "row2.js", "row3.js",
 ];
 // 源码级自检要扫全部 core 文件（原来只有一个 core.js），这里拼成一份
@@ -1887,7 +1887,59 @@ if (gameLayers.length === 0) {
   p.ic.challenges = {};
   p.ch.challenges[11] = 0;
 
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 普通挑战 C1–C13）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  // 连续层 Ctn：CP gain / 门槛 / 4 CD 价格效果产量 / 购买 / 重置范围
+  p.ng.points = new Decimal(0);
+  p.a.buyables[24] = new Decimal(0);
+  p.points = new Decimal("1e40");
+  if (sandbox.ADI_canCtn()) fails.push("A8DeffPcs=0 时不该能连续重置");
+  if (!sandbox.ADI_ctnGain().eq(0)) fails.push("未达门槛时 CP gain 应为 0");
+  p.a.buyables[24] = new Decimal(4);
+  if (!sandbox.ADI_canCtn()) fails.push("A8DeffPcs=4 时应能连续重置");
+  const ctnA8 = new Decimal(4);
+  const ctnExp = ctnA8.pow(0.5).add(new Decimal(0.1).times(new Decimal("1e40").add(10).log10().pow(0.5)));
+  const ctnWant = ctnA8.pow(ctnExp);
+  if (!sandbox.ADI_ctnGain().sub(ctnWant).abs().div(ctnWant).lt(1e-9)) {
+    fails.push("CP gain 公式不符：期望 " + ctnWant.toString() + "，实为 " + sandbox.ADI_ctnGain().toString());
+  }
+  // 4 CD 常量：价格 = start×base^pcs×scale^((pcs/7)^2)，效果 = mult^effPcs，产量 = amt×效果
+  const cdMult = [new Decimal(1.25), new Decimal(2).sqrt(), new Decimal(1).exp(), new Decimal(Math.PI)];
+  const cdStart = [1, 128, 5000, 1e7], cdBase = [64, 1250, 25000, 1e7], cdScale = [5, 9, 36, 100];
+  p.ctn.points = new Decimal("1e300");
+  for (let i = 1; i <= 4; i++) {
+    const id = sandbox.ADI_cdBuyableId(i);
+    p.ctn.buyables[id] = new Decimal(0);
+    const cost0 = new Decimal(cdStart[i - 1]);
+    if (!sandbox.ADI_cdCost(i).sub(cost0).abs().lt(1e-9)) fails.push("CD" + i + " 首价应为 " + cost0.toString());
+    p.ctn.buyables[id] = new Decimal(2);
+    const cost2 = cdStart[i - 1] * Math.pow(cdBase[i - 1], 2) * Math.pow(cdScale[i - 1], Math.pow(2 / 7, 2));
+    if (!sandbox.ADI_cdCost(i).sub(cost2).abs().div(cost2).lt(1e-9)) fails.push("CD" + i + " pcs=2 价格不符");
+    if (!sandbox.ADI_cdMult(i).sub(cdMult[i - 1].pow(2)).abs().div(cdMult[i - 1].pow(2)).lt(1e-9)) fails.push("CD" + i + " 效果应为 mult^2");
+    p.ctn["res" + i] = new Decimal(0);
+    sandbox.ADI_cdProduce(1);
+    const wantRes = new Decimal(2).times(cdMult[i - 1].pow(2));
+    if (!sandbox.ADI_cdRes(i).sub(wantRes).abs().div(wantRes).lt(1e-9)) fails.push("CD" + i + " 产量应为 amt×效果");
+  }
+  // 购买扣 CP、pcs+1
+  p.ctn.points = new Decimal("1e300");
+  sandbox.ADI_buyCd(1);
+  if (!sandbox.ADI_pcs("ctn", 11).eq(3)) fails.push("买 CD1 后 pcs 应为 3（原 2+1）");
+  if (!sandbox.ADI_ctnPoints().eq(new Decimal("1e300").sub(new Decimal(1).times(64).times(Math.pow(2, Math.pow(3/7,2)))))) {
+    fails.push("买 CD1 应扣 CP = 当前价格");
+  }
+  // 连续重置：清 a 层、CP 入账由引擎负责（这里只验范围），不动 inf/ctn 自己
+  p.inf.points = new Decimal("1e50");
+  sandbox.ADI_onCtnPrestige();
+  if (!p.points.eq(0)) fails.push("连续重置后反物质应归 0");
+  if (!sandbox.ADI_pcs("a", 24).eq(0)) fails.push("连续重置后 A8D 购买数应归 0");
+  if (!sandbox.ADI_infPoints().eq("1e50")) fails.push("连续重置不该清 IP");
+  if (!sandbox.ADI_ctnPoints().eq(new Decimal("1e300").sub(new Decimal(1).times(64).times(Math.pow(2, Math.pow(3/7,2)))))) {
+    fails.push("连续重置不该清 CP");
+  }
+  p.a.buyables[24] = new Decimal(0);
+  p.ctn.points = new Decimal(0);
+  for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
+
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 连续 Ctn / 普通挑战 C1–C13）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADI_SIM_SECS || 600);

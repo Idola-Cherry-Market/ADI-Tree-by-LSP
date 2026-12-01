@@ -21,11 +21,15 @@
 |---|---|---|---|---|
 | 反物质 | Antimatter | AM / `a` | 0 / 0 | 主资源层，资源 = `player.points` |
 | 挑战 | Challenge | C / `ch` | 0 / 1 | 普通挑战 C1–C13 |
-| 无限 | Infinity | I / `inf` | 1 / 0 | 重置层：清反物质层全部，**不动挑战层**，换 IP |
-| 复制品 | Replicanti | Rep / `rep` | 1 / 1 | 资源 `player.rep.points`（初值 1）；每间隔秒 × 复制能力；倍率 `(lg(10+Rep))^3` 接进 ID |
-| 无限挑战 | Infinity Challenge | IC / `ic` | 1 / 2 | IC1–IC8，目标 `1e(308×n²)` |
+| 连续 | Continuous | Ctn / `ctn` | 1 / 0 | 重置层：清反物质层全部，换 CP；4 个独立连续维度花 CP 买 |
+| 无限 | Infinity | I / `inf` | 2 / 0 | 重置层：清反物质层全部，**不动挑战层**，换 IP；I 重置会清 CP |
+| 复制品 | Replicanti | Rep / `rep` | 2 / 1 | 资源 `player.rep.points`（初值 1）；每间隔秒 × 复制能力；倍率 `(lg(10+Rep))^3` 接进 ID |
+| 无限挑战 | Infinity Challenge | IC / `ic` | 2 / 2 | IC1–IC8，目标 `1e(308×n²)` |
 
-约定：层一律写「标准名 + id」（如「反物质层（`a`）」）；顺序由 `position` 决定；连线由 `branches` 决定（纯视觉）：`a → C / I`、`inf → Rep`、`rep → IC`。`inf` / `rep` / `ic` 在 1 NG 点里程碑前 `layerShown()` 返回 false，其余层始终显示。
+约定：层一律写「标准名 + id」（如「反物质层（`a`）」）；顺序由 `position` 决定；连线由 `branches` 决定（纯视觉）：`a → C / Ctn`、`ctn → I`、`inf → Rep`、`rep → IC`。`inf` / `rep` / `ic` 在 1 NG 点里程碑前 `layerShown()` 返回 false，其余层始终显示。
+
+- **连续层数 / 连续点数 CP**（Continuous Point）：ctn 层资源 `player.ctn.points`；CP gain = `A8DeffPcs^(A8DeffPcs^0.5 + 0.1×(lg(10+AM))^0.5)`，门槛 `A8DeffPcs > 1`。层级链 `I > Ctn > AM`。
+- **连续维度 CD1–CD4**（Continuous Dimension）：虚数 `i` / 根号 2 / 自然对数 `e` / 圆周率 `π`；各自独立产出 `Continum` / `Square` / `exponent` / `circle`，都花 CP 买。价格/效果/产量照 AD 标准口径。
 
 ## 2. 挑战 / 里程碑 / 重置
 

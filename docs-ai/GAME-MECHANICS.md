@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.5）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.6）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -62,6 +62,22 @@
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点^2))`。
   - Nerf1.3：**仅 NG1 生效**——星系的**价格购买数 ×1.11**（`ADI_pricePcs("a",33)`，作用于 pricePcs）；NG2 起因 Nerf2.1 而失效，两者不叠加。
   - Nerf2.1（NG2 里程碑解锁）：**所有 buyable** 的效果购买数 `effPcs ÷ (1 + 0.04×NG点)`、价格购买数 `pricePcs × (1 + 0.04×NG点)`。实现在 `ADI_effPcs` / `ADI_pricePcs` 的乘除段，对所有层通用。
+
+## 3.1 连续 `ctn`（层级链 I > Ctn > AM）
+
+- **树链**：`a → ctn → inf`（原 `a → inf` 的 branch 已断开）；Ctn 独占 `displayRow 1`，`inf`/`rep`/`ic` 顺移到 `displayRow 2`。
+- **CP gain**：`CP = A8DeffPcs ^ (A8DeffPcs^0.5 + 0.1×(lg(10+AM))^0.5)`；门槛 `A8DeffPcs > 1`（`ADI_effPcs("a",24)`，effPcs 口径）。连续重置清 AM 层全部（同无限重置的范围），CP 由引擎入账；无限重置会清 CP。
+- **4 个连续维度 CD1–CD4**（互相独立，不链式、不参与 CP gain，都花 CP 买）：
+
+| 编号 | 名称 | 产出资源 | MultpP | Startcost | Basecost | Basescale |
+|---|---|---|---|---|---|---|
+| CD1 | 虚数 i | Continum | 1.25 | 1 | 64 | 5 |
+| CD2 | 根号 2 | Square | √2 | 128 | 1250 | 9 |
+| CD3 | 自然对数 e | exponent | e | 5000 | 25000 | 36 |
+| CD4 | 圆周率 π | circle | π | 1e7 | 1e7 | 100 |
+
+- **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `MultpP^effPcs`；产量 `amt × 效果`，`amt = effPcs`（独立无链式输入）。
+- **主页**：重置按钮上方只显示「你拥有[X]连续点数。」。
 
 ## 4. 无限 `inf`
 

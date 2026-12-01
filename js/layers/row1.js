@@ -43,7 +43,8 @@ addLayer("a", {
 	displayRow: 0,
 	position: 0,
 	// 树连线（引擎 canvas 按 branches 画直线，纯视觉，可随时改）
-	branches: ["ch", "inf"],
+	// YG：断开 AM→I，改为 AM→Ctn→I
+	branches: ["ch", "ctn"],
 	type: "none",
 	tooltip: "反物质",
 

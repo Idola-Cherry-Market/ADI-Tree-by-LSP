@@ -7,8 +7,8 @@ const modInfo = {
 	id: "adi-tree-by-lsp",   // localStorage 存档 key；与旧项目（lsps-adi-tree）完全隔离
 	author: "LSP",
 	pointsName: "反物质",
-	// 加载顺序不能乱：core（通用口径）→ 各 core-*（挑战/PU/NG/AM/自动/无限/Rep/调试）
-	// → ui-text（说明页文字）→ side（侧边栏层）→ 按树行 row1/row2/row3 → tree.js 最后。
+	// 加载顺序不能乱：core（通用口径）→ 各 core-*（挑战/PU/NG/AM/Ctn/自动/无限/Rep/调试）
+	// → ui-text（说明页文字）→ side（侧边栏层）→ 按树行 row1/row2/row3/row4 → tree.js 最后。
 	// test/sim.js 的 LAYER_FILES 必须与此同序。
 	modFiles: [
 		"layers/core.js",
@@ -16,6 +16,7 @@ const modInfo = {
 		"layers/core-pu.js",
 		"layers/core-ng.js",
 		"layers/core-a.js",
+		"layers/core-ctn.js",
 		"layers/core-auto.js",
 		"layers/core-inf.js",
 		"layers/core-rep.js",
@@ -36,11 +37,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.5",
+	num: "0.2.6",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.6</h3><br>
+	新层级连续（Ctn）：树链改为 AM→Ctn→I；CP gain = A8D effPcs^(A8D effPcs^0.5+0.1×lg(10+AM)^0.5)，门槛 A8D effPcs>1；4 个独立连续维度（i/√2/e/π）花 CP 买，产出 Continum/Square/exponent/circle；重置按钮上方只显示连续点数。<br><br>
 	<h3>v0.2.5</h3><br>
 	工程：sim 新增静态防坑自检（modFiles 顺序 / loader.async / head 外链 / 存储封装 / tooltip / side-note），精简 AGENTS 坑表；玩法无变化。<br><br>
 	<h3>v0.2.4</h3><br>
