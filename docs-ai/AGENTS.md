@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.3）
+# AGENTS.md · 常驻速览（v0.2.4）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
 > AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
@@ -9,7 +9,7 @@
 2. 改文件 → `git commit` + 版本末位 +1；四处一致：`js/mod.js` 的 `VERSION.num` = git tag = `index-mobile.html` 内联值 = 文档版本号。
 3. **没跑完 §1 三关不许说"改好了"**；sim 只求不崩，时长由 YG 亲自测。
 4. 模糊指代先复述成 `GLOSSARY.md` 标准名再动手；新数值先登记 GLOSSARY 再写代码。
-5. 一条公式三处同步：`core.js`（唯一真相）→ `ui-text.js`（玩家可见）→ `GAME-MECHANICS.md`。冲突以 `core.js` 为准。
+5. 一条公式三处同步：对应 `core-*.js`（唯一真相）→ `ui-text.js`（玩家可见）→ `GAME-MECHANICS.md`。冲突以代码为准。
 
 ## 1. 三关（每次改完必做）
 
@@ -31,11 +31,21 @@
 
 ## 2. 架构
 
-`js/mod.js` 的 `modFiles` 写死顺序：**core → ui-text → side → row1 → row2 → row3 → tree**（tree 必须最后；sim 同序但不载 tree.js）。
+`js/mod.js` 的 `modFiles` 写死顺序：**core → core-challenges → core-pu → core-ng → core-a → core-auto → core-inf → core-rep → core-stat → ui-text → side → row1 → row2 → row3 → tree**（tree 必须最后；sim 的 `LAYER_FILES` 同序但不载 tree.js）。
+
+核心计算已按层拆分（2026-12-01），函数名 / 常量 / 数值不变，只改物理位置。Ctrl+F 搜 `@@ [NN]` 跨文件定位；段号映射见 `core.js` 文件头。新增/改公式时先按层找对应 `core-*.js`，改完仍要三处同步（core → ui-text → GAME-MECHANICS）。
 
 | 文件 | 作用 |
 |---|---|
-| `js/layers/core.js` | 常量 + 全部 `ADI_*` 计算函数 + 机制元数据，最先加载 |
+| `js/layers/core.js` | [01] 四类数量口径 `ADI_pcs/effPcs/pricePcs`，最先加载 |
+| `js/layers/core-challenges.js` | [02] C1–C13 / IC1–IC8 元数据、判定、`ADI_fullReset` |
+| `js/layers/core-pu.js` | [09] PU0.1/0.2/1.1/1.2 |
+| `js/layers/core-ng.js` | [11] NG / 里程碑 / Nerf1.1/1.2/1.3/2.1 |
+| `js/layers/core-a.js` | [03][04][06][07][08][10] AM 层：A1D–A8D / Tkspd / DS / DB / G / TB / 保底 |
+| `js/layers/core-auto.js` | [05] 自动化 |
+| `js/layers/core-inf.js` | [12][13][15][16] 无限 / ID / IPB / IU |
+| `js/layers/core-rep.js` | [14] 复制品 |
+| `js/layers/core-stat.js` | [17] 调试倍速 |
 | `js/layers/ui-text.js` | 各层「说明」页公式文字 |
 | `js/layers/side.js` | 侧边栏：`stat` / `auto` / `ng` / `pu` |
 | `js/layers/row1.js` / `row2.js` / `row3.js` | 树第 1 行 `a`(AM)/`ch`(C)；第 2 行 `inf`(I)/`rep`(Rep)/`ic`(IC)；第 3 行空 |
@@ -71,6 +81,8 @@ NG 门槛表 `[2,4,6,9]` 的第五档；NG2 里程碑之后的新内容（Nerf2.
 12. 层页签长文本必须包 `<div class="side-note">`，否则按 max-content 撑宽被裁。
 13. `a32740f`（`effPcs`/`pricePcs` 不设函数）是废弃方案，最终采用 `479d64c`（函数 + 三段式）。
 14. 360 拦 git 写 `.git/index.lock`（只有 git 写不动）→ 目录改名再原样复制回同名新目录，别改代码。
+15. core 已拆成 `core.js` + 8 个 `core-*.js`：`modFiles` 与 sim 的 `LAYER_FILES` 必须同序，且所有 core 文件在 ui-text 之前；新增 core 文件时两处都要加，sim 的源码自检读的是拼接后的全部 core 源码。写注释别用 `row*/tree` 这种会提前闭合 `*/` 的写法。
+16. **`loader.js` 必须用 `script.async = false`，不能用 `setAttribute("async","false")`**：async 是布尔属性，只要属性存在即为 true，`"false"` 只是字符串 → 动态脚本变异步、加载顺序随机，拆出小文件后必炸（`ADI_* is not defined`）。用 IDL 属性赋值才按 modFiles 顺序执行并延迟 `load()`。改完连跑 5 次 verify 确认不是靠运气。
 
 ## 6. 按需查阅（不要全文读）
 

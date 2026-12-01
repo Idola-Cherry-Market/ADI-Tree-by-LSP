@@ -93,7 +93,7 @@
 
 ## 12. 启动与每 tick 时序
 
-启动：`loader.js` 按 `modFiles` 插 `<script>`（core → ui-text → row1-3 → tree）→ `load()` 读存储 → `getStartPlayer()` 兜底 → `fixSave()` → `versionCheck()/fixOldSave()` → `changeTheme()/changeTreeQuality()/updateLayers()/setupModInfo()` → `setupTemp()` → `updateTemp()` ×2 → `updateTabFormats()` → `loadVue()` 挂 `#app`。
+启动：`loader.js` 按 `modFiles` 插 `<script>`（core → core-* → ui-text → side → row1-3 → tree）→ `load()` 读存储 → `getStartPlayer()` 兜底 → `fixSave()` → `versionCheck()/fixOldSave()` → `changeTheme()/changeTreeQuality()/updateLayers()/setupModInfo()` → `setupTemp()` → `updateTemp()` ×2 → `updateTabFormats()` → `loadVue()` 挂 `#app`。
 每 50ms：diff（离线补偿 / devSpeed）→ `resizeCanvas()`（需重绘时）→ **`updateTemp()`（所有层函数在此求值成 tmp 快照）** → `updateOomps()/updateWidth()/updateTabFormats()` → `gameLoop(diff)`（产量 → `update`/`passiveGeneration` → `autoPrestige`/`automate`/`autoUpgrade` → 里程碑/成就）→ `fixNaNs()` → `adjustPopupTime()/updateParticles()`。
 
 ## 13. 已知坑（与 AGENTS.md §5 互补）
@@ -111,4 +111,4 @@
 
 ---
 
-*维护：本表只记**引擎自带**函数；mod 自己的机制函数按名字 Ctrl+F `js/layers/core.js`，规则见 `GAME-MECHANICS.md`。换 TMT 版本后需重新核对。*
+*维护：本表只记**引擎自带**函数；mod 自己的机制函数按名字 Ctrl+F `js/layers/core*.js`（按层拆分），规则见 `GAME-MECHANICS.md`。换 TMT 版本后需重新核对。*

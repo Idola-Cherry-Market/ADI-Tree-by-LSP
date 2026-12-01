@@ -1,0 +1,246 @@
+/* core-challenges.js —— 普通挑战 C1–C13 / 无限挑战 IC1–IC8：元数据、判定、fullReset
+ * 从 core.js 拆出（2026-12-01，原 @@ [02]）；函数名与数值不变，仅物理位置变化。
+ * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
+ */
+
+// @@ [02] 挑战元数据与判定 @@
+// ============================================================
+// 普通挑战 C1–C13（ch 层，id 3 列网格）
+//   · 进行中判定 ADI_c(n)：inChallenge("ch", id)；完成判定 ADI_chDone(n)：hasChallenge("ch", id)
+//   · 目标统一 1.79e308 反物质；进入 / 退出走 ADI_fullReset（不送 IP / 无限次数）
+//   · C[n]C / C[n]B 的具体效果内联在各自计算函数里，不另包 *Bonus/*Reduction 函数
+// ============================================================
+const ADI_CH_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51]
+const ADI_CH_GOAL = new Decimal("1.79e308")
+
+function ADI_chId(n) { return ADI_CH_IDS[n - 1] }
+function ADI_chNum(id) { return ADI_CH_IDS.indexOf(Number(id)) + 1 }
+function ADI_chGoal() { return ADI_CH_GOAL }
+function ADI_c(n) { return inChallenge("ch", ADI_chId(n)) || (ADI_ic(1) && ADI_IC1_CHS.indexOf(n) >= 0) }
+function ADI_chDone(n) { return hasChallenge("ch", ADI_chId(n)) }
+
+// 无限挑战 IC1–IC8：id 按 3 列排布；IC1 内 8 个普通挑战的限制同时生效（奖励不叠加）
+const ADI_IC_IDS = [11, 12, 13, 21, 22, 23, 31, 32]
+const ADI_IC1_CHS = [1, 2, 3, 4, 5, 9, 11, 12]
+const ADI_IC_INFO = {
+	11: { name: "IC1", desc: "同时进行 C1/C2/C3/C4/C5/C9/C11/C12", reward: "自动 I1D；ID 倍率 ×lg(Tickspeed)" },
+	12: { name: "IC2", desc: "只能自动献祭，间隔 0.2×DS次数 秒；DS倍率 ×A1D^0.25；DB/TB/G 有效数量 ×0.25", reward: "自动 I2D / 自动 DS；DS倍率 ×A1D^0.02；DS 不重置任何东西" },
+	13: { name: "IC3", desc: "Tickspeed 有效数量^0.75；Tickspeed upg 效果 ×1.1^G", reward: "自动 I3D；星系第二效果的底数 +0.005" },
+	21: { name: "IC4", desc: "ADMult^0.75", reward: "自动 I4D；ADMult^1.05" },
+	22: { name: "IC5", desc: "DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
+	23: { name: "IC6", desc: "复制品两个升级的效果 pcs=10；Rep 效果改为降低 IDMult", reward: "自动 I6D；复制速度 ×(Tickspeed 有效数量^0.25)" },
+	31: { name: "IC7", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I7D；复制器不被无限重置" },
+	32: { name: "IC8", desc: "无限力量效果指数 ×0；星系效果数量 ×0.3；DB 效果数量 ×星系效果数量", reward: "自动 I8D；Infinity Power 效果 +0.5" },
+}
+function ADI_icId(n) { return ADI_IC_IDS[n - 1] }
+function ADI_ic(n) { return inChallenge("ic", ADI_icId(n)) }
+function ADI_icDone(n) { return hasChallenge("ic", ADI_icId(n)) }
+// 是否处于任意挑战中（普通 C1–C13 或无限 IC1–IC8）；含 IC1 内同时生效的普通挑战。
+// 用途：挑战中进行无限重置不获得 IP。
+function ADI_inAnyChallenge() {
+	for (let n = 1; n <= 13; n++) if (ADI_c(n)) return true
+	for (let n = 1; n <= 8; n++) if (ADI_ic(n)) return true
+	return false
+}
+// 目标：1e(308×n²) 反物质
+function ADI_icGoal(n) { return new Decimal(10).pow(308 * n * n) }
+
+// IC 挑战卡元数据（进/出都 fullReset；完成解锁对应自动化）
+function ADI_icChallenge(n, goalText) {
+	const id = ADI_IC_IDS[n - 1]
+	return {
+		name: "IC" + n,
+		challengeDescription: ADI_IC_INFO[id].desc,
+		goalDescription: "达到" + goalText + "反物质",
+		rewardDescription: ADI_IC_INFO[id].reward,
+		goal: ADI_icGoal(n),
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() {
+			ADI_unlockAuto(100 + n)
+			if (n === 2) ADI_unlockAuto(14)   // IC2 额外解锁自动 DS
+		},
+	}
+}
+// 已完成的普通挑战数（C1B 的 4^完成数 用）
+function ADI_normalDone() {
+	let n = 0
+	for (const id of ADI_CH_IDS) if (hasChallenge("ch", id)) n++
+	return n
+}
+// 本次无限经过秒数 / 本次无限中 DB 峰值（C3B / C13B 用）
+function ADI_infElapsed() { return (player.a && player.a.infTimer) || 0 }
+function ADI_resetInfTimer() {
+	if (player.inf) player.inf.lastDuration = ADI_infElapsed()
+	if (player.a) { player.a.infTimer = 0; player.a.peakDimBoost = new Decimal(0) }
+}
+// IU 统一开关：C13C 进行中全部失效（9 个 IU 效果函数都走这里）
+function ADI_iuOn(id) {
+	if (ADI_c(13)) return false
+	return hasUpgrade("inf", id)
+}
+// C3C：买维度 / Tickspeed 后倍率降到 0.1%，每秒 +0.1%（上限 100%）
+function ADI_c3Penalty() {
+	if (!ADI_c(3)) return new Decimal(1)
+	const since = Math.max(0, (player.timePlayed || 0) - ((player.a && player.a.lastBuy) || 0))
+	return new Decimal(1).min(new Decimal(0.001).add(new Decimal(0.001).times(since)))
+}
+
+const ADI_CH_INFO = {
+	11: { name: "c1", desc: "A1D amt ^0.5、effpcs ×0.5", reward: "自动 A1D；AD Startcost ÷ 4^完成数" },
+	12: { name: "c2", desc: "AD Mult ÷ 3^序号", reward: "自动 A2D；AD Mult × (1+DB×0.1+TB×0.25+G×0.5)^2" },
+	13: { name: "c3", desc: "买入后 c3Penalty = min(1, 0.001+0.001×距上次买入秒数)", reward: "自动 A3D；AD Mult × (1+0.1×本次无限秒数)" },
+	21: { name: "c4", desc: "MultpP ^0.75", reward: "自动 A4D；AD MultpP +0.1" },
+	22: { name: "c5", desc: "AD costpcs ×1.25", reward: "自动 A5D；AD Basecost ×0.95" },
+	23: { name: "c6", desc: "A7D/A8D Mult → 0；DB/G 改吃 A6D 且价格 ×2", reward: "自动 A6D；DB/TB/G Basecost ×0.95" },
+	31: { name: "c7", desc: "奇数维 amt ^0.75、effpcs ×0.5", reward: "自动 A7D；AD Mult × (Π(n=0..8) log10(100+AnD数量))^0.5" },
+	32: { name: "c8", desc: "DB/G 失效；献祭 = 现倍率 × 获得倍率，且清全部维度（A1D–A8D pcs + 生产累积）", reward: "自动 A8D；献祭倍率 × (1+献祭前 A8D amt)^3" },
+	33: { name: "c9", desc: "Ts effpcs ×0.5（不取整）", reward: "自动 Tickspeed；Ts MultpP +0.01" },
+	41: { name: "c10", desc: "DB 效果失效；AD Cost ÷ DBMult^2", reward: "自动 DB；DB 重置保留反物质" },
+	42: { name: "c11", desc: "星系 effpcs ×0.2（进 Geffect）", reward: "自动星系；Geffect1 系数 +0.005" },
+	43: { name: "c12", desc: "TBeffect1 → 0、TBeffect2 系数 −6", reward: "自动 TB；TB 重置保留 DB 数量" },
+	51: { name: "c13", desc: "偶数 AD Mult → 0；奇数维链式 A[n]D → A[n−2]D；IU 全失效", reward: "被动 IP 获取，产量为可获得IP的0.0001/(lg(1e10+可获IP))^2倍；无限次数获取 × max(1, 本次最高DB^0.5)" },
+}
+const ADI_CHALLENGES = {
+	11: {
+		name: "c1",
+		challengeDescription: ADI_CH_INFO[11].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[11].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(1) },
+	},
+	12: {
+		name: "c2",
+		challengeDescription: ADI_CH_INFO[12].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[12].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(2) },
+	},
+	13: {
+		name: "c3",
+		challengeDescription: ADI_CH_INFO[13].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[13].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(3) },
+	},
+	21: {
+		name: "c4",
+		challengeDescription: ADI_CH_INFO[21].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[21].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(4) },
+	},
+	22: {
+		name: "c5",
+		challengeDescription: ADI_CH_INFO[22].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[22].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(5) },
+	},
+	23: {
+		name: "c6",
+		challengeDescription: ADI_CH_INFO[23].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[23].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(6) },
+	},
+	31: {
+		name: "c7",
+		challengeDescription: ADI_CH_INFO[31].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[31].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(7) },
+	},
+	32: {
+		name: "c8",
+		challengeDescription: ADI_CH_INFO[32].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[32].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(8) },
+	},
+	33: {
+		name: "c9",
+		challengeDescription: ADI_CH_INFO[33].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[33].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(9) },
+	},
+	41: {
+		name: "c10",
+		challengeDescription: ADI_CH_INFO[41].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[41].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(10) },
+	},
+	42: {
+		name: "c11",
+		challengeDescription: ADI_CH_INFO[42].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[42].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(11) },
+	},
+	43: {
+		name: "c12",
+		challengeDescription: ADI_CH_INFO[43].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[43].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(12) },
+	},
+	51: {
+		name: "c13",
+		challengeDescription: ADI_CH_INFO[51].desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: ADI_CH_INFO[51].reward,
+		goal: ADI_CH_GOAL,
+		onEnter() { ADI_fullReset() },
+		onExit() { ADI_fullReset() },
+		onComplete() { ADI_unlockAuto(13) },
+	},
+}
+
+// 挑战进出的完整重置（不给 IP / 无限次数，只重置计时）
+function ADI_fullReset() {
+	ADI_resetInfTimer()   // 先记录本次时长/峰值，再清 a 层（否则读到的是 startData 的 0）
+	// keep milestones：本层重置不清里程碑（标记锁存在 player.adiAmFree），避免下 tick done() 仍为真而重复弹「达成」窗
+	layerDataReset("a", ["milestones"])
+	player.points = new Decimal(0)
+	updateBuyableTemp("a")
+}
+
+
