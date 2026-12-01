@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.0",
+	num: "0.2.1",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.1</h3><br>
+	UI：删除 PU 主页全部说明文字与四个升级的 tooltip（只保留升级按钮，纯文案）。<br><br>
 	<h3>v0.2.0</h3><br>
 	NG / PU 说明页按草稿重写；NG 里程碑文本改为「解锁一些新升级、新层级、新机制、新削弱、新永久升级」并新增 2 NG 点同文案里程碑；PU1.2 定价 1e320 IP（花 IP、效果仍待定）；统计页文案精简并补 PU 永久保留一句。<br><br>
 	<h3>v0.1.119</h3><br>

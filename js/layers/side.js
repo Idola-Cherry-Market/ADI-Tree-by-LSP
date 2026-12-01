@@ -245,15 +245,6 @@ addLayer("pu", {
 			title: "PU0.1 维度自强",
 			description: "所有维度的倍率 ×(1 + 0.25 × 自己的有效购买数)<sup>2</sup>" +
 				"<br>×(1 + 0.1 × 同种维度的总有效购买数)",
-			tooltip: function () {
-				return "两项相乘，对反物质维度与无限维度 ID 各自生效：<br>" +
-					"① (1 + 0.25 × 该维度<b>自己</b>的 effpcs)^2 —— A1D 用 A1D 的、ID3 用 ID3 的<br>" +
-					"② 1 + 0.1 × 同种维度的总有效购买数（A1D–A8D 一组、ID1–ID8 另一组，各自求和）<br><br>" +
-					"当前 AD 总有效数：" + format(ADI_dimTotalEffPcs()) +
-					" → AD ② 项 ×" + format(ADI_pu11AllFactor()) + "<br>" +
-					"当前 ID 总有效数：" + format(ADI_idTotalEffPcs()) +
-					" → ID ② 项 ×" + format(new Decimal(1).add(ADI_PU11_TotalCoef.times(ADI_idTotalEffPcs())))
-			},
 			cost: ADI_PU11_Price,
 			currencyInternalName: "points",   // 花 player.points（反物质）
 			currencyDisplayName: "反物质",
@@ -265,11 +256,6 @@ addLayer("pu", {
 				return "所有反物质维度的倍率 × (log10(历史最高反物质))<sup>0.75</sup>" +
 					"<br><b>倍率 ×" + format(ADI_pu12Effect()) + "</b>" +
 					(ADI_puHas(ADI_PU_UPG_PU12) ? "（生效中）" : "")
-			},
-			tooltip: function () {
-				return "历史最高反物质：" + format(ADI_maxPoints()) + "<br>" +
-					"先取 log10，再 0.75 次方（^0.75）就是倍率：×" + format(ADI_pu12Effect()) + "<br>" +
-					"这个值永不重置，所以倍率只涨不跌。"
 			},
 			cost: ADI_PU12_Price,
 			currencyInternalName: "points",
@@ -286,12 +272,6 @@ addLayer("pu", {
 					"Tickspeed 倍率 × A0D 数量；初始数量 1<br>" +
 					(ADI_a0Unlocked() ? "<b>当前 A0D 数量：" + format(ADI_a0Amt()) + "</b>" : "")
 			},
-			tooltip: function () {
-				return "价格 1e85 IP（花无限点数，NG 重置后 IP 归零但本升级永久保留）<br>" +
-					"A0D 是第 0 个反物质维度：初始数量 1，每 tick 按 数量^0.5 × 全体倍率^0.5 生产自己；<br>" +
-					"所有对全体反物质维度生效的倍率以 ^0.5 的效果作用于 A0D；<br>" +
-					"A0D 数量乘进 Tickspeed 倍率，但 A0D 自身生产不吃 Tickspeed。"
-			},
 			cost: ADI_PU21_Price,
 			currencyInternalName: "points",
 			currencyLayer: "inf",
@@ -299,14 +279,11 @@ addLayer("pu", {
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
 		// PU1.2：1e320 IP；效果待 YG 给定（不改任何倍率）。花费走 player.inf.points。
-		// 字段结构与其余三个 PU 统一（title + description + tooltip），不单独用 fullDisplay。
+		// 字段结构与其余三个 PU 统一（title + description），不单独用 fullDisplay。
 		22: {
 			title: "PU1.2",
 			description: function () {
 				return "效果待定<br>价格 1e320 IP"
-			},
-			tooltip: function () {
-				return "达成「1 NG 点」里程碑后显示；价格 1e320 IP，效果待 YG 给定"
 			},
 			cost: ADI_PU22_Price,
 			currencyInternalName: "points",
@@ -319,27 +296,8 @@ addLayer("pu", {
 	tabFormat: {
 		"主页": {
 			content: [
-				["display-text", function () {
-					return '<div class="side-note"><h2>永久升级</h2></div>'
-				}],
-				"blank",
-				["display-text", function () {
-					return '<div class="side-note">' +
-						"花反物质买断，效果永久生效——DB、星系等重置都不会清掉。<br>" +
-						"历史最高反物质：" + format(ADI_maxPoints()) +
-						"<br>当前反物质：" + format(player.points) +
-						"</div>"
-				}],
-				"blank",
 				["row", [["upgrade", 11], ["upgrade", 12]]],
 				["row", [["upgrade", 21], ["upgrade", 22]]],
-				"blank",
-				["display-text", function () {
-					return '<div class="side-note">' +
-						"<i>PU0.1 / PU0.2 价格是反物质（会被 DB / 星系重置），但买到的效果不会丢。</i>" +
-						"<br><i>PU1.1 花 1e85 IP；PU1.2 花 1e320 IP（效果待定）。</i>" +
-						"</div>"
-				}],
 			],
 		},
 		"说明": {
