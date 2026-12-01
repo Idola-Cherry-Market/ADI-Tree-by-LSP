@@ -95,6 +95,26 @@ function ADI_ui_text_pu() {
 		'</pre></div>'
 }
 
+function ADI_ui_text_ctn() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+		[
+			"连续（Ctn）：",
+			"连续点数 CP = A8D effPcs ^ (A8D effPcs^0.5 + 0.1 × (lg(10+AM))^0.5)",
+			"重置条件：A8D effPcs > 1",
+			"连续重置清 AM 层全部（同无限重置），CP 入账",
+			"无限重置会清 CP（层级链 I > Ctn > AM）",
+			"",
+			"连续维度 CD1–CD4（互相独立，都花 CP 买）：",
+			"CD1 虚数 i：MultpP 1.25 / Start 1 / Base 64 / Scale 5 → Continum",
+			"CD2 根号 2：MultpP √2 / Start 128 / Base 1250 / Scale 9 → Square",
+			"CD3 自然对数 e：MultpP e / Start 5000 / Base 25000 / Scale 36 → exponent",
+			"CD4 圆周率 π：MultpP π / Start 1e7 / Base 1e7 / Scale 100 → circle",
+			"CDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)",
+			"CD效果 = MultpP^effPcs；产量 = amt × 效果（amt = effPcs）",
+		].join("\n") +
+		'</pre></div>'
+}
+
 // ---------------- 树层 ----------------
 
 function ADI_ui_text_a() {
