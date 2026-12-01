@@ -34,7 +34,8 @@ addLayer("ctn", {
 			(ADI_canCtn() ? "条件已满足" : "门槛：A8D 效果数量 > 1")
 	},
 
-	layerShown() { return true },
+	// YG：Ctn 层达到 NG2 前隐藏（NG1 时 AM 仍直连 I，见 row1.js 的 branches）
+	layerShown() { return ADI_ngMilestone2() },
 
 	startData() {
 		// points = CP（本层原生资源）；res1..4 = 四个 CD 各自产出的资源量
@@ -64,11 +65,20 @@ addLayer("ctn", {
 				"blank",
 				"prestige-button",
 				"blank",
+				// 4 个资源的信息行：两行（资源名 / 数量），列宽 150 + gap 20 与下方 4 个按钮对齐
+				["display-text", function () {
+					let head = '<div style="display:flex;justify-content:center;gap:20px;margin-bottom:6px">'
+					let qty = '<div style="display:flex;justify-content:center;gap:20px;margin-bottom:14px">'
+					const cell = 'width:150px;text-align:center;'
+					for (let i = 1; i <= ADI_CD_COUNT; i++) {
+						head += '<div style="' + cell + '"><b>' + ADI_CD_INFO[i - 1].resource + '</b></div>'
+						qty += '<div style="' + cell + '">' + format(ADI_cdRes(i)) + '</div>'
+					}
+					return head + '</div>' + qty + '</div>'
+				}],
+				// 4 个 CD 横向间隔排列（一行 4 个）
 				["row", [
-					["buyable", 11], ["buyable", 12],
-				]],
-				["row", [
-					["buyable", 13], ["buyable", 14],
+					["buyable", 11], ["buyable", 12], ["buyable", 13], ["buyable", 14],
 				]],
 			],
 		},
@@ -90,10 +100,11 @@ function ADI_cdBuyableDef(i) {
 		canAfford: function () { return ADI_canBuyCd(i) },
 		buy: function () { ADI_buyCd(i) },
 		buyMax: function () { ADI_buyMaxCd(i) },
+		// 横向间隔排列 + 字号调大（CSS 见 css/mod.css）；资源名/数量已移到按钮上方两行，按钮内不再重复
+		style: { width: "150px", fontSize: "12px", margin: "0 10px" },
 		display: function () {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cdBuyableId(i))) +
 				"\n当前：×" + format(ADI_cdMult(i)) +
-				"\n" + ADI_CD_INFO[i - 1].resource + " " + format(ADI_cdRes(i)) +
 				"\n价格 " + format(ADI_cdCost(i)) + " CP"
 		},
 	}

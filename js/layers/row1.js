@@ -42,9 +42,9 @@ addLayer("a", {
 	row: 0,
 	displayRow: 0,
 	position: 0,
-	// 树连线（引擎 canvas 按 branches 画直线，纯视觉，可随时改）
-	// YG：断开 AM→I，改为 AM→Ctn→I
-	branches: ["ch", "ctn"],
+	// 树连线（引擎 canvas 按 tmp[layer].branches 画直线，纯视觉）
+	// YG：NG1 时 AM 仍直连 I；NG2 达成、Ctn 层显示后才改为 AM→Ctn→I
+	branches() { return ADI_ngMilestone2() ? ["ch", "ctn"] : ["ch", "inf"] },
 	type: "none",
 	tooltip: "反物质",
 

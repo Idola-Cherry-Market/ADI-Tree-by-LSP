@@ -15,7 +15,10 @@
  *       价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
  *       效果 = MultpP^effPcs
  *       产量 = amt × 效果；amt = effPcs（独立维度无链式输入），每 tick 产出对应资源。
- *   · 重置范围：清 AM 层全部（同 I 的 onPrestige），CP 由引擎入账；I 重置会清 CP（层级链 I > Ctn > AM）。
+ *   · 重置链（YG 2026-12-01 定）：AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I。
+ *     高重置级别重置低级别的**所有**内容。故：
+ *       Ctn 重置 → 清 DS 及之前（AD/Tkspd/DS），保留 DB/TB/G；清自己的 CD+res，CP 入账保留。
+ *       DB/TB/G/I 重置 → 连带清 Ctn 全部（CP+CD+res）。
  */
 
 // @@ [18] 连续 Ctn：CP gain / 门槛 @@
@@ -51,16 +54,27 @@ function ADI_canCtn() {
 	return ADI_effPcs("a", 24).gt(1)
 }
 
+// 清 Ctn 层内容（CP / 4 个 CD 购买数 / 4 种资源）。
+// keepPoints=true 时保留 CP（Ctn 自己的重置：CD+res 清零、CP 作为收益入账保留）；
+// keepPoints=false 时全清（DB/TB/G/I 这些更高层重置连带清 Ctn）。
+// 引擎 layerDataReset 会把 startData 全部复原，正好把 res1..4 归零；CD 购买数也被清成 0。
+function ADI_resetCtnContent(keepPoints) {
+	if (!player.ctn) return
+	layerDataReset("ctn", keepPoints ? ["points"] : [])
+	updateBuyableTemp("ctn")
+}
+
 // 引擎原生重置的 onPrestige 钩子：只做重置范围，CP 入账由引擎 addPoints 负责。
-// 层级链 I > Ctn > AM：清 a 层全部（同 ADI_onInfPrestige），不动 inf / rep / ic / ch。
+// 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I：Ctn 在 DS 之上、DB 之下，
+// 故只清 DS 及之前（= DB 重置的 a 层范围，保留 DB/TB/G），并清自己的 CD+res（YG 确认清零），CP 保留入账。
 function ADI_onCtnPrestige() {
 	if (!player.ctn) return
 
 	player.adiAmFree = false        // 更高层重置：清 AM 免费购买锁存标记
 	ADI_resetInfTimer()             // 先记录本次时长 / 峰值，再清 a 层
-	layerDataReset("a")             // 维度次数 / 累积 / DS / Tkspd / DB / 星系全部回 startData
-	player.points = new Decimal(0)
-	updateBuyableTemp("a")
+	// 复用 DB 的 a 层重置范围：保留 DB(32)/TB(34)/G(33)，清维度/Tkspd/DS/反物质；
+	// 第三参 true → ADI_resetLayerA 末尾只清 CD+res、保留 CP（引擎随后入账本次 gain）
+	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], false, true)
 	if (player.a) player.a.lastBuy = 0   // C3C：下次购买从 0.1% 起算
 }
 
