@@ -982,7 +982,7 @@ function ADI_tsCost(rawPcs) {
 	let v = new Decimal(0).add(ADI_Tkspd_Startcost)
 
 	// —— 第二步：乘除（Basecost^tsCostPcs、Basescale^((tsCostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADI_Tkspd_Basecost.times(ADI_nerf11TsMult()).pow(tsCostPcs))   // Nerf1.1：TS Basecost ×3^(0.5+0.5×NG点)
+	v = v.times(ADI_Tkspd_Basecost.times(ADI_nerf11TsMult()).pow(tsCostPcs))   // Nerf1.1：TS Basecost ×3^(NG点)
 	v = v.times(ADI_Tkspd_Basescale.pow(tsCostPcs.div(7).pow(2)))
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
@@ -1658,7 +1658,7 @@ function ADI_geffect2() {
 // Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2
 function ADI_tsUpgEffect() {
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()))   // C9B：MultpP +0.01
+	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_pu22Effect()))   // C9B：MultpP +0.01；PU1.2：+0.02×PU数量
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_geffect2())
@@ -1847,6 +1847,7 @@ function ADI_doTBReset() {
 const ADI_PU_UPG_PU11 = 11
 const ADI_PU_UPG_PU12 = 12
 const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
+const ADI_PU_UPG_PU22 = 22          // PU1.2：Tickspeed MultpP +0.02×PU数量
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
 const ADI_PU21_Price = new Decimal("1e85")   // PU1.1：1e85 IP（花 player.inf.points）
@@ -1855,13 +1856,14 @@ const ADI_PU11_Coef = new Decimal(0.25)     // (1 + 0.25 × effpcs)
 const ADI_PU11_Exp = new Decimal(2)        // ^2
 const ADI_PU11_TotalCoef = new Decimal(0.1)  // 1 + 0.1 × 同种维度的总有效购买数
 const ADI_PU12_Exp = new Decimal(0.75)      // (log10(历史最高反物质))^0.75
+const ADI_PU22_Coef = new Decimal(0.02)     // PU1.2：每个已购 PU 给 Tickspeed MultpP +0.02
 
 // —— PU 显示名（PU1.1/1.2 → PU0.1/0.2，PU2.1/2.2 → PU1.1/1.2）——
 // 只改显示名，**存档 id 与函数名一律不动**（player.pu.upgrades 里存的是 11/12/21/22）：
 //   id 11 = PU0.1（原名 PU1.1，效果函数 ADI_pu11Mult）  ← 函数名保留历史命名，勿改，会牵连 8 个维度倍率
 //   id 12 = PU0.2（原名 PU1.2，效果函数 ADI_pu12Effect / ADI_pu12Mult）
 //   id 21 = PU1.1（已实装：花 1e85 IP 解锁 A0D；ADI_a0Unlocked / ADI_a0Amt / ADI_a0Mult）
-//   id 22 = PU1.2（1e320 IP；效果待 YG 给定）
+//   id 22 = PU1.2（1e320 IP；Tickspeed MultpP +0.02×已购 PU 数量）
 const ADI_PU_DISPLAY_NAMES = { "11": "PU0.1", "12": "PU0.2", "21": "PU1.1", "22": "PU1.2" }
 
 function ADI_puDisplayName(id) {
@@ -1971,6 +1973,12 @@ function ADI_pu12Mult() {
 	return ADI_pu12Effect()
 }
 
+// PU1.2：Tickspeed MultpP 加值 = 0.02 × 已购 PU 数量（没买则 0）
+function ADI_pu22Effect() {
+	if (!ADI_puHas(ADI_PU_UPG_PU22)) return new Decimal(0)
+	return ADI_PU22_Coef.times(ADI_ngPurchasedPUs())
+}
+
 // @@ [10] 保底 Anti-stall @@
 // ============================================================
 // 保底 / Anti-stall
@@ -2002,11 +2010,13 @@ function ADI_antiStall() {
 //   NG 点是 ng 层的原生重置资源 player.ng.points（ng 为 type:"static"）：
 //   收益由引擎 doReset("ng") 调 addPoints 入账（game.js:165），范围重置放在 ng.onPrestige；
 //   只有 NG 自己会重置本层，所以 NG 点永不因其它重置减少。
-//   **门槛**：已购买 PU 数 ≥ 需求数；需求数初值 = 当前已解锁 PU 数，每次 NG 后 += 本次新解锁的 PU 数。
+//   **门槛**：已购买 PU 数 ≥ 需求数；需求按 NG 次数逐档给定（YG 每次指定：第一次 2 / 第二次 4 / 第三次 6 / 第四次 9）。
 // ============================================================
 
 const ADI_NG_GAIN = new Decimal(1)                       // 每次 NG 重置获得的 NG 点
 const ADI_NG_KEEP_LAYERS = ["stat", "pu", "ng", "auto"]          // 只保留这四层
+// NG 门槛逐档由 YG 指定；索引 = 已完成的 NG 次数（当前 NG 点数）。超出表尾则沿用最后一档，直到 YG 给下一档。
+const ADI_NG_REQUIREMENTS = [2, 4, 6, 9]
 
 // NG 点（ng 层原生资源 player.ng.points，初值 0；永不因其它重置减少）
 // 兼容未跑过 fixOldSave 迁移的旧存档：仍读 ngPoints，迁移后该字段会被删掉
@@ -2065,23 +2075,13 @@ function ADI_puGateIds() {
 	return out
 }
 
-// 重置需求数：存 ng 层的普通字段，NG 不重置 ng 层 → 只增不减。
-// 惰性初始化（初值 0 = 还没算过），因为 startData() 调用时 layers.pu 可能还没注册完。
-// 同步是幂等的：只有「已解锁 PU 数比上次记录的多」时才加。
+// 重置需求数：按已完成 NG 次数查表（YG 逐档指定），不再按已解锁 PU 数自增。
+// player.ng.puRequirement / seenPUs 保留为旧存档字段，不再参与计算。
 function ADI_ngRequiredPUs() {
 	if (!player.ng) return new Decimal(0)
-	const cur = ADI_puUnlockedIds().length
-	if (player.ng.puRequirement === undefined || player.ng.puRequirement === 0) {
-		player.ng.puRequirement = cur
-		player.ng.seenPUs = cur
-		return new Decimal(cur)
-	}
-	const seen = (player.ng.seenPUs === undefined) ? cur : player.ng.seenPUs
-	if (cur > seen) {
-		player.ng.puRequirement += cur - seen
-		player.ng.seenPUs = cur
-	}
-	return new Decimal(player.ng.puRequirement)
+	const done = Math.floor(ADI_ngPoints().toNumber())
+	const idx = Math.max(0, Math.min(done, ADI_NG_REQUIREMENTS.length - 1))
+	return new Decimal(ADI_NG_REQUIREMENTS[idx])
 }
 
 // 已购买且已解锁的 PU 数量（待定价 PU 买不了，所以现在最多只有 2）
@@ -2160,8 +2160,8 @@ function ADI_ngMilestone1() {
 // 注意：Nerf 编号与 PU 编号是两套东西（Nerf1.1 ≠ PU1.1）。
 
 // Nerf1.1：**AD / Tickspeed 的 Basecost 变大**
-//   AD Basecost'  = Basecost × (5 × 2^序号)^(0.5 + 0.5 × NG点)，序号 = 维度序号（A1D = 1 … A8D = 8）
-//   Ts Basecost'  = Basecost × 3^(0.5 + 0.5 × NG点)
+//   AD Basecost'  = Basecost × (5 × 2^序号)^(NG点)，序号 = 维度序号（A1D = 1 … A8D = 8）
+//   Ts Basecost'  = Basecost × 3^(NG点)
 //   未达成里程碑 → ×1（= Nerf 未生效，价格与原来完全一致）
 function ADI_nerf11Mult(i) {
 	if (!ADI_ngMilestone1()) return new Decimal(1)
@@ -2169,22 +2169,22 @@ function ADI_nerf11Mult(i) {
 	// —— 第一步：加减（5 × 2^序号）——
 	let v = new Decimal(0).add(new Decimal(5).times(new Decimal(2).pow(i)))
 
-	// —— 第二步：乘除（底数 v、指数 0.5 + 0.5×NG点 —— 有底数的幂归乘除）——
-	v = v.pow(new Decimal(0.5).add(ADI_ngPoints().times(0.5)))
+	// —— 第二步：乘除（底数 v、指数 NG点 —— 有底数的幂归乘除）——
+	v = v.pow(ADI_ngPoints())
 
 	// —— 第三步：乘方（暂无）——
 
 	return v
 }
 
-// Tickspeed 的 Nerf1.1 Basecost 倍率：3^(0.5 + 0.5 × NG点)
+// Tickspeed 的 Nerf1.1 Basecost 倍率：3^(NG点)
 function ADI_nerf11TsMult() {
 	if (!ADI_ngMilestone1()) return new Decimal(1)
-	return new Decimal(3).pow(new Decimal(0.5).add(ADI_ngPoints().times(0.5)))
+	return new Decimal(3).pow(ADI_ngPoints())
 }
 
 // Nerf1.2：**降低 IP 获取**
-//   IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG 点))
+//   IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点^2))
 //   分母越大 → 指数越小 → 一次无限拿到的 IP 越少（这就是"降低"）
 //   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
 //   由无限层使用：ADI_infGain() → 本函数。
@@ -2200,9 +2200,9 @@ function ADI_infIPGain() {
 	// 任何挑战中（普通 / 无限）进行无限重置都不获得 IP；重置本身照常执行。
 	if (ADI_inAnyChallenge()) return new Decimal(0)
 
-	// —— 第一步：加减（分母 = 300 + 20 × NG 点）——
+	// —— 第一步：加减（分母 = 300 + 20 × NG点^2）——
 	let v = new Decimal(1)
-	const divisor = ADI_INF_IPGainBase.add(ADI_INF_IPGainNGCoef.times(ADI_ngPoints()))
+	const divisor = ADI_INF_IPGainBase.add(ADI_INF_IPGainNGCoef.times(ADI_ngPoints().pow(2)))
 
 	// —— 第二步：乘除（10^指数 —— 有底数 10 → 归乘除；再乘 IPB1.3 效果 2^effPcs）——
 	const exp = am.log10().div(divisor)

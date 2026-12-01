@@ -31,7 +31,7 @@
 
 - 挑战写 `C<n>`（普通）/ `IC<n>`（无限），禁写 `c13`、`13挑战`。
 - 四种标注不可互换：`C[n]B`（完成奖励，永久）/ `C[n]C`（进行中限制）/ `IC[n]B` / `IC[n]C`。
-- **NG 里程碑**（NG Milestone）：1 NG 点与 2 NG 点两项，文本相同「解锁一些新升级、新层级、新机制、新削弱、新永久升级」；1 NG 点实际解锁 `inf`/`rep`/`ic` 显示、Nerf1.1 + Nerf1.2 + Nerf1.3 生效、PU1.1 / PU1.2 显示，2 NG 点无额外机制。
+- **NG 里程碑**（NG Milestone）：1 NG 点与 2 NG 点两项，文本相同「解锁很多新的内容」；1 NG 点实际解锁 `inf`/`rep`/`ic` 显示、Nerf1.1 + Nerf1.2 + Nerf1.3 生效、PU1.1 / PU1.2 显示，2 NG 点无额外机制。
 - **A0D**（第 0 反物质维度）：PU1.1 解锁；数量存 `player.a.prod0`（≥1）；自产 = `数量^0.5 × 全体倍率^0.5`，不吃 Tickspeed；其数量乘进 Tickspeed 倍率。
 
 | 中文名 | 英文名 | 简称 | 层 | 清什么（口径级） | 收益 / 花费 |
@@ -53,18 +53,18 @@
 | PU0.1 | 维度自强 | 1e69 反物质 | 所有维度倍率 ×`(1 + 0.25×自己effPcs)^2 × (1 + 0.1×同种维度总有效购买数)` |
 | PU0.2 | 历史之力 | 1.79e308 反物质 | 所有反物质维度倍率 ×`(log10(历史最高反物质))^0.75`，显示在按钮上 |
 | PU1.1 | 第零维度 | 1e85 IP | 解锁 A0D：自产 `数量^0.5 × 全体倍率^0.5`、不吃 Ts，数量 ×进 Ts 倍率；NG1 后显示 |
-| PU1.2 | 效果待定 | 1e320 IP | 1 NG 点后显示，花 `player.inf.points`，暂无倍率效果 |
+| PU1.2 | 效果待 YG 定名 | 1e320 IP | 1 NG 点后显示，花 `player.inf.points`；Tickspeed MultpP 加值 = `0.02×已购 PU 数量` |
 
 - 显示名（YG 2026-11-27 重编号）：PU0.1 / PU0.2 / PU1.1 / PU1.2（原称 PU1.1 / PU1.2 / PU2.1 / PU2.2）。**存档 id 与函数名不改**：id `11`=PU0.1、`12`=PU0.2、`21`=PU1.1、`22`=PU1.2；`ADI_pu11Mult` 仍是 PU0.1、`ADI_pu12Effect`/`ADI_pu12Mult` 仍是 PU0.2。显示名统一走 `ADI_puDisplayName(id)`。
 - 买断制，任何重置都不清 `player.pu.upgrades`；PU0.1/PU0.2 花反物质（`currencyInternalName: "points"`），PU1.1 / PU1.2 花 IP（`currencyInternalName: "points"` + `currencyLayer: "inf"`，即 `player.inf.points`）。
-- **NG 门槛口径**：已购买 PU 数 ≥ 需求数；需求初值 = 已解锁 PU 数（2），每次 NG 后 += 本次新解锁数；四个 PU 均已定价（含 PU1.2 的 1e320 IP）。
+- **NG 门槛口径**：已购买 PU 数 ≥ 需求数；需求按 NG 次数逐档指定 `[2, 4, 6, 9]`（索引 = 已完成 NG 次数，表尾沿用至 YG 给下一档）；四个 PU 均已定价（含 PU1.2 的 1e320 IP）。
 
 ### 2.2 削弱（Nerf）
 
 | 编号 | 生效条件 | 对象 / 公式 |
 |---|---|---|
-| Nerf1.1 | 1 NG 点里程碑 | AD Basecost ×`(5×2^序号)^(0.5+0.5NG点)`（`ADI_nerf11Mult(i)`）；Tkspd Basecost ×`3^(0.5+0.5NG点)`（`ADI_nerf11TsMult()`）；未达成 ×1 |
-| Nerf1.2 | 1 NG 点里程碑（NG=0 自动退化为原式） | IP gain = `10^(log10(当前反物质) ÷ (300+20×NG点))`（`ADI_infIPGain()`） |
+| Nerf1.1 | 1 NG 点里程碑 | AD Basecost ×`(5×2^序号)^(NG点)`（`ADI_nerf11Mult(i)`）；Tkspd Basecost ×`3^(NG点)`（`ADI_nerf11TsMult()`）；未达成 ×1 |
+| Nerf1.2 | 1 NG 点里程碑（NG=0 自动退化为原式） | IP gain = `10^(log10(当前反物质) ÷ (300+20×NG点^2))`（`ADI_infIPGain()`） |
 | Nerf1.3 | 1 NG 点里程碑 | 星系（id33）：**价格购买数 ×1.11**（`ADI_pricePcs`，作用于 pricePcs）；未达成 ×1 |
 
 Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只改 core.js 对应函数体并接进目标公式。
