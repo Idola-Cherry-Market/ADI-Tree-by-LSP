@@ -57,7 +57,7 @@ addLayer("inf", {
 	startData() {
 		// points = IP（无限点数）；NG 会重置整个 inf 层，所以 IP 在 NG 后归 0（层级链 NG > I > AM）
 		// power = Infinity Power（ID 链的产物）；idAmt1..8 = 8 个无限维度的生产数量（amt）
-		// times = 无限次数（每次无限重置 +1；IU3.3 还会每秒自动加；永不重置，NG 会保留）
+		// times = 无限次数（每次无限重置 +1；IU3.3 还会每秒自动加；NG 重置会清零）
 		const d = { unlocked: true, points: new Decimal(0), power: new Decimal(0), times: new Decimal(0) }
 		for (let i = 1; i <= 8; i++) d["idAmt" + i] = new Decimal(0)
 		return d

@@ -37,11 +37,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.7",
+	num: "0.2.8",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.8</h3><br>
+	Nerf2.2（2 NG 点解锁）：AD/ID/CD 共 20 个维度的 Startcost ×16 后 ^1.5。Ctn 重置不再保留 CP（本次 gain 由引擎入账）。PU1.2 改为 +0.005×已购 PU 数量。取消无限次数的永久保留（NG 重置会清零），统计页删除「无限次数」整行。<br><br>
 	<h3>v0.2.7</h3><br>
 	重置链改为 AD/Tkspd — DS — Ctn — DB — TB — G — I（高层重置清低层所有内容）：Ctn 重置只清 DS 及之前、保留 DB/TB/G 与 CP，但清 CD 与 4 种资源；DB/TB/G/I 重置连带清 Ctn 全部。Ctn 层 NG2 前隐藏，NG1 时 AM 仍直连 I；CD 按钮横向间隔排列、文本调大，上方两行显示资源名与数量。<br><br>
 	<h3>v0.2.6</h3><br>

@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.7）
+# AGENTS.md · 常驻速览（v0.2.8）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
 > AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
@@ -58,15 +58,15 @@
 
 ## 3. 四类数量口径（写任何公式前必读）
 
-`pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADI_effPcs` = pcs + 增益，NG2 后 ÷(1+0.04×NG点)）；`pricePcs` 只给价格（`ADI_pricePcs` = pcs − 减项，NG2 后 ×(1+0.04×NG点)；Nerf1.3 仅 NG1 对星系 ×1.11）；`amt` 只给生产（各层自存字段）。术语：NG0=0NG点、NG1=1NG点+里程碑1、NG2=2NG点+里程碑2。
+`pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADI_effPcs` = pcs + 增益，NG2 后 ÷(1+0.04×NG点)）；`pricePcs` 只给价格（`ADI_pricePcs` = pcs − 减项，NG2 后 ×(1+0.04×NG点)；Nerf1.3 仅 NG1 对星系 ×1.11）；`amt` 只给生产（各层自存字段）。Nerf2.2（NG2）：20 个维度（AD/ID/CD）价格起点 `Startcost' = (Startcost×16)^1.5`，统一走 `ADI_nerf22Start()`（core-ng.js），在加减段调用。术语：NG0=0NG点、NG1=1NG点+里程碑1、NG2=2NG点+里程碑2。
 
 变化项直接写在 `ADI_effPcs` / `ADI_pricePcs` 函数体里，不再包子函数；三段顺序固定：**加减 → 乘除 → 乘方**。有底数的幂（含常量/函数/变量指数）归乘除；属于某加数内部的幂归加减；乘方步只放"无底数、作用于整体结果"的幂——**本项目暂无，乘方步全空**。公式必须标口径，禁写裸「数量」。
 
-**重置链**（YG 2026-12-01 定）：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。统一入口 `ADI_resetLayerA(keepBuyableIds, keepAM, keepCtnPoints)`（core-a.js）：DB/TB/G 不传第三参 → 连带清 Ctn 全部（CP+CD+res）；Ctn 自己传 `true` → 只清 CD+res、保留 CP 入账。I 在 `ADI_onInfPrestige()` 末尾单独调 `ADI_resetCtnContent(false)`；NG 遍历所有层自动含 Ctn。Ctn 层 NG2 前隐藏，`a.branches` 动态（NG1 `["ch","inf"]`，NG2 `["ch","ctn"]`）。
+**重置链**（YG 2026-12-01 定）：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。统一入口 `ADI_resetLayerA(keepBuyableIds, keepAM, keepCtnPoints)`（core-a.js）：DB/TB/G/Ctn 都不传第三参 → 连带清 Ctn 全部（CP+CD+res）；Ctn 的 CP 收益靠引擎 `doReset` 在 onPrestige 之后 `addPoints` 入账（不保留旧 CP）。I 在 `ADI_onInfPrestige()` 末尾单独调 `ADI_resetCtnContent(false)`；NG 遍历所有层自动含 Ctn。Ctn 层 NG2 前隐藏，`a.branches` 动态（NG1 `["ch","inf"]`，NG2 `["ch","ctn"]`）。
 
 ## 4. 当前阻塞（等 YG）
 
-NG 门槛表 `[2,4,6,9]` 的第五档；NG2 里程碑之后的新内容（Nerf2.1、连续 Ctn 已实装）。均由 YG 逐次指定。
+NG 门槛表 `[2,4,6,9]` 的第五档；NG2 里程碑之后的新内容（Nerf2.1 / Nerf2.2、连续 Ctn 已实装）。均由 YG 逐次指定。
 
 ## 5. 残留坑（引擎/环境限制，无法自检根治；其余已由 sim「静态防坑自检」拦截）
 

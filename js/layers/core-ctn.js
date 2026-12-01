@@ -17,7 +17,7 @@
  *       产量 = amt × 效果；amt = effPcs（独立维度无链式输入），每 tick 产出对应资源。
  *   · 重置链（YG 2026-12-01 定）：AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I。
  *     高重置级别重置低级别的**所有**内容。故：
- *       Ctn 重置 → 清 DS 及之前（AD/Tkspd/DS），保留 DB/TB/G；清自己的 CD+res，CP 入账保留。
+ *       Ctn 重置 → 清 DS 及之前（AD/Tkspd/DS），保留 DB/TB/G；清自己的 CP+CD+res，CP 由引擎入账本次 gain。
  *       DB/TB/G/I 重置 → 连带清 Ctn 全部（CP+CD+res）。
  */
 
@@ -55,8 +55,7 @@ function ADI_canCtn() {
 }
 
 // 清 Ctn 层内容（CP / 4 个 CD 购买数 / 4 种资源）。
-// keepPoints=true 时保留 CP（Ctn 自己的重置：CD+res 清零、CP 作为收益入账保留）；
-// keepPoints=false 时全清（DB/TB/G/I 这些更高层重置连带清 Ctn）。
+// keepPoints 是历史参数：当前所有调用方都不保留 CP，一律全清（Ctn 自己的 CP gain 由引擎随后 addPoints 入账）。
 // 引擎 layerDataReset 会把 startData 全部复原，正好把 res1..4 归零；CD 购买数也被清成 0。
 function ADI_resetCtnContent(keepPoints) {
 	if (!player.ctn) return
@@ -66,15 +65,15 @@ function ADI_resetCtnContent(keepPoints) {
 
 // 引擎原生重置的 onPrestige 钩子：只做重置范围，CP 入账由引擎 addPoints 负责。
 // 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I：Ctn 在 DS 之上、DB 之下，
-// 故只清 DS 及之前（= DB 重置的 a 层范围，保留 DB/TB/G），并清自己的 CD+res（YG 确认清零），CP 保留入账。
+// 故只清 DS 及之前（= DB 重置的 a 层范围，保留 DB/TB/G），并清自己的 CP+CD+res（YG 确认不保留 CP）；本次 gain 由引擎入账。
 function ADI_onCtnPrestige() {
 	if (!player.ctn) return
 
 	player.adiAmFree = false        // 更高层重置：清 AM 免费购买锁存标记
 	ADI_resetInfTimer()             // 先记录本次时长 / 峰值，再清 a 层
 	// 复用 DB 的 a 层重置范围：保留 DB(32)/TB(34)/G(33)，清维度/Tkspd/DS/反物质；
-	// 第三参 true → ADI_resetLayerA 末尾只清 CD+res、保留 CP（引擎随后入账本次 gain）
-	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], false, true)
+	// 第三参不传 → ADI_resetLayerA 末尾连带清 Ctn 全部（CP+CD+res）；CP 随后由引擎 addPoints 入账本次 gain
+	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], false)
 	if (player.a) player.a.lastBuy = 0   // C3C：下次购买从 0.1% 起算
 }
 
@@ -111,7 +110,7 @@ function ADI_cdCost(i) {
 	const costPcs = ADI_pricePcs("ctn", ADI_cdBuyableId(i))
 
 	// —— 第一步：加减（价格起点就是 Startcost）——
-	let v = new Decimal(0).add(info.start)
+	let v = new Decimal(0).add(ADI_nerf22Start(info.start))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(info.base.pow(costPcs))

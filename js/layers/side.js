@@ -62,7 +62,6 @@ addLayer("stat", {
 						"反物质：" + format(player.points) + "<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒<br>" +
 						"历史最高反物质：" + format(ADI_maxPoints()) + "　<i>（永不重置）</i><br>" +
-						"无限次数：" + format(ADI_infTimes()) + "　<i>（永不重置）</i><br>" +
 						"游玩时间：" + formatTime(player.timePlayed) + "　<i>（永不重置）</i>" +
 						"</div>"
 				}],
@@ -278,12 +277,12 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
-		// PU1.2：1e320 IP；Tickspeed MultpP +0.02×已购 PU 数量。花费走 player.inf.points。
+		// PU1.2：1e320 IP；Tickspeed MultpP +0.005×已购 PU 数量。花费走 player.inf.points。
 		// 字段结构与其余三个 PU 统一（title + description），不单独用 fullDisplay。
 		22: {
 			title: "PU1.2",
 			description: function () {
-				return "Tickspeed MultpP +0.02×PU数量<br>" +
+				return "Tickspeed MultpP +0.005×PU数量<br>" +
 					"当前：+" + format(ADI_pu22Effect()) + "<br>价格 1e320 IP"
 			},
 			cost: ADI_PU22_Price,

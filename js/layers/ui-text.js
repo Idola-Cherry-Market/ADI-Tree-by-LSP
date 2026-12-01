@@ -65,6 +65,7 @@ function ADI_ui_text_ng() {
 			"Nerf2.1（2 NG 点解锁）：Nerf1.3 失效",
 			"　所有 buyable 的 effpcs ÷ (1 + 0.04 × NG点)",
 			"　所有 buyable 的 costpcs × (1 + 0.04 × NG点)",
+			"Nerf2.2（2 NG 点解锁）：所有维度（AD/ID/CD）的 Startcost ×16 后 ^1.5",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -90,7 +91,7 @@ function ADI_ui_text_pu() {
 			"　　　　　 ^ IC4B（^1.05）",
 			"Tickspeed × A0D数量",
 			"",
-			"PU1.2　Tickspeed MultpP +0.02×PU数量，价格 1e320IP",
+			"PU1.2　Tickspeed MultpP +0.005×PU数量，价格 1e320IP",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -103,7 +104,7 @@ function ADI_ui_text_ctn() {
 			"重置条件：A8D effPcs > 1",
 			"重置链：AD/Tkspd — DS — Ctn — DB — TB — G — I（高层清低层所有内容）",
 			"连续重置清 DS 及之前（维度/Tkspd/DS/反物质），保留 DB/TB/G",
-			"连续重置清 CD 购买数与 4 种资源，CP 保留入账",
+			"连续重置清 CP、CD 购买数与 4 种资源（本次 CP gain 随后入账）",
 			"DB/TB/G/I 重置会连带清 CP/CD/资源；NG2 前本层隐藏",
 			"",
 			"连续维度 CD1–CD4（互相独立，都花 CP 买）：",
@@ -262,6 +263,7 @@ function ADI_ui_text_inf() {
 			"当前反物质 ≥ 1.79e308可重置",
 			"重置 AM 层、ID 数量、Infinity Power、复制品",
 			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.04 × NG点)、costpcs × (1 + 0.04 × NG点)",
+			"Nerf2.2（2 NG 点）：AD/ID/CD 的 Startcost ×16 后 ^1.5",
 			"",
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
 			"　× IPB1.3",
@@ -294,6 +296,7 @@ function ADI_ui_text_rep() {
 			"复制品数量不低于1",
 			"每次无限重置清数量",
 			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.04 × NG点)、costpcs × (1 + 0.04 × NG点)",
+			"Nerf2.2（2 NG 点）：AD/ID/CD 的 Startcost ×16 后 ^1.5",
 			"复制间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)÷500) × 0.95^effpcs",
 			"　× IC6B",
 			"复制能力 = 1 + effpcs÷100",

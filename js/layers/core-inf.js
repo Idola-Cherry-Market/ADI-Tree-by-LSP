@@ -103,7 +103,7 @@ function ADI_ID1cost() {
 	const id1CostPcs = ADI_pricePcs("inf", 21)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_ID1_Startcost)
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID1_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADI_ID1_Basecost.pow(id1CostPcs))
@@ -139,7 +139,7 @@ function ADI_ID2cost() {
 	const id2CostPcs = ADI_pricePcs("inf", 22)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_ID2_Startcost)
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID2_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADI_ID2_Basecost.pow(id2CostPcs))
@@ -175,7 +175,7 @@ function ADI_ID3cost() {
 	const id3CostPcs = ADI_pricePcs("inf", 23)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_ID3_Startcost)
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID3_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADI_ID3_Basecost.pow(id3CostPcs))
@@ -211,7 +211,7 @@ function ADI_ID4cost() {
 	const id4CostPcs = ADI_pricePcs("inf", 24)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_ID4_Startcost)
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID4_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADI_ID4_Basecost.pow(id4CostPcs))
@@ -247,7 +247,7 @@ function ADI_ID5cost() {
 	const id5CostPcs = ADI_pricePcs("inf", 25)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_ID5_Startcost)
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID5_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADI_ID5_Basecost.pow(id5CostPcs))
@@ -283,7 +283,7 @@ function ADI_ID6cost() {
 	const id6CostPcs = ADI_pricePcs("inf", 26)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_ID6_Startcost)
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID6_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADI_ID6_Basecost.pow(id6CostPcs))
@@ -319,7 +319,7 @@ function ADI_ID7cost() {
 	const id7CostPcs = ADI_pricePcs("inf", 27)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_ID7_Startcost)
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID7_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADI_ID7_Basecost.pow(id7CostPcs))
@@ -355,7 +355,7 @@ function ADI_ID8cost() {
 	const id8CostPcs = ADI_pricePcs("inf", 28)
 
 	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_ID8_Startcost)
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID8_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
 	v = v.times(ADI_ID8_Basecost.pow(id8CostPcs))

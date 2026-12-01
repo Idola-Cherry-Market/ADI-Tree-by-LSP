@@ -125,9 +125,6 @@ function ADI_canNG() {
 function ADI_doNGReset() {
 	if (!player.ng) return false
 
-	// 无限次数永不重置：NG 清 inf 层前先存，重置后还原
-	const savedInfTimes = ADI_infTimes()
-
 	// 最高层重置：里程碑锁存标记都清除
 	player.adiAmFree = false
 	player.adiIdFree = false
@@ -142,8 +139,7 @@ function ADI_doNGReset() {
 		}
 	}
 
-	// 还原无限次数（inf 层已被清，直接写回 player.inf）
-	if (player.inf) player.inf.times = savedInfTimes
+	// 无限次数不再永久保留：NG 清 inf 层时随 player.inf.times 一起归零（YG 2026-12-01 定）
 
 	player.points = new Decimal(0)     // 反物质归 0（下一 tick 保底补回 1 个 A1D 的价钱）
 	updateBuyableTemp("a")
@@ -207,6 +203,22 @@ function ADI_nerf11TsMult() {
 //   到 NG2 时因 Nerf2.1 生效，Nerf1.3 不再生效（不叠加）。
 // Nerf2.1：**所有 buyable 的效果购买数 ÷(1+0.04×NG点)、价格购买数 ×(1+0.04×NG点)**
 //   2 NG 点里程碑后生效；实现在 ADI_effPcs / ADI_pricePcs 的乘除段，对所有层 buyable 通用。
+// Nerf2.2：**所有维度（A1D–A8D / ID1–ID8 / CD1–CD4）的 Startcost ×16 后 ^1.5**
+//   2 NG 点里程碑后生效；辅助函数 ADI_nerf22Start(start) 供 20 个价格函数在加减段调用。
+//   未达成 NG2 → 原样返回 start（价格与原来完全一致）。
+const ADI_NERF22_MULT = new Decimal(16)
+const ADI_NERF22_EXP = new Decimal(1.5)
+
+function ADI_nerf22Start(start) {
+	if (!ADI_ngMilestone2()) return new Decimal(start)
+	// —— 第一步：加减（Startcost ×16 作为起始值）——
+	let v = new Decimal(0).add(new Decimal(start).times(ADI_NERF22_MULT))
+	// —— 第二步：乘除（底数 v、指数 1.5 —— 有底数的幂归乘除）——
+	v = v.pow(ADI_NERF22_EXP)
+	// —— 第三步：乘方（暂无）——
+	return v
+}
+
 const ADI_INF_IPGainBase = new Decimal(300)      // 分母底数
 const ADI_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母
 
