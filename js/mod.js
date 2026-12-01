@@ -27,11 +27,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.2",
+	num: "0.2.3",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.3</h3><br>
+	NG2 新 Nerf：Nerf1.3 仅 NG1 生效、NG2 起失效；Nerf2.1 在 NG2 生效——所有 buyable 的效果购买数 ÷(1+0.04×NG点)、价格购买数 ×(1+0.04×NG点)。<br><br>
 	<h3>v0.2.2</h3><br>
 	NG 门槛改为逐档指定（2/4/6/9，下一档等 YG 给）；两个 NG 里程碑文案改为「解锁很多新的内容」；PU1.2 效果接 Tickspeed MultpP +0.02×PU 数量；Nerf1.1 指数改 NG 点、Nerf1.2 分母改 300+20×NG点²；游戏内说明页所有星号改乘号。<br><br>
 	<h3>v0.2.1</h3><br>

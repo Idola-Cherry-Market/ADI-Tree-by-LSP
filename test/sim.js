@@ -629,6 +629,7 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_pricePcs("a", 33).sub(4.44).abs().lt(1e-9)) fails.push("Nerf1.3：星系价格 pcs 应 4×1.11=4.44，实为 " + sandbox.ADI_pricePcs("a", 33).toString());
   if (!sandbox.ADI_tsEffPcs().sub(4).abs().lt(1e-9)) fails.push("Nerf1.3：Ts 最终效果 pcs 不该 ×0.9");
   if (!sandbox.ADI_effPcs("a", 33).sub(4).abs().lt(1e-9)) fails.push("Nerf1.3：星系效果 pcs 不该 ×0.9");
+  if (sandbox.ADI_ngMilestone2()) fails.push("NG1 时不该达成里程碑 2");
   p.ng.points = new Decimal(0);
   if (!sandbox.ADI_pricePcs("a", 33).sub(4).abs().lt(1e-9)) fails.push("NG=0 时星系价格 pcs 应为 4");
   p.ng.points = new Decimal(1);
@@ -693,6 +694,21 @@ if (gameLayers.length === 0) {
     fails.push("NG2、AM=1e380 时 IP gain 应为 10，实为 " + sandbox.ADI_infIPGain().toString());
   }
   p.points = new Decimal(0);
+
+  // Nerf2.1：NG2 生效，Nerf1.3 失效；所有 buyable 的 effPcs ÷(1+0.04×NG点)、pricePcs ×(1+0.04×NG点)
+  if (!sandbox.ADI_ngMilestone2()) fails.push("NG2 应达成里程碑 2");
+  p.a.buyables[33] = new Decimal(4);
+  p.inf.buyables[21] = new Decimal(4);
+  const n21Mult = new Decimal(1).add(new Decimal(0.04).times(2));   // 1.08
+  if (!sandbox.ADI_pricePcs("a", 33).sub(4.32).abs().lt(1e-9)) fails.push("NG2 时 Nerf1.3 应失效、星系价格 pcs 应 4×1.08=4.32，实为 " + sandbox.ADI_pricePcs("a", 33).toString());
+  if (!sandbox.ADI_effPcs("a", 33).sub(new Decimal(4).div(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：星系效果 pcs 应 4÷1.08");
+  p.ng.points = new Decimal(1);
+  const n21PriceI = sandbox.ADI_pricePcs("inf", 21), n21EffI = sandbox.ADI_effPcs("inf", 21);
+  p.ng.points = new Decimal(2);
+  if (!sandbox.ADI_pricePcs("inf", 21).sub(n21PriceI.times(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：ID1 价格 pcs 应 ×1.08");
+  if (!sandbox.ADI_effPcs("inf", 21).sub(n21EffI.div(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：ID1 效果 pcs 应 ÷1.08");
+  p.a.buyables[33] = new Decimal(0);
+  p.inf.buyables[21] = new Decimal(0);
 
   // PU1.2：Tickspeed MultpP +0.02×已购 PU 数量（NG2 买 PU1.2 → 3 个已购 → +0.06）
   p.pu.upgrades = [11, 12, 22];
