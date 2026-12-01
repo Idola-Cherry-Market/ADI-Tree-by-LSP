@@ -189,7 +189,7 @@ addLayer("ng", {
 		21: {
 			requirementDescription: "2 NG 点",
 			effectDescription: "解锁很多新的内容",
-			done() { return ADI_ngPoints().gte(2) },
+			done() { return ADI_ngMilestone2() },
 		},
 	},
 

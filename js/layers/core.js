@@ -105,6 +105,8 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && id === 32 && ADI_ic(8)) v = v.times(ADI_effPcs("a", 33))
 	// IC5B：DB / TB / G 的效果购买数 ×1.05
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_icDone(5)) v = v.times(1.05)
+	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.04 × NG点)
+	if (ADI_ngMilestone2()) v = v.div(new Decimal(1).add(ADI_ngPoints().times(0.04)))
 
 	// —— 第三步：乘方 ——
 	// 暂无
@@ -124,8 +126,10 @@ function ADI_pricePcs(layer, id, rawOverride) {
 	if (layer === "a" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24)) && ADI_c(5)) v = v.times(1.25)
 	// IC5C：DB / TB / G 的价格购买数 ×1.5
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_ic(5)) v = v.times(1.5)
-	// Nerf1.3：星系（33）的价格购买数 ×1.11（NG1 里程碑后；作用于 costPcs）
-	if (layer === "a" && id === 33 && ADI_ngMilestone1()) v = v.times(1.11)
+	// Nerf1.3：星系（33）的价格购买数 ×1.11（仅 NG1 生效；NG2 起被 Nerf2.1 取代而失效）
+	if (layer === "a" && id === 33 && ADI_ngMilestone1() && !ADI_ngMilestone2()) v = v.times(1.11)
+	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的价格购买数 ×(1 + 0.04 × NG点)
+	if (ADI_ngMilestone2()) v = v.times(new Decimal(1).add(ADI_ngPoints().times(0.04)))
 
 	// —— 第三步：乘方 ——
 	// 暂无
@@ -2148,12 +2152,19 @@ function ADI_doNGReset() {
 // NG 点是里程碑的解锁条件，里程碑决定新内容是否生效；NG 点永不减少 → 里程碑只增不减。
 // 【里程碑 1】1 NG 点：
 //     · 无限（inf）/ 复制品（rep）/ 无限挑战（ic）三个层级开始显示
-//     · Nerf1.1 / Nerf1.2 开始生效
+//     · Nerf1.1 / Nerf1.2 / Nerf1.3 开始生效（Nerf1.3 只在 NG1 生效，NG2 起失效）
 //     · PU1.1 / PU1.2 开始显示
+// 【里程碑 2】2 NG 点：
+//     · Nerf2.1 开始生效；同时 Nerf1.3 失效（两者互斥）
 const ADI_NG_MILESTONE_1 = new Decimal(1)
+const ADI_NG_MILESTONE_2 = new Decimal(2)
 
 function ADI_ngMilestone1() {
 	return ADI_ngPoints().gte(ADI_NG_MILESTONE_1)
+}
+
+function ADI_ngMilestone2() {
+	return ADI_ngPoints().gte(ADI_NG_MILESTONE_2)
 }
 
 // —— Nerf（削弱）：NG 解锁的反向效果，达成「1 NG 点」里程碑后开始生效 ——
@@ -2188,9 +2199,11 @@ function ADI_nerf11TsMult() {
 //   分母越大 → 指数越小 → 一次无限拿到的 IP 越少（这就是"降低"）
 //   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
 //   由无限层使用：ADI_infGain() → 本函数。
-// Nerf1.3：**星系的价格购买数 ×1.11**（NG1 里程碑后）
-//   实现在 ADI_pricePcs：layer=a 且 id=33(星系) → costPcs ×1.11
-//   未达成里程碑 → ×1（= Nerf 未生效，价格与原来完全一致）
+// Nerf1.3：**星系的价格购买数 ×1.11**（仅 NG1 生效）
+//   实现在 ADI_pricePcs：layer=a 且 id=33(星系) → pricePcs ×1.11；条件 NG1 且未达成 NG2。
+//   到 NG2 时因 Nerf2.1 生效，Nerf1.3 不再生效（不叠加）。
+// Nerf2.1：**所有 buyable 的效果购买数 ÷(1+0.04×NG点)、价格购买数 ×(1+0.04×NG点)**
+//   2 NG 点里程碑后生效；实现在 ADI_effPcs / ADI_pricePcs 的乘除段，对所有层 buyable 通用。
 const ADI_INF_IPGainBase = new Decimal(300)      // 分母底数
 const ADI_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母
 
@@ -2220,7 +2233,7 @@ function ADI_infIPGain() {
 //   重置范围：**AM 层（a）的所有内容** —— 维度（购买次数 + 生产累积）、Tkspd、DS（dsMult/dsCount）、
 //             DB 次数、星系次数，以及反物质本身归 0。
 //             **不重置挑战层（ch）**；其它层（rep / ic / pu / ng / stat / auto）也一概不动。
-//   收益：IP（无限点数）= ADI_infIPGain() = 10^(log10(当前反物质) ÷ (300 + 20 × NG点))
+//   收益：IP（无限点数）= ADI_infIPGain() = 10^(log10(当前反物质) ÷ (300 + 20 × NG点^2))
 //         —— 也就是 Nerf1.2 的公式；反物质取**重置前**的值；不取整（公式本身就是小数）。
 //   门槛：**当前反物质 ≥ 1.79e308** 才能重置（ADI_INF_THRESHOLD）。
 //   触发：inf 层 type:"normal" + 原生 prestige-button → doReset("inf")；
