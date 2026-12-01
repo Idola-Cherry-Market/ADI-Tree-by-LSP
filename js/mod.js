@@ -37,11 +37,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.9",
+	num: "0.2.10",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.10</h3><br>
+	Nerf2.3 扩展到 A0D（最终倍率同样 ^(1/(1+0.1×NG点))）；sim 写法自检放宽为放行任意对最终结果的 v.pow(...)。<br><br>
 	<h3>v0.2.9</h3><br>
 	Nerf2.2 定稿：AD/ID/CD/Tickspeed 共 21 项的 Startcost'=(Startcost×9)^1.5、Basecost'=(Basecost×256)^1.25（挑战因子与 Nerf1.1 先进乘方）。新增 Nerf2.3：AD 与 Tickspeed 最终倍率 ^(1/(1+0.1×NG点))。<br><br>
 	<h3>v0.2.8</h3><br>

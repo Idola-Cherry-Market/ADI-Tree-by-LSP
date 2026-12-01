@@ -563,6 +563,7 @@ function ADI_a0Mult() {
 	if (ADI_puHas(ADI_PU_UPG_PU11)) v = v.times(ADI_pu11AllFactor())   // PU0.1 第二个部分（全体项；需买 PU0.1）
 	v = v.pow(0.5)                    // 全部以 ^0.5 效果作用于 A0D
 	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.5 之后再 ^1.05）
+	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.1×NG点))（YG 2026-12-01）
 	return v
 }
 // 自产：数量 += 数量^0.5 × A0D倍率 × diff（不吃 Tickspeed）
