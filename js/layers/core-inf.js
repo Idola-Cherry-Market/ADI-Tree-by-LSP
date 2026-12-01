@@ -106,7 +106,7 @@ function ADI_ID1cost() {
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID1_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
-	v = v.times(ADI_ID1_Basecost.pow(id1CostPcs))
+	v = v.times(ADI_nerf22Base(ADI_ID1_Basecost).pow(id1CostPcs))
 	v = v.times(ADI_ID1_Basescale.pow(id1CostPcs.div(7).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
@@ -142,7 +142,7 @@ function ADI_ID2cost() {
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID2_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
-	v = v.times(ADI_ID2_Basecost.pow(id2CostPcs))
+	v = v.times(ADI_nerf22Base(ADI_ID2_Basecost).pow(id2CostPcs))
 	v = v.times(ADI_ID2_Basescale.pow(id2CostPcs.div(7).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
@@ -178,7 +178,7 @@ function ADI_ID3cost() {
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID3_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
-	v = v.times(ADI_ID3_Basecost.pow(id3CostPcs))
+	v = v.times(ADI_nerf22Base(ADI_ID3_Basecost).pow(id3CostPcs))
 	v = v.times(ADI_ID3_Basescale.pow(id3CostPcs.div(7).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
@@ -214,7 +214,7 @@ function ADI_ID4cost() {
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID4_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
-	v = v.times(ADI_ID4_Basecost.pow(id4CostPcs))
+	v = v.times(ADI_nerf22Base(ADI_ID4_Basecost).pow(id4CostPcs))
 	v = v.times(ADI_ID4_Basescale.pow(id4CostPcs.div(7).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
@@ -250,7 +250,7 @@ function ADI_ID5cost() {
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID5_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
-	v = v.times(ADI_ID5_Basecost.pow(id5CostPcs))
+	v = v.times(ADI_nerf22Base(ADI_ID5_Basecost).pow(id5CostPcs))
 	v = v.times(ADI_ID5_Basescale.pow(id5CostPcs.div(7).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
@@ -286,7 +286,7 @@ function ADI_ID6cost() {
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID6_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
-	v = v.times(ADI_ID6_Basecost.pow(id6CostPcs))
+	v = v.times(ADI_nerf22Base(ADI_ID6_Basecost).pow(id6CostPcs))
 	v = v.times(ADI_ID6_Basescale.pow(id6CostPcs.div(7).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
@@ -322,7 +322,7 @@ function ADI_ID7cost() {
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID7_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
-	v = v.times(ADI_ID7_Basecost.pow(id7CostPcs))
+	v = v.times(ADI_nerf22Base(ADI_ID7_Basecost).pow(id7CostPcs))
 	v = v.times(ADI_ID7_Basescale.pow(id7CostPcs.div(7).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
@@ -358,7 +358,7 @@ function ADI_ID8cost() {
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID8_Startcost))
 
 	// —— 第二步：乘除（有底数的幂 → 归乘除）——
-	v = v.times(ADI_ID8_Basecost.pow(id8CostPcs))
+	v = v.times(ADI_nerf22Base(ADI_ID8_Basecost).pow(id8CostPcs))
 	v = v.times(ADI_ID8_Basescale.pow(id8CostPcs.div(7).pow(2)))
 
 	// —— 第三步：乘方（暂无）——
