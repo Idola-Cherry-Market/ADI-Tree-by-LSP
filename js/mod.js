@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.17",
+	num: "0.2.18",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.18</h3><br>
+	文案：明确 dsCount 只在 IC2C 自动献祭间隔有用（无其它玩法用途）；审计 A0D 倍率缺口并登记文档
+	<br>
 	<h3>v0.2.17</h3><br>
 	重置一致性：E 重置按同级保留判定（不清 ER/EC/Dlt），CC 随 Ctn 层级连带清；ADMult 口径统一为 A0D~A8D；Ctn 的 CU / CtnB 显示当前效果、CD 显示产量
 	<br>

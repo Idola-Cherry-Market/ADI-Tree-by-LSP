@@ -4731,11 +4731,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.17",
+	num: "0.2.18",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.18</h3><br>
+	文案：明确 dsCount 只在 IC2C 自动献祭间隔有用（无其它玩法用途）；审计 A0D 倍率缺口并登记文档
+	<br>
 	<h3>v0.2.17</h3><br>
 	重置一致性：E 重置按同级保留判定（不清 ER/EC/Dlt），CC 随 Ctn 层级连带清；ADMult 口径统一为 A0D~A8D；Ctn 的 CU / CtnB 显示当前效果、CD 显示产量
 	<br>
@@ -7025,7 +7028,7 @@ function ADI_buyDB() {
 // 星系 / Galaxy / G
 //
 //   · 重置范围：**反物质维度（A1D–A8D，购买次数 + 生产累积） + Tickspeed + DS + DB**
-//       DS：dsMult 归 1（献祭次数 dsCount 只统计，保留）
+//       DS：dsMult 归 1；dsCount 不在 DS 保留级别框架里，跨普通重置保留（YG 2026-12-02：只在 IC2C 自动献祭间隔有用）
 //       DB：购买次数归 0 → DBMult 归 1
 //       反物质：归 0（由 ADI_antiStall 补回能买 1 个 A1D 的钱，不会死锁）
 //   · 保留：星系自己的购买次数、反物质
@@ -9748,7 +9751,7 @@ addLayer("a", {
 	startData() {
 		// 生产累积存 prod1…prod8；数量不单独存（= 有效购买数 + 生产累积，见 core.js 的 ADI_dimAmt）
 		// dsMult = 上一次维度献祭拿到的倍率（初值 1 = 未献祭；0 会让 A8D 停产，见 core.js 注释）
-		// dsCount = 献祭次数（只做统计）
+		// dsCount = 献祭次数（YG 2026-12-02：只在 IC2C 的自动献祭间隔 0.2×max(1,dsCount) 有用，无其它玩法用途）
 		const d = { unlocked: true, dsMult: new Decimal(1), dsCount: new Decimal(0),
 			infTimer: 0, lastBuy: 0, autoTimer: 0, peakDimBoost: new Decimal(0),   // C3B/C3C/C13B/自动购买用
 			prod0: new Decimal(1) }   // A0D 数量（PU1.1 解锁后 ≥1；没有 buyable，靠自产增长）

@@ -1063,7 +1063,7 @@ function ADI_buyDB() {
 // 星系 / Galaxy / G
 //
 //   · 重置范围：**反物质维度（A1D–A8D，购买次数 + 生产累积） + Tickspeed + DS + DB**
-//       DS：dsMult 归 1（献祭次数 dsCount 只统计，保留）
+//       DS：dsMult 归 1；dsCount 不在 DS 保留级别框架里，跨普通重置保留（YG 2026-12-02：只在 IC2C 自动献祭间隔有用）
 //       DB：购买次数归 0 → DBMult 归 1
 //       反物质：归 0（由 ADI_antiStall 补回能买 1 个 A1D 的钱，不会死锁）
 //   · 保留：星系自己的购买次数、反物质
