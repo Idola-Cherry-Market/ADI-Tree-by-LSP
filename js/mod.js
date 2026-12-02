@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.14",
+	num: "0.2.15",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.15</h3><br>
+	NG / PU / QoL（原自动化）/ 统计四层的重置级别与保留级别均视为 99；「自动化」显示名改为 QoL（Quality of Life），层 id 与存档字段不变
+	<br>
 	<h3>v0.2.14</h3><br>
 	三种次数保留级别对齐层级；IC6C 进入时 Rep 数量回到 1；永恒层实装（NG2 显示、永恒次数、EP gain=9^(lg(IP)/300)）；CtnB 按钮显示效果
 	<br>

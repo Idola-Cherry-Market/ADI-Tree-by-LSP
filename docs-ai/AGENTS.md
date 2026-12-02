@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.14）
+# AGENTS.md · 常驻速览（v0.2.15）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
 > AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
@@ -43,13 +43,13 @@
 | `js/layers/core-ng.js` | [11] NG / 里程碑 / Nerf / 重置级别-保留级别框架（`ADI_RESET_LEVELS` / `ADI_keepLevel` / `ADI_isResetBy`） |
 | `js/layers/core-a.js` | [03][04][06][07][08][10] AM 层：A1D–A8D / Tkspd / DS / DB / G / TB / 保底 |
 | `js/layers/core-ctn.js` | [18][19][20] Ctn 层：CP gain / 门槛 / 4 个独立 CD / 5 CBuyable + 10 CU（效果辅助函数 `ADI_cbNN*` / `ADI_cuNN*`）/ 连续次数 / `ADI_resetCtnContent(level)` |
-| `js/layers/core-auto.js` | [05] 自动化 |
+| `js/layers/core-auto.js` | [05] QoL（Quality of Life，原自动化；层 id / 函数 / 存档字段仍 `auto`） |
 | `js/layers/core-inf.js` | [12][13][15][16] 无限 / ID / IPB / IU |
 | `js/layers/core-rep.js` | [14] 复制品 |
 | `js/layers/core-eternity.js` | [20] 永恒 E：EP gain `9^(lg(IP)/300)` / 门槛 IP≥1e308 / 永恒次数 / 重置范围 |
 | `js/layers/core-stat.js` | [17] 调试倍速 |
 | `js/layers/ui-text.js` | 各层「说明」页公式文字 |
-| `js/layers/side.js` | 侧边栏：`stat` / `auto` / `ng` / `pu` |
+| `js/layers/side.js` | 侧边栏：`stat` / `auto`（显示名 QoL）/ `ng` / `pu` |
 | `js/layers/row1.js` / `row2.js` / `row3.js` / `row4.js` | 树 displayRow 0 `a`(AM)/`ch`(C)；displayRow 1 `ctn`(Ctn)；displayRow 2 `inf`(I)/`rep`(Rep)/`ic`(IC)；displayRow 3 `e`(E，NG2 显示) |
 | `js/tree.js` | `layoutInfo` + `tree-tab` |
 | `js/mod.js` | `modInfo` / `modFiles` / 版本号 / `getPointGen` / `addedPlayerData` |
@@ -63,7 +63,7 @@
 
 变化项直接写在 `ADI_effPcs` / `ADI_pricePcs` 函数体里，不再包子函数；三段顺序固定：**加减 → 乘除 → 乘方**。有底数的幂（含常量/函数/变量指数）归乘除；属于某加数内部的幂归加减；乘方步只放"无底数、作用于整体结果"的幂（如 IC4C/IC4B、Nerf2.3 的 `v.pow(ADI_nerf23Exp())`；sim 自检放行任意 `v.pow(...)`）。公式必须标口径，禁写裸「数量」。
 
-**重置链 / 保留级别**（YG 2026-12-01/02 定）：`AD/Tkspd(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6) — E(7)`，高层重置清低层所有内容。**通用框架**：`ADI_RESET_LEVELS` / `ADI_baseKeepLevel(id)` = 重置级别；`ADI_keepLevel(id)` 为当前保留级别（Ctn 由当前 CP 实时提升：100 CP→TB4，1e10 CP→G5）；`ADI_isResetBy(id, resetLevel) = resetLevel >= keepLevel`。统一入口 `ADI_resetLayerA(keepBuyableIds, keepAM, resetLevel)`（core-a.js）把级别传给 `ADI_resetCtnContent(level)`；I 在 `ADI_onInfPrestige()` 末尾调 `ADI_resetCtnContent(6)`；NG 遍历所有层自动含 Ctn。Ctn 的 CP 收益靠引擎 `doReset` 在 onPrestige 之后 `addPoints` 入账。Ctn 层 NG2 前隐藏，`a.branches` 动态（NG1 `["ch","inf"]`，NG2 `["ch","ctn"]`）。**三种次数的保留级别 = 所属层级**（`ADI_RESET_LEVELS` 的 `ctnTimes:2`/`infTimes:6`/`eTimes:7`）：本层重置累加（旧次数+本次收益），更高级重置清回初值 1（连续/永恒）/ 0（无限）。
+**重置链 / 保留级别**（YG 2026-12-01/02 定）：`AD/Tkspd(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6) — E(7)`，高层重置清低层所有内容；侧栏 `ng`/`pu`/`auto`(QoL)/`stat` 的重置级别与保留级别均为 **99**（不参与该链，只有 NG 自己能改 NG 点）。**通用框架**：`ADI_RESET_LEVELS` / `ADI_baseKeepLevel(id)` = 重置级别；`ADI_keepLevel(id)` 为当前保留级别（Ctn 由当前 CP 实时提升：100 CP→TB4，1e10 CP→G5）；`ADI_isResetBy(id, resetLevel) = resetLevel >= keepLevel`。统一入口 `ADI_resetLayerA(keepBuyableIds, keepAM, resetLevel)`（core-a.js）把级别传给 `ADI_resetCtnContent(level)`；I 在 `ADI_onInfPrestige()` 末尾调 `ADI_resetCtnContent(6)`；NG 遍历所有层自动含 Ctn。Ctn 的 CP 收益靠引擎 `doReset` 在 onPrestige 之后 `addPoints` 入账。Ctn 层 NG2 前隐藏，`a.branches` 动态（NG1 `["ch","inf"]`，NG2 `["ch","ctn"]`）。**三种次数的保留级别 = 所属层级**（`ADI_RESET_LEVELS` 的 `ctnTimes:2`/`infTimes:6`/`eTimes:7`）：本层重置累加（旧次数+本次收益），更高级重置清回初值 1（连续/永恒）/ 0（无限）。
 
 ## 4. 当前阻塞（等 YG）
 

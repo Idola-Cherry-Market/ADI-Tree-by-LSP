@@ -11,8 +11,8 @@
 | 中文名 | 英文名 | 简称 / id | 位置 | 说明 |
 |---|---|---|---|---|
 | 统计 | statistic | Stat / `stat` | 1 | 只读数据页（反物质 / 每秒产量 / 游玩时间），不参与计算 |
-| 自动化 | Automation | Auto / `auto` | 2 | 22 个挑战解锁的开关（C1–C13 / IC1–IC8，NG 不重置） |
-| 新游戏 | New Game | NG / `ng` | 3 | 重置层：清除 `stat`/`pu`/`ng`/`auto` 外一切，每次 +1 NG 点 |
+| QoL | Quality of Life | QoL / `auto` | 2 | 22 个挑战解锁的开关（C1–C13 / IC1–IC8，NG 不重置）；原显示名「自动化」，层 id / 函数名 / 存档字段仍为 `auto` |
+| 新游戏 | New Game | NG / `ng` | 3 | 重置层：清除 `stat`/`pu`/`ng`/`auto` 外一切，每次 +1 NG 点；重置/保留级别 99 |
 | 永久升级 | Permanent Upgrade | PU / `pu` | 4 | 买断（PU0.1 / PU0.2 花反物质；PU1.1 花 1e85 IP；PU1.2 花 1e320 IP） |
 
 树层（`row` / `displayRow` 从 0 起）：
@@ -39,7 +39,7 @@
 - **NG 术语**：NG0 = 0 NG 点；NG1 = 1 NG 点且 NG 里程碑 1 达成；NG2 = 2 NG 点且 NG 里程碑 2 达成。
 - **NG 里程碑**（NG Milestone）：1 NG 点与 2 NG 点两项，文本相同「解锁很多新的内容」；NG1 实际解锁 `inf`/`rep`/`ic` 显示、Nerf1.1 + Nerf1.2 + Nerf1.3 生效、PU1.1 / PU1.2 显示；NG2 解锁 Nerf2.1 / Nerf2.2 / Nerf2.3，同时 Nerf1.3 失效。
 - **A0D**（第 0 反物质维度）：PU1.1 解锁；数量存 `player.a.prod0`（≥1）；自产 = `数量^0.5 × 全体倍率^0.5`，不吃 Tickspeed；其数量乘进 Tickspeed 倍率。
-- **重置级别 / 保留级别**（Reset Level / Keep Level）：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6`。各层级/机制初始保留级别 = 自己的重置级别；保留级别 R 表示不会被重置级别 < R 的重置清除。判定 `ADI_isResetBy(id, resetLevel) = resetLevel >= ADI_keepLevel(id)`。Ctn 保留级别可被两个里程碑实时提升（100 CP → TB(4)，1e10 CP → G(5)，按当前 CP 判定）。
+- **重置级别 / 保留级别**（Reset Level / Keep Level）：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng`/`pu`/`auto`(QoL)/`stat` 均为 **99**（不参与层级链）。各层级/机制初始保留级别 = 自己的重置级别；保留级别 R 表示不会被重置级别 < R 的重置清除。判定 `ADI_isResetBy(id, resetLevel) = resetLevel >= ADI_keepLevel(id)`。Ctn 保留级别可被两个里程碑实时提升（100 CP → TB(4)，1e10 CP → G(5)，按当前 CP 判定）。
 - **Ctn 升级**：5 个 CBuyable（CtnB1.1–5.1，buyable 21–25）+ 10 个 CU（CU1.1/1.2 … 5.1/5.2，upgrade 11–20），价格与效果见 `GAME-MECHANICS.md §3.1`；消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。CBuyable 花对应资源、价格随购买数增长；CU 固定价一次性买断。`effPcs` 口径同通用规则。
 - **连续次数**（Continuous Times / CT）：`player.ctn.times`，初值 1；连续重置时获得（本次 = `1 × CU2.1效果`），保留级别 = Ctn(2)（本层累加，DB 及以上清）。
 - **无限次数**（Infinity Times / IT）：`player.inf.times`，保留级别 = I(6)（I 重置累加、E/NG 清）。

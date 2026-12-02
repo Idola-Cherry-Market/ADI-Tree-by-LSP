@@ -1525,7 +1525,8 @@ if (gameLayers.length === 0) {
   if (Number(p.inf.lastDuration) !== 12) fails.push("fullReset 应先记本次时长 12s");
   if (p.a.infTimer !== 0) fails.push("fullReset 应清本次计时");
 
-  // 自动化：完成挑战永久解锁开关；NG 清 ch 不清 auto；倍率奖励仍随 NG 失效
+  // QoL（原自动化，层 id / 函数 / 存档字段仍为 auto）：完成挑战永久解锁开关；NG 清 ch 不清 auto；倍率奖励仍随 NG 失效
+  if (layers.auto.name !== "QoL" || layers.auto.symbol !== "QoL") fails.push("auto 层显示名应为 QoL（层 id 不变）");
   if (sandbox.ADI_ngResetLayers().indexOf("auto") >= 0) fails.push("auto 层不该被 NG 重置");
   if (Object.keys(layers.auto.clickables).length !== 22) fails.push("自动化页应有 22 个开关");
   p.auto.owned = {};
@@ -2019,6 +2020,13 @@ if (gameLayers.length === 0) {
       sandbox.ADI_baseKeepLevel("tb") !== 4 || sandbox.ADI_baseKeepLevel("g") !== 5 ||
       sandbox.ADI_baseKeepLevel("i") !== 6 || sandbox.ADI_baseKeepLevel("ad") !== 0 ||
       sandbox.ADI_baseKeepLevel("ds") !== 1) fails.push("重置级别表初始值与 AD0/DS1/Ctn2/DB3/TB4/G5/I6 不符");
+  // 侧栏四层（NG / PU / QoL / 统计）：重置级别与保留级别都视为 99，不参与层级链
+  for (const sideId of ["ng", "pu", "auto", "stat"]) {
+    if (sandbox.ADI_baseKeepLevel(sideId) !== 99 || sandbox.ADI_keepLevel(sideId) !== 99) {
+      fails.push(sideId + " 的重置/保留级别应为 99，实为 " + sandbox.ADI_baseKeepLevel(sideId) + "/" + sandbox.ADI_keepLevel(sideId));
+    }
+    if (sandbox.ADI_isResetBy(sideId, 7) !== false) fails.push(sideId + " 不该被最高游戏层级 E(7) 重置");
+  }
   // 未达成里程碑（CP<100）：Ctn 保留级别=2，Ctn/DB/TB/G/I 都清
   const seedCtn = function (cp) {
     p.ctn.points = new Decimal(cp);

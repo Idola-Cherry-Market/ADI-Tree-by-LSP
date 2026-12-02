@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.14）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.15）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -70,7 +70,7 @@
 - **显示条件**：`layerShown()` = NG2 达成（NG2 前隐藏）。**树链动态**：NG1 时 `a.branches = ["ch","inf"]`（AM 直连 I）；NG2 后改为 `["ch","ctn"]`，`ctn.branches = ["inf"]`（AM→Ctn→I）。Ctn 独占 `displayRow 1`，`inf`/`rep`/`ic` 顺移到 `displayRow 2`。
 - **CP gain**：`CP = A8DeffPcs ^ (A8DeffPcs^0.5 + 0.1×(lg(10+AM))^0.5)`；门槛 `A8DeffPcs > 1`（`ADI_effPcs("a",24)`，effPcs 口径）。CP 由引擎入账保留。
 - **重置链（YG 2026-12-01 定）**：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。
-  - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 < R 的重置清除」。判定 `ADI_isResetBy(id, resetLevel) = resetLevel >= ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
+  - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng` / `pu` / `auto`(QoL) / `stat` 的重置级别与保留级别均为 **99**，不参与层级链。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 < R 的重置清除」。判定 `ADI_isResetBy(id, resetLevel) = resetLevel >= ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；是否清 Ctn 层由保留级别框架判定（里程碑可达级别前一律清）。CP gain 由引擎 `addPoints` 在 onPrestige 之后入账。
   - **DB / TB / G / I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_onInfPrestige`）按各自级别（3/4/5/6）判定是否清 Ctn。NG 重置遍历所有层，也含 Ctn。
 - **Ctn 保留级别里程碑**（YG 2026-12-02）：当前 CP **实时判定**，掉回门槛以下则回退。
@@ -177,7 +177,7 @@
 
 ## 7. 挑战
 
-普通挑战 C1–C13：目标统一 `1.79e308`，进/出都走完整反物质层重置（不送 IP / 无限次数）；完成 B 奖励永久生效，C1B–C12B 解锁自动化。
+普通挑战 C1–C13：目标统一 `1.79e308`，进/出都走完整反物质层重置（不送 IP / 无限次数）；完成 B 奖励永久生效，C1B–C12B 解锁 QoL（原自动化）。
 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
@@ -199,7 +199,7 @@ IC1–IC8：目标 `10^(308×n²)`，进出 fullReset；IC1C 同时生效 C1/C2/
 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
-| IC1 | 同步上述 8 条 CnC | 自动 I1D；ID 倍率 ×`log10(Tickspeed 效果)`（对开启对应自动化的 ID 生效） |
+| IC1 | 同步上述 8 条 CnC | 自动 I1D；ID 倍率 ×`log10(Tickspeed 效果)`（对开启对应 QoL 开关的 ID 生效） |
 | IC2 | 只能自动献祭，间隔 `0.2×max(1,DS次数)` 秒；DS 倍率 ×`A1D^0.25`；DB/TB/G 有效数 ×0.25 | 自动 I2D/DS；DS 倍率 ×`A1D^0.02`；DS 不重置 |
 | IC3 | Ts 有效数 ^0.75；Ts 效果 ×`1.1^G` | 自动 I3D；星系第二效果底数 +0.005 |
 | IC4 | ADMult ^0.75 | 自动 I4D；ADMult ^1.05 |
@@ -208,4 +208,4 @@ IC1–IC8：目标 `10^(308×n²)`，进出 fullReset；IC1C 同时生效 C1/C2/
 | IC7 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I7D；复制品不被无限重置 |
 | IC8 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ×0.3；DB 有效数 = DB基础 × 星系有效数（星系已×0.3） | 自动 I8D；Power 指数 +0.5 |
 
-> 自动化：A1D–A8D / Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属自动化，无限次数增加才是奖励。
+> QoL（Quality of Life，原自动化）：A1D–A8D / Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属 QoL，无限次数增加才是奖励。

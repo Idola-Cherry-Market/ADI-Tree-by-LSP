@@ -8,7 +8,7 @@
  *   core-ng.js           [11] NG / 里程碑 / Nerf
  *   core-a.js            [03][04][06][07][08][10] 反物质层 / DS / DB / G / TB / 保底
  *   core-ctn.js          [18][19] 连续层 / CP gain / 4 个独立 CD
- *   core-auto.js         [05] 自动化
+ *   core-auto.js         [05] QoL（Quality of Life，原自动化；层 id 仍 auto）
  *   core-inf.js          [12][13][15][16] 无限 / ID / IPB / IU
  *   core-rep.js          [14] 复制品
  *   core-eternity.js     [20] 永恒 E（占位骨架）

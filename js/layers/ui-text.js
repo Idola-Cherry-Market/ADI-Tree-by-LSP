@@ -29,12 +29,12 @@ function ADI_ui_text_stat() {
 		'</pre></div>'
 }
 
-// 自动化说明：YG 要求只保留执行频率部分
+// QoL（Quality of Life，原自动化）说明：YG 要求只保留执行频率部分
 function ADI_ui_text_auto() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
-			"自动化（Auto）：",
-			"自动化一但解锁就永远不会重置。",
+			"QoL（Quality of Life）：",
+			"QoL 一但解锁就永远不会重置。",
 			"",
 			"执行频率：",
 			"　维度 / Tkspd：每帧买满到买不起为止",

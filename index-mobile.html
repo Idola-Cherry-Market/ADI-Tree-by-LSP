@@ -901,7 +901,7 @@ a {
 }
 
 /* 侧边栏节点：引擎默认 .smallNode 是 60×60 / 字号 30px，
-   四字母简称（Stat / Auto）会溢出圆形，这里缩小字号并略放大节点 */
+   英文简称（Stat / QoL）会溢出圆形，这里缩小字号并略放大节点 */
 .sideLayers .smallNode {
 	width: 72px;
 	height: 72px;
@@ -4731,11 +4731,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.14",
+	num: "0.2.15",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.15</h3><br>
+	NG / PU / QoL（原自动化）/ 统计四层的重置级别与保留级别均视为 99；「自动化」显示名改为 QoL（Quality of Life），层 id 与存档字段不变
+	<br>
 	<h3>v0.2.14</h3><br>
 	三种次数保留级别对齐层级；IC6C 进入时 Rep 数量回到 1；永恒层实装（NG2 显示、永恒次数、EP gain=9^(lg(IP)/300)）；CtnB 按钮显示效果
 	<br>
@@ -5113,7 +5116,7 @@ function fixOldSave(oldVersion) {
  *   core-ng.js           [11] NG / 里程碑 / Nerf
  *   core-a.js            [03][04][06][07][08][10] 反物质层 / DS / DB / G / TB / 保底
  *   core-ctn.js          [18][19] 连续层 / CP gain / 4 个独立 CD
- *   core-auto.js         [05] 自动化
+ *   core-auto.js         [05] QoL（Quality of Life，原自动化；层 id 仍 auto）
  *   core-inf.js          [12][13][15][16] 无限 / ID / IPB / IU
  *   core-rep.js          [14] 复制品
  *   core-eternity.js     [20] 永恒 E（占位骨架）
@@ -5648,7 +5651,7 @@ function ADI_pu22Effect() {
 //
 //   收益：每次 NG 重置 **+1 个 NG 点**（ADI_NG_GAIN = 1，不是公式；YG 原话「获得一个NG点」）
 //   重置范围：**只保留** 统计（stat）/ 永久升级（pu）/ 新游戏（ng），
-//             其余所有已注册层（反物质 a、挑战 ch、无限 inf、复制品 rep、无限挑战 ic、自动化 auto）
+//             其余所有已注册层（反物质 a、挑战 ch、无限 inf、复制品 rep、无限挑战 ic、QoL auto）
 //             一律用引擎原生 `layerDataReset` 复原到各自 startData()。
 //   反物质 player.points 不属于任何层数据，单独归 0；下一 tick 由 ADI_antiStall 补回 1 个 A1D 的价钱。
 //   player 根字段（timePlayed / maxPoints）与调试用的 player.devSpeed 不归任何层管 → 天然保留。
@@ -5816,6 +5819,9 @@ const ADI_RESET_LEVELS = {
 	ctnTimes: 2,   // 连续次数：Ctn 重置时累加（不清），DB 及以上清
 	infTimes: 6,   // 无限次数：I 重置时累加（不清），E 及以上清
 	eTimes: 7,     // 永恒次数：E 重置时累加（不清），NG 清
+	// 侧栏四层（YG 2026-12-02 定）：重置级别 / 保留级别都视为 99，不参与 0–7 的层级链。
+	// NG 点仍是唯一例外：只有 NG 自己能改（+1），任何层级重置都碰不到。
+	ng: 99, pu: 99, auto: 99, stat: 99,
 }
 // 各层级/机制的初始保留级别（= 重置级别）；目前只有 Ctn 会被里程碑动态提升
 function ADI_baseKeepLevel(id) {
@@ -7647,14 +7653,15 @@ function ADI_cuUpgrades() {
 </script>
 <script>
 /* ==== js/layers/core-auto.js ==== */
-/* core-auto.js —— 自动化（挑战解锁，NG 不重置）
+/* core-auto.js —— QoL（Quality of Life，原自动化；挑战解锁，NG 不重置）
  * 从 core.js 拆出（2026-12-01，原 @@ [05]）；函数名与数值不变，仅物理位置变化。
+ * 层 id / 函数名 / 存档字段仍为 auto，只改显示名；级别 99（core-ng.js 的 ADI_RESET_LEVELS）。
  * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
  */
 
-// @@ [05] 自动化（挑战解锁，NG 不重置） @@
+// @@ [05] QoL（原自动化，挑战解锁，NG 不重置） @@
 // ============================================================
-// 自动化：完成 C1B–C13B 时永久解锁对应开关。
+// QoL：完成 C1B–C13B 时永久解锁对应开关。
 //   · 解锁状态存 player.auto.owned，开关存 player.auto.enabled（auto 层不参与 NG 重置）
 //   · 挑战的倍率奖励仍由 ADI_chDone() 提供，NG 后随 ch 层一起失效
 //   · C1B–C8B 自动 A1D–A8D、C9B 自动 Tkspd、C10B 自动 DB、
@@ -8933,12 +8940,12 @@ function ADI_ui_text_stat() {
 		'</pre></div>'
 }
 
-// 自动化说明：YG 要求只保留执行频率部分
+// QoL（Quality of Life，原自动化）说明：YG 要求只保留执行频率部分
 function ADI_ui_text_auto() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
-			"自动化（Auto）：",
-			"自动化一但解锁就永远不会重置。",
+			"QoL（Quality of Life）：",
+			"QoL 一但解锁就永远不会重置。",
 			"",
 			"执行频率：",
 			"　维度 / Tkspd：每帧买满到买不起为止",
@@ -9280,7 +9287,7 @@ function ADI_ui_text_ic() {
 /* side.js —— 侧边栏层（不挂树上：row:"side"，不进 TREE_LAYERS）
  *
  * 侧边栏顺序由 position 决定（与 YG 给定的顺序一致）：
- *   1 统计 Stat / 2 自动化 Auto / 3 新游戏 NG / 4 永久升级 PU
+ *   1 统计 Stat / 2 QoL / 3 新游戏 NG / 4 永久升级 PU
  *
  * 命名三要素见 docs-ai/GLOSSARY.md 第 1 节；改显示名时层 id 不动（存档字段绑定）。
  *
@@ -9367,20 +9374,20 @@ addLayer("stat", {
 	},
 })
 
-// ---------------- 自动化 / Automation / Auto ----------------
-// 自动化开关：普通挑战用挑战 id，IC 用独立 id（61 / 62–83），引擎按 3 列排版
+// ---------------- QoL / Quality of Life / 自动化（层 id 与函数仍为 auto）----------------
+// QoL 开关：普通挑战用挑战 id，IC 用独立 id（61 / 62–83），引擎按 3 列排版
 const ADI_AUTO_CLICKABLES = {}
 for (let n = 1; n <= 14; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 for (let n = 101; n <= 108; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 
 addLayer("auto", {
-	name: "自动化",
-	symbol: "Auto",
+	name: "QoL",
+	symbol: "QoL",
 	color: "#9b6fd6",
 	row: "side",
 	position: 2,
 	type: "none",
-	tooltip: "自动化",
+	tooltip: "QoL（Quality of Life）",
 
 	layerShown() { return true },
 
@@ -9395,7 +9402,7 @@ addLayer("auto", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>自动化</h2></div>'
+					return '<div class="side-note"><h2>QoL（Quality of Life）</h2></div>'
 				}],
 				"blank",
 				// 排版（YG 2026-11-29）：行1 Tickspeed + A1D–A4D；行2 A5D–A8D
