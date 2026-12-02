@@ -54,7 +54,10 @@ function ADI_icChallenge(n, goalText) {
 		goalDescription: "达到" + goalText + "反物质",
 		rewardDescription: ADI_IC_INFO[id].reward,
 		goal: ADI_icGoal(n),
-		onEnter() { ADI_fullReset() },
+		onEnter() {
+			ADI_fullReset()
+			if (n === 6 && player.rep) player.rep.points = new Decimal(1)   // IC6C：进入时复制品数量回到 1
+		},
 		onExit() { ADI_fullReset() },
 		onComplete() {
 			ADI_unlockAuto(100 + n)

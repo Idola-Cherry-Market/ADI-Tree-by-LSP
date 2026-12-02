@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.13）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.14）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -77,7 +77,8 @@
   - 100 CP → Ctn 保留级别提到 **TB(4)**：Ctn / DB 重置不再清连续层，TB 及以上才清。
   - 1e10 CP → Ctn 保留级别提到 **G(5)**：Ctn / DB / TB 都不清，G 及以上才清。
   - 保护范围是整个 Ctn 层（CP + CD 购买数 + 4 种资源 + 5 CBuyable + 10 CU + 连续次数），CP 可跨 Ctn 重置累积。
-- **连续次数**（`player.ctn.times`，初值 1）：参考无限次数，连续重置时获得，本次获得 = `1 × CU2.1效果`；跨 Ctn/DB/TB/G/I 重置保留，只有 E(7) / NG 清回 1。
+- **连续次数**（`player.ctn.times`，初值 1）：参考无限次数，连续重置时获得，本次获得 = `1 × CU2.1效果`；**保留级别 = Ctn(2)**：本层重置时旧次数 + 本次收益累加，DB / TB / G / I / E / NG 重置清回初值 1。
+- **次数的保留级别**（YG 2026-12-02 定）：连续次数 = Ctn(2)、无限次数 = I(6)、永恒次数 = E(7)——三种次数的保留级别与所属层级相同，本层重置累加、更高级重置清除。框架条目 `ADI_RESET_LEVELS` 的 `ctnTimes`/`infTimes`/`eTimes`。
 - **5 个 CBuyable + 10 个 CU**（YG 2026-12-02 给定）：消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。CBuyable 价格随购买数增长、自定义扣费；CU 为固定价格一次性买断（引擎原生 currency）。布局：组1 在重置按钮下方 / CD 上方（CBuyable1.1 左、CU1.1/CU1.2 右侧横排）；组2–5 各放在对应 CD 按钮下方（CBuyable 下竖排两个 CU）。
 
   | 项 | 效果 | 价格（costpcs = 价格购买数） |
@@ -111,12 +112,14 @@
 - **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `(MultpP + CtnB1.1加值)^effPcs × CtnB5.1倍率`；产量 `amt × 效果`，`amt = effPcs`（独立无链式输入）。
 - **主页**：重置按钮上方只显示「你拥有[X]连续点数。」；下方两行显示 4 个资源名与数量（与按钮列对齐），4 个 CD 横向间隔排列（一行 4 个，字号 12px / 标题 15px）。
 
-## 3.2 永恒 `e`（占位骨架）
+## 3.2 永恒 `e`
 
 - **重置级别 / 保留级别**：`E = 7`，高于 `I = 6`（YG 2026-12-02 定）。E 重置清 I 及以下所有游戏层（a / ctn / inf / rep / ic），保留侧栏 `stat`/`pu`/`ng`/`auto`（NG 点不清）。
-- **树链**：`… → I → E`（`inf.branches` 加 `"e"`）；E 独占 `displayRow 3` / position 0，是链顶无下游分支。
+- **树链**：`… → I → E`（`inf.branches` 加 `"e"`）；E 独占 `displayRow 3` / position 0，是链顶无下游分支。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
 - **资源**：永恒点 EP（`player.e.points`）。
-- **占位状态**：gain 公式 / 解锁门槛 / 升级 / 说明 / 显示条件全部「内容待定」，由 YG 后续给定。当前 `ADI_eternityGain()` 恒 0、`ADI_canEternity()` 恒 false（prestige 按钮灰显），`layerShown()` 恒 true（仅为了让占位层可见）。实现在 `core-eternity.js` / `row4.js`。
+- **EP gain** = `9^(lg(IP)/300)`；门槛 `IP ≥ 1e308`。实现在 `core-eternity.js` / `row4.js`。
+- **永恒次数**（`player.e.times`，初值 1）：每次 E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 1。
+- **升级 / 详细说明**：待 YG 后续给定。
 
 ## 4. 无限 `inf`
 
@@ -201,7 +204,7 @@ IC1–IC8：目标 `10^(308×n²)`，进出 fullReset；IC1C 同时生效 C1/C2/
 | IC3 | Ts 有效数 ^0.75；Ts 效果 ×`1.1^G` | 自动 I3D；星系第二效果底数 +0.005 |
 | IC4 | ADMult ^0.75 | 自动 I4D；ADMult ^1.05 |
 | IC5 | DB/TB/G 价格 pcs ×1.5 | 自动 I5D；DB/TB/G 的效果 pcs ×1.05 |
-| IC6 | 复制品升级效果 pcs = 10；Rep 因子改为除数 | 自动 I6D；复制速度 ×`(Ts有效数量^0.25)` |
+| IC6 | 复制品升级效果 pcs = 10；Rep 因子改为除数；**进入时复制品数量回到 1** | 自动 I6D；复制速度 ×`(Ts有效数量^0.25)` |
 | IC7 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I7D；复制品不被无限重置 |
 | IC8 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ×0.3；DB 有效数 = DB基础 × 星系有效数（星系已×0.3） | 自动 I8D；Power 指数 +0.5 |
 

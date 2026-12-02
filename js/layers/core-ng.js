@@ -173,6 +173,10 @@ function ADI_ngMilestone2() {
 // 判定：高重置清低层所有内容 → resetLevel >= 目标的保留级别时才清除。
 const ADI_RESET_LEVELS = {
 	ad: 0, ts: 0, ds: 1, ctn: 2, db: 3, tb: 4, g: 5, i: 6, e: 7,
+	// 三种「次数」机制的保留级别与所属层级相同（YG 2026-12-02 定）
+	ctnTimes: 2,   // 连续次数：Ctn 重置时累加（不清），DB 及以上清
+	infTimes: 6,   // 无限次数：I 重置时累加（不清），E 及以上清
+	eTimes: 7,     // 永恒次数：E 重置时累加（不清），NG 清
 }
 // 各层级/机制的初始保留级别（= 重置级别）；目前只有 Ctn 会被里程碑动态提升
 function ADI_baseKeepLevel(id) {

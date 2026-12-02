@@ -115,7 +115,7 @@ function ADI_ui_text_ctn() {
 			"　1e10 CP → 保留级别提到 G（Ctn/DB/TB 不清）；按当前 CP 实时判定",
 			"",
 			"连续次数（初值 1）：连续重置获得 1×[CU2.1: A8D effPcs^0.75]；",
-			"　跨 Ctn/DB/TB/G/I 保留，E/NG 清回 1",
+			"　保留级别=Ctn(2)：本层累加，DB 及以上清回 1",
 			"升级（组1 消耗 CP / 组2 Continum / 组3 Square / 组4 exponent / 组5 circle）：",
 			"　CtnB1.1: CD MultpP +0.25effPcs; CU1.1: CP×(1+次数)^2; CU1.2: CP×1.1^ΣCBuyable effPcs",
 			"　CtnB2.1: ADMult×(lg(20+Continum))^effPcs; CU2.1: 次数×A8D effPcs^0.75; CU2.2: TB效果2系数+4",
@@ -134,13 +134,15 @@ function ADI_ui_text_ctn() {
 		'</pre></div>'
 }
 
-// ---------------- 永恒 E（占位骨架）----------------
+// ---------------- 永恒 E ----------------
 function ADI_ui_text_e() {
 	return '<div class="side-note"><pre>' +
-		"永恒（Eternity / E）—— 占位骨架\n" +
+		"永恒（Eternity / E）：\n" +
 		"资源：永恒点 EP\n" +
-		"重置级别 / 保留级别：7（高于 I=6）\n" +
-		"收益公式 / 门槛 / 升级 / 说明：内容待定，由 YG 后续给定" +
+		"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308\n" +
+		"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示\n" +
+		"永恒次数（初值 1）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
+		"升级 / 详细说明：内容待定，由 YG 后续给定" +
 		'</pre></div>'
 }
 
@@ -334,7 +336,7 @@ function ADI_ui_text_rep() {
 			"复制品升级：",
 			"RepU1 间隔：cost = 10^(70 + 16×pcs + (pcs÷7)^2)",
 			"RepU2 能力：cost = 10^(70 + 8×pcs + 0.2×(pcs÷7)^1.5)",
-			"IC6C： effpcs 固定 = 10",
+			"IC6C： effpcs 固定 = 10；进入时复制品数量回到 1",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -357,7 +359,7 @@ function ADI_ui_text_ic() {
 			"IC4B：自动 I4D；ADMult ^1.05",
 			"IC5C：DB/TB/G costpcs ×1.5",
 			"IC5B：自动 I5D；DB/TB/G effpcs ×1.05",
-			"IC6C：Rep 升级 effpcs = 10、Rep 倍率改除数",
+			"IC6C：Rep 升级 effpcs = 10、Rep 倍率改除数、进入时 Rep 数量回到 1",
 			"IC6B：自动 I6D；复制间隔 ÷ max(1,Ts有效数^0.25)",
 			"IC7C：Power 指数 ÷5、ADMult × Rep^0.5",
 			"IC7B：自动 I7D；Rep 不被无限重置",
