@@ -72,7 +72,7 @@ addLayer("a", {
 	startData() {
 		// 生产累积存 prod1…prod8；数量不单独存（= 有效购买数 + 生产累积，见 core.js 的 ADI_dimAmt）
 		// dsMult = 上一次维度献祭拿到的倍率（初值 1 = 未献祭；0 会让 A8D 停产，见 core.js 注释）
-		// dsCount = 献祭次数（只做统计）
+		// dsCount = 献祭次数（YG 2026-12-02：只在 IC2C 的自动献祭间隔 0.2×max(1,dsCount) 有用，无其它玩法用途）
 		const d = { unlocked: true, dsMult: new Decimal(1), dsCount: new Decimal(0),
 			infTimer: 0, lastBuy: 0, autoTimer: 0, peakDimBoost: new Decimal(0),   // C3B/C3C/C13B/自动购买用
 			prod0: new Decimal(1) }   // A0D 数量（PU1.1 解锁后 ≥1；没有 buyable，靠自产增长）

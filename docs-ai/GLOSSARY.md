@@ -51,7 +51,7 @@
 
 | 中文名 | 英文名 | 简称 | 层 | 清什么（口径级） | 收益 / 花费 |
 |---|---|---|---|---|---|
-| 维度献祭 | Dimensional Sacrifice | DS | `a` | A1D–A7D 生产累积（购买次数保留，A8D 不动） | `DSMult = (log10(A1D数量)÷7)^2`，只乘 A8D |
+| 维度献祭 | Dimensional Sacrifice | DS | `a` | A1D–A7D 生产累积（购买次数保留，A8D 不动） | `DSMult = (log10(A1D数量)÷7)^2`，只乘 A8D；`dsCount` 只在 IC2C 自动献祭间隔有用 |
 | 维度提升 | Dimension Boost | DB | `a` | 所有维度（次数+累积）、Tkspd、反物质归 0、DS 归 1；保留 DB/TB/G 次数与 dsCount | 花 A8D；`DBMult = 3^effPcs`，乘所有维度 |
 | 计数频率强化 | Tickspeed Boost | TB | `a` | DB 及之前一切（次数+累积、Tkspd、DS、DB、反物质归 0）；保留 TB/星系/献祭次数 | 花 A8D；效果加在 Tkspd 有效购买数：`4×TB + 10×TB^0.75`；NG1 解锁；被星系重置 |
 | 星系 | Galaxy | G | `a` | 所有维度、Tkspd、DS 归 1、DB 归 0、TB 归 0、反物质归 0 | 花 A8D；只抬 Tkspd 底数 `Geffect1/2` |
