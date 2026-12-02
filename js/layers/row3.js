@@ -38,8 +38,8 @@ addLayer("ctn", {
 	layerShown() { return ADI_ngMilestone2() },
 
 	startData() {
-		// points = CP（本层原生资源）；res1..4 = 四个 CD 各自产出的资源量
-		const d = { unlocked: true, points: new Decimal(0) }
+		// points = CP（本层原生资源）；res1..4 = 四个 CD 各自产出的资源量；times = 连续次数（初值 1，参考无限次数）
+		const d = { unlocked: true, points: new Decimal(0), times: new Decimal(1) }
 		for (let i = 1; i <= ADI_CD_COUNT; i++) d["res" + i] = new Decimal(0)
 		return d
 	},
@@ -80,11 +80,10 @@ addLayer("ctn", {
 				"blank",
 				"prestige-button",
 				"blank",
-				// 组1（消耗 CP）：CBuyable1.1 下方竖排两个 CU1.1 / CU1.2
-				["column", [
+				// 组1（消耗 CP）：CBuyable1.1 左侧，右侧横排两个 CU1.1 / CU1.2
+				["row", [
 					["buyable", ADI_CBUY_ID_BASE],
-					["upgrade", ADI_CU_ID_BASE],
-					["upgrade", ADI_CU_ID_BASE + 1],
+					["row", [["upgrade", ADI_CU_ID_BASE], ["upgrade", ADI_CU_ID_BASE + 1]]],
 				]],
 				"blank",
 				// 4 个资源的信息行：两行（资源名 / 数量），列宽 150 + gap 20 与下方 4 列对齐

@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.12",
+	num: "0.2.13",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.13</h3><br>
+	Ctn 5 个 CBuyable + 10 个 CU 全部实装（价格/效果按 YG 给定）；新增连续次数；CU1.1/1.2 改在 CBuyable1.1 右侧横排
+	<br>
 	<h3>v0.2.12</h3><br>
 	连续 Ctn 升级改为在 Buyable 下方竖排；新增永恒 E 占位骨架层（重置/保留级别 7，高于 I）
 	<br>
