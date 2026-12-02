@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.16）
+# AGENTS.md · 常驻速览（v0.2.17）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
 > AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
@@ -59,11 +59,11 @@
 
 ## 3. 四类数量口径（写任何公式前必读）
 
-`pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADI_effPcs` = pcs + 增益，NG2 后 ÷(1+0.04×NG点)）；`pricePcs` 只给价格（`ADI_pricePcs` = pcs − 减项，NG2 后 ×(1+0.04×NG点)；Nerf1.3 仅 NG1 对星系 ×1.11）；`amt` 只给生产（各层自存字段）。Nerf2.2（NG2）：21 项（AD/ID/CD/Ts）的 `Startcost' = (Startcost×9)^1.5`、`Basecost' = (Basecost×256)^1.25`，挑战因子/Nerf1.1 先进乘方，走 `ADI_nerf22Start()` / `ADI_nerf22Base()`（core-ng.js）。Nerf2.3（NG2）：AD / Ts / A0D 最终倍率 `^(1/(1+0.1×NG点))`，`ADI_nerf23Exp()`；AD 在 `ADI_dimMult()` 分发层、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步。乘方步自检放行任意 `v.pow(...)`（对最终结果 v 的无底数乘方）。术语：NG0=0NG点、NG1=1NG点+里程碑1、NG2=2NG点+里程碑2。
+`pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADI_effPcs` = pcs + 增益，NG2 后 ÷(1+0.04×NG点)）；`pricePcs` 只给价格（`ADI_pricePcs` = pcs − 减项，NG2 后 ×(1+0.04×NG点)；Nerf1.3 仅 NG1 对星系 ×1.11）；`amt` 只给生产（各层自存字段）。Nerf2.2（NG2）：21 项（AD/ID/CD/Ts）的 `Startcost' = (Startcost×9)^1.5`、`Basecost' = (Basecost×256)^1.25`，挑战因子/Nerf1.1 先进乘方，走 `ADI_nerf22Start()` / `ADI_nerf22Base()`（core-ng.js）。Nerf2.3（NG2）：AD / Ts / A0D 最终倍率 `^(1/(1+0.1×NG点))`，`ADI_nerf23Exp()`；AD 在 `ADI_dimMult()` 分发层、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步。乘方步自检放行任意 `v.pow(...)`（对最终结果 v 的无底数乘方）。术语：NG0=0NG点、NG1=1NG点+里程碑1、NG2=2NG点+里程碑2；**ADMult 一律指 A0D~A8D（9 维）倍率统称**（A1D–A8D 走 `ADI_A<n>Dmult()`，A0D 走 `ADI_a0Mult()` 的 ^0.5 专属公式；YG 2026-12-02）。
 
 变化项直接写在 `ADI_effPcs` / `ADI_pricePcs` 函数体里，不再包子函数；三段顺序固定：**加减 → 乘除 → 乘方**。有底数的幂（含常量/函数/变量指数）归乘除；属于某加数内部的幂归加减；乘方步只放"无底数、作用于整体结果"的幂（如 IC4C/IC4B、Nerf2.3 的 `v.pow(ADI_nerf23Exp())`；sim 自检放行任意 `v.pow(...)`）。公式必须标口径，禁写裸「数量」。
 
-**重置链 / 保留级别**（YG 2026-12-01/02 定）：`AD/Tkspd(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6) — E(7)`，高层重置清低层所有内容；侧栏 `ng`/`pu`/`auto`(QoL)/`stat` 的重置级别与保留级别均为 **99**（不参与该链，只有 NG 自己能改 NG 点）。**通用框架**：`ADI_RESET_LEVELS` / `ADI_baseKeepLevel(id)` = 重置级别；`ADI_keepLevel(id)` 为当前保留级别（Ctn 由当前 CP 实时提升：100 CP→TB4，1e10 CP→G5）；`ADI_isResetBy(id, resetLevel) = resetLevel > keepLevel`（YG 2026-12-02 同级保留：同级不清，只有严格更高层才清；Ctn 重置不再清自己的 CP/CD/res/升级）。统一入口 `ADI_resetLayerA(keepBuyableIds, keepAM, resetLevel)`（core-a.js）把级别传给 `ADI_resetCtnContent(level)`；I 在 `ADI_onInfPrestige()` 末尾调 `ADI_resetCtnContent(6)`；NG 遍历所有层自动含 Ctn。Ctn 的 CP 收益靠引擎 `doReset` 在 onPrestige 之后 `addPoints` 入账。Ctn 层 NG2 前隐藏，`a.branches` 动态（NG1 `["ch","inf"]`，NG2 `["ch","ctn"]`）。**三种次数的保留级别 = 所属层级**（`ADI_RESET_LEVELS` 的 `ctnTimes:2`/`infTimes:6`/`eTimes:7`）：本层重置累加（旧次数+本次收益），更高级重置清回初值 1（连续/永恒）/ 0（无限）。
+**重置链 / 保留级别**（YG 2026-12-01/02 定）：`AD/Tkspd(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6) — E(7)`，高层重置清低层所有内容；侧栏 `ng`/`pu`/`auto`(QoL)/`stat` 的重置级别与保留级别均为 **99**（不参与该链，只有 NG 自己能改 NG 点）。**通用框架**：`ADI_RESET_LEVELS` / `ADI_baseKeepLevel(id)` = 重置级别；`ADI_keepLevel(id)` 为当前保留级别（Ctn 由当前 CP 实时提升：100 CP→TB4，1e10 CP→G5）；`ADI_isResetBy(id, resetLevel) = resetLevel > keepLevel`（YG 2026-12-02 同级保留：同级不清，只有严格更高层才清；Ctn 重置不再清自己的 CP/CD/res/升级）。支线层保留级别随主层级：CC=Ctn(2)，ER/EC/Dlt=E(7)，E 重置的层列表由 `ADI_isResetBy` 统一判定。引擎原生 `rowReset` 也是严格 `>` 且 side 层不参与，但本项目全设 `resetsNothing:true`，原生收尾链不走、范围全靠手写 `onPrestige`。统一入口 `ADI_resetLayerA(keepBuyableIds, keepAM, resetLevel)`（core-a.js）把级别传给 `ADI_resetCtnContent(level)`；I 在 `ADI_onInfPrestige()` 末尾调 `ADI_resetCtnContent(6)`；NG 遍历所有层自动含 Ctn。Ctn 的 CP 收益靠引擎 `doReset` 在 onPrestige 之后 `addPoints` 入账。Ctn 层 NG2 前隐藏，`a.branches` 动态（NG1 `["ch","inf"]`，NG2 `["ch","ctn"]`）。**三种次数的保留级别 = 所属层级**（`ADI_RESET_LEVELS` 的 `ctnTimes:2`/`infTimes:6`/`eTimes:7`）：本层重置累加（旧次数+本次收益），更高级重置清回初值 1（连续/永恒）/ 0（无限）。
 
 ## 4. 当前阻塞（等 YG）
 

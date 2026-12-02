@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.16）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.17）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -17,7 +17,8 @@
 ## 2. 反物质层 `a`
 
 链：A1D 产反物质；A(n)D 产 A(n−1)D（n=2…8）。
-`ADMult = MultpP^effPcs`；**产量 = 数量 × ADMult × Tkspd**；**数量 = effPcs + 上一维度本 tick 生产累积**（存 `player.a.prod1…8`）；同 tick 先算完全部增量再统一累加。
+**ADMult 口径**（YG 2026-12-02）：一律指 A0D~A8D（9 维）倍率统称；A1D–A8D 各自 `ADMult = MultpP^effPcs × …`，A0D 走专属 `ADI_a0Mult()`（^0.5），两者公式不同但都叫 ADMult。
+`A1D–A8D 的 ADMult = MultpP^effPcs`；**产量 = 数量 × ADMult × Tkspd**（A1D–A8D；A0D 自产不吃 Tkspd）；**数量 = effPcs + 上一维度本 tick 生产累积**（存 `player.a.prod1…8`）；同 tick 先算完全部增量再统一累加。
 
 **A0D（第 0 维度，PU1.1 解锁）**：数量存 `player.a.prod0`（初值 1，解锁后 ≥1）；**自产 = 数量^0.5 × 全体倍率^0.5 × diff**，**不吃 Tickspeed**；数量乘进 Tickspeed 倍率。A0D 倍率 = `(DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5`；IC4B 达成后再整体 `^1.05`。其中 PU0.1 全体项 = `1+0.1×8维总有效数`（需买 PU0.1）。**不吃** C3C 惩罚 / IC4C / 专属倍率（`MultpP^effPcs` / PU0.1 自己那项 / DSMult / IC7C Rep）。
 
@@ -72,7 +73,8 @@
 - **重置链（YG 2026-12-01 定）**：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。
   - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng` / `pu` / `auto`(QoL) / `stat` 的重置级别与保留级别均为 **99**，不参与层级链。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 ≤ R 的重置清除」（**同级保留**，YG 2026-12-02）。判定 `ADI_isResetBy(id, resetLevel) = resetLevel > ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；Ctn 层自身按保留级别框架判定（初始 Ctn(2) 同级不清——CP/CD/res/升级全部保留）。CP gain 由引擎 `addPoints` 在 onPrestige 之后累加到保留的 CP 上。
-  - **DB / TB / G / I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_onInfPrestige`）按各自级别（3/4/5/6）判定是否清 Ctn。NG 重置遍历所有层，也含 Ctn。
+  - **DB / TB / G / I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_onInfPrestige`）按各自级别（3/4/5/6）判定是否清 Ctn 与 CC（支线保留级别同 Ctn=2）。NG 重置遍历所有层，也含 Ctn / CC。
+  - **引擎原生链不生效**：所有玩法层都设 `resetsNothing:true`（或 `type:"none"`），引擎 `doReset` 在 `addPoints` 后提前 return，`rowReset`/`layerDataReset` 的原生收尾链不走；范围全靠各层 `onPrestige` 手写。`rowReset` 原生判定是 `tmp[layer].row > tmp[lr].row`（严格大于，同级不清），与通用框架 `ADI_isResetBy` 的 `>` 一致；`row:"side"` 的层在原生链里因 `isNaN("side")` 不会被清。
 - **Ctn 保留级别里程碑**（YG 2026-12-02）：当前 CP **实时判定**，掉回门槛以下则回退。
   - 100 CP → Ctn 保留级别提到 **TB(4)**：Ctn / DB / TB 都不清（同级保留），G 及以上才清。
   - 1e10 CP → Ctn 保留级别提到 **G(5)**：Ctn / DB / TB / G 都不清（同级保留），只有 I 及以上清。
@@ -114,7 +116,7 @@
 
 ## 3.2 永恒 `e`
 
-- **重置级别 / 保留级别**：`E = 7`，高于 `I = 6`（YG 2026-12-02 定）。E 重置清 I 及以下所有游戏层（a / ctn / inf / rep / ic），保留侧栏 `stat`/`pu`/`ng`/`auto`（NG 点不清）。
+- **重置级别 / 保留级别**：`E = 7`，高于 `I = 6`（YG 2026-12-02 定）。E 重置按 `ADI_isResetBy(id,7)` 清保留级别 < 7 的层（a / ctn / cc / inf / rep / ic / ch），保留侧栏 `stat`/`pu`/`ng`/`auto`、`e` 自身与同级支线 `er`/`ec`/`dlt`（NG 点不清）。
 - **树链**：`… → I → E`（`inf.branches` 加 `"e"`）；E 在 `displayRow 3` / position 0，是层级链顶；`e.branches = ["er","ec","dlt"]` 连右侧三条支线（纯视觉）。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
 - **E 右侧三层（YG 2026-12-02 定）**：`displayRow 3` 的 position 1 / 2 / 3 依次为永恒研究 `er`（ER）、永恒挑战 `ec`（EC）、时间膨胀 `dlt`（Dlt）。均为 `type:"none"` 骨架占位层，NG2 显示；挑战内容、研究、膨胀的公式与效果待 YG 给定。
 - **资源**：永恒点 EP（`player.e.points`）。

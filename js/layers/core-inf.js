@@ -18,7 +18,7 @@
 //         会误清 ch 层、且把反物质写成 10 的 rowReset 链（同 NG 的处理）。
 //   可见性：达成「1 NG 点」里程碑后才显示（row2.js 的 layerShown）。
 //   存档：IP 在 player.inf.points（inf 层自己的 startData 字段）。
-//         NG 的重置范围是「除 stat/pu/ng 以外所有层」→ 含 inf，所以 NG 会把 IP 清掉（层级链 NG > I > AM）。
+//         NG 的重置范围是「除 stat/pu/ng/auto 以外所有层」→ 含 inf，所以 NG 会把 IP 清掉（层级链 NG > I > AM）。
 // ============================================================
 
 // 无限重置门槛：当前反物质 ≥ 1.79e308

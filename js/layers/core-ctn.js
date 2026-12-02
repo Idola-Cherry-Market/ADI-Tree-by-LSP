@@ -74,11 +74,14 @@ function ADI_canCtn() {
 // 引擎 layerDataReset 会把 startData 全部复原（res1..4、CD 购买数、升级都归零）；CP 随后由引擎 addPoints 入账本次 gain。
 function ADI_resetCtnContent(resetLevel) {
 	if (!player.ctn) return
-	if (!ADI_isResetBy("ctn", resetLevel)) return
-	// 连续次数的保留级别 = Ctn(2)：Ctn 自己重置时由 onPrestige 写回 old+gain（累加），DB 及以上重置清回初值 1
-	const keepTimes = !ADI_isResetBy("ctnTimes", resetLevel)
-	layerDataReset("ctn", keepTimes ? ["times"] : [])
-	updateBuyableTemp("ctn")
+	if (ADI_isResetBy("ctn", resetLevel)) {
+		// 连续次数的保留级别 = Ctn(2)：Ctn 自己重置时由 onPrestige 写回 old+gain（累加），DB 及以上重置清回初值 1
+		const keepTimes = !ADI_isResetBy("ctnTimes", resetLevel)
+		layerDataReset("ctn", keepTimes ? ["times"] : [])
+		updateBuyableTemp("ctn")
+	}
+	// CC 是 Ctn 右侧支线、保留级别 = Ctn(2)：Ctn 重置不清，DB 及以上连带清（YG 同级保留）
+	if (player.cc && ADI_isResetBy("cc", resetLevel)) layerDataReset("cc")
 }
 
 // 引擎原生重置的 onPrestige 钩子：只做重置范围，CP 入账由引擎 addPoints 负责。
@@ -280,6 +283,18 @@ const ADI_CB_SHORT_DESC = {
 	5: "所有CD倍率 ×∏lg(100+res)^(0.25×等级)",
 }
 
+// YG 2026-12-02：Ctn 升级 / buyable 显示当前效果。下表返回各 CtnB 效果量的当前值（与接入公式同源）。
+function ADI_cbEffectNow(i) {
+	switch (i) {
+		case 1: return "+" + format(ADI_cb11MultpPAdd()) + " MultpP"
+		case 2: return "×" + format(ADI_cb21AdMult()) + " ADMult"
+		case 3: return "+" + format(ADI_cb31TsMultpPAdd()) + " Ts MultpP"
+		case 4: return "×" + format(ADI_cb41IpGainMult()) + " IP gain"
+		case 5: return "×" + format(ADI_cb51CdMult()) + " CD倍率"
+	}
+	return ""
+}
+
 // 当前组资源余额 / 扣费（组1 = CP=player.ctn.points；组2-5 = res1..4）
 function ADI_cGroupBal(i) { return i === 1 ? ADI_ctnPoints() : ADI_cdRes(i - 1) }
 function ADI_cGroupSpend(i, cost) {
@@ -305,6 +320,7 @@ function ADI_cBuyable(i) {
 		display: function () {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cBuyId(i))) +
 				"\n" + ADI_CB_SHORT_DESC[i] +
+				"\n当前：" + ADI_cbEffectNow(i) +
 				"\n价格 " + format(ADI_cbCost(i)) + " " + ADI_cGroupResource(i)
 		},
 	}
@@ -338,12 +354,31 @@ const ADI_CU_DESCS = {
 	20: "星系第二效果的底数 +0.002",
 }
 
+// YG 2026-12-02：CU 也显示当前效果。用引擎原生 effectDisplay（components.js:181 渲染「Currently:」），
+// 数值直接取各效果量函数，与接入公式同源；未买时返回中性值。
+function ADI_cuEffectNow(id) {
+	switch (id) {
+		case 11: return "×" + format(ADI_cu11Mult()) + " CP gain"
+		case 12: return "×" + format(ADI_cu12Mult()) + " CP gain"
+		case 13: return "×" + format(ADI_cu21Mult()) + " 连续次数"
+		case 14: return "+" + format(ADI_cu22TBCoefAdd()) + " TB第二系数"
+		case 15: return "÷" + format(ADI_cu31TsBaseDiv()) + " Ts Basecost"
+		case 16: return "×" + format(ADI_cu32IdMult()) + " IDMult"
+		case 17: return "^" + format(ADI_cu41AdCostPow()) + " ADcost"
+		case 18: return "+" + format(ADI_cu42RepPowerAdd()) + " 复制能力"
+		case 19: return "指数 " + format(ADI_cu51A8Exp()) + "（A8D）"
+		case 20: return "+" + format(ADI_cu52GBaseAdd()) + " G底数"
+	}
+	return ""
+}
+
 // CU 定义（引擎原生 upgrade：currencyLayer=ctn / currencyInternalName=points 或 resN）
 function ADI_cu(i, j) {
 	const id = ADI_cuId(i, j)
 	return {
 		title: "CU" + i + "." + j,
 		description: function () { return ADI_CU_DESCS[id] + "<br><i>价格 " + format(ADI_CU_COSTS[id]) + " " + ADI_cGroupResource(i) + "</i>" },
+		effectDisplay: function () { return ADI_cuEffectNow(id) },
 		cost: ADI_CU_COSTS[id],
 		currencyLayer: "ctn",
 		currencyInternalName: i === 1 ? "points" : ("res" + (i - 1)),

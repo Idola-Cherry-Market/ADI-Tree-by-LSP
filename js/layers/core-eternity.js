@@ -37,13 +37,13 @@ function ADI_eternityGain() {
 // 门槛：IP ≥ 1e308
 function ADI_canEternity() { return ADI_infPoints().gte(ADI_E_IP_THRESHOLD) }
 
-// 永恒重置要清的层：所有游戏层（a / ctn / inf / rep / ic / ch），保留 stat/pu/ng/auto 与 tree*
+// 永恒重置要清的层：按同级保留判定——只有保留级别 < E(7) 的层才清。
+// 清 a / ctn / cc / inf / rep / ic / ch；保留侧栏四层、e 自身与 E 同级的 er/ec/dlt、tree*。
 function ADI_eResetLayers() {
 	const out = []
 	for (const id in layers) {
-		if (ADI_NG_KEEP_LAYERS.indexOf(id) >= 0) continue
 		if (id.indexOf("tree") === 0) continue
-		if (id === "e") continue   // 本层由引擎 doReset 处理，不在 onPrestige 里清
+		if (!ADI_isResetBy(id, ADI_E_RESET_LEVEL)) continue
 		out.push(id)
 	}
 	return out

@@ -4731,11 +4731,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.16",
+	num: "0.2.17",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.17</h3><br>
+	重置一致性：E 重置按同级保留判定（不清 ER/EC/Dlt），CC 随 Ctn 层级连带清；ADMult 口径统一为 A0D~A8D；Ctn 的 CU / CtnB 显示当前效果、CD 显示产量
+	<br>
 	<h3>v0.2.16</h3><br>
 	同级保留：重置级别不再清相同保留级别的内容（Ctn 重置保留 CP/CD/资源/升级）；Ctn 右侧新增连续挑战（CC）占位层；E 右侧新增永恒研究（ER）/ 永恒挑战（EC）/ 时间膨胀（Dlt）占位层
 	<br>
@@ -5653,7 +5656,7 @@ function ADI_pu22Effect() {
 // 新游戏 / New Game / NG
 //
 //   收益：每次 NG 重置 **+1 个 NG 点**（ADI_NG_GAIN = 1，不是公式；YG 原话「获得一个NG点」）
-//   重置范围：**只保留** 统计（stat）/ 永久升级（pu）/ 新游戏（ng），
+//   重置范围：**只保留** 统计（stat）/ 永久升级（pu）/ 新游戏（ng）/ QoL（auto），
 //             其余所有已注册层（反物质 a、挑战 ch、无限 inf、复制品 rep、无限挑战 ic、QoL auto）
 //             一律用引擎原生 `layerDataReset` 复原到各自 startData()。
 //   反物质 player.points 不属于任何层数据，单独归 0；下一 tick 由 ADI_antiStall 补回 1 个 A1D 的价钱。
@@ -5825,6 +5828,9 @@ const ADI_RESET_LEVELS = {
 	// 侧栏四层（YG 2026-12-02 定）：重置级别 / 保留级别都视为 99，不参与 0–7 的层级链。
 	// NG 点仍是唯一例外：只有 NG 自己能改（+1），任何层级重置都碰不到。
 	ng: 99, pu: 99, auto: 99, stat: 99,
+	// 支线层沿用所属主层级（YG 2026-12-02「同级保留」）：CC 跟 Ctn=2，ER/EC/Dlt 跟 E=7。
+	// 否则默认 0 会让 DB(3) 清 CC、E(7) 清 ER/EC/Dlt，与同级保留矛盾。
+	cc: 2, er: 7, ec: 7, dlt: 7,
 }
 // 各层级/机制的初始保留级别（= 重置级别）；目前只有 Ctn 会被里程碑动态提升
 function ADI_baseKeepLevel(id) {
@@ -5955,6 +5961,8 @@ function ADI_infIPGain() {
 <script>
 /* ==== js/layers/core-a.js ==== */
 /* core-a.js —— 反物质层：A1D–A8D / Tkspd / DS / DB / 星系 G / TB / 保底
+ * ADMult 口径（YG 2026-12-02）：一律指 A0D~A8D 的倍率统称；A1D–A8D 走本文件各自的 ADI_A<n>Dmult，
+ * A0D 走 ADI_a0Mult（^0.5 专属公式），两者公式不同但都叫 ADMult。改文案时别把 ADMult 缩回 8 维。
  * 从 core.js 拆出（2026-12-01，原 @@ [03] [04] [06] [07] [08] [10]）；函数名与数值不变，仅物理位置变化。
  * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
  */
@@ -6661,7 +6669,7 @@ function ADI_buyMaxTs(refresh = true) {
 	return bought
 }
 
-// 维度倍率分发：1..8 → 各自的 ADMult 函数
+// 维度倍率分发：1..8 → 各自的 ADMult 函数（ADMult 口径含 A0D~A8D；A0D 走 ADI_a0Mult 专属公式）
 // Nerf2.3（NG2）：AD 最终倍率 ^(1 / (1 + 0.1×NG点数))，统一在这里做（在各维 IC4C/IC4B 之后）
 function ADI_dimMult(i) {
 	if (ADI_c(6) && i >= 7) return new Decimal(0)   // C6C：A7D / A8D 倍率 ×0
@@ -7365,11 +7373,14 @@ function ADI_canCtn() {
 // 引擎 layerDataReset 会把 startData 全部复原（res1..4、CD 购买数、升级都归零）；CP 随后由引擎 addPoints 入账本次 gain。
 function ADI_resetCtnContent(resetLevel) {
 	if (!player.ctn) return
-	if (!ADI_isResetBy("ctn", resetLevel)) return
-	// 连续次数的保留级别 = Ctn(2)：Ctn 自己重置时由 onPrestige 写回 old+gain（累加），DB 及以上重置清回初值 1
-	const keepTimes = !ADI_isResetBy("ctnTimes", resetLevel)
-	layerDataReset("ctn", keepTimes ? ["times"] : [])
-	updateBuyableTemp("ctn")
+	if (ADI_isResetBy("ctn", resetLevel)) {
+		// 连续次数的保留级别 = Ctn(2)：Ctn 自己重置时由 onPrestige 写回 old+gain（累加），DB 及以上重置清回初值 1
+		const keepTimes = !ADI_isResetBy("ctnTimes", resetLevel)
+		layerDataReset("ctn", keepTimes ? ["times"] : [])
+		updateBuyableTemp("ctn")
+	}
+	// CC 是 Ctn 右侧支线、保留级别 = Ctn(2)：Ctn 重置不清，DB 及以上连带清（YG 同级保留）
+	if (player.cc && ADI_isResetBy("cc", resetLevel)) layerDataReset("cc")
 }
 
 // 引擎原生重置的 onPrestige 钩子：只做重置范围，CP 入账由引擎 addPoints 负责。
@@ -7571,6 +7582,18 @@ const ADI_CB_SHORT_DESC = {
 	5: "所有CD倍率 ×∏lg(100+res)^(0.25×等级)",
 }
 
+// YG 2026-12-02：Ctn 升级 / buyable 显示当前效果。下表返回各 CtnB 效果量的当前值（与接入公式同源）。
+function ADI_cbEffectNow(i) {
+	switch (i) {
+		case 1: return "+" + format(ADI_cb11MultpPAdd()) + " MultpP"
+		case 2: return "×" + format(ADI_cb21AdMult()) + " ADMult"
+		case 3: return "+" + format(ADI_cb31TsMultpPAdd()) + " Ts MultpP"
+		case 4: return "×" + format(ADI_cb41IpGainMult()) + " IP gain"
+		case 5: return "×" + format(ADI_cb51CdMult()) + " CD倍率"
+	}
+	return ""
+}
+
 // 当前组资源余额 / 扣费（组1 = CP=player.ctn.points；组2-5 = res1..4）
 function ADI_cGroupBal(i) { return i === 1 ? ADI_ctnPoints() : ADI_cdRes(i - 1) }
 function ADI_cGroupSpend(i, cost) {
@@ -7596,6 +7619,7 @@ function ADI_cBuyable(i) {
 		display: function () {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cBuyId(i))) +
 				"\n" + ADI_CB_SHORT_DESC[i] +
+				"\n当前：" + ADI_cbEffectNow(i) +
 				"\n价格 " + format(ADI_cbCost(i)) + " " + ADI_cGroupResource(i)
 		},
 	}
@@ -7629,12 +7653,31 @@ const ADI_CU_DESCS = {
 	20: "星系第二效果的底数 +0.002",
 }
 
+// YG 2026-12-02：CU 也显示当前效果。用引擎原生 effectDisplay（components.js:181 渲染「Currently:」），
+// 数值直接取各效果量函数，与接入公式同源；未买时返回中性值。
+function ADI_cuEffectNow(id) {
+	switch (id) {
+		case 11: return "×" + format(ADI_cu11Mult()) + " CP gain"
+		case 12: return "×" + format(ADI_cu12Mult()) + " CP gain"
+		case 13: return "×" + format(ADI_cu21Mult()) + " 连续次数"
+		case 14: return "+" + format(ADI_cu22TBCoefAdd()) + " TB第二系数"
+		case 15: return "÷" + format(ADI_cu31TsBaseDiv()) + " Ts Basecost"
+		case 16: return "×" + format(ADI_cu32IdMult()) + " IDMult"
+		case 17: return "^" + format(ADI_cu41AdCostPow()) + " ADcost"
+		case 18: return "+" + format(ADI_cu42RepPowerAdd()) + " 复制能力"
+		case 19: return "指数 " + format(ADI_cu51A8Exp()) + "（A8D）"
+		case 20: return "+" + format(ADI_cu52GBaseAdd()) + " G底数"
+	}
+	return ""
+}
+
 // CU 定义（引擎原生 upgrade：currencyLayer=ctn / currencyInternalName=points 或 resN）
 function ADI_cu(i, j) {
 	const id = ADI_cuId(i, j)
 	return {
 		title: "CU" + i + "." + j,
 		description: function () { return ADI_CU_DESCS[id] + "<br><i>价格 " + format(ADI_CU_COSTS[id]) + " " + ADI_cGroupResource(i) + "</i>" },
+		effectDisplay: function () { return ADI_cuEffectNow(id) },
 		cost: ADI_CU_COSTS[id],
 		currencyLayer: "ctn",
 		currencyInternalName: i === 1 ? "points" : ("res" + (i - 1)),
@@ -7853,7 +7896,7 @@ function ADI_autoTick(diff) {
 //         会误清 ch 层、且把反物质写成 10 的 rowReset 链（同 NG 的处理）。
 //   可见性：达成「1 NG 点」里程碑后才显示（row2.js 的 layerShown）。
 //   存档：IP 在 player.inf.points（inf 层自己的 startData 字段）。
-//         NG 的重置范围是「除 stat/pu/ng 以外所有层」→ 含 inf，所以 NG 会把 IP 清掉（层级链 NG > I > AM）。
+//         NG 的重置范围是「除 stat/pu/ng/auto 以外所有层」→ 含 inf，所以 NG 会把 IP 清掉（层级链 NG > I > AM）。
 // ============================================================
 
 // 无限重置门槛：当前反物质 ≥ 1.79e308
@@ -8805,13 +8848,13 @@ function ADI_eternityGain() {
 // 门槛：IP ≥ 1e308
 function ADI_canEternity() { return ADI_infPoints().gte(ADI_E_IP_THRESHOLD) }
 
-// 永恒重置要清的层：所有游戏层（a / ctn / inf / rep / ic / ch），保留 stat/pu/ng/auto 与 tree*
+// 永恒重置要清的层：按同级保留判定——只有保留级别 < E(7) 的层才清。
+// 清 a / ctn / cc / inf / rep / ic / ch；保留侧栏四层、e 自身与 E 同级的 er/ec/dlt、tree*。
 function ADI_eResetLayers() {
 	const out = []
 	for (const id in layers) {
-		if (ADI_NG_KEEP_LAYERS.indexOf(id) >= 0) continue
 		if (id.indexOf("tree") === 0) continue
-		if (id === "e") continue   // 本层由引擎 doReset 处理，不在 onPrestige 里清
+		if (!ADI_isResetBy(id, ADI_E_RESET_LEVEL)) continue
 		out.push(id)
 	}
 	return out
@@ -9096,6 +9139,7 @@ function ADI_ui_text_a() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 		"反物质（AM）· 公式清单：",
+		"ADMult 指 A0D~A8D（9 维）倍率；A1D–A8D = MultpP^effPcs，A0D 走专属 ^0.5 公式",
 		"pcs = 购买数（buyable 等级）；",
 		"costpcs = 价格购买数（仅进价格）；effpcs = 有效购买数（仅进效果）；amt = 数量（仅进生产）",
 		"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.04 × NG点)、costpcs × (1 + 0.04 × NG点)；同时 Nerf1.3 失效",
@@ -10532,6 +10576,7 @@ function ADI_cdBuyableDef(i) {
 		display: function () {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cdBuyableId(i))) +
 				"\n当前：×" + format(ADI_cdMult(i)) +
+				"\n产量 " + format(ADI_cdAmt(i).times(ADI_cdMult(i))) + "/s " + ADI_CD_INFO[i - 1].resource +
 				"\n价格 " + format(ADI_cdCost(i)) + " CP"
 		},
 	}
