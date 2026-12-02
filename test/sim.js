@@ -22,8 +22,8 @@ const Decimal = require(path.join(root, "js", "technical", "break_eternity.js"))
 // 与 js/mod.js 的 modFiles 同序（core-* 全部在 ui-text/side/row*/tree 之前）
 const LAYER_FILES = [
   "core.js", "core-challenges.js", "core-pu.js", "core-ng.js",
-  "core-a.js", "core-ctn.js", "core-auto.js", "core-inf.js", "core-rep.js", "core-stat.js",
-  "ui-text.js", "side.js", "row1.js", "row2.js", "row3.js",
+  "core-a.js", "core-ctn.js", "core-auto.js", "core-inf.js", "core-rep.js", "core-eternity.js", "core-stat.js",
+  "ui-text.js", "side.js", "row1.js", "row2.js", "row3.js", "row4.js",
 ];
 // 源码级自检要扫全部 core 文件（原来只有一个 core.js），这里拼成一份
 const CORE_SRC = LAYER_FILES.filter((f) => f.startsWith("core"))
@@ -2069,7 +2069,31 @@ if (gameLayers.length === 0) {
       sandbox.ADI_cGroupResource(3) !== "Square" || sandbox.ADI_cGroupResource(4) !== "exponent" ||
       sandbox.ADI_cGroupResource(5) !== "circle") fails.push("占位升级消耗资源映射不符");
 
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 连续 Ctn / 普通挑战 C1–C13）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  // 永恒 E（占位骨架）：层已注册、资源 EP、级别 7 > I 的 6、gain/canReset 占位
+  if (!layers.e) fails.push("永恒层 e 未注册");
+  if (sandbox.ADI_baseKeepLevel("e") !== 7 || sandbox.ADI_keepLevel("e") !== 7) fails.push("E 保留级别应为 7");
+  if (sandbox.ADI_baseKeepLevel("i") !== 6 || !sandbox.ADI_isResetBy("i", 7)) fails.push("E(7) 应能重置 I(6)");
+  if (!sandbox.ADI_eternityGain().eq(0) || sandbox.ADI_canEternity() !== false) fails.push("E 占位 gain/canReset 应为 0/false");
+  // E 重置清 I 及以下全部（a/ctn/inf/rep/ic），保留 stat/pu/ng/auto
+  p.ctn.points = new Decimal("1e50"); p.ctn.buyables[11] = new Decimal(2);
+  p.inf.points = new Decimal("1e50"); p.inf.times = new Decimal(9);
+  p.rep.points = new Decimal("1e50");
+  p.a.buyables[11] = new Decimal(3);
+  p.points = new Decimal("1e50");
+  sandbox.ADI_onEternityPrestige();
+  // Rep 的 startData 初值是 1（复制品数量初值），重置后回到 1 即为清干净
+  if (!p.points.eq(0) || !p.ctn.points.eq(0) || !p.ctn.buyables[11].eq(0) ||
+      !p.inf.points.eq(0) || !p.inf.times.eq(0) || !p.rep.points.eq(1) || !p.a.buyables[11].eq(0)) {
+    fails.push("E 重置应清 I 及以下全部（a/ctn/inf/rep）");
+  }
+  p.ng.points = new Decimal(3);
+  sandbox.ADI_onEternityPrestige();
+  if (!sandbox.ADI_ngPoints().eq(3)) fails.push("E 重置不该清 NG 点（侧栏保留层）");
+  p.ng.points = new Decimal(0);
+  p.ctn.points = new Decimal(0);
+  for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
+
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 连续 Ctn / 永恒 E / 普通挑战 C1–C13）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADI_SIM_SECS || 600);

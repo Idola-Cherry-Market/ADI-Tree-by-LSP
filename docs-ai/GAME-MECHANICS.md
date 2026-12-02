@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.11）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.12）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -70,14 +70,14 @@
 - **显示条件**：`layerShown()` = NG2 达成（NG2 前隐藏）。**树链动态**：NG1 时 `a.branches = ["ch","inf"]`（AM 直连 I）；NG2 后改为 `["ch","ctn"]`，`ctn.branches = ["inf"]`（AM→Ctn→I）。Ctn 独占 `displayRow 1`，`inf`/`rep`/`ic` 顺移到 `displayRow 2`。
 - **CP gain**：`CP = A8DeffPcs ^ (A8DeffPcs^0.5 + 0.1×(lg(10+AM))^0.5)`；门槛 `A8DeffPcs > 1`（`ADI_effPcs("a",24)`，effPcs 口径）。CP 由引擎入账保留。
 - **重置链（YG 2026-12-01 定）**：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。
-  - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6`。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 < R 的重置清除」。判定 `ADI_isResetBy(id, resetLevel) = resetLevel >= ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
+  - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 < R 的重置清除」。判定 `ADI_isResetBy(id, resetLevel) = resetLevel >= ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；是否清 Ctn 层由保留级别框架判定（里程碑可达级别前一律清）。CP gain 由引擎 `addPoints` 在 onPrestige 之后入账。
   - **DB / TB / G / I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_onInfPrestige`）按各自级别（3/4/5/6）判定是否清 Ctn。NG 重置遍历所有层，也含 Ctn。
 - **Ctn 保留级别里程碑**（YG 2026-12-02）：当前 CP **实时判定**，掉回门槛以下则回退。
   - 100 CP → Ctn 保留级别提到 **TB(4)**：Ctn / DB 重置不再清连续层，TB 及以上才清。
   - 1e10 CP → Ctn 保留级别提到 **G(5)**：Ctn / DB / TB 都不清，G 及以上才清。
   - 保护范围是整个 Ctn 层（CP + CD 购买数 + 4 种资源 + 占位升级），CP 可跨 Ctn 重置累积。
-- **占位升级（价格/效果待定，YG 明确定）**：5 个 CBuyable + 10 个 CU，全部灰显不可购买、显示「内容待定」。消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。布局：组1 在重置按钮下方 / CD 上方（左 Buyable、右竖排两 CU）；组2–5 各放在对应 CD 按钮下方（Buyable 下横排两 CU）。
+- **占位升级（价格/效果待定，YG 明确定）**：5 个 CBuyable + 10 个 CU，全部灰显不可购买、显示「内容待定」。消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。布局（2026-12-02 改）：所有 CU 竖排在对应 Buyable 下方——组1 在重置按钮下方 / CD 上方（CBuyable1.1 下竖排 CU1.1 / CU1.2）；组2–5 各放在对应 CD 按钮下方（CBuyable 下竖排两个 CU）。
 - **4 个连续维度 CD1–CD4**（互相独立，不链式、不参与 CP gain，都花 CP 买）：
 
 | 编号 | 名称 | 产出资源 | MultpP | Startcost | Basecost | Basescale |
@@ -89,6 +89,13 @@
 
 - **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `MultpP^effPcs`；产量 `amt × 效果`，`amt = effPcs`（独立无链式输入）。
 - **主页**：重置按钮上方只显示「你拥有[X]连续点数。」；下方两行显示 4 个资源名与数量（与按钮列对齐），4 个 CD 横向间隔排列（一行 4 个，字号 12px / 标题 15px）。
+
+## 3.2 永恒 `e`（占位骨架）
+
+- **重置级别 / 保留级别**：`E = 7`，高于 `I = 6`（YG 2026-12-02 定）。E 重置清 I 及以下所有游戏层（a / ctn / inf / rep / ic），保留侧栏 `stat`/`pu`/`ng`/`auto`（NG 点不清）。
+- **树链**：`… → I → E`（`inf.branches` 加 `"e"`）；E 独占 `displayRow 3` / position 0，是链顶无下游分支。
+- **资源**：永恒点 EP（`player.e.points`）。
+- **占位状态**：gain 公式 / 解锁门槛 / 升级 / 说明 / 显示条件全部「内容待定」，由 YG 后续给定。当前 `ADI_eternityGain()` 恒 0、`ADI_canEternity()` 恒 false（prestige 按钮灰显），`layerShown()` 恒 true（仅为了让占位层可见）。实现在 `core-eternity.js` / `row4.js`。
 
 ## 4. 无限 `inf`
 

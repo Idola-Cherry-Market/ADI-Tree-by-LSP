@@ -80,10 +80,11 @@ addLayer("ctn", {
 				"blank",
 				"prestige-button",
 				"blank",
-				// 组1（消耗 CP）：左边一个 CBuyable1.1，右边竖着两个 CU1.1 / CU1.2
-				["row", [
+				// 组1（消耗 CP）：CBuyable1.1 下方竖排两个 CU1.1 / CU1.2
+				["column", [
 					["buyable", ADI_CBUY_ID_BASE],
-					["column", [["upgrade", ADI_CU_ID_BASE], ["upgrade", ADI_CU_ID_BASE + 1]]],
+					["upgrade", ADI_CU_ID_BASE],
+					["upgrade", ADI_CU_ID_BASE + 1],
 				]],
 				"blank",
 				// 4 个资源的信息行：两行（资源名 / 数量），列宽 150 + gap 20 与下方 4 列对齐
@@ -97,12 +98,12 @@ addLayer("ctn", {
 					}
 					return head + '</div>' + qty + '</div>'
 				}],
-				// 4 列：每列 = CD 按钮 + 对应 CBuyable（组2-5）+ 横排两个 CU
+				// 4 列：每列 = CD 按钮 + 对应 CBuyable（组2-5）+ 下方竖排两个 CU
 				["row", [
-					["column", [["buyable", 11], ["buyable", ADI_CBUY_ID_BASE + 1], ["row", [["upgrade", ADI_CU_ID_BASE + 2], ["upgrade", ADI_CU_ID_BASE + 3]]]]],
-					["column", [["buyable", 12], ["buyable", ADI_CBUY_ID_BASE + 2], ["row", [["upgrade", ADI_CU_ID_BASE + 4], ["upgrade", ADI_CU_ID_BASE + 5]]]]],
-					["column", [["buyable", 13], ["buyable", ADI_CBUY_ID_BASE + 3], ["row", [["upgrade", ADI_CU_ID_BASE + 6], ["upgrade", ADI_CU_ID_BASE + 7]]]]],
-					["column", [["buyable", 14], ["buyable", ADI_CBUY_ID_BASE + 4], ["row", [["upgrade", ADI_CU_ID_BASE + 8], ["upgrade", ADI_CU_ID_BASE + 9]]]]],
+					["column", [["buyable", 11], ["buyable", ADI_CBUY_ID_BASE + 1], ["upgrade", ADI_CU_ID_BASE + 2], ["upgrade", ADI_CU_ID_BASE + 3]]],
+					["column", [["buyable", 12], ["buyable", ADI_CBUY_ID_BASE + 2], ["upgrade", ADI_CU_ID_BASE + 4], ["upgrade", ADI_CU_ID_BASE + 5]]],
+					["column", [["buyable", 13], ["buyable", ADI_CBUY_ID_BASE + 3], ["upgrade", ADI_CU_ID_BASE + 6], ["upgrade", ADI_CU_ID_BASE + 7]]],
+					["column", [["buyable", 14], ["buyable", ADI_CBUY_ID_BASE + 4], ["upgrade", ADI_CU_ID_BASE + 8], ["upgrade", ADI_CU_ID_BASE + 9]]],
 				]],
 				"blank",
 				"milestones",

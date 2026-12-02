@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.11）
+# AGENTS.md · 常驻速览（v0.2.12）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
 > AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
@@ -31,7 +31,7 @@
 
 ## 2. 架构
 
-`js/mod.js` 的 `modFiles` 写死顺序：**core → core-challenges → core-pu → core-ng → core-a → core-ctn → core-auto → core-inf → core-rep → core-stat → ui-text → side → row1 → row2 → row3 → tree**（tree 必须最后；sim 的 `LAYER_FILES` 同序但不载 tree.js）。
+`js/mod.js` 的 `modFiles` 写死顺序：**core → core-challenges → core-pu → core-ng → core-a → core-ctn → core-auto → core-inf → core-rep → core-eternity → core-stat → ui-text → side → row1 → row2 → row3 → row4 → tree**（tree 必须最后；sim 的 `LAYER_FILES` 同序但不载 tree.js）。
 
 核心计算已按层拆分（2026-12-01），函数名 / 常量 / 数值不变，只改物理位置。Ctrl+F 搜 `@@ [NN]` 跨文件定位；段号映射见 `core.js` 文件头。新增/改公式时先按层找对应 `core-*.js`，改完仍要三处同步（core → ui-text → GAME-MECHANICS）。
 
@@ -46,10 +46,11 @@
 | `js/layers/core-auto.js` | [05] 自动化 |
 | `js/layers/core-inf.js` | [12][13][15][16] 无限 / ID / IPB / IU |
 | `js/layers/core-rep.js` | [14] 复制品 |
+| `js/layers/core-eternity.js` | [20] 永恒 E（占位骨架：gain/门槛/重置范围） |
 | `js/layers/core-stat.js` | [17] 调试倍速 |
 | `js/layers/ui-text.js` | 各层「说明」页公式文字 |
 | `js/layers/side.js` | 侧边栏：`stat` / `auto` / `ng` / `pu` |
-| `js/layers/row1.js` / `row2.js` / `row3.js` | 树 displayRow 0 `a`(AM)/`ch`(C)；displayRow 1 `ctn`(Ctn)；displayRow 2 `inf`(I)/`rep`(Rep)/`ic`(IC) |
+| `js/layers/row1.js` / `row2.js` / `row3.js` / `row4.js` | 树 displayRow 0 `a`(AM)/`ch`(C)；displayRow 1 `ctn`(Ctn)；displayRow 2 `inf`(I)/`rep`(Rep)/`ic`(IC)；displayRow 3 `e`(E，占位) |
 | `js/tree.js` | `layoutInfo` + `tree-tab` |
 | `js/mod.js` | `modInfo` / `modFiles` / 版本号 / `getPointGen` / `addedPlayerData` |
 | `test/sim.js`、`tools/build_mobile.py`、`tools/verify.mjs` | 无头模拟 / 单文件版构建 / 浏览器冒烟 |
@@ -62,7 +63,7 @@
 
 变化项直接写在 `ADI_effPcs` / `ADI_pricePcs` 函数体里，不再包子函数；三段顺序固定：**加减 → 乘除 → 乘方**。有底数的幂（含常量/函数/变量指数）归乘除；属于某加数内部的幂归加减；乘方步只放"无底数、作用于整体结果"的幂（如 IC4C/IC4B、Nerf2.3 的 `v.pow(ADI_nerf23Exp())`；sim 自检放行任意 `v.pow(...)`）。公式必须标口径，禁写裸「数量」。
 
-**重置链 / 保留级别**（YG 2026-12-01/02 定）：`AD/Tkspd(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6)`，高层重置清低层所有内容。**通用框架**：`ADI_RESET_LEVELS` / `ADI_baseKeepLevel(id)` = 重置级别；`ADI_keepLevel(id)` 为当前保留级别（Ctn 由当前 CP 实时提升：100 CP→TB4，1e10 CP→G5）；`ADI_isResetBy(id, resetLevel) = resetLevel >= keepLevel`。统一入口 `ADI_resetLayerA(keepBuyableIds, keepAM, resetLevel)`（core-a.js）把级别传给 `ADI_resetCtnContent(level)`；I 在 `ADI_onInfPrestige()` 末尾调 `ADI_resetCtnContent(6)`；NG 遍历所有层自动含 Ctn。Ctn 的 CP 收益靠引擎 `doReset` 在 onPrestige 之后 `addPoints` 入账。Ctn 层 NG2 前隐藏，`a.branches` 动态（NG1 `["ch","inf"]`，NG2 `["ch","ctn"]`）。
+**重置链 / 保留级别**（YG 2026-12-01/02 定）：`AD/Tkspd(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6) — E(7)`，高层重置清低层所有内容。**通用框架**：`ADI_RESET_LEVELS` / `ADI_baseKeepLevel(id)` = 重置级别；`ADI_keepLevel(id)` 为当前保留级别（Ctn 由当前 CP 实时提升：100 CP→TB4，1e10 CP→G5）；`ADI_isResetBy(id, resetLevel) = resetLevel >= keepLevel`。统一入口 `ADI_resetLayerA(keepBuyableIds, keepAM, resetLevel)`（core-a.js）把级别传给 `ADI_resetCtnContent(level)`；I 在 `ADI_onInfPrestige()` 末尾调 `ADI_resetCtnContent(6)`；NG 遍历所有层自动含 Ctn。Ctn 的 CP 收益靠引擎 `doReset` 在 onPrestige 之后 `addPoints` 入账。Ctn 层 NG2 前隐藏，`a.branches` 动态（NG1 `["ch","inf"]`，NG2 `["ch","ctn"]`）。
 
 ## 4. 当前阻塞（等 YG）
 
