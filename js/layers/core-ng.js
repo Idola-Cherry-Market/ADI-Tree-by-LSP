@@ -199,8 +199,10 @@ function ADI_keepLevel(id) {
 }
 
 // 本次重置（resetLevel）是否会清掉目标（id）的内容
+// YG 2026-12-02：同级不清——只有重置级别**严格高于**保留级别才清该内容。
+// 旧口径 >= 会让本层重置清掉自己的内容（如 Ctn 重置清 CP/CD/res/升级）；改为 > 后同级内容保留。
 function ADI_isResetBy(id, resetLevel) {
-	return resetLevel >= ADI_keepLevel(id)
+	return resetLevel > ADI_keepLevel(id)
 }
 
 const ADI_CTN_KEEP_MILESTONE_1 = new Decimal(100)

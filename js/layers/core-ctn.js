@@ -16,9 +16,9 @@
  *       效果 = MultpP^effPcs
  *       产量 = amt × 效果；amt = effPcs（独立维度无链式输入），每 tick 产出对应资源。
  *   · 重置链（YG 2026-12-01 定）：AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I。
- *     高重置级别重置低级别的**所有**内容。故：
- *       Ctn 重置 → 清 DS 及之前（AD/Tkspd/DS），保留 DB/TB/G；清自己的 CP+CD+res，CP 由引擎入账本次 gain。
- *       DB/TB/G/I 重置 → 连带清 Ctn 全部（CP+CD+res）。
+ *     高重置级别重置低级别的**所有**内容；同级不清（YG 2026-12-02，ADI_isResetBy 用 >）。故：
+ *       Ctn 重置 → 清 DS 及之前（AD/Tkspd/DS），保留 DB/TB/G；自己的 CP+CD+res+升级全部保留，CP 由引擎入账本次 gain。
+ *       DB/TB/G/I 重置 → 连带清 Ctn 全部（CP+CD+res+升级）；Ctn 里程碑提升保留级别后更高层也不清。
  */
 
 // @@ [18] 连续 Ctn：CP gain / 门槛 @@
@@ -51,7 +51,7 @@ function ADI_ctnGain() {
 	return v
 }
 
-// 连续次数（player.ctn.times，初值 1）：参考无限次数，连续重置时获得、只有 E / NG 重置清零。
+// 连续次数（player.ctn.times，初值 1）：参考无限次数，Ctn 重置累加（同级保留），DB 及以上清回初值。
 function ADI_ctnTimes() {
 	if (!player.ctn || player.ctn.times === undefined) return new Decimal(1)
 	return new Decimal(player.ctn.times)
@@ -67,10 +67,11 @@ function ADI_canCtn() {
 	return ADI_effPcs("a", 24).gt(1)
 }
 
-// 按重置级别清 Ctn 层内容（CP / 4 个 CD 购买数 / 4 种资源 / 新增占位升级）。
+// 按重置级别清 Ctn 层内容（CP / 4 个 CD 购买数 / 4 种资源 / 升级）。
 // resetLevel = 本次重置的级别（Ctn=2 / DB=3 / TB=4 / G=5 / I=6）。
-// 通用框架 ADI_isResetBy("ctn", resetLevel)：当前 CP 若已达里程碑提升 Ctn 保留级别，本次重置不够高就整层跳过。
-// 引擎 layerDataReset 把 startData 全部复原（res1..4、CD 购买数、占位升级都归零）；CP 随后由引擎 addPoints 入账本次 gain。
+// YG 2026-12-02「同级保留同级」：ADI_isResetBy = resetLevel > keepLevel。Ctn 重置(2) 不再清自己的
+// CP/CD/res/升级（连 layerDataReset 一起跳过）；DB/TB/G/I 更高层才清，里程碑提升保留级别后同样跳过。
+// 引擎 layerDataReset 会把 startData 全部复原（res1..4、CD 购买数、升级都归零）；CP 随后由引擎 addPoints 入账本次 gain。
 function ADI_resetCtnContent(resetLevel) {
 	if (!player.ctn) return
 	if (!ADI_isResetBy("ctn", resetLevel)) return
@@ -82,7 +83,7 @@ function ADI_resetCtnContent(resetLevel) {
 
 // 引擎原生重置的 onPrestige 钩子：只做重置范围，CP 入账由引擎 addPoints 负责。
 // 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I：Ctn 在 DS 之上、DB 之下，
-// 故只清 DS 及之前（= DB 重置的 a 层范围，保留 DB/TB/G），并清自己的 CP+CD+res（YG 确认不保留 CP）；本次 gain 由引擎入账。
+// 故只清 DS 及之前（= DB 重置的 a 层范围，保留 DB/TB/G）；同级保留，自己的 CP/CD/res/升级不清；本次 gain 由引擎累加。
 function ADI_onCtnPrestige() {
 	if (!player.ctn) return
 
@@ -94,7 +95,8 @@ function ADI_onCtnPrestige() {
 	player.adiAmFree = false        // 更高层重置：清 AM 免费购买锁存标记
 	ADI_resetInfTimer()             // 先记录本次时长 / 峰值，再清 a 层
 	// 复用 DB 的 a 层重置范围：保留 DB(32)/TB(34)/G(33)，清维度/Tkspd/DS/反物质；
-	// 第三参不传 → ADI_resetLayerA 末尾连带清 Ctn 全部（CP+CD+res，times 保留）；CP 随后由引擎 addPoints 入账本次 gain
+	// 第三参不传 → ADI_resetLayerA 末尾按保留级别判定：Ctn 同级(2) → 连带清 Ctn 全部被跳过，CP/CD/res/升级保留；
+	// CP 随后由引擎 addPoints 入账本次 gain（累加到保留的 CP 上）
 	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], false, 2)   // 重置级别 Ctn=2
 	if (player.a) player.a.lastBuy = 0   // C3C：下次购买从 0.1% 起算
 

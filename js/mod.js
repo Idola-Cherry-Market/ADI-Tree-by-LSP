@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.15",
+	num: "0.2.16",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.16</h3><br>
+	同级保留：重置级别不再清相同保留级别的内容（Ctn 重置保留 CP/CD/资源/升级）；Ctn 右侧新增连续挑战（CC）占位层；E 右侧新增永恒研究（ER）/ 永恒挑战（EC）/ 时间膨胀（Dlt）占位层
+	<br>
 	<h3>v0.2.15</h3><br>
 	NG / PU / QoL（原自动化）/ 统计四层的重置级别与保留级别均视为 99；「自动化」显示名改为 QoL（Quality of Life），层 id 与存档字段不变
 	<br>
