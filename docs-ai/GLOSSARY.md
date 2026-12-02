@@ -82,8 +82,8 @@
 | Nerf1.2 | 1 NG 点里程碑（NG=0 自动退化为原式） | IP gain = `10^(log10(当前反物质) ÷ (300+20×NG点^2))`（`ADI_infIPGain()`） |
 | Nerf1.3 | 仅 NG1 生效 | 星系（id33）：**价格购买数 ×1.11**（`ADI_pricePcs`，作用于 pricePcs）；NG2 起因 Nerf2.1 而失效（不叠加） |
 | Nerf2.1 | NG2 里程碑 | **所有 buyable**：`effPcs ÷ (1+0.04×NG点)`、`pricePcs × (1+0.04×NG点)`（`ADI_effPcs` / `ADI_pricePcs` 乘除段）；NG1 时不生效 |
-| Nerf2.2 | NG2 里程碑 | **AD/ID/CD/Ts 共 21 项**：`Startcost' = (Startcost×9)^1.5`、`Basecost' = (Basecost×256)^1.25`，挑战因子/Nerf1.1 先进乘方；`ADI_nerf22Start()` / `ADI_nerf22Base()` |
-| Nerf2.3 | NG2 里程碑 | **AD / Ts / A0D 最终倍率** `^(1/(1+0.1×NG点))`；`ADI_nerf23Exp()`，AD 在 `ADI_dimMult()`、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步 |
+| Nerf2.2 | NG2 里程碑 | **AD/ID/CD/Ts 共 21 项**：`Startcost' = (Startcost×5)^1.25`、`Basecost' = (Basecost×49)^1.1`，挑战因子/Nerf1.1 先进乘方；`ADI_nerf22Start()` / `ADI_nerf22Base()` |
+| Nerf2.3 | NG2 里程碑 | **AD / Ts / A0D 最终倍率** `^(1/(1+0.06×NG点))`；`ADI_nerf23Exp()`，AD 在 `ADI_dimMult()`、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步 |
 
 Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只改 core.js 对应函数体并接进目标公式。
 

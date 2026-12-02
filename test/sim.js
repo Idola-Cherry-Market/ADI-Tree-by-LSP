@@ -785,7 +785,7 @@ if (gameLayers.length === 0) {
   p.a.buyables[33] = new Decimal(0);
   p.inf.buyables[21] = new Decimal(0);
 
-  // Nerf2.2：NG2 后所有维度 + Tickspeed，Startcost'=(S×9)^1.5、Basecost'=(B×256)^1.25；NG1 不生效
+  // Nerf2.2：NG2 后所有维度 + Tickspeed，Startcost'=(S×5)^1.25、Basecost'=(B×49)^1.1；NG1 不生效
   p.ng.points = new Decimal(1);
   p.a.buyables[11] = new Decimal(0);
   p.inf.buyables[21] = new Decimal(0);
@@ -794,21 +794,21 @@ if (gameLayers.length === 0) {
   const n22A1 = sandbox.ADI_A1Dcost(), n22ID1 = sandbox.ADI_idCost(1), n22CD1 = sandbox.ADI_cdCost(1), n22Ts = sandbox.ADI_tsCost();
   // 带购买数时同时验 Basecost：pcs=2 → 价格 = S'×(B')^2×scale^((2/7)^2)，这里只验首价（pcs=0）的 Startcost
   p.ng.points = new Decimal(2);
-  // (S×9)^1.5 / S = 9^1.5 × √S（只有 S=1 时恰好等于 9^1.5）
-  const n22F = new Decimal(9).pow(1.5);
-  if (!sandbox.ADI_A1Dcost().sub(n22A1.times(n22F).times(new Decimal(10).sqrt())).abs().div(n22A1).lt(1e-9)) fails.push("Nerf2.2：A1D 首价应 (10×9)^1.5");
-  if (!sandbox.ADI_idCost(1).sub(n22ID1.times(n22F).times(new Decimal("1e8").sqrt())).abs().div(n22ID1).lt(1e-9)) fails.push("Nerf2.2：ID1 首价应 (1e8×9)^1.5");
-  if (!sandbox.ADI_cdCost(1).sub(n22CD1.times(n22F)).abs().div(n22CD1).lt(1e-9)) fails.push("Nerf2.2：CD1 首价应 (1×9)^1.5");
-  if (!sandbox.ADI_tsCost().sub(n22Ts.times(n22F)).abs().div(n22Ts).lt(1e-9)) fails.push("Nerf2.2：Tickspeed 首价应 (1×9)^1.5，NG1=" + n22Ts.toString() + " NG2=" + sandbox.ADI_tsCost().toString());
+  // (S×5)^1.25 / S = 5^1.25 × S^0.25（只有 S=1 时恰好等于 5^1.25）
+  const n22F = new Decimal(5).pow(1.25);
+  if (!sandbox.ADI_A1Dcost().sub(n22A1.times(n22F).times(new Decimal(10).pow(0.25))).abs().div(n22A1).lt(1e-9)) fails.push("Nerf2.2：A1D 首价应 (10×5)^1.25");
+  if (!sandbox.ADI_idCost(1).sub(n22ID1.times(n22F).times(new Decimal("1e8").pow(0.25))).abs().div(n22ID1).lt(1e-9)) fails.push("Nerf2.2：ID1 首价应 (1e8×5)^1.25");
+  if (!sandbox.ADI_cdCost(1).sub(n22CD1.times(n22F)).abs().div(n22CD1).lt(1e-9)) fails.push("Nerf2.2：CD1 首价应 (1×5)^1.25");
+  if (!sandbox.ADI_tsCost().sub(n22Ts.times(n22F)).abs().div(n22Ts).lt(1e-9)) fails.push("Nerf2.2：Tickspeed 首价应 (1×5)^1.25，NG1=" + n22Ts.toString() + " NG2=" + sandbox.ADI_tsCost().toString());
   // Basecost 变换本身：直接测辅助函数（价格分解会被 Nerf2.1 的 pricePcs ×1.08 干扰）
   const bBase = new Decimal(100).times(0.95).times(100);   // A1D：Basecost × C5B × Nerf1.1(NG2)=(5×2)^2=100
-  const bWant = bBase.times(256).pow(1.25);
+  const bWant = bBase.times(49).pow(1.1);
   if (!sandbox.ADI_nerf22Base(bBase).sub(bWant).abs().div(bWant).lt(1e-9)) {
-    fails.push("Nerf2.2：Basecost 应 (B×256)^1.25，实为 " + sandbox.ADI_nerf22Base(bBase).toString());
+    fails.push("Nerf2.2：Basecost 应 (B×49)^1.1，实为 " + sandbox.ADI_nerf22Base(bBase).toString());
   }
   const sBase = new Decimal(10);
-  if (!sandbox.ADI_nerf22Start(sBase).sub(new Decimal(10).times(9).pow(1.5)).abs().div(sBase).lt(1e-9)) {
-    fails.push("Nerf2.2：Startcost 应 (S×9)^1.5");
+  if (!sandbox.ADI_nerf22Start(sBase).sub(sBase.times(5).pow(1.25)).abs().div(sBase).lt(1e-9)) {
+    fails.push("Nerf2.2：Startcost 应 (S×5)^1.25");
   }
   // DB/TB/G 不是维度也不是 Tickspeed，不受 Nerf2.2 影响
   const n22DbNG2 = sandbox.ADI_dbCost();
@@ -819,15 +819,15 @@ if (gameLayers.length === 0) {
   p.inf.buyables[21] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
 
-  // Nerf2.3：NG2 后 AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.1×NG点))；NG1 不生效
+  // Nerf2.3：NG2 后 AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.06×NG点))；NG1 不生效
   p.ng.points = new Decimal(1);
   const n23A1Base = sandbox.ADI_dimMult(1), n23TsBase = sandbox.ADI_tsMult(), n23A0Base = sandbox.ADI_a0Mult();
   p.ng.points = new Decimal(2);
-  const n23Exp2 = new Decimal(1).div(1.2);
-  if (!sandbox.ADI_nerf23Exp().sub(n23Exp2).abs().lt(1e-9)) fails.push("Nerf2.3：NG2 指数应 1/1.2");
-  if (!sandbox.ADI_dimMult(1).sub(n23A1Base.pow(n23Exp2)).abs().div(n23A1Base).lt(1e-9)) fails.push("Nerf2.3：AD 最终倍率应 ^(1/1.2)");
-  if (!sandbox.ADI_tsMult().sub(n23TsBase.pow(n23Exp2)).abs().div(n23TsBase).lt(1e-9)) fails.push("Nerf2.3：Tickspeed 最终倍率应 ^(1/1.2)");
-  if (!sandbox.ADI_a0Mult().sub(n23A0Base.pow(n23Exp2)).abs().div(n23A0Base).lt(1e-9)) fails.push("Nerf2.3：A0D 最终倍率应 ^(1/1.2)");
+  const n23Exp2 = new Decimal(1).div(1.12);
+  if (!sandbox.ADI_nerf23Exp().sub(n23Exp2).abs().lt(1e-9)) fails.push("Nerf2.3：NG2 指数应 1/1.12");
+  if (!sandbox.ADI_dimMult(1).sub(n23A1Base.pow(n23Exp2)).abs().div(n23A1Base).lt(1e-9)) fails.push("Nerf2.3：AD 最终倍率应 ^(1/1.12)");
+  if (!sandbox.ADI_tsMult().sub(n23TsBase.pow(n23Exp2)).abs().div(n23TsBase).lt(1e-9)) fails.push("Nerf2.3：Tickspeed 最终倍率应 ^(1/1.12)");
+  if (!sandbox.ADI_a0Mult().sub(n23A0Base.pow(n23Exp2)).abs().div(n23A0Base).lt(1e-9)) fails.push("Nerf2.3：A0D 最终倍率应 ^(1/1.12)");
 
   // PU1.2：Tickspeed MultpP +0.005×已购 PU 数量（NG2 买 PU1.2 → 3 个已购 → +0.015）
   p.pu.upgrades = [11, 12, 22];

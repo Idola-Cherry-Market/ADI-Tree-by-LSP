@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.18",
+	num: "0.2.19",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.19</h3><br>
+	Nerf2.2 调整：Startcost'=(Startcost×5)^1.25、Basecost'=(Basecost×49)^1.1；Nerf2.3 调整：AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.06×NG点))
+	<br>
 	<h3>v0.2.18</h3><br>
 	文案：明确 dsCount 只在 IC2C 自动献祭间隔有用（无其它玩法用途）；审计 A0D 倍率缺口并登记文档
 	<br>
