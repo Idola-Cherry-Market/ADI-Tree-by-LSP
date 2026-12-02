@@ -74,8 +74,9 @@ function ADI_canCtn() {
 function ADI_resetCtnContent(resetLevel) {
 	if (!player.ctn) return
 	if (!ADI_isResetBy("ctn", resetLevel)) return
-	// times = 连续次数，参考无限次数：跨 Ctn/DB/TB/G/I 重置保留，只有 E(7)/NG 清（layerDataReset 复原到 startData 的初值 1）
-	layerDataReset("ctn", ["times"])
+	// 连续次数的保留级别 = Ctn(2)：Ctn 自己重置时由 onPrestige 写回 old+gain（累加），DB 及以上重置清回初值 1
+	const keepTimes = !ADI_isResetBy("ctnTimes", resetLevel)
+	layerDataReset("ctn", keepTimes ? ["times"] : [])
 	updateBuyableTemp("ctn")
 }
 
@@ -87,6 +88,8 @@ function ADI_onCtnPrestige() {
 
 	// gain 依赖 A8D effPcs（CU2.1），而本次重置会清 A8D → 必须在重置前先算好连续次数收益
 	const timesGain = ADI_ctnTimesGain()
+	// 重置会清 times（保留级别=Ctn 自身级别），先存旧值以便末尾写回 old+gain
+	const oldTimes = ADI_ctnTimes()
 
 	player.adiAmFree = false        // 更高层重置：清 AM 免费购买锁存标记
 	ADI_resetInfTimer()             // 先记录本次时长 / 峰值，再清 a 层
@@ -95,8 +98,8 @@ function ADI_onCtnPrestige() {
 	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], false, 2)   // 重置级别 Ctn=2
 	if (player.a) player.a.lastBuy = 0   // C3C：下次购买从 0.1% 起算
 
-	// 连续次数：参考无限次数，重置后累加本次收益（startData 已有初值 1，layerDataReset 保留 times）
-	player.ctn.times = ADI_ctnTimes().add(timesGain)
+	// 连续次数：本层重置时旧次数 + 本次收益累加（保留级别 = Ctn 层级，本层不清旧值）
+	player.ctn.times = oldTimes.add(timesGain)
 }
 
 // 兼容入口：sim 里的 ADI_doCtnReset() 转发到引擎 doReset("ctn")
@@ -266,6 +269,15 @@ function ADI_cbCost(i) {
 	return new Decimal("1e999")
 }
 
+// CBuyable 按钮上简略显示的效果（YG 2026-12-02：在按钮上显示效果）
+const ADI_CB_SHORT_DESC = {
+	1: "所有CD MultpP +0.25×等级",
+	2: "ADMult ×lg(20+Continum)^等级",
+	3: "Tickspeed MultpP +0.002×等级",
+	4: "IP gain ×Exponent^(0.2×等级)",
+	5: "所有CD倍率 ×∏lg(100+res)^(0.25×等级)",
+}
+
 // 当前组资源余额 / 扣费（组1 = CP=player.ctn.points；组2-5 = res1..4）
 function ADI_cGroupBal(i) { return i === 1 ? ADI_ctnPoints() : ADI_cdRes(i - 1) }
 function ADI_cGroupSpend(i, cost) {
@@ -290,6 +302,7 @@ function ADI_cBuyable(i) {
 		style: { width: "150px", fontSize: "12px", margin: "0 10px" },
 		display: function () {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cBuyId(i))) +
+				"\n" + ADI_CB_SHORT_DESC[i] +
 				"\n价格 " + format(ADI_cbCost(i)) + " " + ADI_cGroupResource(i)
 		},
 	}

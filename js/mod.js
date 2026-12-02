@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.13",
+	num: "0.2.14",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.14</h3><br>
+	三种次数保留级别对齐层级；IC6C 进入时 Rep 数量回到 1；永恒层实装（NG2 显示、永恒次数、EP gain=9^(lg(IP)/300)）；CtnB 按钮显示效果
+	<br>
 	<h3>v0.2.13</h3><br>
 	Ctn 5 个 CBuyable + 10 个 CU 全部实装（价格/效果按 YG 给定）；新增连续次数；CU1.1/1.2 改在 CBuyable1.1 右侧横排
 	<br>

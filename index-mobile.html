@@ -4731,11 +4731,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.13",
+	num: "0.2.14",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.14</h3><br>
+	三种次数保留级别对齐层级；IC6C 进入时 Rep 数量回到 1；永恒层实装（NG2 显示、永恒次数、EP gain=9^(lg(IP)/300)）；CtnB 按钮显示效果
+	<br>
 	<h3>v0.2.13</h3><br>
 	Ctn 5 个 CBuyable + 10 个 CU 全部实装（价格/效果按 YG 给定）；新增连续次数；CU1.1/1.2 改在 CBuyable1.1 右侧横排
 	<br>
@@ -5275,7 +5278,10 @@ function ADI_icChallenge(n, goalText) {
 		goalDescription: "达到" + goalText + "反物质",
 		rewardDescription: ADI_IC_INFO[id].reward,
 		goal: ADI_icGoal(n),
-		onEnter() { ADI_fullReset() },
+		onEnter() {
+			ADI_fullReset()
+			if (n === 6 && player.rep) player.rep.points = new Decimal(1)   // IC6C：进入时复制品数量回到 1
+		},
 		onExit() { ADI_fullReset() },
 		onComplete() {
 			ADI_unlockAuto(100 + n)
@@ -5806,6 +5812,10 @@ function ADI_ngMilestone2() {
 // 判定：高重置清低层所有内容 → resetLevel >= 目标的保留级别时才清除。
 const ADI_RESET_LEVELS = {
 	ad: 0, ts: 0, ds: 1, ctn: 2, db: 3, tb: 4, g: 5, i: 6, e: 7,
+	// 三种「次数」机制的保留级别与所属层级相同（YG 2026-12-02 定）
+	ctnTimes: 2,   // 连续次数：Ctn 重置时累加（不清），DB 及以上清
+	infTimes: 6,   // 无限次数：I 重置时累加（不清），E 及以上清
+	eTimes: 7,     // 永恒次数：E 重置时累加（不清），NG 清
 }
 // 各层级/机制的初始保留级别（= 重置级别）；目前只有 Ctn 会被里程碑动态提升
 function ADI_baseKeepLevel(id) {
@@ -7344,8 +7354,9 @@ function ADI_canCtn() {
 function ADI_resetCtnContent(resetLevel) {
 	if (!player.ctn) return
 	if (!ADI_isResetBy("ctn", resetLevel)) return
-	// times = 连续次数，参考无限次数：跨 Ctn/DB/TB/G/I 重置保留，只有 E(7)/NG 清（layerDataReset 复原到 startData 的初值 1）
-	layerDataReset("ctn", ["times"])
+	// 连续次数的保留级别 = Ctn(2)：Ctn 自己重置时由 onPrestige 写回 old+gain（累加），DB 及以上重置清回初值 1
+	const keepTimes = !ADI_isResetBy("ctnTimes", resetLevel)
+	layerDataReset("ctn", keepTimes ? ["times"] : [])
 	updateBuyableTemp("ctn")
 }
 
@@ -7357,6 +7368,8 @@ function ADI_onCtnPrestige() {
 
 	// gain 依赖 A8D effPcs（CU2.1），而本次重置会清 A8D → 必须在重置前先算好连续次数收益
 	const timesGain = ADI_ctnTimesGain()
+	// 重置会清 times（保留级别=Ctn 自身级别），先存旧值以便末尾写回 old+gain
+	const oldTimes = ADI_ctnTimes()
 
 	player.adiAmFree = false        // 更高层重置：清 AM 免费购买锁存标记
 	ADI_resetInfTimer()             // 先记录本次时长 / 峰值，再清 a 层
@@ -7365,8 +7378,8 @@ function ADI_onCtnPrestige() {
 	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], false, 2)   // 重置级别 Ctn=2
 	if (player.a) player.a.lastBuy = 0   // C3C：下次购买从 0.1% 起算
 
-	// 连续次数：参考无限次数，重置后累加本次收益（startData 已有初值 1，layerDataReset 保留 times）
-	player.ctn.times = ADI_ctnTimes().add(timesGain)
+	// 连续次数：本层重置时旧次数 + 本次收益累加（保留级别 = Ctn 层级，本层不清旧值）
+	player.ctn.times = oldTimes.add(timesGain)
 }
 
 // 兼容入口：sim 里的 ADI_doCtnReset() 转发到引擎 doReset("ctn")
@@ -7536,6 +7549,15 @@ function ADI_cbCost(i) {
 	return new Decimal("1e999")
 }
 
+// CBuyable 按钮上简略显示的效果（YG 2026-12-02：在按钮上显示效果）
+const ADI_CB_SHORT_DESC = {
+	1: "所有CD MultpP +0.25×等级",
+	2: "ADMult ×lg(20+Continum)^等级",
+	3: "Tickspeed MultpP +0.002×等级",
+	4: "IP gain ×Exponent^(0.2×等级)",
+	5: "所有CD倍率 ×∏lg(100+res)^(0.25×等级)",
+}
+
 // 当前组资源余额 / 扣费（组1 = CP=player.ctn.points；组2-5 = res1..4）
 function ADI_cGroupBal(i) { return i === 1 ? ADI_ctnPoints() : ADI_cdRes(i - 1) }
 function ADI_cGroupSpend(i, cost) {
@@ -7560,6 +7582,7 @@ function ADI_cBuyable(i) {
 		style: { width: "150px", fontSize: "12px", margin: "0 10px" },
 		display: function () {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cBuyId(i))) +
+				"\n" + ADI_CB_SHORT_DESC[i] +
 				"\n价格 " + format(ADI_cbCost(i)) + " " + ADI_cGroupResource(i)
 		},
 	}
@@ -8729,27 +8752,44 @@ function ADI_buyRep(id) {
 </script>
 <script>
 /* ==== js/layers/core-eternity.js ==== */
-/* core-eternity.js —— [20] 永恒 E 层（占位骨架）
+/* core-eternity.js —— [20] 永恒 E 层
  *
- * YG 2026-12-02：新增永恒 Eternity / E 层，重置级别与保留级别都高于 I（框架级别 7）。
- * 资源 = 永恒点 EP（player.e.points）。
- * 当前为占位骨架：gain / 门槛 / 升级 / 文案全部「内容待定」，不引入任何编造数值。
- *   · getResetGain 恒 0、canReset 恒 false → prestige 按钮灰显
- *   · onPrestige 已接好重置范围：清 I 及以下全部（所有游戏层），保留 NG 侧栏四层
- *   · 后续 YG 给定 gain 公式 / 门槛 / 升级清单后，只填本文件与 row4.js 即可
+ * YG 2026-12-02：永恒 Eternity / E 层，重置级别与保留级别都高于 I（框架级别 7）。
+ * 资源 = 永恒点 EP（player.e.points）；永恒次数 = player.e.times（初值 1，每次 E 重置 +1）。
+ *   · EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308
+ *   · onPrestige 清 I 及以下全部（所有游戏层），保留 NG 侧栏四层；times 本层累加、只有 NG 清
+ *   · NG2 显示；升级 / 说明后续 YG 给定
  */
 const ADI_E_RESET_LEVEL = 7
+const ADI_E_IP_THRESHOLD = new Decimal("1e308")   // 永恒重置门槛：IP ≥ 1e308
 
 // 本层资源：永恒点 EP
 function ADI_eternityPoints() {
 	return (player && player.e && player.e.points) ? new Decimal(player.e.points) : new Decimal(0)
 }
 
-// 占位：收益公式待 YG 给定（当前恒 0）
-function ADI_eternityGain() { return new Decimal(0) }
+// 永恒次数（player.e.times，初值 1）：保留级别 E(7)，本层重置累加，只有 NG 清
+function ADI_eternityTimes() {
+	if (!player.e || player.e.times === undefined) return new Decimal(1)
+	return new Decimal(player.e.times)
+}
 
-// 占位：解锁门槛待 YG 给定（当前不可重置）
-function ADI_canEternity() { return false }
+// 本次永恒重置获得的永恒次数 = 1
+function ADI_eternityTimesGain() { return new Decimal(1) }
+
+// EP gain = 9^(lg(IP)/300)
+function ADI_eternityGain() {
+	const ip = ADI_infPoints()
+	if (ip.lte(0)) return new Decimal(0)
+	// —— 第一步：加减（暂无）——
+	// —— 第二步：乘除（9^(lg(IP)/300) —— 有底数 9 → 归乘除）——
+	let v = new Decimal(9).pow(ip.log10().div(300))
+	// —— 第三步：乘方（暂无）——
+	return v
+}
+
+// 门槛：IP ≥ 1e308
+function ADI_canEternity() { return ADI_infPoints().gte(ADI_E_IP_THRESHOLD) }
 
 // 永恒重置要清的层：所有游戏层（a / ctn / inf / rep / ic / ch），保留 stat/pu/ng/auto 与 tree*
 function ADI_eResetLayers() {
@@ -8763,8 +8803,12 @@ function ADI_eResetLayers() {
 	return out
 }
 
-// 引擎原生 onPrestige：清 I 及以下全部；EP 入账由引擎 addPoints 负责（当前 gain=0）。
+// 引擎原生 onPrestige：清 I 及以下全部；EP 入账由引擎 addPoints 负责。
 function ADI_onEternityPrestige() {
+	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 1）
+	const oldTimes = ADI_eternityTimes()
+	const timesGain = ADI_eternityTimesGain()
+
 	const ids = ADI_eResetLayers()
 	for (let i = 0; i < ids.length; i++) {
 		layerDataReset(ids[i])
@@ -8778,6 +8822,8 @@ function ADI_onEternityPrestige() {
 	player.adiTbKeepAM = false
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
+
+	player.e.times = oldTimes.add(timesGain)
 }
 
 </script>
@@ -8973,7 +9019,7 @@ function ADI_ui_text_ctn() {
 			"　1e10 CP → 保留级别提到 G（Ctn/DB/TB 不清）；按当前 CP 实时判定",
 			"",
 			"连续次数（初值 1）：连续重置获得 1×[CU2.1: A8D effPcs^0.75]；",
-			"　跨 Ctn/DB/TB/G/I 保留，E/NG 清回 1",
+			"　保留级别=Ctn(2)：本层累加，DB 及以上清回 1",
 			"升级（组1 消耗 CP / 组2 Continum / 组3 Square / 组4 exponent / 组5 circle）：",
 			"　CtnB1.1: CD MultpP +0.25effPcs; CU1.1: CP×(1+次数)^2; CU1.2: CP×1.1^ΣCBuyable effPcs",
 			"　CtnB2.1: ADMult×(lg(20+Continum))^effPcs; CU2.1: 次数×A8D effPcs^0.75; CU2.2: TB效果2系数+4",
@@ -8992,13 +9038,15 @@ function ADI_ui_text_ctn() {
 		'</pre></div>'
 }
 
-// ---------------- 永恒 E（占位骨架）----------------
+// ---------------- 永恒 E ----------------
 function ADI_ui_text_e() {
 	return '<div class="side-note"><pre>' +
-		"永恒（Eternity / E）—— 占位骨架\n" +
+		"永恒（Eternity / E）：\n" +
 		"资源：永恒点 EP\n" +
-		"重置级别 / 保留级别：7（高于 I=6）\n" +
-		"收益公式 / 门槛 / 升级 / 说明：内容待定，由 YG 后续给定" +
+		"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308\n" +
+		"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示\n" +
+		"永恒次数（初值 1）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
+		"升级 / 详细说明：内容待定，由 YG 后续给定" +
 		'</pre></div>'
 }
 
@@ -9192,7 +9240,7 @@ function ADI_ui_text_rep() {
 			"复制品升级：",
 			"RepU1 间隔：cost = 10^(70 + 16×pcs + (pcs÷7)^2)",
 			"RepU2 能力：cost = 10^(70 + 8×pcs + 0.2×(pcs÷7)^1.5)",
-			"IC6C： effpcs 固定 = 10",
+			"IC6C： effpcs 固定 = 10；进入时复制品数量回到 1",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -9215,7 +9263,7 @@ function ADI_ui_text_ic() {
 			"IC4B：自动 I4D；ADMult ^1.05",
 			"IC5C：DB/TB/G costpcs ×1.5",
 			"IC5B：自动 I5D；DB/TB/G effpcs ×1.05",
-			"IC6C：Rep 升级 effpcs = 10、Rep 倍率改除数",
+			"IC6C：Rep 升级 effpcs = 10、Rep 倍率改除数、进入时 Rep 数量回到 1",
 			"IC6B：自动 I6D；复制间隔 ÷ max(1,Ts有效数^0.25)",
 			"IC7C：Power 指数 ÷5、ADMult × Rep^0.5",
 			"IC7B：自动 I7D；Rep 不被无限重置",
@@ -10420,13 +10468,13 @@ function ADI_cdBuyableDef(i) {
 </script>
 <script>
 /* ==== js/layers/row4.js ==== */
-/* row4.js —— 树第 4 行：永恒 E（占位骨架）
+/* row4.js —— 树第 4 行：永恒 E
  *
  * displayRow 3：position 0 永恒 `e`。树链：… → I → E（inf.branches 加 "e"，见 row2.js）。
  * 重置级别 / 保留级别 = 7（高于 I=6），见 core-ng.js 的 ADI_RESET_LEVELS。
  *
- * 占位骨架：gain / 门槛 / 升级 / 文案全部「内容待定」，prestige 按钮灰显。
- *   layerShown 显示条件也待 YG 给定，当前始终显示以便看到占位层。
+ * EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 1）。
+ * 升级 / 详细说明待 YG 给定。
  */
 addLayer("e", {
 	name: "永恒",
@@ -10439,26 +10487,27 @@ addLayer("e", {
 	type: "normal",
 	tooltip: "永恒",
 	resource: "EP",
-	baseResource: "待定",
+	baseResource: "IP",
 
-	// 原生 prestige 骨架：gain 恒 0、canReset 恒 false → 按钮灰显
+	// 原生 prestige：EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308
 	getResetGain() { return ADI_eternityGain() },
-	getNextAt() { return new Decimal(0) },
+	getNextAt() { return ADI_E_IP_THRESHOLD },
 	canReset() { return ADI_canEternity() },
-	baseAmount() { return new Decimal(0) },
-	requires: new Decimal(0),
+	baseAmount() { return ADI_infPoints() },
+	requires: ADI_E_IP_THRESHOLD,
 	exponent: new Decimal(1),
 	resetsNothing: true,
 	onPrestige() { ADI_onEternityPrestige() },
 	prestigeButtonText() {
-		return "永恒重置<br>内容待定<br>（收益公式与门槛待定）"
+		return "永恒重置<br>+" + format(ADI_eternityGain()) + " EP（当前 " + format(ADI_eternityPoints()) + "）<br>" +
+			(ADI_canEternity() ? "条件已满足" : "门槛：IP ≥ 1e308")
 	},
 
-	// 显示条件待 YG 给定，当前始终显示
-	layerShown() { return true },
+	// NG2 后显示
+	layerShown() { return ADI_ngMilestone2() },
 
 	startData() {
-		return { unlocked: true, points: new Decimal(0) }
+		return { unlocked: true, points: new Decimal(0), times: new Decimal(1) }
 	},
 
 	tabFormat: {
@@ -10469,7 +10518,9 @@ addLayer("e", {
 					return '<div class="side-note">' +
 						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
 						format(ADI_eternityPoints()) + "</b> 永恒点数（EP）<br>" +
-						"内容待定：收益公式 / 门槛 / 升级 / 说明由 YG 后续给定" +
+						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
+						formatWhole(ADI_eternityTimes()) + "</b> 永恒次数<br>" +
+						"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308" +
 						"</div>"
 				}],
 				"blank",

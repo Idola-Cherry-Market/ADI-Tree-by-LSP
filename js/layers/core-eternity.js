@@ -1,24 +1,41 @@
-/* core-eternity.js —— [20] 永恒 E 层（占位骨架）
+/* core-eternity.js —— [20] 永恒 E 层
  *
- * YG 2026-12-02：新增永恒 Eternity / E 层，重置级别与保留级别都高于 I（框架级别 7）。
- * 资源 = 永恒点 EP（player.e.points）。
- * 当前为占位骨架：gain / 门槛 / 升级 / 文案全部「内容待定」，不引入任何编造数值。
- *   · getResetGain 恒 0、canReset 恒 false → prestige 按钮灰显
- *   · onPrestige 已接好重置范围：清 I 及以下全部（所有游戏层），保留 NG 侧栏四层
- *   · 后续 YG 给定 gain 公式 / 门槛 / 升级清单后，只填本文件与 row4.js 即可
+ * YG 2026-12-02：永恒 Eternity / E 层，重置级别与保留级别都高于 I（框架级别 7）。
+ * 资源 = 永恒点 EP（player.e.points）；永恒次数 = player.e.times（初值 1，每次 E 重置 +1）。
+ *   · EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308
+ *   · onPrestige 清 I 及以下全部（所有游戏层），保留 NG 侧栏四层；times 本层累加、只有 NG 清
+ *   · NG2 显示；升级 / 说明后续 YG 给定
  */
 const ADI_E_RESET_LEVEL = 7
+const ADI_E_IP_THRESHOLD = new Decimal("1e308")   // 永恒重置门槛：IP ≥ 1e308
 
 // 本层资源：永恒点 EP
 function ADI_eternityPoints() {
 	return (player && player.e && player.e.points) ? new Decimal(player.e.points) : new Decimal(0)
 }
 
-// 占位：收益公式待 YG 给定（当前恒 0）
-function ADI_eternityGain() { return new Decimal(0) }
+// 永恒次数（player.e.times，初值 1）：保留级别 E(7)，本层重置累加，只有 NG 清
+function ADI_eternityTimes() {
+	if (!player.e || player.e.times === undefined) return new Decimal(1)
+	return new Decimal(player.e.times)
+}
 
-// 占位：解锁门槛待 YG 给定（当前不可重置）
-function ADI_canEternity() { return false }
+// 本次永恒重置获得的永恒次数 = 1
+function ADI_eternityTimesGain() { return new Decimal(1) }
+
+// EP gain = 9^(lg(IP)/300)
+function ADI_eternityGain() {
+	const ip = ADI_infPoints()
+	if (ip.lte(0)) return new Decimal(0)
+	// —— 第一步：加减（暂无）——
+	// —— 第二步：乘除（9^(lg(IP)/300) —— 有底数 9 → 归乘除）——
+	let v = new Decimal(9).pow(ip.log10().div(300))
+	// —— 第三步：乘方（暂无）——
+	return v
+}
+
+// 门槛：IP ≥ 1e308
+function ADI_canEternity() { return ADI_infPoints().gte(ADI_E_IP_THRESHOLD) }
 
 // 永恒重置要清的层：所有游戏层（a / ctn / inf / rep / ic / ch），保留 stat/pu/ng/auto 与 tree*
 function ADI_eResetLayers() {
@@ -32,8 +49,12 @@ function ADI_eResetLayers() {
 	return out
 }
 
-// 引擎原生 onPrestige：清 I 及以下全部；EP 入账由引擎 addPoints 负责（当前 gain=0）。
+// 引擎原生 onPrestige：清 I 及以下全部；EP 入账由引擎 addPoints 负责。
 function ADI_onEternityPrestige() {
+	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 1）
+	const oldTimes = ADI_eternityTimes()
+	const timesGain = ADI_eternityTimesGain()
+
 	const ids = ADI_eResetLayers()
 	for (let i = 0; i < ids.length; i++) {
 		layerDataReset(ids[i])
@@ -47,4 +68,6 @@ function ADI_onEternityPrestige() {
 	player.adiTbKeepAM = false
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
+
+	player.e.times = oldTimes.add(timesGain)
 }

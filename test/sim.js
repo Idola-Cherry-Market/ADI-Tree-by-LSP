@@ -1673,6 +1673,14 @@ if (gameLayers.length === 0) {
   p.ic.challenges[23] = 1;
   if (!(sandbox.ADI_repInterval().toNumber() < ic6IntervalBase)) fails.push("IC6B：复制速度应加快");
   p.ic.challenges[23] = 0;
+  // IC6C：进入挑战时复制品数量回到 1（放最后：onEnter 会 fullReset 清 a 层，避免影响上面 IC6B 基准）
+  p.rep.points = new Decimal("1e50");
+  if (typeof layers.ic.challenges[23].onEnter === "function") {
+    layers.ic.challenges[23].onEnter();
+    if (!sandbox.ADI_repAmt().eq(1)) fails.push("IC6C：进入时复制品数量应回到 1，实为 " + sandbox.ADI_repAmt().toString());
+  } else fails.push("IC6 challenge 缺 onEnter");
+  // onEnter 的 fullReset 清了 a 层，重建 IC8C 所需夹具
+  p.a.buyables[32] = new Decimal(2); p.a.buyables[33] = new Decimal(2);
 
   // IC8C：无限力量指数 ×0（效果=1）、星系有效数量 ×0.3、DB 有效数量 ×星系有效数量；IC8B：Power 指数 +0.5（保留）
   // 星系效果数量 ×0.3：星系 pcs=2 → 挑战中 effPcs = 2×0.3 = 0.6
@@ -1999,6 +2007,13 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_ctnPoints().eq(0)) fails.push("Ctn 重置应清 CP（本次 gain 由引擎随后入账）");
   if (!p.ctn.buyables[11].eq(0) || !p.ctn.res1.eq(0)) fails.push("Ctn 重置应清 CD 购买数与 4 种资源");
   if (!sandbox.ADI_infPoints().eq("1e50")) fails.push("Ctn 重置不该清 IP");
+  // 连续次数保留级别=Ctn(2)：本层重置累加（旧+1），DB 及以上重置清回初值 1
+  p.ctn.times = new Decimal(7); p.ctn.upgrades = [];   // CU2.1 未买 → gain=1
+  sandbox.ADI_onCtnPrestige();
+  if (!sandbox.ADI_ctnTimes().eq(8)) fails.push("Ctn 重置后连续次数应 7+1=8，实为 " + sandbox.ADI_ctnTimes().toString());
+  sandbox.ADI_doDBReset();
+  if (!sandbox.ADI_ctnTimes().eq(1)) fails.push("DB 重置应清连续次数回初值 1，实为 " + sandbox.ADI_ctnTimes().toString());
+  p.ctn.times = new Decimal(1);
   // 通用保留级别框架：初始所有层级/机制的保留级别 = 重置级别；resetLevel >= keepLevel 才清
   if (sandbox.ADI_baseKeepLevel("ctn") !== 2 || sandbox.ADI_baseKeepLevel("db") !== 3 ||
       sandbox.ADI_baseKeepLevel("tb") !== 4 || sandbox.ADI_baseKeepLevel("g") !== 5 ||
@@ -2124,12 +2139,22 @@ if (gameLayers.length === 0) {
   p.a.buyables[24] = new Decimal(0); p.a.buyables[31] = new Decimal(0);
   for (let i = 1; i <= 5; i++) { p.ctn.buyables[20 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
 
-  // 永恒 E（占位骨架）：层已注册、资源 EP、级别 7 > I 的 6、gain/canReset 占位
+  // 永恒 E：层已注册、级别 7 > I 的 6、EP gain = 9^(lg(IP)/300)、门槛 IP≥1e308、永恒次数
   if (!layers.e) fails.push("永恒层 e 未注册");
   if (sandbox.ADI_baseKeepLevel("e") !== 7 || sandbox.ADI_keepLevel("e") !== 7) fails.push("E 保留级别应为 7");
-  if (sandbox.ADI_baseKeepLevel("i") !== 6 || !sandbox.ADI_isResetBy("i", 7)) fails.push("E(7) 应能重置 I(6)");
-  if (!sandbox.ADI_eternityGain().eq(0) || sandbox.ADI_canEternity() !== false) fails.push("E 占位 gain/canReset 应为 0/false");
-  // E 重置清 I 及以下全部（a/ctn/inf/rep/ic），保留 stat/pu/ng/auto
+  if (sandbox.ADI_baseKeepLevel("eTimes") !== 7 || sandbox.ADI_baseKeepLevel("ctnTimes") !== 2 ||
+      sandbox.ADI_baseKeepLevel("infTimes") !== 6) fails.push("三种次数的保留级别应等于所属层级 2/6/7");
+  // EP gain：IP=1e300 → 9^1=9；IP=1e600 → 9^2=81
+  p.inf.points = new Decimal("1e300");
+  if (!sandbox.ADI_eternityGain().sub(9).abs().lt(1e-9)) fails.push("EP gain(IP=1e300) 应为 9，实为 " + sandbox.ADI_eternityGain().toString());
+  if (sandbox.ADI_canEternity() !== false) fails.push("IP=1e300 不该达到永恒门槛");
+  p.inf.points = new Decimal("1e308");
+  if (sandbox.ADI_canEternity() !== true) fails.push("IP=1e308 应达到永恒门槛");
+  if (!sandbox.ADI_eternityGain().sub(new Decimal(9).pow(1.0266666666666666)).abs().div(9).lt(1e-9)) {
+    fails.push("EP gain(IP=1e308) 应为 9^(308/300)");
+  }
+  // 永恒次数：初值 1、E 重置累加 +1、NG 清回 1
+  p.e.times = new Decimal(5);
   p.ctn.points = new Decimal("1e50"); p.ctn.buyables[11] = new Decimal(2);
   p.inf.points = new Decimal("1e50"); p.inf.times = new Decimal(9);
   p.rep.points = new Decimal("1e50");
@@ -2141,9 +2166,11 @@ if (gameLayers.length === 0) {
       !p.inf.points.eq(0) || !p.inf.times.eq(0) || !p.rep.points.eq(1) || !p.a.buyables[11].eq(0)) {
     fails.push("E 重置应清 I 及以下全部（a/ctn/inf/rep）");
   }
+  if (!sandbox.ADI_eternityTimes().eq(6)) fails.push("E 重置后永恒次数应 5+1=6，实为 " + sandbox.ADI_eternityTimes().toString());
   p.ng.points = new Decimal(3);
-  sandbox.ADI_onEternityPrestige();
-  if (!sandbox.ADI_ngPoints().eq(3)) fails.push("E 重置不该清 NG 点（侧栏保留层）");
+  sandbox.ADI_doNGReset();
+  if (!sandbox.ADI_ngPoints().eq(3)) fails.push("NG 重置不该清 NG 点");
+  if (!sandbox.ADI_eternityTimes().eq(1)) fails.push("NG 应清永恒次数回初值 1，实为 " + sandbox.ADI_eternityTimes().toString());
   p.ng.points = new Decimal(0);
   p.ctn.points = new Decimal(0);
   for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
