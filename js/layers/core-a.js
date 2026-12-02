@@ -98,7 +98,8 @@ function ADI_A1Dcost(rawPcs) {
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(1))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
+	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
 }
@@ -151,7 +152,8 @@ function ADI_A2Dcost(rawPcs) {
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(2))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
+	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
 }
@@ -204,7 +206,8 @@ function ADI_A3Dcost(rawPcs) {
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(3))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
+	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
 }
@@ -257,7 +260,8 @@ function ADI_A4Dcost(rawPcs) {
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(4))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
+	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
 }
@@ -310,7 +314,8 @@ function ADI_A5Dcost(rawPcs) {
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(5))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
+	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
 }
@@ -363,7 +368,8 @@ function ADI_A6Dcost(rawPcs) {
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(6))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
+	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
 }
@@ -416,7 +422,8 @@ function ADI_A7Dcost(rawPcs) {
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(7))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
+	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
 }
@@ -469,7 +476,8 @@ function ADI_A8Dcost(rawPcs) {
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(8))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
+	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
 }
@@ -610,7 +618,7 @@ function ADI_tsCost(rawPcs) {
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_Tkspd_Startcost))
 
 	// —— 第二步：乘除（Basecost^tsCostPcs、Basescale^((tsCostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADI_nerf22Base(ADI_Tkspd_Basecost.times(ADI_nerf11TsMult())).pow(tsCostPcs))   // Nerf1.1：TS Basecost ×3^(NG点)
+	v = v.times(ADI_nerf22Base(ADI_Tkspd_Basecost.times(ADI_nerf11TsMult()).div(ADI_cu31TsBaseDiv())).pow(tsCostPcs))   // Nerf1.1：×3^(NG点)；CU3.1：÷32
 	v = v.times(ADI_Tkspd_Basescale.pow(tsCostPcs.div(7).pow(2)))
 
 	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
@@ -713,7 +721,9 @@ function ADI_dimMult(i) {
 		case 8: v = ADI_A8Dmult(); break
 		default: return new Decimal(1)
 	}
-	return v.pow(ADI_nerf23Exp())
+	v = v.pow(ADI_nerf23Exp())
+	v = v.times(ADI_cb21AdMult())   // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
+	return v
 }
 
 // —— 产量 ——
@@ -1122,7 +1132,7 @@ function ADI_geffect2() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（1.01^G —— 有底数 1.01、指数是星系数 → 归乘除）——
-	v = v.times(ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).pow(G))
+	v = v.times(ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).pow(G))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1132,7 +1142,7 @@ function ADI_geffect2() {
 // Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2
 function ADI_tsUpgEffect() {
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_pu22Effect()))   // C9B：MultpP +0.01；PU1.2：+0.005×PU数量
+	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_pu22Effect()).add(ADI_cb31TsMultpPAdd()))   // C9B：+0.01；PU1.2：+0.005×PU数量；CtnB3.1：+0.002×effPcs
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_geffect2())
@@ -1247,7 +1257,7 @@ function ADI_tbEff2() {
 
 	// —— 第一步：加减（第二效果的系数：10 − C12C 的 6）——
 	let v = new Decimal(1)
-	let coef = ADI_TB_Eff2Coef.sub(ADI_c(12) ? 6 : 0)   // C12C：系数 −6
+	let coef = ADI_TB_Eff2Coef.sub(ADI_c(12) ? 6 : 0).add(ADI_cu22TBCoefAdd())   // C12C：−6；CU2.2：+4
 
 	// —— 第二步：乘除（TB^0.75 是「作用于该因子的乘方」→ 归乘除）——
 	v = v.times(coef.times(tb.pow(ADI_TB_Eff2Exp)))

@@ -68,7 +68,7 @@ function ADI_repInterval() {
 // 复制能力 = 1 + pcs/100
 function ADI_repPower() {
 	// —— 第一步：加减 ——
-	const v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).div(100))
+	const v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).div(100)).add(ADI_cu42RepPowerAdd())   // CU4.2：+(lg(100+Exponent))^0.75
 
 	// —— 第二步：乘除 ——
 	// 暂无

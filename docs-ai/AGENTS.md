@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.12）
+# AGENTS.md · 常驻速览（v0.2.13）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
 > AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
@@ -42,7 +42,7 @@
 | `js/layers/core-pu.js` | [09] PU0.1/0.2/1.1/1.2 |
 | `js/layers/core-ng.js` | [11] NG / 里程碑 / Nerf / 重置级别-保留级别框架（`ADI_RESET_LEVELS` / `ADI_keepLevel` / `ADI_isResetBy`） |
 | `js/layers/core-a.js` | [03][04][06][07][08][10] AM 层：A1D–A8D / Tkspd / DS / DB / G / TB / 保底 |
-| `js/layers/core-ctn.js` | [18][19][20] Ctn 层：CP gain / 门槛 / 4 个独立 CD / 5 CBuyable + 10 CU 占位 / `ADI_resetCtnContent(level)` |
+| `js/layers/core-ctn.js` | [18][19][20] Ctn 层：CP gain / 门槛 / 4 个独立 CD / 5 CBuyable + 10 CU（效果辅助函数 `ADI_cbNN*` / `ADI_cuNN*`）/ 连续次数 / `ADI_resetCtnContent(level)` |
 | `js/layers/core-auto.js` | [05] 自动化 |
 | `js/layers/core-inf.js` | [12][13][15][16] 无限 / ID / IPB / IU |
 | `js/layers/core-rep.js` | [14] 复制品 |

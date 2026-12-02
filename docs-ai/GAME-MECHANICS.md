@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.12）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.13）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -76,8 +76,29 @@
 - **Ctn 保留级别里程碑**（YG 2026-12-02）：当前 CP **实时判定**，掉回门槛以下则回退。
   - 100 CP → Ctn 保留级别提到 **TB(4)**：Ctn / DB 重置不再清连续层，TB 及以上才清。
   - 1e10 CP → Ctn 保留级别提到 **G(5)**：Ctn / DB / TB 都不清，G 及以上才清。
-  - 保护范围是整个 Ctn 层（CP + CD 购买数 + 4 种资源 + 占位升级），CP 可跨 Ctn 重置累积。
-- **占位升级（价格/效果待定，YG 明确定）**：5 个 CBuyable + 10 个 CU，全部灰显不可购买、显示「内容待定」。消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。布局（2026-12-02 改）：所有 CU 竖排在对应 Buyable 下方——组1 在重置按钮下方 / CD 上方（CBuyable1.1 下竖排 CU1.1 / CU1.2）；组2–5 各放在对应 CD 按钮下方（CBuyable 下竖排两个 CU）。
+  - 保护范围是整个 Ctn 层（CP + CD 购买数 + 4 种资源 + 5 CBuyable + 10 CU + 连续次数），CP 可跨 Ctn 重置累积。
+- **连续次数**（`player.ctn.times`，初值 1）：参考无限次数，连续重置时获得，本次获得 = `1 × CU2.1效果`；跨 Ctn/DB/TB/G/I 重置保留，只有 E(7) / NG 清回 1。
+- **5 个 CBuyable + 10 个 CU**（YG 2026-12-02 给定）：消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。CBuyable 价格随购买数增长、自定义扣费；CU 为固定价格一次性买断（引擎原生 currency）。布局：组1 在重置按钮下方 / CD 上方（CBuyable1.1 左、CU1.1/CU1.2 右侧横排）；组2–5 各放在对应 CD 按钮下方（CBuyable 下竖排两个 CU）。
+
+  | 项 | 效果 | 价格（costpcs = 价格购买数） |
+  |---|---|---|
+  | CtnB1.1 | 所有 CD 的 MultpP `+0.25×effPcs` | `100^(costpcs²)` |
+  | CU1.1 | 连续点获取 `×(1+连续次数)²` | 100 CP |
+  | CU1.2 | 连续点获取 `×1.1^(5个CBuyable的effPcs总和)` | 1e6 CP |
+  | CtnB2.1 | ADMult `×(lg(20+Continum))^effPcs` | `10^costpcs × 5^((costpcs/4)²)` |
+  | CU2.1 | 连续次数获取 `×A8DeffPcs^0.75` | 500 Continum |
+  | CU2.2 | TB 第二效果系数 `+4` | 1e16 Continum |
+  | CtnB3.1 | Tickspeed MultpP `+0.002×effPcs` | `(1e5)^costpcs` |
+  | CU3.1 | Tickspeed Basecost `÷32` | 141 Square |
+  | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.05×星系)` | 1.414e14 Square |
+  | CtnB4.1 | IP gain `×Exponent^(0.2×effPcs)` | `125^costpcs × 16^(costpcs²)` |
+  | CU4.1 | ADcost 最终值 `^0.98` | 2718 exponent |
+  | CU4.2 | 复制能力 `+(lg(100+Exponent))^0.75` | 2.718e28 exponent |
+  | CtnB5.1 | 所有 CD 倍率 `=∏lg(100+resᵢ) ^(0.25×effPcs)` | `(1e15)^costpcs × 1000^(pcs²)` |
+  | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.6` | 1e6 circle |
+  | CU5.2 | 星系第二效果底数 `+0.002` | 1e30 circle |
+
+  - 其中 `effPcs` 均未买 CBuyable 时中性（CtnB1.1 加值 0、CtnB2.1/5.1 倍率 1）；CU5.1 的指数改在 CP gain 的 `a8^0.5 → a8^0.6`；CtnB2.1 的 `lg` = log10（YG 明确）。
 - **4 个连续维度 CD1–CD4**（互相独立，不链式、不参与 CP gain，都花 CP 买）：
 
 | 编号 | 名称 | 产出资源 | MultpP | Startcost | Basecost | Basescale |
@@ -87,7 +108,7 @@
 | CD3 | 自然对数 e | exponent | e | 5000 | 25000 | 36 |
 | CD4 | 圆周率 π | circle | π | 1e7 | 1e7 | 100 |
 
-- **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `MultpP^effPcs`；产量 `amt × 效果`，`amt = effPcs`（独立无链式输入）。
+- **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `(MultpP + CtnB1.1加值)^effPcs × CtnB5.1倍率`；产量 `amt × 效果`，`amt = effPcs`（独立无链式输入）。
 - **主页**：重置按钮上方只显示「你拥有[X]连续点数。」；下方两行显示 4 个资源名与数量（与按钮列对齐），4 个 CD 横向间隔排列（一行 4 个，字号 12px / 标题 15px）。
 
 ## 3.2 永恒 `e`（占位骨架）

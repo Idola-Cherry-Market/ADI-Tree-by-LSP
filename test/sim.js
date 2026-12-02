@@ -2048,26 +2048,81 @@ if (gameLayers.length === 0) {
   p.a.buyables[34] = new Decimal(0);
   p.ctn.points = new Decimal(0);
   for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
-  // 占位升级：5 个 CBuyable + 10 个 CU，价格/效果待定（canAfford 恒 false），消耗资源按组映射
+  // 连续层升级：5 个 CBuyable + 10 个 CU，价格公式 + 效果 + 消耗资源映射
   const cBuyables = sandbox.ADI_cBuyables(), cUpgrades = sandbox.ADI_cuUpgrades();
   const cBuyIds = Object.keys(cBuyables).map(Number).sort((a, b) => a - b);
   const cUpgIds = Object.keys(cUpgrades).map(Number).sort((a, b) => a - b);
   if (cBuyIds.length !== 5) fails.push("CBuyable 应有 5 个，实为 " + cBuyIds.length);
   if (cUpgIds.length !== 10) fails.push("CU 应有 10 个，实为 " + cUpgIds.length);
+  // 价格公式：pcs=0 时首价 = 100^0=1 / 10^0×5^0=1 / 1e5^0=1 / 125^0×16^0=1 / 1e15^0×1000^0=1
   for (let i = 1; i <= 5; i++) {
     const b = cBuyables[cBuyIds[i - 1]];
-    if (!b || b.canAfford()) fails.push("CBuyable" + i + ".1 应为不可购买的占位");
-    if (b.title !== "CBuyable" + i + ".1") fails.push("CBuyable" + i + ".1 标题不符");
+    if (b.title !== "CtnB" + i + ".1") fails.push("CtnB" + i + ".1 标题不符");
+    if (!sandbox.ADI_cbCost(i).eq(1)) fails.push("CtnB" + i + ".1 首价应为 1，实为 " + sandbox.ADI_cbCost(i).toString());
+    // canAfford 读当前资源余额：临时给 1 验证够钱时可买
+    if (i === 1) p.ctn.points = new Decimal(1); else p.ctn["res" + (i - 1)] = new Decimal(1);
+    if (!b.canAfford()) fails.push("CtnB" + i + ".1 余额 1 时首价应买得起");
+    if (i === 1) p.ctn.points = new Decimal(0); else p.ctn["res" + (i - 1)] = new Decimal(0);
     for (let j = 1; j <= 2; j++) {
       const u = cUpgrades[cUpgIds[2 * (i - 1) + j - 1]];
-      if (!u || u.canAfford()) fails.push("CU" + i + "." + j + " 应为不可购买的占位");
       if (u.title !== "CU" + i + "." + j) fails.push("CU" + i + "." + j + " 标题不符");
       if (u.currencyDisplayName !== sandbox.ADI_cGroupResource(i)) fails.push("CU" + i + "." + j + " 消耗资源名不符");
+      const expectName = i === 1 ? "points" : "res" + (i - 1);
+      if (u.currencyInternalName !== expectName) fails.push("CU" + i + "." + j + " 消耗字段不符");
     }
   }
-  if (sandbox.ADI_cGroupResource(1) !== "CP" || sandbox.ADI_cGroupResource(2) !== "Continum" ||
-      sandbox.ADI_cGroupResource(3) !== "Square" || sandbox.ADI_cGroupResource(4) !== "exponent" ||
-      sandbox.ADI_cGroupResource(5) !== "circle") fails.push("占位升级消耗资源映射不符");
+  // CU 固定价格表
+  const cuCosts = {11:100,12:1e6,13:500,14:"1e16",15:141,16:"1.414e14",17:2718,18:"2.718e28",19:1e6,20:"1e30"};
+  for (const id in cuCosts) {
+    if (!cUpgrades[id] || !cUpgrades[id].cost.eq(cuCosts[id])) fails.push("CU" + id + " 价格不符");
+  }
+  // CU 效果：未买中性、买后生效（用数字 id 写入 upgrades）
+  p.ctn.upgrades = [];
+  if (!sandbox.ADI_cu11Mult().eq(1) || !sandbox.ADI_cu12Mult().eq(1) ||
+      !sandbox.ADI_cu21Mult().eq(1) || !sandbox.ADI_cu51A8Exp().eq(0.5) ||
+      !sandbox.ADI_cu41AdCostPow().eq(1)) fails.push("CU 未买时应为中性值");
+  p.ctn.upgrades = [11, 12, 13, 14, 15, 17, 19];   // CU1.1/1.2/2.1/2.2/3.1/4.1/5.1
+  p.ctn.times = new Decimal(3);
+  if (!sandbox.ADI_cu11Mult().eq(16)) fails.push("CU1.1 应为 (1+3)^2=16");
+  if (!sandbox.ADI_cu51A8Exp().eq(0.6)) fails.push("CU5.1 应把 A8D 指数改 0.6");
+  if (!sandbox.ADI_cu41AdCostPow().eq(0.98)) fails.push("CU4.1 应把 ADcost 幂改 0.98");
+  if (!sandbox.ADI_cu22TBCoefAdd().eq(4)) fails.push("CU2.2 应给 TB 第二效果系数 +4");
+  if (!sandbox.ADI_cu31TsBaseDiv().eq(32)) fails.push("CU3.1 应把 Ts Basecost ÷32");
+  p.ctn.upgrades = [];
+  p.ctn.times = new Decimal(1);
+  // 连续次数 gain：初值 1，未买 CU2.1 时每次 +1
+  if (!sandbox.ADI_ctnTimes().eq(1) || !sandbox.ADI_ctnTimesGain().eq(1)) fails.push("连续次数初值/基础 gain 应为 1");
+  // CtnB 价格增长：pcs=1 时各价格
+  p.ctn.buyables[21] = new Decimal(1); p.ctn.buyables[22] = new Decimal(1);
+  p.ctn.buyables[23] = new Decimal(1); p.ctn.buyables[24] = new Decimal(1); p.ctn.buyables[25] = new Decimal(1);
+  const cbWant = [new Decimal(100), new Decimal(10).times(new Decimal(5).pow(new Decimal(0.25).pow(2))),
+    new Decimal(1e5), new Decimal(125).times(16), new Decimal(1e15).times(1000)];
+  for (let i = 1; i <= 5; i++) {
+    if (!sandbox.ADI_cbCost(i).sub(cbWant[i - 1]).abs().div(cbWant[i - 1]).lt(1e-9)) {
+      fails.push("CtnB" + i + ".1 二级价格不符：期望 " + cbWant[i - 1].toString() + " 实为 " + sandbox.ADI_cbCost(i).toString());
+    }
+  }
+  // 剩余效果函数：CtnB1.1/2.1/3.1/4.1/5.1 与 CU1.2/2.1/3.2/4.2/5.2（给资源后应为非中性）
+  p.ctn["res1"] = new Decimal(100); p.ctn["res2"] = new Decimal(10); p.ctn["res3"] = new Decimal(1000); p.ctn["res4"] = new Decimal(5);
+  p.ctn.buyables[21] = new Decimal(2); p.ctn.buyables[22] = new Decimal(2);
+  p.ctn.buyables[23] = new Decimal(2); p.ctn.buyables[24] = new Decimal(2); p.ctn.buyables[25] = new Decimal(2);
+  p.ctn.upgrades = [12, 13, 16, 18, 20];   // CU1.2 / CU2.1 / CU3.2 / CU4.2 / CU5.2
+  p.a.buyables[24] = new Decimal(5);   // A8D：供 CU2.1
+  p.a.buyables[31] = new Decimal(3);   // Tkspd：供 CU3.2
+  if (!sandbox.ADI_cb11MultpPAdd().gt(0)) fails.push("CtnB1.1 效果应 >0");
+  if (!sandbox.ADI_cb21AdMult().gt(1)) fails.push("CtnB2.1 效果应 >1");
+  if (!sandbox.ADI_cb31TsMultpPAdd().gt(0)) fails.push("CtnB3.1 效果应 >0");
+  if (!sandbox.ADI_cb41IpGainMult().gt(1)) fails.push("CtnB4.1 效果应 >1");
+  if (!sandbox.ADI_cb51CdMult().gt(1)) fails.push("CtnB5.1 效果应 >1");
+  if (!sandbox.ADI_cu12Mult().gt(1)) fails.push("CU1.2 效果应 >1");
+  if (!sandbox.ADI_cu21Mult().gt(0)) fails.push("CU2.1 效果应 >0");
+  if (!sandbox.ADI_cu32IdMult().gt(1)) fails.push("CU3.2 效果应 >1");
+  if (!sandbox.ADI_cu42RepPowerAdd().gt(0)) fails.push("CU4.2 效果应 >0");
+  if (!sandbox.ADI_cu52GBaseAdd().eq(0.002)) fails.push("CU5.2 应给星系底数 +0.002");
+  // 还原
+  p.ctn.upgrades = []; p.ctn.times = new Decimal(1);
+  p.a.buyables[24] = new Decimal(0); p.a.buyables[31] = new Decimal(0);
+  for (let i = 1; i <= 5; i++) { p.ctn.buyables[20 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
 
   // 永恒 E（占位骨架）：层已注册、资源 EP、级别 7 > I 的 6、gain/canReset 占位
   if (!layers.e) fails.push("永恒层 e 未注册");
