@@ -2032,6 +2032,18 @@ if (gameLayers.length === 0) {
     }
     if (sandbox.ADI_isResetBy(sideId, 7) !== false) fails.push(sideId + " 不该被最高游戏层级 E(7) 重置");
   }
+  // 支线层保留级别随主层级：CC=Ctn(2)，ER/EC/Dlt=E(7)；E 重置的层列表由 ADI_isResetBy 统一判定
+  if (sandbox.ADI_baseKeepLevel("cc") !== 2 || sandbox.ADI_baseKeepLevel("er") !== 7 ||
+      sandbox.ADI_baseKeepLevel("ec") !== 7 || sandbox.ADI_baseKeepLevel("dlt") !== 7) {
+    fails.push("支线层保留级别应为 CC2 / ER7 / EC7 / Dlt7");
+  }
+  const eResetIds = sandbox.ADI_eResetLayers();
+  for (const keepId of ["e", "er", "ec", "dlt", "stat", "pu", "ng", "auto"]) {
+    if (eResetIds.indexOf(keepId) >= 0) fails.push("E 重置不该清同级的 " + keepId);
+  }
+  if (eResetIds.indexOf("a") < 0 || eResetIds.indexOf("ctn") < 0 || eResetIds.indexOf("cc") < 0) {
+    fails.push("E 重置应清 a/ctn/cc（保留级别低于 7）");
+  }
   // 未达成里程碑（CP<100）：Ctn 保留级别=2，Ctn/DB/TB/G/I 都清
   const seedCtn = function (cp) {
     p.ctn.points = new Decimal(cp);
@@ -2098,6 +2110,20 @@ if (gameLayers.length === 0) {
       const expectName = i === 1 ? "points" : "res" + (i - 1);
       if (u.currencyInternalName !== expectName) fails.push("CU" + i + "." + j + " 消耗字段不符");
     }
+  }
+  // YG 2026-12-02：Ctn 升级/CBuyable 显示当前效果；CD 显示产量
+  for (const bId of [11, 12, 13, 14]) {
+    const txt = sandbox.layers.ctn.buyables[bId].display();
+    if (txt.indexOf("产量 ") < 0 || txt.indexOf("/s") < 0) fails.push("CD" + (bId - 10) + " 按钮应显示产量");
+  }
+  for (let i = 1; i <= 5; i++) {
+    const txt = sandbox.layers.ctn.buyables[sandbox.ADI_cBuyId(i)].display();
+    if (txt.indexOf("当前：") < 0) fails.push("CtnB" + i + ".1 按钮应显示当前效果");
+  }
+  for (const uId of cUpgIds) {
+    const u = sandbox.layers.ctn.upgrades[uId];
+    if (typeof u.effectDisplay !== "function") fails.push("CU" + uId + " 缺 effectDisplay（当前效果）");
+    else if (!String(u.effectDisplay())) fails.push("CU" + uId + " 当前效果为空");
   }
   // CU 固定价格表
   const cuCosts = {11:100,12:1e6,13:500,14:"1e16",15:141,16:"1.414e14",17:2718,18:"2.718e28",19:1e6,20:"1e30"};

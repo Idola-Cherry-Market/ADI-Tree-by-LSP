@@ -178,6 +178,7 @@ function ADI_ui_text_a() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 		"反物质（AM）· 公式清单：",
+		"ADMult 指 A0D~A8D（9 维）倍率；A1D–A8D = MultpP^effPcs，A0D 走专属 ^0.5 公式",
 		"pcs = 购买数（buyable 等级）；",
 		"costpcs = 价格购买数（仅进价格）；effpcs = 有效购买数（仅进效果）；amt = 数量（仅进生产）",
 		"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.04 × NG点)、costpcs × (1 + 0.04 × NG点)；同时 Nerf1.3 失效",

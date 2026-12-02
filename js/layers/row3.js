@@ -163,6 +163,7 @@ function ADI_cdBuyableDef(i) {
 		display: function () {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cdBuyableId(i))) +
 				"\n当前：×" + format(ADI_cdMult(i)) +
+				"\n产量 " + format(ADI_cdAmt(i).times(ADI_cdMult(i))) + "/s " + ADI_CD_INFO[i - 1].resource +
 				"\n价格 " + format(ADI_cdCost(i)) + " CP"
 		},
 	}

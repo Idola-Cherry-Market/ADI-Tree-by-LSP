@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.16",
+	num: "0.2.17",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.17</h3><br>
+	重置一致性：E 重置按同级保留判定（不清 ER/EC/Dlt），CC 随 Ctn 层级连带清；ADMult 口径统一为 A0D~A8D；Ctn 的 CU / CtnB 显示当前效果、CD 显示产量
+	<br>
 	<h3>v0.2.16</h3><br>
 	同级保留：重置级别不再清相同保留级别的内容（Ctn 重置保留 CP/CD/资源/升级）；Ctn 右侧新增连续挑战（CC）占位层；E 右侧新增永恒研究（ER）/ 永恒挑战（EC）/ 时间膨胀（Dlt）占位层
 	<br>

@@ -1,4 +1,6 @@
 /* core-a.js —— 反物质层：A1D–A8D / Tkspd / DS / DB / 星系 G / TB / 保底
+ * ADMult 口径（YG 2026-12-02）：一律指 A0D~A8D 的倍率统称；A1D–A8D 走本文件各自的 ADI_A<n>Dmult，
+ * A0D 走 ADI_a0Mult（^0.5 专属公式），两者公式不同但都叫 ADMult。改文案时别把 ADMult 缩回 8 维。
  * 从 core.js 拆出（2026-12-01，原 @@ [03] [04] [06] [07] [08] [10]）；函数名与数值不变，仅物理位置变化。
  * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
  */
@@ -705,7 +707,7 @@ function ADI_buyMaxTs(refresh = true) {
 	return bought
 }
 
-// 维度倍率分发：1..8 → 各自的 ADMult 函数
+// 维度倍率分发：1..8 → 各自的 ADMult 函数（ADMult 口径含 A0D~A8D；A0D 走 ADI_a0Mult 专属公式）
 // Nerf2.3（NG2）：AD 最终倍率 ^(1 / (1 + 0.1×NG点数))，统一在这里做（在各维 IC4C/IC4B 之后）
 function ADI_dimMult(i) {
 	if (ADI_c(6) && i >= 7) return new Decimal(0)   // C6C：A7D / A8D 倍率 ×0
