@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.18）
+# AGENTS.md · 常驻速览（v0.2.19）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
 > AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
@@ -59,7 +59,7 @@
 
 ## 3. 四类数量口径（写任何公式前必读）
 
-`pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADI_effPcs` = pcs + 增益，NG2 后 ÷(1+0.04×NG点)）；`pricePcs` 只给价格（`ADI_pricePcs` = pcs − 减项，NG2 后 ×(1+0.04×NG点)；Nerf1.3 仅 NG1 对星系 ×1.11）；`amt` 只给生产（各层自存字段）。Nerf2.2（NG2）：21 项（AD/ID/CD/Ts）的 `Startcost' = (Startcost×9)^1.5`、`Basecost' = (Basecost×256)^1.25`，挑战因子/Nerf1.1 先进乘方，走 `ADI_nerf22Start()` / `ADI_nerf22Base()`（core-ng.js）。Nerf2.3（NG2）：AD / Ts / A0D 最终倍率 `^(1/(1+0.1×NG点))`，`ADI_nerf23Exp()`；AD 在 `ADI_dimMult()` 分发层、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步。乘方步自检放行任意 `v.pow(...)`（对最终结果 v 的无底数乘方）。术语：NG0=0NG点、NG1=1NG点+里程碑1、NG2=2NG点+里程碑2；**ADMult 一律指 A0D~A8D（9 维）倍率统称**（A1D–A8D 走 `ADI_A<n>Dmult()`，A0D 走 `ADI_a0Mult()` 的 ^0.5 专属公式；YG 2026-12-02）。
+`pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADI_effPcs` = pcs + 增益，NG2 后 ÷(1+0.04×NG点)）；`pricePcs` 只给价格（`ADI_pricePcs` = pcs − 减项，NG2 后 ×(1+0.04×NG点)；Nerf1.3 仅 NG1 对星系 ×1.11）；`amt` 只给生产（各层自存字段）。Nerf2.2（NG2）：21 项（AD/ID/CD/Ts）的 `Startcost' = (Startcost×5)^1.25`、`Basecost' = (Basecost×49)^1.1`，挑战因子/Nerf1.1 先进乘方，走 `ADI_nerf22Start()` / `ADI_nerf22Base()`（core-ng.js）。Nerf2.3（NG2）：AD / Ts / A0D 最终倍率 `^(1/(1+0.06×NG点))`，`ADI_nerf23Exp()`；AD 在 `ADI_dimMult()` 分发层、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步。乘方步自检放行任意 `v.pow(...)`（对最终结果 v 的无底数乘方）。术语：NG0=0NG点、NG1=1NG点+里程碑1、NG2=2NG点+里程碑2；**ADMult 一律指 A0D~A8D（9 维）倍率统称**（A1D–A8D 走 `ADI_A<n>Dmult()`，A0D 走 `ADI_a0Mult()` 的 ^0.5 专属公式；YG 2026-12-02）。
 
 变化项直接写在 `ADI_effPcs` / `ADI_pricePcs` 函数体里，不再包子函数；三段顺序固定：**加减 → 乘除 → 乘方**。有底数的幂（含常量/函数/变量指数）归乘除；属于某加数内部的幂归加减；乘方步只放"无底数、作用于整体结果"的幂（如 IC4C/IC4B、Nerf2.3 的 `v.pow(ADI_nerf23Exp())`；sim 自检放行任意 `v.pow(...)`）。公式必须标口径，禁写裸「数量」。
 
