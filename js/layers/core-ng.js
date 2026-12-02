@@ -9,7 +9,7 @@
 //
 //   收益：每次 NG 重置 **+1 个 NG 点**（ADI_NG_GAIN = 1，不是公式；YG 原话「获得一个NG点」）
 //   重置范围：**只保留** 统计（stat）/ 永久升级（pu）/ 新游戏（ng），
-//             其余所有已注册层（反物质 a、挑战 ch、无限 inf、复制品 rep、无限挑战 ic、自动化 auto）
+//             其余所有已注册层（反物质 a、挑战 ch、无限 inf、复制品 rep、无限挑战 ic、QoL auto）
 //             一律用引擎原生 `layerDataReset` 复原到各自 startData()。
 //   反物质 player.points 不属于任何层数据，单独归 0；下一 tick 由 ADI_antiStall 补回 1 个 A1D 的价钱。
 //   player 根字段（timePlayed / maxPoints）与调试用的 player.devSpeed 不归任何层管 → 天然保留。
@@ -177,6 +177,9 @@ const ADI_RESET_LEVELS = {
 	ctnTimes: 2,   // 连续次数：Ctn 重置时累加（不清），DB 及以上清
 	infTimes: 6,   // 无限次数：I 重置时累加（不清），E 及以上清
 	eTimes: 7,     // 永恒次数：E 重置时累加（不清），NG 清
+	// 侧栏四层（YG 2026-12-02 定）：重置级别 / 保留级别都视为 99，不参与 0–7 的层级链。
+	// NG 点仍是唯一例外：只有 NG 自己能改（+1），任何层级重置都碰不到。
+	ng: 99, pu: 99, auto: 99, stat: 99,
 }
 // 各层级/机制的初始保留级别（= 重置级别）；目前只有 Ctn 会被里程碑动态提升
 function ADI_baseKeepLevel(id) {

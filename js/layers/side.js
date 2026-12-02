@@ -1,7 +1,7 @@
 /* side.js —— 侧边栏层（不挂树上：row:"side"，不进 TREE_LAYERS）
  *
  * 侧边栏顺序由 position 决定（与 YG 给定的顺序一致）：
- *   1 统计 Stat / 2 自动化 Auto / 3 新游戏 NG / 4 永久升级 PU
+ *   1 统计 Stat / 2 QoL / 3 新游戏 NG / 4 永久升级 PU
  *
  * 命名三要素见 docs-ai/GLOSSARY.md 第 1 节；改显示名时层 id 不动（存档字段绑定）。
  *
@@ -88,20 +88,20 @@ addLayer("stat", {
 	},
 })
 
-// ---------------- 自动化 / Automation / Auto ----------------
-// 自动化开关：普通挑战用挑战 id，IC 用独立 id（61 / 62–83），引擎按 3 列排版
+// ---------------- QoL / Quality of Life / 自动化（层 id 与函数仍为 auto）----------------
+// QoL 开关：普通挑战用挑战 id，IC 用独立 id（61 / 62–83），引擎按 3 列排版
 const ADI_AUTO_CLICKABLES = {}
 for (let n = 1; n <= 14; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 for (let n = 101; n <= 108; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 
 addLayer("auto", {
-	name: "自动化",
-	symbol: "Auto",
+	name: "QoL",
+	symbol: "QoL",
 	color: "#9b6fd6",
 	row: "side",
 	position: 2,
 	type: "none",
-	tooltip: "自动化",
+	tooltip: "QoL（Quality of Life）",
 
 	layerShown() { return true },
 
@@ -116,7 +116,7 @@ addLayer("auto", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>自动化</h2></div>'
+					return '<div class="side-note"><h2>QoL（Quality of Life）</h2></div>'
 				}],
 				"blank",
 				// 排版（YG 2026-11-29）：行1 Tickspeed + A1D–A4D；行2 A5D–A8D

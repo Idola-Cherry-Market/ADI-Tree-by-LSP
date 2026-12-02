@@ -1,11 +1,12 @@
-/* core-auto.js —— 自动化（挑战解锁，NG 不重置）
+/* core-auto.js —— QoL（Quality of Life，原自动化；挑战解锁，NG 不重置）
  * 从 core.js 拆出（2026-12-01，原 @@ [05]）；函数名与数值不变，仅物理位置变化。
+ * 层 id / 函数名 / 存档字段仍为 auto，只改显示名；级别 99（core-ng.js 的 ADI_RESET_LEVELS）。
  * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
  */
 
-// @@ [05] 自动化（挑战解锁，NG 不重置） @@
+// @@ [05] QoL（原自动化，挑战解锁，NG 不重置） @@
 // ============================================================
-// 自动化：完成 C1B–C13B 时永久解锁对应开关。
+// QoL：完成 C1B–C13B 时永久解锁对应开关。
 //   · 解锁状态存 player.auto.owned，开关存 player.auto.enabled（auto 层不参与 NG 重置）
 //   · 挑战的倍率奖励仍由 ADI_chDone() 提供，NG 后随 ch 层一起失效
 //   · C1B–C8B 自动 A1D–A8D、C9B 自动 Tkspd、C10B 自动 DB、
