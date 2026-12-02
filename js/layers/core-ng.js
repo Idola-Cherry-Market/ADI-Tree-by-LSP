@@ -166,6 +166,39 @@ function ADI_ngMilestone2() {
 	return ADI_ngPoints().gte(ADI_NG_MILESTONE_2)
 }
 
+// —— 重置级别 / 保留级别通用框架（YG 2026-12-02 定）——
+// 级别链：AD/Tickspeed(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6)。
+// "重置级别" = 该重置属于哪一级；"保留级别" = 该层级/机制的内容能扛到哪一级。
+// 初始：每个层级/机制的保留级别 = 自己的重置级别（只被本级及更高级重置清）。
+// 判定：高重置清低层所有内容 → resetLevel >= 目标的保留级别时才清除。
+const ADI_RESET_LEVELS = {
+	ad: 0, ts: 0, ds: 1, ctn: 2, db: 3, tb: 4, g: 5, i: 6,
+}
+// 各层级/机制的初始保留级别（= 重置级别）；目前只有 Ctn 会被里程碑动态提升
+function ADI_baseKeepLevel(id) {
+	return ADI_RESET_LEVELS[id] === undefined ? 0 : ADI_RESET_LEVELS[id]
+}
+
+// 当前保留级别：Ctn 由两个里程碑实时提升（当前 CP 判定，掉回门槛以下则回退）
+//   100 CP     → 保留级别提到 TB(4)
+//   1e10 CP    → 保留级别提到 G(5)
+function ADI_keepLevel(id) {
+	const base = ADI_baseKeepLevel(id)
+	if (id !== "ctn") return base
+	const cp = ADI_ctnPoints ? ADI_ctnPoints() : new Decimal(0)
+	if (cp.gte(ADI_CTN_KEEP_MILESTONE_2)) return 5
+	if (cp.gte(ADI_CTN_KEEP_MILESTONE_1)) return 4
+	return base
+}
+
+// 本次重置（resetLevel）是否会清掉目标（id）的内容
+function ADI_isResetBy(id, resetLevel) {
+	return resetLevel >= ADI_keepLevel(id)
+}
+
+const ADI_CTN_KEEP_MILESTONE_1 = new Decimal(100)
+const ADI_CTN_KEEP_MILESTONE_2 = new Decimal("1e10")
+
 // —— Nerf（削弱）：NG 解锁的反向效果，达成「1 NG 点」里程碑后开始生效 ——
 // 注意：Nerf 编号与 PU 编号是两套东西（Nerf1.1 ≠ PU1.1）。
 

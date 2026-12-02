@@ -47,12 +47,27 @@ addLayer("ctn", {
 	// 四个独立 CD：每 tick 各自产出自己的资源（不链式）
 	update(diff) { ADI_cdProduce(diff) },
 
-	buyables: {
+	// Ctn 保留级别里程碑（YG 2026-12-02）：当前 CP 实时判定，掉回门槛以下则回退
+	milestones: {
+		11: {
+			requirementDescription: "拥有 100 CP",
+			effectDescription: "Ctn 保留级别提高到 TB（Ctn / DB 重置不再清连续层）",
+			done() { return ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_1) },
+		},
+		12: {
+			requirementDescription: "拥有 1e10 CP",
+			effectDescription: "Ctn 保留级别提高到 G（Ctn / DB / TB 重置都不清连续层）",
+			done() { return ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_2) },
+		},
+	},
+
+	buyables: Object.assign({
 		11: ADI_cdBuyableDef(1),
 		12: ADI_cdBuyableDef(2),
 		13: ADI_cdBuyableDef(3),
 		14: ADI_cdBuyableDef(4),
-	},
+	}, ADI_cBuyables()),
+	upgrades: ADI_cuUpgrades(),
 
 	tabFormat: {
 		"主页": {
@@ -65,7 +80,13 @@ addLayer("ctn", {
 				"blank",
 				"prestige-button",
 				"blank",
-				// 4 个资源的信息行：两行（资源名 / 数量），列宽 150 + gap 20 与下方 4 个按钮对齐
+				// 组1（消耗 CP）：左边一个 CBuyable1.1，右边竖着两个 CU1.1 / CU1.2
+				["row", [
+					["buyable", ADI_CBUY_ID_BASE],
+					["column", [["upgrade", ADI_CU_ID_BASE], ["upgrade", ADI_CU_ID_BASE + 1]]],
+				]],
+				"blank",
+				// 4 个资源的信息行：两行（资源名 / 数量），列宽 150 + gap 20 与下方 4 列对齐
 				["display-text", function () {
 					let head = '<div style="display:flex;justify-content:center;gap:20px;margin-bottom:6px">'
 					let qty = '<div style="display:flex;justify-content:center;gap:20px;margin-bottom:14px">'
@@ -76,10 +97,15 @@ addLayer("ctn", {
 					}
 					return head + '</div>' + qty + '</div>'
 				}],
-				// 4 个 CD 横向间隔排列（一行 4 个）
+				// 4 列：每列 = CD 按钮 + 对应 CBuyable（组2-5）+ 横排两个 CU
 				["row", [
-					["buyable", 11], ["buyable", 12], ["buyable", 13], ["buyable", 14],
+					["column", [["buyable", 11], ["buyable", ADI_CBUY_ID_BASE + 1], ["row", [["upgrade", ADI_CU_ID_BASE + 2], ["upgrade", ADI_CU_ID_BASE + 3]]]]],
+					["column", [["buyable", 12], ["buyable", ADI_CBUY_ID_BASE + 2], ["row", [["upgrade", ADI_CU_ID_BASE + 4], ["upgrade", ADI_CU_ID_BASE + 5]]]]],
+					["column", [["buyable", 13], ["buyable", ADI_CBUY_ID_BASE + 3], ["row", [["upgrade", ADI_CU_ID_BASE + 6], ["upgrade", ADI_CU_ID_BASE + 7]]]]],
+					["column", [["buyable", 14], ["buyable", ADI_CBUY_ID_BASE + 4], ["row", [["upgrade", ADI_CU_ID_BASE + 8], ["upgrade", ADI_CU_ID_BASE + 9]]]]],
 				]],
+				"blank",
+				"milestones",
 			],
 		},
 		"说明": {

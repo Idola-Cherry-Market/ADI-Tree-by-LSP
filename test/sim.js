@@ -1987,6 +1987,7 @@ if (gameLayers.length === 0) {
   p.a.buyables[34] = new Decimal(4);   // TB
   p.a.buyables[33] = new Decimal(6);   // G
   p.ctn["res1"] = new Decimal("1e9");
+  p.ctn.points = new Decimal(50);   // 未达 100 CP 里程碑 → Ctn 保留级别 = 2
   sandbox.ADI_onCtnPrestige();
   if (!p.points.eq(0)) fails.push("Ctn 重置后反物质应归 0");
   if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.dsMult.eq(1)) {
@@ -1998,42 +1999,75 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_ctnPoints().eq(0)) fails.push("Ctn 重置应清 CP（本次 gain 由引擎随后入账）");
   if (!p.ctn.buyables[11].eq(0) || !p.ctn.res1.eq(0)) fails.push("Ctn 重置应清 CD 购买数与 4 种资源");
   if (!sandbox.ADI_infPoints().eq("1e50")) fails.push("Ctn 重置不该清 IP");
-  // 更高层重置（DB / TB / G / I）连带清 Ctn 全部（CP+CD+res）
-  p.ctn.points = new Decimal("1e60");
-  p.ctn.buyables[12] = new Decimal(2);
-  p.ctn["res2"] = new Decimal("1e7");
-  sandbox.ADI_doGalaxyReset();
-  if (!sandbox.ADI_ctnPoints().eq(0) || !p.ctn.buyables[12].eq(0) || !p.ctn.res2.eq(0)) {
-    fails.push("G 重置应连带清 Ctn 全部（CP+CD+res）");
-  }
-  p.ctn.points = new Decimal("1e60");
-  p.ctn.buyables[12] = new Decimal(2);
-  p.ctn["res2"] = new Decimal("1e7");
-  sandbox.ADI_doTBReset();
-  if (!sandbox.ADI_ctnPoints().eq(0) || !p.ctn.buyables[12].eq(0) || !p.ctn.res2.eq(0)) {
-    fails.push("TB 重置应连带清 Ctn 全部");
-  }
-  p.ctn.points = new Decimal("1e60");
-  p.ctn.buyables[12] = new Decimal(2);
-  p.ctn["res2"] = new Decimal("1e7");
-  sandbox.ADI_doDBReset();
-  if (!sandbox.ADI_ctnPoints().eq(0) || !p.ctn.buyables[12].eq(0) || !p.ctn.res2.eq(0)) {
-    fails.push("DB 重置应连带清 Ctn 全部");
-  }
-  p.ctn.points = new Decimal("1e60");
-  p.ctn.buyables[12] = new Decimal(2);
-  p.ctn["res2"] = new Decimal("1e7");
-  p.points = new Decimal("1.79e308");
-  sandbox.ADI_doInfReset();
-  if (!sandbox.ADI_ctnPoints().eq(0) || !p.ctn.buyables[12].eq(0) || !p.ctn.res2.eq(0)) {
-    fails.push("I 重置应连带清 Ctn 全部");
-  }
+  // 通用保留级别框架：初始所有层级/机制的保留级别 = 重置级别；resetLevel >= keepLevel 才清
+  if (sandbox.ADI_baseKeepLevel("ctn") !== 2 || sandbox.ADI_baseKeepLevel("db") !== 3 ||
+      sandbox.ADI_baseKeepLevel("tb") !== 4 || sandbox.ADI_baseKeepLevel("g") !== 5 ||
+      sandbox.ADI_baseKeepLevel("i") !== 6 || sandbox.ADI_baseKeepLevel("ad") !== 0 ||
+      sandbox.ADI_baseKeepLevel("ds") !== 1) fails.push("重置级别表初始值与 AD0/DS1/Ctn2/DB3/TB4/G5/I6 不符");
+  // 未达成里程碑（CP<100）：Ctn 保留级别=2，Ctn/DB/TB/G/I 都清
+  const seedCtn = function (cp) {
+    p.ctn.points = new Decimal(cp);
+    p.ctn.buyables[12] = new Decimal(2);
+    p.ctn["res2"] = new Decimal("1e7");
+  };
+  const ctnCleared = function (who) {
+    if (!sandbox.ADI_ctnPoints().eq(0) || !p.ctn.buyables[12].eq(0) || !p.ctn.res2.eq(0)) {
+      fails.push(who + " 重置应连带清 Ctn 全部（CP+CD+res）");
+    }
+  };
+  const ctnKept = function (who) {
+    if (sandbox.ADI_ctnPoints().lt(1) || !p.ctn.buyables[12].eq(2) || !p.ctn.res2.eq("1e7")) {
+      fails.push(who + " 重置不该清 Ctn（保留级别已提高）");
+    }
+  };
+  seedCtn(50); sandbox.ADI_doGalaxyReset(); ctnCleared("G");
+  seedCtn(50); sandbox.ADI_doTBReset(); ctnCleared("TB");
+  seedCtn(50); sandbox.ADI_doDBReset(); ctnCleared("DB");
+  seedCtn(50); p.points = new Decimal("1.79e308"); sandbox.ADI_doInfReset(); ctnCleared("I");
+  // 里程碑 1：100 CP → Ctn 保留级别提到 TB(4)，Ctn/DB 不清、TB/G/I 清
+  seedCtn(100);
+  if (sandbox.ADI_keepLevel("ctn") !== 4) fails.push("100 CP 时 Ctn 保留级别应为 TB(4)，实为 " + sandbox.ADI_keepLevel("ctn"));
+  seedCtn(100); sandbox.ADI_onCtnPrestige(); ctnKept("Ctn");
+  seedCtn(100); sandbox.ADI_doDBReset(); ctnKept("DB");
+  seedCtn(100); sandbox.ADI_doTBReset(); ctnCleared("TB");
+  seedCtn(100); sandbox.ADI_doGalaxyReset(); ctnCleared("G");
+  // 里程碑 2：1e10 CP → Ctn 保留级别提到 G(5)，Ctn/DB/TB 不清、G/I 清
+  seedCtn("1e10");
+  if (sandbox.ADI_keepLevel("ctn") !== 5) fails.push("1e10 CP 时 Ctn 保留级别应为 G(5)，实为 " + sandbox.ADI_keepLevel("ctn"));
+  seedCtn("1e10"); sandbox.ADI_onCtnPrestige(); ctnKept("Ctn");
+  seedCtn("1e10"); sandbox.ADI_doDBReset(); ctnKept("DB");
+  seedCtn("1e10"); sandbox.ADI_doTBReset(); ctnKept("TB");
+  seedCtn("1e10"); sandbox.ADI_doGalaxyReset(); ctnCleared("G");
+  seedCtn("1e10"); p.points = new Decimal("1.79e308"); sandbox.ADI_doInfReset(); ctnCleared("I");   // I=6 高于 G 级保留
+  // 当前 CP 实时判定：掉回门槛以下保留级别回退
+  seedCtn(50);
+  if (sandbox.ADI_keepLevel("ctn") !== 2) fails.push("CP 掉回 50 后 Ctn 保留级别应回退到 2");
   p.a.buyables[24] = new Decimal(0);
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[33] = new Decimal(0);
   p.a.buyables[34] = new Decimal(0);
   p.ctn.points = new Decimal(0);
   for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
+  // 占位升级：5 个 CBuyable + 10 个 CU，价格/效果待定（canAfford 恒 false），消耗资源按组映射
+  const cBuyables = sandbox.ADI_cBuyables(), cUpgrades = sandbox.ADI_cuUpgrades();
+  const cBuyIds = Object.keys(cBuyables).map(Number).sort((a, b) => a - b);
+  const cUpgIds = Object.keys(cUpgrades).map(Number).sort((a, b) => a - b);
+  if (cBuyIds.length !== 5) fails.push("CBuyable 应有 5 个，实为 " + cBuyIds.length);
+  if (cUpgIds.length !== 10) fails.push("CU 应有 10 个，实为 " + cUpgIds.length);
+  for (let i = 1; i <= 5; i++) {
+    const b = cBuyables[cBuyIds[i - 1]];
+    if (!b || b.canAfford()) fails.push("CBuyable" + i + ".1 应为不可购买的占位");
+    if (b.title !== "CBuyable" + i + ".1") fails.push("CBuyable" + i + ".1 标题不符");
+    for (let j = 1; j <= 2; j++) {
+      const u = cUpgrades[cUpgIds[2 * (i - 1) + j - 1]];
+      if (!u || u.canAfford()) fails.push("CU" + i + "." + j + " 应为不可购买的占位");
+      if (u.title !== "CU" + i + "." + j) fails.push("CU" + i + "." + j + " 标题不符");
+      if (u.currencyDisplayName !== sandbox.ADI_cGroupResource(i)) fails.push("CU" + i + "." + j + " 消耗资源名不符");
+    }
+  }
+  if (sandbox.ADI_cGroupResource(1) !== "CP" || sandbox.ADI_cGroupResource(2) !== "Continum" ||
+      sandbox.ADI_cGroupResource(3) !== "Square" || sandbox.ADI_cGroupResource(4) !== "exponent" ||
+      sandbox.ADI_cGroupResource(5) !== "circle") fails.push("占位升级消耗资源映射不符");
 
   console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 连续 Ctn / 普通挑战 C1–C13）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
