@@ -167,12 +167,12 @@ function ADI_ngMilestone2() {
 }
 
 // —— 重置级别 / 保留级别通用框架（YG 2026-12-02 定）——
-// 级别链：AD/Tickspeed(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6)。
+// 级别链：AD/Tickspeed(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6) — E(7)。
 // "重置级别" = 该重置属于哪一级；"保留级别" = 该层级/机制的内容能扛到哪一级。
 // 初始：每个层级/机制的保留级别 = 自己的重置级别（只被本级及更高级重置清）。
 // 判定：高重置清低层所有内容 → resetLevel >= 目标的保留级别时才清除。
 const ADI_RESET_LEVELS = {
-	ad: 0, ts: 0, ds: 1, ctn: 2, db: 3, tb: 4, g: 5, i: 6,
+	ad: 0, ts: 0, ds: 1, ctn: 2, db: 3, tb: 4, g: 5, i: 6, e: 7,
 }
 // 各层级/机制的初始保留级别（= 重置级别）；目前只有 Ctn 会被里程碑动态提升
 function ADI_baseKeepLevel(id) {

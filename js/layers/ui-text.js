@@ -128,6 +128,16 @@ function ADI_ui_text_ctn() {
 		'</pre></div>'
 }
 
+// ---------------- 永恒 E（占位骨架）----------------
+function ADI_ui_text_e() {
+	return '<div class="side-note"><pre>' +
+		"永恒（Eternity / E）—— 占位骨架\n" +
+		"资源：永恒点 EP\n" +
+		"重置级别 / 保留级别：7（高于 I=6）\n" +
+		"收益公式 / 门槛 / 升级 / 说明：内容待定，由 YG 后续给定" +
+		'</pre></div>'
+}
+
 // ---------------- 树层 ----------------
 
 function ADI_ui_text_a() {

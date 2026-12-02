@@ -7,7 +7,7 @@ const modInfo = {
 	id: "adi-tree-by-lsp",   // localStorage 存档 key；与旧项目（lsps-adi-tree）完全隔离
 	author: "LSP",
 	pointsName: "反物质",
-	// 加载顺序不能乱：core（通用口径）→ 各 core-*（挑战/PU/NG/AM/Ctn/自动/无限/Rep/调试）
+	// 加载顺序不能乱：core（通用口径）→ 各 core-*（挑战/PU/NG/AM/Ctn/自动/无限/Rep/永恒/调试）
 	// → ui-text（说明页文字）→ side（侧边栏层）→ 按树行 row1/row2/row3/row4 → tree.js 最后。
 	// test/sim.js 的 LAYER_FILES 必须与此同序。
 	modFiles: [
@@ -20,12 +20,14 @@ const modInfo = {
 		"layers/core-auto.js",
 		"layers/core-inf.js",
 		"layers/core-rep.js",
+		"layers/core-eternity.js",
 		"layers/core-stat.js",
 		"layers/ui-text.js",
 		"layers/side.js",
 		"layers/row1.js",
 		"layers/row2.js",
 		"layers/row3.js",
+		"layers/row4.js",
 		"tree.js",
 	],
 
@@ -37,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.11",
+	num: "0.2.12",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.12</h3><br>
+	连续 Ctn 升级改为在 Buyable 下方竖排；新增永恒 E 占位骨架层（重置/保留级别 7，高于 I）
+	<br>
 	<h3>v0.2.11</h3><br>
 	建立通用重置级别/保留级别框架（AD0—DS1—Ctn2—DB3—TB4—G5—I6，初始保留级别=重置级别）；新增 Ctn 两个保留级别里程碑（100 CP→TB、1e10 CP→G，当前 CP 实时判定，保护整个连续层）；Ctn 加 5 个 CBuyable + 10 个 CU 占位（价格/效果待定，按指定布局分组摆放）。<br><br>
 	<h3>v0.2.10</h3><br>

@@ -4718,7 +4718,7 @@ const modInfo = {
 	id: "adi-tree-by-lsp",   // localStorage 存档 key；与旧项目（lsps-adi-tree）完全隔离
 	author: "LSP",
 	pointsName: "反物质",
-	// 加载顺序不能乱：core（通用口径）→ 各 core-*（挑战/PU/NG/AM/Ctn/自动/无限/Rep/调试）
+	// 加载顺序不能乱：core（通用口径）→ 各 core-*（挑战/PU/NG/AM/Ctn/自动/无限/Rep/永恒/调试）
 	// → ui-text（说明页文字）→ side（侧边栏层）→ 按树行 row1/row2/row3/row4 → tree.js 最后。
 	// test/sim.js 的 LAYER_FILES 必须与此同序。
 	modFiles: [],  // 单文件版：层代码已按同样顺序内联在下方,
@@ -4731,11 +4731,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.11",
+	num: "0.2.12",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.12</h3><br>
+	连续 Ctn 升级改为在 Buyable 下方竖排；新增永恒 E 占位骨架层（重置/保留级别 7，高于 I）
+	<br>
 	<h3>v0.2.11</h3><br>
 	建立通用重置级别/保留级别框架（AD0—DS1—Ctn2—DB3—TB4—G5—I6，初始保留级别=重置级别）；新增 Ctn 两个保留级别里程碑（100 CP→TB、1e10 CP→G，当前 CP 实时判定，保护整个连续层）；Ctn 加 5 个 CBuyable + 10 个 CU 占位（价格/效果待定，按指定布局分组摆放）。<br><br>
 	<h3>v0.2.10</h3><br>
@@ -5107,6 +5110,7 @@ function fixOldSave(oldVersion) {
  *   core-auto.js         [05] 自动化
  *   core-inf.js          [12][13][15][16] 无限 / ID / IPB / IU
  *   core-rep.js          [14] 复制品
+ *   core-eternity.js     [20] 永恒 E（占位骨架）
  *   core-stat.js         [17] 调试倍速
  * 加载顺序由 js/mod.js 的 modFiles 决定；test/sim.js 的 LAYER_FILES 必须同序。
  * Ctrl+F 搜 @@ 编号可跨文件定位；数值真相仍在各 core-*.js 里，说明页与文档与之一致。
@@ -5793,12 +5797,12 @@ function ADI_ngMilestone2() {
 }
 
 // —— 重置级别 / 保留级别通用框架（YG 2026-12-02 定）——
-// 级别链：AD/Tickspeed(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6)。
+// 级别链：AD/Tickspeed(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6) — E(7)。
 // "重置级别" = 该重置属于哪一级；"保留级别" = 该层级/机制的内容能扛到哪一级。
 // 初始：每个层级/机制的保留级别 = 自己的重置级别（只被本级及更高级重置清）。
 // 判定：高重置清低层所有内容 → resetLevel >= 目标的保留级别时才清除。
 const ADI_RESET_LEVELS = {
-	ad: 0, ts: 0, ds: 1, ctn: 2, db: 3, tb: 4, g: 5, i: 6,
+	ad: 0, ts: 0, ds: 1, ctn: 2, db: 3, tb: 4, g: 5, i: 6, e: 7,
 }
 // 各层级/机制的初始保留级别（= 重置级别）；目前只有 Ctn 会被里程碑动态提升
 function ADI_baseKeepLevel(id) {
@@ -8585,6 +8589,60 @@ function ADI_buyRep(id) {
 
 </script>
 <script>
+/* ==== js/layers/core-eternity.js ==== */
+/* core-eternity.js —— [20] 永恒 E 层（占位骨架）
+ *
+ * YG 2026-12-02：新增永恒 Eternity / E 层，重置级别与保留级别都高于 I（框架级别 7）。
+ * 资源 = 永恒点 EP（player.e.points）。
+ * 当前为占位骨架：gain / 门槛 / 升级 / 文案全部「内容待定」，不引入任何编造数值。
+ *   · getResetGain 恒 0、canReset 恒 false → prestige 按钮灰显
+ *   · onPrestige 已接好重置范围：清 I 及以下全部（所有游戏层），保留 NG 侧栏四层
+ *   · 后续 YG 给定 gain 公式 / 门槛 / 升级清单后，只填本文件与 row4.js 即可
+ */
+const ADI_E_RESET_LEVEL = 7
+
+// 本层资源：永恒点 EP
+function ADI_eternityPoints() {
+	return (player && player.e && player.e.points) ? new Decimal(player.e.points) : new Decimal(0)
+}
+
+// 占位：收益公式待 YG 给定（当前恒 0）
+function ADI_eternityGain() { return new Decimal(0) }
+
+// 占位：解锁门槛待 YG 给定（当前不可重置）
+function ADI_canEternity() { return false }
+
+// 永恒重置要清的层：所有游戏层（a / ctn / inf / rep / ic / ch），保留 stat/pu/ng/auto 与 tree*
+function ADI_eResetLayers() {
+	const out = []
+	for (const id in layers) {
+		if (ADI_NG_KEEP_LAYERS.indexOf(id) >= 0) continue
+		if (id.indexOf("tree") === 0) continue
+		if (id === "e") continue   // 本层由引擎 doReset 处理，不在 onPrestige 里清
+		out.push(id)
+	}
+	return out
+}
+
+// 引擎原生 onPrestige：清 I 及以下全部；EP 入账由引擎 addPoints 负责（当前 gain=0）。
+function ADI_onEternityPrestige() {
+	const ids = ADI_eResetLayers()
+	for (let i = 0; i < ids.length; i++) {
+		layerDataReset(ids[i])
+		if (player[ids[i]] && player[ids[i]].activeChallenge !== undefined) {
+			player[ids[i]].activeChallenge = null
+		}
+	}
+	// 锁存标记：E 高于 I，全部清除
+	player.adiAmFree = false
+	player.adiIdFree = false
+	player.adiTbKeepAM = false
+	player.points = new Decimal(0)
+	updateBuyableTemp("a")
+}
+
+</script>
+<script>
 /* ==== js/layers/core-stat.js ==== */
 /* core-stat.js —— 调试倍速
  * 从 core.js 拆出（2026-12-01，原 @@ [17]）；函数名与数值不变，仅物理位置变化。
@@ -8786,6 +8844,16 @@ function ADI_ui_text_ctn() {
 			"CDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)",
 			"CD效果 = MultpP^effPcs；产量 = amt × 效果（amt = effPcs）",
 		].join("\n") +
+		'</pre></div>'
+}
+
+// ---------------- 永恒 E（占位骨架）----------------
+function ADI_ui_text_e() {
+	return '<div class="side-note"><pre>' +
+		"永恒（Eternity / E）—— 占位骨架\n" +
+		"资源：永恒点 EP\n" +
+		"重置级别 / 保留级别：7（高于 I=6）\n" +
+		"收益公式 / 门槛 / 升级 / 说明：内容待定，由 YG 后续给定" +
 		'</pre></div>'
 }
 
@@ -9617,7 +9685,7 @@ addLayer("inf", {
 	row: 1,
 	displayRow: 2,
 	position: 0,
-	branches: ["rep"],
+	branches: ["rep", "e"],   // I → Rep（支线）与 I → E（下一重置层）
 	type: "normal",
 	tooltip: "无限",
 	resource: "IP",
@@ -10148,10 +10216,11 @@ addLayer("ctn", {
 				"blank",
 				"prestige-button",
 				"blank",
-				// 组1（消耗 CP）：左边一个 CBuyable1.1，右边竖着两个 CU1.1 / CU1.2
-				["row", [
+				// 组1（消耗 CP）：CBuyable1.1 下方竖排两个 CU1.1 / CU1.2
+				["column", [
 					["buyable", ADI_CBUY_ID_BASE],
-					["column", [["upgrade", ADI_CU_ID_BASE], ["upgrade", ADI_CU_ID_BASE + 1]]],
+					["upgrade", ADI_CU_ID_BASE],
+					["upgrade", ADI_CU_ID_BASE + 1],
 				]],
 				"blank",
 				// 4 个资源的信息行：两行（资源名 / 数量），列宽 150 + gap 20 与下方 4 列对齐
@@ -10165,12 +10234,12 @@ addLayer("ctn", {
 					}
 					return head + '</div>' + qty + '</div>'
 				}],
-				// 4 列：每列 = CD 按钮 + 对应 CBuyable（组2-5）+ 横排两个 CU
+				// 4 列：每列 = CD 按钮 + 对应 CBuyable（组2-5）+ 下方竖排两个 CU
 				["row", [
-					["column", [["buyable", 11], ["buyable", ADI_CBUY_ID_BASE + 1], ["row", [["upgrade", ADI_CU_ID_BASE + 2], ["upgrade", ADI_CU_ID_BASE + 3]]]]],
-					["column", [["buyable", 12], ["buyable", ADI_CBUY_ID_BASE + 2], ["row", [["upgrade", ADI_CU_ID_BASE + 4], ["upgrade", ADI_CU_ID_BASE + 5]]]]],
-					["column", [["buyable", 13], ["buyable", ADI_CBUY_ID_BASE + 3], ["row", [["upgrade", ADI_CU_ID_BASE + 6], ["upgrade", ADI_CU_ID_BASE + 7]]]]],
-					["column", [["buyable", 14], ["buyable", ADI_CBUY_ID_BASE + 4], ["row", [["upgrade", ADI_CU_ID_BASE + 8], ["upgrade", ADI_CU_ID_BASE + 9]]]]],
+					["column", [["buyable", 11], ["buyable", ADI_CBUY_ID_BASE + 1], ["upgrade", ADI_CU_ID_BASE + 2], ["upgrade", ADI_CU_ID_BASE + 3]]],
+					["column", [["buyable", 12], ["buyable", ADI_CBUY_ID_BASE + 2], ["upgrade", ADI_CU_ID_BASE + 4], ["upgrade", ADI_CU_ID_BASE + 5]]],
+					["column", [["buyable", 13], ["buyable", ADI_CBUY_ID_BASE + 3], ["upgrade", ADI_CU_ID_BASE + 6], ["upgrade", ADI_CU_ID_BASE + 7]]],
+					["column", [["buyable", 14], ["buyable", ADI_CBUY_ID_BASE + 4], ["upgrade", ADI_CU_ID_BASE + 8], ["upgrade", ADI_CU_ID_BASE + 9]]],
 				]],
 				"blank",
 				"milestones",
@@ -10203,6 +10272,71 @@ function ADI_cdBuyableDef(i) {
 		},
 	}
 }
+
+</script>
+<script>
+/* ==== js/layers/row4.js ==== */
+/* row4.js —— 树第 4 行：永恒 E（占位骨架）
+ *
+ * displayRow 3：position 0 永恒 `e`。树链：… → I → E（inf.branches 加 "e"，见 row2.js）。
+ * 重置级别 / 保留级别 = 7（高于 I=6），见 core-ng.js 的 ADI_RESET_LEVELS。
+ *
+ * 占位骨架：gain / 门槛 / 升级 / 文案全部「内容待定」，prestige 按钮灰显。
+ *   layerShown 显示条件也待 YG 给定，当前始终显示以便看到占位层。
+ */
+addLayer("e", {
+	name: "永恒",
+	symbol: "E",
+	color: "#b06ad6",   // 紫
+	row: 1,
+	displayRow: 3,
+	position: 0,
+	branches: [],       // E 是链顶，无下游分支
+	type: "normal",
+	tooltip: "永恒",
+	resource: "EP",
+	baseResource: "待定",
+
+	// 原生 prestige 骨架：gain 恒 0、canReset 恒 false → 按钮灰显
+	getResetGain() { return ADI_eternityGain() },
+	getNextAt() { return new Decimal(0) },
+	canReset() { return ADI_canEternity() },
+	baseAmount() { return new Decimal(0) },
+	requires: new Decimal(0),
+	exponent: new Decimal(1),
+	resetsNothing: true,
+	onPrestige() { ADI_onEternityPrestige() },
+	prestigeButtonText() {
+		return "永恒重置<br>内容待定<br>（收益公式与门槛待定）"
+	},
+
+	// 显示条件待 YG 给定，当前始终显示
+	layerShown() { return true },
+
+	startData() {
+		return { unlocked: true, points: new Decimal(0) }
+	},
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					const color = layers.e.color
+					return '<div class="side-note">' +
+						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
+						format(ADI_eternityPoints()) + "</b> 永恒点数（EP）<br>" +
+						"内容待定：收益公式 / 门槛 / 升级 / 说明由 YG 后续给定" +
+						"</div>"
+				}],
+				"blank",
+				"prestige-button",
+			],
+		},
+		"说明": {
+			content: [["display-text", function () { return ADI_ui_text_e() }]],
+		},
+	},
+})
 
 </script>
 <script>

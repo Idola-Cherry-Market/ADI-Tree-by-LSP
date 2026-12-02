@@ -25,8 +25,9 @@
 | 无限 | Infinity | I / `inf` | 2 / 0 | 重置层：清反物质层全部，**不动挑战层**，换 IP；I 重置会清 CP |
 | 复制品 | Replicanti | Rep / `rep` | 2 / 1 | 资源 `player.rep.points`（初值 1）；每间隔秒 × 复制能力；倍率 `(lg(10+Rep))^3` 接进 ID |
 | 无限挑战 | Infinity Challenge | IC / `ic` | 2 / 2 | IC1–IC8，目标 `1e(308×n²)` |
+| 永恒 | Eternity | E / `e` | 3 / 0 | 重置层：清 I 及以下所有游戏层，换 EP；重置/保留级别 7（高于 I=6）；gain/门槛/升级/说明待定（占位骨架） |
 
-约定：层一律写「标准名 + id」（如「反物质层（`a`）」）；顺序由 `position` 决定；连线由 `branches` 决定（纯视觉）。`a.branches` 为动态函数：NG1 时 `["ch","inf"]`（AM 直连 I），NG2 后 `["ch","ctn"]`；另有 `ctn → I`、`inf → Rep`、`rep → IC`。`inf` / `rep` / `ic` 在 NG1 前、`ctn` 在 NG2 前 `layerShown()` 返回 false。
+约定：层一律写「标准名 + id」（如「反物质层（`a`）」）；顺序由 `position` 决定；连线由 `branches` 决定（纯视觉）。`a.branches` 为动态函数：NG1 时 `["ch","inf"]`（AM 直连 I），NG2 后 `["ch","ctn"]`；另有 `ctn → I`、`inf → Rep/E`、`rep → IC`。`inf` / `rep` / `ic` 在 NG1 前、`ctn` 在 NG2 前 `layerShown()` 返回 false；`e` 当前始终显示（占位，显示条件待定）。
 
 - **连续层数 / 连续点数 CP**（Continuous Point）：ctn 层资源 `player.ctn.points`；CP gain = `A8DeffPcs^(A8DeffPcs^0.5 + 0.1×(lg(10+AM))^0.5)`，门槛 `A8DeffPcs > 1`。重置链 `AD/Tkspd — DS — Ctn — DB — TB — G — I`（高层清低层所有内容）。
 - **连续维度 CD1–CD4**（Continuous Dimension）：虚数 `i` / 根号 2 / 自然对数 `e` / 圆周率 `π`；各自独立产出 `Continum` / `Square` / `exponent` / `circle`，都花 CP 买。价格/效果/产量照 AD 标准口径。

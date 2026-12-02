@@ -16,7 +16,7 @@ addLayer("inf", {
 	row: 1,
 	displayRow: 2,
 	position: 0,
-	branches: ["rep"],
+	branches: ["rep", "e"],   // I → Rep（支线）与 I → E（下一重置层）
 	type: "normal",
 	tooltip: "无限",
 	resource: "IP",
