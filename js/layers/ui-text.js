@@ -108,11 +108,11 @@ function ADI_ui_text_ctn() {
 			"重置条件：A8D effPcs > 1",
 			"重置链：AD/Tkspd — DS — Ctn — DB — TB — G — I（高层清低层所有内容）",
 			"连续重置清 DS 及之前（维度/Tkspd/DS/反物质），保留 DB/TB/G",
-			"连续重置清 CP、CD 购买数与 4 种资源（本次 CP gain 随后入账）",
+			"同级保留：连续重置不清自己的 CP/CD/资源/升级（本次 CP gain 随后累加）",
 			"DB/TB/G/I 重置按保留级别判定是否清 CP/CD/资源；NG2 前本层隐藏",
-			"保留级别：初始 Ctn（会被 Ctn/DB/TB/G/I 清）",
-			"　100 CP → 保留级别提到 TB（Ctn/DB 不清）",
-			"　1e10 CP → 保留级别提到 G（Ctn/DB/TB 不清）；按当前 CP 实时判定",
+			"保留级别：初始 Ctn（同级不清，会被 DB/TB/G/I 清）",
+			"　100 CP → 保留级别提到 TB（Ctn/DB/TB 不清）",
+			"　1e10 CP → 保留级别提到 G（Ctn/DB/TB/G 不清）；按当前 CP 实时判定",
 			"",
 			"连续次数（初值 1）：连续重置获得 1×[CU2.1: A8D effPcs^0.75]；",
 			"　保留级别=Ctn(2)：本层累加，DB 及以上清回 1",
@@ -134,6 +134,16 @@ function ADI_ui_text_ctn() {
 		'</pre></div>'
 }
 
+// ---------------- Ctn 右侧：连续挑战 CC（骨架占位，内容待 YG）----------------
+function ADI_ui_text_cc() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+		[
+			"连续挑战（CC）：",
+			"内容待定，由 YG 后续给定。",
+		].join("\n") +
+		'</pre></div>'
+}
+
 // ---------------- 永恒 E ----------------
 function ADI_ui_text_e() {
 	return '<div class="side-note"><pre>' +
@@ -144,6 +154,22 @@ function ADI_ui_text_e() {
 		"永恒次数（初值 1）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
 		"升级 / 详细说明：内容待定，由 YG 后续给定" +
 		'</pre></div>'
+}
+
+// ---------------- E 右侧：永恒研究 ER / 永恒挑战 EC / 时间膨胀 Dlt（骨架占位）----------------
+function ADI_ui_text_er() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+		["永恒研究（ER）：", "内容待定，由 YG 后续给定。"].join("\n") + '</pre></div>'
+}
+
+function ADI_ui_text_ec() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+		["永恒挑战（EC）：", "内容待定，由 YG 后续给定。"].join("\n") + '</pre></div>'
+}
+
+function ADI_ui_text_dlt() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+		["时间膨胀（Dlt）：", "内容待定，由 YG 后续给定。"].join("\n") + '</pre></div>'
 }
 
 // ---------------- 树层 ----------------

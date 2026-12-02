@@ -4731,11 +4731,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.15",
+	num: "0.2.16",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.16</h3><br>
+	同级保留：重置级别不再清相同保留级别的内容（Ctn 重置保留 CP/CD/资源/升级）；Ctn 右侧新增连续挑战（CC）占位层；E 右侧新增永恒研究（ER）/ 永恒挑战（EC）/ 时间膨胀（Dlt）占位层
+	<br>
 	<h3>v0.2.15</h3><br>
 	NG / PU / QoL（原自动化）/ 统计四层的重置级别与保留级别均视为 99；「自动化」显示名改为 QoL（Quality of Life），层 id 与存档字段不变
 	<br>
@@ -5841,8 +5844,10 @@ function ADI_keepLevel(id) {
 }
 
 // 本次重置（resetLevel）是否会清掉目标（id）的内容
+// YG 2026-12-02：同级不清——只有重置级别**严格高于**保留级别才清该内容。
+// 旧口径 >= 会让本层重置清掉自己的内容（如 Ctn 重置清 CP/CD/res/升级）；改为 > 后同级内容保留。
 function ADI_isResetBy(id, resetLevel) {
-	return resetLevel >= ADI_keepLevel(id)
+	return resetLevel > ADI_keepLevel(id)
 }
 
 const ADI_CTN_KEEP_MILESTONE_1 = new Decimal(100)
@@ -7302,9 +7307,9 @@ function ADI_antiStall() {
  *       效果 = MultpP^effPcs
  *       产量 = amt × 效果；amt = effPcs（独立维度无链式输入），每 tick 产出对应资源。
  *   · 重置链（YG 2026-12-01 定）：AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I。
- *     高重置级别重置低级别的**所有**内容。故：
- *       Ctn 重置 → 清 DS 及之前（AD/Tkspd/DS），保留 DB/TB/G；清自己的 CP+CD+res，CP 由引擎入账本次 gain。
- *       DB/TB/G/I 重置 → 连带清 Ctn 全部（CP+CD+res）。
+ *     高重置级别重置低级别的**所有**内容；同级不清（YG 2026-12-02，ADI_isResetBy 用 >）。故：
+ *       Ctn 重置 → 清 DS 及之前（AD/Tkspd/DS），保留 DB/TB/G；自己的 CP+CD+res+升级全部保留，CP 由引擎入账本次 gain。
+ *       DB/TB/G/I 重置 → 连带清 Ctn 全部（CP+CD+res+升级）；Ctn 里程碑提升保留级别后更高层也不清。
  */
 
 // @@ [18] 连续 Ctn：CP gain / 门槛 @@
@@ -7337,7 +7342,7 @@ function ADI_ctnGain() {
 	return v
 }
 
-// 连续次数（player.ctn.times，初值 1）：参考无限次数，连续重置时获得、只有 E / NG 重置清零。
+// 连续次数（player.ctn.times，初值 1）：参考无限次数，Ctn 重置累加（同级保留），DB 及以上清回初值。
 function ADI_ctnTimes() {
 	if (!player.ctn || player.ctn.times === undefined) return new Decimal(1)
 	return new Decimal(player.ctn.times)
@@ -7353,10 +7358,11 @@ function ADI_canCtn() {
 	return ADI_effPcs("a", 24).gt(1)
 }
 
-// 按重置级别清 Ctn 层内容（CP / 4 个 CD 购买数 / 4 种资源 / 新增占位升级）。
+// 按重置级别清 Ctn 层内容（CP / 4 个 CD 购买数 / 4 种资源 / 升级）。
 // resetLevel = 本次重置的级别（Ctn=2 / DB=3 / TB=4 / G=5 / I=6）。
-// 通用框架 ADI_isResetBy("ctn", resetLevel)：当前 CP 若已达里程碑提升 Ctn 保留级别，本次重置不够高就整层跳过。
-// 引擎 layerDataReset 把 startData 全部复原（res1..4、CD 购买数、占位升级都归零）；CP 随后由引擎 addPoints 入账本次 gain。
+// YG 2026-12-02「同级保留同级」：ADI_isResetBy = resetLevel > keepLevel。Ctn 重置(2) 不再清自己的
+// CP/CD/res/升级（连 layerDataReset 一起跳过）；DB/TB/G/I 更高层才清，里程碑提升保留级别后同样跳过。
+// 引擎 layerDataReset 会把 startData 全部复原（res1..4、CD 购买数、升级都归零）；CP 随后由引擎 addPoints 入账本次 gain。
 function ADI_resetCtnContent(resetLevel) {
 	if (!player.ctn) return
 	if (!ADI_isResetBy("ctn", resetLevel)) return
@@ -7368,7 +7374,7 @@ function ADI_resetCtnContent(resetLevel) {
 
 // 引擎原生重置的 onPrestige 钩子：只做重置范围，CP 入账由引擎 addPoints 负责。
 // 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I：Ctn 在 DS 之上、DB 之下，
-// 故只清 DS 及之前（= DB 重置的 a 层范围，保留 DB/TB/G），并清自己的 CP+CD+res（YG 确认不保留 CP）；本次 gain 由引擎入账。
+// 故只清 DS 及之前（= DB 重置的 a 层范围，保留 DB/TB/G）；同级保留，自己的 CP/CD/res/升级不清；本次 gain 由引擎累加。
 function ADI_onCtnPrestige() {
 	if (!player.ctn) return
 
@@ -7380,7 +7386,8 @@ function ADI_onCtnPrestige() {
 	player.adiAmFree = false        // 更高层重置：清 AM 免费购买锁存标记
 	ADI_resetInfTimer()             // 先记录本次时长 / 峰值，再清 a 层
 	// 复用 DB 的 a 层重置范围：保留 DB(32)/TB(34)/G(33)，清维度/Tkspd/DS/反物质；
-	// 第三参不传 → ADI_resetLayerA 末尾连带清 Ctn 全部（CP+CD+res，times 保留）；CP 随后由引擎 addPoints 入账本次 gain
+	// 第三参不传 → ADI_resetLayerA 末尾按保留级别判定：Ctn 同级(2) → 连带清 Ctn 全部被跳过，CP/CD/res/升级保留；
+	// CP 随后由引擎 addPoints 入账本次 gain（累加到保留的 CP 上）
 	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], false, 2)   // 重置级别 Ctn=2
 	if (player.a) player.a.lastBuy = 0   // C3C：下次购买从 0.1% 起算
 
@@ -9019,11 +9026,11 @@ function ADI_ui_text_ctn() {
 			"重置条件：A8D effPcs > 1",
 			"重置链：AD/Tkspd — DS — Ctn — DB — TB — G — I（高层清低层所有内容）",
 			"连续重置清 DS 及之前（维度/Tkspd/DS/反物质），保留 DB/TB/G",
-			"连续重置清 CP、CD 购买数与 4 种资源（本次 CP gain 随后入账）",
+			"同级保留：连续重置不清自己的 CP/CD/资源/升级（本次 CP gain 随后累加）",
 			"DB/TB/G/I 重置按保留级别判定是否清 CP/CD/资源；NG2 前本层隐藏",
-			"保留级别：初始 Ctn（会被 Ctn/DB/TB/G/I 清）",
-			"　100 CP → 保留级别提到 TB（Ctn/DB 不清）",
-			"　1e10 CP → 保留级别提到 G（Ctn/DB/TB 不清）；按当前 CP 实时判定",
+			"保留级别：初始 Ctn（同级不清，会被 DB/TB/G/I 清）",
+			"　100 CP → 保留级别提到 TB（Ctn/DB/TB 不清）",
+			"　1e10 CP → 保留级别提到 G（Ctn/DB/TB/G 不清）；按当前 CP 实时判定",
 			"",
 			"连续次数（初值 1）：连续重置获得 1×[CU2.1: A8D effPcs^0.75]；",
 			"　保留级别=Ctn(2)：本层累加，DB 及以上清回 1",
@@ -9045,6 +9052,16 @@ function ADI_ui_text_ctn() {
 		'</pre></div>'
 }
 
+// ---------------- Ctn 右侧：连续挑战 CC（骨架占位，内容待 YG）----------------
+function ADI_ui_text_cc() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+		[
+			"连续挑战（CC）：",
+			"内容待定，由 YG 后续给定。",
+		].join("\n") +
+		'</pre></div>'
+}
+
 // ---------------- 永恒 E ----------------
 function ADI_ui_text_e() {
 	return '<div class="side-note"><pre>' +
@@ -9055,6 +9072,22 @@ function ADI_ui_text_e() {
 		"永恒次数（初值 1）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
 		"升级 / 详细说明：内容待定，由 YG 后续给定" +
 		'</pre></div>'
+}
+
+// ---------------- E 右侧：永恒研究 ER / 永恒挑战 EC / 时间膨胀 Dlt（骨架占位）----------------
+function ADI_ui_text_er() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+		["永恒研究（ER）：", "内容待定，由 YG 后续给定。"].join("\n") + '</pre></div>'
+}
+
+function ADI_ui_text_ec() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+		["永恒挑战（EC）：", "内容待定，由 YG 后续给定。"].join("\n") + '</pre></div>'
+}
+
+function ADI_ui_text_dlt() {
+	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+		["时间膨胀（Dlt）：", "内容待定，由 YG 后续给定。"].join("\n") + '</pre></div>'
 }
 
 // ---------------- 树层 ----------------
@@ -10334,10 +10367,11 @@ addLayer("ic", {
 </script>
 <script>
 /* ==== js/layers/row3.js ==== */
-/* row3.js —— 树第 3 行：连续 Ctn
+/* row3.js —— 树第 3 行：连续 Ctn / 连续挑战 CC
  *
- * displayRow 1（新插入的一行）：position 0 连续 `ctn`
+ * displayRow 1：position 0 连续 `ctn` / position 1 连续挑战 `cc`（Ctn 右侧）
  * 树链：a(AM) → ctn(Ctn) → inf(I)；inf/rep/ic 已顺移到 displayRow 2。
+ * CC 为骨架占位层（YG 2026-12-02 指定「Ctn 右侧增加连续挑战」）：内容与公式待 YG 给定。
  *
  * type:"normal"：原生 prestige-button → doReset("ctn") → onPrestige（清 AM 层）→ addPoints（CP 入账）。
  * 主页重置按钮上方按 YG 要求只显示「你拥有[X]连续点数。」。
@@ -10350,7 +10384,7 @@ addLayer("ctn", {
 	row: 1,
 	displayRow: 1,
 	position: 0,
-	branches: ["inf"],  // AM → Ctn → I
+	branches: ["inf", "cc"],  // AM → Ctn → I；Ctn → CC（右侧挑战支线，纯视觉）
 	type: "normal",
 	tooltip: "连续",
 	resource: "CP",
@@ -10387,12 +10421,12 @@ addLayer("ctn", {
 	milestones: {
 		11: {
 			requirementDescription: "拥有 100 CP",
-			effectDescription: "Ctn 保留级别提高到 TB（Ctn / DB 重置不再清连续层）",
+			effectDescription: "Ctn 保留级别提高到 TB（Ctn / DB / TB 重置不清连续层）",
 			done() { return ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_1) },
 		},
 		12: {
 			requirementDescription: "拥有 1e10 CP",
-			effectDescription: "Ctn 保留级别提高到 G（Ctn / DB / TB 重置都不清连续层）",
+			effectDescription: "Ctn 保留级别提高到 G（Ctn / DB / TB / G 重置都不清连续层）",
 			done() { return ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_2) },
 		},
 	},
@@ -10450,6 +10484,37 @@ addLayer("ctn", {
 	},
 })
 
+// ---------------- 连续挑战 / Continuous Challenge / CC（骨架占位）----------------
+// YG 2026-12-02：Ctn 右侧增加一个 CC 层；挑战内容、目标、奖励待给定，先按 E 的占位方式搭骨架。
+// type:"none" 的树节点也自带 tooltip（否则引擎显示「0 undefined」）；与 Ctn 同为 NG2 显示。
+addLayer("cc", {
+	name: "连续挑战",
+	symbol: "CC",
+	color: "#5fb7c7",   // 比 Ctn 略深的青蓝
+	row: 1,
+	displayRow: 1,
+	position: 1,
+	type: "none",
+	tooltip: "连续挑战",
+
+	layerShown() { return ADI_ngMilestone2() },
+
+	startData() { return { unlocked: true } },
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					return '<div class="side-note">连续挑战（CC）<br>内容待定，由 YG 后续给定。</div>'
+				}],
+			],
+		},
+		"说明": {
+			content: [["display-text", function () { return ADI_ui_text_cc() }]],
+		},
+	},
+})
+
 // 四个 CD 的 buyable 定义（共用工厂，id 与常量索引 i=1..4 对应）
 function ADI_cdBuyableDef(i) {
 	return {
@@ -10475,13 +10540,14 @@ function ADI_cdBuyableDef(i) {
 </script>
 <script>
 /* ==== js/layers/row4.js ==== */
-/* row4.js —— 树第 4 行：永恒 E
+/* row4.js —— 树第 4 行：永恒 E / 永恒研究 ER / 永恒挑战 EC / 时间膨胀 Dlt
  *
- * displayRow 3：position 0 永恒 `e`。树链：… → I → E（inf.branches 加 "e"，见 row2.js）。
+ * displayRow 3：position 0 永恒 `e` / 1 永恒研究 `er` / 2 永恒挑战 `ec` / 3 时间膨胀 `dlt`。
+ * 树链：… → I → E（inf.branches 加 "e"，见 row2.js）；右侧三项为 E 的支线（YG 2026-12-02 指定）。
  * 重置级别 / 保留级别 = 7（高于 I=6），见 core-ng.js 的 ADI_RESET_LEVELS。
  *
  * EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 1）。
- * 升级 / 详细说明待 YG 给定。
+ * ER / EC / Dlt 为骨架占位层，内容与公式待 YG 给定。
  */
 addLayer("e", {
 	name: "永恒",
@@ -10490,7 +10556,7 @@ addLayer("e", {
 	row: 1,
 	displayRow: 3,
 	position: 0,
-	branches: [],       // E 是链顶，无下游分支
+	branches: ["er", "ec", "dlt"],   // E 是层级链顶；右侧三项为支线（纯视觉连线）
 	type: "normal",
 	tooltip: "永恒",
 	resource: "EP",
@@ -10539,6 +10605,38 @@ addLayer("e", {
 		},
 	},
 })
+
+// ---------------- E 右侧三层的骨架占位（YG 2026-12-02 指定）----------------
+// 三项都只搭骨架：type:"none" 自带 tooltip、NG2 显示、主页占位说明 + 说明页；公式/内容待 YG 给定。
+const ADI_E_SIDE_LAYERS = [
+	{ id: "er",  name: "永恒研究", symbol: "ER",  color: "#d59ac4", position: 1, text: ADI_ui_text_er },
+	{ id: "ec",  name: "永恒挑战", symbol: "EC",  color: "#c99ad6", position: 2, text: ADI_ui_text_ec },
+	{ id: "dlt", name: "时间膨胀", symbol: "Dlt", color: "#a89ad6", position: 3, text: ADI_ui_text_dlt },
+]
+for (const def of ADI_E_SIDE_LAYERS) {
+	addLayer(def.id, {
+		name: def.name,
+		symbol: def.symbol,
+		color: def.color,
+		row: 1,
+		displayRow: 3,
+		position: def.position,
+		type: "none",
+		tooltip: def.name,
+		layerShown() { return ADI_ngMilestone2() },
+		startData() { return { unlocked: true } },
+		tabFormat: {
+			"主页": {
+				content: [["display-text", function () {
+					return '<div class="side-note">' + def.name + '（' + def.symbol + '）<br>内容待定，由 YG 后续给定。</div>'
+				}]],
+			},
+			"说明": {
+				content: [["display-text", function () { return def.text() }]],
+			},
+		},
+	})
+}
 
 </script>
 <script>

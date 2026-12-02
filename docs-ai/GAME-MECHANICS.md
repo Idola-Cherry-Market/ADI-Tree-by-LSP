@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.15）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.16）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -67,15 +67,15 @@
 
 ## 3.1 连续 `ctn`（重置链 AD/Tkspd — DS — Ctn — DB — TB — G — I）
 
-- **显示条件**：`layerShown()` = NG2 达成（NG2 前隐藏）。**树链动态**：NG1 时 `a.branches = ["ch","inf"]`（AM 直连 I）；NG2 后改为 `["ch","ctn"]`，`ctn.branches = ["inf"]`（AM→Ctn→I）。Ctn 独占 `displayRow 1`，`inf`/`rep`/`ic` 顺移到 `displayRow 2`。
+- **显示条件**：`layerShown()` = NG2 达成（NG2 前隐藏）。**树链动态**：NG1 时 `a.branches = ["ch","inf"]`（AM 直连 I）；NG2 后改为 `["ch","ctn"]`，`ctn.branches = ["inf","cc"]`（AM→Ctn→I，Ctn 右侧支线 CC）。Ctn / CC 占 `displayRow 1`，`inf`/`rep`/`ic` 顺移到 `displayRow 2`。
 - **CP gain**：`CP = A8DeffPcs ^ (A8DeffPcs^0.5 + 0.1×(lg(10+AM))^0.5)`；门槛 `A8DeffPcs > 1`（`ADI_effPcs("a",24)`，effPcs 口径）。CP 由引擎入账保留。
 - **重置链（YG 2026-12-01 定）**：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。
-  - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng` / `pu` / `auto`(QoL) / `stat` 的重置级别与保留级别均为 **99**，不参与层级链。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 < R 的重置清除」。判定 `ADI_isResetBy(id, resetLevel) = resetLevel >= ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
-  - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；是否清 Ctn 层由保留级别框架判定（里程碑可达级别前一律清）。CP gain 由引擎 `addPoints` 在 onPrestige 之后入账。
+  - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng` / `pu` / `auto`(QoL) / `stat` 的重置级别与保留级别均为 **99**，不参与层级链。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 ≤ R 的重置清除」（**同级保留**，YG 2026-12-02）。判定 `ADI_isResetBy(id, resetLevel) = resetLevel > ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
+  - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；Ctn 层自身按保留级别框架判定（初始 Ctn(2) 同级不清——CP/CD/res/升级全部保留）。CP gain 由引擎 `addPoints` 在 onPrestige 之后累加到保留的 CP 上。
   - **DB / TB / G / I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_onInfPrestige`）按各自级别（3/4/5/6）判定是否清 Ctn。NG 重置遍历所有层，也含 Ctn。
 - **Ctn 保留级别里程碑**（YG 2026-12-02）：当前 CP **实时判定**，掉回门槛以下则回退。
-  - 100 CP → Ctn 保留级别提到 **TB(4)**：Ctn / DB 重置不再清连续层，TB 及以上才清。
-  - 1e10 CP → Ctn 保留级别提到 **G(5)**：Ctn / DB / TB 都不清，G 及以上才清。
+  - 100 CP → Ctn 保留级别提到 **TB(4)**：Ctn / DB / TB 都不清（同级保留），G 及以上才清。
+  - 1e10 CP → Ctn 保留级别提到 **G(5)**：Ctn / DB / TB / G 都不清（同级保留），只有 I 及以上清。
   - 保护范围是整个 Ctn 层（CP + CD 购买数 + 4 种资源 + 5 CBuyable + 10 CU + 连续次数），CP 可跨 Ctn 重置累积。
 - **连续次数**（`player.ctn.times`，初值 1）：参考无限次数，连续重置时获得，本次获得 = `1 × CU2.1效果`；**保留级别 = Ctn(2)**：本层重置时旧次数 + 本次收益累加，DB / TB / G / I / E / NG 重置清回初值 1。
 - **次数的保留级别**（YG 2026-12-02 定）：连续次数 = Ctn(2)、无限次数 = I(6)、永恒次数 = E(7)——三种次数的保留级别与所属层级相同，本层重置累加、更高级重置清除。框架条目 `ADI_RESET_LEVELS` 的 `ctnTimes`/`infTimes`/`eTimes`。
@@ -115,7 +115,8 @@
 ## 3.2 永恒 `e`
 
 - **重置级别 / 保留级别**：`E = 7`，高于 `I = 6`（YG 2026-12-02 定）。E 重置清 I 及以下所有游戏层（a / ctn / inf / rep / ic），保留侧栏 `stat`/`pu`/`ng`/`auto`（NG 点不清）。
-- **树链**：`… → I → E`（`inf.branches` 加 `"e"`）；E 独占 `displayRow 3` / position 0，是链顶无下游分支。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
+- **树链**：`… → I → E`（`inf.branches` 加 `"e"`）；E 在 `displayRow 3` / position 0，是层级链顶；`e.branches = ["er","ec","dlt"]` 连右侧三条支线（纯视觉）。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
+- **E 右侧三层（YG 2026-12-02 定）**：`displayRow 3` 的 position 1 / 2 / 3 依次为永恒研究 `er`（ER）、永恒挑战 `ec`（EC）、时间膨胀 `dlt`（Dlt）。均为 `type:"none"` 骨架占位层，NG2 显示；挑战内容、研究、膨胀的公式与效果待 YG 给定。
 - **资源**：永恒点 EP（`player.e.points`）。
 - **EP gain** = `9^(lg(IP)/300)`；门槛 `IP ≥ 1e308`。实现在 `core-eternity.js` / `row4.js`。
 - **永恒次数**（`player.e.times`，初值 1）：每次 E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 1。

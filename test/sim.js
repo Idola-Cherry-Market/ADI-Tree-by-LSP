@@ -1987,7 +1987,7 @@ if (gameLayers.length === 0) {
     fails.push("买 CD1 应扣 CP = 当前价格");
   }
   // 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I（YG 2026-12-01 定）
-  // Ctn 重置：清 DS 及之前（AD/Tkspd/DS + 反物质），保留 DB/TB/G；清自己 CD+res，CP 保留入账
+  // Ctn 重置：清 DS 及之前（AD/Tkspd/DS + 反物质），保留 DB/TB/G；同级保留——自己的 CP/CD/res/升级都不清
   p.inf.points = new Decimal("1e50");
   p.a.buyables[11] = new Decimal(3);
   p.a.buyables[31] = new Decimal(3);
@@ -1997,6 +1997,7 @@ if (gameLayers.length === 0) {
   p.a.buyables[33] = new Decimal(6);   // G
   p.ctn["res1"] = new Decimal("1e9");
   p.ctn.points = new Decimal(50);   // 未达 100 CP 里程碑 → Ctn 保留级别 = 2
+  p.ctn.upgrades = [11];            // 同级保留：CU 升级不该被 Ctn 重置清掉
   sandbox.ADI_onCtnPrestige();
   if (!p.points.eq(0)) fails.push("Ctn 重置后反物质应归 0");
   if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.dsMult.eq(1)) {
@@ -2005,8 +2006,10 @@ if (gameLayers.length === 0) {
   if (!p.a.buyables[32].eq(2) || !p.a.buyables[34].eq(4) || !p.a.buyables[33].eq(6)) {
     fails.push("Ctn 重置不该清 DB/TB/G（Ctn 在 DB 之下）");
   }
-  if (!sandbox.ADI_ctnPoints().eq(0)) fails.push("Ctn 重置应清 CP（本次 gain 由引擎随后入账）");
-  if (!p.ctn.buyables[11].eq(0) || !p.ctn.res1.eq(0)) fails.push("Ctn 重置应清 CD 购买数与 4 种资源");
+  // YG 2026-12-02 同级保留：Ctn 重置(2) 不清 Ctn 自己的 CP/CD/res/升级
+  if (!sandbox.ADI_ctnPoints().eq(50)) fails.push("Ctn 重置应保留 CP 50，实为 " + sandbox.ADI_ctnPoints().toString());
+  if (!p.ctn.buyables[11].eq(3) || !p.ctn.res1.eq("1e9")) fails.push("Ctn 重置应保留 CD 购买数与 4 种资源");
+  if (p.ctn.upgrades.indexOf(11) < 0) fails.push("Ctn 重置应保留自己的升级（CU）");
   if (!sandbox.ADI_infPoints().eq("1e50")) fails.push("Ctn 重置不该清 IP");
   // 连续次数保留级别=Ctn(2)：本层重置累加（旧+1），DB 及以上重置清回初值 1
   p.ctn.times = new Decimal(7); p.ctn.upgrades = [];   // CU2.1 未买 → gain=1
@@ -2015,7 +2018,9 @@ if (gameLayers.length === 0) {
   sandbox.ADI_doDBReset();
   if (!sandbox.ADI_ctnTimes().eq(1)) fails.push("DB 重置应清连续次数回初值 1，实为 " + sandbox.ADI_ctnTimes().toString());
   p.ctn.times = new Decimal(1);
-  // 通用保留级别框架：初始所有层级/机制的保留级别 = 重置级别；resetLevel >= keepLevel 才清
+  // 通用保留级别框架：初始所有层级/机制的保留级别 = 重置级别；YG「同级保留」→ resetLevel > keepLevel 才清
+  if (sandbox.ADI_isResetBy("db", 3) !== false || sandbox.ADI_isResetBy("ctn", 2) !== false ||
+      sandbox.ADI_isResetBy("ctn", 3) !== true) fails.push("同级判定应严格 >：同级不清、更高层才清");
   if (sandbox.ADI_baseKeepLevel("ctn") !== 2 || sandbox.ADI_baseKeepLevel("db") !== 3 ||
       sandbox.ADI_baseKeepLevel("tb") !== 4 || sandbox.ADI_baseKeepLevel("g") !== 5 ||
       sandbox.ADI_baseKeepLevel("i") !== 6 || sandbox.ADI_baseKeepLevel("ad") !== 0 ||
@@ -2052,7 +2057,7 @@ if (gameLayers.length === 0) {
   if (sandbox.ADI_keepLevel("ctn") !== 4) fails.push("100 CP 时 Ctn 保留级别应为 TB(4)，实为 " + sandbox.ADI_keepLevel("ctn"));
   seedCtn(100); sandbox.ADI_onCtnPrestige(); ctnKept("Ctn");
   seedCtn(100); sandbox.ADI_doDBReset(); ctnKept("DB");
-  seedCtn(100); sandbox.ADI_doTBReset(); ctnCleared("TB");
+  seedCtn(100); sandbox.ADI_doTBReset(); ctnKept("TB");   // 同级保留：保留级别 TB(4)，TB 重置也不清
   seedCtn(100); sandbox.ADI_doGalaxyReset(); ctnCleared("G");
   // 里程碑 2：1e10 CP → Ctn 保留级别提到 G(5)，Ctn/DB/TB 不清、G/I 清
   seedCtn("1e10");
@@ -2060,7 +2065,7 @@ if (gameLayers.length === 0) {
   seedCtn("1e10"); sandbox.ADI_onCtnPrestige(); ctnKept("Ctn");
   seedCtn("1e10"); sandbox.ADI_doDBReset(); ctnKept("DB");
   seedCtn("1e10"); sandbox.ADI_doTBReset(); ctnKept("TB");
-  seedCtn("1e10"); sandbox.ADI_doGalaxyReset(); ctnCleared("G");
+  seedCtn("1e10"); sandbox.ADI_doGalaxyReset(); ctnKept("G");   // 同级保留：保留级别 G(5)，G 重置也不清
   seedCtn("1e10"); p.points = new Decimal("1.79e308"); sandbox.ADI_doInfReset(); ctnCleared("I");   // I=6 高于 G 级保留
   // 当前 CP 实时判定：掉回门槛以下保留级别回退
   seedCtn(50);
@@ -2149,6 +2154,24 @@ if (gameLayers.length === 0) {
 
   // 永恒 E：层已注册、级别 7 > I 的 6、EP gain = 9^(lg(IP)/300)、门槛 IP≥1e308、永恒次数
   if (!layers.e) fails.push("永恒层 e 未注册");
+  // YG 2026-12-02：Ctn 右侧 CC；E 右侧 ER / EC / Dlt（骨架占位，位置与显示条件固定）
+  const sideNodes = [
+    { id: "cc",  name: "连续挑战", symbol: "CC",  displayRow: 1, position: 1 },
+    { id: "er",  name: "永恒研究", symbol: "ER",  displayRow: 3, position: 1 },
+    { id: "ec",  name: "永恒挑战", symbol: "EC",  displayRow: 3, position: 2 },
+    { id: "dlt", name: "时间膨胀", symbol: "Dlt", displayRow: 3, position: 3 },
+  ];
+  for (const n of sideNodes) {
+    const def = layers[n.id];
+    if (!def) { fails.push("层 " + n.id + " 未注册"); continue; }
+    if (def.name !== n.name || def.symbol !== n.symbol) fails.push(n.id + " 显示名/符号不符");
+    if (def.displayRow !== n.displayRow || def.position !== n.position) {
+      fails.push(n.id + " 树位置应为 displayRow " + n.displayRow + " / position " + n.position);
+    }
+    if ((def.type || "none") !== "none" || !def.tooltip) fails.push(n.id + " 应为自带 tooltip 的占位层");
+  }
+  if ((layers.ctn.branches || []).indexOf("cc") < 0) fails.push("ctn.branches 应含 cc（右侧支线）");
+  if ((layers.e.branches || []).join(",") !== "er,ec,dlt") fails.push("e.branches 应为 er,ec,dlt");
   if (sandbox.ADI_baseKeepLevel("e") !== 7 || sandbox.ADI_keepLevel("e") !== 7) fails.push("E 保留级别应为 7");
   if (sandbox.ADI_baseKeepLevel("eTimes") !== 7 || sandbox.ADI_baseKeepLevel("ctnTimes") !== 2 ||
       sandbox.ADI_baseKeepLevel("infTimes") !== 6) fails.push("三种次数的保留级别应等于所属层级 2/6/7");

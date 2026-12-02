@@ -1,7 +1,8 @@
-/* row3.js —— 树第 3 行：连续 Ctn
+/* row3.js —— 树第 3 行：连续 Ctn / 连续挑战 CC
  *
- * displayRow 1（新插入的一行）：position 0 连续 `ctn`
+ * displayRow 1：position 0 连续 `ctn` / position 1 连续挑战 `cc`（Ctn 右侧）
  * 树链：a(AM) → ctn(Ctn) → inf(I)；inf/rep/ic 已顺移到 displayRow 2。
+ * CC 为骨架占位层（YG 2026-12-02 指定「Ctn 右侧增加连续挑战」）：内容与公式待 YG 给定。
  *
  * type:"normal"：原生 prestige-button → doReset("ctn") → onPrestige（清 AM 层）→ addPoints（CP 入账）。
  * 主页重置按钮上方按 YG 要求只显示「你拥有[X]连续点数。」。
@@ -14,7 +15,7 @@ addLayer("ctn", {
 	row: 1,
 	displayRow: 1,
 	position: 0,
-	branches: ["inf"],  // AM → Ctn → I
+	branches: ["inf", "cc"],  // AM → Ctn → I；Ctn → CC（右侧挑战支线，纯视觉）
 	type: "normal",
 	tooltip: "连续",
 	resource: "CP",
@@ -51,12 +52,12 @@ addLayer("ctn", {
 	milestones: {
 		11: {
 			requirementDescription: "拥有 100 CP",
-			effectDescription: "Ctn 保留级别提高到 TB（Ctn / DB 重置不再清连续层）",
+			effectDescription: "Ctn 保留级别提高到 TB（Ctn / DB / TB 重置不清连续层）",
 			done() { return ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_1) },
 		},
 		12: {
 			requirementDescription: "拥有 1e10 CP",
-			effectDescription: "Ctn 保留级别提高到 G（Ctn / DB / TB 重置都不清连续层）",
+			effectDescription: "Ctn 保留级别提高到 G（Ctn / DB / TB / G 重置都不清连续层）",
 			done() { return ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_2) },
 		},
 	},
@@ -110,6 +111,37 @@ addLayer("ctn", {
 		},
 		"说明": {
 			content: [["display-text", function () { return ADI_ui_text_ctn() }]],
+		},
+	},
+})
+
+// ---------------- 连续挑战 / Continuous Challenge / CC（骨架占位）----------------
+// YG 2026-12-02：Ctn 右侧增加一个 CC 层；挑战内容、目标、奖励待给定，先按 E 的占位方式搭骨架。
+// type:"none" 的树节点也自带 tooltip（否则引擎显示「0 undefined」）；与 Ctn 同为 NG2 显示。
+addLayer("cc", {
+	name: "连续挑战",
+	symbol: "CC",
+	color: "#5fb7c7",   // 比 Ctn 略深的青蓝
+	row: 1,
+	displayRow: 1,
+	position: 1,
+	type: "none",
+	tooltip: "连续挑战",
+
+	layerShown() { return ADI_ngMilestone2() },
+
+	startData() { return { unlocked: true } },
+
+	tabFormat: {
+		"主页": {
+			content: [
+				["display-text", function () {
+					return '<div class="side-note">连续挑战（CC）<br>内容待定，由 YG 后续给定。</div>'
+				}],
+			],
+		},
+		"说明": {
+			content: [["display-text", function () { return ADI_ui_text_cc() }]],
 		},
 	},
 })
