@@ -54,12 +54,14 @@ function ADI_canCtn() {
 	return ADI_effPcs("a", 24).gt(1)
 }
 
-// 清 Ctn 层内容（CP / 4 个 CD 购买数 / 4 种资源）。
-// keepPoints 是历史参数：当前所有调用方都不保留 CP，一律全清（Ctn 自己的 CP gain 由引擎随后 addPoints 入账）。
-// 引擎 layerDataReset 会把 startData 全部复原，正好把 res1..4 归零；CD 购买数也被清成 0。
-function ADI_resetCtnContent(keepPoints) {
+// 按重置级别清 Ctn 层内容（CP / 4 个 CD 购买数 / 4 种资源 / 新增占位升级）。
+// resetLevel = 本次重置的级别（Ctn=2 / DB=3 / TB=4 / G=5 / I=6）。
+// 通用框架 ADI_isResetBy("ctn", resetLevel)：当前 CP 若已达里程碑提升 Ctn 保留级别，本次重置不够高就整层跳过。
+// 引擎 layerDataReset 把 startData 全部复原（res1..4、CD 购买数、占位升级都归零）；CP 随后由引擎 addPoints 入账本次 gain。
+function ADI_resetCtnContent(resetLevel) {
 	if (!player.ctn) return
-	layerDataReset("ctn", keepPoints ? ["points"] : [])
+	if (!ADI_isResetBy("ctn", resetLevel)) return
+	layerDataReset("ctn", [])
 	updateBuyableTemp("ctn")
 }
 
@@ -73,7 +75,7 @@ function ADI_onCtnPrestige() {
 	ADI_resetInfTimer()             // 先记录本次时长 / 峰值，再清 a 层
 	// 复用 DB 的 a 层重置范围：保留 DB(32)/TB(34)/G(33)，清维度/Tkspd/DS/反物质；
 	// 第三参不传 → ADI_resetLayerA 末尾连带清 Ctn 全部（CP+CD+res）；CP 随后由引擎 addPoints 入账本次 gain
-	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], false)
+	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], false, 2)   // 重置级别 Ctn=2
 	if (player.a) player.a.lastBuy = 0   // C3C：下次购买从 0.1% 起算
 }
 
@@ -170,4 +172,57 @@ function ADI_buyMaxCd(i) {
 		updateBuyableTemp("ctn")
 		n++
 	}
+}
+
+// @@ [20] 连续层占位升级 CBuyable / CU（YG 2026-12-02）@@
+// 5 个 CBuyable + 10 个 CU，价格与效果**待定**（YG 明确定）：全部灰显、显示「内容待定」，
+// 不引入任何编造数值。每组消耗资源：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。
+// 组1 的 Buyable + 2 CU 放在重置按钮下方 / CD 上方；组2-5 的各自放在对应 CD 按钮下方。
+const ADI_CBUY_ID_BASE = 21        // CBuyable1.1..5.1 → buyable id 21..25
+const ADI_CU_ID_BASE = 11          // CU1.1..5.2 → upgrade id 11..20（每组 2 个）
+const ADI_PLACEHOLDER_COST = new Decimal("1e999")   // 占位成本：仅供显示，canAfford 恒 false
+
+// 组号 i=1..5 对应的消耗资源名（组1=CP，组2-5 = CD1-4 产出）
+function ADI_cGroupResource(i) {
+	return i === 1 ? "CP" : ADI_CD_INFO[i - 2].resource
+}
+
+// 占位 CBuyable 定义（buyable id = 20+i）
+function ADI_cBuyablePlaceholder(i) {
+	return {
+		title: "CBuyable" + i + ".1",
+		tooltip: function () { return "消耗 " + ADI_cGroupResource(i) + "；内容待定" },
+		cost: function () { return ADI_PLACEHOLDER_COST },
+		canAfford: function () { return false },
+		buy: function () {},
+		style: { width: "150px", fontSize: "12px", margin: "0 10px" },
+		display: function () { return "内容待定\n消耗 " + ADI_cGroupResource(i) },
+	}
+}
+
+// 占位 CU 定义（upgrade id = 9+2*i+j，j=1/2）
+function ADI_cuPlaceholder(i, j) {
+	return {
+		title: "CU" + i + "." + j,
+		description: function () { return "内容待定（消耗 " + ADI_cGroupResource(i) + "）" },
+		tooltip: function () { return "消耗 " + ADI_cGroupResource(i) + "；内容待定" },
+		cost: function () { return ADI_PLACEHOLDER_COST },
+		currencyDisplayName: ADI_cGroupResource(i),
+		canAfford: function () { return false },
+		style: { width: "150px", fontSize: "12px", minHeight: "54px" },
+	}
+}
+
+// 生成 5 个 CBuyable 与 10 个 CU 的对象（供 row3.js 展开进层定义）
+function ADI_cBuyables() {
+	const out = {}
+	for (let i = 1; i <= 5; i++) out[ADI_CBUY_ID_BASE + i - 1] = ADI_cBuyablePlaceholder(i)
+	return out
+}
+function ADI_cuUpgrades() {
+	const out = {}
+	for (let i = 1; i <= 5; i++) {
+		for (let j = 1; j <= 2; j++) out[ADI_CU_ID_BASE + 2 * (i - 1) + j - 1] = ADI_cuPlaceholder(i, j)
+	}
+	return out
 }

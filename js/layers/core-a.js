@@ -1002,11 +1002,10 @@ function ADI_aBuyableIds() {
 }
 
 // a 层重置（DB / 星系 / TB / Ctn 共用）。keepBuyableIds = 要保留次数的 buyable id（1–3 个）。
-// keepCtnPoints：历史参数，当前所有调用方（DB/TB/G/Ctn）都不传 → 一律连带清 Ctn 全部（CP+CD+res）；
-// Ctn 的 CP 收益由引擎 doReset 在 onPrestige 之后 addPoints 入账，不靠这里保留。
+// resetLevel = 本次重置级别（Ctn=2 / DB=3 / TB=4 / G=5），传给 ADI_resetCtnContent 由保留级别框架判定是否清 Ctn。
 // 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I：高层重置清低层所有内容。
 // 用引擎原生 layerDataReset 复用旧 buyables 对象（快路径，避免 layOver 深拷贝），再逐个清零不在 keep 里的 id。
-function ADI_resetLayerA(keepBuyableIds, keepAM, keepCtnPoints) {
+function ADI_resetLayerA(keepBuyableIds, keepAM, resetLevel) {
 	// keep milestones / infTimer / peakDimBoost：C3B 的「本次无限秒数」与 C13B 的「本次无限 DB 峰值」跨普通重置保留；
 	//   只有无限重置 / 挑战进出走 ADI_resetInfTimer() 才清零
 	// keep buyables：复用旧对象（引擎快路径），下面只清零本次重置范围内的 id
@@ -1020,7 +1019,7 @@ function ADI_resetLayerA(keepBuyableIds, keepAM, keepCtnPoints) {
 
 	if (!keepAM) player.points = new Decimal(0)
 	updateBuyableTemp("a")
-	if (typeof ADI_resetCtnContent === "function") ADI_resetCtnContent(keepCtnPoints === true)
+	if (typeof ADI_resetCtnContent === "function") ADI_resetCtnContent(resetLevel)
 }
 
 // DB 的重置范围：所有维度 + Tkspd + 反物质 + DSMult
@@ -1030,7 +1029,7 @@ function ADI_doDBReset() {
 	const dbNow = ADI_pcs("a", ADI_DB_BUYABLE_ID)
 	if (player.a && dbNow.gt(player.a.peakDimBoost || 0)) player.a.peakDimBoost = dbNow
 	// DB 不重置 TB：TB 次数随 DB / G 一起保留
-	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], ADI_chDone(10))   // C10B：只 DB 保留 AM
+	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], ADI_chDone(10), 3)   // C10B：只 DB 保留 AM；重置级别 DB=3
 }
 
 // 买一次 DB：扣 A8D → DB 购买次数 +1（→ DBMult）→ 重置所有维度 / Tkspd / 反物质 / DSMult
@@ -1154,7 +1153,7 @@ function ADI_canBuyG() {
 // 星系的重置范围：所有维度 + Tkspd + DS + DB + 反物质
 // 保留：星系自己的次数（33）、献祭次数（dsCount）
 function ADI_doGalaxyReset() {
-	ADI_resetLayerA([ADI_G_BUYABLE_ID])
+	ADI_resetLayerA([ADI_G_BUYABLE_ID], undefined, 5)   // 重置级别 G=5
 }
 
 // 买一次星系：扣 A8D → 星系次数 +1 → 重置维度 / Tkspd / DS / DB / **TB**（反物质与星系次数保留）
@@ -1299,7 +1298,7 @@ function ADI_doTBReset() {
 	const keep = [ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID]
 	if (ADI_chDone(12)) keep.push(ADI_DB_BUYABLE_ID)
 	// inf 层里程碑 12：TB 购买数达到 30 后，TB 重置保留反物质数量（与 C12B 保留 DB 可叠加）
-	ADI_resetLayerA(keep, ADI_tbKeepAM())
+	ADI_resetLayerA(keep, ADI_tbKeepAM(), 4)   // 重置级别 TB=4
 }
 
 

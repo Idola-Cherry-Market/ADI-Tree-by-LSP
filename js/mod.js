@@ -37,11 +37,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.10",
+	num: "0.2.11",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.11</h3><br>
+	建立通用重置级别/保留级别框架（AD0—DS1—Ctn2—DB3—TB4—G5—I6，初始保留级别=重置级别）；新增 Ctn 两个保留级别里程碑（100 CP→TB、1e10 CP→G，当前 CP 实时判定，保护整个连续层）；Ctn 加 5 个 CBuyable + 10 个 CU 占位（价格/效果待定，按指定布局分组摆放）。<br><br>
 	<h3>v0.2.10</h3><br>
 	Nerf2.3 扩展到 A0D（最终倍率同样 ^(1/(1+0.1×NG点))）；sim 写法自检放宽为放行任意对最终结果的 v.pow(...)。<br><br>
 	<h3>v0.2.9</h3><br>

@@ -38,6 +38,8 @@
 - **NG 术语**：NG0 = 0 NG 点；NG1 = 1 NG 点且 NG 里程碑 1 达成；NG2 = 2 NG 点且 NG 里程碑 2 达成。
 - **NG 里程碑**（NG Milestone）：1 NG 点与 2 NG 点两项，文本相同「解锁很多新的内容」；NG1 实际解锁 `inf`/`rep`/`ic` 显示、Nerf1.1 + Nerf1.2 + Nerf1.3 生效、PU1.1 / PU1.2 显示；NG2 解锁 Nerf2.1 / Nerf2.2 / Nerf2.3，同时 Nerf1.3 失效。
 - **A0D**（第 0 反物质维度）：PU1.1 解锁；数量存 `player.a.prod0`（≥1）；自产 = `数量^0.5 × 全体倍率^0.5`，不吃 Tickspeed；其数量乘进 Tickspeed 倍率。
+- **重置级别 / 保留级别**（Reset Level / Keep Level）：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6`。各层级/机制初始保留级别 = 自己的重置级别；保留级别 R 表示不会被重置级别 < R 的重置清除。判定 `ADI_isResetBy(id, resetLevel) = resetLevel >= ADI_keepLevel(id)`。Ctn 保留级别可被两个里程碑实时提升（100 CP → TB(4)，1e10 CP → G(5)，按当前 CP 判定）。
+- **Ctn 占位升级**：5 个 CBuyable（1.1–5.1）+ 10 个 CU（1.1/1.2 … 5.1/5.2），价格/效果待定、暂不可购买；消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。
 
 | 中文名 | 英文名 | 简称 | 层 | 清什么（口径级） | 收益 / 花费 |
 |---|---|---|---|---|---|
