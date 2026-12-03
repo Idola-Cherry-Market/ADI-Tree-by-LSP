@@ -2204,7 +2204,7 @@ if (gameLayers.length === 0) {
     else if (!String(u.effectDisplay())) fails.push("CU" + uId + " 当前效果为空");
   }
   // CU 固定价格表
-  const cuCosts = {11:100,12:1e6,13:100,14:"1e24",15:141,16:"1.414e21",17:271,18:"2.718e42",19:314,20:"1e45"};
+  const cuCosts = {11:100,12:1e6,13:100,14:"1e24",15:141,16:"1.414e21",17:271,18:"2.718e28",19:314,20:"1e34"};
   for (const id in cuCosts) {
     if (!cUpgrades[id] || !cUpgrades[id].cost.eq(cuCosts[id])) fails.push("CU" + id + " 价格不符");
   }
