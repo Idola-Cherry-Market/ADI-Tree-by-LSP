@@ -96,6 +96,9 @@ function updateTemp() {
 	if (tmp === undefined)
 		setupTemp()
 
+	// Continuum / CC1 的反解缓存按 tick 失效（引擎每帧都会走这里）
+	if (typeof ADI_continuumClearCache === "function") ADI_continuumClearCache()
+
 	updateTempData(layers, tmp, funcs)
 
 	for (layer in layers){

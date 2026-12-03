@@ -1986,7 +1986,7 @@ if (gameLayers.length === 0) {
   }
   // 4 CD 常量：价格 = start×base^pcs×scale^((pcs/7)^2)，效果 = mult^effPcs，产量 = amt×效果
   const cdMult = [new Decimal(1.25), new Decimal(2).sqrt(), new Decimal(1).exp(), new Decimal(Math.PI)];
-  const cdStart = [1, 128, 5000, 1e7], cdBase = [64, 1250, 25000, 1e7], cdScale = [5, 9, 36, 100];
+  const cdStart = [1, 128, 5000, 2e5], cdBase = [25, 300, 2560, 2e5], cdScale = [5, 9, 36, 100];
   p.ctn.points = new Decimal("1e300");
   for (let i = 1; i <= 4; i++) {
     const id = sandbox.ADI_cdBuyableId(i);
@@ -2006,7 +2006,7 @@ if (gameLayers.length === 0) {
   p.ctn.points = new Decimal("1e300");
   sandbox.ADI_buyCd(1);
   if (!sandbox.ADI_pcs("ctn", 11).eq(3)) fails.push("买 CD1 后 pcs 应为 3（原 2+1）");
-  if (!sandbox.ADI_ctnPoints().eq(new Decimal("1e300").sub(new Decimal(1).times(64).times(Math.pow(2, Math.pow(3/7,2)))))) {
+  if (!sandbox.ADI_ctnPoints().eq(new Decimal("1e300").sub(new Decimal(1).times(25).times(Math.pow(2, Math.pow(3/7,2)))))) {
     fails.push("买 CD1 应扣 CP = 当前价格");
   }
   // 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I（YG 2026-12-01 定）
@@ -2150,7 +2150,7 @@ if (gameLayers.length === 0) {
     else if (!String(u.effectDisplay())) fails.push("CU" + uId + " 当前效果为空");
   }
   // CU 固定价格表
-  const cuCosts = {11:100,12:1e6,13:500,14:"1e16",15:141,16:"1.414e14",17:2718,18:"2.718e28",19:1e6,20:"1e30"};
+  const cuCosts = {11:100,12:1e6,13:500,14:"1e16",15:141,16:"1.414e14",17:271,18:"2.718e28",19:1e6,20:"1e30"};
   for (const id in cuCosts) {
     if (!cUpgrades[id] || !cUpgrades[id].cost.eq(cuCosts[id])) fails.push("CU" + id + " 价格不符");
   }
@@ -2259,6 +2259,7 @@ if (gameLayers.length === 0) {
 
   // ⑲ 连续挑战 CC1–CC5：元数据 / 保留级别 / 挑战中限制 / 完成奖励
   {
+    sandbox.ADI_continuumClearCache()
     if (sandbox.ADI_ccId(1) !== 11 || sandbox.ADI_ccId(5) !== 22) fails.push("CC id 表应为 11/12/13/21/22");
     if (!sandbox.ADI_ccGoal(5).eq(500)) fails.push("CC5 目标应为 500 个 A8D");
     if (Object.keys(layers.cc.challenges).length !== 5) fails.push("CC 应有 5 个挑战");
@@ -2292,7 +2293,7 @@ if (gameLayers.length === 0) {
 
     p.cc.activeChallenge = 11;
     if (!sandbox.ADI_cc(1)) fails.push("CC1 进行中判定失败");
-    if (!sandbox.ADI_effPcs("a", 11).sub(a1EffBase.sqrt()).abs().lt(1e-8)) fails.push("CC1C：AD effPcs 应 ^0.5");
+    if (!sandbox.ADI_effPcs("a", 11).sub(a1EffBase.pow(0.6)).abs().lt(1e-8)) fails.push("CC1C：AD effPcs 应 ^0.6");
     if (!sandbox.ADI_A1Dcost().eq(a1Base)) fails.push("CC1C：价格不应改变");
     p.cc.activeChallenge = null;
 

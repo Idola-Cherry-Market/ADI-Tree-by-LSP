@@ -123,13 +123,13 @@ const ADI_CTN_BUYMAX_LIMIT = 2000
 // 四组常量（顺序 CD1..CD4）；资源名：Continum / Square / exponent / circle
 const ADI_CD_INFO = [
 	{ name: "CD1 虚数 i",     resource: "Continum", multpP: new Decimal(1.25),
-	  start: new Decimal(1),    base: new Decimal(64),    scale: new Decimal(5) },
+	  start: new Decimal(1),    base: new Decimal(25),    scale: new Decimal(5) },
 	{ name: "CD2 根号 2",     resource: "Square",    multpP: new Decimal(2).sqrt(),
-	  start: new Decimal(128),  base: new Decimal(1250),  scale: new Decimal(9) },
+	  start: new Decimal(128),  base: new Decimal(300),   scale: new Decimal(9) },
 	{ name: "CD3 自然对数 e", resource: "exponent", multpP: new Decimal(1).exp(),
-	  start: new Decimal(5000), base: new Decimal(25000), scale: new Decimal(36) },
+	  start: new Decimal(5000), base: new Decimal(2560),  scale: new Decimal(36) },
 	{ name: "CD4 圆周率 π",   resource: "circle",    multpP: new Decimal(Math.PI),
-	  start: new Decimal(1e7),  base: new Decimal(1e7),   scale: new Decimal(100) },
+	  start: new Decimal(2e5),  base: new Decimal(2e5),   scale: new Decimal(100) },
 ]
 
 function ADI_cdBuyableId(i) { return ADI_CD_BUYABLE_BASE + i - 1 }
@@ -336,7 +336,7 @@ const ADI_CU_COSTS = {
 	14: new Decimal("1e16"),     // CU2.2：Continum
 	15: new Decimal(141),        // CU3.1：Square
 	16: new Decimal("1.414e14"), // CU3.2：Square
-	17: new Decimal(2718),       // CU4.1：exponent
+	17: new Decimal(271),        // CU4.1：exponent
 	18: new Decimal("2.718e28"), // CU4.2：exponent
 	19: new Decimal(1e6),        // CU5.1：circle
 	20: new Decimal("1e30"),     // CU5.2：circle
