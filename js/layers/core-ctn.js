@@ -332,13 +332,13 @@ function ADI_cBuyable(i) {
 const ADI_CU_COSTS = {
 	11: new Decimal(100),        // CU1.1：CP
 	12: new Decimal(1e6),        // CU1.2：CP
-	13: new Decimal(500),        // CU2.1：Continum
+	13: new Decimal(100),        // CU2.1：Continum
 	14: new Decimal("1e16"),     // CU2.2：Continum
 	15: new Decimal(141),        // CU3.1：Square
 	16: new Decimal("1.414e14"), // CU3.2：Square
 	17: new Decimal(271),        // CU4.1：exponent
 	18: new Decimal("2.718e28"), // CU4.2：exponent
-	19: new Decimal(1e6),        // CU5.1：circle
+	19: new Decimal(314),        // CU5.1：circle
 	20: new Decimal("1e30"),     // CU5.2：circle
 }
 

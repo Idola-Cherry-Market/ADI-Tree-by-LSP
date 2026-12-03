@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.34）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.35）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -90,7 +90,7 @@
   | CU1.1 | 连续点获取 `×(1+0.2×连续次数)^4` | 100 CP |
   | CU1.2 | 连续点获取 `×1.1^(5个CBuyable的effPcs总和)` | 1e6 CP |
   | CtnB2.1 | ADMult `×(lg(20+Continum))^effPcs` | `10^costpcs × 5^((costpcs/4)²)` |
-  | CU2.1 | 连续次数获取 `×A8DeffPcs^0.75` | 500 Continum |
+  | CU2.1 | 连续次数获取 `×A8DeffPcs^0.75` | 100 Continum |
   | CU2.2 | TB 第二效果系数 `+4` | 1e16 Continum |
   | CtnB3.1 | Tickspeed MultpP `+0.003×effPcs` | `125^(costpcs^1.25)` |
   | CU3.1 | Tickspeed Basecost `÷32` | 141 Square |
@@ -99,7 +99,7 @@
   | CU4.1 | ADcost 最终值 `^0.98` | 271 exponent |
   | CU4.2 | 复制能力 `+(lg(100+Exponent))^0.75` | 2.718e28 exponent |
   | CtnB5.1 | IP gain `×Exponent^(0.2×effPcs)`（与 4.1 交换） | `125^costpcs × 16^(costpcs²)` |
-  | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.6` | 1e6 circle |
+  | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.6` | 314 circle |
   | CU5.2 | 星系第二效果底数 `+0.002` | 1e30 circle |
 
   - 其中 `effPcs` 均未买 CBuyable 时中性（CtnB1.1 加值 0、CtnB2.1/5.1 倍率 1）；CU5.1 的指数改在 CP gain 的 `a8^0.5 → a8^0.6`；CtnB2.1 的 `lg` = log10（YG 明确）。
