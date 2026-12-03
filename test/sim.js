@@ -2257,6 +2257,31 @@ if (gameLayers.length === 0) {
   p.ctn.points = new Decimal(0);
   for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
 
+  // ⑳ 时间维度 / 时间碎片 / 6×6 时间研究表
+  {
+    const snapShards = p.e.shards, snapTs = p.a.buyables[31], snapTT = p.er.points;
+    const snapEbuy = {};
+    for (const k in p.e.buyables) snapEbuy[k] = p.e.buyables[k];
+    if (!sandbox.ADI_timeShards().eq(0)) fails.push("时间碎片初值应为 0");
+    if (!sandbox.ADI_tsShardEffPcs().eq(0)) fails.push("0 碎片时 Tickspeed 不该吃到加成");
+    p.e.shards = new Decimal(90);
+    const want = new Decimal(2).pow(0.85);
+    if (!sandbox.ADI_tsShardEffPcs().sub(want).abs().lt(1e-9)) fails.push("碎片加成应为 (lg(10+TS))^0.85");
+    p.a.buyables[31] = new Decimal(0);
+    if (!sandbox.ADI_effPcs("a", 31).sub(want).abs().lt(1e-9)) fails.push("Ts 效果 pcs 应加碎片加成");
+    p.e.buyables[11] = new Decimal(2);
+    const before = sandbox.ADI_timeShards();
+    sandbox.ADI_tdProduce(3);
+    if (!sandbox.ADI_timeShards().sub(before).sub(6).abs().lt(1e-9)) fails.push("TD1 两级 3 秒应产 6 碎片（占位系数）");
+    const trs = layers.er.upgrades;
+    const trIds = Object.keys(trs).filter(function (k) { return !isNaN(k) });
+    if (trIds.length !== 36) fails.push("时间研究表应为 6×6=36 项，实为 " + trIds.length);
+    for (const id of [11, 16, 21, 66]) if (!trs[id]) fails.push("时间研究缺节点 " + id);
+    if (trs[11].canAfford !== false) fails.push("时间研究参数待定，当前应不可购买");
+    p.e.shards = snapShards; p.er.points = snapTT; p.a.buyables[31] = snapTs;
+    for (const k in snapEbuy) p.e.buyables[k] = snapEbuy[k];
+  }
+
   // ⑲ 连续挑战 CC1–CC5：元数据 / 保留级别 / 挑战中限制 / 完成奖励
   {
     sandbox.ADI_continuumClearCache()

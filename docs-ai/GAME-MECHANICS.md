@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.26）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.27）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -129,9 +129,12 @@
 - **重置级别 / 保留级别**：`E = 7`，高于 `I = 6`（YG 2026-12-02 定）。E 重置按 `ADI_isResetBy(id,7)` 清保留级别 < 7 的层（a / ctn / cc / inf / rep / ic / ch），保留侧栏 `stat`/`pu`/`ng`/`auto`、`e` 自身与同级支线 `er`/`ec`/`dlt`（NG 点不清）。
 - **树链**：`… → I → E`（`inf.branches` 加 `"e"`）；E 在 `displayRow 3` / position 0，是层级链顶；`e.branches = ["er","ec","dlt"]` 连右侧三条支线（纯视觉）。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
 - **E 右侧三层（YG 2026-12-02 定）**：`displayRow 3` 的 position 1 / 2 / 3 依次为永恒研究 `er`（ER）、永恒挑战 `ec`（EC）、时间膨胀 `dlt`（Dlt）。均为 `type:"none"` 骨架占位层，NG2 显示；挑战内容、研究、膨胀的公式与效果待 YG 给定。
-- **资源**：永恒点 EP（`player.e.points`）。
+- **资源**：永恒点 EP（`player.e.points`）；时间碎片 TS（`player.e.shards`）；时间定理 TT（`player.er.points`，来源待定）。
 - **EP gain** = `9^(lg(IP)/300)`；门槛 `IP ≥ 1e308`。实现在 `core-eternity.js` / `row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：每次 E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
+- **时间维度 TD1–TD6**（E 主页，YG 2026-12-03）：6 个 buyable，花时间碎片购买；**产出/价格参数待定**，当前占位为每级每秒 1 碎片、第 pcs 次升级花 `10^pcs` 碎片。
+- **时间碎片对 Ts 的加成**（YG 指定）：`ADI_effPcs("a",31) += (lg(10 + Time Shards))^0.85`；0 碎片时不加成（避免基础 Ts 白送 1 级）。
+- **时间研究 TR 6×6**（ER 主页）：36 个节点 `TR1.1–TR6.6`（id 11..16 / 21..26 / … / 61..66），原生 `upgrades` 网格；时间定理为货币，价格/效果/定理来源全部待 YG 给定，当前 `canAfford:false` 不可购买。
 - **升级 / 详细说明**：待 YG 后续给定。
 
 ## 4. 无限 `inf`

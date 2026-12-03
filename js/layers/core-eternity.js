@@ -23,6 +23,41 @@ function ADI_eternityTimes() {
 // 本次永恒重置获得的永恒次数 = 1
 function ADI_eternityTimesGain() { return new Decimal(1) }
 
+// ---- 时间维度 TD / 时间碎片 TS / 时间定理 TT（YG 2026-12-03 起，除指定公式外参数待定）----
+const ADI_TD_COUNT = 6
+const ADI_TD_BUYABLE_BASE = 11
+function ADI_tdBuyableId(i) { return ADI_TD_BUYABLE_BASE + i - 1 }
+function ADI_timeShards() {
+	if (!player.e || player.e.shards === undefined) return new Decimal(0)
+	return new Decimal(player.e.shards)
+}
+function ADI_timeTheorems() {
+	if (!player.er || player.er.points === undefined) return new Decimal(0)
+	return new Decimal(player.er.points)
+}
+function ADI_tdPcs(i) { return ADI_pcs("e", ADI_tdBuyableId(i)) }
+// 占位价格（参数待定）：第 pcs 次升级花 10^pcs 时间碎片
+function ADI_tdCost(i) { return new Decimal(10).pow(ADI_tdPcs(i)) }
+// 占位产出（参数待定）：每级 TD 每秒 1 碎片
+function ADI_tdProduce(diff) {
+	if (!player.e) return
+	let gain = new Decimal(0)
+	for (let i = 1; i <= ADI_TD_COUNT; i++) gain = gain.add(ADI_tdPcs(i))
+	player.e.shards = ADI_timeShards().add(gain.times(diff))
+}
+// Tickspeed 效果 pcs 加成：(lg(10 + 时间碎片))^0.85（YG 指定公式）
+function ADI_tsShardEffPcs() {
+	// 0 碎片时不加成：否则公式在 0 处等于 1，会白送 Tickspeed 一级（基础机制回归会全动）
+	if (ADI_timeShards().lte(0)) return new Decimal(0)
+	// —— 第一步：加减 ——
+	let v = new Decimal(10).add(ADI_timeShards())
+	// —— 第二步：乘除 ——
+	v = v.log10()
+	// —— 第三步：乘方 ——
+	v = v.pow(0.85)
+	return v
+}
+
 // EP gain = 9^(lg(IP)/300)
 function ADI_eternityGain() {
 	const ip = ADI_infPoints()

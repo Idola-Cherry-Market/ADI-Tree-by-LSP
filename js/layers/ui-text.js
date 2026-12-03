@@ -167,14 +167,20 @@ function ADI_ui_text_e() {
 		"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308\n" +
 		"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示\n" +
 		"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
-		"升级 / 详细说明：内容待定，由 YG 后续给定" +
+		"时间维度 TD1–TD6（主页）：产出时间碎片；产出/价格参数待定\n" +
+		"时间碎片：Tickspeed 效果 pcs + (lg(10+碎片))^0.85\n" +
+		"时间研究表（ER 主页 6×6）与时间定理：参数待定" +
 		'</pre></div>'
 }
 
 // ---------------- E 右侧：永恒研究 ER / 永恒挑战 EC / 时间膨胀 Dlt（骨架占位）----------------
 function ADI_ui_text_er() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
-		["永恒研究（ER）：", "内容待定，由 YG 后续给定。"].join("\n") + '</pre></div>'
+		[
+			"永恒研究（ER）：主页含 6×6 时间研究表（TR1.1–TR6.6，共 36 项）",
+			"时间定理（Time Theorems）：来源与价格待定，当前不可购买",
+			"所有研究效果待 YG 给定",
+		].join("\n") + '</pre></div>'
 }
 
 function ADI_ui_text_ec() {
