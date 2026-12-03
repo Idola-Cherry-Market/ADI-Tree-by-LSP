@@ -1349,7 +1349,7 @@ function ADI_tbEff2() {
 	let coef = ADI_TB_Eff2Coef.sub(ADI_c(12) ? 6 : 0).add(ADI_cu22TBCoefAdd())   // C12C：−6；CU2.2：+4
 
 	// —— 第二步：乘除（TB^0.75 是「作用于该因子的乘方」→ 归乘除）——
-	v = v.times(coef.times(tb.pow(ADI_TB_Eff2Exp.add(ADI_ccDone(3) ? 0.15 : 0))))
+	v = v.times(coef.times(tb.pow(ADI_TB_Eff2Exp.add(ADI_ccDone(3) ? 0.05 : 0))))
 
 	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
 

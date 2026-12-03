@@ -44,7 +44,7 @@ function ADI_ctnGain() {
 	// —— 第二步：乘除（底数 a8、指数 exp —— 有底数的幂归乘除）——
 	let v = new Decimal(1).times(a8.pow(exp))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
-	v = v.times(ADI_cu12Mult())   // CU1.2：×1.25^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
+	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 
 	// —— 第三步：乘方（暂无）——
 
@@ -242,7 +242,7 @@ function ADI_cbEffPcsSum() {
 function ADI_cu11Mult() { return ADI_cuHas(1, 1) ? ADI_ctnTimes().times(0.2).add(1).pow(4) : new Decimal(1) }
 function ADI_cu12Mult() {
 	if (!ADI_cuHas(1, 2)) return new Decimal(1)
-	return new Decimal(1.25).pow(ADI_cbEffPcsSum())
+	return new Decimal(1.2).pow(ADI_cbEffPcsSum())
 }
 function ADI_cu21Mult() { return ADI_cuHas(2, 1) ? ADI_effPcs("a", 24).pow(0.75) : new Decimal(1) }
 function ADI_cu22TBCoefAdd() { return ADI_cuHas(2, 2) ? new Decimal(4) : new Decimal(0) }
@@ -258,8 +258,8 @@ function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.6) : new Decim
 function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.002) : new Decimal(0) }
 
 // ---- 5 个 CBuyable 的效果量（乘除段接入各既有公式）----
-// CtnB1.1：所有 CD 的 MultpP + 0.25×effPcs
-function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1)) }
+// CtnB1.1：所有 CD 的 MultpP + 0.25×effPcs^0.5
+function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1).pow(0.5)) }
 // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
 function ADI_cb21AdMult() { return ADI_cdRes(1).add(20).log10().pow(ADI_cbEffPcs(2)) }
 // CtnB3.1：Tickspeed MultpP + 0.003×effPcs
@@ -270,29 +270,29 @@ function ADI_cb41CdMult() {
 	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cdRes(i).add(100).log10())
 	return prod.pow(ADI_cbEffPcs(4).times(0.5))
 }
-// CtnB5.1：IP gain ×Exponent^(0.2×effPcs)
-function ADI_cb51IpGainMult() { return ADI_cdRes(3).pow(ADI_cbEffPcs(5).times(0.2)) }
+// CtnB5.1：IP gain ×Exponent^(0.3×effPcs^0.5)
+function ADI_cb51IpGainMult() { return ADI_cdRes(3).pow(ADI_cbEffPcs(5).pow(0.5).times(0.3)) }
 
 // ---- 5 个 CBuyable 的价格（一律用 costpcs = 价格购买数）----
 function ADI_cbCost(i) {
 	const cp = ADI_cbCostPcs(i)
 	switch (i) {
-		case 1: return new Decimal(100).pow(cp.pow(2))
+		case 1: return new Decimal(100).pow(cp.pow(1.25))
 		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))
 		case 3: return new Decimal(125).pow(cp.pow(1.25))
 		case 4: return new Decimal(1e4).pow(cp).times(new Decimal(343).pow(cp.pow(1.5)))
-		case 5: return new Decimal(125).pow(cp).times(new Decimal(16).pow(cp.pow(1.5)))
+		case 5: return new Decimal(125).pow(cp).times(new Decimal(36).pow(cp.pow(1.5)))
 	}
 	return new Decimal("1e999")
 }
 
 // CBuyable 按钮上简略显示的效果（YG 2026-12-02：在按钮上显示效果）
 const ADI_CB_SHORT_DESC = {
-	1: "所有CD MultpP +0.25×等级",
+	1: "所有CD MultpP +0.25×等级^0.5",
 	2: "ADMult ×lg(20+Continum)^等级",
 	3: "Tickspeed MultpP +0.002×等级",
 	4: "所有CD倍率 ×[lg(100+CP)×∏lg(100+res)]^(0.5×等级)",
-	5: "IP gain ×Exponent^(0.2×等级)",
+	5: "IP gain ×Exponent^(0.3×等级^0.5)",
 }
 
 // YG 2026-12-02：Ctn 升级 / buyable 显示当前效果。下表返回各 CtnB 效果量的当前值（与接入公式同源）。
@@ -343,19 +343,19 @@ const ADI_CU_COSTS = {
 	11: new Decimal(100),        // CU1.1：CP
 	12: new Decimal(1e6),        // CU1.2：CP
 	13: new Decimal(100),        // CU2.1：Continum
-	14: new Decimal("1e16"),     // CU2.2：Continum
+	14: new Decimal("1e24"),     // CU2.2：Continum（指数 ×1.5）
 	15: new Decimal(141),        // CU3.1：Square
-	16: new Decimal("1.414e14"), // CU3.2：Square
+	16: new Decimal("1.414e21"), // CU3.2：Square（指数 ×1.5）
 	17: new Decimal(271),        // CU4.1：exponent
-	18: new Decimal("2.718e28"), // CU4.2：exponent
+	18: new Decimal("2.718e42"), // CU4.2：exponent（指数 ×1.5）
 	19: new Decimal(314),        // CU5.1：circle
-	20: new Decimal("1e30"),     // CU5.2：circle
+	20: new Decimal("1e45"),     // CU5.2：circle（指数 ×1.5）
 }
 
 // CU 描述表
 const ADI_CU_DESCS = {
 	11: "连续点获取 ×(1+连续次数)^2",
-	12: "连续点获取 ×1.25^(5个CBuyable + 4个CD 的有效购买数总和)",
+	12: "连续点获取 ×1.2^(5个CBuyable + 4个CD 的有效购买数总和)",
 	13: "连续次数获取 ×A8D有效数量^0.75",
 	14: "TB 第二效果系数 +4",
 	15: "Tickspeed Basecost ÷32",

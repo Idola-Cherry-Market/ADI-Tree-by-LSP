@@ -292,7 +292,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs²)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.6（314 circle）"]) {
+  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.6（314 circle）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
 
@@ -2183,7 +2183,7 @@ if (gameLayers.length === 0) {
     else if (!String(u.effectDisplay())) fails.push("CU" + uId + " 当前效果为空");
   }
   // CU 固定价格表
-  const cuCosts = {11:100,12:1e6,13:100,14:"1e16",15:141,16:"1.414e14",17:271,18:"2.718e28",19:314,20:"1e30"};
+  const cuCosts = {11:100,12:1e6,13:100,14:"1e24",15:141,16:"1.414e21",17:271,18:"2.718e42",19:314,20:"1e45"};
   for (const id in cuCosts) {
     if (!cUpgrades[id] || !cUpgrades[id].cost.eq(cuCosts[id])) fails.push("CU" + id + " 价格不符");
   }
@@ -2210,7 +2210,7 @@ if (gameLayers.length === 0) {
   p.ctn.buyables[21] = new Decimal(1); p.ctn.buyables[22] = new Decimal(1);
   p.ctn.buyables[23] = new Decimal(1); p.ctn.buyables[24] = new Decimal(1); p.ctn.buyables[25] = new Decimal(1);
   const cbWant = [new Decimal(100), new Decimal(10).times(new Decimal(5).pow(new Decimal(0.25).pow(2))),
-    new Decimal(125), new Decimal(1e4).times(343), new Decimal(125).times(16)];
+    new Decimal(125), new Decimal(1e4).times(343), new Decimal(125).times(36)];
   for (let i = 1; i <= 5; i++) {
     if (!sandbox.ADI_cbCost(i).sub(cbWant[i - 1]).abs().div(cbWant[i - 1]).lt(1e-9)) {
       fails.push("CtnB" + i + ".1 二级价格不符：期望 " + cbWant[i - 1].toString() + " 实为 " + sandbox.ADI_cbCost(i).toString());
@@ -2223,7 +2223,10 @@ if (gameLayers.length === 0) {
   p.ctn.upgrades = [12, 13, 16, 18, 20];   // CU1.2 / CU2.1 / CU3.2 / CU4.2 / CU5.2
   p.a.buyables[24] = new Decimal(5);   // A8D：供 CU2.1
   p.a.buyables[31] = new Decimal(3);   // Tkspd：供 CU3.2
-  if (!sandbox.ADI_cb11MultpPAdd().gt(0)) fails.push("CtnB1.1 效果应 >0");
+  {
+    const cb11Want = new Decimal(0.25).times(sandbox.ADI_cbEffPcs(1).pow(0.5));
+    if (!sandbox.ADI_cb11MultpPAdd().sub(cb11Want).abs().div(cb11Want).lt(1e-9)) fails.push("CtnB1.1 应为 0.25×effPcs^0.5");
+  }
   if (!sandbox.ADI_cb21AdMult().gt(1)) fails.push("CtnB2.1 效果应 >1");
   if (!sandbox.ADI_cb31TsMultpPAdd().sub(new Decimal(2).times(0.003)).abs().lt(1e-9)) fails.push("CtnB3.1 效果应为 0.003×effPcs");
   {
@@ -2232,13 +2235,16 @@ if (gameLayers.length === 0) {
     const want41 = prod.pow(sandbox.ADI_cbEffPcs(4).times(0.5));
     if (!sandbox.ADI_cb41CdMult().sub(want41).abs().div(want41).lt(1e-9)) fails.push("CtnB4.1 应为 [lg(100+CP)×∏lg(100+res)]^(0.5×effPcs)");
   }
-  if (!sandbox.ADI_cb51IpGainMult().gt(1)) fails.push("CtnB5.1 效果应为 IP gain 且 >1");
+  {
+    const cb51Want = sandbox.ADI_cdRes(3).pow(sandbox.ADI_cbEffPcs(5).pow(0.5).times(0.3));
+    if (!sandbox.ADI_cb51IpGainMult().sub(cb51Want).abs().div(cb51Want).lt(1e-9)) fails.push("CtnB5.1 应为 Exponent^(0.3×effPcs^0.5)");
+  }
   let cbEffSum = new Decimal(0);
   for (let i = 1; i <= 5; i++) cbEffSum = cbEffSum.add(sandbox.ADI_cbEffPcs(i));
   let cu12EffSum = cbEffSum;
   for (let i = 1; i <= 4; i++) cu12EffSum = cu12EffSum.add(sandbox.ADI_cdEffPcs(i));
-  const cu12Want = new Decimal(1.25).pow(cu12EffSum);
-  if (!sandbox.ADI_cu12Mult().sub(cu12Want).abs().div(cu12Want).lt(1e-9)) fails.push("CU1.2 指数应为 5个CBuyable + 4个CD 的 effPcs 总和，实为 " + sandbox.ADI_cu12Mult().toString());
+  const cu12Want = new Decimal(1.2).pow(cu12EffSum);
+  if (!sandbox.ADI_cu12Mult().sub(cu12Want).abs().div(cu12Want).lt(1e-9)) fails.push("CU1.2 应为 1.2^(5个CBuyable + 4个CD 的 effPcs 总和)，实为 " + sandbox.ADI_cu12Mult().toString());
   {
     const cdEffWant = sandbox.ADI_effPcs("ctn", sandbox.ADI_cdBuyableId(1));
     if (!sandbox.ADI_cdAmt(1).sub(cdEffWant).abs().lt(1e-9)) fails.push("CD 效果数量应只为自己的 effPcs");
@@ -2450,7 +2456,7 @@ if (gameLayers.length === 0) {
     if (!sandbox.ADI_tsEffPcs().sub(tsBase10.div(5)).abs().div(tsBase10).lt(1e-8)) fails.push("CC3C：Tickspeed 效果数量应 ÷5");
     p.cc.activeChallenge = null;
     p.cc.challenges[13] = 1;
-    if (!sandbox.ADI_tbEffect().gt(tbBase)) fails.push("CC3B：TB 第二效果指数应 +0.15");
+    if (!sandbox.ADI_tbEffect().gt(tbBase)) fails.push("CC3B：TB 第二效果指数应 +0.05");
     if (sandbox.ADI_keepLevel("ctn") !== 2) fails.push("CC4 未完成时 Ctn 保留级别仍应为 2");
 
     const gBefore4 = sandbox.ADI_effPcs("a", 33);
