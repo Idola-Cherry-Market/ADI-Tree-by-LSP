@@ -107,7 +107,7 @@ function ADI_ui_text_ctn() {
 		[
 			"连续（Ctn）：",
 			"连续点数 CP = A8D effPcs ^ (A8D effPcs^[CU5.1后0.6] + 0.1 × (lg(10+AM))^0.5)",
-			"　× (1+连续次数)^2 [CU1.1] × 1.1^(5个CBuyable的effPcs和) [CU1.2]",
+			"　× (1+0.2×连续次数)^4 [CU1.1] × 1.1^(5个CBuyable的effPcs和) [CU1.2]",
 			"重置条件：A8D effPcs > 1",
 			"重置链：AD/Tkspd — DS — Ctn — DB — TB — G — I（高层清低层所有内容）",
 			"连续重置清 DS 及之前（维度/Tkspd/DS/反物质），保留 DB/TB/G",
@@ -120,11 +120,11 @@ function ADI_ui_text_ctn() {
 			"连续次数（初值 1）：连续重置获得 1×[CU2.1: A8D effPcs^0.75]；",
 			"　保留级别=Ctn(2)：本层累加，DB 及以上清回 1",
 			"升级（组1 消耗 CP / 组2 Continum / 组3 Square / 组4 exponent / 组5 circle）：",
-			"　CtnB1.1: CD MultpP +0.25effPcs; CU1.1: CP×(1+次数)^2; CU1.2: CP×1.1^ΣCBuyable effPcs",
+			"　CtnB1.1: CD MultpP +0.25effPcs; CU1.1: CP×(1+0.2×次数)^4; CU1.2: CP×1.1^ΣCBuyable effPcs",
 			"　CtnB2.1: ADMult×(lg(20+Continum))^effPcs; CU2.1: 次数×A8D effPcs^0.75; CU2.2: TB效果2系数+4",
 			"　CtnB3.1: TsMultpP+0.002effPcs; CU3.1: TsBase÷32; CU3.2: IDMult×TsEffPcs^(0.5+0.05星系)",
-			"　CtnB4.1: IPgain×Exponent^(0.2effPcs); CU4.1: ADcost^0.98; CU4.2: 复制能力+(lg(100+Exponent))^0.75",
-			"　CtnB5.1: 所有CD倍率=∏lg(100+resi)^(0.25effPcs); CU5.1: CP公式A8D指数0.5→0.6; CU5.2: 星系效果2底数+0.002",
+			"　CtnB4.1: 所有CD倍率=∏lg(100+resi)^(0.25effPcs); CU4.1: ADcost^0.98; CU4.2: 复制能力+(lg(100+Exponent))^0.75",
+			"　CtnB5.1: IPgain×Exponent^(0.2effPcs); CU5.1: CP公式A8D指数0.5→0.6; CU5.2: 星系效果2底数+0.002",
 			"",
 			"连续维度 CD1–CD4（互相独立，都花 CP 买）：",
 			"CD1 虚数 i：MultpP 1.25 / Start 1 / Base 64 / Scale 5 → Continum",
@@ -166,7 +166,7 @@ function ADI_ui_text_e() {
 		"资源：永恒点 EP\n" +
 		"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308\n" +
 		"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示\n" +
-		"永恒次数（初值 1）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
+		"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
 		"升级 / 详细说明：内容待定，由 YG 后续给定" +
 		'</pre></div>'
 }

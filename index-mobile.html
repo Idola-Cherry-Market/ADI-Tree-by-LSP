@@ -4731,11 +4731,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.24",
+	num: "0.2.25",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.25</h3><br>
+	连续层主页显示连续次数；永恒次数初值改 0；CU1.1 改 ×(1+0.2×连续次数)^4；CtnB4.1/5.1 效果与价格公式互换（消耗资源不变）
+	<br>
 	<h3>v0.2.24</h3><br>
 	修复存档导出/导入：改用与 save() 一致的 UTF-8 安全 base64（中文 tab 名曾导致导出抛 InvalidCharacterError）
 	<br>
@@ -6028,7 +6031,7 @@ function ADI_infIPGain() {
 	// —— 第二步：乘除（10^指数 —— 有底数 10 → 归乘除；再乘 IPB1.3 效果 2^effPcs）——
 	const exp = am.log10().div(divisor)
 	v = v.times(new Decimal(10).pow(exp).times(ADI_ipb13Effect()))
-	v = v.times(ADI_cb41IpGainMult())   // CtnB4.1：×Exponent^(0.2×effPcs)
+	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×Exponent^(0.2×effPcs)（与 4.1 交换后）
 
 	// —— 第三步：乘方（暂无）——
 
@@ -7593,7 +7596,7 @@ function ADI_cdCost(i) {
 // CD 效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB5.1倍率
 function ADI_cdMult(i) {
 	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd())   // CtnB1.1：MultpP + 0.25×effPcs
-	return base.pow(ADI_effPcs("ctn", ADI_cdBuyableId(i))).times(ADI_cb51CdMult())   // CtnB5.1：所有 CD 产物倍率
+	return base.pow(ADI_effPcs("ctn", ADI_cdBuyableId(i))).times(ADI_cb41CdMult())   // CtnB4.1：所有 CD 产物倍率（与 5.1 交换后）
 }
 
 // CD amt（数量口径）：独立维度没有链式输入，amt = 自己的 effPcs
@@ -7666,7 +7669,7 @@ function ADI_cbEffPcs(i) { return ADI_effPcs("ctn", ADI_cBuyId(i)) }
 function ADI_cbCostPcs(i) { return ADI_pricePcs("ctn", ADI_cBuyId(i)) }
 
 // ---- 10 个 CU 的效果量（未买则中性值）----
-function ADI_cu11Mult() { return ADI_cuHas(1, 1) ? ADI_ctnTimes().add(1).pow(2) : new Decimal(1) }
+function ADI_cu11Mult() { return ADI_cuHas(1, 1) ? ADI_ctnTimes().times(0.2).add(1).pow(4) : new Decimal(1) }
 function ADI_cu12Mult() {
 	if (!ADI_cuHas(1, 2)) return new Decimal(1)
 	let sum = new Decimal(0)
@@ -7693,14 +7696,14 @@ function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1)) }
 function ADI_cb21AdMult() { return ADI_cdRes(1).add(20).log10().pow(ADI_cbEffPcs(2)) }
 // CtnB3.1：Tickspeed MultpP + 0.002×effPcs
 function ADI_cb31TsMultpPAdd() { return new Decimal(0.002).times(ADI_cbEffPcs(3)) }
-// CtnB4.1：IP gain ×Exponent^(0.2×effPcs)
-function ADI_cb41IpGainMult() { return ADI_cdRes(3).pow(ADI_cbEffPcs(4).times(0.2)) }
-// CtnB5.1：所有 CD 产物的 lg(100+res) 连乘后 ^(0.25×effPcs)，作为所有 CD 的倍率
-function ADI_cb51CdMult() {
+// CtnB4.1（YG 2026-12-03 与 5.1 交换效果/价格）：所有 CD 产物的 lg(100+res) 连乘后 ^(0.25×effPcs)
+function ADI_cb41CdMult() {
 	let prod = new Decimal(1)
 	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cdRes(i).add(100).log10())
-	return prod.pow(ADI_cbEffPcs(5).times(0.25))
+	return prod.pow(ADI_cbEffPcs(4).times(0.25))
 }
+// CtnB5.1：IP gain ×Exponent^(0.2×effPcs)
+function ADI_cb51IpGainMult() { return ADI_cdRes(3).pow(ADI_cbEffPcs(5).times(0.2)) }
 
 // ---- 5 个 CBuyable 的价格（costpcs = 价格购买数；CtnB5.1 第二项用 pcs = 购买次数）----
 function ADI_cbCost(i) {
@@ -7709,8 +7712,8 @@ function ADI_cbCost(i) {
 		case 1: return new Decimal(100).pow(cp.pow(2))
 		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))
 		case 3: return new Decimal(1e5).pow(cp)
-		case 4: return new Decimal(125).pow(cp).times(new Decimal(16).pow(cp.pow(2)))
-		case 5: return new Decimal(1e15).pow(cp).times(new Decimal(1000).pow(ADI_pcs("ctn", ADI_cBuyId(5)).pow(2)))
+		case 4: return new Decimal(1e15).pow(cp).times(new Decimal(1000).pow(ADI_pcs("ctn", ADI_cBuyId(4)).pow(2)))
+		case 5: return new Decimal(125).pow(cp).times(new Decimal(16).pow(cp.pow(2)))
 	}
 	return new Decimal("1e999")
 }
@@ -7720,8 +7723,8 @@ const ADI_CB_SHORT_DESC = {
 	1: "所有CD MultpP +0.25×等级",
 	2: "ADMult ×lg(20+Continum)^等级",
 	3: "Tickspeed MultpP +0.002×等级",
-	4: "IP gain ×Exponent^(0.2×等级)",
-	5: "所有CD倍率 ×∏lg(100+res)^(0.25×等级)",
+	4: "所有CD倍率 ×∏lg(100+res)^(0.25×等级)",
+	5: "IP gain ×Exponent^(0.2×等级)",
 }
 
 // YG 2026-12-02：Ctn 升级 / buyable 显示当前效果。下表返回各 CtnB 效果量的当前值（与接入公式同源）。
@@ -7730,8 +7733,8 @@ function ADI_cbEffectNow(i) {
 		case 1: return "+" + format(ADI_cb11MultpPAdd()) + " MultpP"
 		case 2: return "×" + format(ADI_cb21AdMult()) + " ADMult"
 		case 3: return "+" + format(ADI_cb31TsMultpPAdd()) + " Ts MultpP"
-		case 4: return "×" + format(ADI_cb41IpGainMult()) + " IP gain"
-		case 5: return "×" + format(ADI_cb51CdMult()) + " CD倍率"
+		case 4: return "×" + format(ADI_cb41CdMult()) + " CD倍率"
+		case 5: return "×" + format(ADI_cb51IpGainMult()) + " IP gain"
 	}
 	return ""
 }
@@ -8978,7 +8981,7 @@ function ADI_buyRep(id) {
 /* core-eternity.js —— [20] 永恒 E 层
  *
  * YG 2026-12-02：永恒 Eternity / E 层，重置级别与保留级别都高于 I（框架级别 7）。
- * 资源 = 永恒点 EP（player.e.points）；永恒次数 = player.e.times（初值 1，每次 E 重置 +1）。
+ * 资源 = 永恒点 EP（player.e.points）；永恒次数 = player.e.times（初值 0，每次 E 重置 +1）。
  *   · EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308
  *   · onPrestige 清 I 及以下全部（所有游戏层），保留 NG 侧栏四层；times 本层累加、只有 NG 清
  *   · NG2 显示；升级 / 说明后续 YG 给定
@@ -8991,9 +8994,9 @@ function ADI_eternityPoints() {
 	return (player && player.e && player.e.points) ? new Decimal(player.e.points) : new Decimal(0)
 }
 
-// 永恒次数（player.e.times，初值 1）：保留级别 E(7)，本层重置累加，只有 NG 清
+// 永恒次数（player.e.times，初值 0）：保留级别 E(7)，本层重置累加，只有 NG 清
 function ADI_eternityTimes() {
-	if (!player.e || player.e.times === undefined) return new Decimal(1)
+	if (!player.e || player.e.times === undefined) return new Decimal(0)
 	return new Decimal(player.e.times)
 }
 
@@ -9028,7 +9031,7 @@ function ADI_eResetLayers() {
 
 // 引擎原生 onPrestige：清 I 及以下全部；EP 入账由引擎 addPoints 负责。
 function ADI_onEternityPrestige() {
-	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 1）
+	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 0）
 	const oldTimes = ADI_eternityTimes()
 	const timesGain = ADI_eternityTimesGain()
 
@@ -9234,7 +9237,7 @@ function ADI_ui_text_ctn() {
 		[
 			"连续（Ctn）：",
 			"连续点数 CP = A8D effPcs ^ (A8D effPcs^[CU5.1后0.6] + 0.1 × (lg(10+AM))^0.5)",
-			"　× (1+连续次数)^2 [CU1.1] × 1.1^(5个CBuyable的effPcs和) [CU1.2]",
+			"　× (1+0.2×连续次数)^4 [CU1.1] × 1.1^(5个CBuyable的effPcs和) [CU1.2]",
 			"重置条件：A8D effPcs > 1",
 			"重置链：AD/Tkspd — DS — Ctn — DB — TB — G — I（高层清低层所有内容）",
 			"连续重置清 DS 及之前（维度/Tkspd/DS/反物质），保留 DB/TB/G",
@@ -9247,11 +9250,11 @@ function ADI_ui_text_ctn() {
 			"连续次数（初值 1）：连续重置获得 1×[CU2.1: A8D effPcs^0.75]；",
 			"　保留级别=Ctn(2)：本层累加，DB 及以上清回 1",
 			"升级（组1 消耗 CP / 组2 Continum / 组3 Square / 组4 exponent / 组5 circle）：",
-			"　CtnB1.1: CD MultpP +0.25effPcs; CU1.1: CP×(1+次数)^2; CU1.2: CP×1.1^ΣCBuyable effPcs",
+			"　CtnB1.1: CD MultpP +0.25effPcs; CU1.1: CP×(1+0.2×次数)^4; CU1.2: CP×1.1^ΣCBuyable effPcs",
 			"　CtnB2.1: ADMult×(lg(20+Continum))^effPcs; CU2.1: 次数×A8D effPcs^0.75; CU2.2: TB效果2系数+4",
 			"　CtnB3.1: TsMultpP+0.002effPcs; CU3.1: TsBase÷32; CU3.2: IDMult×TsEffPcs^(0.5+0.05星系)",
-			"　CtnB4.1: IPgain×Exponent^(0.2effPcs); CU4.1: ADcost^0.98; CU4.2: 复制能力+(lg(100+Exponent))^0.75",
-			"　CtnB5.1: 所有CD倍率=∏lg(100+resi)^(0.25effPcs); CU5.1: CP公式A8D指数0.5→0.6; CU5.2: 星系效果2底数+0.002",
+			"　CtnB4.1: 所有CD倍率=∏lg(100+resi)^(0.25effPcs); CU4.1: ADcost^0.98; CU4.2: 复制能力+(lg(100+Exponent))^0.75",
+			"　CtnB5.1: IPgain×Exponent^(0.2effPcs); CU5.1: CP公式A8D指数0.5→0.6; CU5.2: 星系效果2底数+0.002",
 			"",
 			"连续维度 CD1–CD4（互相独立，都花 CP 买）：",
 			"CD1 虚数 i：MultpP 1.25 / Start 1 / Base 64 / Scale 5 → Continum",
@@ -9293,7 +9296,7 @@ function ADI_ui_text_e() {
 		"资源：永恒点 EP\n" +
 		"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308\n" +
 		"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示\n" +
-		"永恒次数（初值 1）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
+		"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
 		"升级 / 详细说明：内容待定，由 YG 后续给定" +
 		'</pre></div>'
 }
@@ -10688,7 +10691,8 @@ addLayer("ctn", {
 				["display-text", function () {
 					const color = layers.ctn.color
 					return "你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
-						format(ADI_ctnPoints()) + "</b> 连续点数。"
+						format(ADI_ctnPoints()) + "</b> 连续点数。<br>" +
+						"连续次数：<b>" + format(ADI_ctnTimes()) + "</b>"
 				}],
 				"blank",
 				"prestige-button",
@@ -10799,7 +10803,7 @@ function ADI_cdBuyableDef(i) {
  * 树链：… → I → E（inf.branches 加 "e"，见 row2.js）；右侧三项为 E 的支线（YG 2026-12-02 指定）。
  * 重置级别 / 保留级别 = 7（高于 I=6），见 core-ng.js 的 ADI_RESET_LEVELS。
  *
- * EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 1）。
+ * EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 0）。
  * ER / EC / Dlt 为骨架占位层，内容与公式待 YG 给定。
  */
 addLayer("e", {
@@ -10833,7 +10837,7 @@ addLayer("e", {
 	layerShown() { return ADI_ngMilestone2() },
 
 	startData() {
-		return { unlocked: true, points: new Decimal(0), times: new Decimal(1) }
+		return { unlocked: true, points: new Decimal(0), times: new Decimal(0) }
 	},
 
 	tabFormat: {
