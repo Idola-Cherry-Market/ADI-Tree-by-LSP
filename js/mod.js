@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.41",
+	num: "0.2.42",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.42</h3><br>
+	补 CC2B 回归断言：DB 不重置 AM/DSMult/维度购买数与生产累积
+	<br>
 	<h3>v0.2.41</h3><br>
 	CtnB4.1 价格改 1e4^costpcs×343^(costpcs^1.5)；CtnB5.1 价格第二项指数 2→1.5
 	<br>
