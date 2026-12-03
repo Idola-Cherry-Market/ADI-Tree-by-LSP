@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.28",
+	num: "0.2.29",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.29</h3><br>
+	手机端侧边栏移到右上角版本号下方
+	<br>
 	<h3>v0.2.28</h3><br>
 	手机端侧边栏按钮缩小并移到右侧，避免遮挡 AM / i 树节点
 	<br>
