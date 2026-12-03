@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.54",
+	num: "0.2.55",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.55</h3><br>
+	IC7 / IC8 内容与奖励完整对调（含自动 I7D/I8D 解锁映射）
+	<br>
 	<h3>v0.2.54</h3><br>
 	CU4.2 价格改为 2.718e28；CU5.2 价格改为 1e34
 	<br>
@@ -5342,16 +5345,16 @@ function ADI_effPcs(layer, id) {
 	// C1C：A1D 效果数量 ×0.5；C7C：奇数维度（A1D/A3D/A5D/A7D）效果数量 ×0.5
 	if (layer === "a" && id === 11 && ADI_c(1)) v = v.times(0.5)
 	if (layer === "a" && (id === 11 || id === 13 || id === 21 || id === 23) && ADI_c(7)) v = v.times(0.5)
-	// IC2C：DB/G/TB 有效数量 ×0.25；IC8C：DB 有效数量 × 星系有效数量
+	// IC2C：DB/G/TB 有效数量 ×0.25；IC7C：DB 有效数量 × 星系有效数量
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_ic(2)) v = v.times(0.25)
-	// IC8C：星系（33）效果数量 ×0.3
-	if (layer === "a" && id === 33 && ADI_ic(8)) v = v.times(0.3)
+	// IC7C：星系（33）效果数量 ×0.3
+	if (layer === "a" && id === 33 && ADI_ic(7)) v = v.times(0.3)
 	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25（有底数的幂归乘除）
 	if (layer === "a" && id === 33 && ADI_cc(4)) {
 		const cp = (typeof ADI_ctnPoints === "function" ? ADI_ctnPoints() : new Decimal(0)).add(10)
 		v = v.times(cp.log10()).pow(0.25)
 	}
-	if (layer === "a" && id === 32 && ADI_ic(8)) v = v.times(ADI_effPcs("a", 33))
+	if (layer === "a" && id === 32 && ADI_ic(7)) v = v.times(ADI_effPcs("a", 33))
 	// IC5B：DB / TB / G 的效果购买数 ×1.05
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_icDone(5)) v = v.times(1.05)
 	// CC5C：IPB 三个升级的效果数量 ÷5
@@ -5427,8 +5430,8 @@ const ADI_IC_INFO = {
 	21: { name: "IC4", desc: "ADMult^0.75", reward: "自动 I4D；ADMult^1.05" },
 	22: { name: "IC5", desc: "DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
 	23: { name: "IC6", desc: "复制品两个升级的效果 pcs=10；Rep 效果改为降低 IDMult", reward: "自动 I6D；复制速度 ×(Tickspeed 有效数量^0.25)" },
-	31: { name: "IC7", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I7D；复制器不被无限重置" },
-	32: { name: "IC8", desc: "无限力量效果指数 ×0；星系效果数量 ×0.3；DB 效果数量 ×星系效果数量", reward: "自动 I8D；Infinity Power 效果 +0.5" },
+	31: { name: "IC7", desc: "无限力量效果指数 ×0；星系效果数量 ×0.3；DB 效果数量 ×星系效果数量", reward: "自动 I8D；Infinity Power 效果 +0.5" },
+	32: { name: "IC8", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I7D；复制器不被无限重置" },
 }
 function ADI_icId(n) { return ADI_IC_IDS[n - 1] }
 function ADI_ic(n) { return inChallenge("ic", ADI_icId(n)) }
@@ -6379,7 +6382,7 @@ function ADI_A1Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(1))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -6433,7 +6436,7 @@ function ADI_A2Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(2))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -6487,7 +6490,7 @@ function ADI_A3Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(3))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -6541,7 +6544,7 @@ function ADI_A4Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(4))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -6595,7 +6598,7 @@ function ADI_A5Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(5))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -6649,7 +6652,7 @@ function ADI_A6Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(6))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -6703,7 +6706,7 @@ function ADI_A7Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(7))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -6758,7 +6761,7 @@ function ADI_A8Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(8))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -6801,7 +6804,7 @@ function ADI_totalDimAmt() {
 //   · 数量存 player.a.prod0（初值 1；解锁后不低于 1），没有 buyable，靠自产增长
 //   · 自产：每 tick 数量 += 数量^0.5 × A0D倍率；**不吃 Tickspeed**
 //   · A0D 倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5，IC4B 再 ^1.05
-//     不吃 C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1 自己那项 / DSMult / IC7C）
+//     不吃 C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1 自己那项 / DSMult / IC8C）
 //   · A0D 数量乘进 Tickspeed 倍率（见 ADI_tsMult）
 function ADI_a0Unlocked() { return ADI_puHas(ADI_PU_UPG_PU21) }
 function ADI_a0Amt() {
@@ -6812,7 +6815,7 @@ function ADI_a0Amt() {
 function ADI_a0Mult() {
 	// 【v0.1.93 YG 口径】A0D 倍率吃：维度提升 DBMult、C2B、C3B、C7B、无限力量 Power、
 	//   PU0.1 第二个部分（全体项 1+0.1×8维总有效数）、PU0.2、IC4B、IU1.1、IU2.3；
-	//   **不吃** C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1 自己那项 / DSMult / IC7C）。
+	//   **不吃** C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1 自己那项 / DSMult / IC8C）。
 	let v = new Decimal(1)
 		.times(ADI_dbDimMult())          // 维度提升：DBMult
 		.times(ADI_ch2Reward())       // C2B
@@ -8073,10 +8076,13 @@ function ADI_autoId(n) {
 }
 
 // 解锁来源：1–13 = 普通挑战；14 = IC2（自动 DS）；101–108 = IC1–IC8
+// IC7/IC8 奖励互换后：自动 I8D 走 IC7，自动 I7D 走 IC8
 function ADI_autoDone(n) {
 	if (n === 14) return ADI_icDone(2)
 	if (n === 15 || n === 16) return ADI_ccDone(5)
-	if (n >= 101 && n <= 108) return ADI_icDone(n - 100)
+	if (n === 107) return ADI_icDone(8)
+	if (n === 108) return ADI_icDone(7)
+	if (n >= 101 && n <= 106) return ADI_icDone(n - 100)
 	return ADI_chDone(n)
 }
 
@@ -8279,8 +8285,8 @@ function ADI_onInfPrestige(gain) {
 	player.inf.power = new Decimal(0)
 	for (let i = 1; i <= 8; i++) ADI_idSetAmt(i, ADI_pcs("inf", 20 + i))
 
-	// 复制品：默认在无限重置时清数量与计时（升级等级保留）；IC7B 完成后保留
-	if (player.rep && !ADI_icDone(7)) {
+	// 复制品：默认在无限重置时清数量与计时（升级等级保留）；IC8B 完成后保留
+	if (player.rep && !ADI_icDone(8)) {
 		player.rep.points = new Decimal(0)
 		player.rep.timer = 0
 	}
@@ -8611,7 +8617,7 @@ function ADI_idMult(i) {
 		case 7: base = ADI_ID7mult(); break
 		case 8: base = ADI_ID8mult(); break
 	}
-	// IC6C：Rep 效果改为降低 IDMult（IC8C 的 ID倍率×0 已移除，改为无限力量指数×0）
+	// IC6C：Rep 效果改为降低 IDMult（IC7C 的 ID倍率×0 已移除，改为无限力量指数×0）
 	let v = ADI_ic(6) ? base.div(ADI_repMult()) : base.times(ADI_repMult())
 	// PU0.1：ID 也吃与反物质维度同款两项倍率（需买 PU0.1）
 	v = v.times(ADI_pu11IdMult(i))
@@ -8662,14 +8668,14 @@ function ADI_infPower() {
 	return new Decimal(player.inf.power)
 }
 
-// powerMult = max(1, Infinity Power)^2.5（IC7C 指数 ÷5 → 0.5；IC8C 指数 ×0；IC8B 指数 +0.5）
+// powerMult = max(1, Infinity Power)^2.5（IC8C 指数 ÷5 → 0.5；IC7C 指数 ×0；IC7B 指数 +0.5）
 function ADI_powerMult() {
 	let exp = new Decimal(2.5)
 	// —— 第一步：加减 ——
-	if (ADI_icDone(8)) exp = exp.add(0.5)   // IC8B：指数 +0.5
+	if (ADI_icDone(7)) exp = exp.add(0.5)   // IC7B：指数 +0.5
 	// —— 第二步：乘除 ——
-	if (ADI_ic(7)) exp = exp.div(5)   // IC7C：指数 ÷5（2.5→0.5）
-	if (ADI_ic(8)) exp = exp.times(0)  // IC8C：指数 ×0（无限力量效果归 1）
+	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（2.5→0.5）
+	if (ADI_ic(7)) exp = exp.times(0)  // IC7C：指数 ×0（无限力量效果归 1）
 	return new Decimal(1).max(ADI_infPower()).pow(exp)
 }
 
@@ -9048,7 +9054,7 @@ function ADI_iu33Effect() {
 //   · 间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs
 //   · 能力 = 1 + pcs/100；每 interval 秒 Rep 数量 × 能力
 //   · Rep 倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率（ADI_idMult）
-//   · 无限重置清 Rep 数量与计时（等级保留）；IC7B 完成后不清
+//   · 无限重置清 Rep 数量与计时（等级保留）；IC8B 完成后不清
 // ============================================================
 
 const ADI_REP_INTERVAL_ID = 11
@@ -9658,7 +9664,7 @@ function ADI_ui_text_a() {
 		"　× C2C × C2B",
 		"　× C3C × C3B",
 		"　× C6C × C7B × C13C",
-		"　× IC7C）",
+		"　× IC8C）",
 		"　^ IC4C　^ IC4B（^1.05）",
 		"",
 		"各 AD Startcost / Basecost / Basescale：",
@@ -9684,7 +9690,7 @@ function ADI_ui_text_a() {
 		"",
 		"DBBase = 3　× IPB1.1",
 		"DB effpcs =（0 + pcs + IU3.2）",
-		"　× IC2C × IC8C × IC5B",
+		"　× IC2C × IC7C × IC5B",
 		"　÷ Nerf2.1",
 		"DB costpcs =（0 + pcs ）× IC5C × Nerf2.1",
 		"DBMult = Base ^ effpcs",
@@ -9792,7 +9798,7 @@ function ADI_ui_text_inf() {
 			"IDmult = MultpP^effPcs × RepMult × PU0.1 × IC1B",
 			"产量 = amt × IDmult；ID8 → … → ID1 → Infinity Power",
 			"ADMult ×= max(1, Power)^2.5",
-			"Power 指数 =（2.5 + IC8B）× IC7C × IC8C",
+			"Power 指数 =（2.5 + IC7B）× IC7C × IC8C",
 			"",
 			"无限次数获取 = 1 ×C13B",
 		].join("\n") +
@@ -9842,11 +9848,11 @@ function ADI_ui_text_ic() {
 			"IC5B：自动 I5D；DB/TB/G effpcs ×1.05",
 			"IC6C：Rep 升级 effpcs = 10、Rep 倍率改除数、进入时 Rep 数量回到 1",
 			"IC6B：自动 I6D；复制间隔 ÷ max(1,Ts有效数^0.25)",
-			"IC7C：Power 指数 ÷5、ADMult × Rep^0.5",
-			"IC7B：自动 I7D；Rep 不被无限重置",
-			"IC8C：Power 指数 ×0、星系 effpcs ×0.3",
+			"IC7C：Power 指数 ×0、星系 effpcs ×0.3",
 			"　　　DB effpcs ×星系effpcs",
-			"IC8B：自动 I8D；Power 指数 +0.5",
+			"IC7B：自动 I8D；Power 指数 +0.5",
+			"IC8C：Power 指数 ÷5、ADMult × Rep^0.5",
+			"IC8B：自动 I7D；Rep 不被无限重置",
 		].join("\n") +
 		'</pre></div>'
 }
