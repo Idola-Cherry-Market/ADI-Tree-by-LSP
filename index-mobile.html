@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.44",
+	num: "0.2.45",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.45</h3><br>
+	C8C 献祭倍率改为 本次倍率 × 当前倍率^0.8
+	<br>
 	<h3>v0.2.44</h3><br>
 	去除 CC2C 的 DB Basecost +1 惩罚；CC2B 保留每个 DB 基础倍率 +1
 	<br>
@@ -5500,7 +5503,7 @@ const ADI_CH_INFO = {
 	22: { name: "c5", desc: "AD costpcs ×1.25", reward: "自动 A5D；AD Basecost ×0.95" },
 	23: { name: "c6", desc: "A7D/A8D Mult → 0；DB/G 改吃 A6D 且价格 ×2", reward: "自动 A6D；DB/TB/G Basecost ×0.95" },
 	31: { name: "c7", desc: "奇数维 amt ^0.75、effpcs ×0.5", reward: "自动 A7D；AD Mult × (Π(n=0..8) log10(100+AnD数量))^0.5" },
-	32: { name: "c8", desc: "DB/G 失效；献祭 = 现倍率 × 获得倍率，且清全部维度（A1D–A8D pcs + 生产累积）", reward: "自动 A8D；献祭倍率 × (1+献祭前 A8D amt)^3" },
+	32: { name: "c8", desc: "DB/G 失效；献祭 = 本次倍率 × 当前倍率^0.8，且清全部维度（A1D–A8D pcs + 生产累积）", reward: "自动 A8D；献祭倍率 × (1+献祭前 A8D amt)^3" },
 	33: { name: "c9", desc: "Ts effpcs ×0.5（不取整）", reward: "自动 Tickspeed；Ts MultpP +0.01" },
 	41: { name: "c10", desc: "DB 效果失效；AD Cost ÷ DBMult^2", reward: "自动 DB；DB 重置保留反物质" },
 	42: { name: "c11", desc: "星系 effpcs ×0.2（进 Geffect）", reward: "自动星系；Geffect1 系数 +0.005" },
@@ -7130,8 +7133,8 @@ function ADI_doSacrifice() {
 	if (!ADI_canSacrifice()) return
 
 	let gain = ADI_dsMultGain()   // C8B 已包含在 gain 里（见 ADI_dsMultGain）
-	// C8C：现倍率 × 获得倍率（否则替换为本次获得倍率）
-	if (ADI_c(8)) gain = ADI_dsMult().times(gain)
+	// C8C：本次倍率 × 当前倍率^0.8（否则替换为本次获得倍率）
+	if (ADI_c(8)) gain = gain.times(ADI_dsMult().pow(0.8))
 
 	if (ADI_c(8)) {
 		// C8C：献祭重置所有维度 —— A1D–A8D 的购买次数 + 生产累积全清（A8D 也清）
@@ -9706,7 +9709,7 @@ function ADI_ui_text_ch() {
 			"C6B：自动 A6D；DB/TB/G Basecost ×0.95",
 			"C7C：奇数维 amt ^0.75、effpcs ×0.5",
 			"C7B：自动 A7D；AD Mult × (Π(n=0..8) log10(100+AnD数量))^0.5",
-			"C8C：DB/G 失效；献祭 = 现倍率 × 获得倍率",
+			"C8C：DB/G 失效；献祭 = 本次倍率 × 当前倍率^0.8",
 			"　　　且清全部维度（A1D–A8D pcs + 生产累积）",
 			"C8B：自动 A8D；献祭倍率 × (1+献祭前 A8D amt)^3",
 			"C9C：Ts effpcs ×0.5（不取整）",

@@ -989,8 +989,8 @@ function ADI_doSacrifice() {
 	if (!ADI_canSacrifice()) return
 
 	let gain = ADI_dsMultGain()   // C8B 已包含在 gain 里（见 ADI_dsMultGain）
-	// C8C：现倍率 × 获得倍率（否则替换为本次获得倍率）
-	if (ADI_c(8)) gain = ADI_dsMult().times(gain)
+	// C8C：本次倍率 × 当前倍率^0.8（否则替换为本次获得倍率）
+	if (ADI_c(8)) gain = gain.times(ADI_dsMult().pow(0.8))
 
 	if (ADI_c(8)) {
 		// C8C：献祭重置所有维度 —— A1D–A8D 的购买次数 + 生产累积全清（A8D 也清）

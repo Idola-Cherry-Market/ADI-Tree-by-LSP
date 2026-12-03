@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.44",
+	num: "0.2.45",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.45</h3><br>
+	C8C 献祭倍率改为 本次倍率 × 当前倍率^0.8
+	<br>
 	<h3>v0.2.44</h3><br>
 	去除 CC2C 的 DB Basecost +1 惩罚；CC2B 保留每个 DB 基础倍率 +1
 	<br>
