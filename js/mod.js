@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.51",
+	num: "0.2.52",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.52</h3><br>
+	时间碎片加成×7；CP公式改(A8D^e)^(A8D^e)；CtnB5.1改circle^0.25；CU2.2+3/CU3.1÷9/CU3.2系数0.02/CU5.1指数+0.15；CC4B系数0.025
+	<br>
 	<h3>v0.2.51</h3><br>
 	修复 C13B 无限次数放大：DB 峰值改在买 DB 时记录，CC2B 下不再丢失
 	<br>

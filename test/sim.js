@@ -292,7 +292,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.6（314 circle）"]) {
+  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   const row4Src = read("js/layers/row4.js");
@@ -2021,8 +2021,8 @@ if (gameLayers.length === 0) {
   p.a.buyables[24] = new Decimal(4);
   if (!sandbox.ADI_canCtn()) fails.push("A8DeffPcs=4 时应能连续重置");
   const ctnA8 = new Decimal(4);
-  const ctnExp = ctnA8.pow(0.5).add(new Decimal(0.1).times(new Decimal("1e40").add(10).log10().pow(0.5)));
-  const ctnWant = ctnA8.pow(ctnExp);
+  const ctnRoot = ctnA8.pow(0.5);
+  const ctnWant = ctnRoot.pow(ctnRoot);
   if (!sandbox.ADI_ctnGain().sub(ctnWant).abs().div(ctnWant).lt(1e-9)) {
     fails.push("CP gain 公式不符：期望 " + ctnWant.toString() + "，实为 " + sandbox.ADI_ctnGain().toString());
   }
@@ -2214,10 +2214,10 @@ if (gameLayers.length === 0) {
   p.ctn.upgrades = [11, 12, 13, 14, 15, 17, 19];   // CU1.1/1.2/2.1/2.2/3.1/4.1/5.1
   p.ctn.times = new Decimal(3);
   if (!sandbox.ADI_cu11Mult().sub(new Decimal(1).add(new Decimal(3).times(0.2)).pow(4)).abs().lt(1e-8)) fails.push("CU1.1 应为 (1+0.2×3)^4");
-  if (!sandbox.ADI_cu51A8Exp().eq(0.6)) fails.push("CU5.1 应把 A8D 指数改 0.6");
+  if (!sandbox.ADI_cu51A8Exp().eq(0.65)) fails.push("CU5.1 应把 A8D 指数改 0.65（底数与指数都加）");
   if (!sandbox.ADI_cu41AdCostPow().eq(0.98)) fails.push("CU4.1 应把 ADcost 幂改 0.98");
-  if (!sandbox.ADI_cu22TBCoefAdd().eq(4)) fails.push("CU2.2 应给 TB 第二效果系数 +4");
-  if (!sandbox.ADI_cu31TsBaseDiv().eq(32)) fails.push("CU3.1 应把 Ts Basecost ÷32");
+  if (!sandbox.ADI_cu22TBCoefAdd().eq(3)) fails.push("CU2.2 应给 TB 第二效果系数 +3");
+  if (!sandbox.ADI_cu31TsBaseDiv().eq(9)) fails.push("CU3.1 应把 Ts Basecost ÷9");
   p.ctn.upgrades = [];
   p.ctn.times = new Decimal(1);
   // 连续次数 gain：初值 1，未买 CU2.1 时每次 +1
@@ -2255,8 +2255,8 @@ if (gameLayers.length === 0) {
     if (!sandbox.ADI_cb41CdMult().sub(want41).abs().div(want41).lt(1e-9)) fails.push("CtnB4.1 应为 [lg(100+CP)×∏lg(100+res)]^(0.5×effPcs)");
   }
   {
-    const cb51Want = sandbox.ADI_cdRes(3).pow(sandbox.ADI_cbEffPcs(5).pow(0.5).times(0.3));
-    if (!sandbox.ADI_cb51IpGainMult().sub(cb51Want).abs().div(cb51Want).lt(1e-9)) fails.push("CtnB5.1 应为 Exponent^(0.3×effPcs^0.5)");
+    const cb51Want = sandbox.ADI_cdRes(4).pow(sandbox.ADI_cbEffPcs(5).pow(0.5).times(0.25));
+    if (!sandbox.ADI_cb51IpGainMult().sub(cb51Want).abs().div(cb51Want).lt(1e-9)) fails.push("CtnB5.1 应为 circle^(0.25×effPcs^0.5)");
   }
   let cbEffSum = new Decimal(0);
   for (let i = 1; i <= 5; i++) cbEffSum = cbEffSum.add(sandbox.ADI_cbEffPcs(i));
@@ -2269,7 +2269,10 @@ if (gameLayers.length === 0) {
     if (!sandbox.ADI_cdAmt(1).sub(cdEffWant).abs().lt(1e-9)) fails.push("CD 效果数量应只为自己的 effPcs");
   }
   if (!sandbox.ADI_cu21Mult().gt(0)) fails.push("CU2.1 效果应 >0");
-  if (!sandbox.ADI_cu32IdMult().gt(1)) fails.push("CU3.2 效果应 >1");
+  {
+    const cu32Want = sandbox.ADI_tsEffPcs().pow(new Decimal(0.5).add(sandbox.ADI_gPcs().times(0.02)));
+    if (!sandbox.ADI_cu32IdMult().sub(cu32Want).abs().div(cu32Want).lt(1e-9)) fails.push("CU3.2 应为 TsEffPcs^(0.5+0.02×星系)");
+  }
   {
     const cu42Want = sandbox.ADI_cdRes(3).add(100).log10().pow(0.75).times(0.01);
     if (!sandbox.ADI_cu42RepPowerAdd().sub(cu42Want).abs().div(cu42Want).lt(1e-9)) fails.push("CU4.2 应为 0.01×(lg(100+Exponent))^0.75");
@@ -2344,8 +2347,8 @@ if (gameLayers.length === 0) {
     if (!sandbox.ADI_timeShards().eq(0)) fails.push("时间碎片初值应为 0");
     if (!sandbox.ADI_tsShardEffPcs().eq(0)) fails.push("0 碎片时 Tickspeed 不该吃到加成");
     p.e.shards = new Decimal(90);
-    const want = new Decimal(2).pow(0.85);
-    if (!sandbox.ADI_tsShardEffPcs().sub(want).abs().lt(1e-9)) fails.push("碎片加成应为 (lg(10+TS))^0.85");
+    const want = new Decimal(2).pow(0.85).times(7);
+    if (!sandbox.ADI_tsShardEffPcs().sub(want).abs().lt(1e-9)) fails.push("碎片加成应为 7×(lg(10+TS))^0.85");
     p.a.buyables[31] = new Decimal(0);
     if (!sandbox.ADI_effPcs("a", 31).sub(want).abs().lt(1e-9)) fails.push("Ts 效果 pcs 应加碎片加成");
     // TD 链式：TD2 两级生产 1 秒 → TD1 累积 2，不给碎片
@@ -2491,6 +2494,16 @@ if (gameLayers.length === 0) {
     p.cc.activeChallenge = null;
     p.cc.challenges[21] = 1;
     if (sandbox.ADI_keepLevel("ctn") !== 6) fails.push("CC4B：Ctn 保留级别应提高到 I(6)");
+    {
+      const cd1Id = sandbox.ADI_cdBuyableId(1), snapCd1 = p.ctn.buyables[cd1Id];
+      p.ctn.buyables[cd1Id] = new Decimal(1);
+      const cd1Before = sandbox.ADI_cdRes(1);
+      const cd1Want = cd1Before.add(sandbox.ADI_cdAmt(1).times(sandbox.ADI_cdMult(1))
+        .times(sandbox.ADI_tsEffPcs().pow(new Decimal(1).add(sandbox.ADI_gPcs().times(0.025)))));
+      sandbox.ADI_cdProduce(1);
+      if (!sandbox.ADI_cdRes(1).sub(cd1Want).abs().div(cd1Want).lt(1e-9)) fails.push("CC4B：CD 产量应 ×TsEffPcs^(1+星系×0.025)");
+      p.ctn.buyables[cd1Id] = snapCd1;
+    }
 
     p.cc.activeChallenge = 22;
     if (!sandbox.ADI_cc5RepAmt().sub(sandbox.ADI_repAmt().pow(0.2)).abs().lt(1e-8)) fails.push("CC5C：复制品加成数量应 ^0.2");
