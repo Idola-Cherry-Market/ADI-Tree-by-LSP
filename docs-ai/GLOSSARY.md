@@ -69,7 +69,7 @@
 | PU0.1 | 维度自强 | 1e69 反物质 | 所有维度倍率 ×`(1 + 0.25×自己effPcs)^2 × (1 + 0.1×同种维度总有效购买数)` |
 | PU0.2 | 历史之力 | 1.79e308 反物质 | 所有反物质维度倍率 ×`(log10(历史最高反物质))^0.75`，显示在按钮上 |
 | PU1.1 | 第零维度 | 1e85 IP | 解锁 A0D：自产 `数量^0.5 × 全体倍率^0.5`、不吃 Ts，数量 ×进 Ts 倍率；NG1 后显示 |
-| PU1.2 | 效果待 YG 定名 | 1e320 IP | 1 NG 点后显示，花 `player.inf.points`；Tickspeed MultpP 加值 = `0.005×已购 PU 数量` |
+| PU1.2 | 效果待 YG 定名 | 1e320 IP | 1 NG 点后显示，花 `player.inf.points`；Tickspeed MultpP 加值 = `0.01×已购 PU 数量` |
 
 - 显示名（YG 2026-11-27 重编号）：PU0.1 / PU0.2 / PU1.1 / PU1.2（原称 PU1.1 / PU1.2 / PU2.1 / PU2.2）。**存档 id 与函数名不改**：id `11`=PU0.1、`12`=PU0.2、`21`=PU1.1、`22`=PU1.2；`ADI_pu11Mult` 仍是 PU0.1、`ADI_pu12Effect`/`ADI_pu12Mult` 仍是 PU0.2。显示名统一走 `ADI_puDisplayName(id)`。
 - 买断制，任何重置都不清 `player.pu.upgrades`；PU0.1/PU0.2 花反物质（`currencyInternalName: "points"`），PU1.1 / PU1.2 花 IP（`currencyInternalName: "points"` + `currencyLayer: "inf"`，即 `player.inf.points`）。
@@ -82,9 +82,9 @@
 | Nerf1.1 | 1 NG 点里程碑 | AD Basecost ×`(5×2^序号)^(NG点)`（`ADI_nerf11Mult(i)`）；Tkspd Basecost ×`3^(NG点)`（`ADI_nerf11TsMult()`）；未达成 ×1 |
 | Nerf1.2 | 1 NG 点里程碑（NG=0 自动退化为原式） | IP gain = `10^(log10(当前反物质) ÷ (300+20×NG点^2))`（`ADI_infIPGain()`） |
 | Nerf1.3 | 仅 NG1 生效 | 星系（id33）：**价格购买数 ×1.11**（`ADI_pricePcs`，作用于 pricePcs）；NG2 起因 Nerf2.1 而失效（不叠加） |
-| Nerf2.1 | NG2 里程碑 | **所有 buyable**：`effPcs ÷ (1+0.04×NG点)`、`pricePcs × (1+0.04×NG点)`（`ADI_effPcs` / `ADI_pricePcs` 乘除段）；NG1 时不生效 |
+| Nerf2.1 | NG2 里程碑 | **所有 buyable**：`effPcs ÷ (1+0.025×NG点)`、`pricePcs × (1+0.025×NG点)`（`ADI_effPcs` / `ADI_pricePcs` 乘除段）；NG1 时不生效 |
 | Nerf2.2 | NG2 里程碑 | **AD/ID/CD/Ts 共 21 项**：`Startcost' = (Startcost×5)^1.25`、`Basecost' = (Basecost×49)^1.1`，挑战因子/Nerf1.1 先进乘方；`ADI_nerf22Start()` / `ADI_nerf22Base()` |
-| Nerf2.3 | NG2 里程碑 | **AD / Ts / A0D 最终倍率** `^(1/(1+0.06×NG点))`；`ADI_nerf23Exp()`，AD 在 `ADI_dimMult()`、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步 |
+| Nerf2.3 | NG2 里程碑 | **AD / Ts / A0D 最终倍率** `^(1/(1+0.04×NG点))`；`ADI_nerf23Exp()`，AD 在 `ADI_dimMult()`、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步 |
 
 **Continuum**（QoL 开关 `player.adiContinuumOn`，默认关、跨重置保留）：仅 A1D–A8D / Tickspeed；由当前 AM 反解价格曲线得真实 pcs，`effPcs` 取 `max(已购, continuum)`；价格与购买数仍走整数 pcs，A0D 不参与。QoL 页 clickable 200 切换。
 

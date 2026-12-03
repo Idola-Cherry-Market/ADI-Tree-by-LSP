@@ -66,12 +66,12 @@ function ADI_ui_text_ng() {
 			"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点^2))",
 			"Nerf1.3：星系 costpcs ×1.11（仅 NG1）",
 			"Nerf2.1（2 NG 点解锁）：Nerf1.3 失效",
-			"　所有 buyable 的 effpcs ÷ (1 + 0.04 × NG点)",
-			"　所有 buyable 的 costpcs × (1 + 0.04 × NG点)",
+			"　所有 buyable 的 effpcs ÷ (1 + 0.025 × NG点)",
+			"　所有 buyable 的 costpcs × (1 + 0.025 × NG点)",
 			"Nerf2.2（2 NG 点解锁）：AD/ID/CD/Tickspeed 的",
 			"　Startcost' = (Startcost × 5)^1.25",
 			"　Basecost' = (Basecost × 49)^1.1",
-			"Nerf2.3（2 NG 点解锁）：AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.06×NG点))",
+			"Nerf2.3（2 NG 点解锁）：AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.04×NG点))",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -97,7 +97,7 @@ function ADI_ui_text_pu() {
 			"　　　　　 ^ IC4B（^1.05）",
 			"Tickspeed × A0D数量",
 			"",
-			"PU1.2　Tickspeed MultpP +0.005×PU数量，价格 1e320IP",
+			"PU1.2　Tickspeed MultpP +0.01×PU数量，价格 1e320IP",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -219,7 +219,7 @@ function ADI_ui_text_a() {
 		"ADMult 指 A0D~A8D（9 维）倍率；A1D–A8D = MultpP^effPcs，A0D 走专属 ^0.5 公式",
 		"pcs = 购买数（buyable 等级）；",
 		"costpcs = 价格购买数（仅进价格）；effpcs = 有效购买数（仅进效果）；amt = 数量（仅进生产）",
-		"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.04 × NG点)、costpcs × (1 + 0.04 × NG点)；同时 Nerf1.3 失效",
+		"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costpcs × (1 + 0.025 × NG点)；同时 Nerf1.3 失效",
 		"反物质维度：A1D 生产反物质；A[n]D → A[n−1]D（n = 2…8）；A0D（PU1.1 解锁）自产自己",
 		"",
 		"AD effpcs =（0 + ADpcs + IU2.1）",
@@ -356,9 +356,9 @@ function ADI_ui_text_inf() {
 			"无限（I）：",
 			"当前反物质 ≥ 1.79e308可重置",
 			"重置 AM 层、ID 数量、Infinity Power、复制品",
-			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.04 × NG点)、costpcs × (1 + 0.04 × NG点)",
+			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costpcs × (1 + 0.025 × NG点)",
 			"Nerf2.2（2 NG 点）：AD/ID/CD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
-			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.06×NG点))",
+			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.04×NG点))",
 			"",
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
 			"　× IPB1.3",
@@ -390,9 +390,9 @@ function ADI_ui_text_rep() {
 			"复制品（Rep）：",
 			"复制品数量不低于1",
 			"每次无限重置清数量",
-			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.04 × NG点)、costpcs × (1 + 0.04 × NG点)",
+			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costpcs × (1 + 0.025 × NG点)",
 			"Nerf2.2（2 NG 点）：AD/ID/CD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
-			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.06×NG点))",
+			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.04×NG点))",
 			"复制间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)÷500) × 0.95^effpcs",
 			"　× IC6B",
 			"复制能力 = 1 + effpcs÷100",

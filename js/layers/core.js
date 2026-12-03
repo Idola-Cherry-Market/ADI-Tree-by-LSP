@@ -95,8 +95,8 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_icDone(5)) v = v.times(1.05)
 	// CC5C：IPB 三个升级的效果数量 ÷5
 	if (layer === "inf" && (id === 11 || id === 12 || id === 13) && ADI_cc(5)) v = v.div(5)
-	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.04 × NG点)
-	if (ADI_ngMilestone2()) v = v.div(new Decimal(1).add(ADI_ngPoints().times(0.04)))
+	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.025 × NG点)
+	if (ADI_ngMilestone2()) v = v.div(new Decimal(1).add(ADI_ngPoints().times(0.025)))
 
 	// —— 第三步：乘方 ——
 	// CC1C：A1D–A8D 的效果购买数 ^0.6
@@ -119,8 +119,8 @@ function ADI_pricePcs(layer, id, rawOverride) {
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_ic(5)) v = v.times(1.5)
 	// Nerf1.3：星系（33）的价格购买数 ×1.11（仅 NG1 生效；NG2 起被 Nerf2.1 取代而失效）
 	if (layer === "a" && id === 33 && ADI_ngMilestone1() && !ADI_ngMilestone2()) v = v.times(1.11)
-	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的价格购买数 ×(1 + 0.04 × NG点)
-	if (ADI_ngMilestone2()) v = v.times(new Decimal(1).add(ADI_ngPoints().times(0.04)))
+	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的价格购买数 ×(1 + 0.025 × NG点)
+	if (ADI_ngMilestone2()) v = v.times(new Decimal(1).add(ADI_ngPoints().times(0.025)))
 
 	// —— 第三步：乘方 ——
 	// 暂无

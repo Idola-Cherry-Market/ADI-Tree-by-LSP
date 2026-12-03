@@ -24,7 +24,7 @@
 const ADI_PU_UPG_PU11 = 11
 const ADI_PU_UPG_PU12 = 12
 const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
-const ADI_PU_UPG_PU22 = 22          // PU1.2：Tickspeed MultpP +0.005×PU数量
+const ADI_PU_UPG_PU22 = 22          // PU1.2：Tickspeed MultpP +0.01×PU数量
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
 const ADI_PU21_Price = new Decimal("1e85")   // PU1.1：1e85 IP（花 player.inf.points）
@@ -33,7 +33,7 @@ const ADI_PU11_Coef = new Decimal(0.25)     // (1 + 0.25 × effpcs)
 const ADI_PU11_Exp = new Decimal(2)        // ^2
 const ADI_PU11_TotalCoef = new Decimal(0.1)  // 1 + 0.1 × 同种维度的总有效购买数
 const ADI_PU12_Exp = new Decimal(0.75)      // (log10(历史最高反物质))^0.75
-const ADI_PU22_Coef = new Decimal(0.005)    // PU1.2：每个已购 PU 给 Tickspeed MultpP +0.005
+const ADI_PU22_Coef = new Decimal(0.01)     // PU1.2：每个已购 PU 给 Tickspeed MultpP +0.01
 
 // —— PU 显示名（PU1.1/1.2 → PU0.1/0.2，PU2.1/2.2 → PU1.1/1.2）——
 // 只改显示名，**存档 id 与函数名一律不动**（player.pu.upgrades 里存的是 11/12/21/22）：

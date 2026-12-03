@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.33",
+	num: "0.2.34",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.34</h3><br>
+	PU1.2 改 +0.01×PU数量；Nerf2.1 改 (1+0.025×NG点)；Nerf2.3 改 ^(1/(1+0.04×NG点))
+	<br>
 	<h3>v0.2.33</h3><br>
 	EB 效果用 effPcs / 价格用 costPcs；EB1.3 改为时间碎片效果系数×(1+0.05×effPcs)，价格 10^(3×costPcs+2^(costPcs/10))；ER 按钮恢复正常大小
 	<br>

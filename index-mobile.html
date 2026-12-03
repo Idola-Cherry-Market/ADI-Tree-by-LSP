@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.33",
+	num: "0.2.34",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.34</h3><br>
+	PU1.2 改 +0.01×PU数量；Nerf2.1 改 (1+0.025×NG点)；Nerf2.3 改 ^(1/(1+0.04×NG点))
+	<br>
 	<h3>v0.2.33</h3><br>
 	EB 效果用 effPcs / 价格用 costPcs；EB1.3 改为时间碎片效果系数×(1+0.05×effPcs)，价格 10^(3×costPcs+2^(costPcs/10))；ER 按钮恢复正常大小
 	<br>
@@ -5293,8 +5296,8 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_icDone(5)) v = v.times(1.05)
 	// CC5C：IPB 三个升级的效果数量 ÷5
 	if (layer === "inf" && (id === 11 || id === 12 || id === 13) && ADI_cc(5)) v = v.div(5)
-	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.04 × NG点)
-	if (ADI_ngMilestone2()) v = v.div(new Decimal(1).add(ADI_ngPoints().times(0.04)))
+	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.025 × NG点)
+	if (ADI_ngMilestone2()) v = v.div(new Decimal(1).add(ADI_ngPoints().times(0.025)))
 
 	// —— 第三步：乘方 ——
 	// CC1C：A1D–A8D 的效果购买数 ^0.6
@@ -5317,8 +5320,8 @@ function ADI_pricePcs(layer, id, rawOverride) {
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_ic(5)) v = v.times(1.5)
 	// Nerf1.3：星系（33）的价格购买数 ×1.11（仅 NG1 生效；NG2 起被 Nerf2.1 取代而失效）
 	if (layer === "a" && id === 33 && ADI_ngMilestone1() && !ADI_ngMilestone2()) v = v.times(1.11)
-	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的价格购买数 ×(1 + 0.04 × NG点)
-	if (ADI_ngMilestone2()) v = v.times(new Decimal(1).add(ADI_ngPoints().times(0.04)))
+	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的价格购买数 ×(1 + 0.025 × NG点)
+	if (ADI_ngMilestone2()) v = v.times(new Decimal(1).add(ADI_ngPoints().times(0.025)))
 
 	// —— 第三步：乘方 ——
 	// 暂无
@@ -5651,7 +5654,7 @@ function ADI_ccReset() {
 const ADI_PU_UPG_PU11 = 11
 const ADI_PU_UPG_PU12 = 12
 const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
-const ADI_PU_UPG_PU22 = 22          // PU1.2：Tickspeed MultpP +0.005×PU数量
+const ADI_PU_UPG_PU22 = 22          // PU1.2：Tickspeed MultpP +0.01×PU数量
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
 const ADI_PU21_Price = new Decimal("1e85")   // PU1.1：1e85 IP（花 player.inf.points）
@@ -5660,7 +5663,7 @@ const ADI_PU11_Coef = new Decimal(0.25)     // (1 + 0.25 × effpcs)
 const ADI_PU11_Exp = new Decimal(2)        // ^2
 const ADI_PU11_TotalCoef = new Decimal(0.1)  // 1 + 0.1 × 同种维度的总有效购买数
 const ADI_PU12_Exp = new Decimal(0.75)      // (log10(历史最高反物质))^0.75
-const ADI_PU22_Coef = new Decimal(0.005)    // PU1.2：每个已购 PU 给 Tickspeed MultpP +0.005
+const ADI_PU22_Coef = new Decimal(0.01)     // PU1.2：每个已购 PU 给 Tickspeed MultpP +0.01
 
 // —— PU 显示名（PU1.1/1.2 → PU0.1/0.2，PU2.1/2.2 → PU1.1/1.2）——
 // 只改显示名，**存档 id 与函数名一律不动**（player.pu.upgrades 里存的是 11/12/21/22）：
@@ -6038,14 +6041,14 @@ function ADI_nerf11TsMult() {
 // Nerf1.3：**星系的价格购买数 ×1.11**（仅 NG1 生效）
 //   实现在 ADI_pricePcs：layer=a 且 id=33(星系) → pricePcs ×1.11；条件 NG1 且未达成 NG2。
 //   到 NG2 时因 Nerf2.1 生效，Nerf1.3 不再生效（不叠加）。
-// Nerf2.1：**所有 buyable 的效果购买数 ÷(1+0.04×NG点)、价格购买数 ×(1+0.04×NG点)**
+// Nerf2.1：**所有 buyable 的效果购买数 ÷(1+0.025×NG点)、价格购买数 ×(1+0.025×NG点)**
 //   2 NG 点里程碑后生效；实现在 ADI_effPcs / ADI_pricePcs 的乘除段，对所有层 buyable 通用。
 // Nerf2.2（YG 2026-12-02 调整）：**所有维度（A1D–A8D / ID1–ID8 / CD1–CD4）+ Tickspeed**
 //   Startcost' = (Startcost × 5)^1.25；Basecost' = (Basecost × 49)^1.1。
 //   2 NG 点里程碑后生效；调用方把「已过挑战因子 / Nerf1.1 的最终 Startcost / Basecost」传进来，
 //   所以 C1B(÷4^完成数) / C5B(×0.95) / Nerf1.1(×(5×2^n)^NG点, ×3^NG点) 都被包进乘方里。
 //   未达成 NG2 → 原样返回（价格与原来完全一致）。
-// Nerf2.3（YG 2026-12-02 调整）：**AD / Tickspeed / A0D 的最终倍率 ^(1 / (1 + 0.06×NG点数))**（NG2 里程碑解锁）。
+// Nerf2.3（YG 2026-12-02 调整）：**AD / Tickspeed / A0D 的最终倍率 ^(1 / (1 + 0.04×NG点数))**（NG2 里程碑解锁）。
 const ADI_NERF22_START_MULT = new Decimal(5)
 const ADI_NERF22_START_EXP = new Decimal(1.25)
 const ADI_NERF22_BASE_MULT = new Decimal(49)
@@ -6071,10 +6074,10 @@ function ADI_nerf22Base(base) {
 	return v
 }
 
-// Nerf2.3 的倍率指数：1 / (1 + 0.06×NG点数)，NG2 里程碑解锁；未解锁返回 1（= 不削弱）
+// Nerf2.3 的倍率指数：1 / (1 + 0.04×NG点数)，NG2 里程碑解锁；未解锁返回 1（= 不削弱）
 function ADI_nerf23Exp() {
 	if (!ADI_ngMilestone2()) return new Decimal(1)
-	return new Decimal(1).div(new Decimal(1).add(new Decimal(0.06).times(ADI_ngPoints())))
+	return new Decimal(1).div(new Decimal(1).add(new Decimal(0.04).times(ADI_ngPoints())))
 }
 
 const ADI_INF_IPGainBase = new Decimal(300)      // 分母底数
@@ -6753,7 +6756,7 @@ function ADI_a0Mult() {
 	if (ADI_puHas(ADI_PU_UPG_PU11)) v = v.times(ADI_pu11AllFactor())   // PU0.1 第二个部分（全体项；需买 PU0.1）
 	v = v.pow(0.5)                    // 全部以 ^0.5 效果作用于 A0D
 	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.5 之后再 ^1.05）
-	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.06×NG点))（YG 2026-12-02）
+	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
 	return v
 }
 // 自产：数量 += 数量^0.5 × A0D倍率 × diff（不吃 Tickspeed）
@@ -6786,7 +6789,7 @@ function ADI_tsMult() {
 	let v = ADI_tsUpgEffect().pow(tsEffPcs).times(ADI_iu22Effect())   // IU2.2：×2^(已完成挑战数)
 	if (ADI_a0Unlocked()) v = v.times(ADI_a0Amt())             // A0D：Tickspeed 倍率 × A0D 数量（PU1.1 解锁后）
 
-	// —— 第三步：乘方（Nerf2.3：NG2 后 Tickspeed 最终倍率 ^(1/(1+0.06×NG点))）——
+	// —— 第三步：乘方（Nerf2.3：NG2 后 Tickspeed 最终倍率 ^(1/(1+0.04×NG点))）——
 	v = v.pow(ADI_nerf23Exp())
 
 	return v
@@ -6888,7 +6891,7 @@ function ADI_buyMaxTs(refresh = true) {
 }
 
 // 维度倍率分发：1..8 → 各自的 ADMult 函数（ADMult 口径含 A0D~A8D；A0D 走 ADI_a0Mult 专属公式）
-// Nerf2.3（NG2）：AD 最终倍率 ^(1 / (1 + 0.06×NG点数))，统一在这里做（在各维 IC4C/IC4B 之后）
+// Nerf2.3（NG2）：AD 最终倍率 ^(1 / (1 + 0.04×NG点数))，统一在这里做（在各维 IC4C/IC4B 之后）
 function ADI_dimMult(i) {
 	if (ADI_c(6) && i >= 7) return new Decimal(0)   // C6C：A7D / A8D 倍率 ×0
 	let v = new Decimal(1)
@@ -7336,7 +7339,7 @@ function ADI_geffect2() {
 // Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2
 function ADI_tsUpgEffect() {
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_pu22Effect()).add(ADI_cb31TsMultpPAdd()))   // C9B：+0.01；PU1.2：+0.005×PU数量；CtnB3.1：+0.003×effPcs
+	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_pu22Effect()).add(ADI_cb31TsMultpPAdd()))   // C9B：+0.01；PU1.2：+0.01×PU数量；CtnB3.1：+0.003×effPcs
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_geffect2())
@@ -9387,12 +9390,12 @@ function ADI_ui_text_ng() {
 			"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点^2))",
 			"Nerf1.3：星系 costpcs ×1.11（仅 NG1）",
 			"Nerf2.1（2 NG 点解锁）：Nerf1.3 失效",
-			"　所有 buyable 的 effpcs ÷ (1 + 0.04 × NG点)",
-			"　所有 buyable 的 costpcs × (1 + 0.04 × NG点)",
+			"　所有 buyable 的 effpcs ÷ (1 + 0.025 × NG点)",
+			"　所有 buyable 的 costpcs × (1 + 0.025 × NG点)",
 			"Nerf2.2（2 NG 点解锁）：AD/ID/CD/Tickspeed 的",
 			"　Startcost' = (Startcost × 5)^1.25",
 			"　Basecost' = (Basecost × 49)^1.1",
-			"Nerf2.3（2 NG 点解锁）：AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.06×NG点))",
+			"Nerf2.3（2 NG 点解锁）：AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.04×NG点))",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -9418,7 +9421,7 @@ function ADI_ui_text_pu() {
 			"　　　　　 ^ IC4B（^1.05）",
 			"Tickspeed × A0D数量",
 			"",
-			"PU1.2　Tickspeed MultpP +0.005×PU数量，价格 1e320IP",
+			"PU1.2　Tickspeed MultpP +0.01×PU数量，价格 1e320IP",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -9540,7 +9543,7 @@ function ADI_ui_text_a() {
 		"ADMult 指 A0D~A8D（9 维）倍率；A1D–A8D = MultpP^effPcs，A0D 走专属 ^0.5 公式",
 		"pcs = 购买数（buyable 等级）；",
 		"costpcs = 价格购买数（仅进价格）；effpcs = 有效购买数（仅进效果）；amt = 数量（仅进生产）",
-		"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.04 × NG点)、costpcs × (1 + 0.04 × NG点)；同时 Nerf1.3 失效",
+		"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costpcs × (1 + 0.025 × NG点)；同时 Nerf1.3 失效",
 		"反物质维度：A1D 生产反物质；A[n]D → A[n−1]D（n = 2…8）；A0D（PU1.1 解锁）自产自己",
 		"",
 		"AD effpcs =（0 + ADpcs + IU2.1）",
@@ -9677,9 +9680,9 @@ function ADI_ui_text_inf() {
 			"无限（I）：",
 			"当前反物质 ≥ 1.79e308可重置",
 			"重置 AM 层、ID 数量、Infinity Power、复制品",
-			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.04 × NG点)、costpcs × (1 + 0.04 × NG点)",
+			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costpcs × (1 + 0.025 × NG点)",
 			"Nerf2.2（2 NG 点）：AD/ID/CD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
-			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.06×NG点))",
+			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.04×NG点))",
 			"",
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
 			"　× IPB1.3",
@@ -9711,9 +9714,9 @@ function ADI_ui_text_rep() {
 			"复制品（Rep）：",
 			"复制品数量不低于1",
 			"每次无限重置清数量",
-			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.04 × NG点)、costpcs × (1 + 0.04 × NG点)",
+			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costpcs × (1 + 0.025 × NG点)",
 			"Nerf2.2（2 NG 点）：AD/ID/CD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
-			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.06×NG点))",
+			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.04×NG点))",
 			"复制间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)÷500) × 0.95^effpcs",
 			"　× IC6B",
 			"复制能力 = 1 + effpcs÷100",
@@ -10061,7 +10064,7 @@ addLayer("pu", {
 		22: {
 			title: "PU1.2",
 			description: function () {
-				return "Tickspeed MultpP +0.005×PU数量<br>" +
+				return "Tickspeed MultpP +0.01×PU数量<br>" +
 					"当前：+" + format(ADI_pu22Effect()) + "<br>价格 1e320 IP"
 			},
 			cost: ADI_PU22_Price,

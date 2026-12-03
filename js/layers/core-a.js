@@ -647,7 +647,7 @@ function ADI_a0Mult() {
 	if (ADI_puHas(ADI_PU_UPG_PU11)) v = v.times(ADI_pu11AllFactor())   // PU0.1 第二个部分（全体项；需买 PU0.1）
 	v = v.pow(0.5)                    // 全部以 ^0.5 效果作用于 A0D
 	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.5 之后再 ^1.05）
-	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.06×NG点))（YG 2026-12-02）
+	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
 	return v
 }
 // 自产：数量 += 数量^0.5 × A0D倍率 × diff（不吃 Tickspeed）
@@ -680,7 +680,7 @@ function ADI_tsMult() {
 	let v = ADI_tsUpgEffect().pow(tsEffPcs).times(ADI_iu22Effect())   // IU2.2：×2^(已完成挑战数)
 	if (ADI_a0Unlocked()) v = v.times(ADI_a0Amt())             // A0D：Tickspeed 倍率 × A0D 数量（PU1.1 解锁后）
 
-	// —— 第三步：乘方（Nerf2.3：NG2 后 Tickspeed 最终倍率 ^(1/(1+0.06×NG点))）——
+	// —— 第三步：乘方（Nerf2.3：NG2 后 Tickspeed 最终倍率 ^(1/(1+0.04×NG点))）——
 	v = v.pow(ADI_nerf23Exp())
 
 	return v
@@ -782,7 +782,7 @@ function ADI_buyMaxTs(refresh = true) {
 }
 
 // 维度倍率分发：1..8 → 各自的 ADMult 函数（ADMult 口径含 A0D~A8D；A0D 走 ADI_a0Mult 专属公式）
-// Nerf2.3（NG2）：AD 最终倍率 ^(1 / (1 + 0.06×NG点数))，统一在这里做（在各维 IC4C/IC4B 之后）
+// Nerf2.3（NG2）：AD 最终倍率 ^(1 / (1 + 0.04×NG点数))，统一在这里做（在各维 IC4C/IC4B 之后）
 function ADI_dimMult(i) {
 	if (ADI_c(6) && i >= 7) return new Decimal(0)   // C6C：A7D / A8D 倍率 ×0
 	let v = new Decimal(1)
@@ -1230,7 +1230,7 @@ function ADI_geffect2() {
 // Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2
 function ADI_tsUpgEffect() {
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_pu22Effect()).add(ADI_cb31TsMultpPAdd()))   // C9B：+0.01；PU1.2：+0.005×PU数量；CtnB3.1：+0.003×effPcs
+	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_pu22Effect()).add(ADI_cb31TsMultpPAdd()))   // C9B：+0.01；PU1.2：+0.01×PU数量；CtnB3.1：+0.003×effPcs
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_geffect2())
