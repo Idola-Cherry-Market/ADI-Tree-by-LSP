@@ -292,7 +292,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs²)", "125^(pricePcs^1.25)", "(1e15)^pricePcs", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）"]) {
+  for (const s of ["100^(pricePcs²)", "125^(pricePcs^1.25)", "(1e15)^pricePcs", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.6（314 circle）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
 
@@ -2154,7 +2154,7 @@ if (gameLayers.length === 0) {
     else if (!String(u.effectDisplay())) fails.push("CU" + uId + " 当前效果为空");
   }
   // CU 固定价格表
-  const cuCosts = {11:100,12:1e6,13:500,14:"1e16",15:141,16:"1.414e14",17:271,18:"2.718e28",19:1e6,20:"1e30"};
+  const cuCosts = {11:100,12:1e6,13:100,14:"1e16",15:141,16:"1.414e14",17:271,18:"2.718e28",19:314,20:"1e30"};
   for (const id in cuCosts) {
     if (!cUpgrades[id] || !cUpgrades[id].cost.eq(cuCosts[id])) fails.push("CU" + id + " 价格不符");
   }
@@ -2174,6 +2174,9 @@ if (gameLayers.length === 0) {
   p.ctn.times = new Decimal(1);
   // 连续次数 gain：初值 1，未买 CU2.1 时每次 +1
   if (!sandbox.ADI_ctnTimes().eq(1) || !sandbox.ADI_ctnTimesGain().eq(1)) fails.push("连续次数初值/基础 gain 应为 1");
+  if (!layers.ctn.upgrades[13].cost.eq(100) || !layers.ctn.upgrades[19].cost.eq(314)) {
+    fails.push("CU2.1/CU5.1 价格应为 100/314");
+  }
   // CtnB 价格增长：pcs=1 时各价格
   p.ctn.buyables[21] = new Decimal(1); p.ctn.buyables[22] = new Decimal(1);
   p.ctn.buyables[23] = new Decimal(1); p.ctn.buyables[24] = new Decimal(1); p.ctn.buyables[25] = new Decimal(1);

@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.34",
+	num: "0.2.35",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.35</h3><br>
+	CU2.1 价格降至 100 Continum；CU5.1 价格降至 314 circle
+	<br>
 	<h3>v0.2.34</h3><br>
 	PU1.2 改 +0.01×PU数量；Nerf2.1 改 (1+0.025×NG点)；Nerf2.3 改 ^(1/(1+0.04×NG点))
 	<br>
