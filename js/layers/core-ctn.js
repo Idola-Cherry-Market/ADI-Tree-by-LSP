@@ -344,9 +344,9 @@ const ADI_CU_COSTS = {
 	15: new Decimal(141),        // CU3.1：Square
 	16: new Decimal("1.414e21"), // CU3.2：Square（指数 ×1.5）
 	17: new Decimal(271),        // CU4.1：exponent
-	18: new Decimal("2.718e42"), // CU4.2：exponent（指数 ×1.5）
+	18: new Decimal("2.718e28"), // CU4.2：exponent
 	19: new Decimal(314),        // CU5.1：circle
-	20: new Decimal("1e45"),     // CU5.2：circle（指数 ×1.5）
+	20: new Decimal("1e34"),     // CU5.2：circle
 }
 
 // CU 描述表

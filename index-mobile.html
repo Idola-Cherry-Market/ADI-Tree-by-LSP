@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.53",
+	num: "0.2.54",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.54</h3><br>
+	CU4.2 价格改为 2.718e28；CU5.2 价格改为 1e34
+	<br>
 	<h3>v0.2.53</h3><br>
 	Nerf2.2 扩展到 TD：T1D–T8D 的 Start/Base 与 A/ID/CD/Ts 同口径变换
 	<br>
@@ -7948,9 +7951,9 @@ const ADI_CU_COSTS = {
 	15: new Decimal(141),        // CU3.1：Square
 	16: new Decimal("1.414e21"), // CU3.2：Square（指数 ×1.5）
 	17: new Decimal(271),        // CU4.1：exponent
-	18: new Decimal("2.718e42"), // CU4.2：exponent（指数 ×1.5）
+	18: new Decimal("2.718e28"), // CU4.2：exponent
 	19: new Decimal(314),        // CU5.1：circle
-	20: new Decimal("1e45"),     // CU5.2：circle（指数 ×1.5）
+	20: new Decimal("1e34"),     // CU5.2：circle
 }
 
 // CU 描述表
@@ -9539,8 +9542,8 @@ function ADI_ui_text_ctn() {
 			"　CU1.1 CP×(1+0.2×次数)^4（100 CP）；CU1.2 CP×1.2^(ΣCBuyable effPcs + ΣCD effPcs)（1e6 CP）",
 			"　CU2.1 次数×A8D effPcs^0.75（100 Continum）；CU2.2 TB效果2系数+3（1e24 Continum）",
 			"　CU3.1 TsBase÷9（141 Square）；CU3.2 IDMult×TsEffPcs^(0.5+0.02星系)（1.414e21 Square）",
-			"　CU4.1 ADcost^0.98（271 exponent）；CU4.2 复制能力+0.01×(lg(100+Exponent))^0.75（2.718e42 exponent）",
-			"　CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）；CU5.2 星系效果2底数+0.002（1e45 circle）",
+			"　CU4.1 ADcost^0.98（271 exponent）；CU4.2 复制能力+0.01×(lg(100+Exponent))^0.75（2.718e28 exponent）",
+			"　CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）；CU5.2 星系效果2底数+0.002（1e34 circle）",
 			"注：pricePcs = 价格购买数（所有 CBuyable 价格均用此口径）",
 			"",
 			"连续维度 CD1–CD4（buyable，互相独立，都花 CP 买）：",
