@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.56",
+	num: "0.2.57",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.57</h3><br>
+	CC5C 改为 IPB 与 ID 效果数量都 ×0.25；CU5.2 星系第二效果底数 +0.002→+0.005
+	<br>
 	<h3>v0.2.56</h3><br>
 	CU5.2 价格改 3.14e31；IC7/IC8 目标对调、自动 ID 序号回到同序号；NG 说明页补 Nerf2.4
 	<br>

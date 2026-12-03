@@ -2286,7 +2286,7 @@ if (gameLayers.length === 0) {
     const cu42Want = sandbox.ADI_cdRes(3).add(100).log10().pow(0.75).times(0.01);
     if (!sandbox.ADI_cu42RepPowerAdd().sub(cu42Want).abs().div(cu42Want).lt(1e-9)) fails.push("CU4.2 应为 0.01×(lg(100+Exponent))^0.75");
   }
-  if (!sandbox.ADI_cu52GBaseAdd().eq(0.002)) fails.push("CU5.2 应给星系底数 +0.002");
+  if (!sandbox.ADI_cu52GBaseAdd().eq(0.005)) fails.push("CU5.2 应给星系底数 +0.005");
   // 还原
   p.ctn.upgrades = []; p.ctn.times = new Decimal(1);
   p.a.buyables[24] = new Decimal(0); p.a.buyables[31] = new Decimal(0);
@@ -2450,6 +2450,7 @@ if (gameLayers.length === 0) {
     const tsBase10 = sandbox.ADI_tsEffPcs();
     const tbBase = sandbox.ADI_tbEffect();
     const ipbBase = sandbox.ADI_effPcs("inf", 11);
+    const idEffBase = sandbox.ADI_effPcs("inf", 21);
     const idBase = sandbox.ADI_idCost(1);
     const dbMultBase1 = (p.a.buyables[32] = new Decimal(1), sandbox.ADI_dbMult());
     p.a.buyables[32] = new Decimal(10);
@@ -2516,7 +2517,8 @@ if (gameLayers.length === 0) {
 
     p.cc.activeChallenge = 22;
     if (!sandbox.ADI_cc5RepAmt().sub(sandbox.ADI_repAmt().pow(0.2)).abs().lt(1e-8)) fails.push("CC5C：复制品加成数量应 ^0.2");
-    if (!sandbox.ADI_effPcs("inf", 11).sub(ipbBase.div(5)).abs().div(ipbBase).lt(1e-8)) fails.push("CC5C：IPB 效果数量应 ÷5");
+    if (!sandbox.ADI_effPcs("inf", 11).sub(ipbBase.times(0.25)).abs().div(ipbBase).lt(1e-8)) fails.push("CC5C：IPB 效果数量应 ×0.25");
+    if (!sandbox.ADI_effPcs("inf", 21).sub(idEffBase.times(0.25)).abs().div(idEffBase).lt(1e-8)) fails.push("CC5C：ID 效果数量应 ×0.25");
     p.cc.activeChallenge = null;
     p.cc.challenges[22] = 1;
     if (!sandbox.ADI_idCost(1).lt(idBase)) fails.push("CC5B：ID Basecost 应 ^0.9（更便宜）");
