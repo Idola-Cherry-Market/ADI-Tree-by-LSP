@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.22",
+	num: "0.2.23",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.23</h3><br>
+	CC1C 重做：改为 A1D–A8D 效果购买数 ^0.5；移除此前的前维扣费与 Startcost/Basecost 变换
+	<br>
 	<h3>v0.2.22</h3><br>
 	修正 CC1C：Startcost 改为 (log10 Startcost)^0.2（原 ^0.5）
 	<br>
