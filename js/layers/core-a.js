@@ -1041,8 +1041,7 @@ function ADI_dbCost() {
 	const dbCostPcs = ADI_pricePcs("a", ADI_DB_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
-	const dbBase = ADI_DB_Basecost.add(ADI_cc(2) ? 1 : 0)   // CC2C 惩罚：挑战中 DB Basecost +1（不是 CC2B 奖励）
-	let v = new Decimal(0).add(ADI_DB_Startcost.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
+	let v = new Decimal(0).add(ADI_DB_Startcost.add(ADI_DB_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
