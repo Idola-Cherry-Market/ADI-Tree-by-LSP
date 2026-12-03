@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.40）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.41）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -95,10 +95,10 @@
   | CtnB3.1 | Tickspeed MultpP `+0.003×effPcs` | `125^(costpcs^1.25)` |
   | CU3.1 | Tickspeed Basecost `÷32` | 141 Square |
   | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.05×星系)` | 1.414e14 Square |
-  | CtnB4.1 | 所有 CD 倍率 `= [lg(100+CP) × ∏lg(100+resᵢ)] ^(0.5×effPcs)`（与 5.1 交换） | `(1e15)^costpcs × 1000^(pcs²)` |
+  | CtnB4.1 | 所有 CD 倍率 `= [lg(100+CP) × ∏lg(100+resᵢ)] ^(0.5×effPcs)`（与 5.1 交换） | `1e4^costpcs × 343^(costpcs^1.5)` |
   | CU4.1 | ADcost 最终值 `^0.98` | 271 exponent |
   | CU4.2 | 复制能力 `+(lg(100+Exponent))^0.75` | 2.718e28 exponent |
-  | CtnB5.1 | IP gain `×Exponent^(0.2×effPcs)`（与 4.1 交换） | `125^costpcs × 16^(costpcs²)` |
+  | CtnB5.1 | IP gain `×Exponent^(0.2×effPcs)`（与 4.1 交换） | `125^costpcs × 16^(costpcs^1.5)` |
   | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.6` | 314 circle |
   | CU5.2 | 星系第二效果底数 `+0.002` | 1e30 circle |
 

@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.40",
+	num: "0.2.41",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.41</h3><br>
+	CtnB4.1 价格改 1e4^costpcs×343^(costpcs^1.5)；CtnB5.1 价格第二项指数 2→1.5
+	<br>
 	<h3>v0.2.40</h3><br>
 	修正口径：改为各 CD 有效数量计入 CU1.2 指数（CD 效果数量不再吃 CBuyable 总和）
 	<br>

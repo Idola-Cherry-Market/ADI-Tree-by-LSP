@@ -292,7 +292,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs²)", "125^(pricePcs^1.25)", "(1e15)^pricePcs", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.6（314 circle）"]) {
+  for (const s of ["100^(pricePcs²)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.6（314 circle）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
 
@@ -2200,7 +2200,7 @@ if (gameLayers.length === 0) {
   p.ctn.buyables[21] = new Decimal(1); p.ctn.buyables[22] = new Decimal(1);
   p.ctn.buyables[23] = new Decimal(1); p.ctn.buyables[24] = new Decimal(1); p.ctn.buyables[25] = new Decimal(1);
   const cbWant = [new Decimal(100), new Decimal(10).times(new Decimal(5).pow(new Decimal(0.25).pow(2))),
-    new Decimal(125), new Decimal(1e15).times(1000), new Decimal(125).times(16)];
+    new Decimal(125), new Decimal(1e4).times(343), new Decimal(125).times(16)];
   for (let i = 1; i <= 5; i++) {
     if (!sandbox.ADI_cbCost(i).sub(cbWant[i - 1]).abs().div(cbWant[i - 1]).lt(1e-9)) {
       fails.push("CtnB" + i + ".1 二级价格不符：期望 " + cbWant[i - 1].toString() + " 实为 " + sandbox.ADI_cbCost(i).toString());
