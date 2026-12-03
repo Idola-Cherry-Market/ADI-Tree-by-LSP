@@ -64,6 +64,8 @@ function ADI_effPcs(layer, id) {
 	// —— 第一步：加减（增加/减少有效购买数的效果都写在这一段，直接写表达式，不包函数）——
 	// Continuum（QoL 开关）：A1D–A8D / Tickspeed 的有效购买数取 max(已购, 由当前 AM 反解的 pcs)
 	if (layer === "a" && ((id >= 11 && id <= 24) || id === 31)) v = v.max(ADI_continuumRealPcs(layer, id))
+	// 时间碎片：Tickspeed 效果 pcs + (lg(10 + Time Shards))^0.85
+	if (layer === "a" && id === 31) v = v.add(ADI_tsShardEffPcs())
 	// CC1 奖励：AD 按前一种维度数量获得额外 effPcs（价格公式同 AM，此方式 costpcs×5）
 	if (layer === "a" && id >= 11 && id <= 24 && ADI_ccDone(1)) {
 		v = v.add(ADI_cc1PrevDimPcs(id <= 14 ? id - 10 : id - 16))

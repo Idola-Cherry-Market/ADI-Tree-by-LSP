@@ -48,6 +48,7 @@
 - **连续次数**（Continuous Times / CT）：`player.ctn.times`，初值 1；连续重置时获得（本次 = `1 × CU2.1效果`），保留级别 = Ctn(2)（本层累加，DB 及以上清）。
 - **无限次数**（Infinity Times / IT）：`player.inf.times`，保留级别 = I(6)（I 重置累加、E/NG 清）。
 - **永恒次数**（Eternity Times / ET）：`player.e.times`，初值 0；E 重置 +1（本层累加），保留级别 = E(7)（只有 NG 清回 0）。三种次数的保留级别均与所属层级相同。
+- **时间维度 / 时间碎片 / 时间定理**（Time Dimensions / Time Shards / Time Theorems）：TD1–TD6 在 E 主页，花时间碎片购买、产出时间碎片（参数待定）；碎片给 Tickspeed 效果 pcs `+(lg(10+TS))^0.85`（0 碎片不加成）。时间定理是 ER 主页 6×6 时间研究的货币，来源/价格/效果待定。
 
 | 中文名 | 英文名 | 简称 | 层 | 清什么（口径级） | 收益 / 花费 |
 |---|---|---|---|---|---|

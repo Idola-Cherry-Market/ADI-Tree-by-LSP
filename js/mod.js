@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.26",
+	num: "0.2.27",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.27</h3><br>
+	E 主页新增时间维度 TD1–TD6 与时间碎片（Tickspeed 效果 pcs +(lg(10+碎片))^0.85）；ER 主页新增 6×6 时间研究表与时间定理占位
+	<br>
 	<h3>v0.2.26</h3><br>
 	CD1/2/3 Basecost 改 25/300/2560；CD4 Startcost/Basecost 改 2e5；CU4.1 价格 271；CC1C 改 ^0.6；Continuum/CC1 反解按 tick 缓存，缓解解锁后卡顿
 	<br>
