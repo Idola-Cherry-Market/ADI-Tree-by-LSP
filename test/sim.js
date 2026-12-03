@@ -1548,7 +1548,7 @@ if (gameLayers.length === 0) {
   // QoL（原自动化，层 id / 函数 / 存档字段仍为 auto）：完成挑战永久解锁开关；NG 清 ch 不清 auto；倍率奖励仍随 NG 失效
   if (layers.auto.name !== "QoL" || layers.auto.symbol !== "QoL") fails.push("auto 层显示名应为 QoL（层 id 不变）");
   if (sandbox.ADI_ngResetLayers().indexOf("auto") >= 0) fails.push("auto 层不该被 NG 重置");
-  if (Object.keys(layers.auto.clickables).length !== 23) fails.push("自动化页应有 23 个开关（含 Continuum）");
+  if (Object.keys(layers.auto.clickables).length !== 25) fails.push("自动化页应有 25 个开关（含 Continuum / CC5 两项）");
   p.auto.owned = {};
   p.auto.enabled = {};
   if (sandbox.ADI_autoOwned(1)) fails.push("未完成时不该已解锁自动化");
@@ -2052,10 +2052,11 @@ if (gameLayers.length === 0) {
     }
     if (sandbox.ADI_isResetBy(sideId, 7) !== false) fails.push(sideId + " 不该被最高游戏层级 E(7) 重置");
   }
-  // 支线层保留级别随主层级：CC=Ctn(2)，ER/EC/Dlt=E(7)；E 重置的层列表由 ADI_isResetBy 统一判定
-  if (sandbox.ADI_baseKeepLevel("cc") !== 2 || sandbox.ADI_baseKeepLevel("er") !== 7 ||
+  // 三类挑战保留级别 = I(6)（YG 2026-12-03）；支线 ER/EC/Dlt = E(7)；E 重置列表由 ADI_isResetBy 统一判定
+  if (sandbox.ADI_baseKeepLevel("ch") !== 6 || sandbox.ADI_baseKeepLevel("ic") !== 6 ||
+      sandbox.ADI_baseKeepLevel("cc") !== 6 || sandbox.ADI_baseKeepLevel("er") !== 7 ||
       sandbox.ADI_baseKeepLevel("ec") !== 7 || sandbox.ADI_baseKeepLevel("dlt") !== 7) {
-    fails.push("支线层保留级别应为 CC2 / ER7 / EC7 / Dlt7");
+    fails.push("保留级别应为 ch/ic/cc=6、ER7 / EC7 / Dlt7");
   }
   const eResetIds = sandbox.ADI_eResetLayers();
   for (const keepId of ["e", "er", "ec", "dlt", "stat", "pu", "ng", "auto"]) {
@@ -2252,7 +2253,88 @@ if (gameLayers.length === 0) {
   p.ctn.points = new Decimal(0);
   for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
 
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 连续 Ctn / 永恒 E / 普通挑战 C1–C13）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  // ⑲ 连续挑战 CC1–CC5：元数据 / 保留级别 / 挑战中限制 / 完成奖励
+  {
+    if (sandbox.ADI_ccId(1) !== 11 || sandbox.ADI_ccId(5) !== 22) fails.push("CC id 表应为 11/12/13/21/22");
+    if (!sandbox.ADI_ccGoal(5).eq(500)) fails.push("CC5 目标应为 500 个 A8D");
+    if (Object.keys(layers.cc.challenges).length !== 5) fails.push("CC 应有 5 个挑战");
+
+    const snapPoints = p.points, snapCtn = p.ctn.points, snapRep = p.rep.points;
+    const snapABuy = {}, snapAProd = {}, snapIBuy = {}, snapCC = {}, snapCCActive = p.cc.activeChallenge;
+    for (const k in p.a.buyables) snapABuy[k] = p.a.buyables[k];
+    for (let i = 1; i <= 8; i++) snapAProd[i] = p.a["prod" + i];
+    for (const k in p.inf.buyables) snapIBuy[k] = p.inf.buyables[k];
+    for (const k in (p.cc.challenges || {})) snapCC[k] = p.cc.challenges[k];
+
+    p.points = new Decimal("1e12");
+    p.a.prod1 = new Decimal("1e12");
+    p.a.buyables[11] = new Decimal(0); p.a.buyables[12] = new Decimal(0);
+    for (let i = 1; i <= 8; i++) if (i > 2) p.a["prod" + i] = new Decimal(0);
+
+    const a1Base = sandbox.ADI_A1Dcost();
+    const dsBase = sandbox.ADI_dsMultGain();
+    const tsBase = sandbox.ADI_tsEffPcs();
+    const gBase = sandbox.ADI_effPcs("a", 33);
+    p.a.buyables[31] = new Decimal(10); p.a.buyables[32] = new Decimal(10);
+    p.a.buyables[33] = new Decimal(10); p.a.buyables[34] = new Decimal(10);
+    p.inf.buyables[11] = new Decimal(10); p.inf.buyables[21] = new Decimal(10);
+    const tsBase10 = sandbox.ADI_tsEffPcs();
+    const tbBase = sandbox.ADI_tbEffect();
+    const ipbBase = sandbox.ADI_effPcs("inf", 11);
+    const idBase = sandbox.ADI_idCost(1);
+    const dbMultBase1 = (p.a.buyables[32] = new Decimal(1), sandbox.ADI_dbMult());
+    p.a.buyables[32] = new Decimal(10);
+
+    p.cc.activeChallenge = 11;
+    if (!sandbox.ADI_cc(1)) fails.push("CC1 进行中判定失败");
+    if (!sandbox.ADI_A1Dcost().lt(a1Base)) fails.push("CC1C：A1D Startcost/Basecost 应变便宜");
+    p.cc.activeChallenge = null;
+
+    p.cc.challenges[11] = 1;
+    if (!sandbox.ADI_ccDone(1)) fails.push("CC1 完成判定失败");
+    if (!sandbox.ADI_cc1PrevDimPcs(2).gt(0)) fails.push("CC1B：前维反解额外 effPcs 应 >0");
+    if (!sandbox.ADI_effPcs("a", 12).gt(0)) fails.push("CC1B：A2D effPcs 应因前维数量增加");
+
+    p.cc.activeChallenge = 12;
+    if (!sandbox.ADI_dbDimMult().eq(1) || sandbox.ADI_dbMult().lte(1)) fails.push("CC2C：DB 应只加成 DS，不再进维度倍率");
+    if (!sandbox.ADI_dsMultGain().gt(dsBase)) fails.push("CC2C：DS 增益应吃到 DBMult");
+    p.cc.activeChallenge = null;
+    p.cc.challenges[12] = 1;
+    const dbMultDone1 = (p.a.buyables[32] = new Decimal(1), sandbox.ADI_dbMult());
+    if (!dbMultDone1.div(dbMultBase1).sub(new Decimal(4).div(3)).abs().lt(1e-8)) fails.push("CC2B：DBMultpP 应 +1（3→4）");
+    p.a.buyables[32] = new Decimal(10);
+
+    p.cc.activeChallenge = 13;
+    if (!sandbox.ADI_tsEffPcs().sub(tsBase10.div(5)).abs().div(tsBase10).lt(1e-8)) fails.push("CC3C：Tickspeed 效果数量应 ÷5");
+    p.cc.activeChallenge = null;
+    p.cc.challenges[13] = 1;
+    if (!sandbox.ADI_tbEffect().gt(tbBase)) fails.push("CC3B：TB 第二效果指数应 +0.15");
+    if (sandbox.ADI_keepLevel("ctn") !== 2) fails.push("CC4 未完成时 Ctn 保留级别仍应为 2");
+
+    p.cc.activeChallenge = 21;
+    if (!sandbox.ADI_cc(4) || !sandbox.ADI_effPcs("a", 33).gt(0)) fails.push("CC4C：星系有效数量变换失败");
+    p.cc.activeChallenge = null;
+    p.cc.challenges[21] = 1;
+    if (sandbox.ADI_keepLevel("ctn") !== 6) fails.push("CC4B：Ctn 保留级别应提高到 I(6)");
+
+    p.cc.activeChallenge = 22;
+    if (!sandbox.ADI_cc5RepAmt().sub(sandbox.ADI_repAmt().pow(0.2)).abs().lt(1e-8)) fails.push("CC5C：复制品加成数量应 ^0.2");
+    if (!sandbox.ADI_effPcs("inf", 11).sub(ipbBase.div(5)).abs().div(ipbBase).lt(1e-8)) fails.push("CC5C：IPB 效果数量应 ÷5");
+    p.cc.activeChallenge = null;
+    p.cc.challenges[22] = 1;
+    if (!sandbox.ADI_idCost(1).lt(idBase)) fails.push("CC5B：ID Basecost 应 ^0.9（更便宜）");
+    if (!sandbox.ADI_autoDone(15) || !sandbox.ADI_autoDone(16)) fails.push("CC5B：应解锁自动 IPB 与复制品升级");
+
+    p.cc.activeChallenge = snapCCActive;
+    p.cc.challenges = {};
+    for (const k in snapCC) p.cc.challenges[k] = snapCC[k];
+    for (const k in snapABuy) p.a.buyables[k] = snapABuy[k];
+    for (const k in snapIBuy) p.inf.buyables[k] = snapIBuy[k];
+    for (let i = 1; i <= 8; i++) p.a["prod" + i] = snapAProd[i];
+    p.points = snapPoints; p.ctn.points = snapCtn; p.rep.points = snapRep;
+  }
+
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 连续 Ctn / 永恒 E / 普通挑战 C1–C13 / 连续挑战 CC1–CC5）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 }
 
 const MAX_SECS = Number(process.env.ADI_SIM_SECS || 600);

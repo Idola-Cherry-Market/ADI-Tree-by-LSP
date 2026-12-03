@@ -22,6 +22,8 @@ function ADI_repAmt() {
 	if (!player.rep || player.rep.points === undefined) return new Decimal(1)
 	return new Decimal(player.rep.points).max(1)   // 数量下限 1（重置后为 0 时也按 1 计）
 }
+// CC5C：计算加成时的复制品数量 ^0.2（只影响加成，不影响复制间隔/成长）
+function ADI_cc5RepAmt() { return ADI_cc(5) ? ADI_repAmt().pow(0.2) : ADI_repAmt() }
 
 // 价格（花 IP）：指数按三段式构造，有底数的幂全归乘除步
 function ADI_repCost(id) {
@@ -83,7 +85,7 @@ function ADI_repPower() {
 function ADI_repMult() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const base = new Decimal(10).add(ADI_repAmt()).log10()
+	const base = new Decimal(10).add(ADI_cc5RepAmt()).log10()
 
 	// —— 第二步：乘除（有底数的幂归乘除）——
 	v = v.times(base.pow(3))

@@ -172,7 +172,9 @@ function ADI_cdRes(i) {
 function ADI_cdProduce(diff) {
 	if (!player.ctn) return
 	for (let i = 1; i <= ADI_CD_COUNT; i++) {
-		const gain = ADI_cdAmt(i).times(ADI_cdMult(i)).times(diff)
+		let gain = ADI_cdAmt(i).times(ADI_cdMult(i)).times(diff)
+		// CC4B：连续维度产量 × Tickspeed 效果数量^(1 + 星系 × 0.05)
+		if (ADI_ccDone(4)) gain = gain.times(ADI_tsEffPcs().pow(new Decimal(1).add(ADI_gPcs().times(0.05))))
 		player.ctn["res" + i] = ADI_cdRes(i).add(gain)
 	}
 }

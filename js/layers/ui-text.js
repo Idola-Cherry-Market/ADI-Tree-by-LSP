@@ -137,12 +137,25 @@ function ADI_ui_text_ctn() {
 		'</pre></div>'
 }
 
-// ---------------- Ctn 右侧：连续挑战 CC（骨架占位，内容待 YG）----------------
+// ---------------- Ctn 右侧：连续挑战 CC ----------------
 function ADI_ui_text_cc() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
-			"连续挑战（CC）：",
-			"内容待定，由 YG 后续给定。",
+			"连续挑战（CC）：保留级别 = 无限层级(6)；进出重置级别 = 星系(5)",
+			"目标均为 A8D 数量；挑战中进行无限重置不获得 IP",
+			"",
+			"CC1：买维度消耗前一种维度（A1D 用 A0D，未解锁时退化为 AM）",
+			"　Startcost = lg(Startcost)^0.5、Basecost = Basecost^0.5；目标 2 个 A8D",
+			"　奖励：解锁 AD/Ts 的 Continuum；AD 按前维数量得额外 effPcs（价格同 AM，此方式 costpcs×5）",
+			"CC2：DB 只加成 DS；目标 8 个 A8D",
+			"　奖励：DB 不重置任何东西；DBMultpP +1",
+			"CC3：Tickspeed 效果数量 ÷5；目标 15 个 A8D",
+			"　奖励：TB 不重置任何东西；TB 第二效果指数 +0.15",
+			"CC4：星系有效数量 ×lg(10+CP) 后 ^0.5；目标 70 个 A8D",
+			"　奖励：星系不重置任何东西；Ctn 保留级别提高到 I(6)",
+			"　连续维度产量 ×Tickspeed效果数量^(1+星系×0.05)",
+			"CC5：计算加成时的复制品数量 ^0.2；IPB 效果数量 ÷5；目标 500 个 A8D",
+			"　奖励：自动购买 IPB 和复制品升级；ID Basecost^0.9",
 		].join("\n") +
 		'</pre></div>'
 }

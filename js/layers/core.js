@@ -64,6 +64,10 @@ function ADI_effPcs(layer, id) {
 	// —— 第一步：加减（增加/减少有效购买数的效果都写在这一段，直接写表达式，不包函数）——
 	// Continuum（QoL 开关）：A1D–A8D / Tickspeed 的有效购买数取 max(已购, 由当前 AM 反解的 pcs)
 	if (layer === "a" && ((id >= 11 && id <= 24) || id === 31)) v = v.max(ADI_continuumRealPcs(layer, id))
+	// CC1 奖励：AD 按前一种维度数量获得额外 effPcs（价格公式同 AM，此方式 costpcs×5）
+	if (layer === "a" && id >= 11 && id <= 24 && ADI_ccDone(1)) {
+		v = v.add(ADI_cc1PrevDimPcs(id <= 14 ? id - 10 : id - 16))
+	}
 	// IU2.1：所有反物质维度（A1D–A8D，buyable 11–24）的 effPcs + 2×log10(1 + 无限次数)
 	if (layer === "a" && id >= 11 && id <= 24 && ADI_iuOn(21)) v = v.add(ADI_iu21Effect())
 	// IU3.2：DB / TB / G（buyable 32/34/33）的 effPcs + 0.4×(log10(10 + IP))^0.4
@@ -77,9 +81,16 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_ic(2)) v = v.times(0.25)
 	// IC8C：星系（33）效果数量 ×0.3
 	if (layer === "a" && id === 33 && ADI_ic(8)) v = v.times(0.3)
+	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.5（有底数的幂归乘除）
+	if (layer === "a" && id === 33 && ADI_cc(4)) {
+		const cp = (typeof ADI_ctnPoints === "function" ? ADI_ctnPoints() : new Decimal(0)).add(10)
+		v = v.times(cp.log10()).pow(0.5)
+	}
 	if (layer === "a" && id === 32 && ADI_ic(8)) v = v.times(ADI_effPcs("a", 33))
 	// IC5B：DB / TB / G 的效果购买数 ×1.05
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_icDone(5)) v = v.times(1.05)
+	// CC5C：IPB 三个升级的效果数量 ÷5
+	if (layer === "inf" && (id === 11 || id === 12 || id === 13) && ADI_cc(5)) v = v.div(5)
 	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.04 × NG点)
 	if (ADI_ngMilestone2()) v = v.div(new Decimal(1).add(ADI_ngPoints().times(0.04)))
 

@@ -120,7 +120,7 @@ addLayer("a", {
 			buy: function () { ADI_buyDB() },
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 32)) +
-					"\n当前：×" + format(ADI_dbMult()) +
+					"\n当前：×" + format(ADI_dbDimMult()) +
 					"\n花费 " + format(ADI_dbCost()) + " A8D"
 			},
 		},

@@ -115,8 +115,8 @@ addLayer("ctn", {
 	},
 })
 
-// ---------------- 连续挑战 / Continuous Challenge / CC（骨架占位）----------------
-// YG 2026-12-02：Ctn 右侧增加一个 CC 层；挑战内容、目标、奖励待给定，先按 E 的占位方式搭骨架。
+// ---------------- 连续挑战 / Continuous Challenge / CC ----------------
+// Ctn 右侧的 CC 层：5 个挑战，目标均为 A8D 数量；进出走 G(5) 级重置，保留级别 = I(6)。
 // type:"none" 的树节点也自带 tooltip（否则引擎显示「0 undefined」）；与 Ctn 同为 NG2 显示。
 addLayer("cc", {
 	name: "连续挑战",
@@ -132,12 +132,21 @@ addLayer("cc", {
 
 	startData() { return { unlocked: true } },
 
+	challenges: {
+		11: ADI_ccChallenge(1),
+		12: ADI_ccChallenge(2),
+		13: ADI_ccChallenge(3),
+		21: ADI_ccChallenge(4),
+		22: ADI_ccChallenge(5),
+	},
+
 	tabFormat: {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note">连续挑战（CC）<br>内容待定，由 YG 后续给定。</div>'
+					return '<div class="side-note">连续挑战（CC）<br>保留级别 = 无限层级(6)；进出重置级别 = 星系(5)。</div>'
 				}],
+				"challenges",
 			],
 		},
 		"说明": {

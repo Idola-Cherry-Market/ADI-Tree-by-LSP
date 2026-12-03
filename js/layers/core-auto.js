@@ -29,6 +29,8 @@ const ADI_AUTO_INFO = {
 	12: { name: "自动时间膨胀",   desc: "可买时自动执行 TB（优先于 G）" },
 	13: { name: "被动 IP 生成",   desc: "每秒自动获得 IP（自动化，跨 NG 保留）" },
 	14: { name: "自动维度献祭",   desc: "可献祭时自动执行 DS（IC2 奖励）" },
+	15: { name: "自动 IPB",      desc: "可买时自动购买 IPB1.1–1.3（CC5 奖励）" },
+	16: { name: "自动复制升级",   desc: "可买时自动购买复制品两个升级（CC5 奖励）" },
 	101: { name: "自动 I1D", desc: "花 IP 买满 I1D" },
 	102: { name: "自动 I2D", desc: "花 IP 买满 I2D" },
 	103: { name: "自动 I3D", desc: "花 IP 买满 I3D" },
@@ -38,7 +40,7 @@ const ADI_AUTO_INFO = {
 	107: { name: "自动 I7D", desc: "花 IP 买满 I7D" },
 	108: { name: "自动 I8D", desc: "花 IP 买满 I8D" },
 }
-const ADI_AUTO_IDS = { 9: "ts", 10: "db", 11: "g", 12: "tb", 13: "ip", 14: "ds" }
+const ADI_AUTO_IDS = { 9: "ts", 10: "db", 11: "g", 12: "tb", 13: "ip", 14: "ds", 15: "ipb", 16: "repu" }
 const ADI_AUTO_CLICK_IDS = [0, 62, 63, 71, 72, 73, 81, 82, 83]   // 101–108 的 clickable id
 
 // 挑战序号 → 自动化 key
@@ -51,6 +53,7 @@ function ADI_autoId(n) {
 // 解锁来源：1–13 = 普通挑战；14 = IC2（自动 DS）；101–108 = IC1–IC8
 function ADI_autoDone(n) {
 	if (n === 14) return ADI_icDone(2)
+	if (n === 15 || n === 16) return ADI_ccDone(5)
 	if (n >= 101 && n <= 108) return ADI_icDone(n - 100)
 	return ADI_chDone(n)
 }
@@ -58,6 +61,8 @@ function ADI_autoDone(n) {
 // 自动化开关在 auto 层的 clickable id
 function ADI_autoClickId(n) {
 	if (n === 14) return 61
+	if (n === 15) return 201
+	if (n === 16) return 202
 	if (n >= 101 && n <= 108) return ADI_AUTO_CLICK_IDS[n - 100]
 	return ADI_chId(n)
 }
@@ -164,6 +169,20 @@ function ADI_autoTick(diff) {
 		if (!ADI_autoActive(100 + i)) continue
 		let guard = 0
 		while (ADI_buyId(i) && guard++ < 1000) { /* 买满 */ }
+	}
+
+	// CC5B：自动 IPB1.1–1.3 与复制品两个升级（各单轮上限 1000 次）
+	if (ADI_autoActive(15)) {
+		for (let n = 1; n <= 3; n++) {
+			let guard = 0
+			while (ADI_buyIpb(n) && guard++ < 1000) { /* 买满 */ }
+		}
+	}
+	if (ADI_autoActive(16)) {
+		for (const id of [ADI_REP_INTERVAL_ID, ADI_REP_POWER_ID]) {
+			let guard = 0
+			while (ADI_buyRep(id) && guard++ < 1000) { /* 买满 */ }
+		}
 	}
 }
 
