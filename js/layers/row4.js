@@ -44,8 +44,8 @@ addLayer("e", {
 		const out = {}
 		for (let i = 1; i <= ADI_TD_COUNT; i++) {
 			out[ADI_tdBuyableId(i)] = {
-				title: "TD" + i,
-				tooltip: "时间碎片购买；产出/价格参数待定",
+				title: "第" + i + "时间维度",
+				tooltip: function () { return "有效购买数：" + format(ADI_effPcs("e", ADI_tdBuyableId(i))) },
 				cost: function () { return ADI_tdCost(i) },
 				canAfford: function () { return ADI_timeShards().gte(ADI_tdCost(i)) },
 				buy: function () {
@@ -55,8 +55,14 @@ addLayer("e", {
 					addBuyables("e", ADI_tdBuyableId(i), new Decimal(1))
 					updateBuyableTemp("e")
 				},
+				buyMax: function () {
+					let guard = 0
+					while (this.canAfford() && guard++ < 1000) this.buy()
+				},
 				display: function () {
-					return "TD" + i + "\n等级 " + formatWhole(ADI_tdPcs(i)) +
+					return "数量 " + format(ADI_tdAmt(i)) +
+						"\n倍率 ×" + format(ADI_tdMult(i)) +
+						"\n产量 " + format(ADI_tdProd(i)) + "/s" +
 						"\n价格 " + format(ADI_tdCost(i)) + " 碎片"
 				},
 			}
@@ -65,7 +71,9 @@ addLayer("e", {
 	})(),
 
 	startData() {
-		return { unlocked: true, points: new Decimal(0), times: new Decimal(0), shards: new Decimal(0) }
+		const d = { unlocked: true, points: new Decimal(0), times: new Decimal(0), shards: new Decimal(0) }
+		for (let i = 1; i <= ADI_TD_COUNT; i++) d["tdProd" + i] = new Decimal(0)
+		return d
 	},
 
 	tabFormat: {
@@ -86,7 +94,8 @@ addLayer("e", {
 				"blank",
 				"prestige-button",
 				"blank",
-				["row", [1, 2, 3, 4, 5, 6].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
+				["row", [1, 2, 3, 4].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
+				["row", [5, 6, 7, 8].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
 			],
 		},
 		"说明": {
@@ -95,23 +104,43 @@ addLayer("e", {
 	},
 })
 
-// ---------------- 时间研究 TR 6×6（YG 2026-12-03）----------------
+// ---------------- 永恒研究 ER 6×6（YG 2026-12-03）----------------
 // 36 个节点按 TMT 原生网格 id = row*10+col（11..16 / 21..26 / … / 61..66）；
-// 时间定理与全部价格/效果待 YG 给定，先设为不可购买（canAfford:false）的中性占位。
-function ADI_trId(i, j) { return i * 10 + j }
-function ADI_timeResearchUpgrades() {
-	const out = {}
+// 显式写 rows/cols 保证严格矩形，不被 setRowCol 推断改掉。
+// 永恒定理 ET 与全部价格/效果待 YG 给定，先设为不可购买（canAfford:false）的中性占位。
+function ADI_erId(i, j) { return i * 10 + j }
+function ADI_erResearchUpgrades() {
+	const out = { rows: 6, cols: 6 }
 	for (let i = 1; i <= 6; i++) {
 		for (let j = 1; j <= 6; j++) {
-			const id = ADI_trId(i, j)
+			const id = ADI_erId(i, j)
 			out[id] = {
-				title: "TR" + i + "." + j,
-				description: "时间定理 / 效果待定",
+				title: "ER" + i + "." + j,
+				description: "永恒定理 / 效果待定",
+				fullDisplay() { return "ER" + i + "." + j + "<br>待定" },
 				cost: new Decimal("1e999"),
 				canAfford: false,
 				unlocked() { return true },
-				tooltip() { return "时间研究 " + i + "." + j + "：价格与效果待 YG 给定" },
+				tooltip() { return "永恒研究 ER" + i + "." + j + "：价格与效果待 YG 给定" },
 			}
+		}
+	}
+	return out
+}
+
+// ER 主页上方 4 个 ET 购买项：分别消耗 AM / IP / CP / EP，价格待定（先不可购买）
+function ADI_erEtBuyables() {
+	const resources = ["AM", "IP", "CP", "EP"]
+	const out = {}
+	for (let i = 1; i <= 4; i++) {
+		const res = resources[i - 1]
+		out[10 + i] = {
+			title: "ET ← " + res,
+			tooltip() { return "消耗 " + res + " 购买永恒定理；价格待定" },
+			cost: new Decimal("1e999"),
+			canAfford: false,
+			buy() { /* 参数待定 */ },
+			display() { return "永恒定理 ET\n消耗 " + res + "\n价格待定" },
 		}
 	}
 	return out
@@ -137,14 +166,23 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		tooltip: def.name,
 		layerShown() { return ADI_ngMilestone2() },
 		startData() { return isER ? { unlocked: true, points: new Decimal(0) } : { unlocked: true } },
-		upgrades: isER ? ADI_timeResearchUpgrades() : undefined,
+		upgrades: isER ? ADI_erResearchUpgrades() : undefined,
+		buyables: isER ? ADI_erEtBuyables() : undefined,
 		tabFormat: {
 			"主页": {
+				style: isER ? {
+					"max-height": "calc(100vh - 150px)",
+					"overflow-y": "auto",
+					"overscroll-behavior": "contain",
+					"padding-right": "6px",
+				} : undefined,
 				content: isER ? [
 					["display-text", function () {
-						return '<div class="side-note">永恒研究（ER）<br>时间定理：<b>' +
-							format(ADI_timeTheorems()) + '</b>（来源待定）<br>6×6 时间研究表：价格/效果待定</div>'
+						return '<div class="side-note">永恒研究（ER）<br>永恒定理 ET：<b>' +
+							format(ADI_eternityTheorems()) + '</b>（来源待定）<br>6×6 永恒研究表：价格/效果待定</div>'
 					}],
+					"blank",
+					["row", [1, 2, 3, 4].map(function (i) { return ["buyable", 10 + i] })],
 					"blank",
 					"upgrades",
 				] : [["display-text", function () {

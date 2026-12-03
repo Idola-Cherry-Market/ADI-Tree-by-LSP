@@ -181,6 +181,42 @@
 	white-space: nowrap;   /* 当前档位会多一个 ✓，别让它折行把按钮撑高 */
 }
 
+/* ER 主页纵向滚动条：内容超出视口时可拖动 */
+.noBackground[style*="overflow-y"]::-webkit-scrollbar { width: 8px; }
+.noBackground[style*="overflow-y"]::-webkit-scrollbar-thumb {
+	background: #9a6bb5;
+	border-radius: 4px;
+}
+.noBackground[style*="overflow-y"]::-webkit-scrollbar-track { background: transparent; }
+/* ER 主页：6×6 严格矩形 + 4 个 ET 按钮一行 */
+.noBackground[style*="overflow-y"] .upgTable { flex-flow: column nowrap; }
+.noBackground[style*="overflow-y"] .upgRow { flex-wrap: nowrap !important; }
+.noBackground[style*="overflow-y"] .upg {
+	width: 52px !important;
+	height: 52px !important;
+	min-height: 52px !important;
+	margin: 1px !important;
+	padding: 0 !important;
+	font-size: 8px !important;
+}
+.noBackground[style*="overflow-y"] .upg h3 { font-size: 9px !important; margin: 0; }
+.noBackground[style*="overflow-y"] .buyable {
+	width: 80px !important;
+	height: 80px !important;
+	margin: 2px !important;
+	font-size: 10px !important;
+}
+
+/* 手机端 E 主页：8 个 TD 按 4 列 × 2 行（仿 AD 的 2×4 布置） */
+@media (max-width: 480px) {
+	#buyable-e-11, #buyable-e-12, #buyable-e-13, #buyable-e-14,
+	#buyable-e-21, #buyable-e-22, #buyable-e-23, #buyable-e-24 {
+		width: 84px !important;
+		font-size: 10px !important;
+		margin: 0 2px !important;
+	}
+}
+
 /* 窄屏（手机）：8 个倍速按钮按 62px 一排 4 个，避免 4×(74+14) 撑出面板 */
 @media (max-width: 480px) {
 	/* 手机：侧边层按钮缩小，放在右上角版本号下方 */

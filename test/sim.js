@@ -292,7 +292,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs²)", "(1e15)^pricePcs", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）"]) {
+  for (const s of ["100^(pricePcs²)", "125^(pricePcs^1.25)", "(1e15)^pricePcs", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
 
@@ -2178,7 +2178,7 @@ if (gameLayers.length === 0) {
   p.ctn.buyables[21] = new Decimal(1); p.ctn.buyables[22] = new Decimal(1);
   p.ctn.buyables[23] = new Decimal(1); p.ctn.buyables[24] = new Decimal(1); p.ctn.buyables[25] = new Decimal(1);
   const cbWant = [new Decimal(100), new Decimal(10).times(new Decimal(5).pow(new Decimal(0.25).pow(2))),
-    new Decimal(1e5), new Decimal(1e15).times(1000), new Decimal(125).times(16)];
+    new Decimal(125), new Decimal(1e15).times(1000), new Decimal(125).times(16)];
   for (let i = 1; i <= 5; i++) {
     if (!sandbox.ADI_cbCost(i).sub(cbWant[i - 1]).abs().div(cbWant[i - 1]).lt(1e-9)) {
       fails.push("CtnB" + i + ".1 二级价格不符：期望 " + cbWant[i - 1].toString() + " 实为 " + sandbox.ADI_cbCost(i).toString());
@@ -2193,7 +2193,7 @@ if (gameLayers.length === 0) {
   p.a.buyables[31] = new Decimal(3);   // Tkspd：供 CU3.2
   if (!sandbox.ADI_cb11MultpPAdd().gt(0)) fails.push("CtnB1.1 效果应 >0");
   if (!sandbox.ADI_cb21AdMult().gt(1)) fails.push("CtnB2.1 效果应 >1");
-  if (!sandbox.ADI_cb31TsMultpPAdd().gt(0)) fails.push("CtnB3.1 效果应 >0");
+  if (!sandbox.ADI_cb31TsMultpPAdd().sub(new Decimal(2).times(0.003)).abs().lt(1e-9)) fails.push("CtnB3.1 效果应为 0.003×effPcs");
   if (!sandbox.ADI_cb41CdMult().gt(1)) fails.push("CtnB4.1 效果应为 CD 倍率且 >1");
   if (!sandbox.ADI_cb51IpGainMult().gt(1)) fails.push("CtnB5.1 效果应为 IP gain 且 >1");
   if (!sandbox.ADI_cu12Mult().gt(1)) fails.push("CU1.2 效果应 >1");
@@ -2261,11 +2261,12 @@ if (gameLayers.length === 0) {
   p.ctn.points = new Decimal(0);
   for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
 
-  // ⑳ 时间维度 / 时间碎片 / 6×6 时间研究表
+  // ⑳ 时间维度 TD1–TD8 / 时间碎片 / 6×6 永恒研究 ER / 永恒定理 ET
   {
-    const snapShards = p.e.shards, snapTs = p.a.buyables[31], snapTT = p.er.points;
-    const snapEbuy = {};
+    const snapShards = p.e.shards, snapTs = p.a.buyables[31], snapET = p.er.points;
+    const snapEbuy = {}, snapTdProd = {};
     for (const k in p.e.buyables) snapEbuy[k] = p.e.buyables[k];
+    for (let i = 1; i <= 8; i++) snapTdProd[i] = p.e["tdProd" + i];
     if (!sandbox.ADI_timeShards().eq(0)) fails.push("时间碎片初值应为 0");
     if (!sandbox.ADI_tsShardEffPcs().eq(0)) fails.push("0 碎片时 Tickspeed 不该吃到加成");
     p.e.shards = new Decimal(90);
@@ -2273,17 +2274,36 @@ if (gameLayers.length === 0) {
     if (!sandbox.ADI_tsShardEffPcs().sub(want).abs().lt(1e-9)) fails.push("碎片加成应为 (lg(10+TS))^0.85");
     p.a.buyables[31] = new Decimal(0);
     if (!sandbox.ADI_effPcs("a", 31).sub(want).abs().lt(1e-9)) fails.push("Ts 效果 pcs 应加碎片加成");
-    p.e.buyables[11] = new Decimal(2);
-    const before = sandbox.ADI_timeShards();
-    sandbox.ADI_tdProduce(3);
-    if (!sandbox.ADI_timeShards().sub(before).sub(6).abs().lt(1e-9)) fails.push("TD1 两级 3 秒应产 6 碎片（占位系数）");
+    // TD 链式：TD2 两级生产 1 秒 → TD1 累积 2，不给碎片
+    for (let i = 1; i <= 8; i++) {
+      p.e["tdProd" + i] = new Decimal(0);
+      p.e.buyables[sandbox.ADI_tdBuyableId(i)] = new Decimal(0);
+    }
+    p.e.buyables[sandbox.ADI_tdBuyableId(2)] = new Decimal(2);
+    const beforeChain = sandbox.ADI_timeShards();
+    sandbox.ADI_tdProduce(1);
+    if (!sandbox.ADI_tdProdAmt(1).eq(2)) fails.push("TD2→TD1 链式 1 秒应产 2");
+    if (!sandbox.ADI_timeShards().sub(beforeChain).sub(2).abs().lt(1e-9)) fails.push("同 tick 内 TD1 应把刚产的 2 再转成碎片");
+    // 重置累积后：TD1 购买 1 级 + TD2 本 tick 产 2 → TD1 数量 3 → 碎片 +3
+    p.e.tdProd1 = new Decimal(0);
+    p.e.buyables[11] = new Decimal(1);
+    const afterFirst = sandbox.ADI_timeShards();
+    sandbox.ADI_tdProduce(1);
+    if (!sandbox.ADI_timeShards().sub(afterFirst).sub(3).abs().lt(1e-9)) fails.push("TD1→碎片 1 秒应产 3，实为 " + sandbox.ADI_timeShards().sub(afterFirst).toString());
+    const tdIds = Object.keys(p.e.buyables).filter(function (k) { return !isNaN(k) && +k < 30 });
+    if (tdIds.length !== 8) fails.push("TD 应有 8 个 buyable，实为 " + tdIds.length);
     const trs = layers.er.upgrades;
     const trIds = Object.keys(trs).filter(function (k) { return !isNaN(k) });
-    if (trIds.length !== 36) fails.push("时间研究表应为 6×6=36 项，实为 " + trIds.length);
-    for (const id of [11, 16, 21, 66]) if (!trs[id]) fails.push("时间研究缺节点 " + id);
-    if (trs[11].canAfford !== false) fails.push("时间研究参数待定，当前应不可购买");
-    p.e.shards = snapShards; p.er.points = snapTT; p.a.buyables[31] = snapTs;
+    if (trIds.length !== 36 || trs.rows !== 6 || trs.cols !== 6) fails.push("永恒研究表应严格 6×6=36 项");
+    for (const id of [11, 16, 21, 66]) if (!trs[id]) fails.push("永恒研究缺节点 " + id);
+    if (trs[11].title !== "ER1.1" || trs[11].canAfford !== false) fails.push("ER1.1 应为不可购买的占位节点");
+    const etBuys = layers.er.buyables;
+    for (const id of [11, 12, 13, 14]) {
+      if (!etBuys[id] || etBuys[id].canAfford !== false) fails.push("ER 顶部 ET buyable " + id + " 应不可购买");
+    }
+    p.e.shards = snapShards; p.er.points = snapET; p.a.buyables[31] = snapTs;
     for (const k in snapEbuy) p.e.buyables[k] = snapEbuy[k];
+    for (let i = 1; i <= 8; i++) p.e["tdProd" + i] = snapTdProd[i];
   }
 
   // ⑲ 连续挑战 CC1–CC5：元数据 / 保留级别 / 挑战中限制 / 完成奖励
