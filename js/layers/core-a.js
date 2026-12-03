@@ -91,7 +91,7 @@ function ADI_continuumOn() {
 }
 
 // CC1 挑战中的 AD 价格变换（挑战因子先进 Nerf2.2 乘方）
-function ADI_cc1Start(s) { return ADI_cc(1) ? new Decimal(s).log10().pow(0.5) : new Decimal(s) }
+function ADI_cc1Start(s) { return ADI_cc(1) ? new Decimal(s).log10().pow(0.2) : new Decimal(s) }
 function ADI_cc1Base(b) { return ADI_cc(1) ? new Decimal(b).pow(0.5) : new Decimal(b) }
 // CC1 付款：A1D 用 A0D（未解锁时退化用 AM，避免挑战死锁），其余维度用前一种维度的生产累积。
 function ADI_cc1UsesAM(i) { return i === 1 && !ADI_a0Unlocked() }
