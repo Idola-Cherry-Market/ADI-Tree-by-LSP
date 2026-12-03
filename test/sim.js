@@ -2225,11 +2225,13 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_cb51IpGainMult().gt(1)) fails.push("CtnB5.1 效果应为 IP gain 且 >1");
   let cbEffSum = new Decimal(0);
   for (let i = 1; i <= 5; i++) cbEffSum = cbEffSum.add(sandbox.ADI_cbEffPcs(i));
-  const cu12Want = new Decimal(1.25).pow(cbEffSum);
-  if (!sandbox.ADI_cu12Mult().sub(cu12Want).abs().div(cu12Want).lt(1e-9)) fails.push("CU1.2 底数应为 1.25，实为 " + sandbox.ADI_cu12Mult().toString());
+  let cu12EffSum = cbEffSum;
+  for (let i = 1; i <= 4; i++) cu12EffSum = cu12EffSum.add(sandbox.ADI_cdEffPcs(i));
+  const cu12Want = new Decimal(1.25).pow(cu12EffSum);
+  if (!sandbox.ADI_cu12Mult().sub(cu12Want).abs().div(cu12Want).lt(1e-9)) fails.push("CU1.2 指数应为 5个CBuyable + 4个CD 的 effPcs 总和，实为 " + sandbox.ADI_cu12Mult().toString());
   {
-    const cdEffWant = sandbox.ADI_effPcs("ctn", sandbox.ADI_cdBuyableId(1)).add(cbEffSum);
-    if (!sandbox.ADI_cdAmt(1).sub(cdEffWant).abs().lt(1e-9)) fails.push("CD 效果数量应计入 CU1.2 的 CBuyable effPcs 总和");
+    const cdEffWant = sandbox.ADI_effPcs("ctn", sandbox.ADI_cdBuyableId(1));
+    if (!sandbox.ADI_cdAmt(1).sub(cdEffWant).abs().lt(1e-9)) fails.push("CD 效果数量应只为自己的 effPcs");
   }
   if (!sandbox.ADI_cu21Mult().gt(0)) fails.push("CU2.1 效果应 >0");
   if (!sandbox.ADI_cu32IdMult().gt(1)) fails.push("CU3.2 效果应 >1");
