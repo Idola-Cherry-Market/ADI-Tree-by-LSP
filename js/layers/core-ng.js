@@ -180,9 +180,10 @@ const ADI_RESET_LEVELS = {
 	// 侧栏四层（YG 2026-12-02 定）：重置级别 / 保留级别都视为 99，不参与 0–7 的层级链。
 	// NG 点仍是唯一例外：只有 NG 自己能改（+1），任何层级重置都碰不到。
 	ng: 99, pu: 99, auto: 99, stat: 99,
-	// 支线层沿用所属主层级（YG 2026-12-02「同级保留」）：CC 跟 Ctn=2，ER/EC/Dlt 跟 E=7。
-	// 否则默认 0 会让 DB(3) 清 CC、E(7) 清 ER/EC/Dlt，与同级保留矛盾。
-	cc: 2, er: 7, ec: 7, dlt: 7,
+	// 三类挑战的保留级别 = 无限层级 I(6)（YG 2026-12-03）：I 重置不清，E(7)/NG 仍清。
+	ch: 6, ic: 6, cc: 6,
+	// 支线层沿用所属主层级（YG 2026-12-02「同级保留」）：ER/EC/Dlt 跟 E=7。
+	er: 7, ec: 7, dlt: 7,
 }
 // 各层级/机制的初始保留级别（= 重置级别）；目前只有 Ctn 会被里程碑动态提升
 function ADI_baseKeepLevel(id) {
@@ -192,9 +193,11 @@ function ADI_baseKeepLevel(id) {
 // 当前保留级别：Ctn 由两个里程碑实时提升（当前 CP 判定，掉回门槛以下则回退）
 //   100 CP     → 保留级别提到 TB(4)
 //   1e10 CP    → 保留级别提到 G(5)
+//   CC4 完成  → 保留级别提到 I(6)（与无限层级相同）
 function ADI_keepLevel(id) {
 	const base = ADI_baseKeepLevel(id)
 	if (id !== "ctn") return base
+	if (typeof ADI_ccDone === "function" && ADI_ccDone(4)) return 6
 	const cp = ADI_ctnPoints ? ADI_ctnPoints() : new Decimal(0)
 	if (cp.gte(ADI_CTN_KEEP_MILESTONE_2)) return 5
 	if (cp.gte(ADI_CTN_KEEP_MILESTONE_1)) return 4

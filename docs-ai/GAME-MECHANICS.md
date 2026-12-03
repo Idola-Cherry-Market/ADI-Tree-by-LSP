@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.20）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.21）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -74,7 +74,7 @@
 - **重置链（YG 2026-12-01 定）**：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。
   - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng` / `pu` / `auto`(QoL) / `stat` 的重置级别与保留级别均为 **99**，不参与层级链。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 ≤ R 的重置清除」（**同级保留**，YG 2026-12-02）。判定 `ADI_isResetBy(id, resetLevel) = resetLevel > ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；Ctn 层自身按保留级别框架判定（初始 Ctn(2) 同级不清——CP/CD/res/升级全部保留）。CP gain 由引擎 `addPoints` 在 onPrestige 之后累加到保留的 CP 上。
-  - **DB / TB / G / I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_onInfPrestige`）按各自级别（3/4/5/6）判定是否清 Ctn 与 CC（支线保留级别同 Ctn=2）。NG 重置遍历所有层，也含 Ctn / CC。
+  - **DB / TB / G / I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_onInfPrestige`）按各自级别（3/4/5/6）判定是否清 Ctn；三类挑战 `ch`/`ic`/`cc` 保留级别均为 I(6)，故 I 及以下不清，E(7)/NG 仍清。CC 进出另走 G(5) 级重置 `ADI_ccReset()`。NG 重置遍历所有层，也含 Ctn / CC。
   - **引擎原生链不生效**：所有玩法层都设 `resetsNothing:true`（或 `type:"none"`），引擎 `doReset` 在 `addPoints` 后提前 return，`rowReset`/`layerDataReset` 的原生收尾链不走；范围全靠各层 `onPrestige` 手写。`rowReset` 原生判定是 `tmp[layer].row > tmp[lr].row`（严格大于，同级不清），与通用框架 `ADI_isResetBy` 的 `>` 一致；`row:"side"` 的层在原生链里因 `isNaN("side")` 不会被清。
 - **Ctn 保留级别里程碑**（YG 2026-12-02）：当前 CP **实时判定**，掉回门槛以下则回退。
   - 100 CP → Ctn 保留级别提到 **TB(4)**：Ctn / DB / TB 都不清（同级保留），G 及以上才清。
@@ -114,6 +114,15 @@
 
 - **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `(MultpP + CtnB1.1加值)^effPcs × CtnB5.1倍率`；产量 `amt × 效果`，`amt = effPcs`（独立无链式输入）。
 - **主页**：重置按钮上方只显示「你拥有[X]连续点数。」；下方两行显示 4 个资源名与数量（与按钮列对齐），4 个 CD 横向间隔排列（一行 4 个，字号 12px / 标题 15px）。
+
+## 3.1.1 连续挑战 CC1–CC5（YG 2026-12-03）
+
+- **框架**：`cc` 层（`type:"none"`、NG2 显示、Ctn 右侧）含 5 个挑战，id `11/12/13/21/22`，目标均为 A8D 数量 `2/8/15/70/500`（`ADI_ccGoal(n)`，`canComplete()` 读 `ADI_dimAmt(8)`）。保留级别 `ch/ic/cc = 6`（= I 层），进出走 `ADI_ccReset()` = G(5) 级重置（`ADI_resetLayerA([G], false, 5)`）。挑战中进行无限重置不获得 IP（`ADI_inAnyChallenge()` 含 CC）。
+- **CC1**：挑战中买维度消耗前一种维度（A1D 用 A0D，未解锁时退化为 AM；其余维度扣 `ADI_dimProdAmt(i−1)`，不扣 AM）；`Startcost' = (log10 Startcost)^0.5`、`Basecost' = Basecost^0.5`，先进 Nerf2.2 乘方。奖励：解锁 AD/Ts 的 Continuum 开关；AD 按前一种维度数量获得额外 effPcs，用同一套价格曲线反解、此方式 `costpcs×5`（实现 `ADI_cc1PrevDimPcs()`）。
+- **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一走 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：DB 不重置任何东西（`ADI_doDBReset()` 早退）；DBMultpP 3→4。
+- **CC3**：挑战中 `Tickspeed 效果数量 ÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：TB 不重置任何东西；TB 第二效果指数 `0.75 → 0.90`。
+- **CC4**：挑战中星系有效数量 `(G × lg(10+CP))^0.5`（`ADI_effPcs("a",33)` 乘除段）。奖励：星系不重置任何东西；Ctn 保留级别提高到 I(6)（`ADI_keepLevel("ctn")`）；连续维度产量 `× Tickspeed效果数量^(1 + 星系×0.05)`（`ADI_cdProduce()`）。
+- **CC5**：挑战中「计算加成时」的复制品数量 `^0.2`（`ADI_cc5RepAmt()`，用于 `ADI_repMult()` 与 IC7C 的 8 处 ADMult），IPB1.1–1.3 效果数量 `÷5`。奖励：QoL 自动购买 IPB 与复制品两个升级（id 15/16，clickable 201/202）；ID Basecost `^0.9`（永久）。
 
 ## 3.2 永恒 `e`
 

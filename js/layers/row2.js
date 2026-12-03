@@ -164,7 +164,7 @@ addLayer("inf", {
 			buy: function () { ADI_buyIpb(1) },
 			display: function () {
 				return "DBBase ×" + format(ADI_DB_MultpP.times(ADI_ipb11Effect())) +
-					"\n当前 DBMult ×" + format(ADI_dbMult()) +
+					"\n当前 DBMult ×" + format(ADI_dbDimMult()) +
 					"\n价格 " + format(ADI_ipb11Cost()) + " IP"
 			},
 		},

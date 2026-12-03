@@ -40,10 +40,43 @@ function ADI_icDone(n) { return hasChallenge("ic", ADI_icId(n)) }
 function ADI_inAnyChallenge() {
 	for (let n = 1; n <= 13; n++) if (ADI_c(n)) return true
 	for (let n = 1; n <= 8; n++) if (ADI_ic(n)) return true
+	for (let n = 1; n <= 5; n++) if (ADI_cc(n)) return true
 	return false
 }
 // 目标：1e(308×n²) 反物质
 function ADI_icGoal(n) { return new Decimal(10).pow(308 * n * n) }
+
+// 连续挑战 CC1–CC5（cc 层）：目标均为 A8D 数量；保留级别 = I(6)，进出重置级别 = G(5)
+const ADI_CC_IDS = [11, 12, 13, 21, 22]
+const ADI_CC_GOALS = [2, 8, 15, 70, 500]
+const ADI_CC_INFO = {
+	11: { name: "CC1", desc: "买维度消耗前一种维度；Startcost 取 lg 后 ^0.5、Basecost^0.5", goal: "2 个 A8D", reward: "解锁 AD/Ts 的 Continuum；AD 按前维数量获得额外 effPcs（价格公式同 AM，此方式 costpcs×5）" },
+	12: { name: "CC2", desc: "DB 只加成 DS", goal: "8 个 A8D", reward: "DB 不重置任何东西；DBMultpP +1" },
+	13: { name: "CC3", desc: "Tickspeed 效果数量 ÷5", goal: "15 个 A8D", reward: "TB 不重置任何东西；TB 第二效果指数 +0.15" },
+	21: { name: "CC4", desc: "星系有效数量 ×lg(10+CP) 后 ^0.5", goal: "70 个 A8D", reward: "星系不重置任何东西；Ctn 保留级别提高到与无限相同；连续维度产量 ×Ts效果数量^(1+星系×0.05)" },
+	22: { name: "CC5", desc: "复制品加成数量 ^0.2；IPB 效果数量 ÷5", goal: "500 个 A8D", reward: "自动购买 IPB 和复制品升级；ID Basecost^0.9" },
+}
+function ADI_ccId(n) { return ADI_CC_IDS[n - 1] }
+function ADI_ccGoal(n) { return new Decimal(ADI_CC_GOALS[n - 1] || 0) }
+function ADI_cc(n) { return inChallenge("cc", ADI_ccId(n)) }
+function ADI_ccDone(n) { return hasChallenge("cc", ADI_ccId(n)) }
+function ADI_ccChallenge(n) {
+	const id = ADI_ccId(n)
+	const info = ADI_CC_INFO[id]
+	return {
+		name: info.name,
+		challengeDescription: info.desc,
+		goalDescription: "拥有 " + info.goal,
+		rewardDescription: info.reward,
+		goal: ADI_ccGoal(n),
+		canComplete() { return ADI_dimAmt(8).gte(this.goal) },
+		onEnter() { ADI_ccReset() },
+		onExit() { ADI_ccReset() },
+		onComplete() {
+			if (n === 5) { ADI_unlockAuto(15); ADI_unlockAuto(16) }
+		},
+	}
+}
 
 // IC 挑战卡元数据（进/出都 fullReset；完成解锁对应自动化）
 function ADI_icChallenge(n, goalText) {
@@ -244,6 +277,12 @@ function ADI_fullReset() {
 	layerDataReset("a", ["milestones"])
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
+}
+
+// CC 进出：重置级别与星系相同（G=5），即清 AD/Tkspd/DS/DB/TB/Ctn，保留星系次数与反物质由框架口径决定。
+function ADI_ccReset() {
+	ADI_resetInfTimer()
+	ADI_resetLayerA([ADI_G_BUYABLE_ID], false, 5)
 }
 
 

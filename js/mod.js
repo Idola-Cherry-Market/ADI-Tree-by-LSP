@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.20",
+	num: "0.2.21",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.21</h3><br>
+	连续挑战 CC1–CC5 实装：目标为 A8D 数量；保留级别 ch/ic/cc=6，进出重置级别 G(5)；含价格/效果限制与永久 QoL 奖励
+	<br>
 	<h3>v0.2.20</h3><br>
 	QoL 页新增 Continuum 开关（默认关、跨重置保留）：A1D–A8D / Tickspeed 按当前反物质反解有效购买数，效果取 max(已购, continuum)，价格与购买数仍走整数 pcs
 	<br>

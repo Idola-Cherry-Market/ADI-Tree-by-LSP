@@ -22,7 +22,7 @@
 | 反物质 | Antimatter | AM / `a` | 0 / 0 | 主资源层，资源 = `player.points` |
 | 挑战 | Challenge | C / `ch` | 0 / 1 | 普通挑战 C1–C13 |
 | 连续 | Continuous | Ctn / `ctn` | 1 / 0 | 重置层：清 DS 及之前（保留 DB/TB/G），换 CP；4 个独立连续维度花 CP 买；NG2 前隐藏 |
-| 连续挑战 | Continuous Challenge | CC / `cc` | 1 / 1 | Ctn 右侧骨架占位层（内容待 YG 给定）；NG2 显示 |
+| 连续挑战 | Continuous Challenge | CC / `cc` | 1 / 1 | Ctn 右侧 CC1–CC5（目标 A8D 数量）；保留级别 = I(6)，进出重置级别 = G(5)；NG2 显示 |
 | 无限 | Infinity | I / `inf` | 2 / 0 | 重置层：清反物质层全部，**不动挑战层**，换 IP；I 重置会清 CP |
 | 复制品 | Replicanti | Rep / `rep` | 2 / 1 | 资源 `player.rep.points`（初值 1）；每间隔秒 × 复制能力；倍率 `(lg(10+Rep))^3` 接进 ID |
 | 无限挑战 | Infinity Challenge | IC / `ic` | 2 / 2 | IC1–IC8，目标 `1e(308×n²)` |
