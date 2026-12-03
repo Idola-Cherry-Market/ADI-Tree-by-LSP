@@ -291,6 +291,10 @@ if (gameLayers.length === 0) {
   if (/btoa\(JSON\.stringify\(player\)\)/.test(saveSrc)) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
+  const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
+  for (const s of ["100^(pricePcs²)", "(1e15)^pricePcs", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）"]) {
+    if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
+  }
 
   // 树分支动态化：NG1 时 AM 直连 I；NG2 达成后走 AM→Ctn→I（a.branches 须为函数）
   const row1Src = read("js/layers/row1.js"), row3Src = read("js/layers/row3.js");
