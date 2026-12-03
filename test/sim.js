@@ -2216,12 +2216,21 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_cb11MultpPAdd().gt(0)) fails.push("CtnB1.1 效果应 >0");
   if (!sandbox.ADI_cb21AdMult().gt(1)) fails.push("CtnB2.1 效果应 >1");
   if (!sandbox.ADI_cb31TsMultpPAdd().sub(new Decimal(2).times(0.003)).abs().lt(1e-9)) fails.push("CtnB3.1 效果应为 0.003×effPcs");
-  if (!sandbox.ADI_cb41CdMult().gt(1)) fails.push("CtnB4.1 效果应为 CD 倍率且 >1");
+  {
+    let prod = sandbox.ADI_ctnPoints().add(100).log10();
+    for (let i = 1; i <= 4; i++) prod = prod.times(sandbox.ADI_cdRes(i).add(100).log10());
+    const want41 = prod.pow(sandbox.ADI_cbEffPcs(4).times(0.5));
+    if (!sandbox.ADI_cb41CdMult().sub(want41).abs().div(want41).lt(1e-9)) fails.push("CtnB4.1 应为 [lg(100+CP)×∏lg(100+res)]^(0.5×effPcs)");
+  }
   if (!sandbox.ADI_cb51IpGainMult().gt(1)) fails.push("CtnB5.1 效果应为 IP gain 且 >1");
   let cbEffSum = new Decimal(0);
   for (let i = 1; i <= 5; i++) cbEffSum = cbEffSum.add(sandbox.ADI_cbEffPcs(i));
   const cu12Want = new Decimal(1.25).pow(cbEffSum);
   if (!sandbox.ADI_cu12Mult().sub(cu12Want).abs().div(cu12Want).lt(1e-9)) fails.push("CU1.2 底数应为 1.25，实为 " + sandbox.ADI_cu12Mult().toString());
+  {
+    const cdEffWant = sandbox.ADI_effPcs("ctn", sandbox.ADI_cdBuyableId(1)).add(cbEffSum);
+    if (!sandbox.ADI_cdAmt(1).sub(cdEffWant).abs().lt(1e-9)) fails.push("CD 效果数量应计入 CU1.2 的 CBuyable effPcs 总和");
+  }
   if (!sandbox.ADI_cu21Mult().gt(0)) fails.push("CU2.1 效果应 >0");
   if (!sandbox.ADI_cu32IdMult().gt(1)) fails.push("CU3.2 效果应 >1");
   if (!sandbox.ADI_cu42RepPowerAdd().gt(0)) fails.push("CU4.2 效果应 >0");
