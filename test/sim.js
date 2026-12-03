@@ -159,7 +159,8 @@ for (const f of LAYER_FILES) {
 // 按层定义建 player：startData() 之后补齐引擎在运行时才会建的容器字段（buyables / upgrades / ...）
 function newPlayer() {
   const p = { points: new Decimal(10), timePlayed: 0, maxPoints: new Decimal(0),
-    adiAmFree: false, adiIdFree: false, adiTbKeepAM: false };   // 里程碑锁存标记（mod.js addedPlayerData 根字段）
+    adiAmFree: false, adiIdFree: false, adiTbKeepAM: false,
+    adiContinuumOn: false };   // 里程碑锁存标记 + Continuum 开关（mod.js addedPlayerData 根字段）
   playerRef = p;
   sandbox.player = p;
 
@@ -828,6 +829,25 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_dimMult(1).sub(n23A1Base.pow(n23Exp2)).abs().div(n23A1Base).lt(1e-9)) fails.push("Nerf2.3：AD 最终倍率应 ^(1/1.12)");
   if (!sandbox.ADI_tsMult().sub(n23TsBase.pow(n23Exp2)).abs().div(n23TsBase).lt(1e-9)) fails.push("Nerf2.3：Tickspeed 最终倍率应 ^(1/1.12)");
   if (!sandbox.ADI_a0Mult().sub(n23A0Base.pow(n23Exp2)).abs().div(n23A0Base).lt(1e-9)) fails.push("Nerf2.3：A0D 最终倍率应 ^(1/1.12)");
+
+  // Continuum（QoL 开关）：默认关；开启后 A1D / Ts 的 effPcs 由当前 AM 反解，价格与购买数不变
+  if (sandbox.ADI_continuumOn()) fails.push("Continuum 默认应关闭");
+  const contPtsOld = p.points;
+  p.points = new Decimal("1e12");
+  const contA1Off = sandbox.ADI_effPcs("a", 11), contTsOff = sandbox.ADI_effPcs("a", 31);
+  const contPriceOff = sandbox.ADI_A1Dcost(), contTsPriceOff = sandbox.ADI_tsCost();
+  p.adiContinuumOn = true;
+  if (!sandbox.ADI_continuumRealPcs("a", 11).gt(0)) fails.push("Continuum：A1D 反解应 >0");
+  if (!sandbox.ADI_continuumRealPcs("a", 31).gt(0)) fails.push("Continuum：Ts 反解应 >0");
+  const contA1On = sandbox.ADI_effPcs("a", 11), contTsOn = sandbox.ADI_effPcs("a", 31);
+  if (!contA1On.gt(contA1Off)) fails.push("Continuum：A1D effPcs 应增大");
+  if (!contTsOn.gt(contTsOff)) fails.push("Continuum：Ts effPcs 应增大");
+  if (!sandbox.ADI_A1Dcost().eq(contPriceOff)) fails.push("Continuum：A1D 价格不应改变");
+  if (!sandbox.ADI_tsCost().eq(contTsPriceOff)) fails.push("Continuum：Ts 价格不应改变");
+  p.adiContinuumOn = false;
+  if (!sandbox.ADI_effPcs("a", 11).eq(contA1Off)) fails.push("Continuum：关闭后 A1D effPcs 应恢复");
+  if (!sandbox.ADI_effPcs("a", 31).eq(contTsOff)) fails.push("Continuum：关闭后 Ts effPcs 应恢复");
+  p.points = contPtsOld;
 
   // PU1.2：Tickspeed MultpP +0.005×已购 PU 数量（NG2 买 PU1.2 → 3 个已购 → +0.015）
   p.pu.upgrades = [11, 12, 22];
@@ -1528,7 +1548,7 @@ if (gameLayers.length === 0) {
   // QoL（原自动化，层 id / 函数 / 存档字段仍为 auto）：完成挑战永久解锁开关；NG 清 ch 不清 auto；倍率奖励仍随 NG 失效
   if (layers.auto.name !== "QoL" || layers.auto.symbol !== "QoL") fails.push("auto 层显示名应为 QoL（层 id 不变）");
   if (sandbox.ADI_ngResetLayers().indexOf("auto") >= 0) fails.push("auto 层不该被 NG 重置");
-  if (Object.keys(layers.auto.clickables).length !== 22) fails.push("自动化页应有 22 个开关");
+  if (Object.keys(layers.auto.clickables).length !== 23) fails.push("自动化页应有 23 个开关（含 Continuum）");
   p.auto.owned = {};
   p.auto.enabled = {};
   if (sandbox.ADI_autoOwned(1)) fails.push("未完成时不该已解锁自动化");

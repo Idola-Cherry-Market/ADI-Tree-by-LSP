@@ -85,6 +85,8 @@
 | Nerf2.2 | NG2 里程碑 | **AD/ID/CD/Ts 共 21 项**：`Startcost' = (Startcost×5)^1.25`、`Basecost' = (Basecost×49)^1.1`，挑战因子/Nerf1.1 先进乘方；`ADI_nerf22Start()` / `ADI_nerf22Base()` |
 | Nerf2.3 | NG2 里程碑 | **AD / Ts / A0D 最终倍率** `^(1/(1+0.06×NG点))`；`ADI_nerf23Exp()`，AD 在 `ADI_dimMult()`、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步 |
 
+**Continuum**（QoL 开关 `player.adiContinuumOn`，默认关、跨重置保留）：仅 A1D–A8D / Tickspeed；由当前 AM 反解价格曲线得真实 pcs，`effPcs` 取 `max(已购, continuum)`；价格与购买数仍走整数 pcs，A0D 不参与。QoL 页 clickable 200 切换。
+
 Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只改 core.js 对应函数体并接进目标公式。
 
 ## 3. 资源

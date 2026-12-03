@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.19）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.20）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -37,6 +37,7 @@
 - **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 3。
   效果 = `Tkspd_upg_effect^effPcs`，`Tkspd_upg_effect = (1.13 + C9B + Geffect1 + PU1.2加值) × Geffect2`（G=0 且无加成时 1.145）；
   价格 = `1 × 20^pricePcs × 3^((pricePcs ÷ 7)^2)`。
+- **Continuum**（QoL 开关 `player.adiContinuumOn`，默认关，跨所有重置保留）：仅 A1D–A8D / Tickspeed。由当前 AM 反解价格曲线 `cost(q)`（在 log10 空间为 `a·q²+b·q+c`，用 `cost(0/1/2)` 现场拟合系数），`q ÷ ADI_pricePcs(...,1)` 还原真实 pcs；`effPcs` 取 `max(已购 pcs, continuum pcs)`。价格与购买数仍是整数，A0D 不受影响。实现：`ADI_continuumRealPcs()`（core-a.js）在 `ADI_effPcs()`（core.js）加减段接入；QoL 页 clickable 200 切换。
 - **免费购买**：AM > 1.79e308 → 买 AD/Ts 不扣费；IP > 1e1000 → 买 ID 不扣 IP。只免花费不免门槛（仍需 `points ≥ cost`，不足按钮灰、买满停）。里程碑锁存标记 `adiAmFree` / `adiIdFree`，数值回落不失效；前者在无限 / NG 重置清，后者只在 NG 清。
 - **TB 保留 AM 里程碑**（inf 层，id 12）：TB 购买数达 30 → TB 重置保留反物质（`ADI_doTBReset` 传 `keepAM=ADI_tbKeepAM()`）。锁存标记 `adiTbKeepAM` 跨 TB / 星系 / 无限重置保留，只在 NG 重置清。与 C12B 保留 DB 可叠加。
 - **保底**：A1D 数量 = 0 且反物质 < A1D 单价 → 每 tick 把反物质补到正好 1 个 A1D 的价格（只补钱，不代点购买）。

@@ -40,6 +40,9 @@ function ADI_ui_text_auto() {
 			"　维度 / Tkspd：每帧买满到买不起为止",
 			"　重置类 / DS / ID：每 0.05 秒一轮；单轮每种上限 1000 次",
 			"　DB / TB / G 顺序：G > TB > DB",
+			"",
+			"Continuum：按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数",
+			"　开启时效果取 max(已购, continuum)；价格与购买仍按整数 pcs；A0D 不受影响",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -222,6 +225,7 @@ function ADI_ui_text_a() {
 		"　× C1B",
 		"　× IU1.2",
 		"　× C10C",
+		"Continuum（QoL 开关）：effPcs 取 max(已购, 当前AM反解pcs)，价格/购买仍整数",
 		"",
 		"DSMult = 1",
 		"　× (log10(A1Damt) ÷ 7)^2",
