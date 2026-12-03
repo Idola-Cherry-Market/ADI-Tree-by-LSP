@@ -1546,6 +1546,14 @@ if (gameLayers.length === 0) {
   if (!p.a.peakDimBoost.eq(16)) fails.push("C13B：DB 重置不该清 DB 峰值，实为 " + (p.a.peakDimBoost || 0).toString());
   if (p.a.infTimer !== 7) fails.push("C3B：DB 重置不该清本次无限计时，实为 " + p.a.infTimer);
   if (!sandbox.ADI_infTimesGain().sub(4).abs().lt(1e-9)) fails.push("C13B：DB 重置后峰值仍应给 4 次");
+  // CC2B 下 doDBReset 早退：峰值必须在买 DB 时记录，否则 C13B 放大失效
+  p.cc.challenges[12] = 1;
+  p.a.peakDimBoost = new Decimal(0);
+  p.a.buyables[32] = new Decimal(15);
+  p.a.buyables[24] = new Decimal("1e100");   // A8D = 24
+  sandbox.ADI_buyDB();
+  if (!p.a.peakDimBoost.eq(16)) fails.push("C13B：CC2B 下买 DB 仍应更新峰值，实为 " + p.a.peakDimBoost.toString());
+  p.cc.challenges[12] = 0;
   p.a.peakDimBoost = new Decimal(0);
   p.a.infTimer = 0;
   p.points = new Decimal("1.79e308");

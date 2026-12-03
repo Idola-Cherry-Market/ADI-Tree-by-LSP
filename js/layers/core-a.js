@@ -1123,9 +1123,7 @@ function ADI_resetLayerA(keepBuyableIds, keepAM, resetLevel) {
 // 保留：DB 自己的次数（32）、TB 次数（34）、星系次数（33）、献祭次数（dsCount）
 function ADI_doDBReset() {
 	if (ADI_ccDone(2)) return   // CC2B：DB 不重置任何东西（基础倍率 +1 已在 ADI_dbMult 完成）
-	// C13B：追踪本次无限期间 DB 峰值（在重置前取，清 a 层后读不到）
-	const dbNow = ADI_pcs("a", ADI_DB_BUYABLE_ID)
-	if (player.a && dbNow.gt(player.a.peakDimBoost || 0)) player.a.peakDimBoost = dbNow
+	// C13B 峰值在 ADI_buyDB() 买完 DB 时记录（CC2B 下本函数会早退，不能依赖这里）
 	// DB 不重置 TB：TB 次数随 DB / G 一起保留
 	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], ADI_chDone(10), 3)   // C10B：只 DB 保留 AM；重置级别 DB=3
 }
@@ -1138,6 +1136,11 @@ function ADI_buyDB() {
 	const cost = ADI_dbCost()
 	setBuyableAmount("a", ADI_dimBuyableId(ADI_c(6) ? 6 : 8), ADI_dimAmt(ADI_c(6) ? 6 : 8).sub(cost))
 	addBuyables("a", ADI_DB_BUYABLE_ID, new Decimal(1))
+	// C13B：追踪本次无限期间 DB 峰值（必须在重置前取；CC2B 下 doDBReset 早退，只有买 DB 这一条路径）
+	{
+		const dbNow = ADI_pcs("a", ADI_DB_BUYABLE_ID)
+		if (player.a && dbNow.gt(player.a.peakDimBoost || 0)) player.a.peakDimBoost = dbNow
+	}
 	// 不在这里刷 tmp：紧接着的 ADI_doDBReset → ADI_resetLayerA 末尾已刷一次，
 	// 买前那次是重复的（自动 DB 高频触发时白白多刷一遍全层 tmp）。ADI_dimAmt 走 player 不依赖 tmp。
 	ADI_doDBReset()

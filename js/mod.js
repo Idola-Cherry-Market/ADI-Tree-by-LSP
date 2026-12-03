@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.50",
+	num: "0.2.51",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.51</h3><br>
+	修复 C13B 无限次数放大：DB 峰值改在买 DB 时记录，CC2B 下不再丢失
+	<br>
 	<h3>v0.2.50</h3><br>
 	CU4.2 效果 ×0.01；TD 购买改花 EP；新增 Nerf2.4（ID MultpP÷2.5）；无限层说明列出各 ID 原 MultpP
 	<br>
