@@ -2309,7 +2309,8 @@ if (gameLayers.length === 0) {
     for (const id of [31, 32, 33]) p.e.buyables[id] = new Decimal(1);
     if (!sandbox.ADI_eb11EpGainMult().eq(3)) fails.push("EB1.1 一级应 ×3^(1^0.9)=3");
     if (!sandbox.ADI_eb12BaseAdd().sub(0.05).abs().lt(1e-9)) fails.push("EB1.2 一级应给 IPB1.3 底数 +0.05");
-    if (!sandbox.ADI_eb13FreeTsMult().sub(1.1).abs().lt(1e-9)) fails.push("EB1.3 一级应 ×1.1");
+    if (!sandbox.ADI_eb13ShardMult().sub(1.05).abs().lt(1e-9)) fails.push("EB1.3 一级应 ×1.05");
+    if (!sandbox.ADI_eb13Cost().sub(new Decimal(10).pow(new Decimal(3).add(new Decimal(2).pow(0.1)))).abs().lt(1e-6)) fails.push("EB1.3 一级价格应为 10^(3+2^0.1)");
     p.e.buyables[11] = new Decimal(0);
     if (!sandbox.ADI_tdCost(1).eq(10)) fails.push("T1D 首价应为 10，实为 " + sandbox.ADI_tdCost(1).toString());
     if (!sandbox.ADI_tdCost(8).eq(new Decimal("1e50"))) fails.push("T8D 首价应为 1e50");

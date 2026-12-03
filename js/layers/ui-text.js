@@ -181,9 +181,10 @@ function ADI_ui_text_e() {
 			"EU1.1 IDMult×当前EP（5EP）；EU1.2 EPgain×永恒次数（300EP）",
 			"EU1.3 可用IP买A8D，pcs倍率1（1e14EP）；EU2.1 次数获取×lg(100+无限次数)（32768EP）",
 			"EU2.2 TD倍率×游玩时间(h)×永恒次数（1e8EP）；EU2.3 Inf Buyable pcs+(lg(100+EP))^0.75（1e25EP）",
-			"EBuyable1.1 EPgain×3^(pcs^0.9)，花EP 32^pcs",
-			"EBuyable1.2 IPB1.3底数+0.05×pcs^0.5，花EP 10^(pcs²)",
-			"EBuyable1.3 免费Ts升级×(1+0.1×pcs)，花EP 10^(5×pcs+2^(pcs/5))",
+			"EBuyable1.1 EPgain×3^(effPcs^0.9)，花EP 32^costPcs",
+			"EBuyable1.2 IPB1.3底数+0.05×effPcs^0.5，花EP 10^(costPcs²)",
+			"EBuyable1.3 Time Shards效果系数×(1+0.05×effPcs)，花EP 10^(3×costPcs+2^(costPcs/10))",
+			"注：EB 效果用 effPcs，价格用 costPcs",
 			"ER 主页 6×6 永恒研究表与永恒定理 ET：参数待定",
 		].join("\n") + '</pre></div>'
 }

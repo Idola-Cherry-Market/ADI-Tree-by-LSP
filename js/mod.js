@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.32",
+	num: "0.2.33",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.33</h3><br>
+	EB 效果用 effPcs / 价格用 costPcs；EB1.3 改为时间碎片效果系数×(1+0.05×effPcs)，价格 10^(3×costPcs+2^(costPcs/10))；ER 按钮恢复正常大小
+	<br>
 	<h3>v0.2.32</h3><br>
 	ER 主页加横向滚动条；TD1–TD8 填 Start/Base/Scale/MultpP；新增 EU1.1–2.3 与 EBuyable1.1–1.3
 	<br>

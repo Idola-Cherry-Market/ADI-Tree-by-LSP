@@ -181,31 +181,16 @@
 	white-space: nowrap;   /* 当前档位会多一个 ✓，别让它折行把按钮撑高 */
 }
 
-/* ER 主页纵向滚动条：内容超出视口时可拖动 */
-.noBackground[style*="min-width: 520px"]::-webkit-scrollbar { width: 8px; }
-.noBackground[style*="min-width: 520px"]::-webkit-scrollbar-thumb {
+/* ER 主页横纵滚动条：按钮保持正常大小，超出视口可拖动 */
+.noBackground[style*="min-width: 860px"]::-webkit-scrollbar { width: 8px; height: 8px; }
+.noBackground[style*="min-width: 860px"]::-webkit-scrollbar-thumb {
 	background: #9a6bb5;
 	border-radius: 4px;
 }
-.noBackground[style*="min-width: 520px"]::-webkit-scrollbar-track { background: transparent; }
-/* ER 主页：6×6 严格矩形 + 4 个 ET 按钮一行 */
-.noBackground[style*="min-width: 520px"] .upgTable { flex-flow: column nowrap; }
-.noBackground[style*="min-width: 520px"] .upgRow { flex-wrap: nowrap !important; }
-.noBackground[style*="min-width: 520px"] .upg {
-	width: 52px !important;
-	height: 52px !important;
-	min-height: 52px !important;
-	margin: 1px !important;
-	padding: 0 !important;
-	font-size: 8px !important;
-}
-.noBackground[style*="min-width: 520px"] .upg h3 { font-size: 9px !important; margin: 0; }
-.noBackground[style*="min-width: 520px"] .buyable {
-	width: 80px !important;
-	height: 80px !important;
-	margin: 2px !important;
-	font-size: 10px !important;
-}
+.noBackground[style*="min-width: 860px"]::-webkit-scrollbar-track { background: transparent; }
+/* ER 主页：6×6 严格矩形，不换行；靠横向滚动查看右侧列 */
+.noBackground[style*="min-width: 860px"] .upgTable { flex-flow: column nowrap; }
+.noBackground[style*="min-width: 860px"] .upgRow { flex-wrap: nowrap !important; }
 
 /* 手机端 E 主页：8 个 TD 按 4 列 × 2 行（仿 AD 的 2×4 布置） */
 @media (max-width: 480px) {
