@@ -282,10 +282,10 @@ function ADI_fullReset() {
 	ADI_resetCtnContent(6)   // 挑战重置级别 = I(6)：高于 Ctn 星系级保留(5) 时连带清 Ctn
 }
 
-// CC 进出：重置级别 = I(6)，高于默认 Ctn 保留级别 G(5) 时连带清 Ctn；CC4B 把 Ctn 保留提到 I(6) 后同级保留。
+// CC 进出：重置级别与星系相同（G=5），同级保留 Ctn（保留级别 G(5) 时不清）。
 function ADI_ccReset() {
 	ADI_resetInfTimer()
-	ADI_resetLayerA([ADI_G_BUYABLE_ID], false, 6)
+	ADI_resetLayerA([ADI_G_BUYABLE_ID], false, 5)
 }
 
 
