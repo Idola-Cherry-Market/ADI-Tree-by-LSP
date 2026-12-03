@@ -2425,6 +2425,15 @@ if (gameLayers.length === 0) {
     if (!dbMultDone1.sub(dbMultBase1).abs().lt(1e-8)) fails.push("CC2B：DBMultpP 不应再 +1");
     p.a.buyables[32] = new Decimal(10);
     if (!sandbox.ADI_dbCost().sub(dbCostBase10).sub(10).abs().lt(1e-8)) fails.push("CC2B：DB Basecost 应 +1（10 次价格 +10）");
+    {
+      const snapBuy = {}, snapProd = {}, snapPts = p.points, snapDs = p.a.dsMult;
+      for (const k in p.a.buyables) snapBuy[k] = p.a.buyables[k];
+      for (let i = 1; i <= 8; i++) snapProd[i] = p.a["prod" + i];
+      sandbox.ADI_doDBReset();
+      if (!p.points.eq(snapPts) || !p.a.dsMult.eq(snapDs)) fails.push("CC2B：DB 不应重置 AM / DSMult");
+      for (const k in snapBuy) if (!p.a.buyables[k].eq(snapBuy[k])) fails.push("CC2B：DB 不应重置 buyable " + k);
+      for (let i = 1; i <= 8; i++) if (!p.a["prod" + i].eq(snapProd[i])) fails.push("CC2B：DB 不应重置 prod" + i);
+    }
 
     p.cc.activeChallenge = 13;
     if (!sandbox.ADI_tsEffPcs().sub(tsBase10.div(5)).abs().div(tsBase10).lt(1e-8)) fails.push("CC3C：Tickspeed 效果数量应 ÷5");
