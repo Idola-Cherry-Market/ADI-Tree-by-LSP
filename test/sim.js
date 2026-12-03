@@ -1946,6 +1946,25 @@ if (gameLayers.length === 0) {
   if (!p.a.dsMult.sub(expectedDs).abs().lt(1e-9)) fails.push("C8C：献祭倍率应为当前×获得 = " + expectedDs.toString() + "，实为 " + p.a.dsMult.toString());
   p.ch.activeChallenge = null;
 
+  // C8B：完成后每次献祭的 gain 都吃到 ×(1+A8D amt)^3（canSacrifice 同口径）
+  {
+    const snapC8Done = p.ch.challenges[32];
+    for (let i = 1; i <= 8; i++) {
+      p.a.buyables[sandbox.ADI_dimBuyableId(i)] = new Decimal("1e8");
+      p.a["prod" + i] = new Decimal(2);
+    }
+    p.ch.challenges[32] = 0;
+    const rawGain = sandbox.ADI_dsMultGain();
+    p.ch.challenges[32] = 1;
+    const a8Amt = sandbox.ADI_dimAmt(8);
+    const c8bWant = rawGain.times(a8Amt.add(1).pow(3));
+    if (!sandbox.ADI_dsMultGain().sub(c8bWant).abs().div(c8bWant).lt(1e-9)) {
+      fails.push("C8B：gain 应每次都 ×(1+A8D amt)^3");
+    }
+    if (!sandbox.ADI_canSacrifice()) fails.push("C8B：gain 抬高后本次应可献祭");
+    p.ch.challenges[32] = snapC8Done;
+  }
+
   // ② 挑战中进行无限重置不获得 IP（普通挑战 / 无限挑战），退出后恢复
   resetDims();
   p.pu.upgrades = [];
