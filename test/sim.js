@@ -1925,7 +1925,7 @@ if (gameLayers.length === 0) {
 
   // === YG 2026-11-29 三条新机制（放末尾，避免污染前面测试）===
 
-  // ① C8C：献祭重置所有维度（A1D–A8D 购买次数 + 生产累积全清），Tkspd/DB/G 不动；倍率 = 当前 × 获得
+  // ① C8C：献祭重置所有维度（A1D–A8D 购买次数 + 生产累积全清），Tkspd/DB/G 不动；倍率 = 本次 × 当前^0.8
   resetDims();
   for (let i = 1; i <= 8; i++) { p.a.buyables[sandbox.ADI_dimBuyableId(i)] = new Decimal("1e8"); p.a["prod" + i] = new Decimal(2); }
   p.a.buyables[31] = new Decimal(5);   // Tkspd
@@ -1936,14 +1936,14 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_c(8)) fails.push("应处于 C8 挑战中");
   const dsGainBefore = sandbox.ADI_dsMultGain();
   if (!dsGainBefore.gt(1)) fails.push("C8C 断言前需保证本次献祭倍率 >1");
-  const expectedDs = new Decimal(7).times(dsGainBefore);
+  const expectedDs = dsGainBefore.times(new Decimal(7).pow(0.8));
   sandbox.ADI_doSacrifice();
   for (let i = 1; i <= 8; i++) {
     if (!p.a.buyables[sandbox.ADI_dimBuyableId(i)].eq(0)) fails.push("C8C：献祭后 A" + i + "D 购买次数应清零");
     if (!p.a["prod" + i].eq(0)) fails.push("C8C：献祭后 prod" + i + " 应清零");
   }
   if (!p.a.buyables[31].eq(5) || !p.a.buyables[32].eq(4) || !p.a.buyables[33].eq(2)) fails.push("C8C：献祭不该动 Tkspd / DB / G");
-  if (!p.a.dsMult.sub(expectedDs).abs().lt(1e-9)) fails.push("C8C：献祭倍率应为当前×获得 = " + expectedDs.toString() + "，实为 " + p.a.dsMult.toString());
+  if (!p.a.dsMult.sub(expectedDs).abs().lt(1e-9)) fails.push("C8C：献祭倍率应为本次×当前^0.8 = " + expectedDs.toString() + "，实为 " + p.a.dsMult.toString());
   p.ch.activeChallenge = null;
 
   // C8B：完成后每次献祭的 gain 都吃到 ×(1+A8D amt)^3（canSacrifice 同口径）

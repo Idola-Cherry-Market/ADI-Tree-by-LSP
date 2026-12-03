@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.44）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.45）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -217,7 +217,7 @@
 | C5 | costPcs ×1.25 | Basecost ×0.95 + 自动 A5D |
 | C6 | A7D/A8D 倍率 ×0；DB/星系改吃 A6D 且价格 ×2 | DB/TB/G Basecost ×0.95 + 自动 A6D |
 | C7 | 奇数维度数量^(0.75/效果数) ×0.5 | ×`(Π(n=0..8) log10(100+AnD数量))^0.5` + 自动 A7D；A0D 倍率照旧调用该因子（整体再 ^0.5 → 实际 ^0.25） |
-| C8 | DB/星系失效；献祭倍率相乘且重置所有维度（A1D–A8D 购买次数 + 生产累积全清，Tkspd/DB/G 不动） | 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D（C8B 在 `ADI_dsMultGain()` 内，**每次献祭都生效**，`canSacrifice` 同口径） |
+| C8 | DB/星系失效；献祭倍率 = 本次倍率 × 当前倍率^0.8，且重置所有维度（A1D–A8D 购买次数 + 生产累积全清，Tkspd/DB/G 不动） | 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D（C8B 在 `ADI_dsMultGain()` 内，**每次献祭都生效**，`canSacrifice` 同口径） |
 | C9 | Ts 有效数 ×0.5（不取整） | Ts MultpP +0.01 + 自动 Ts |
 | C10 | DB 效果失效；AD 价格 ÷ DBMult^2 | DB 保留当前反物质 + 自动 DB |
 | C11 | 星系效果 ×0.2 | 星系第一效果系数 +0.005 + 自动星系 |
