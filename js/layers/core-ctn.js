@@ -273,15 +273,15 @@ function ADI_cb41CdMult() {
 // CtnB5.1：IP gain ×Exponent^(0.2×effPcs)
 function ADI_cb51IpGainMult() { return ADI_cdRes(3).pow(ADI_cbEffPcs(5).times(0.2)) }
 
-// ---- 5 个 CBuyable 的价格（costpcs = 价格购买数；CtnB5.1 第二项用 pcs = 购买次数）----
+// ---- 5 个 CBuyable 的价格（一律用 costpcs = 价格购买数）----
 function ADI_cbCost(i) {
 	const cp = ADI_cbCostPcs(i)
 	switch (i) {
 		case 1: return new Decimal(100).pow(cp.pow(2))
 		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))
 		case 3: return new Decimal(125).pow(cp.pow(1.25))
-		case 4: return new Decimal(1e15).pow(cp).times(new Decimal(1000).pow(ADI_pcs("ctn", ADI_cBuyId(4)).pow(2)))
-		case 5: return new Decimal(125).pow(cp).times(new Decimal(16).pow(cp.pow(2)))
+		case 4: return new Decimal(1e4).pow(cp).times(new Decimal(343).pow(cp.pow(1.5)))
+		case 5: return new Decimal(125).pow(cp).times(new Decimal(16).pow(cp.pow(1.5)))
 	}
 	return new Decimal("1e999")
 }

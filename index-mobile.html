@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.40",
+	num: "0.2.41",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.41</h3><br>
+	CtnB4.1 价格改 1e4^costpcs×343^(costpcs^1.5)；CtnB5.1 价格第二项指数 2→1.5
+	<br>
 	<h3>v0.2.40</h3><br>
 	修正口径：改为各 CD 有效数量计入 CU1.2 指数（CD 效果数量不再吃 CBuyable 总和）
 	<br>
@@ -7829,15 +7832,15 @@ function ADI_cb41CdMult() {
 // CtnB5.1：IP gain ×Exponent^(0.2×effPcs)
 function ADI_cb51IpGainMult() { return ADI_cdRes(3).pow(ADI_cbEffPcs(5).times(0.2)) }
 
-// ---- 5 个 CBuyable 的价格（costpcs = 价格购买数；CtnB5.1 第二项用 pcs = 购买次数）----
+// ---- 5 个 CBuyable 的价格（一律用 costpcs = 价格购买数）----
 function ADI_cbCost(i) {
 	const cp = ADI_cbCostPcs(i)
 	switch (i) {
 		case 1: return new Decimal(100).pow(cp.pow(2))
 		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))
 		case 3: return new Decimal(125).pow(cp.pow(1.25))
-		case 4: return new Decimal(1e15).pow(cp).times(new Decimal(1000).pow(ADI_pcs("ctn", ADI_cBuyId(4)).pow(2)))
-		case 5: return new Decimal(125).pow(cp).times(new Decimal(16).pow(cp.pow(2)))
+		case 4: return new Decimal(1e4).pow(cp).times(new Decimal(343).pow(cp.pow(1.5)))
+		case 5: return new Decimal(125).pow(cp).times(new Decimal(16).pow(cp.pow(1.5)))
 	}
 	return new Decimal("1e999")
 }
@@ -9486,8 +9489,8 @@ function ADI_ui_text_ctn() {
 			"　CtnB1.1 效果：所有CD MultpP +0.25effPcs；价格：100^(pricePcs²) CP",
 			"　CtnB2.1 效果：ADMult×(lg(20+Continum))^effPcs；价格：10^pricePcs × 5^((pricePcs/4)²) Continum",
 			"　CtnB3.1 效果：TsMultpP +0.003effPcs；价格：125^(pricePcs^1.25) Square",
-			"　CtnB4.1 效果：所有CD倍率=[lg(100+CP)×∏lg(100+resi)]^(0.5effPcs)；价格：(1e15)^pricePcs × 1000^(pcs²) exponent",
-			"　CtnB5.1 效果：IPgain×Exponent^(0.2effPcs)；价格：125^pricePcs × 16^(pricePcs²) circle",
+			"　CtnB4.1 效果：所有CD倍率=[lg(100+CP)×∏lg(100+resi)]^(0.5effPcs)；价格：1e4^pricePcs × 343^(pricePcs^1.5) exponent",
+			"　CtnB5.1 效果：IPgain×Exponent^(0.2effPcs)；价格：125^pricePcs × 16^(pricePcs^1.5) circle",
 			"　CU1.1 CP×(1+0.2×次数)^4（100 CP）；CU1.2 CP×1.25^(ΣCBuyable effPcs + ΣCD effPcs)（1e6 CP）",
 			"　CU2.1 次数×A8D effPcs^0.75（100 Continum）；CU2.2 TB效果2系数+4（1e16 Continum）",
 			"　CU3.1 TsBase÷32（141 Square）；CU3.2 IDMult×TsEffPcs^(0.5+0.05星系)（1.414e14 Square）",
