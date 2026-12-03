@@ -4731,11 +4731,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.25",
+	num: "0.2.26",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.26</h3><br>
+	CD1/2/3 Basecost 改 25/300/2560；CD4 Startcost/Basecost 改 2e5；CU4.1 价格 271；CC1C 改 ^0.6；Continuum/CC1 反解按 tick 缓存，缓解解锁后卡顿
+	<br>
 	<h3>v0.2.25</h3><br>
 	连续层主页显示连续次数；永恒次数初值改 0；CU1.1 改 ×(1+0.2×连续次数)^4；CtnB4.1/5.1 效果与价格公式互换（消耗资源不变）
 	<br>
@@ -5235,8 +5238,8 @@ function ADI_effPcs(layer, id) {
 	if (ADI_ngMilestone2()) v = v.div(new Decimal(1).add(ADI_ngPoints().times(0.04)))
 
 	// —— 第三步：乘方 ——
-	// CC1C：A1D–A8D 的效果购买数 ^0.5
-	if (layer === "a" && id >= 11 && id <= 24 && ADI_cc(1)) v = v.pow(0.5)
+	// CC1C：A1D–A8D 的效果购买数 ^0.6
+	if (layer === "a" && id >= 11 && id <= 24 && ADI_cc(1)) v = v.pow(0.6)
 
 	return v
 }
@@ -5323,7 +5326,7 @@ function ADI_icGoal(n) { return new Decimal(10).pow(308 * n * n) }
 const ADI_CC_IDS = [11, 12, 13, 21, 22]
 const ADI_CC_GOALS = [2, 8, 15, 70, 500]
 const ADI_CC_INFO = {
-	11: { name: "CC1", desc: "A1D–A8D 效果购买数 ^0.5", goal: "2 个 A8D", reward: "解锁 AD/Ts 的 Continuum；AD 按前维数量获得额外 effPcs（价格公式同 AM，此方式 costpcs×5）" },
+	11: { name: "CC1", desc: "A1D–A8D 效果购买数 ^0.6", goal: "2 个 A8D", reward: "解锁 AD/Ts 的 Continuum；AD 按前维数量获得额外 effPcs（价格公式同 AM，此方式 costpcs×5）" },
 	12: { name: "CC2", desc: "DB 只加成 DS", goal: "8 个 A8D", reward: "DB 不重置任何东西；DBMultpP +1" },
 	13: { name: "CC3", desc: "Tickspeed 效果数量 ÷5", goal: "15 个 A8D", reward: "TB 不重置任何东西；TB 第二效果指数 +0.15" },
 	21: { name: "CC4", desc: "星系有效数量 ×lg(10+CP) 后 ^0.5", goal: "70 个 A8D", reward: "星系不重置任何东西；Ctn 保留级别提高到与无限相同；连续维度产量 ×Ts效果数量^(1+星系×0.05)" },
@@ -6134,29 +6137,50 @@ function ADI_continuumOn() {
 	return player && player.adiContinuumOn === true
 }
 
-// 通用反解：cost(q) 在 log10 空间是 a·q²+b·q+c，用 cost(0/1/2) 现场拟合，
-// 求「给定货币能买到第几组」的实数 q，再除以价格变换因子还原真实 pcs。
-function ADI_curveRealPcs(currency, costAt, priceFactor) {
-	if (!currency || currency.lte(0)) return new Decimal(0)
+// 通用反解：cost(q) 在 log10 空间是 a·q²+b·q+c，用 cost(0/1/2) 拟合系数，
+// 再用当前货币量解出 q，除以价格变换因子还原真实 pcs。
+// 性能：curve 拟合（3 次价格计算）与解都按 tick 缓存；解锁 Continuum / CC1 后每帧会调用上千次，
+// 不缓存会在每次 ADI_effPcs 里重复算 3 次完整价格，造成明显卡顿。
+let ADI_CURVE_CACHE = {}
+function ADI_continuumClearCache() { ADI_CURVE_CACHE = {} }
+function ADI_decimalKey(d) { return d ? d.sign + ":" + d.mag + ":" + d.layer : "0" }
+
+function ADI_curveFit(costAt, priceFactor) {
+	if (!priceFactor || !priceFactor.isFinite() || priceFactor.lte(0)) return null
 	const c0 = costAt(0), c1 = costAt(1), c2 = costAt(2)
-	if (!c0 || !c1 || !c2 || !c0.isFinite() || !c1.isFinite() || !c2.isFinite()) return new Decimal(0)
+	if (!c0 || !c1 || !c2 || !c0.isFinite() || !c1.isFinite() || !c2.isFinite()) return null
 	const l0 = c0.log10(), l1 = c1.log10(), l2 = c2.log10()
 	const a = l2.minus(l1.times(2)).plus(l0).div(2)
 	const b = l1.minus(l0).minus(a)
-	const c = l0
+	return { a: a, b: b, c: l0, priceFactor: priceFactor }
+}
+function ADI_curveSolve(currency, curve) {
+	if (!currency || currency.lte(0) || !curve) return new Decimal(0)
 	const M = currency.log10()
 	let q
-	if (a.eq(0)) {
-		if (b.lte(0)) return new Decimal(0)
-		q = M.minus(c).div(b)
+	if (curve.a.eq(0)) {
+		if (curve.b.lte(0)) return new Decimal(0)
+		q = M.minus(curve.c).div(curve.b)
 	} else {
-		const disc = b.times(b).minus(a.times(4).times(c.minus(M)))
+		const disc = curve.b.times(curve.b).minus(curve.a.times(4).times(curve.c.minus(M)))
 		if (disc.lt(0)) return new Decimal(0)
-		q = b.neg().plus(disc.sqrt()).div(a.times(2))
+		q = curve.b.neg().plus(disc.sqrt()).div(curve.a.times(2))
 	}
 	if (!q.isFinite() || q.lt(0)) return new Decimal(0)
-	if (!priceFactor || !priceFactor.isFinite() || priceFactor.lte(0)) return new Decimal(0)
-	return q.div(priceFactor).max(0)
+	return q.div(curve.priceFactor).max(0)
+}
+function ADI_curveRealPcs(currency, costAt, priceFactor) {
+	return ADI_curveSolve(currency, ADI_curveFit(costAt, priceFactor))
+}
+// 带缓存的调用：同一 tick 内曲线只拟合一次，同一货币值只解一次。
+function ADI_curveCached(key, currency, costAt, priceFactor) {
+	const valueKey = key + "|" + ADI_decimalKey(currency)
+	if (ADI_CURVE_CACHE[valueKey] !== undefined) return ADI_CURVE_CACHE[valueKey]
+	const curveKey = key + "|curve"
+	if (ADI_CURVE_CACHE[curveKey] === undefined) ADI_CURVE_CACHE[curveKey] = ADI_curveFit(costAt, priceFactor)
+	const value = ADI_curveSolve(currency, ADI_CURVE_CACHE[curveKey])
+	ADI_CURVE_CACHE[valueKey] = value
+	return value
 }
 
 function ADI_continuumRealPcs(layer, id) {
@@ -6166,7 +6190,7 @@ function ADI_continuumRealPcs(layer, id) {
 	if (!isTs && !isDim) return new Decimal(0)
 	const dim = isDim ? (id <= 14 ? id - 10 : id - 16) : 0
 	const costAt = (q) => isTs ? ADI_tsCost(q) : ADI_dimCost(dim, q)
-	return ADI_curveRealPcs(player.points, costAt, ADI_pricePcs(layer, id, 1))
+	return ADI_curveCached("cont:" + layer + ":" + id, player.points, costAt, ADI_pricePcs(layer, id, 1))
 }
 
 // CC1 奖励：用「前一种维度数量」按 AM 同一套价格公式反解额外 effPcs；
@@ -6175,7 +6199,7 @@ function ADI_cc1PrevDimPcs(i) {
 	if (!ADI_ccDone(1)) return new Decimal(0)
 	const currency = i === 1 ? ADI_a0Amt() : ADI_dimAmt(i - 1)
 	const id = ADI_dimBuyableId(i)
-	return ADI_curveRealPcs(currency, (q) => ADI_dimCost(i, new Decimal(q).times(5)), ADI_pricePcs("a", id, 1))
+	return ADI_curveCached("cc1:" + i, currency, (q) => ADI_dimCost(i, new Decimal(q).times(5)), ADI_pricePcs("a", id, 1))
 }
 
 // ---------------- A1D ----------------
@@ -7565,13 +7589,13 @@ const ADI_CTN_BUYMAX_LIMIT = 2000
 // 四组常量（顺序 CD1..CD4）；资源名：Continum / Square / exponent / circle
 const ADI_CD_INFO = [
 	{ name: "CD1 虚数 i",     resource: "Continum", multpP: new Decimal(1.25),
-	  start: new Decimal(1),    base: new Decimal(64),    scale: new Decimal(5) },
+	  start: new Decimal(1),    base: new Decimal(25),    scale: new Decimal(5) },
 	{ name: "CD2 根号 2",     resource: "Square",    multpP: new Decimal(2).sqrt(),
-	  start: new Decimal(128),  base: new Decimal(1250),  scale: new Decimal(9) },
+	  start: new Decimal(128),  base: new Decimal(300),   scale: new Decimal(9) },
 	{ name: "CD3 自然对数 e", resource: "exponent", multpP: new Decimal(1).exp(),
-	  start: new Decimal(5000), base: new Decimal(25000), scale: new Decimal(36) },
+	  start: new Decimal(5000), base: new Decimal(2560),  scale: new Decimal(36) },
 	{ name: "CD4 圆周率 π",   resource: "circle",    multpP: new Decimal(Math.PI),
-	  start: new Decimal(1e7),  base: new Decimal(1e7),   scale: new Decimal(100) },
+	  start: new Decimal(2e5),  base: new Decimal(2e5),   scale: new Decimal(100) },
 ]
 
 function ADI_cdBuyableId(i) { return ADI_CD_BUYABLE_BASE + i - 1 }
@@ -7778,7 +7802,7 @@ const ADI_CU_COSTS = {
 	14: new Decimal("1e16"),     // CU2.2：Continum
 	15: new Decimal(141),        // CU3.1：Square
 	16: new Decimal("1.414e14"), // CU3.2：Square
-	17: new Decimal(2718),       // CU4.1：exponent
+	17: new Decimal(271),        // CU4.1：exponent
 	18: new Decimal("2.718e28"), // CU4.2：exponent
 	19: new Decimal(1e6),        // CU5.1：circle
 	20: new Decimal("1e30"),     // CU5.2：circle
@@ -9257,10 +9281,10 @@ function ADI_ui_text_ctn() {
 			"　CtnB5.1: IPgain×Exponent^(0.2effPcs); CU5.1: CP公式A8D指数0.5→0.6; CU5.2: 星系效果2底数+0.002",
 			"",
 			"连续维度 CD1–CD4（互相独立，都花 CP 买）：",
-			"CD1 虚数 i：MultpP 1.25 / Start 1 / Base 64 / Scale 5 → Continum",
-			"CD2 根号 2：MultpP √2 / Start 128 / Base 1250 / Scale 9 → Square",
-			"CD3 自然对数 e：MultpP e / Start 5000 / Base 25000 / Scale 36 → exponent",
-			"CD4 圆周率 π：MultpP π / Start 1e7 / Base 1e7 / Scale 100 → circle",
+			"CD1 虚数 i：MultpP 1.25 / Start 1 / Base 25 / Scale 5 → Continum",
+			"CD2 根号 2：MultpP √2 / Start 128 / Base 300 / Scale 9 → Square",
+			"CD3 自然对数 e：MultpP e / Start 5000 / Base 2560 / Scale 36 → exponent",
+			"CD4 圆周率 π：MultpP π / Start 2e5 / Base 2e5 / Scale 100 → circle",
 			"CDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)",
 			"CD效果 = MultpP^effPcs；产量 = amt × 效果（amt = effPcs）",
 		].join("\n") +
@@ -9274,7 +9298,7 @@ function ADI_ui_text_cc() {
 			"连续挑战（CC）：保留级别 = 无限层级(6)；进出重置级别 = 星系(5)",
 			"目标均为 A8D 数量；挑战中进行无限重置不获得 IP",
 			"",
-			"CC1：A1D–A8D 效果购买数 ^0.5；目标 2 个 A8D",
+			"CC1：A1D–A8D 效果购买数 ^0.6；目标 2 个 A8D",
 			"　奖励：解锁 AD/Ts 的 Continuum；AD 按前维数量得额外 effPcs（价格同 AM，此方式 costpcs×5）",
 			"CC2：DB 只加成 DS；目标 8 个 A8D",
 			"　奖励：DB 不重置任何东西；DBMultpP +1",
@@ -11032,6 +11056,9 @@ function setupTempData(layerData, tmpData, funcsData) {
 function updateTemp() {
 	if (tmp === undefined)
 		setupTemp()
+
+	// Continuum / CC1 的反解缓存按 tick 失效（引擎每帧都会走这里）
+	if (typeof ADI_continuumClearCache === "function") ADI_continuumClearCache()
 
 	updateTempData(layers, tmp, funcs)
 

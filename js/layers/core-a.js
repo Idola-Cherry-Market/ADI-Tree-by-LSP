@@ -90,29 +90,50 @@ function ADI_continuumOn() {
 	return player && player.adiContinuumOn === true
 }
 
-// 通用反解：cost(q) 在 log10 空间是 a·q²+b·q+c，用 cost(0/1/2) 现场拟合，
-// 求「给定货币能买到第几组」的实数 q，再除以价格变换因子还原真实 pcs。
-function ADI_curveRealPcs(currency, costAt, priceFactor) {
-	if (!currency || currency.lte(0)) return new Decimal(0)
+// 通用反解：cost(q) 在 log10 空间是 a·q²+b·q+c，用 cost(0/1/2) 拟合系数，
+// 再用当前货币量解出 q，除以价格变换因子还原真实 pcs。
+// 性能：curve 拟合（3 次价格计算）与解都按 tick 缓存；解锁 Continuum / CC1 后每帧会调用上千次，
+// 不缓存会在每次 ADI_effPcs 里重复算 3 次完整价格，造成明显卡顿。
+let ADI_CURVE_CACHE = {}
+function ADI_continuumClearCache() { ADI_CURVE_CACHE = {} }
+function ADI_decimalKey(d) { return d ? d.sign + ":" + d.mag + ":" + d.layer : "0" }
+
+function ADI_curveFit(costAt, priceFactor) {
+	if (!priceFactor || !priceFactor.isFinite() || priceFactor.lte(0)) return null
 	const c0 = costAt(0), c1 = costAt(1), c2 = costAt(2)
-	if (!c0 || !c1 || !c2 || !c0.isFinite() || !c1.isFinite() || !c2.isFinite()) return new Decimal(0)
+	if (!c0 || !c1 || !c2 || !c0.isFinite() || !c1.isFinite() || !c2.isFinite()) return null
 	const l0 = c0.log10(), l1 = c1.log10(), l2 = c2.log10()
 	const a = l2.minus(l1.times(2)).plus(l0).div(2)
 	const b = l1.minus(l0).minus(a)
-	const c = l0
+	return { a: a, b: b, c: l0, priceFactor: priceFactor }
+}
+function ADI_curveSolve(currency, curve) {
+	if (!currency || currency.lte(0) || !curve) return new Decimal(0)
 	const M = currency.log10()
 	let q
-	if (a.eq(0)) {
-		if (b.lte(0)) return new Decimal(0)
-		q = M.minus(c).div(b)
+	if (curve.a.eq(0)) {
+		if (curve.b.lte(0)) return new Decimal(0)
+		q = M.minus(curve.c).div(curve.b)
 	} else {
-		const disc = b.times(b).minus(a.times(4).times(c.minus(M)))
+		const disc = curve.b.times(curve.b).minus(curve.a.times(4).times(curve.c.minus(M)))
 		if (disc.lt(0)) return new Decimal(0)
-		q = b.neg().plus(disc.sqrt()).div(a.times(2))
+		q = curve.b.neg().plus(disc.sqrt()).div(curve.a.times(2))
 	}
 	if (!q.isFinite() || q.lt(0)) return new Decimal(0)
-	if (!priceFactor || !priceFactor.isFinite() || priceFactor.lte(0)) return new Decimal(0)
-	return q.div(priceFactor).max(0)
+	return q.div(curve.priceFactor).max(0)
+}
+function ADI_curveRealPcs(currency, costAt, priceFactor) {
+	return ADI_curveSolve(currency, ADI_curveFit(costAt, priceFactor))
+}
+// 带缓存的调用：同一 tick 内曲线只拟合一次，同一货币值只解一次。
+function ADI_curveCached(key, currency, costAt, priceFactor) {
+	const valueKey = key + "|" + ADI_decimalKey(currency)
+	if (ADI_CURVE_CACHE[valueKey] !== undefined) return ADI_CURVE_CACHE[valueKey]
+	const curveKey = key + "|curve"
+	if (ADI_CURVE_CACHE[curveKey] === undefined) ADI_CURVE_CACHE[curveKey] = ADI_curveFit(costAt, priceFactor)
+	const value = ADI_curveSolve(currency, ADI_CURVE_CACHE[curveKey])
+	ADI_CURVE_CACHE[valueKey] = value
+	return value
 }
 
 function ADI_continuumRealPcs(layer, id) {
@@ -122,7 +143,7 @@ function ADI_continuumRealPcs(layer, id) {
 	if (!isTs && !isDim) return new Decimal(0)
 	const dim = isDim ? (id <= 14 ? id - 10 : id - 16) : 0
 	const costAt = (q) => isTs ? ADI_tsCost(q) : ADI_dimCost(dim, q)
-	return ADI_curveRealPcs(player.points, costAt, ADI_pricePcs(layer, id, 1))
+	return ADI_curveCached("cont:" + layer + ":" + id, player.points, costAt, ADI_pricePcs(layer, id, 1))
 }
 
 // CC1 奖励：用「前一种维度数量」按 AM 同一套价格公式反解额外 effPcs；
@@ -131,7 +152,7 @@ function ADI_cc1PrevDimPcs(i) {
 	if (!ADI_ccDone(1)) return new Decimal(0)
 	const currency = i === 1 ? ADI_a0Amt() : ADI_dimAmt(i - 1)
 	const id = ADI_dimBuyableId(i)
-	return ADI_curveRealPcs(currency, (q) => ADI_dimCost(i, new Decimal(q).times(5)), ADI_pricePcs("a", id, 1))
+	return ADI_curveCached("cc1:" + i, currency, (q) => ADI_dimCost(i, new Decimal(q).times(5)), ADI_pricePcs("a", id, 1))
 }
 
 // ---------------- A1D ----------------

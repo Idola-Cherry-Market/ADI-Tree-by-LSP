@@ -95,8 +95,8 @@ function ADI_effPcs(layer, id) {
 	if (ADI_ngMilestone2()) v = v.div(new Decimal(1).add(ADI_ngPoints().times(0.04)))
 
 	// —— 第三步：乘方 ——
-	// CC1C：A1D–A8D 的效果购买数 ^0.5
-	if (layer === "a" && id >= 11 && id <= 24 && ADI_cc(1)) v = v.pow(0.5)
+	// CC1C：A1D–A8D 的效果购买数 ^0.6
+	if (layer === "a" && id >= 11 && id <= 24 && ADI_cc(1)) v = v.pow(0.6)
 
 	return v
 }
