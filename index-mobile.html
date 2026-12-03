@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.55",
+	num: "0.2.56",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.56</h3><br>
+	CU5.2 价格改 3.14e31；IC7/IC8 目标对调、自动 ID 序号回到同序号；NG 说明页补 Nerf2.4
+	<br>
 	<h3>v0.2.55</h3><br>
 	IC7 / IC8 内容与奖励完整对调（含自动 I7D/I8D 解锁映射）
 	<br>
@@ -5430,8 +5433,8 @@ const ADI_IC_INFO = {
 	21: { name: "IC4", desc: "ADMult^0.75", reward: "自动 I4D；ADMult^1.05" },
 	22: { name: "IC5", desc: "DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
 	23: { name: "IC6", desc: "复制品两个升级的效果 pcs=10；Rep 效果改为降低 IDMult", reward: "自动 I6D；复制速度 ×(Tickspeed 有效数量^0.25)" },
-	31: { name: "IC7", desc: "无限力量效果指数 ×0；星系效果数量 ×0.3；DB 效果数量 ×星系效果数量", reward: "自动 I8D；Infinity Power 效果 +0.5" },
-	32: { name: "IC8", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I7D；复制器不被无限重置" },
+	31: { name: "IC7", desc: "无限力量效果指数 ×0；星系效果数量 ×0.3；DB 效果数量 ×星系效果数量", reward: "自动 I7D；Infinity Power 效果 +0.5" },
+	32: { name: "IC8", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I8D；复制器不被无限重置" },
 }
 function ADI_icId(n) { return ADI_IC_IDS[n - 1] }
 function ADI_ic(n) { return inChallenge("ic", ADI_icId(n)) }
@@ -5444,8 +5447,12 @@ function ADI_inAnyChallenge() {
 	for (let n = 1; n <= 5; n++) if (ADI_cc(n)) return true
 	return false
 }
-// 目标：1e(308×n²) 反物质
-function ADI_icGoal(n) { return new Decimal(10).pow(308 * n * n) }
+// 目标：1e(308×n²) 反物质；IC7/IC8 目标随内容/奖励一起对调
+function ADI_icGoal(n) {
+	if (n === 7) n = 8
+	else if (n === 8) n = 7
+	return new Decimal(10).pow(308 * n * n)
+}
 
 // 连续挑战 CC1–CC5（cc 层）：目标均为 A8D 数量；保留级别 = I(6)，进出重置级别 = G(5)
 const ADI_CC_IDS = [11, 12, 13, 21, 22]
@@ -7956,7 +7963,7 @@ const ADI_CU_COSTS = {
 	17: new Decimal(271),        // CU4.1：exponent
 	18: new Decimal("2.718e28"), // CU4.2：exponent
 	19: new Decimal(314),        // CU5.1：circle
-	20: new Decimal("1e34"),     // CU5.2：circle
+	20: new Decimal("3.14e31"),  // CU5.2：circle
 }
 
 // CU 描述表
@@ -8076,13 +8083,11 @@ function ADI_autoId(n) {
 }
 
 // 解锁来源：1–13 = 普通挑战；14 = IC2（自动 DS）；101–108 = IC1–IC8
-// IC7/IC8 奖励互换后：自动 I8D 走 IC7，自动 I7D 走 IC8
+// 自动 ID 序号与挑战序号相同（IC7→自动 I7D，IC8→自动 I8D）
 function ADI_autoDone(n) {
 	if (n === 14) return ADI_icDone(2)
 	if (n === 15 || n === 16) return ADI_ccDone(5)
-	if (n === 107) return ADI_icDone(8)
-	if (n === 108) return ADI_icDone(7)
-	if (n >= 101 && n <= 106) return ADI_icDone(n - 100)
+	if (n >= 101 && n <= 108) return ADI_icDone(n - 100)
 	return ADI_chDone(n)
 }
 
@@ -9488,10 +9493,11 @@ function ADI_ui_text_ng() {
 			"Nerf2.1（2 NG 点解锁）：Nerf1.3 失效",
 			"　所有 buyable 的 effpcs ÷ (1 + 0.025 × NG点)",
 			"　所有 buyable 的 costpcs × (1 + 0.025 × NG点)",
-			"Nerf2.2（2 NG 点解锁）：AD/ID/CD/Tickspeed 的",
+			"Nerf2.2（2 NG 点解锁）：AD/ID/CD/TD/Tickspeed 的",
 			"　Startcost' = (Startcost × 5)^1.25",
 			"　Basecost' = (Basecost × 49)^1.1",
 			"Nerf2.3（2 NG 点解锁）：AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.04×NG点))",
+			"Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -9549,7 +9555,7 @@ function ADI_ui_text_ctn() {
 			"　CU2.1 次数×A8D effPcs^0.75（100 Continum）；CU2.2 TB效果2系数+3（1e24 Continum）",
 			"　CU3.1 TsBase÷9（141 Square）；CU3.2 IDMult×TsEffPcs^(0.5+0.02星系)（1.414e21 Square）",
 			"　CU4.1 ADcost^0.98（271 exponent）；CU4.2 复制能力+0.01×(lg(100+Exponent))^0.75（2.718e28 exponent）",
-			"　CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）；CU5.2 星系效果2底数+0.002（1e34 circle）",
+			"　CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）；CU5.2 星系效果2底数+0.002（3.14e31 circle）",
 			"注：pricePcs = 价格购买数（所有 CBuyable 价格均用此口径）",
 			"",
 			"连续维度 CD1–CD4（buyable，互相独立，都花 CP 买）：",
@@ -9777,8 +9783,9 @@ function ADI_ui_text_inf() {
 			"当前反物质 ≥ 1.79e308可重置",
 			"重置 AM 层、ID 数量、Infinity Power、复制品",
 			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costpcs × (1 + 0.025 × NG点)",
-			"Nerf2.2（2 NG 点）：AD/ID/CD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
+			"Nerf2.2（2 NG 点）：AD/ID/CD/TD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
 			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.04×NG点))",
+			"Nerf2.4（2 NG 点）：所有 ID 的 MultpP ÷2.5",
 			"",
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
 			"　× IPB1.3",
@@ -9812,8 +9819,9 @@ function ADI_ui_text_rep() {
 			"复制品数量不低于1",
 			"每次无限重置清数量",
 			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costpcs × (1 + 0.025 × NG点)",
-			"Nerf2.2（2 NG 点）：AD/ID/CD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
+			"Nerf2.2（2 NG 点）：AD/ID/CD/TD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
 			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.04×NG点))",
+			"Nerf2.4（2 NG 点）：所有 ID 的 MultpP ÷2.5",
 			"复制间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)÷500) × 0.95^effpcs",
 			"　× IC6B",
 			"复制能力 = 1 + effpcs÷100",
@@ -9850,9 +9858,9 @@ function ADI_ui_text_ic() {
 			"IC6B：自动 I6D；复制间隔 ÷ max(1,Ts有效数^0.25)",
 			"IC7C：Power 指数 ×0、星系 effpcs ×0.3",
 			"　　　DB effpcs ×星系effpcs",
-			"IC7B：自动 I8D；Power 指数 +0.5",
+			"IC7B：自动 I7D；Power 指数 +0.5",
 			"IC8C：Power 指数 ÷5、ADMult × Rep^0.5",
-			"IC8B：自动 I7D；Rep 不被无限重置",
+			"IC8B：自动 I8D；Rep 不被无限重置",
 		].join("\n") +
 		'</pre></div>'
 }
