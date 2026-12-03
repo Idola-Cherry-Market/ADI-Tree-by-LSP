@@ -7,6 +7,64 @@
  * EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 0）。
  * ER / EC / Dlt 为骨架占位层，内容与公式待 YG 给定。
  */
+// 永恒升级 EU（YG 2026-12-03）：价格单位均为 EP
+const ADI_EU_INFO = {
+	11: { title: "EU1.1", desc: "IDMult × 当前 EP", cost: new Decimal(5) },
+	12: { title: "EU1.2", desc: "EP gain × 永恒次数", cost: new Decimal(300) },
+	13: { title: "EU1.3", desc: "可用 IP 买 A8D（pcs 倍率 1）", cost: new Decimal("1e14") },
+	21: { title: "EU2.1", desc: "永恒次数获取 × lg(100+无限次数)", cost: new Decimal(32768) },
+	22: { title: "EU2.2", desc: "TD 倍率 × 游玩时间(h) × 永恒次数", cost: new Decimal("1e8") },
+	23: { title: "EU2.3", desc: "Inf Buyable pcs +(lg(100+EP))^0.75", cost: new Decimal("1e25") },
+}
+function ADI_eUpgrades() {
+	const out = {}
+	for (const id in ADI_EU_INFO) {
+		const info = ADI_EU_INFO[id]
+		out[id] = {
+			title: info.title,
+			description: info.desc,
+			cost: info.cost,
+			tooltip() { return info.desc + "；价格 " + format(info.cost) + " EP" },
+		}
+	}
+	return out
+}
+
+// 永恒购买项 EB（YG 2026-12-03）：花 EP，价格随购买数增长
+const ADI_EB_INFO = {
+	31: { title: "EBuyable1.1", desc: "EP gain ×3^(pcs^0.9)",
+	      cost() { return new Decimal(32).pow(ADI_ebPcs(1)) } },
+	32: { title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×pcs^0.5",
+	      cost() { return new Decimal(10).pow(ADI_ebPcs(2).pow(2)) } },
+	33: { title: "EBuyable1.3", desc: "免费 Ts 升级 ×(1+0.1×pcs)",
+	      cost() { return new Decimal(10).pow(ADI_ebPcs(3).times(5).add(new Decimal(2).pow(ADI_ebPcs(3).div(5)))) } },
+}
+function ADI_eBuyables() {
+	const out = {}
+	for (const id in ADI_EB_INFO) {
+		const info = ADI_EB_INFO[id]
+		const i = id - 30
+		out[id] = {
+			title: info.title,
+			tooltip() { return info.desc + "；价格 " + format(info.cost()) + " EP" },
+			cost() { return info.cost() },
+			canAfford() { return ADI_eternityPoints().gte(info.cost()) },
+			buy() {
+				const cost = info.cost()
+				if (ADI_eternityPoints().lt(cost)) return
+				player.e.points = ADI_eternityPoints().sub(cost)
+				addBuyables("e", id, new Decimal(1))
+				updateBuyableTemp("e")
+			},
+			display() {
+				return info.desc + "\n等级 " + formatWhole(ADI_ebPcs(i)) +
+					"\n价格 " + format(info.cost()) + " EP"
+			},
+		}
+	}
+	return out
+}
+
 addLayer("e", {
 	name: "永恒",
 	symbol: "E",
@@ -40,7 +98,9 @@ addLayer("e", {
 	// 时间维度 TD：每 tick 产出时间碎片（参数待定），碎片给 Tickspeed 效果 pcs 加成
 	update(diff) { ADI_tdProduce(diff) },
 
-	buyables: (function () {
+	upgrades: ADI_eUpgrades(),
+
+	buyables: Object.assign((function () {
 		const out = {}
 		for (let i = 1; i <= ADI_TD_COUNT; i++) {
 			out[ADI_tdBuyableId(i)] = {
@@ -68,7 +128,7 @@ addLayer("e", {
 			}
 		}
 		return out
-	})(),
+	})(), ADI_eBuyables()),
 
 	startData() {
 		const d = { unlocked: true, points: new Decimal(0), times: new Decimal(0), shards: new Decimal(0) }
@@ -96,6 +156,10 @@ addLayer("e", {
 				"blank",
 				["row", [1, 2, 3, 4].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
 				["row", [5, 6, 7, 8].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
+				"blank",
+				["row", [31, 32, 33].map(function (id) { return ["buyable", id] })],
+				"blank",
+				"upgrades",
 			],
 		},
 		"说明": {
@@ -172,7 +236,10 @@ for (const def of ADI_E_SIDE_LAYERS) {
 			"主页": {
 				style: isER ? {
 					"max-height": "calc(100vh - 150px)",
+					"min-width": "520px",
+					"overflow-x": "auto",
 					"overflow-y": "auto",
+					"-webkit-overflow-scrolling": "touch",
 					"overscroll-behavior": "contain",
 					"padding-right": "6px",
 				} : undefined,

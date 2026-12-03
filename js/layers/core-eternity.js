@@ -20,13 +20,31 @@ function ADI_eternityTimes() {
 	return new Decimal(player.e.times)
 }
 
-// 本次永恒重置获得的永恒次数 = 1
-function ADI_eternityTimesGain() { return new Decimal(1) }
+// 本次永恒重置获得的永恒次数 = 1 × EU2.1
+function ADI_eternityTimesGain() {
+	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
+	// —— 第二步：乘除 ——
+	v = v.times(ADI_eu21TimesGainMult())
+	// —— 第三步：乘方（暂无）——
+	return v
+}
 
 // ---- 时间维度 TD / 时间碎片 TS / 永恒定理 ET（YG 2026-12-03 起，除指定公式外参数待定）----
 const ADI_TD_COUNT = 8
 // 与 AD 同布局：TD1–TD4 用 11–14，TD5–TD8 用 21–24（按钮排成 2 行 × 4 列）
 function ADI_tdBuyableId(i) { return i <= 4 ? 10 + i : 20 + (i - 4) }
+// YG 2026-12-03 给定：T1D–T8D 的 Start / Base / Scale / MultpP
+const ADI_TD_INFO = [
+	{ start: new Decimal(10),   base: new Decimal(5),     scale: new Decimal(2),    multpP: new Decimal(3) },
+	{ start: new Decimal(32),   base: new Decimal(16),    scale: new Decimal(5),    multpP: new Decimal(4) },
+	{ start: new Decimal(500),  base: new Decimal(125),   scale: new Decimal(20),   multpP: new Decimal(5) },
+	{ start: new Decimal(1e4),  base: new Decimal(2.7e3), scale: new Decimal(128),  multpP: new Decimal(6) },
+	{ start: new Decimal(1e7),  base: new Decimal(1e4),   scale: new Decimal(1000), multpP: new Decimal(7) },
+	{ start: new Decimal(1e12), base: new Decimal(1e10),  scale: new Decimal(1e5),  multpP: new Decimal(8) },
+	{ start: new Decimal(1e25), base: new Decimal(1e15),  scale: new Decimal(1e7),  multpP: new Decimal(9) },
+	{ start: new Decimal(1e50), base: new Decimal(1e20),  scale: new Decimal(1e10), multpP: new Decimal(10) },
+]
 function ADI_timeShards() {
 	if (!player.e || player.e.shards === undefined) return new Decimal(0)
 	return new Decimal(player.e.shards)
@@ -38,11 +56,15 @@ function ADI_eternityTheorems() {
 function ADI_tdPcs(i) { return ADI_pcs("e", ADI_tdBuyableId(i)) }
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
 function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i)) }
-// 占位倍率 / 产量（参数待定）：仿 AD 的「数量 × 倍率」
-function ADI_tdMult(i) { return new Decimal(1) }
+// TD 倍率 = MultpP × EU2.2 / 产量 = 数量 × 倍率
+function ADI_tdMult(i) { return ADI_TD_INFO[i - 1].multpP.times(ADI_eu22TdMult()) }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
-// 占位价格（参数待定）：第 pcs 次升级花 10^pcs 时间碎片
-function ADI_tdCost(i) { return new Decimal(10).pow(ADI_tdPcs(i)) }
+// TD 价格 = Start × Base^pricePcs × Scale^((pricePcs/7)^2)，花时间碎片
+function ADI_tdCost(i) {
+	const info = ADI_TD_INFO[i - 1]
+	const pricePcs = ADI_pricePcs("e", ADI_tdBuyableId(i))
+	return info.start.times(info.base.pow(pricePcs)).times(info.scale.pow(pricePcs.div(7).pow(2)))
+}
 // 链式生产（YG 2026-12-03）：TD8→TD7→…→TD1→时间碎片，仿 AD 维度链
 function ADI_tdProduce(diff) {
 	if (!player.e) return
@@ -65,6 +87,34 @@ function ADI_tsShardEffPcs() {
 	return v
 }
 
+// ---- 永恒升级 EU / 永恒购买项 EB（YG 2026-12-03）----
+function ADI_euHas(id) { return hasUpgrade("e", id) }
+function ADI_ebPcs(i) { return ADI_pcs("e", 30 + i) }
+// EU1.1：IDMult × 当前 EP
+function ADI_eu11IdMult() { return ADI_euHas(11) ? ADI_eternityPoints() : new Decimal(1) }
+// EU1.2：EP gain × 永恒次数
+function ADI_eu12EpGainMult() { return ADI_euHas(12) ? ADI_eternityTimes() : new Decimal(1) }
+// EU1.3：解锁用 IP 购买 A8D（价格口径同 AM，pcs 倍率 = 1）
+function ADI_eu13IpBuyA8d() { return ADI_euHas(13) }
+// EU2.1：永恒次数获取 × lg(100 + 无限次数)
+function ADI_eu21TimesGainMult() { return ADI_euHas(21) ? new Decimal(100).add(ADI_infTimes()).log10() : new Decimal(1) }
+// EU2.2：TD 倍率 × 总游玩时间(h) × 永恒次数
+function ADI_eu22TdMult() {
+	if (!ADI_euHas(22)) return new Decimal(1)
+	return new Decimal(player.timePlayed || 0).div(3600).times(ADI_eternityTimes())
+}
+// EU2.3：Inf Buyable 效果 pcs + (lg(100+EP))^0.75
+function ADI_eu23InfBuyablePcsAdd() {
+	return ADI_euHas(23) ? new Decimal(100).add(ADI_eternityPoints()).log10().pow(0.75) : new Decimal(0)
+}
+// EB1.1：EP gain × 3^(pcs^0.9)
+function ADI_eb11EpGainMult() { return new Decimal(3).pow(ADI_ebPcs(1).pow(0.9)) }
+// EB1.2：IPB1.3 的底数 + 0.05×pcs^0.5
+function ADI_eb12BaseAdd() { return new Decimal(0.05).times(ADI_ebPcs(2).pow(0.5)) }
+// EB1.3：免费 Tickspeed 升级数 ×(1+0.1×pcs)（免费 Ts 来源占位 = 0，待 YG 给定）
+function ADI_eb13FreeTsMult() { return ADI_ebPcs(3).times(0.1).add(1) }
+function ADI_freeTsUpgrades() { return new Decimal(0) }
+
 // EP gain = 9^(lg(IP)/300)
 function ADI_eternityGain() {
 	const ip = ADI_infPoints()
@@ -72,6 +122,7 @@ function ADI_eternityGain() {
 	// —— 第一步：加减（暂无）——
 	// —— 第二步：乘除（9^(lg(IP)/300) —— 有底数 9 → 归乘除）——
 	let v = new Decimal(9).pow(ip.log10().div(300))
+	v = v.times(ADI_eu12EpGainMult()).times(ADI_eb11EpGainMult())
 	// —— 第三步：乘方（暂无）——
 	return v
 }

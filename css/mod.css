@@ -182,16 +182,16 @@
 }
 
 /* ER 主页纵向滚动条：内容超出视口时可拖动 */
-.noBackground[style*="overflow-y"]::-webkit-scrollbar { width: 8px; }
-.noBackground[style*="overflow-y"]::-webkit-scrollbar-thumb {
+.noBackground[style*="min-width: 520px"]::-webkit-scrollbar { width: 8px; }
+.noBackground[style*="min-width: 520px"]::-webkit-scrollbar-thumb {
 	background: #9a6bb5;
 	border-radius: 4px;
 }
-.noBackground[style*="overflow-y"]::-webkit-scrollbar-track { background: transparent; }
+.noBackground[style*="min-width: 520px"]::-webkit-scrollbar-track { background: transparent; }
 /* ER 主页：6×6 严格矩形 + 4 个 ET 按钮一行 */
-.noBackground[style*="overflow-y"] .upgTable { flex-flow: column nowrap; }
-.noBackground[style*="overflow-y"] .upgRow { flex-wrap: nowrap !important; }
-.noBackground[style*="overflow-y"] .upg {
+.noBackground[style*="min-width: 520px"] .upgTable { flex-flow: column nowrap; }
+.noBackground[style*="min-width: 520px"] .upgRow { flex-wrap: nowrap !important; }
+.noBackground[style*="min-width: 520px"] .upg {
 	width: 52px !important;
 	height: 52px !important;
 	min-height: 52px !important;
@@ -199,8 +199,8 @@
 	padding: 0 !important;
 	font-size: 8px !important;
 }
-.noBackground[style*="overflow-y"] .upg h3 { font-size: 9px !important; margin: 0; }
-.noBackground[style*="overflow-y"] .buyable {
+.noBackground[style*="min-width: 520px"] .upg h3 { font-size: 9px !important; margin: 0; }
+.noBackground[style*="min-width: 520px"] .buyable {
 	width: 80px !important;
 	height: 80px !important;
 	margin: 2px !important;
