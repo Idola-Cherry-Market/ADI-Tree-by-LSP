@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.33）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.34）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -12,7 +12,7 @@
 | `pricePcs` | 价格公式只认它 | `ADI_pricePcs` = pcs − 减项 |
 | `amt` | 生产公式只认它 | 各层自存字段（如 `player.a.prodN`） |
 
-初始 `effPcs = pricePcs = pcs`；2 NG 点后 Nerf2.1 让 `effPcs ÷ (1+0.04×NG点)`、`pricePcs × (1+0.04×NG点)`（对所有层 buyable 通用）。每个值 = **一个函数 + 三段**：加减 → 乘除 → 乘方；变化项直接写在函数体里，不再包子函数。有底数的幂（底数/指数为常量、函数或变量）归**乘除**；属于某加数内部构成的幂归**加减**；只有"无底数、作用于最终结果"的幂归**乘方**——本项目暂无，乘方步全空。写公式必须标口径（`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`），禁写裸「数量」。
+初始 `effPcs = pricePcs = pcs`；2 NG 点后 Nerf2.1 让 `effPcs ÷ (1+0.025×NG点)`、`pricePcs × (1+0.025×NG点)`（对所有层 buyable 通用）。每个值 = **一个函数 + 三段**：加减 → 乘除 → 乘方；变化项直接写在函数体里，不再包子函数。有底数的幂（底数/指数为常量、函数或变量）归**乘除**；属于某加数内部构成的幂归**加减**；只有"无底数、作用于最终结果"的幂归**乘方**——本项目暂无，乘方步全空。写公式必须标口径（`价格 = …^pricePcs`、`效果 = …^effPcs`、`产量 = amt × …`），禁写裸「数量」。
 
 ## 2. 反物质层 `a`
 
@@ -49,7 +49,7 @@
   - PU0.1（1e69）：所有维度倍率 × `(1 + 0.25×自己effPcs)^2 × (1 + 0.1×同种维度effPcs之和)`；对**反物质维度（A1D–A8D）与无限维度（ID1–ID8）各自独立生效**——两组各用自己的 effPcs 算自己那项、各自的 8 维 effPcs 之和算全体项（`ADI_pu11IdMult(i)` + `ADI_idTotalEffPcs()`）。
   - PU0.2（1.79e308 反物质）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
   - PU1.1（**1e85 IP**，花 `player.inf.points`）：解锁第 0 反物质维度 A0D（见第 2 节），NG1 后显示。
-  - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示；Tickspeed MultpP 加值 = `0.005 × 已购 PU 数量`（买 PU1.2 后生效，接进 `ADI_tsUpgEffect()`）。
+  - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示；Tickspeed MultpP 加值 = `0.01 × 已购 PU 数量`（买 PU1.2 后生效，接进 `ADI_tsUpgEffect()`）。
   - 挂载顺序（A8D）：DSMult → DBMult → PU0.1 → PU0.2。
 - **永不重置**：`player.timePlayed`、`player.maxPoints`、`player.devSpeed`。
 
@@ -63,9 +63,9 @@
   - Nerf1.1：AD Basecost × `(5×2^序号)^(NG点)`（i=维度序号）；Tkspd Basecost × `3^(NG点)`。
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点^2))`。
   - Nerf1.3：**仅 NG1 生效**——星系的**价格购买数 ×1.11**（`ADI_pricePcs("a",33)`，作用于 pricePcs）；NG2 起因 Nerf2.1 而失效，两者不叠加。
-  - Nerf2.1（NG2 里程碑解锁）：**所有 buyable** 的效果购买数 `effPcs ÷ (1 + 0.04×NG点)`、价格购买数 `pricePcs × (1 + 0.04×NG点)`。实现在 `ADI_effPcs` / `ADI_pricePcs` 的乘除段，对所有层通用。
+  - Nerf2.1（NG2 里程碑解锁）：**所有 buyable** 的效果购买数 `effPcs ÷ (1 + 0.025×NG点)`、价格购买数 `pricePcs × (1 + 0.025×NG点)`。实现在 `ADI_effPcs` / `ADI_pricePcs` 的乘除段，对所有层通用。
   - Nerf2.2（NG2 里程碑解锁）：**21 项**（AD A1D–A8D / ID ID1–ID8 / CD CD1–CD4 / Tickspeed）的 `Startcost' = (Startcost × 5)^1.25`、`Basecost' = (Basecost × 49)^1.1`；DB / TB / G 不受影响。**挑战因子 / Nerf1.1 先进乘方**：C1B `÷4^完成数`、C5B `×0.95`、Nerf1.1 的 `(5×2^序号)^NG点` / `3^NG点` 都算在变换前的 Startcost / Basecost 里。实现：`ADI_nerf22Start()` / `ADI_nerf22Base()`（core-ng.js），加减段用 Startcost、乘除段底数用 Basecost。
-  - Nerf2.3（NG2 里程碑解锁）：**AD / Tickspeed / A0D 的最终倍率 `^ (1 / (1 + 0.06×NG点数))`**（NG2 时 `^1/1.12`，NG3 时 `^1/1.18`……）。实现：`ADI_nerf23Exp()`（core-ng.js）；AD 在 `ADI_dimMult(i)` 分发层统一乘方（IC4C/IC4B 之后），Ts 在 `ADI_tsMult()` 乘方步，A0D 在 `ADI_a0Mult()` 末尾（^0.5 / IC4B ^1.05 之后）。
+  - Nerf2.3（NG2 里程碑解锁）：**AD / Tickspeed / A0D 的最终倍率 `^ (1 / (1 + 0.04×NG点数))`**（NG2 时 `^1/1.08`，NG3 时 `^1/1.12`……）。实现：`ADI_nerf23Exp()`（core-ng.js）；AD 在 `ADI_dimMult(i)` 分发层统一乘方（IC4C/IC4B 之后），Ts 在 `ADI_tsMult()` 乘方步，A0D 在 `ADI_a0Mult()` 末尾（^0.5 / IC4B ^1.05 之后）。
 
 ## 3.1 连续 `ctn`（重置链 AD/Tkspd — DS — Ctn — DB — TB — G — I）
 

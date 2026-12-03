@@ -299,7 +299,7 @@ addLayer("pu", {
 		22: {
 			title: "PU1.2",
 			description: function () {
-				return "Tickspeed MultpP +0.005×PU数量<br>" +
+				return "Tickspeed MultpP +0.01×PU数量<br>" +
 					"当前：+" + format(ADI_pu22Effect()) + "<br>价格 1e320 IP"
 			},
 			cost: ADI_PU22_Price,

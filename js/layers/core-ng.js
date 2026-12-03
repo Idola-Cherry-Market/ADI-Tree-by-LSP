@@ -249,14 +249,14 @@ function ADI_nerf11TsMult() {
 // Nerf1.3：**星系的价格购买数 ×1.11**（仅 NG1 生效）
 //   实现在 ADI_pricePcs：layer=a 且 id=33(星系) → pricePcs ×1.11；条件 NG1 且未达成 NG2。
 //   到 NG2 时因 Nerf2.1 生效，Nerf1.3 不再生效（不叠加）。
-// Nerf2.1：**所有 buyable 的效果购买数 ÷(1+0.04×NG点)、价格购买数 ×(1+0.04×NG点)**
+// Nerf2.1：**所有 buyable 的效果购买数 ÷(1+0.025×NG点)、价格购买数 ×(1+0.025×NG点)**
 //   2 NG 点里程碑后生效；实现在 ADI_effPcs / ADI_pricePcs 的乘除段，对所有层 buyable 通用。
 // Nerf2.2（YG 2026-12-02 调整）：**所有维度（A1D–A8D / ID1–ID8 / CD1–CD4）+ Tickspeed**
 //   Startcost' = (Startcost × 5)^1.25；Basecost' = (Basecost × 49)^1.1。
 //   2 NG 点里程碑后生效；调用方把「已过挑战因子 / Nerf1.1 的最终 Startcost / Basecost」传进来，
 //   所以 C1B(÷4^完成数) / C5B(×0.95) / Nerf1.1(×(5×2^n)^NG点, ×3^NG点) 都被包进乘方里。
 //   未达成 NG2 → 原样返回（价格与原来完全一致）。
-// Nerf2.3（YG 2026-12-02 调整）：**AD / Tickspeed / A0D 的最终倍率 ^(1 / (1 + 0.06×NG点数))**（NG2 里程碑解锁）。
+// Nerf2.3（YG 2026-12-02 调整）：**AD / Tickspeed / A0D 的最终倍率 ^(1 / (1 + 0.04×NG点数))**（NG2 里程碑解锁）。
 const ADI_NERF22_START_MULT = new Decimal(5)
 const ADI_NERF22_START_EXP = new Decimal(1.25)
 const ADI_NERF22_BASE_MULT = new Decimal(49)
@@ -282,10 +282,10 @@ function ADI_nerf22Base(base) {
 	return v
 }
 
-// Nerf2.3 的倍率指数：1 / (1 + 0.06×NG点数)，NG2 里程碑解锁；未解锁返回 1（= 不削弱）
+// Nerf2.3 的倍率指数：1 / (1 + 0.04×NG点数)，NG2 里程碑解锁；未解锁返回 1（= 不削弱）
 function ADI_nerf23Exp() {
 	if (!ADI_ngMilestone2()) return new Decimal(1)
-	return new Decimal(1).div(new Decimal(1).add(new Decimal(0.06).times(ADI_ngPoints())))
+	return new Decimal(1).div(new Decimal(1).add(new Decimal(0.04).times(ADI_ngPoints())))
 }
 
 const ADI_INF_IPGainBase = new Decimal(300)      // 分母底数
