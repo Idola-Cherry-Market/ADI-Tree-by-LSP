@@ -44,7 +44,7 @@ function ADI_ctnGain() {
 	// —— 第二步：乘除（底数 a8、指数 exp —— 有底数的幂归乘除）——
 	let v = new Decimal(1).times(a8.pow(exp))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
-	v = v.times(ADI_cu12Mult())   // CU1.2：×1.25^(5 个 CBuyable 的 effPcs 总和)
+	v = v.times(ADI_cu12Mult())   // CU1.2：×1.25^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 
 	// —— 第三步：乘方（暂无）——
 
@@ -151,9 +151,9 @@ function ADI_cdCost(i) {
 	return v
 }
 
-// CD 效果数量 = 自己的 effPcs + CU1.2 的 5 个 CBuyable effPcs 总和
+// CD 效果数量 = 自己的 effPcs
 function ADI_cdEffPcs(i) {
-	return ADI_effPcs("ctn", ADI_cdBuyableId(i)).add(ADI_cbEffPcsSum())
+	return ADI_effPcs("ctn", ADI_cdBuyableId(i))
 }
 
 // CD 效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率
@@ -162,7 +162,7 @@ function ADI_cdMult(i) {
 	return base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult())   // CtnB4.1：所有 CD 产物倍率
 }
 
-// CD amt（数量口径）：独立维度没有链式输入，amt = 自己的 effPcs + CU1.2 的 CBuyable effPcs 总和
+// CD amt（数量口径）：独立维度没有链式输入，amt = 自己的 effPcs
 function ADI_cdAmt(i) {
 	return ADI_cdEffPcs(i)
 }
@@ -230,10 +230,11 @@ function ADI_cuHas(i, j) { return hasUpgrade("ctn", ADI_cuId(i, j)) }
 // CBuyable 的有效购买数 / 价格购买数
 function ADI_cbEffPcs(i) { return ADI_effPcs("ctn", ADI_cBuyId(i)) }
 function ADI_cbCostPcs(i) { return ADI_pricePcs("ctn", ADI_cBuyId(i)) }
-// CU1.2 口径的 5 个 CBuyable effPcs 总和（也计入各 CD 效果数量）
+// CU1.2 口径的有效购买数总和 = 5 个 CBuyable effPcs + 4 个 CD effPcs
 function ADI_cbEffPcsSum() {
 	let sum = new Decimal(0)
 	for (let i = 1; i <= 5; i++) sum = sum.add(ADI_cbEffPcs(i))
+	for (let i = 1; i <= ADI_CD_COUNT; i++) sum = sum.add(ADI_cdEffPcs(i))
 	return sum
 }
 
@@ -354,7 +355,7 @@ const ADI_CU_COSTS = {
 // CU 描述表
 const ADI_CU_DESCS = {
 	11: "连续点获取 ×(1+连续次数)^2",
-	12: "连续点获取 ×1.25^(所有 CBuyable 的有效购买数总和)",
+	12: "连续点获取 ×1.25^(5个CBuyable + 4个CD 的有效购买数总和)",
 	13: "连续次数获取 ×A8D有效数量^0.75",
 	14: "TB 第二效果系数 +4",
 	15: "Tickspeed Basecost ÷32",

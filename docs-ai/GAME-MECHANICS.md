@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.39）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.40）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -88,7 +88,7 @@
   |---|---|---|
   | CtnB1.1 | 所有 CD 的 MultpP `+0.25×effPcs` | `100^(costpcs²)` |
   | CU1.1 | 连续点获取 `×(1+0.2×连续次数)^4` | 100 CP |
-  | CU1.2 | 连续点获取 `×1.25^(5个CBuyable的effPcs总和)` | 1e6 CP |
+  | CU1.2 | 连续点获取 `×1.25^(5个CBuyable的effPcs总和 + 4个CD的effPcs总和)` | 1e6 CP |
   | CtnB2.1 | ADMult `×(lg(20+Continum))^effPcs` | `10^costpcs × 5^((costpcs/4)²)` |
   | CU2.1 | 连续次数获取 `×A8DeffPcs^0.75` | 100 Continum |
   | CU2.2 | TB 第二效果系数 `+4` | 1e16 Continum |
@@ -112,7 +112,7 @@
 | CD3 | 自然对数 e | exponent | e | 5000 | 2560 | 36 |
 | CD4 | 圆周率 π | circle | π | 2e5 | 2e5 | 100 |
 
-- **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `(MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率`；产量 `amt × 效果`。`effPcs = 自己的 effPcs + CU1.2 口径的 5 个 CBuyable effPcs 总和`（YG 2026-12-03），独立无链式输入。
+- **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `(MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率`；产量 `amt × 效果`。`effPcs = 自己的 effPcs`（独立无链式输入）；各 CD 的 effPcs 会反过来计入 CU1.2 的指数（YG 2026-12-03 修正）。
 - **主页**：重置按钮上方只显示「你拥有[X]连续点数。」；下方两行显示 4 个资源名与数量（与按钮列对齐），4 个 CD 横向间隔排列（一行 4 个，字号 12px / 标题 15px）。
 
 ## 3.1.1 连续挑战 CC1–CC5（YG 2026-12-03）

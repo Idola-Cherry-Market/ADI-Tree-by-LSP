@@ -125,7 +125,7 @@ function ADI_ui_text_ctn() {
 			"　CtnB3.1 效果：TsMultpP +0.003effPcs；价格：125^(pricePcs^1.25) Square",
 			"　CtnB4.1 效果：所有CD倍率=[lg(100+CP)×∏lg(100+resi)]^(0.5effPcs)；价格：(1e15)^pricePcs × 1000^(pcs²) exponent",
 			"　CtnB5.1 效果：IPgain×Exponent^(0.2effPcs)；价格：125^pricePcs × 16^(pricePcs²) circle",
-			"　CU1.1 CP×(1+0.2×次数)^4（100 CP）；CU1.2 CP×1.25^ΣCBuyable effPcs（1e6 CP）",
+			"　CU1.1 CP×(1+0.2×次数)^4（100 CP）；CU1.2 CP×1.25^(ΣCBuyable effPcs + ΣCD effPcs)（1e6 CP）",
 			"　CU2.1 次数×A8D effPcs^0.75（100 Continum）；CU2.2 TB效果2系数+4（1e16 Continum）",
 			"　CU3.1 TsBase÷32（141 Square）；CU3.2 IDMult×TsEffPcs^(0.5+0.05星系)（1.414e14 Square）",
 			"　CU4.1 ADcost^0.98（271 exponent）；CU4.2 复制能力+(lg(100+Exponent))^0.75（2.718e28 exponent）",
