@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.46",
+	num: "0.2.47",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.47</h3><br>
+	连续挑战 CC 的重置级别改回星系 G(5)；普通/IC 挑战保持 I(6)
+	<br>
 	<h3>v0.2.46</h3><br>
 	挑战进出（普通/IC/CC）重置级别统一设为 I(6)，按保留级别连带重置 Ctn
 	<br>
@@ -5656,10 +5659,10 @@ function ADI_fullReset() {
 	ADI_resetCtnContent(6)   // 挑战重置级别 = I(6)：高于 Ctn 星系级保留(5) 时连带清 Ctn
 }
 
-// CC 进出：重置级别 = I(6)，高于默认 Ctn 保留级别 G(5) 时连带清 Ctn；CC4B 把 Ctn 保留提到 I(6) 后同级保留。
+// CC 进出：重置级别与星系相同（G=5），同级保留 Ctn（保留级别 G(5) 时不清）。
 function ADI_ccReset() {
 	ADI_resetInfTimer()
-	ADI_resetLayerA([ADI_G_BUYABLE_ID], false, 6)
+	ADI_resetLayerA([ADI_G_BUYABLE_ID], false, 5)
 }
 
 

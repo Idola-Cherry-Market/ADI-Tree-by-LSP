@@ -2126,10 +2126,10 @@ if (gameLayers.length === 0) {
   seedCtn("1e10"); sandbox.ADI_doTBReset(); ctnKept("TB");
   seedCtn("1e10"); sandbox.ADI_doGalaxyReset(); ctnKept("G");   // 同级保留：保留级别 G(5)，G 重置也不清
   seedCtn("1e10"); p.points = new Decimal("1.79e308"); sandbox.ADI_doInfReset(); ctnCleared("I");   // I=6 高于 G 级保留
-  // 挑战进出重置级别 = I(6)：默认 Ctn 保留 G(5) 会被清；CC4B 提到 I(6) 后同级保留
+  // 挑战进出：普通/IC 重置级别 = I(6)，清 Ctn；CC 仍为 G(5)，Ctn 保留 G(5) 时同级不清
   seedCtn(50); sandbox.ADI_fullReset(); ctnCleared("C 挑战");
   seedCtn("1e10"); sandbox.ADI_fullReset(); ctnCleared("IC 挑战");
-  seedCtn(50); sandbox.ADI_ccReset(); ctnCleared("CC 挑战");
+  seedCtn("1e10"); sandbox.ADI_ccReset(); ctnKept("CC 挑战");
   {
     const snapCc4 = p.cc.challenges[21];
     p.cc.challenges[21] = 1;
