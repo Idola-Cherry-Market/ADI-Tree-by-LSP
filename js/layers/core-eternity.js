@@ -74,7 +74,7 @@ function ADI_tdProduce(diff) {
 	}
 	player.e.shards = ADI_timeShards().add(ADI_tdProd(1).times(diff))
 }
-// Tickspeed 效果 pcs 加成：(lg(10 + 时间碎片))^0.85（YG 指定公式）
+// Tickspeed 效果 pcs 加成：7 × (lg(10 + 时间碎片))^0.85（YG 2026-12-03）
 function ADI_tsShardEffPcs() {
 	// 0 碎片时不加成：否则公式在 0 处等于 1，会白送 Tickspeed 一级（基础机制回归会全动）
 	if (ADI_timeShards().lte(0)) return new Decimal(0)
@@ -83,7 +83,7 @@ function ADI_tsShardEffPcs() {
 	// —— 第二步：乘除 ——
 	v = v.log10()
 	// —— 第三步：乘方（EB1.3 再乘时间碎片效果系数）——
-	v = v.pow(0.85).times(ADI_eb13ShardMult())
+	v = v.pow(0.85).times(7).times(ADI_eb13ShardMult())
 	return v
 }
 

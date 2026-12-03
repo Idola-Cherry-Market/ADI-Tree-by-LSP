@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.51）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.52）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -71,7 +71,7 @@
 ## 3.1 连续 `ctn`（重置链 AD/Tkspd — DS — Ctn — DB — TB — G — I）
 
 - **显示条件**：`layerShown()` = NG2 达成（NG2 前隐藏）。**树链动态**：NG1 时 `a.branches = ["ch","inf"]`（AM 直连 I）；NG2 后改为 `["ch","ctn"]`，`ctn.branches = ["inf","cc"]`（AM→Ctn→I，Ctn 右侧支线 CC）。Ctn / CC 占 `displayRow 1`，`inf`/`rep`/`ic` 顺移到 `displayRow 2`。
-- **CP gain**：`CP = A8DeffPcs ^ (A8DeffPcs^0.5 + 0.1×(lg(10+AM))^0.5)`；门槛 `A8DeffPcs > 1`（`ADI_effPcs("a",24)`，effPcs 口径）。CP 由引擎入账保留。
+- **CP gain**：`CP = (A8DeffPcs^0.5) ^ (A8DeffPcs^0.5)`（CU5.1 后两个 0.5 都 →0.65）；门槛 `A8DeffPcs > 1`（`ADI_effPcs("a",24)`，effPcs 口径）。CP 由引擎入账保留。
 - **重置链（YG 2026-12-01 定）**：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。
   - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng` / `pu` / `auto`(QoL) / `stat` 的重置级别与保留级别均为 **99**，不参与层级链。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 ≤ R 的重置清除」（**同级保留**，YG 2026-12-02）。判定 `ADI_isResetBy(id, resetLevel) = resetLevel > ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；Ctn 层自身按保留级别框架判定（初始 Ctn(2) 同级不清——CP/CD/res/升级全部保留）。CP gain 由引擎 `addPoints` 在 onPrestige 之后累加到保留的 CP 上。
@@ -92,18 +92,18 @@
   | CU1.2 | 连续点获取 `×1.2^(5个CBuyable的effPcs总和 + 4个CD的effPcs总和)` | 1e6 CP |
   | CtnB2.1 | ADMult `×(lg(20+Continum))^effPcs` | `10^costpcs × 5^((costpcs/4)²)` |
   | CU2.1 | 连续次数获取 `×A8DeffPcs^0.75` | 100 Continum |
-  | CU2.2 | TB 第二效果系数 `+4` | 1e24 Continum |
+  | CU2.2 | TB 第二效果系数 `+3` | 1e24 Continum |
   | CtnB3.1 | Tickspeed MultpP `+0.003×effPcs` | `125^(costpcs^1.25)` |
-  | CU3.1 | Tickspeed Basecost `÷32` | 141 Square |
-  | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.05×星系)` | 1.414e21 Square |
+  | CU3.1 | Tickspeed Basecost `÷9` | 141 Square |
+  | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.02×星系)` | 1.414e21 Square |
   | CtnB4.1 | 所有 CD 倍率 `= [lg(100+CP) × ∏lg(100+resᵢ)] ^(0.5×effPcs)`（与 5.1 交换） | `1e4^costpcs × 343^(costpcs^1.5)` |
   | CU4.1 | ADcost 最终值 `^0.98` | 271 exponent |
   | CU4.2 | 复制能力 `+0.01×(lg(100+Exponent))^0.75` | 2.718e42 exponent |
-  | CtnB5.1 | IP gain `×Exponent^(0.3×effPcs^0.5)`（与 4.1 交换） | `125^costpcs × 36^(costpcs^1.5)` |
-  | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.6` | 314 circle |
+  | CtnB5.1 | IP gain `×circle^(0.25×effPcs^0.5)`（circle = CD4） | `125^costpcs × 36^(costpcs^1.5)` |
+  | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.65`（底数与指数都加） | 314 circle |
   | CU5.2 | 星系第二效果底数 `+0.002` | 1e45 circle |
 
-  - 其中 `effPcs` 均未买 CBuyable 时中性（CtnB1.1 加值 0、CtnB2.1/5.1 倍率 1）；CU5.1 的指数改在 CP gain 的 `a8^0.5 → a8^0.6`；CtnB2.1 的 `lg` = log10（YG 明确）。
+  - 其中 `effPcs` 均未买 CBuyable 时中性（CtnB1.1 加值 0、CtnB2.1/5.1 倍率 1）；CU5.1 的指数改在 CP gain 的 `a8^0.5 → a8^0.65`（底数与指数同时替换）；CtnB2.1 的 `lg` = log10（YG 明确）。
 - **4 个连续维度 CD1–CD4**（互相独立，不链式、不参与 CP gain，都花 CP 买）：
 
 | 编号 | 名称 | 产出资源 | MultpP | Startcost | Basecost | Basescale |
@@ -123,7 +123,7 @@
 - **CC1**：挑战中 A1D–A8D 的**效果购买数 ^0.6**（`ADI_effPcs()` 乘方步，位于 Nerf2.1 之后）；价格与扣费完全走原口径，不再消耗前一种维度。奖励：解锁 AD/Ts 的 Continuum 开关；AD 按前一种维度数量获得额外 effPcs，用同一套价格曲线反解、此方式 `costpcs×5`（实现 `ADI_cc1PrevDimPcs()`）。两者的价格曲线拟合与解按 tick 缓存（`ADI_CURVE_CACHE`，`updateTemp()` 每帧清空），避免解锁后每帧重复算 3 次完整价格曲线。
 - **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一走 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：DB 不重置任何东西（`ADI_doDBReset()` 早退）；每个 DB 的基础倍率 +1（3→4，`ADI_dbMult()` 中 `ADI_ccDone(2)`）。DB 价格不受 CC2 影响。
 - **CC3**：挑战中 `Tickspeed 效果数量 ÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：TB 不重置任何东西；TB 第二效果指数 `0.75 → 0.80`。
-- **CC4**：挑战中星系有效数量 `(G × lg(10+CP))^0.25`（`ADI_effPcs("a",33)` 乘除段）。奖励：星系不重置任何东西；Ctn 保留级别提高到 I(6)（`ADI_keepLevel("ctn")`）；连续维度产量 `× Tickspeed效果数量^(1 + 星系×0.05)`（`ADI_cdProduce()`）。
+- **CC4**：挑战中星系有效数量 `(G × lg(10+CP))^0.25`（`ADI_effPcs("a",33)` 乘除段）。奖励：星系不重置任何东西；Ctn 保留级别提高到 I(6)（`ADI_keepLevel("ctn")`）；连续维度产量 `× Tickspeed效果数量^(1 + 星系×0.025)`（`ADI_cdProduce()`）。
 - **CC5**：挑战中「计算加成时」的复制品数量 `^0.2`（`ADI_cc5RepAmt()`，用于 `ADI_repMult()` 与 IC7C 的 8 处 ADMult），IPB1.1–1.3 效果数量 `÷5`。奖励：QoL 自动购买 IPB 与复制品两个升级（id 15/16，clickable 201/202）；ID Basecost `^0.9`（永久）。
 
 ## 3.2 永恒 `e`
@@ -145,7 +145,7 @@
   | T6D | 1e12 | 1e10 | 1e5 | 8 |
   | T7D | 1e25 | 1e15 | 1e7 | 9 |
   | T8D | 1e50 | 1e20 | 1e10 | 10 |
-- **时间碎片对 Ts 的加成**（YG 指定）：`ADI_effPcs("a",31) += (lg(10 + Time Shards))^0.85`；0 碎片时不加成（避免基础 Ts 白送 1 级）。
+- **时间碎片对 Ts 的加成**（YG 指定）：`ADI_effPcs("a",31) += 7 × (lg(10 + Time Shards))^0.85`；0 碎片时不加成（避免基础 Ts 白送 1 级）。
 - **永恒研究 ER 6×6**（ER 主页）：36 个节点 `ER1.1–ER6.6`（id 11..16 / 21..26 / … / 61..66），显式 `rows:6, cols:6` 保证严格矩形，原生 `upgrades` 网格；主页加纵向滚动条显示溢出内容。货币为永恒定理 ET，价格/效果/定理来源全部待 YG 给定，当前 `canAfford:false` 不可购买。
 - **ET 购买项**：ER 主页上方 4 个 buyable，分别消耗 AM / IP / CP / EP 购买 ET，价格待定（先不可购买）。ER 主页同时有纵向与横向滚动条，手机端可拖动。
 - **永恒升级 EU**（E 主页，价格单位 EP）：EU1.1 `IDMult × 当前EP`（5）；EU1.2 `EPgain × 永恒次数`（300）；EU1.3 `可用IP买A8D，pcs倍率1`（1e14）；EU2.1 `永恒次数获取 × lg(100+无限次数)`（32768）；EU2.2 `TD倍率 × 游玩时间(h) × 永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。

@@ -4,7 +4,7 @@
  *
  * 规格（YG 定，数值不许改）：
  *   · 层资源 CP（连续点数），玩家可见名「连续点数」，简称 Ctn。
- *   · CP gain = A8D效果数量^(A8D效果数量^0.5 + 0.1×(lg(10+AM))^0.5)；A8D效果数量 > 1 时可重置。
+ *   · CP gain = (A8D效果数量^0.5)^(A8D效果数量^0.5)；CU5.1 后两个 0.5 都 +0.15；A8D效果数量 > 1 时可重置。
  *     「A8D效果数量」= ADI_effPcs("a",24)（effPcs 口径，YG 明确）。
  *   · 4 个 Continuous Dimension 互相独立（不链式、不参与 CP gain），都花 CP 买：
  *       CD1 虚数 i      → Continum   multpP 1.25 / start 1 / base 64 / scale 5
@@ -29,20 +29,17 @@ function ADI_ctnPoints() {
 	return new Decimal(player.ctn.points)
 }
 
-// 本次连续重置可得 CP = A8DeffPcs^(A8DeffPcs^0.5 + 0.1×(lg(10+AM))^0.5)
+// 本次连续重置可得 CP = (A8DeffPcs^e)^(A8DeffPcs^e)，e = 0.5 + CU5.1(0.15)
 // 未满足门槛（A8DeffPcs ≤ 1）返回 0，引擎按钮据此灰显。
 function ADI_ctnGain() {
 	const a8 = ADI_effPcs("a", 24)
 	if (a8.lte(1)) return new Decimal(0)
-	const am = (player && player.points) ? new Decimal(player.points) : new Decimal(0)
 
-	// —— 第一步：加减（指数 = A8DeffPcs^(CU5.1 后 0.6) + 0.1×lg(10+AM)^0.5）——
-	let exp = new Decimal(0)
-		.add(a8.pow(ADI_cu51A8Exp()))   // CU5.1：A8D 的指数 0.5 → 0.6
-		.add(new Decimal(0.1).times(am.add(10).log10().pow(0.5)))
+	// —— 第一步：加减（底数与指数都是 A8DeffPcs^e，e = CU5.1 后 0.65）——
+	const root = a8.pow(ADI_cu51A8Exp())
 
-	// —— 第二步：乘除（底数 a8、指数 exp —— 有底数的幂归乘除）——
-	let v = new Decimal(1).times(a8.pow(exp))
+	// —— 第二步：乘除（有底数的幂归乘除）——
+	let v = new Decimal(1).times(root.pow(root))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 
@@ -178,8 +175,8 @@ function ADI_cdProduce(diff) {
 	if (!player.ctn) return
 	for (let i = 1; i <= ADI_CD_COUNT; i++) {
 		let gain = ADI_cdAmt(i).times(ADI_cdMult(i)).times(diff)
-		// CC4B：连续维度产量 × Tickspeed 效果数量^(1 + 星系 × 0.05)
-		if (ADI_ccDone(4)) gain = gain.times(ADI_tsEffPcs().pow(new Decimal(1).add(ADI_gPcs().times(0.05))))
+		// CC4B：连续维度产量 × Tickspeed 效果数量^(1 + 星系 × 0.025)
+		if (ADI_ccDone(4)) gain = gain.times(ADI_tsEffPcs().pow(new Decimal(1).add(ADI_gPcs().times(0.025))))
 		player.ctn["res" + i] = ADI_cdRes(i).add(gain)
 	}
 }
@@ -245,16 +242,16 @@ function ADI_cu12Mult() {
 	return new Decimal(1.2).pow(ADI_cbEffPcsSum())
 }
 function ADI_cu21Mult() { return ADI_cuHas(2, 1) ? ADI_effPcs("a", 24).pow(0.75) : new Decimal(1) }
-function ADI_cu22TBCoefAdd() { return ADI_cuHas(2, 2) ? new Decimal(4) : new Decimal(0) }
-function ADI_cu31TsBaseDiv() { return ADI_cuHas(3, 1) ? new Decimal(32) : new Decimal(1) }
+function ADI_cu22TBCoefAdd() { return ADI_cuHas(2, 2) ? new Decimal(3) : new Decimal(0) }
+function ADI_cu31TsBaseDiv() { return ADI_cuHas(3, 1) ? new Decimal(9) : new Decimal(1) }
 function ADI_cu32IdMult() {
 	if (!ADI_cuHas(3, 2)) return new Decimal(1)
 	const g = ADI_gPcs()
-	return ADI_tsEffPcs().pow(new Decimal(0.5).add(g.times(0.05)))
+	return ADI_tsEffPcs().pow(new Decimal(0.5).add(g.times(0.02)))
 }
 function ADI_cu41AdCostPow() { return ADI_cuHas(4, 1) ? new Decimal(0.98) : new Decimal(1) }
 function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cdRes(3).add(100).log10().pow(0.75).times(0.01) : new Decimal(0) }
-function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.6) : new Decimal(0.5) }
+function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.65) : new Decimal(0.5) }
 function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.002) : new Decimal(0) }
 
 // ---- 5 个 CBuyable 的效果量（乘除段接入各既有公式）----
@@ -270,8 +267,8 @@ function ADI_cb41CdMult() {
 	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cdRes(i).add(100).log10())
 	return prod.pow(ADI_cbEffPcs(4).times(0.5))
 }
-// CtnB5.1：IP gain ×Exponent^(0.3×effPcs^0.5)
-function ADI_cb51IpGainMult() { return ADI_cdRes(3).pow(ADI_cbEffPcs(5).pow(0.5).times(0.3)) }
+// CtnB5.1：IP gain ×circle^(0.25×effPcs^0.5)（circle = CD4）
+function ADI_cb51IpGainMult() { return ADI_cdRes(4).pow(ADI_cbEffPcs(5).pow(0.5).times(0.25)) }
 
 // ---- 5 个 CBuyable 的价格（一律用 costpcs = 价格购买数）----
 function ADI_cbCost(i) {
@@ -292,7 +289,7 @@ const ADI_CB_SHORT_DESC = {
 	2: "ADMult ×lg(20+Continum)^等级",
 	3: "Tickspeed MultpP +0.002×等级",
 	4: "所有CD倍率 ×[lg(100+CP)×∏lg(100+res)]^(0.5×等级)",
-	5: "IP gain ×Exponent^(0.3×等级^0.5)",
+	5: "IP gain ×circle^(0.25×等级^0.5)",
 }
 
 // YG 2026-12-02：Ctn 升级 / buyable 显示当前效果。下表返回各 CtnB 效果量的当前值（与接入公式同源）。
@@ -357,12 +354,12 @@ const ADI_CU_DESCS = {
 	11: "连续点获取 ×(1+连续次数)^2",
 	12: "连续点获取 ×1.2^(5个CBuyable + 4个CD 的有效购买数总和)",
 	13: "连续次数获取 ×A8D有效数量^0.75",
-	14: "TB 第二效果系数 +4",
-	15: "Tickspeed Basecost ÷32",
-	16: "IDMult ×(Tickspeed有效数量)^(0.5+0.05×星系)",
+	14: "TB 第二效果系数 +3",
+	15: "Tickspeed Basecost ÷9",
+	16: "IDMult ×(Tickspeed有效数量)^(0.5+0.02×星系)",
 	17: "ADcost 最终值 ^0.98",
 	18: "复制能力 +0.01×(lg(100+Exponent))^0.75",
-	19: "CP 公式中 A8D 的指数 0.5→0.6",
+	19: "CP 公式中 A8D 的指数 0.5→0.65（底数与指数都加）",
 	20: "星系第二效果的底数 +0.002",
 }
 
