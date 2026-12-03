@@ -23,27 +23,34 @@ function ADI_eternityTimes() {
 // 本次永恒重置获得的永恒次数 = 1
 function ADI_eternityTimesGain() { return new Decimal(1) }
 
-// ---- 时间维度 TD / 时间碎片 TS / 时间定理 TT（YG 2026-12-03 起，除指定公式外参数待定）----
-const ADI_TD_COUNT = 6
-const ADI_TD_BUYABLE_BASE = 11
-function ADI_tdBuyableId(i) { return ADI_TD_BUYABLE_BASE + i - 1 }
+// ---- 时间维度 TD / 时间碎片 TS / 永恒定理 ET（YG 2026-12-03 起，除指定公式外参数待定）----
+const ADI_TD_COUNT = 8
+// 与 AD 同布局：TD1–TD4 用 11–14，TD5–TD8 用 21–24（按钮排成 2 行 × 4 列）
+function ADI_tdBuyableId(i) { return i <= 4 ? 10 + i : 20 + (i - 4) }
 function ADI_timeShards() {
 	if (!player.e || player.e.shards === undefined) return new Decimal(0)
 	return new Decimal(player.e.shards)
 }
-function ADI_timeTheorems() {
+function ADI_eternityTheorems() {
 	if (!player.er || player.er.points === undefined) return new Decimal(0)
 	return new Decimal(player.er.points)
 }
 function ADI_tdPcs(i) { return ADI_pcs("e", ADI_tdBuyableId(i)) }
+function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
+function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i)) }
+// 占位倍率 / 产量（参数待定）：仿 AD 的「数量 × 倍率」
+function ADI_tdMult(i) { return new Decimal(1) }
+function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
 // 占位价格（参数待定）：第 pcs 次升级花 10^pcs 时间碎片
 function ADI_tdCost(i) { return new Decimal(10).pow(ADI_tdPcs(i)) }
-// 占位产出（参数待定）：每级 TD 每秒 1 碎片
+// 链式生产（YG 2026-12-03）：TD8→TD7→…→TD1→时间碎片，仿 AD 维度链
 function ADI_tdProduce(diff) {
 	if (!player.e) return
-	let gain = new Decimal(0)
-	for (let i = 1; i <= ADI_TD_COUNT; i++) gain = gain.add(ADI_tdPcs(i))
-	player.e.shards = ADI_timeShards().add(gain.times(diff))
+	for (let i = ADI_TD_COUNT; i >= 2; i--) {
+		const key = "tdProd" + (i - 1)
+		player.e[key] = ADI_tdProdAmt(i - 1).add(ADI_tdProd(i).times(diff))
+	}
+	player.e.shards = ADI_timeShards().add(ADI_tdProd(1).times(diff))
 }
 // Tickspeed 效果 pcs 加成：(lg(10 + 时间碎片))^0.85（YG 指定公式）
 function ADI_tsShardEffPcs() {

@@ -122,7 +122,7 @@ function ADI_ui_text_ctn() {
 			"Ctn 购买项 / 升级（组1 消耗 CP / 组2 Continum / 组3 Square / 组4 exponent / 组5 circle）：",
 			"　CtnB1.1 效果：所有CD MultpP +0.25effPcs；价格：100^(pricePcs²) CP",
 			"　CtnB2.1 效果：ADMult×(lg(20+Continum))^effPcs；价格：10^pricePcs × 5^((pricePcs/4)²) Continum",
-			"　CtnB3.1 效果：TsMultpP +0.002effPcs；价格：(1e5)^pricePcs Square",
+			"　CtnB3.1 效果：TsMultpP +0.003effPcs；价格：125^(pricePcs^1.25) Square",
 			"　CtnB4.1 效果：所有CD倍率=∏lg(100+resi)^(0.25effPcs)；价格：(1e15)^pricePcs × 1000^(pcs²) exponent",
 			"　CtnB5.1 效果：IPgain×Exponent^(0.2effPcs)；价格：125^pricePcs × 16^(pricePcs²) circle",
 			"　CU1.1 CP×(1+0.2×次数)^4（100 CP）；CU1.2 CP×1.1^ΣCBuyable effPcs（1e6 CP）",
@@ -173,9 +173,9 @@ function ADI_ui_text_e() {
 		"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308\n" +
 		"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示\n" +
 		"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
-		"时间维度 TD1–TD6（主页）：产出时间碎片；产出/价格参数待定\n" +
+		"时间维度 TD1–TD8（主页）：链式生产 TD8→…→TD1→时间碎片；产出/价格参数待定\n" +
 		"时间碎片：Tickspeed 效果 pcs + (lg(10+碎片))^0.85\n" +
-		"时间研究表（ER 主页 6×6）与时间定理：参数待定" +
+		"ER 主页 6×6 永恒研究表与永恒定理 ET：参数待定" +
 		'</pre></div>'
 }
 
@@ -183,8 +183,9 @@ function ADI_ui_text_e() {
 function ADI_ui_text_er() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
-			"永恒研究（ER）：主页含 6×6 时间研究表（TR1.1–TR6.6，共 36 项）",
-			"时间定理（Time Theorems）：来源与价格待定，当前不可购买",
+			"永恒研究（ER）：主页含严格 6×6 永恒研究表（ER1.1–ER6.6，共 36 项），页面可拖动",
+			"永恒定理（Eternity Theorem / ET）：来源与价格待定，当前不可购买",
+			"上方 4 个 ET 购买项分别消耗 AM / IP / CP / EP，价格待定",
 			"所有研究效果待 YG 给定",
 		].join("\n") + '</pre></div>'
 }

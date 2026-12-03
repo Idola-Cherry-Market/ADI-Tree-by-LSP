@@ -252,8 +252,8 @@ function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.002) : new 
 function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1)) }
 // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
 function ADI_cb21AdMult() { return ADI_cdRes(1).add(20).log10().pow(ADI_cbEffPcs(2)) }
-// CtnB3.1：Tickspeed MultpP + 0.002×effPcs
-function ADI_cb31TsMultpPAdd() { return new Decimal(0.002).times(ADI_cbEffPcs(3)) }
+// CtnB3.1：Tickspeed MultpP + 0.003×effPcs
+function ADI_cb31TsMultpPAdd() { return new Decimal(0.003).times(ADI_cbEffPcs(3)) }
 // CtnB4.1（YG 2026-12-03 与 5.1 交换效果/价格）：所有 CD 产物的 lg(100+res) 连乘后 ^(0.25×effPcs)
 function ADI_cb41CdMult() {
 	let prod = new Decimal(1)
@@ -269,7 +269,7 @@ function ADI_cbCost(i) {
 	switch (i) {
 		case 1: return new Decimal(100).pow(cp.pow(2))
 		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))
-		case 3: return new Decimal(1e5).pow(cp)
+		case 3: return new Decimal(125).pow(cp.pow(1.25))
 		case 4: return new Decimal(1e15).pow(cp).times(new Decimal(1000).pow(ADI_pcs("ctn", ADI_cBuyId(4)).pow(2)))
 		case 5: return new Decimal(125).pow(cp).times(new Decimal(16).pow(cp.pow(2)))
 	}

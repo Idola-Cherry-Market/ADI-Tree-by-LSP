@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.30",
+	num: "0.2.31",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.31</h3><br>
+	CtnB3.1 改 0.003/125^(pricePcs^1.25)；TD 扩至 8 个并链式生产；TR 更名 ER 严格 6×6 + 滚动条；时间定理更名永恒定理 ET；ER 主页加 4 个 ET 购买项（AM/IP/CP/EP）
+	<br>
 	<h3>v0.2.30</h3><br>
 	连续层说明页补全 CtnB1.1–5.1 / CD1–CD4 / CU 的效果与价格
 	<br>
