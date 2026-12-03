@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.54",
+	num: "0.2.55",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.55</h3><br>
+	IC7 / IC8 内容与奖励完整对调（含自动 I7D/I8D 解锁映射）
+	<br>
 	<h3>v0.2.54</h3><br>
 	CU4.2 价格改为 2.718e28；CU5.2 价格改为 1e34
 	<br>

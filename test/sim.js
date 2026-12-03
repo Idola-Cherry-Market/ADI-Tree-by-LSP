@@ -231,7 +231,7 @@ if (gameLayers.length === 0) {
     const at = coreSrc.indexOf(head);
     if (at < 0) { bad.push("找不到 " + head); continue; }
     const body = coreSrc.slice(at, coreSrc.indexOf("\n}", at));
-    // 四处：MultpP^effpcs、IC7C Rep^0.5、IC4C ^0.75、IC4B ^1.05
+    // 四处：MultpP^effpcs、IC8C Rep^0.5、IC4C ^0.75、IC4B ^1.05
     const powCount = body.split(".pow(").length - 1;
     if (powCount !== 4) bad.push("A" + i + "Dmult 的乘方次数 = " + powCount + "（应为 4）");
     // YG 2026-11-28 C4B/C4C 后底数改走 ADI_ch4Base(i)（内含 MultpP +0.1 / ^0.75），仍属「来源倍率的幂」
@@ -1692,25 +1692,21 @@ if (gameLayers.length === 0) {
   if (Math.abs(sandbox.ADI_effPcs("a", 34).toNumber() / sandbox.ADI_pcs("a", 34).toNumber() - 1.05) > 1e-9) fails.push("IC5B：TB 效果 pcs 应 ×1.05");
   p.ic.challenges[22] = 0;
 
-  // 交换后 IC7C：Power 指数 ÷5（2.5→0.5）；IC7B：无限重置保留 Rep
-  const ic7PowerBase = sandbox.ADI_powerMult().toNumber();
+  // IC7C：Power 指数 ×0（效果=1）、星系 effPcs ×0.3、DB effPcs ×星系effPcs；IC7B：Power 指数 +0.5（自动 I8D）
+  const ic7GBase = sandbox.ADI_effPcs("a", 33).toNumber();
+  const ic7DbBase = sandbox.ADI_effPcs("a", 32).toNumber();
+  const ic7IdBase = sandbox.ADI_idMult(1).toString();
   p.ic.activeChallenge = 31;
-  const ic7Expect = new Decimal(16).pow(0.5).toNumber();
-  if (Math.abs(sandbox.ADI_powerMult().toNumber() - ic7Expect) > 1e-6) fails.push("IC7C：Power 指数应 ÷5（^0.5），实为 " + sandbox.ADI_powerMult().toString());
+  if (Math.abs(sandbox.ADI_effPcs("a", 33).toNumber() / ic7GBase - 0.3) > 1e-9) fails.push("IC7C：星系有效数量应 ×0.3");
+  const ig7 = sandbox.ADI_effPcs("a", 33).toNumber();
+  if (Math.abs(sandbox.ADI_effPcs("a", 32).toNumber() / ic7DbBase - ig7) > 1e-9) fails.push("IC7C：DB 有效数量应 ×星系有效数量（星系已×0.3）");
+  if (!sandbox.ADI_powerMult().eq(1)) fails.push("IC7C：无限力量指数×0 后效果应为 1，实为 " + sandbox.ADI_powerMult().toString());
+  if (!sandbox.ADI_idMult(1).eq(ic7IdBase)) fails.push("IC7C 不该让 ID 倍率 ×0");
   p.ic.activeChallenge = null;
+  const ic7PowerBase = sandbox.ADI_powerMult().toNumber();
   p.ic.challenges[31] = 1;
-  p.rep.points = new Decimal(5);
-  p.rep.timer = 3;
-  sandbox.ADI_onInfPrestige();
-  if (!p.rep.points.eq(5)) fails.push("IC7B：无限重置应保留 Rep 数量");
+  if (Math.abs(sandbox.ADI_powerMult().toNumber() / ic7PowerBase - Math.pow(16, 0.5)) > 1e-6) fails.push("IC7B：Power 指数应 +0.5");
   p.ic.challenges[31] = 0;
-  if (!(ic7PowerBase > ic7Expect)) fails.push("IC7C 基线 Power 指数应大于 0.5");
-  // onInfPrestige 清了 a 层与 power，后续断言重建夹具
-  p.a.buyables[11] = new Decimal(4);
-  p.a.buyables[31] = new Decimal(3);
-  p.a.buyables[32] = new Decimal(2);
-  p.a.buyables[33] = new Decimal(2);
-  p.inf.power = new Decimal(16);
 
   // 交换后 IC6C：复制品升级效果 pcs 固定 10 + Rep 因子改除数；IC6B：复制速度 ×Ts有效数量^0.25
   p.ic.activeChallenge = 23;
@@ -1729,28 +1725,29 @@ if (gameLayers.length === 0) {
     if (!sandbox.ADI_repAmt().eq(1)) fails.push("IC6C：进入时复制品数量应回到 1，实为 " + sandbox.ADI_repAmt().toString());
   } else fails.push("IC6 challenge 缺 onEnter");
   // onEnter 的 fullReset 清了 a 层，重建 IC8C 所需夹具
+  p.ic.activeChallenge = null;
   p.a.buyables[32] = new Decimal(2); p.a.buyables[33] = new Decimal(2);
 
-  // IC8C：无限力量指数 ×0（效果=1）、星系有效数量 ×0.3、DB 有效数量 ×星系有效数量；IC8B：Power 指数 +0.5（保留）
-  // 星系效果数量 ×0.3：星系 pcs=2 → 挑战中 effPcs = 2×0.3 = 0.6
-  p.ic.activeChallenge = null;
-  const ic8GBase = sandbox.ADI_effPcs("a", 33).toNumber();
-  const ic8DbBase = sandbox.ADI_effPcs("a", 32).toNumber();
-  const ic8IdBase = sandbox.ADI_idMult(1).toString();
-  p.ic.activeChallenge = 32;
-  if (Math.abs(sandbox.ADI_effPcs("a", 33).toNumber() / ic8GBase - 0.3) > 1e-9) fails.push("IC8C：星系有效数量应 ×0.3");
-  // DB 有效数量 = 基础 × 挑战中星系有效数量（星系已 ×0.3）
-  const ig = sandbox.ADI_effPcs("a", 33).toNumber();
-  if (Math.abs(sandbox.ADI_effPcs("a", 32).toNumber() / ic8DbBase - ig) > 1e-9) fails.push("IC8C：DB 有效数量应 ×星系有效数量（星系已×0.3）");
-  // 无限力量指数 ×0 → powerMult = max(1,power)^0 = 1
-  if (!sandbox.ADI_powerMult().eq(1)) fails.push("IC8C：无限力量指数×0 后效果应为 1，实为 " + sandbox.ADI_powerMult().toString());
-  // IC8C 不再让 ID 倍率 ×0
-  if (!sandbox.ADI_idMult(1).eq(ic8IdBase)) fails.push("IC8C 不该再让 ID 倍率 ×0");
-  p.ic.activeChallenge = null;
+  // IC8C：Power 指数 ÷5（2.5→0.5）、ADMult ×Rep^0.5；IC8B：无限重置保留 Rep（自动 I7D）
   const ic8PowerBase = sandbox.ADI_powerMult().toNumber();
+  const a1NoIc8 = sandbox.ADI_A1Dmult().toNumber();
+  const rep8Add = sandbox.ADI_cc5RepAmt().max(1).pow(0.5).toNumber();
+  p.ic.activeChallenge = 32;
+  const ic8Expect = new Decimal(16).pow(0.5).toNumber();
+  if (Math.abs(sandbox.ADI_powerMult().toNumber() - ic8Expect) > 1e-6) fails.push("IC8C：Power 指数应 ÷5（^0.5），实为 " + sandbox.ADI_powerMult().toString());
+  // ADMult ×Rep^0.5：以 A1D 倍率为代表；同时扣掉 IC8C 对 Power 指数的 ÷5 影响
+  const a1InIc8 = sandbox.ADI_A1Dmult().toNumber();
+  const powerInIc8 = sandbox.ADI_powerMult().toNumber();
+  const a1WantRatio = rep8Add * powerInIc8 / ic8PowerBase;
+  if (Math.abs(a1InIc8 / a1NoIc8 - a1WantRatio) > 1e-6) fails.push("IC8C：ADMult 应 ×Rep^0.5");
+  p.ic.activeChallenge = null;
   p.ic.challenges[32] = 1;
-  if (Math.abs(sandbox.ADI_powerMult().toNumber() / ic8PowerBase - Math.pow(16, 0.5)) > 1e-6) fails.push("IC8B：Power 指数应 +0.5");
+  p.rep.points = new Decimal(5);
+  p.rep.timer = 3;
+  sandbox.ADI_onInfPrestige();
+  if (!p.rep.points.eq(5)) fails.push("IC8B：无限重置应保留 Rep 数量");
   p.ic.challenges[32] = 0;
+  if (!(ic8PowerBase > ic8Expect)) fails.push("IC8C 基线 Power 指数应大于 0.5");
 
   // IC 自动化解锁：IC1–IC8 → 自动 I1D–I8D；IC2 额外解锁自动 DS
   if (sandbox.ADI_autoId(105) !== "i5" || sandbox.ADI_autoClickId(105) !== 73) fails.push("IC 自动化 id 映射错误");
@@ -1758,6 +1755,12 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_autoOwned(101)) fails.push("完成 IC1 应解锁自动 I1D");
   p.ic.challenges[12] = 1;
   if (!sandbox.ADI_autoOwned(14)) fails.push("完成 IC2 应解锁自动 DS");
+  p.ic.challenges = {}; p.auto.owned = {};
+  p.ic.challenges[31] = 1;
+  if (!sandbox.ADI_autoOwned(108) || sandbox.ADI_autoOwned(107)) fails.push("IC7 完成应解锁自动 I8D、不该解锁自动 I7D");
+  p.ic.challenges = {}; p.auto.owned = {};
+  p.ic.challenges[32] = 1;
+  if (!sandbox.ADI_autoOwned(107) || sandbox.ADI_autoOwned(108)) fails.push("IC8 完成应解锁自动 I7D、不该解锁自动 I8D");
   p.ic.challenges = {};
   p.ic.activeChallenge = null;
   p.inf.power = new Decimal(0);

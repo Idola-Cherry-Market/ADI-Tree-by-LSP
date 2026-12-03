@@ -244,7 +244,7 @@ function ADI_ui_text_a() {
 		"　× C2C × C2B",
 		"　× C3C × C3B",
 		"　× C6C × C7B × C13C",
-		"　× IC7C）",
+		"　× IC8C）",
 		"　^ IC4C　^ IC4B（^1.05）",
 		"",
 		"各 AD Startcost / Basecost / Basescale：",
@@ -270,7 +270,7 @@ function ADI_ui_text_a() {
 		"",
 		"DBBase = 3　× IPB1.1",
 		"DB effpcs =（0 + pcs + IU3.2）",
-		"　× IC2C × IC8C × IC5B",
+		"　× IC2C × IC7C × IC5B",
 		"　÷ Nerf2.1",
 		"DB costpcs =（0 + pcs ）× IC5C × Nerf2.1",
 		"DBMult = Base ^ effpcs",
@@ -378,7 +378,7 @@ function ADI_ui_text_inf() {
 			"IDmult = MultpP^effPcs × RepMult × PU0.1 × IC1B",
 			"产量 = amt × IDmult；ID8 → … → ID1 → Infinity Power",
 			"ADMult ×= max(1, Power)^2.5",
-			"Power 指数 =（2.5 + IC8B）× IC7C × IC8C",
+			"Power 指数 =（2.5 + IC7B）× IC7C × IC8C",
 			"",
 			"无限次数获取 = 1 ×C13B",
 		].join("\n") +
@@ -428,11 +428,11 @@ function ADI_ui_text_ic() {
 			"IC5B：自动 I5D；DB/TB/G effpcs ×1.05",
 			"IC6C：Rep 升级 effpcs = 10、Rep 倍率改除数、进入时 Rep 数量回到 1",
 			"IC6B：自动 I6D；复制间隔 ÷ max(1,Ts有效数^0.25)",
-			"IC7C：Power 指数 ÷5、ADMult × Rep^0.5",
-			"IC7B：自动 I7D；Rep 不被无限重置",
-			"IC8C：Power 指数 ×0、星系 effpcs ×0.3",
+			"IC7C：Power 指数 ×0、星系 effpcs ×0.3",
 			"　　　DB effpcs ×星系effpcs",
-			"IC8B：自动 I8D；Power 指数 +0.5",
+			"IC7B：自动 I8D；Power 指数 +0.5",
+			"IC8C：Power 指数 ÷5、ADMult × Rep^0.5",
+			"IC8B：自动 I7D；Rep 不被无限重置",
 		].join("\n") +
 		'</pre></div>'
 }

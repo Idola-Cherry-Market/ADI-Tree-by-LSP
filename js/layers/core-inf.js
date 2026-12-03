@@ -65,8 +65,8 @@ function ADI_onInfPrestige(gain) {
 	player.inf.power = new Decimal(0)
 	for (let i = 1; i <= 8; i++) ADI_idSetAmt(i, ADI_pcs("inf", 20 + i))
 
-	// 复制品：默认在无限重置时清数量与计时（升级等级保留）；IC7B 完成后保留
-	if (player.rep && !ADI_icDone(7)) {
+	// 复制品：默认在无限重置时清数量与计时（升级等级保留）；IC8B 完成后保留
+	if (player.rep && !ADI_icDone(8)) {
 		player.rep.points = new Decimal(0)
 		player.rep.timer = 0
 	}
@@ -397,7 +397,7 @@ function ADI_idMult(i) {
 		case 7: base = ADI_ID7mult(); break
 		case 8: base = ADI_ID8mult(); break
 	}
-	// IC6C：Rep 效果改为降低 IDMult（IC8C 的 ID倍率×0 已移除，改为无限力量指数×0）
+	// IC6C：Rep 效果改为降低 IDMult（IC7C 的 ID倍率×0 已移除，改为无限力量指数×0）
 	let v = ADI_ic(6) ? base.div(ADI_repMult()) : base.times(ADI_repMult())
 	// PU0.1：ID 也吃与反物质维度同款两项倍率（需买 PU0.1）
 	v = v.times(ADI_pu11IdMult(i))
@@ -448,14 +448,14 @@ function ADI_infPower() {
 	return new Decimal(player.inf.power)
 }
 
-// powerMult = max(1, Infinity Power)^2.5（IC7C 指数 ÷5 → 0.5；IC8C 指数 ×0；IC8B 指数 +0.5）
+// powerMult = max(1, Infinity Power)^2.5（IC8C 指数 ÷5 → 0.5；IC7C 指数 ×0；IC7B 指数 +0.5）
 function ADI_powerMult() {
 	let exp = new Decimal(2.5)
 	// —— 第一步：加减 ——
-	if (ADI_icDone(8)) exp = exp.add(0.5)   // IC8B：指数 +0.5
+	if (ADI_icDone(7)) exp = exp.add(0.5)   // IC7B：指数 +0.5
 	// —— 第二步：乘除 ——
-	if (ADI_ic(7)) exp = exp.div(5)   // IC7C：指数 ÷5（2.5→0.5）
-	if (ADI_ic(8)) exp = exp.times(0)  // IC8C：指数 ×0（无限力量效果归 1）
+	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（2.5→0.5）
+	if (ADI_ic(7)) exp = exp.times(0)  // IC7C：指数 ×0（无限力量效果归 1）
 	return new Decimal(1).max(ADI_infPower()).pow(exp)
 }
 

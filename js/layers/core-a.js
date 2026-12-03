@@ -201,7 +201,7 @@ function ADI_A1Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(1))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -255,7 +255,7 @@ function ADI_A2Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(2))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -309,7 +309,7 @@ function ADI_A3Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(3))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -363,7 +363,7 @@ function ADI_A4Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(4))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -417,7 +417,7 @@ function ADI_A5Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(5))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -471,7 +471,7 @@ function ADI_A6Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(6))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -525,7 +525,7 @@ function ADI_A7Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(7))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -580,7 +580,7 @@ function ADI_A8Dmult() {
 		.times(ADI_ch3Reward())                       // C3B：(1+0.1×本次无限秒数)
 		.times(ADI_ch7Reward())                       // C7B：(lg(100+AD数量))^2
 		.times(ADI_ch13Curse(8))                     // C13C：偶数维度倍率 ×0
-		.times(ADI_ic(7) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC7C：ADMult ×Rep^0.5
+		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C：ADMult ×Rep^0.5
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C：ADMult^0.75
@@ -623,7 +623,7 @@ function ADI_totalDimAmt() {
 //   · 数量存 player.a.prod0（初值 1；解锁后不低于 1），没有 buyable，靠自产增长
 //   · 自产：每 tick 数量 += 数量^0.5 × A0D倍率；**不吃 Tickspeed**
 //   · A0D 倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5，IC4B 再 ^1.05
-//     不吃 C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1 自己那项 / DSMult / IC7C）
+//     不吃 C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1 自己那项 / DSMult / IC8C）
 //   · A0D 数量乘进 Tickspeed 倍率（见 ADI_tsMult）
 function ADI_a0Unlocked() { return ADI_puHas(ADI_PU_UPG_PU21) }
 function ADI_a0Amt() {
@@ -634,7 +634,7 @@ function ADI_a0Amt() {
 function ADI_a0Mult() {
 	// 【v0.1.93 YG 口径】A0D 倍率吃：维度提升 DBMult、C2B、C3B、C7B、无限力量 Power、
 	//   PU0.1 第二个部分（全体项 1+0.1×8维总有效数）、PU0.2、IC4B、IU1.1、IU2.3；
-	//   **不吃** C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1 自己那项 / DSMult / IC7C）。
+	//   **不吃** C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1 自己那项 / DSMult / IC8C）。
 	let v = new Decimal(1)
 		.times(ADI_dbDimMult())          // 维度提升：DBMult
 		.times(ADI_ch2Reward())       // C2B

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.54）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.55）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -20,7 +20,7 @@
 **ADMult 口径**（YG 2026-12-02）：一律指 A0D~A8D（9 维）倍率统称；A1D–A8D 各自 `ADMult = MultpP^effPcs × …`，A0D 走专属 `ADI_a0Mult()`（^0.5），两者公式不同但都叫 ADMult。
 `A1D–A8D 的 ADMult = MultpP^effPcs`；**产量 = 数量 × ADMult × Tkspd**（A1D–A8D；A0D 自产不吃 Tkspd）；**数量 = effPcs + 上一维度本 tick 生产累积**（存 `player.a.prod1…8`）；同 tick 先算完全部增量再统一累加。
 
-**A0D（第 0 维度，PU1.1 解锁）**：数量存 `player.a.prod0`（初值 1，解锁后 ≥1）；**自产 = 数量^0.5 × 全体倍率^0.5 × diff**，**不吃 Tickspeed**；数量乘进 Tickspeed 倍率。A0D 倍率 = `(DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5`；IC4B 达成后再整体 `^1.05`。其中 PU0.1 全体项 = `1+0.1×8维总有效数`（需买 PU0.1）。**不吃** C3C 惩罚 / IC4C / 专属倍率（`MultpP^effPcs` / PU0.1 自己那项 / DSMult / IC7C Rep）。
+**A0D（第 0 维度，PU1.1 解锁）**：数量存 `player.a.prod0`（初值 1，解锁后 ≥1）；**自产 = 数量^0.5 × 全体倍率^0.5 × diff**，**不吃 Tickspeed**；数量乘进 Tickspeed 倍率。A0D 倍率 = `(DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5`；IC4B 达成后再整体 `^1.05`。其中 PU0.1 全体项 = `1+0.1×8维总有效数`（需买 PU0.1）。**不吃** C3C 惩罚 / IC4C / 专属倍率（`MultpP^effPcs` / PU0.1 自己那项 / DSMult / IC8C Rep）。
 
 | 维度 | MultpP | Startcost | Basecost | Basescale |
 |---|---|---|---|---|
@@ -124,7 +124,7 @@
 - **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一走 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：DB 不重置任何东西（`ADI_doDBReset()` 早退）；每个 DB 的基础倍率 +1（3→4，`ADI_dbMult()` 中 `ADI_ccDone(2)`）。DB 价格不受 CC2 影响。
 - **CC3**：挑战中 `Tickspeed 效果数量 ÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：TB 不重置任何东西；TB 第二效果指数 `0.75 → 0.80`。
 - **CC4**：挑战中星系有效数量 `(G × lg(10+CP))^0.25`（`ADI_effPcs("a",33)` 乘除段）。奖励：星系不重置任何东西；Ctn 保留级别提高到 I(6)（`ADI_keepLevel("ctn")`）；连续维度产量 `× Tickspeed效果数量^(1 + 星系×0.025)`（`ADI_cdProduce()`）。
-- **CC5**：挑战中「计算加成时」的复制品数量 `^0.2`（`ADI_cc5RepAmt()`，用于 `ADI_repMult()` 与 IC7C 的 8 处 ADMult），IPB1.1–1.3 效果数量 `÷5`。奖励：QoL 自动购买 IPB 与复制品两个升级（id 15/16，clickable 201/202）；ID Basecost `^0.9`（永久）。
+- **CC5**：挑战中「计算加成时」的复制品数量 `^0.2`（`ADI_cc5RepAmt()`，用于 `ADI_repMult()` 与 IC8C 的 8 处 ADMult），IPB1.1–1.3 效果数量 `÷5`。奖励：QoL 自动购买 IPB 与复制品两个升级（id 15/16，clickable 201/202）；ID Basecost `^0.9`（永久）。
 
 ## 3.2 永恒 `e`
 
@@ -173,7 +173,7 @@
 | ID7 | 45 | 1e150 | 1e24 | 4e4 |
 | ID8 | 50 | 1e240 | 1e30 | 1e6 |
 
-- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3 × PU0.1倍率`（PU0.1 对 ID 的两项，见第 4 节；需买 PU0.1；**MultpP 为上表原值，NG2 起按 Nerf2.4 ÷2.5**）；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对所有开启对应自动化的 ID 生效，跨 NG 保留）；IC6C：Rep 因子改除数；IC8C 不再让 ID 倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^2.5`（IC7C 指数 ÷5 → ^0.5；IC8C 指数 ×0 → 效果归 1；IC8B +0.5）。
+- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3 × PU0.1倍率`（PU0.1 对 ID 的两项，见第 4 节；需买 PU0.1；**MultpP 为上表原值，NG2 起按 Nerf2.4 ÷2.5**）；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对所有开启对应自动化的 ID 生效，跨 NG 保留）；IC6C：Rep 因子改除数；IC7C 不再让 ID 倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^2.5`（IC8C 指数 ÷5 → ^0.5；IC7C 指数 ×0 → 效果归 1；IC7B +0.5）。
 - **IPB**（花 IP，价格用 `costPcs`）：
 
 | 编号 | 效果 | 价格 | 接入点 |
@@ -203,7 +203,7 @@
 - **间隔** = `2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^effPcs` 秒；**能力** = `1 + effPcs/100`；每间隔秒 Rep 数量 × 能力。
 - 价格：RepU1 = `10^(70 + 16×pricePcs + (pricePcs÷7)^2)`；RepU2 = `10^(70 + 8×pricePcs + 0.2×(pricePcs÷7)^1.5)`。
 - **Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。
-- 无限重置清数量与计时、等级保留（IC7B 完成后不清）；NG 重置会清。
+- 无限重置清数量与计时、等级保留（IC8B 完成后不清）；NG 重置会清。
 
 ## 7. 挑战
 
@@ -225,7 +225,7 @@
 | C12 | TB 第一效果 ×0；第二效果系数 −6 | TB 保留 DB 数量 + 自动 TB |
 | C13 | 偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效 | 被动 IP = 可获IP×0.01%/(lg(1e10+可获IP))^2；无限次数 = 最高 DB^0.5（保底 1；峰值在买 DB 时记录，CC2B 下也照常，跨普通重置保留，I/NG 清零） |
 
-IC1–IC8：目标 `10^(308×n²)`，进出 fullReset；IC1C 同时生效 C1/C2/C3/C4/C5/C9/C11/C12（奖励不叠加）；每个 IC 完成 = 2 个额外普通完成数；挑战中无限重置无 IP。
+IC1–IC8（IC7/IC8 内容与奖励已互换，自动 I8D 由 IC7 解锁、自动 I7D 由 IC8 解锁）：目标 `10^(308×n²)`，进出 fullReset；IC1C 同时生效 C1/C2/C3/C4/C5/C9/C11/C12（奖励不叠加）；每个 IC 完成 = 2 个额外普通完成数；挑战中无限重置无 IP。
 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
@@ -235,7 +235,7 @@ IC1–IC8：目标 `10^(308×n²)`，进出 fullReset；IC1C 同时生效 C1/C2/
 | IC4 | ADMult ^0.75 | 自动 I4D；ADMult ^1.05 |
 | IC5 | DB/TB/G 价格 pcs ×1.5 | 自动 I5D；DB/TB/G 的效果 pcs ×1.05 |
 | IC6 | 复制品升级效果 pcs = 10；Rep 因子改为除数；**进入时复制品数量回到 1** | 自动 I6D；复制速度 ×`(Ts有效数量^0.25)` |
-| IC7 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I7D；复制品不被无限重置 |
-| IC8 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ×0.3；DB 有效数 = DB基础 × 星系有效数（星系已×0.3） | 自动 I8D；Power 指数 +0.5 |
+| IC7 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ×0.3；DB 有效数 = DB基础 × 星系有效数（星系已×0.3） | 自动 I8D；Power 指数 +0.5 |
+| IC8 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I7D；复制品不被无限重置 |
 
 > QoL（Quality of Life，原自动化）：A1D–A8D / Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属 QoL，无限次数增加才是奖励。
