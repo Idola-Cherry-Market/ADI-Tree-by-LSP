@@ -288,6 +288,9 @@ if (gameLayers.length === 0) {
   if (!/function\s+ADI_getItem/.test(saveSrc) || !/function\s+ADI_setItem/.test(saveSrc)) {
     bad.push("save.js 缺 ADI_getItem / ADI_setItem 封装");
   }
+  if (/btoa\(JSON\.stringify\(player\)\)/.test(saveSrc)) {
+    bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
+  }
 
   // 树分支动态化：NG1 时 AM 直连 I；NG2 达成后走 AM→Ctn→I（a.branches 须为函数）
   const row1Src = read("js/layers/row1.js"), row3Src = read("js/layers/row3.js");
