@@ -130,7 +130,7 @@ function ADI_ui_text_ctn() {
 			"　CU2.1 次数×A8D effPcs^0.75（100 Continum）；CU2.2 TB效果2系数+3（1e24 Continum）",
 			"　CU3.1 TsBase÷9（141 Square）；CU3.2 IDMult×TsEffPcs^(0.5+0.02星系)（1.414e21 Square）",
 			"　CU4.1 ADcost^0.98（271 exponent）；CU4.2 复制能力+0.01×(lg(100+Exponent))^0.75（2.718e28 exponent）",
-			"　CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）；CU5.2 星系效果2底数+0.002（3.14e31 circle）",
+			"　CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）；CU5.2 星系效果2底数+0.005（3.14e31 circle）",
 			"注：pricePcs = 价格购买数（所有 CBuyable 价格均用此口径）",
 			"",
 			"连续维度 CD1–CD4（buyable，互相独立，都花 CP 买）：",
@@ -160,7 +160,7 @@ function ADI_ui_text_cc() {
 			"CC4：星系有效数量 ×lg(10+CP) 后 ^0.25；目标 70 个 A8D",
 			"　奖励：星系不重置任何东西；Ctn 保留级别提高到 I(6)",
 			"　连续维度产量 ×Tickspeed效果数量^(1+星系×0.025)",
-			"CC5：计算加成时的复制品数量 ^0.2；IPB 效果数量 ÷5；目标 500 个 A8D",
+			"CC5：计算加成时的复制品数量 ^0.2；IPB 与 ID 效果数量 ×0.25；目标 500 个 A8D",
 			"　奖励：自动购买 IPB 和复制品升级；ID Basecost^0.9",
 		].join("\n") +
 		'</pre></div>'
