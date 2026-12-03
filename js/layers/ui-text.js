@@ -145,7 +145,7 @@ function ADI_ui_text_cc() {
 			"目标均为 A8D 数量；挑战中进行无限重置不获得 IP",
 			"",
 			"CC1：买维度消耗前一种维度（A1D 用 A0D，未解锁时退化为 AM）",
-			"　Startcost = lg(Startcost)^0.5、Basecost = Basecost^0.5；目标 2 个 A8D",
+			"　Startcost = lg(Startcost)^0.2、Basecost = Basecost^0.5；目标 2 个 A8D",
 			"　奖励：解锁 AD/Ts 的 Continuum；AD 按前维数量得额外 effPcs（价格同 AM，此方式 costpcs×5）",
 			"CC2：DB 只加成 DS；目标 8 个 A8D",
 			"　奖励：DB 不重置任何东西；DBMultpP +1",

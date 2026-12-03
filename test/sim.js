@@ -2287,6 +2287,8 @@ if (gameLayers.length === 0) {
 
     p.cc.activeChallenge = 11;
     if (!sandbox.ADI_cc(1)) fails.push("CC1 进行中判定失败");
+    if (!sandbox.ADI_cc1Start(100).sub(new Decimal(2).pow(0.2)).abs().lt(1e-8)) fails.push("CC1C：Startcost 应为 (lg s)^0.2");
+    if (!sandbox.ADI_cc1Base(100).eq(10)) fails.push("CC1C：Basecost 应为 b^0.5");
     if (!sandbox.ADI_A1Dcost().lt(a1Base)) fails.push("CC1C：A1D Startcost/Basecost 应变便宜");
     p.cc.activeChallenge = null;
 

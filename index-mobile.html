@@ -4731,11 +4731,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.21",
+	num: "0.2.22",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.22</h3><br>
+	修正 CC1C：Startcost 改为 (log10 Startcost)^0.2（原 ^0.5）
+	<br>
 	<h3>v0.2.21</h3><br>
 	连续挑战 CC1–CC5 实装：目标为 A8D 数量；保留级别 ch/ic/cc=6，进出重置级别 G(5)；含价格/效果限制与永久 QoL 奖励
 	<br>
@@ -6122,7 +6125,7 @@ function ADI_continuumOn() {
 }
 
 // CC1 挑战中的 AD 价格变换（挑战因子先进 Nerf2.2 乘方）
-function ADI_cc1Start(s) { return ADI_cc(1) ? new Decimal(s).log10().pow(0.5) : new Decimal(s) }
+function ADI_cc1Start(s) { return ADI_cc(1) ? new Decimal(s).log10().pow(0.2) : new Decimal(s) }
 function ADI_cc1Base(b) { return ADI_cc(1) ? new Decimal(b).pow(0.5) : new Decimal(b) }
 // CC1 付款：A1D 用 A0D（未解锁时退化用 AM，避免挑战死锁），其余维度用前一种维度的生产累积。
 function ADI_cc1UsesAM(i) { return i === 1 && !ADI_a0Unlocked() }
@@ -9288,7 +9291,7 @@ function ADI_ui_text_cc() {
 			"目标均为 A8D 数量；挑战中进行无限重置不获得 IP",
 			"",
 			"CC1：买维度消耗前一种维度（A1D 用 A0D，未解锁时退化为 AM）",
-			"　Startcost = lg(Startcost)^0.5、Basecost = Basecost^0.5；目标 2 个 A8D",
+			"　Startcost = lg(Startcost)^0.2、Basecost = Basecost^0.5；目标 2 个 A8D",
 			"　奖励：解锁 AD/Ts 的 Continuum；AD 按前维数量得额外 effPcs（价格同 AM，此方式 costpcs×5）",
 			"CC2：DB 只加成 DS；目标 8 个 A8D",
 			"　奖励：DB 不重置任何东西；DBMultpP +1",
