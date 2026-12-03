@@ -168,15 +168,24 @@ function ADI_ui_text_cc() {
 // ---------------- 永恒 E ----------------
 function ADI_ui_text_e() {
 	return '<div class="side-note"><pre>' +
-		"永恒（Eternity / E）：\n" +
-		"资源：永恒点 EP\n" +
-		"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308\n" +
-		"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示\n" +
-		"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
-		"时间维度 TD1–TD8（主页）：链式生产 TD8→…→TD1→时间碎片；产出/价格参数待定\n" +
-		"时间碎片：Tickspeed 效果 pcs + (lg(10+碎片))^0.85\n" +
-		"ER 主页 6×6 永恒研究表与永恒定理 ET：参数待定" +
-		'</pre></div>'
+		[
+			"永恒（Eternity / E）：",
+			"资源：永恒点 EP；时间碎片（TD 产出）",
+			"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308",
+			"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示",
+			"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清",
+			"时间碎片：Tickspeed 效果 pcs + (lg(10+碎片))^0.85",
+			"时间维度 TD1–TD8：链式生产 TD8→…→TD1→碎片；价格 = Start×Base^pcs×Scale^((pcs/7)^2)",
+			"　T1D 10/5/2/M3　T2D 32/16/5/M4　T3D 500/125/20/M5　T4D 1e4/2.7e3/128/M6",
+			"　T5D 1e7/1e4/1000/M7　T6D 1e12/1e10/1e5/M8　T7D 1e25/1e15/1e7/M9　T8D 1e50/1e20/1e10/M10",
+			"EU1.1 IDMult×当前EP（5EP）；EU1.2 EPgain×永恒次数（300EP）",
+			"EU1.3 可用IP买A8D，pcs倍率1（1e14EP）；EU2.1 次数获取×lg(100+无限次数)（32768EP）",
+			"EU2.2 TD倍率×游玩时间(h)×永恒次数（1e8EP）；EU2.3 Inf Buyable pcs+(lg(100+EP))^0.75（1e25EP）",
+			"EBuyable1.1 EPgain×3^(pcs^0.9)，花EP 32^pcs",
+			"EBuyable1.2 IPB1.3底数+0.05×pcs^0.5，花EP 10^(pcs²)",
+			"EBuyable1.3 免费Ts升级×(1+0.1×pcs)，花EP 10^(5×pcs+2^(pcs/5))",
+			"ER 主页 6×6 永恒研究表与永恒定理 ET：参数待定",
+		].join("\n") + '</pre></div>'
 }
 
 // ---------------- E 右侧：永恒研究 ER / 永恒挑战 EC / 时间膨胀 Dlt（骨架占位）----------------

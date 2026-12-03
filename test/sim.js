@@ -2282,16 +2282,40 @@ if (gameLayers.length === 0) {
     p.e.buyables[sandbox.ADI_tdBuyableId(2)] = new Decimal(2);
     const beforeChain = sandbox.ADI_timeShards();
     sandbox.ADI_tdProduce(1);
-    if (!sandbox.ADI_tdProdAmt(1).eq(2)) fails.push("TD2→TD1 链式 1 秒应产 2");
-    if (!sandbox.ADI_timeShards().sub(beforeChain).sub(2).abs().lt(1e-9)) fails.push("同 tick 内 TD1 应把刚产的 2 再转成碎片");
-    // 重置累积后：TD1 购买 1 级 + TD2 本 tick 产 2 → TD1 数量 3 → 碎片 +3
+    if (!sandbox.ADI_tdProdAmt(1).eq(8)) fails.push("TD2→TD1 链式 1 秒应产 2×MultpP4=8");
+    if (!sandbox.ADI_timeShards().sub(beforeChain).sub(24).abs().lt(1e-9)) fails.push("同 tick 内 TD1 应把刚产的 8 再 ×MultpP3 转成 24 碎片");
+    // 重置累积后：TD1 购买 1 级 + TD2 本 tick 产 8 → TD1 数量 9 ×MultpP3 → 碎片 +27
     p.e.tdProd1 = new Decimal(0);
     p.e.buyables[11] = new Decimal(1);
     const afterFirst = sandbox.ADI_timeShards();
     sandbox.ADI_tdProduce(1);
-    if (!sandbox.ADI_timeShards().sub(afterFirst).sub(3).abs().lt(1e-9)) fails.push("TD1→碎片 1 秒应产 3，实为 " + sandbox.ADI_timeShards().sub(afterFirst).toString());
+    if (!sandbox.ADI_timeShards().sub(afterFirst).sub(27).abs().lt(1e-9)) fails.push("TD1→碎片 1 秒应产 27，实为 " + sandbox.ADI_timeShards().sub(afterFirst).toString());
     const tdIds = Object.keys(p.e.buyables).filter(function (k) { return !isNaN(k) && +k < 30 });
     if (tdIds.length !== 8) fails.push("TD 应有 8 个 buyable，实为 " + tdIds.length);
+    // EU1.1–2.3 / EB1.1–1.3 效果与价格
+    const snapEups = p.e.upgrades.slice(), snapEP = p.e.points, snapETimes = p.e.times;
+    const snapInfTimes = p.inf.times, snapPlay = p.timePlayed, snapEB = {};
+    for (const id of [31, 32, 33]) snapEB[id] = p.e.buyables[id];
+    p.e.upgrades = [11, 12, 13, 21, 22, 23];
+    p.e.points = new Decimal(1000); p.e.times = new Decimal(2);
+    p.inf.times = new Decimal(9); p.timePlayed = 7200;
+    if (!sandbox.ADI_eu11IdMult().eq(1000)) fails.push("EU1.1 应 ×当前 EP");
+    if (!sandbox.ADI_eu12EpGainMult().eq(2)) fails.push("EU1.2 应 ×永恒次数");
+    if (!sandbox.ADI_eu13IpBuyA8d()) fails.push("EU1.3 应解锁 IP 买 A8D");
+    if (!sandbox.ADI_eu21TimesGainMult().sub(new Decimal(109).log10()).abs().lt(1e-9)) fails.push("EU2.1 应 ×lg(100+无限次数)");
+    if (!sandbox.ADI_eu22TdMult().eq(4)) fails.push("EU2.2 应 ×游玩小时2×永恒次数2=4");
+    if (!sandbox.ADI_eu23InfBuyablePcsAdd().sub(new Decimal(1100).log10().pow(0.75)).abs().lt(1e-9)) fails.push("EU2.3 应 +(lg(100+EP))^0.75");
+    p.e.upgrades = [];
+    for (const id of [31, 32, 33]) p.e.buyables[id] = new Decimal(1);
+    if (!sandbox.ADI_eb11EpGainMult().eq(3)) fails.push("EB1.1 一级应 ×3^(1^0.9)=3");
+    if (!sandbox.ADI_eb12BaseAdd().sub(0.05).abs().lt(1e-9)) fails.push("EB1.2 一级应给 IPB1.3 底数 +0.05");
+    if (!sandbox.ADI_eb13FreeTsMult().sub(1.1).abs().lt(1e-9)) fails.push("EB1.3 一级应 ×1.1");
+    p.e.buyables[11] = new Decimal(0);
+    if (!sandbox.ADI_tdCost(1).eq(10)) fails.push("T1D 首价应为 10，实为 " + sandbox.ADI_tdCost(1).toString());
+    if (!sandbox.ADI_tdCost(8).eq(new Decimal("1e50"))) fails.push("T8D 首价应为 1e50");
+    p.e.upgrades = snapEups; p.e.points = snapEP; p.e.times = snapETimes;
+    p.inf.times = snapInfTimes; p.timePlayed = snapPlay;
+    for (const id of [31, 32, 33]) p.e.buyables[id] = snapEB[id];
     const trs = layers.er.upgrades;
     const trIds = Object.keys(trs).filter(function (k) { return !isNaN(k) });
     if (trIds.length !== 36 || trs.rows !== 6 || trs.cols !== 6) fails.push("永恒研究表应严格 6×6=36 项");

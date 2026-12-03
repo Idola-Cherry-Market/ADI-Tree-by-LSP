@@ -66,6 +66,10 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && ((id >= 11 && id <= 24) || id === 31)) v = v.max(ADI_continuumRealPcs(layer, id))
 	// 时间碎片：Tickspeed 效果 pcs + (lg(10 + Time Shards))^0.85
 	if (layer === "a" && id === 31) v = v.add(ADI_tsShardEffPcs())
+	// EB1.3：免费 Tickspeed 升级数 ×(1+0.1×pcs)（免费 Ts 来源占位为 0）
+	if (layer === "a" && id === 31) v = v.add(ADI_freeTsUpgrades().times(ADI_eb13FreeTsMult()))
+	// EU2.3：Inf Buyable 效果 pcs + (lg(100+EP))^0.75
+	if (layer === "inf" && id >= 11 && id <= 13) v = v.add(ADI_eu23InfBuyablePcsAdd())
 	// CC1 奖励：AD 按前一种维度数量获得额外 effPcs（价格公式同 AM，此方式 costpcs×5）
 	if (layer === "a" && id >= 11 && id <= 24 && ADI_ccDone(1)) {
 		v = v.add(ADI_cc1PrevDimPcs(id <= 14 ? id - 10 : id - 16))

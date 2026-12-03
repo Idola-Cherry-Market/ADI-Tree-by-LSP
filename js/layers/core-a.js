@@ -858,6 +858,8 @@ function ADI_amFreeBuy() {
 function ADI_canBuyDim(i) {
 	const cost = ADI_dimCost(i)
 	if (cost === null) return false
+	// EU1.3：A8D 可以用 IP 买（pcs 倍率 = 1，价格口径不变）
+	if (i === 8 && ADI_eu13IpBuyA8d()) return ADI_infPoints().gte(cost)
 	// 免费=不扣钱，但仍需「买得起」：反物质 ≥ 价格。否则按钮灰色、买满停在此级。
 	return player.points.gte(cost)
 }
@@ -869,8 +871,13 @@ function ADI_buyDimOnce(i) {
 	const cost = ADI_dimCost(i)
 	if (cost === null) return false
 	const free = ADI_amFreeBuy()
-	if (player.points.lt(cost)) return false        // 免费=不扣钱，但仍需买得起
-	if (!free) player.points = player.points.sub(cost)
+	if (i === 8 && ADI_eu13IpBuyA8d()) {
+		if (ADI_infPoints().lt(cost)) return false
+		player.inf.points = ADI_infPoints().sub(cost)
+	} else {
+		if (player.points.lt(cost)) return false    // 免费=不扣钱，但仍需买得起
+		if (!free) player.points = player.points.sub(cost)
+	}
 	addBuyables("a", ADI_dimBuyableId(i), new Decimal(1))
 	if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
 	return true

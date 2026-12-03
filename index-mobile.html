@@ -1071,16 +1071,16 @@ a {
 }
 
 /* ER 主页纵向滚动条：内容超出视口时可拖动 */
-.noBackground[style*="overflow-y"]::-webkit-scrollbar { width: 8px; }
-.noBackground[style*="overflow-y"]::-webkit-scrollbar-thumb {
+.noBackground[style*="min-width: 520px"]::-webkit-scrollbar { width: 8px; }
+.noBackground[style*="min-width: 520px"]::-webkit-scrollbar-thumb {
 	background: #9a6bb5;
 	border-radius: 4px;
 }
-.noBackground[style*="overflow-y"]::-webkit-scrollbar-track { background: transparent; }
+.noBackground[style*="min-width: 520px"]::-webkit-scrollbar-track { background: transparent; }
 /* ER 主页：6×6 严格矩形 + 4 个 ET 按钮一行 */
-.noBackground[style*="overflow-y"] .upgTable { flex-flow: column nowrap; }
-.noBackground[style*="overflow-y"] .upgRow { flex-wrap: nowrap !important; }
-.noBackground[style*="overflow-y"] .upg {
+.noBackground[style*="min-width: 520px"] .upgTable { flex-flow: column nowrap; }
+.noBackground[style*="min-width: 520px"] .upgRow { flex-wrap: nowrap !important; }
+.noBackground[style*="min-width: 520px"] .upg {
 	width: 52px !important;
 	height: 52px !important;
 	min-height: 52px !important;
@@ -1088,8 +1088,8 @@ a {
 	padding: 0 !important;
 	font-size: 8px !important;
 }
-.noBackground[style*="overflow-y"] .upg h3 { font-size: 9px !important; margin: 0; }
-.noBackground[style*="overflow-y"] .buyable {
+.noBackground[style*="min-width: 520px"] .upg h3 { font-size: 9px !important; margin: 0; }
+.noBackground[style*="min-width: 520px"] .buyable {
 	width: 80px !important;
 	height: 80px !important;
 	margin: 2px !important;
@@ -4780,11 +4780,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.31",
+	num: "0.2.32",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.32</h3><br>
+	ER 主页加横向滚动条；TD1–TD8 填 Start/Base/Scale/MultpP；新增 EU1.1–2.3 与 EBuyable1.1–1.3
+	<br>
 	<h3>v0.2.31</h3><br>
 	CtnB3.1 改 0.003/125^(pricePcs^1.25)；TD 扩至 8 个并链式生产；TR 更名 ER 严格 6×6 + 滚动条；时间定理更名永恒定理 ET；ER 主页加 4 个 ET 购买项（AM/IP/CP/EP）
 	<br>
@@ -5273,6 +5276,10 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && ((id >= 11 && id <= 24) || id === 31)) v = v.max(ADI_continuumRealPcs(layer, id))
 	// 时间碎片：Tickspeed 效果 pcs + (lg(10 + Time Shards))^0.85
 	if (layer === "a" && id === 31) v = v.add(ADI_tsShardEffPcs())
+	// EB1.3：免费 Tickspeed 升级数 ×(1+0.1×pcs)（免费 Ts 来源占位为 0）
+	if (layer === "a" && id === 31) v = v.add(ADI_freeTsUpgrades().times(ADI_eb13FreeTsMult()))
+	// EU2.3：Inf Buyable 效果 pcs + (lg(100+EP))^0.75
+	if (layer === "inf" && id >= 11 && id <= 13) v = v.add(ADI_eu23InfBuyablePcsAdd())
 	// CC1 奖励：AD 按前一种维度数量获得额外 effPcs（价格公式同 AM，此方式 costpcs×5）
 	if (layer === "a" && id >= 11 && id <= 24 && ADI_ccDone(1)) {
 		v = v.add(ADI_cc1PrevDimPcs(id <= 14 ? id - 10 : id - 16))
@@ -6971,6 +6978,8 @@ function ADI_amFreeBuy() {
 function ADI_canBuyDim(i) {
 	const cost = ADI_dimCost(i)
 	if (cost === null) return false
+	// EU1.3：A8D 可以用 IP 买（pcs 倍率 = 1，价格口径不变）
+	if (i === 8 && ADI_eu13IpBuyA8d()) return ADI_infPoints().gte(cost)
 	// 免费=不扣钱，但仍需「买得起」：反物质 ≥ 价格。否则按钮灰色、买满停在此级。
 	return player.points.gte(cost)
 }
@@ -6982,8 +6991,13 @@ function ADI_buyDimOnce(i) {
 	const cost = ADI_dimCost(i)
 	if (cost === null) return false
 	const free = ADI_amFreeBuy()
-	if (player.points.lt(cost)) return false        // 免费=不扣钱，但仍需买得起
-	if (!free) player.points = player.points.sub(cost)
+	if (i === 8 && ADI_eu13IpBuyA8d()) {
+		if (ADI_infPoints().lt(cost)) return false
+		player.inf.points = ADI_infPoints().sub(cost)
+	} else {
+		if (player.points.lt(cost)) return false    // 免费=不扣钱，但仍需买得起
+		if (!free) player.points = player.points.sub(cost)
+	}
 	addBuyables("a", ADI_dimBuyableId(i), new Decimal(1))
 	if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
 	return true
@@ -8534,6 +8548,7 @@ function ADI_idMult(i) {
 	// PU0.1：ID 也吃与反物质维度同款两项倍率（需买 PU0.1）
 	v = v.times(ADI_pu11IdMult(i))
 	v = v.times(ADI_cu32IdMult())   // CU3.2：×(Ts有效数量)^(0.5+0.05×星系)
+	v = v.times(ADI_eu11IdMult())   // EU1.1：×当前 EP
 	// IC1B：ID 倍率 × log10(Tickspeed 效果)；条件 = IC1 已完成 且 该 ID 的自动化开启。
 	// IC1 完成状态用 auto 层 i1 的解锁标记判定（跨 NG 保留，NG 清 ic 层也不会掉）。
 	if (ADI_autoOwned(101) && ADI_autoActive(100 + i)) v = v.times(ADI_tsMult().log10())
@@ -8725,7 +8740,7 @@ function ADI_ipb13Effect() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（2^ipb13EffPcs —— 有底数 2 → 归乘除）——
-	v = v.times(ADI_IPB13_Base.pow(ipb13EffPcs))
+	v = v.times(ADI_IPB13_Base.add(ADI_eb12BaseAdd()).pow(ipb13EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -9090,13 +9105,31 @@ function ADI_eternityTimes() {
 	return new Decimal(player.e.times)
 }
 
-// 本次永恒重置获得的永恒次数 = 1
-function ADI_eternityTimesGain() { return new Decimal(1) }
+// 本次永恒重置获得的永恒次数 = 1 × EU2.1
+function ADI_eternityTimesGain() {
+	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
+	// —— 第二步：乘除 ——
+	v = v.times(ADI_eu21TimesGainMult())
+	// —— 第三步：乘方（暂无）——
+	return v
+}
 
 // ---- 时间维度 TD / 时间碎片 TS / 永恒定理 ET（YG 2026-12-03 起，除指定公式外参数待定）----
 const ADI_TD_COUNT = 8
 // 与 AD 同布局：TD1–TD4 用 11–14，TD5–TD8 用 21–24（按钮排成 2 行 × 4 列）
 function ADI_tdBuyableId(i) { return i <= 4 ? 10 + i : 20 + (i - 4) }
+// YG 2026-12-03 给定：T1D–T8D 的 Start / Base / Scale / MultpP
+const ADI_TD_INFO = [
+	{ start: new Decimal(10),   base: new Decimal(5),     scale: new Decimal(2),    multpP: new Decimal(3) },
+	{ start: new Decimal(32),   base: new Decimal(16),    scale: new Decimal(5),    multpP: new Decimal(4) },
+	{ start: new Decimal(500),  base: new Decimal(125),   scale: new Decimal(20),   multpP: new Decimal(5) },
+	{ start: new Decimal(1e4),  base: new Decimal(2.7e3), scale: new Decimal(128),  multpP: new Decimal(6) },
+	{ start: new Decimal(1e7),  base: new Decimal(1e4),   scale: new Decimal(1000), multpP: new Decimal(7) },
+	{ start: new Decimal(1e12), base: new Decimal(1e10),  scale: new Decimal(1e5),  multpP: new Decimal(8) },
+	{ start: new Decimal(1e25), base: new Decimal(1e15),  scale: new Decimal(1e7),  multpP: new Decimal(9) },
+	{ start: new Decimal(1e50), base: new Decimal(1e20),  scale: new Decimal(1e10), multpP: new Decimal(10) },
+]
 function ADI_timeShards() {
 	if (!player.e || player.e.shards === undefined) return new Decimal(0)
 	return new Decimal(player.e.shards)
@@ -9108,11 +9141,15 @@ function ADI_eternityTheorems() {
 function ADI_tdPcs(i) { return ADI_pcs("e", ADI_tdBuyableId(i)) }
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
 function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i)) }
-// 占位倍率 / 产量（参数待定）：仿 AD 的「数量 × 倍率」
-function ADI_tdMult(i) { return new Decimal(1) }
+// TD 倍率 = MultpP × EU2.2 / 产量 = 数量 × 倍率
+function ADI_tdMult(i) { return ADI_TD_INFO[i - 1].multpP.times(ADI_eu22TdMult()) }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
-// 占位价格（参数待定）：第 pcs 次升级花 10^pcs 时间碎片
-function ADI_tdCost(i) { return new Decimal(10).pow(ADI_tdPcs(i)) }
+// TD 价格 = Start × Base^pricePcs × Scale^((pricePcs/7)^2)，花时间碎片
+function ADI_tdCost(i) {
+	const info = ADI_TD_INFO[i - 1]
+	const pricePcs = ADI_pricePcs("e", ADI_tdBuyableId(i))
+	return info.start.times(info.base.pow(pricePcs)).times(info.scale.pow(pricePcs.div(7).pow(2)))
+}
 // 链式生产（YG 2026-12-03）：TD8→TD7→…→TD1→时间碎片，仿 AD 维度链
 function ADI_tdProduce(diff) {
 	if (!player.e) return
@@ -9135,6 +9172,34 @@ function ADI_tsShardEffPcs() {
 	return v
 }
 
+// ---- 永恒升级 EU / 永恒购买项 EB（YG 2026-12-03）----
+function ADI_euHas(id) { return hasUpgrade("e", id) }
+function ADI_ebPcs(i) { return ADI_pcs("e", 30 + i) }
+// EU1.1：IDMult × 当前 EP
+function ADI_eu11IdMult() { return ADI_euHas(11) ? ADI_eternityPoints() : new Decimal(1) }
+// EU1.2：EP gain × 永恒次数
+function ADI_eu12EpGainMult() { return ADI_euHas(12) ? ADI_eternityTimes() : new Decimal(1) }
+// EU1.3：解锁用 IP 购买 A8D（价格口径同 AM，pcs 倍率 = 1）
+function ADI_eu13IpBuyA8d() { return ADI_euHas(13) }
+// EU2.1：永恒次数获取 × lg(100 + 无限次数)
+function ADI_eu21TimesGainMult() { return ADI_euHas(21) ? new Decimal(100).add(ADI_infTimes()).log10() : new Decimal(1) }
+// EU2.2：TD 倍率 × 总游玩时间(h) × 永恒次数
+function ADI_eu22TdMult() {
+	if (!ADI_euHas(22)) return new Decimal(1)
+	return new Decimal(player.timePlayed || 0).div(3600).times(ADI_eternityTimes())
+}
+// EU2.3：Inf Buyable 效果 pcs + (lg(100+EP))^0.75
+function ADI_eu23InfBuyablePcsAdd() {
+	return ADI_euHas(23) ? new Decimal(100).add(ADI_eternityPoints()).log10().pow(0.75) : new Decimal(0)
+}
+// EB1.1：EP gain × 3^(pcs^0.9)
+function ADI_eb11EpGainMult() { return new Decimal(3).pow(ADI_ebPcs(1).pow(0.9)) }
+// EB1.2：IPB1.3 的底数 + 0.05×pcs^0.5
+function ADI_eb12BaseAdd() { return new Decimal(0.05).times(ADI_ebPcs(2).pow(0.5)) }
+// EB1.3：免费 Tickspeed 升级数 ×(1+0.1×pcs)（免费 Ts 来源占位 = 0，待 YG 给定）
+function ADI_eb13FreeTsMult() { return ADI_ebPcs(3).times(0.1).add(1) }
+function ADI_freeTsUpgrades() { return new Decimal(0) }
+
 // EP gain = 9^(lg(IP)/300)
 function ADI_eternityGain() {
 	const ip = ADI_infPoints()
@@ -9142,6 +9207,7 @@ function ADI_eternityGain() {
 	// —— 第一步：加减（暂无）——
 	// —— 第二步：乘除（9^(lg(IP)/300) —— 有底数 9 → 归乘除）——
 	let v = new Decimal(9).pow(ip.log10().div(300))
+	v = v.times(ADI_eu12EpGainMult()).times(ADI_eb11EpGainMult())
 	// —— 第三步：乘方（暂无）——
 	return v
 }
@@ -9430,15 +9496,24 @@ function ADI_ui_text_cc() {
 // ---------------- 永恒 E ----------------
 function ADI_ui_text_e() {
 	return '<div class="side-note"><pre>' +
-		"永恒（Eternity / E）：\n" +
-		"资源：永恒点 EP\n" +
-		"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308\n" +
-		"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示\n" +
-		"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清\n" +
-		"时间维度 TD1–TD8（主页）：链式生产 TD8→…→TD1→时间碎片；产出/价格参数待定\n" +
-		"时间碎片：Tickspeed 效果 pcs + (lg(10+碎片))^0.85\n" +
-		"ER 主页 6×6 永恒研究表与永恒定理 ET：参数待定" +
-		'</pre></div>'
+		[
+			"永恒（Eternity / E）：",
+			"资源：永恒点 EP；时间碎片（TD 产出）",
+			"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308",
+			"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示",
+			"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清",
+			"时间碎片：Tickspeed 效果 pcs + (lg(10+碎片))^0.85",
+			"时间维度 TD1–TD8：链式生产 TD8→…→TD1→碎片；价格 = Start×Base^pcs×Scale^((pcs/7)^2)",
+			"　T1D 10/5/2/M3　T2D 32/16/5/M4　T3D 500/125/20/M5　T4D 1e4/2.7e3/128/M6",
+			"　T5D 1e7/1e4/1000/M7　T6D 1e12/1e10/1e5/M8　T7D 1e25/1e15/1e7/M9　T8D 1e50/1e20/1e10/M10",
+			"EU1.1 IDMult×当前EP（5EP）；EU1.2 EPgain×永恒次数（300EP）",
+			"EU1.3 可用IP买A8D，pcs倍率1（1e14EP）；EU2.1 次数获取×lg(100+无限次数)（32768EP）",
+			"EU2.2 TD倍率×游玩时间(h)×永恒次数（1e8EP）；EU2.3 Inf Buyable pcs+(lg(100+EP))^0.75（1e25EP）",
+			"EBuyable1.1 EPgain×3^(pcs^0.9)，花EP 32^pcs",
+			"EBuyable1.2 IPB1.3底数+0.05×pcs^0.5，花EP 10^(pcs²)",
+			"EBuyable1.3 免费Ts升级×(1+0.1×pcs)，花EP 10^(5×pcs+2^(pcs/5))",
+			"ER 主页 6×6 永恒研究表与永恒定理 ET：参数待定",
+		].join("\n") + '</pre></div>'
 }
 
 // ---------------- E 右侧：永恒研究 ER / 永恒挑战 EC / 时间膨胀 Dlt（骨架占位）----------------
@@ -10951,6 +11026,64 @@ function ADI_cdBuyableDef(i) {
  * EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 0）。
  * ER / EC / Dlt 为骨架占位层，内容与公式待 YG 给定。
  */
+// 永恒升级 EU（YG 2026-12-03）：价格单位均为 EP
+const ADI_EU_INFO = {
+	11: { title: "EU1.1", desc: "IDMult × 当前 EP", cost: new Decimal(5) },
+	12: { title: "EU1.2", desc: "EP gain × 永恒次数", cost: new Decimal(300) },
+	13: { title: "EU1.3", desc: "可用 IP 买 A8D（pcs 倍率 1）", cost: new Decimal("1e14") },
+	21: { title: "EU2.1", desc: "永恒次数获取 × lg(100+无限次数)", cost: new Decimal(32768) },
+	22: { title: "EU2.2", desc: "TD 倍率 × 游玩时间(h) × 永恒次数", cost: new Decimal("1e8") },
+	23: { title: "EU2.3", desc: "Inf Buyable pcs +(lg(100+EP))^0.75", cost: new Decimal("1e25") },
+}
+function ADI_eUpgrades() {
+	const out = {}
+	for (const id in ADI_EU_INFO) {
+		const info = ADI_EU_INFO[id]
+		out[id] = {
+			title: info.title,
+			description: info.desc,
+			cost: info.cost,
+			tooltip() { return info.desc + "；价格 " + format(info.cost) + " EP" },
+		}
+	}
+	return out
+}
+
+// 永恒购买项 EB（YG 2026-12-03）：花 EP，价格随购买数增长
+const ADI_EB_INFO = {
+	31: { title: "EBuyable1.1", desc: "EP gain ×3^(pcs^0.9)",
+	      cost() { return new Decimal(32).pow(ADI_ebPcs(1)) } },
+	32: { title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×pcs^0.5",
+	      cost() { return new Decimal(10).pow(ADI_ebPcs(2).pow(2)) } },
+	33: { title: "EBuyable1.3", desc: "免费 Ts 升级 ×(1+0.1×pcs)",
+	      cost() { return new Decimal(10).pow(ADI_ebPcs(3).times(5).add(new Decimal(2).pow(ADI_ebPcs(3).div(5)))) } },
+}
+function ADI_eBuyables() {
+	const out = {}
+	for (const id in ADI_EB_INFO) {
+		const info = ADI_EB_INFO[id]
+		const i = id - 30
+		out[id] = {
+			title: info.title,
+			tooltip() { return info.desc + "；价格 " + format(info.cost()) + " EP" },
+			cost() { return info.cost() },
+			canAfford() { return ADI_eternityPoints().gte(info.cost()) },
+			buy() {
+				const cost = info.cost()
+				if (ADI_eternityPoints().lt(cost)) return
+				player.e.points = ADI_eternityPoints().sub(cost)
+				addBuyables("e", id, new Decimal(1))
+				updateBuyableTemp("e")
+			},
+			display() {
+				return info.desc + "\n等级 " + formatWhole(ADI_ebPcs(i)) +
+					"\n价格 " + format(info.cost()) + " EP"
+			},
+		}
+	}
+	return out
+}
+
 addLayer("e", {
 	name: "永恒",
 	symbol: "E",
@@ -10984,7 +11117,9 @@ addLayer("e", {
 	// 时间维度 TD：每 tick 产出时间碎片（参数待定），碎片给 Tickspeed 效果 pcs 加成
 	update(diff) { ADI_tdProduce(diff) },
 
-	buyables: (function () {
+	upgrades: ADI_eUpgrades(),
+
+	buyables: Object.assign((function () {
 		const out = {}
 		for (let i = 1; i <= ADI_TD_COUNT; i++) {
 			out[ADI_tdBuyableId(i)] = {
@@ -11012,7 +11147,7 @@ addLayer("e", {
 			}
 		}
 		return out
-	})(),
+	})(), ADI_eBuyables()),
 
 	startData() {
 		const d = { unlocked: true, points: new Decimal(0), times: new Decimal(0), shards: new Decimal(0) }
@@ -11040,6 +11175,10 @@ addLayer("e", {
 				"blank",
 				["row", [1, 2, 3, 4].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
 				["row", [5, 6, 7, 8].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
+				"blank",
+				["row", [31, 32, 33].map(function (id) { return ["buyable", id] })],
+				"blank",
+				"upgrades",
 			],
 		},
 		"说明": {
@@ -11116,7 +11255,10 @@ for (const def of ADI_E_SIDE_LAYERS) {
 			"主页": {
 				style: isER ? {
 					"max-height": "calc(100vh - 150px)",
+					"min-width": "520px",
+					"overflow-x": "auto",
 					"overflow-y": "auto",
+					"-webkit-overflow-scrolling": "touch",
 					"overscroll-behavior": "contain",
 					"padding-right": "6px",
 				} : undefined,

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.31）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.32）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -130,13 +130,24 @@
 - **树链**：`… → I → E`（`inf.branches` 加 `"e"`）；E 在 `displayRow 3` / position 0，是层级链顶；`e.branches = ["er","ec","dlt"]` 连右侧三条支线（纯视觉）。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
 - **E 右侧三层（YG 2026-12-02 定）**：`displayRow 3` 的 position 1 / 2 / 3 依次为永恒研究 `er`（ER）、永恒挑战 `ec`（EC）、时间膨胀 `dlt`（Dlt）。均为 `type:"none"` 骨架占位层，NG2 显示；挑战内容、研究、膨胀的公式与效果待 YG 给定。
 - **资源**：永恒点 EP（`player.e.points`）；时间碎片 TS（`player.e.shards`）；永恒定理 ET（`player.er.points`，来源待定）。
-- **EP gain** = `9^(lg(IP)/300)`；门槛 `IP ≥ 1e308`。实现在 `core-eternity.js` / `row4.js`。
+- **EP gain** = `9^(lg(IP)/300) × EU1.2(永恒次数) × EB1.1(3^(pcs^0.9))`；门槛 `IP ≥ 1e308`。实现在 `core-eternity.js` / `row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：每次 E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
-- **时间维度 TD1–TD8**（E 主页，YG 2026-12-03）：8 个 buyable（id 11–14 / 21–24，2 行×4 列，文本仿 AD）；**链式生产** `TD8→TD7→…→TD1→时间碎片`，第 pcs 次升级花 `10^pcs` 碎片（占位，参数待定）。
+- **时间维度 TD1–TD8**（E 主页，YG 2026-12-03）：8 个 buyable（id 11–14 / 21–24，2 行×4 列，文本仿 AD）；**链式生产** `TD8→TD7→…→TD1→时间碎片`。价格 = `Start × Base^pricePcs × Scale^((pricePcs/7)^2)` 碎片，倍率 = MultpP × EU2.2，产量 = 数量 × 倍率。
+  | 维度 | Start | Base | Scale | MultpP |
+  |---|---:|---:|---:|---:|
+  | T1D | 10 | 5 | 2 | 3 |
+  | T2D | 32 | 16 | 5 | 4 |
+  | T3D | 500 | 125 | 20 | 5 |
+  | T4D | 1e4 | 2.7e3 | 128 | 6 |
+  | T5D | 1e7 | 1e4 | 1000 | 7 |
+  | T6D | 1e12 | 1e10 | 1e5 | 8 |
+  | T7D | 1e25 | 1e15 | 1e7 | 9 |
+  | T8D | 1e50 | 1e20 | 1e10 | 10 |
 - **时间碎片对 Ts 的加成**（YG 指定）：`ADI_effPcs("a",31) += (lg(10 + Time Shards))^0.85`；0 碎片时不加成（避免基础 Ts 白送 1 级）。
 - **永恒研究 ER 6×6**（ER 主页）：36 个节点 `ER1.1–ER6.6`（id 11..16 / 21..26 / … / 61..66），显式 `rows:6, cols:6` 保证严格矩形，原生 `upgrades` 网格；主页加纵向滚动条显示溢出内容。货币为永恒定理 ET，价格/效果/定理来源全部待 YG 给定，当前 `canAfford:false` 不可购买。
-- **ET 购买项**：ER 主页上方 4 个 buyable，分别消耗 AM / IP / CP / EP 购买 ET，价格待定（先不可购买）。
-- **升级 / 详细说明**：待 YG 后续给定。
+- **ET 购买项**：ER 主页上方 4 个 buyable，分别消耗 AM / IP / CP / EP 购买 ET，价格待定（先不可购买）。ER 主页同时有纵向与横向滚动条，手机端可拖动。
+- **永恒升级 EU**（E 主页，价格单位 EP）：EU1.1 `IDMult × 当前EP`（5）；EU1.2 `EPgain × 永恒次数`（300）；EU1.3 `可用IP买A8D，pcs倍率1`（1e14）；EU2.1 `永恒次数获取 × lg(100+无限次数)`（32768）；EU2.2 `TD倍率 × 游玩时间(h) × 永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
+- **永恒购买项 EB**（E 主页，花 EP）：EB1.1 `EPgain ×3^(pcs^0.9)`，价格 `32^pcs`；EB1.2 `IPB1.3底数 +0.05×pcs^0.5`，价格 `10^(pcs²)`；EB1.3 `免费Ts升级 ×(1+0.1×pcs)`，价格 `10^(5×pcs + 2^(pcs/5))`。免费 Ts 来源待 YG 给定（当前占位 0）。
 
 ## 4. 无限 `inf`
 
