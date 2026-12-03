@@ -44,7 +44,7 @@ function ADI_ctnGain() {
 	// —— 第二步：乘除（底数 a8、指数 exp —— 有底数的幂归乘除）——
 	let v = new Decimal(1).times(a8.pow(exp))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
-	v = v.times(ADI_cu12Mult())   // CU1.2：×1.1^(5 个 CBuyable 的 effPcs 总和)
+	v = v.times(ADI_cu12Mult())   // CU1.2：×1.25^(5 个 CBuyable 的 effPcs 总和)
 
 	// —— 第三步：乘方（暂无）——
 
@@ -232,7 +232,7 @@ function ADI_cu12Mult() {
 	if (!ADI_cuHas(1, 2)) return new Decimal(1)
 	let sum = new Decimal(0)
 	for (let i = 1; i <= 5; i++) sum = sum.add(ADI_cbEffPcs(i))
-	return new Decimal(1.1).pow(sum)
+	return new Decimal(1.25).pow(sum)
 }
 function ADI_cu21Mult() { return ADI_cuHas(2, 1) ? ADI_effPcs("a", 24).pow(0.75) : new Decimal(1) }
 function ADI_cu22TBCoefAdd() { return ADI_cuHas(2, 2) ? new Decimal(4) : new Decimal(0) }
@@ -345,7 +345,7 @@ const ADI_CU_COSTS = {
 // CU 描述表
 const ADI_CU_DESCS = {
 	11: "连续点获取 ×(1+连续次数)^2",
-	12: "连续点获取 ×1.1^(所有 CBuyable 的有效购买数总和)",
+	12: "连续点获取 ×1.25^(所有 CBuyable 的有效购买数总和)",
 	13: "连续次数获取 ×A8D有效数量^0.75",
 	14: "TB 第二效果系数 +4",
 	15: "Tickspeed Basecost ÷32",

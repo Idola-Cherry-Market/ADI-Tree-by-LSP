@@ -2199,7 +2199,10 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_cb31TsMultpPAdd().sub(new Decimal(2).times(0.003)).abs().lt(1e-9)) fails.push("CtnB3.1 效果应为 0.003×effPcs");
   if (!sandbox.ADI_cb41CdMult().gt(1)) fails.push("CtnB4.1 效果应为 CD 倍率且 >1");
   if (!sandbox.ADI_cb51IpGainMult().gt(1)) fails.push("CtnB5.1 效果应为 IP gain 且 >1");
-  if (!sandbox.ADI_cu12Mult().gt(1)) fails.push("CU1.2 效果应 >1");
+  let cbEffSum = new Decimal(0);
+  for (let i = 1; i <= 5; i++) cbEffSum = cbEffSum.add(sandbox.ADI_cbEffPcs(i));
+  const cu12Want = new Decimal(1.25).pow(cbEffSum);
+  if (!sandbox.ADI_cu12Mult().sub(cu12Want).abs().div(cu12Want).lt(1e-9)) fails.push("CU1.2 底数应为 1.25，实为 " + sandbox.ADI_cu12Mult().toString());
   if (!sandbox.ADI_cu21Mult().gt(0)) fails.push("CU2.1 效果应 >0");
   if (!sandbox.ADI_cu32IdMult().gt(1)) fails.push("CU3.2 效果应 >1");
   if (!sandbox.ADI_cu42RepPowerAdd().gt(0)) fails.push("CU4.2 效果应 >0");
@@ -2367,6 +2370,7 @@ if (gameLayers.length === 0) {
     const idBase = sandbox.ADI_idCost(1);
     const dbMultBase1 = (p.a.buyables[32] = new Decimal(1), sandbox.ADI_dbMult());
     p.a.buyables[32] = new Decimal(10);
+    const dbCostBase10 = sandbox.ADI_dbCost();
 
     p.cc.activeChallenge = 11;
     if (!sandbox.ADI_cc(1)) fails.push("CC1 进行中判定失败");
@@ -2385,8 +2389,9 @@ if (gameLayers.length === 0) {
     p.cc.activeChallenge = null;
     p.cc.challenges[12] = 1;
     const dbMultDone1 = (p.a.buyables[32] = new Decimal(1), sandbox.ADI_dbMult());
-    if (!dbMultDone1.div(dbMultBase1).sub(new Decimal(4).div(3)).abs().lt(1e-8)) fails.push("CC2B：DBMultpP 应 +1（3→4）");
+    if (!dbMultDone1.sub(dbMultBase1).abs().lt(1e-8)) fails.push("CC2B：DBMultpP 不应再 +1");
     p.a.buyables[32] = new Decimal(10);
+    if (!sandbox.ADI_dbCost().sub(dbCostBase10).sub(10).abs().lt(1e-8)) fails.push("CC2B：DB Basecost 应 +1（10 次价格 +10）");
 
     p.cc.activeChallenge = 13;
     if (!sandbox.ADI_tsEffPcs().sub(tsBase10.div(5)).abs().div(tsBase10).lt(1e-8)) fails.push("CC3C：Tickspeed 效果数量应 ÷5");

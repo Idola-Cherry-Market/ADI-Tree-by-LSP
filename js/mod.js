@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.35",
+	num: "0.2.36",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.36</h3><br>
+	CU1.2 底数 1.1→1.25；CC2B 由 DBMultpP+1 改为 DB Basecost+1
+	<br>
 	<h3>v0.2.35</h3><br>
 	CU2.1 价格降至 100 Continum；CU5.1 价格降至 314 circle
 	<br>
