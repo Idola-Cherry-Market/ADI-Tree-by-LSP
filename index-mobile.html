@@ -1070,31 +1070,16 @@ a {
 	white-space: nowrap;   /* 当前档位会多一个 ✓，别让它折行把按钮撑高 */
 }
 
-/* ER 主页纵向滚动条：内容超出视口时可拖动 */
-.noBackground[style*="min-width: 520px"]::-webkit-scrollbar { width: 8px; }
-.noBackground[style*="min-width: 520px"]::-webkit-scrollbar-thumb {
+/* ER 主页横纵滚动条：按钮保持正常大小，超出视口可拖动 */
+.noBackground[style*="min-width: 860px"]::-webkit-scrollbar { width: 8px; height: 8px; }
+.noBackground[style*="min-width: 860px"]::-webkit-scrollbar-thumb {
 	background: #9a6bb5;
 	border-radius: 4px;
 }
-.noBackground[style*="min-width: 520px"]::-webkit-scrollbar-track { background: transparent; }
-/* ER 主页：6×6 严格矩形 + 4 个 ET 按钮一行 */
-.noBackground[style*="min-width: 520px"] .upgTable { flex-flow: column nowrap; }
-.noBackground[style*="min-width: 520px"] .upgRow { flex-wrap: nowrap !important; }
-.noBackground[style*="min-width: 520px"] .upg {
-	width: 52px !important;
-	height: 52px !important;
-	min-height: 52px !important;
-	margin: 1px !important;
-	padding: 0 !important;
-	font-size: 8px !important;
-}
-.noBackground[style*="min-width: 520px"] .upg h3 { font-size: 9px !important; margin: 0; }
-.noBackground[style*="min-width: 520px"] .buyable {
-	width: 80px !important;
-	height: 80px !important;
-	margin: 2px !important;
-	font-size: 10px !important;
-}
+.noBackground[style*="min-width: 860px"]::-webkit-scrollbar-track { background: transparent; }
+/* ER 主页：6×6 严格矩形，不换行；靠横向滚动查看右侧列 */
+.noBackground[style*="min-width: 860px"] .upgTable { flex-flow: column nowrap; }
+.noBackground[style*="min-width: 860px"] .upgRow { flex-wrap: nowrap !important; }
 
 /* 手机端 E 主页：8 个 TD 按 4 列 × 2 行（仿 AD 的 2×4 布置） */
 @media (max-width: 480px) {
@@ -4780,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.32",
+	num: "0.2.33",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.33</h3><br>
+	EB 效果用 effPcs / 价格用 costPcs；EB1.3 改为时间碎片效果系数×(1+0.05×effPcs)，价格 10^(3×costPcs+2^(costPcs/10))；ER 按钮恢复正常大小
+	<br>
 	<h3>v0.2.32</h3><br>
 	ER 主页加横向滚动条；TD1–TD8 填 Start/Base/Scale/MultpP；新增 EU1.1–2.3 与 EBuyable1.1–1.3
 	<br>
@@ -5276,8 +5264,6 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && ((id >= 11 && id <= 24) || id === 31)) v = v.max(ADI_continuumRealPcs(layer, id))
 	// 时间碎片：Tickspeed 效果 pcs + (lg(10 + Time Shards))^0.85
 	if (layer === "a" && id === 31) v = v.add(ADI_tsShardEffPcs())
-	// EB1.3：免费 Tickspeed 升级数 ×(1+0.1×pcs)（免费 Ts 来源占位为 0）
-	if (layer === "a" && id === 31) v = v.add(ADI_freeTsUpgrades().times(ADI_eb13FreeTsMult()))
 	// EU2.3：Inf Buyable 效果 pcs + (lg(100+EP))^0.75
 	if (layer === "inf" && id >= 11 && id <= 13) v = v.add(ADI_eu23InfBuyablePcsAdd())
 	// CC1 奖励：AD 按前一种维度数量获得额外 effPcs（价格公式同 AM，此方式 costpcs×5）
@@ -9167,14 +9153,16 @@ function ADI_tsShardEffPcs() {
 	let v = new Decimal(10).add(ADI_timeShards())
 	// —— 第二步：乘除 ——
 	v = v.log10()
-	// —— 第三步：乘方 ——
-	v = v.pow(0.85)
+	// —— 第三步：乘方（EB1.3 再乘时间碎片效果系数）——
+	v = v.pow(0.85).times(ADI_eb13ShardMult())
 	return v
 }
 
 // ---- 永恒升级 EU / 永恒购买项 EB（YG 2026-12-03）----
 function ADI_euHas(id) { return hasUpgrade("e", id) }
-function ADI_ebPcs(i) { return ADI_pcs("e", 30 + i) }
+// EB 效果用 effPcs，价格用 costPcs（YG 2026-12-03）
+function ADI_ebPcs(i) { return ADI_effPcs("e", 30 + i) }
+function ADI_ebCostPcs(i) { return ADI_pricePcs("e", 30 + i) }
 // EU1.1：IDMult × 当前 EP
 function ADI_eu11IdMult() { return ADI_euHas(11) ? ADI_eternityPoints() : new Decimal(1) }
 // EU1.2：EP gain × 永恒次数
@@ -9196,9 +9184,14 @@ function ADI_eu23InfBuyablePcsAdd() {
 function ADI_eb11EpGainMult() { return new Decimal(3).pow(ADI_ebPcs(1).pow(0.9)) }
 // EB1.2：IPB1.3 的底数 + 0.05×pcs^0.5
 function ADI_eb12BaseAdd() { return new Decimal(0.05).times(ADI_ebPcs(2).pow(0.5)) }
-// EB1.3：免费 Tickspeed 升级数 ×(1+0.1×pcs)（免费 Ts 来源占位 = 0，待 YG 给定）
-function ADI_eb13FreeTsMult() { return ADI_ebPcs(3).times(0.1).add(1) }
-function ADI_freeTsUpgrades() { return new Decimal(0) }
+// EB1.3：Time Shards 的效果系数 ×(1+0.05×effPcs)
+function ADI_eb13ShardMult() { return ADI_ebPcs(3).times(0.05).add(1) }
+// EB 价格（一律用 costPcs）
+function ADI_eb11Cost() { return new Decimal(32).pow(ADI_ebCostPcs(1)) }
+function ADI_eb12Cost() { return new Decimal(10).pow(ADI_ebCostPcs(2).pow(2)) }
+function ADI_eb13Cost() {
+	return new Decimal(10).pow(ADI_ebCostPcs(3).times(3).add(new Decimal(2).pow(ADI_ebCostPcs(3).div(10))))
+}
 
 // EP gain = 9^(lg(IP)/300)
 function ADI_eternityGain() {
@@ -9509,9 +9502,10 @@ function ADI_ui_text_e() {
 			"EU1.1 IDMult×当前EP（5EP）；EU1.2 EPgain×永恒次数（300EP）",
 			"EU1.3 可用IP买A8D，pcs倍率1（1e14EP）；EU2.1 次数获取×lg(100+无限次数)（32768EP）",
 			"EU2.2 TD倍率×游玩时间(h)×永恒次数（1e8EP）；EU2.3 Inf Buyable pcs+(lg(100+EP))^0.75（1e25EP）",
-			"EBuyable1.1 EPgain×3^(pcs^0.9)，花EP 32^pcs",
-			"EBuyable1.2 IPB1.3底数+0.05×pcs^0.5，花EP 10^(pcs²)",
-			"EBuyable1.3 免费Ts升级×(1+0.1×pcs)，花EP 10^(5×pcs+2^(pcs/5))",
+			"EBuyable1.1 EPgain×3^(effPcs^0.9)，花EP 32^costPcs",
+			"EBuyable1.2 IPB1.3底数+0.05×effPcs^0.5，花EP 10^(costPcs²)",
+			"EBuyable1.3 Time Shards效果系数×(1+0.05×effPcs)，花EP 10^(3×costPcs+2^(costPcs/10))",
+			"注：EB 效果用 effPcs，价格用 costPcs",
 			"ER 主页 6×6 永恒研究表与永恒定理 ET：参数待定",
 		].join("\n") + '</pre></div>'
 }
@@ -11051,12 +11045,9 @@ function ADI_eUpgrades() {
 
 // 永恒购买项 EB（YG 2026-12-03）：花 EP，价格随购买数增长
 const ADI_EB_INFO = {
-	31: { title: "EBuyable1.1", desc: "EP gain ×3^(pcs^0.9)",
-	      cost() { return new Decimal(32).pow(ADI_ebPcs(1)) } },
-	32: { title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×pcs^0.5",
-	      cost() { return new Decimal(10).pow(ADI_ebPcs(2).pow(2)) } },
-	33: { title: "EBuyable1.3", desc: "免费 Ts 升级 ×(1+0.1×pcs)",
-	      cost() { return new Decimal(10).pow(ADI_ebPcs(3).times(5).add(new Decimal(2).pow(ADI_ebPcs(3).div(5)))) } },
+	31: { title: "EBuyable1.1", desc: "EP gain ×3^(effPcs^0.9)", cost() { return ADI_eb11Cost() } },
+	32: { title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×effPcs^0.5", cost() { return ADI_eb12Cost() } },
+	33: { title: "EBuyable1.3", desc: "Time Shards 效果系数 ×(1+0.05×effPcs)", cost() { return ADI_eb13Cost() } },
 }
 function ADI_eBuyables() {
 	const out = {}
@@ -11200,7 +11191,6 @@ function ADI_erResearchUpgrades() {
 			out[id] = {
 				title: "ER" + i + "." + j,
 				description: "永恒定理 / 效果待定",
-				fullDisplay() { return "ER" + i + "." + j + "<br>待定" },
 				cost: new Decimal("1e999"),
 				canAfford: false,
 				unlocked() { return true },
@@ -11255,7 +11245,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 			"主页": {
 				style: isER ? {
 					"max-height": "calc(100vh - 150px)",
-					"min-width": "520px",
+					"min-width": "860px",
 					"overflow-x": "auto",
 					"overflow-y": "auto",
 					"-webkit-overflow-scrolling": "touch",

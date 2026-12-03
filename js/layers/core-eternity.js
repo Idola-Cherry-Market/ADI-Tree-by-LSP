@@ -82,14 +82,16 @@ function ADI_tsShardEffPcs() {
 	let v = new Decimal(10).add(ADI_timeShards())
 	// —— 第二步：乘除 ——
 	v = v.log10()
-	// —— 第三步：乘方 ——
-	v = v.pow(0.85)
+	// —— 第三步：乘方（EB1.3 再乘时间碎片效果系数）——
+	v = v.pow(0.85).times(ADI_eb13ShardMult())
 	return v
 }
 
 // ---- 永恒升级 EU / 永恒购买项 EB（YG 2026-12-03）----
 function ADI_euHas(id) { return hasUpgrade("e", id) }
-function ADI_ebPcs(i) { return ADI_pcs("e", 30 + i) }
+// EB 效果用 effPcs，价格用 costPcs（YG 2026-12-03）
+function ADI_ebPcs(i) { return ADI_effPcs("e", 30 + i) }
+function ADI_ebCostPcs(i) { return ADI_pricePcs("e", 30 + i) }
 // EU1.1：IDMult × 当前 EP
 function ADI_eu11IdMult() { return ADI_euHas(11) ? ADI_eternityPoints() : new Decimal(1) }
 // EU1.2：EP gain × 永恒次数
@@ -111,9 +113,14 @@ function ADI_eu23InfBuyablePcsAdd() {
 function ADI_eb11EpGainMult() { return new Decimal(3).pow(ADI_ebPcs(1).pow(0.9)) }
 // EB1.2：IPB1.3 的底数 + 0.05×pcs^0.5
 function ADI_eb12BaseAdd() { return new Decimal(0.05).times(ADI_ebPcs(2).pow(0.5)) }
-// EB1.3：免费 Tickspeed 升级数 ×(1+0.1×pcs)（免费 Ts 来源占位 = 0，待 YG 给定）
-function ADI_eb13FreeTsMult() { return ADI_ebPcs(3).times(0.1).add(1) }
-function ADI_freeTsUpgrades() { return new Decimal(0) }
+// EB1.3：Time Shards 的效果系数 ×(1+0.05×effPcs)
+function ADI_eb13ShardMult() { return ADI_ebPcs(3).times(0.05).add(1) }
+// EB 价格（一律用 costPcs）
+function ADI_eb11Cost() { return new Decimal(32).pow(ADI_ebCostPcs(1)) }
+function ADI_eb12Cost() { return new Decimal(10).pow(ADI_ebCostPcs(2).pow(2)) }
+function ADI_eb13Cost() {
+	return new Decimal(10).pow(ADI_ebCostPcs(3).times(3).add(new Decimal(2).pow(ADI_ebCostPcs(3).div(10))))
+}
 
 // EP gain = 9^(lg(IP)/300)
 function ADI_eternityGain() {

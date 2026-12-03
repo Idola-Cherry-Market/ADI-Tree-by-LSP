@@ -32,12 +32,9 @@ function ADI_eUpgrades() {
 
 // 永恒购买项 EB（YG 2026-12-03）：花 EP，价格随购买数增长
 const ADI_EB_INFO = {
-	31: { title: "EBuyable1.1", desc: "EP gain ×3^(pcs^0.9)",
-	      cost() { return new Decimal(32).pow(ADI_ebPcs(1)) } },
-	32: { title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×pcs^0.5",
-	      cost() { return new Decimal(10).pow(ADI_ebPcs(2).pow(2)) } },
-	33: { title: "EBuyable1.3", desc: "免费 Ts 升级 ×(1+0.1×pcs)",
-	      cost() { return new Decimal(10).pow(ADI_ebPcs(3).times(5).add(new Decimal(2).pow(ADI_ebPcs(3).div(5)))) } },
+	31: { title: "EBuyable1.1", desc: "EP gain ×3^(effPcs^0.9)", cost() { return ADI_eb11Cost() } },
+	32: { title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×effPcs^0.5", cost() { return ADI_eb12Cost() } },
+	33: { title: "EBuyable1.3", desc: "Time Shards 效果系数 ×(1+0.05×effPcs)", cost() { return ADI_eb13Cost() } },
 }
 function ADI_eBuyables() {
 	const out = {}
@@ -181,7 +178,6 @@ function ADI_erResearchUpgrades() {
 			out[id] = {
 				title: "ER" + i + "." + j,
 				description: "永恒定理 / 效果待定",
-				fullDisplay() { return "ER" + i + "." + j + "<br>待定" },
 				cost: new Decimal("1e999"),
 				canAfford: false,
 				unlocked() { return true },
@@ -236,7 +232,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 			"主页": {
 				style: isER ? {
 					"max-height": "calc(100vh - 150px)",
-					"min-width": "520px",
+					"min-width": "860px",
 					"overflow-x": "auto",
 					"overflow-y": "auto",
 					"-webkit-overflow-scrolling": "touch",
