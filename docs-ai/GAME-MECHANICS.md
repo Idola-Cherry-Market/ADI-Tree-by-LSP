@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.48）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.49）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -86,21 +86,21 @@
 
   | 项 | 效果 | 价格（costpcs = 价格购买数） |
   |---|---|---|
-  | CtnB1.1 | 所有 CD 的 MultpP `+0.25×effPcs` | `100^(costpcs²)` |
+  | CtnB1.1 | 所有 CD 的 MultpP `+0.25×effPcs^0.5` | `100^(costpcs^1.25)` |
   | CU1.1 | 连续点获取 `×(1+0.2×连续次数)^4` | 100 CP |
-  | CU1.2 | 连续点获取 `×1.25^(5个CBuyable的effPcs总和 + 4个CD的effPcs总和)` | 1e6 CP |
+  | CU1.2 | 连续点获取 `×1.2^(5个CBuyable的effPcs总和 + 4个CD的effPcs总和)` | 1e6 CP |
   | CtnB2.1 | ADMult `×(lg(20+Continum))^effPcs` | `10^costpcs × 5^((costpcs/4)²)` |
   | CU2.1 | 连续次数获取 `×A8DeffPcs^0.75` | 100 Continum |
-  | CU2.2 | TB 第二效果系数 `+4` | 1e16 Continum |
+  | CU2.2 | TB 第二效果系数 `+4` | 1e24 Continum |
   | CtnB3.1 | Tickspeed MultpP `+0.003×effPcs` | `125^(costpcs^1.25)` |
   | CU3.1 | Tickspeed Basecost `÷32` | 141 Square |
-  | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.05×星系)` | 1.414e14 Square |
+  | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.05×星系)` | 1.414e21 Square |
   | CtnB4.1 | 所有 CD 倍率 `= [lg(100+CP) × ∏lg(100+resᵢ)] ^(0.5×effPcs)`（与 5.1 交换） | `1e4^costpcs × 343^(costpcs^1.5)` |
   | CU4.1 | ADcost 最终值 `^0.98` | 271 exponent |
-  | CU4.2 | 复制能力 `+(lg(100+Exponent))^0.75` | 2.718e28 exponent |
-  | CtnB5.1 | IP gain `×Exponent^(0.2×effPcs)`（与 4.1 交换） | `125^costpcs × 16^(costpcs^1.5)` |
+  | CU4.2 | 复制能力 `+(lg(100+Exponent))^0.75` | 2.718e42 exponent |
+  | CtnB5.1 | IP gain `×Exponent^(0.3×effPcs^0.5)`（与 4.1 交换） | `125^costpcs × 36^(costpcs^1.5)` |
   | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.6` | 314 circle |
-  | CU5.2 | 星系第二效果底数 `+0.002` | 1e30 circle |
+  | CU5.2 | 星系第二效果底数 `+0.002` | 1e45 circle |
 
   - 其中 `effPcs` 均未买 CBuyable 时中性（CtnB1.1 加值 0、CtnB2.1/5.1 倍率 1）；CU5.1 的指数改在 CP gain 的 `a8^0.5 → a8^0.6`；CtnB2.1 的 `lg` = log10（YG 明确）。
 - **4 个连续维度 CD1–CD4**（互相独立，不链式、不参与 CP gain，都花 CP 买）：
@@ -121,7 +121,7 @@
 - **完成计数**（YG 2026-12-03）：每个完成的 CC 视为 **1 个普通挑战完成数**，计入 `ADI_normalDone()`（C1B 的 `Startcost ÷4^完成数`、IU2.2 的 `2^完成数`）；普通挑战页显示改为 `已完成 N / 18（普通13+CC5）`。
 - **CC1**：挑战中 A1D–A8D 的**效果购买数 ^0.6**（`ADI_effPcs()` 乘方步，位于 Nerf2.1 之后）；价格与扣费完全走原口径，不再消耗前一种维度。奖励：解锁 AD/Ts 的 Continuum 开关；AD 按前一种维度数量获得额外 effPcs，用同一套价格曲线反解、此方式 `costpcs×5`（实现 `ADI_cc1PrevDimPcs()`）。两者的价格曲线拟合与解按 tick 缓存（`ADI_CURVE_CACHE`，`updateTemp()` 每帧清空），避免解锁后每帧重复算 3 次完整价格曲线。
 - **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一走 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：DB 不重置任何东西（`ADI_doDBReset()` 早退）；每个 DB 的基础倍率 +1（3→4，`ADI_dbMult()` 中 `ADI_ccDone(2)`）。DB 价格不受 CC2 影响。
-- **CC3**：挑战中 `Tickspeed 效果数量 ÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：TB 不重置任何东西；TB 第二效果指数 `0.75 → 0.90`。
+- **CC3**：挑战中 `Tickspeed 效果数量 ÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：TB 不重置任何东西；TB 第二效果指数 `0.75 → 0.80`。
 - **CC4**：挑战中星系有效数量 `(G × lg(10+CP))^0.25`（`ADI_effPcs("a",33)` 乘除段）。奖励：星系不重置任何东西；Ctn 保留级别提高到 I(6)（`ADI_keepLevel("ctn")`）；连续维度产量 `× Tickspeed效果数量^(1 + 星系×0.05)`（`ADI_cdProduce()`）。
 - **CC5**：挑战中「计算加成时」的复制品数量 `^0.2`（`ADI_cc5RepAmt()`，用于 `ADI_repMult()` 与 IC7C 的 8 处 ADMult），IPB1.1–1.3 效果数量 `÷5`。奖励：QoL 自动购买 IPB 与复制品两个升级（id 15/16，clickable 201/202）；ID Basecost `^0.9`（永久）。
 
