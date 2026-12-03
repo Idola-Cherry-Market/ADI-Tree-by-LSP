@@ -257,6 +257,7 @@ function ADI_nerf11TsMult() {
 //   所以 C1B(÷4^完成数) / C5B(×0.95) / Nerf1.1(×(5×2^n)^NG点, ×3^NG点) 都被包进乘方里。
 //   未达成 NG2 → 原样返回（价格与原来完全一致）。
 // Nerf2.3（YG 2026-12-02 调整）：**AD / Tickspeed / A0D 的最终倍率 ^(1 / (1 + 0.04×NG点数))**（NG2 里程碑解锁）。
+// Nerf2.4（YG 2026-12-03）：**所有 ID 的 MultpP ÷2.5**（NG2 里程碑解锁）。
 const ADI_NERF22_START_MULT = new Decimal(5)
 const ADI_NERF22_START_EXP = new Decimal(1.25)
 const ADI_NERF22_BASE_MULT = new Decimal(49)
@@ -286,6 +287,11 @@ function ADI_nerf22Base(base) {
 function ADI_nerf23Exp() {
 	if (!ADI_ngMilestone2()) return new Decimal(1)
 	return new Decimal(1).div(new Decimal(1).add(new Decimal(0.04).times(ADI_ngPoints())))
+}
+
+// Nerf2.4（YG 2026-12-03）：所有 ID 的 MultpP ÷2.5（NG2 里程碑解锁）；未解锁返回原值
+function ADI_nerf24IdMultpP(multpP) {
+	return ADI_ngMilestone2() ? new Decimal(multpP).div(2.5) : new Decimal(multpP)
 }
 
 const ADI_INF_IPGainBase = new Decimal(300)      // 分母底数

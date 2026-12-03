@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.49",
+	num: "0.2.50",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.50</h3><br>
+	CU4.2 效果 ×0.01；TD 购买改花 EP；新增 Nerf2.4（ID MultpP÷2.5）；无限层说明列出各 ID 原 MultpP
+	<br>
 	<h3>v0.2.49</h3><br>
 	CC3B +0.15→+0.05；CU2.2–5.2 价格指数×1.5；CtnB1.1/5.1 效果与价格调整；CU1.2 底数 1.25→1.2
 	<br>
@@ -6097,6 +6100,7 @@ function ADI_nerf11TsMult() {
 //   所以 C1B(÷4^完成数) / C5B(×0.95) / Nerf1.1(×(5×2^n)^NG点, ×3^NG点) 都被包进乘方里。
 //   未达成 NG2 → 原样返回（价格与原来完全一致）。
 // Nerf2.3（YG 2026-12-02 调整）：**AD / Tickspeed / A0D 的最终倍率 ^(1 / (1 + 0.04×NG点数))**（NG2 里程碑解锁）。
+// Nerf2.4（YG 2026-12-03）：**所有 ID 的 MultpP ÷2.5**（NG2 里程碑解锁）。
 const ADI_NERF22_START_MULT = new Decimal(5)
 const ADI_NERF22_START_EXP = new Decimal(1.25)
 const ADI_NERF22_BASE_MULT = new Decimal(49)
@@ -6126,6 +6130,11 @@ function ADI_nerf22Base(base) {
 function ADI_nerf23Exp() {
 	if (!ADI_ngMilestone2()) return new Decimal(1)
 	return new Decimal(1).div(new Decimal(1).add(new Decimal(0.04).times(ADI_ngPoints())))
+}
+
+// Nerf2.4（YG 2026-12-03）：所有 ID 的 MultpP ÷2.5（NG2 里程碑解锁）；未解锁返回原值
+function ADI_nerf24IdMultpP(multpP) {
+	return ADI_ngMilestone2() ? new Decimal(multpP).div(2.5) : new Decimal(multpP)
 }
 
 const ADI_INF_IPGainBase = new Decimal(300)      // 分母底数
@@ -7836,7 +7845,7 @@ function ADI_cu32IdMult() {
 	return ADI_tsEffPcs().pow(new Decimal(0.5).add(g.times(0.05)))
 }
 function ADI_cu41AdCostPow() { return ADI_cuHas(4, 1) ? new Decimal(0.98) : new Decimal(1) }
-function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cdRes(3).add(100).log10().pow(0.75) : new Decimal(0) }
+function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cdRes(3).add(100).log10().pow(0.75).times(0.01) : new Decimal(0) }
 function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.6) : new Decimal(0.5) }
 function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.002) : new Decimal(0) }
 
@@ -7944,7 +7953,7 @@ const ADI_CU_DESCS = {
 	15: "Tickspeed Basecost ÷32",
 	16: "IDMult ×(Tickspeed有效数量)^(0.5+0.05×星系)",
 	17: "ADcost 最终值 ^0.98",
-	18: "复制能力 +(lg(100+Exponent))^0.75",
+	18: "复制能力 +0.01×(lg(100+Exponent))^0.75",
 	19: "CP 公式中 A8D 的指数 0.5→0.6",
 	20: "星系第二效果的底数 +0.002",
 }
@@ -8318,7 +8327,7 @@ function ADI_ID1mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id1EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID1_MultpP.pow(id1EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID1_MultpP).pow(id1EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -8354,7 +8363,7 @@ function ADI_ID2mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id2EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID2_MultpP.pow(id2EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID2_MultpP).pow(id2EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -8390,7 +8399,7 @@ function ADI_ID3mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id3EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID3_MultpP.pow(id3EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID3_MultpP).pow(id3EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -8426,7 +8435,7 @@ function ADI_ID4mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id4EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID4_MultpP.pow(id4EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID4_MultpP).pow(id4EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -8462,7 +8471,7 @@ function ADI_ID5mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id5EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID5_MultpP.pow(id5EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID5_MultpP).pow(id5EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -8498,7 +8507,7 @@ function ADI_ID6mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id6EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID6_MultpP.pow(id6EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID6_MultpP).pow(id6EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -8534,7 +8543,7 @@ function ADI_ID7mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id7EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID7_MultpP.pow(id7EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID7_MultpP).pow(id7EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -8570,7 +8579,7 @@ function ADI_ID8mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id8EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID8_MultpP.pow(id8EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID8_MultpP).pow(id8EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -9085,7 +9094,7 @@ function ADI_repInterval() {
 // 复制能力 = 1 + pcs/100
 function ADI_repPower() {
 	// —— 第一步：加减 ——
-	const v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).div(100)).add(ADI_cu42RepPowerAdd())   // CU4.2：+(lg(100+Exponent))^0.75
+	const v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).div(100)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.01×(lg(100+Exponent))^0.75
 
 	// —— 第二步：乘除 ——
 	// 暂无
@@ -9199,7 +9208,7 @@ function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdPro
 // TD 倍率 = MultpP × EU2.2 / 产量 = 数量 × 倍率
 function ADI_tdMult(i) { return ADI_TD_INFO[i - 1].multpP.times(ADI_eu22TdMult()) }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
-// TD 价格 = Start × Base^pricePcs × Scale^((pricePcs/7)^2)，花时间碎片
+// TD 价格 = Start × Base^pricePcs × Scale^((pricePcs/7)^2)，花 EP（YG 2026-12-03）
 function ADI_tdCost(i) {
 	const info = ADI_TD_INFO[i - 1]
 	const pricePcs = ADI_pricePcs("e", ADI_tdBuyableId(i))
@@ -9518,7 +9527,7 @@ function ADI_ui_text_ctn() {
 			"　CU1.1 CP×(1+0.2×次数)^4（100 CP）；CU1.2 CP×1.2^(ΣCBuyable effPcs + ΣCD effPcs)（1e6 CP）",
 			"　CU2.1 次数×A8D effPcs^0.75（100 Continum）；CU2.2 TB效果2系数+4（1e24 Continum）",
 			"　CU3.1 TsBase÷32（141 Square）；CU3.2 IDMult×TsEffPcs^(0.5+0.05星系)（1.414e21 Square）",
-			"　CU4.1 ADcost^0.98（271 exponent）；CU4.2 复制能力+(lg(100+Exponent))^0.75（2.718e42 exponent）",
+			"　CU4.1 ADcost^0.98（271 exponent）；CU4.2 复制能力+0.01×(lg(100+Exponent))^0.75（2.718e42 exponent）",
 			"　CU5.1 CP公式A8D指数0.5→0.6（314 circle）；CU5.2 星系效果2底数+0.002（1e45 circle）",
 			"注：pricePcs = 价格购买数（所有 CBuyable 价格均用此口径）",
 			"",
@@ -9565,7 +9574,7 @@ function ADI_ui_text_e() {
 			"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示",
 			"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清",
 			"时间碎片：Tickspeed 效果 pcs + (lg(10+碎片))^0.85",
-			"时间维度 TD1–TD8：链式生产 TD8→…→TD1→碎片；价格 = Start×Base^pcs×Scale^((pcs/7)^2)",
+			"时间维度 TD1–TD8：链式生产 TD8→…→TD1→碎片；价格 = Start×Base^pcs×Scale^((pcs/7)^2) EP",
 			"　T1D 10/5/2/M3　T2D 32/16/5/M4　T3D 500/125/20/M5　T4D 1e4/2.7e3/128/M6",
 			"　T5D 1e7/1e4/1000/M7　T6D 1e12/1e10/1e5/M8　T7D 1e25/1e15/1e7/M9　T8D 1e50/1e20/1e10/M10",
 			"EU1.1 IDMult×当前EP（5EP）；EU1.2 EPgain×永恒次数（300EP）",
@@ -9763,6 +9772,7 @@ function ADI_ui_text_inf() {
 			"ID3 1e16 / 1e6 / 30　ID4 1e25 / 1e8 / 100",
 			"ID5 1e40 / 3e12 / 400　ID6 1e100 / 1e16 / 2.5e3",
 			"ID7 1e150 / 1e24 / 4e4　ID8 1e240 / 1e30 / 1e6",
+			"各 ID 原本 MultpP（Nerf2.4 前）：15 / 20 / 25 / 30 / 35 / 40 / 45 / 50（NG2 后 ÷2.5）",
 			"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)",
 			"IDmult = MultpP^effPcs × RepMult × PU0.1 × IC1B",
 			"产量 = amt × IDmult；ID8 → … → ID1 → Infinity Power",
@@ -11186,11 +11196,11 @@ addLayer("e", {
 				title: "第" + i + "时间维度",
 				tooltip: function () { return "有效购买数：" + format(ADI_effPcs("e", ADI_tdBuyableId(i))) },
 				cost: function () { return ADI_tdCost(i) },
-				canAfford: function () { return ADI_timeShards().gte(ADI_tdCost(i)) },
+				canAfford: function () { return ADI_eternityPoints().gte(ADI_tdCost(i)) },
 				buy: function () {
 					const cost = ADI_tdCost(i)
-					if (ADI_timeShards().lt(cost)) return
-					player.e.shards = ADI_timeShards().sub(cost)
+					if (ADI_eternityPoints().lt(cost)) return
+					player.e.points = ADI_eternityPoints().sub(cost)
 					addBuyables("e", ADI_tdBuyableId(i), new Decimal(1))
 					updateBuyableTemp("e")
 				},
@@ -11202,7 +11212,7 @@ addLayer("e", {
 					return "数量 " + format(ADI_tdAmt(i)) +
 						"\n倍率 ×" + format(ADI_tdMult(i)) +
 						"\n产量 " + format(ADI_tdProd(i)) + "/s" +
-						"\n价格 " + format(ADI_tdCost(i)) + " 碎片"
+						"\n价格 " + format(ADI_tdCost(i)) + " EP"
 				},
 			}
 		}

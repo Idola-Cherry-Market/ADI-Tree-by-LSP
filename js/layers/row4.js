@@ -104,11 +104,11 @@ addLayer("e", {
 				title: "第" + i + "时间维度",
 				tooltip: function () { return "有效购买数：" + format(ADI_effPcs("e", ADI_tdBuyableId(i))) },
 				cost: function () { return ADI_tdCost(i) },
-				canAfford: function () { return ADI_timeShards().gte(ADI_tdCost(i)) },
+				canAfford: function () { return ADI_eternityPoints().gte(ADI_tdCost(i)) },
 				buy: function () {
 					const cost = ADI_tdCost(i)
-					if (ADI_timeShards().lt(cost)) return
-					player.e.shards = ADI_timeShards().sub(cost)
+					if (ADI_eternityPoints().lt(cost)) return
+					player.e.points = ADI_eternityPoints().sub(cost)
 					addBuyables("e", ADI_tdBuyableId(i), new Decimal(1))
 					updateBuyableTemp("e")
 				},
@@ -120,7 +120,7 @@ addLayer("e", {
 					return "数量 " + format(ADI_tdAmt(i)) +
 						"\n倍率 ×" + format(ADI_tdMult(i)) +
 						"\n产量 " + format(ADI_tdProd(i)) + "/s" +
-						"\n价格 " + format(ADI_tdCost(i)) + " 碎片"
+						"\n价格 " + format(ADI_tdCost(i)) + " EP"
 				},
 			}
 		}

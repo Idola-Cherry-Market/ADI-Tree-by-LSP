@@ -125,7 +125,7 @@ function ADI_ID1mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id1EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID1_MultpP.pow(id1EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID1_MultpP).pow(id1EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -161,7 +161,7 @@ function ADI_ID2mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id2EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID2_MultpP.pow(id2EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID2_MultpP).pow(id2EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -197,7 +197,7 @@ function ADI_ID3mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id3EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID3_MultpP.pow(id3EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID3_MultpP).pow(id3EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -233,7 +233,7 @@ function ADI_ID4mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id4EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID4_MultpP.pow(id4EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID4_MultpP).pow(id4EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -269,7 +269,7 @@ function ADI_ID5mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id5EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID5_MultpP.pow(id5EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID5_MultpP).pow(id5EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -305,7 +305,7 @@ function ADI_ID6mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id6EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID6_MultpP.pow(id6EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID6_MultpP).pow(id6EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -341,7 +341,7 @@ function ADI_ID7mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id7EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID7_MultpP.pow(id7EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID7_MultpP).pow(id7EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -377,7 +377,7 @@ function ADI_ID8mult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（MultpP^id8EffPcs 是「来源倍率的幂」→ 归乘除）——
-	v = v.times(ADI_ID8_MultpP.pow(id8EffPcs))
+	v = v.times(ADI_nerf24IdMultpP(ADI_ID8_MultpP).pow(id8EffPcs))
 
 	// —— 第三步：乘方（暂无）——
 

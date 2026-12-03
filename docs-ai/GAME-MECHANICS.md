@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.49）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.50）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -66,6 +66,7 @@
   - Nerf2.1（NG2 里程碑解锁）：**所有 buyable** 的效果购买数 `effPcs ÷ (1 + 0.025×NG点)`、价格购买数 `pricePcs × (1 + 0.025×NG点)`。实现在 `ADI_effPcs` / `ADI_pricePcs` 的乘除段，对所有层通用。
   - Nerf2.2（NG2 里程碑解锁）：**21 项**（AD A1D–A8D / ID ID1–ID8 / CD CD1–CD4 / Tickspeed）的 `Startcost' = (Startcost × 5)^1.25`、`Basecost' = (Basecost × 49)^1.1`；DB / TB / G 不受影响。**挑战因子 / Nerf1.1 先进乘方**：C1B `÷4^完成数`、C5B `×0.95`、Nerf1.1 的 `(5×2^序号)^NG点` / `3^NG点` 都算在变换前的 Startcost / Basecost 里。实现：`ADI_nerf22Start()` / `ADI_nerf22Base()`（core-ng.js），加减段用 Startcost、乘除段底数用 Basecost。
   - Nerf2.3（NG2 里程碑解锁）：**AD / Tickspeed / A0D 的最终倍率 `^ (1 / (1 + 0.04×NG点数))`**（NG2 时 `^1/1.08`，NG3 时 `^1/1.12`……）。实现：`ADI_nerf23Exp()`（core-ng.js）；AD 在 `ADI_dimMult(i)` 分发层统一乘方（IC4C/IC4B 之后），Ts 在 `ADI_tsMult()` 乘方步，A0D 在 `ADI_a0Mult()` 末尾（^0.5 / IC4B ^1.05 之后）。
+  - Nerf2.4（YG 2026-12-03，NG2 里程碑解锁）：**所有 ID 的 MultpP `÷2.5`**（15→6、20→8、…、50→20）。实现：`ADI_nerf24IdMultpP()`（core-ng.js），8 个 `ADI_IDnmult()` 的底数统一走它。
 
 ## 3.1 连续 `ctn`（重置链 AD/Tkspd — DS — Ctn — DB — TB — G — I）
 
@@ -97,7 +98,7 @@
   | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.05×星系)` | 1.414e21 Square |
   | CtnB4.1 | 所有 CD 倍率 `= [lg(100+CP) × ∏lg(100+resᵢ)] ^(0.5×effPcs)`（与 5.1 交换） | `1e4^costpcs × 343^(costpcs^1.5)` |
   | CU4.1 | ADcost 最终值 `^0.98` | 271 exponent |
-  | CU4.2 | 复制能力 `+(lg(100+Exponent))^0.75` | 2.718e42 exponent |
+  | CU4.2 | 复制能力 `+0.01×(lg(100+Exponent))^0.75` | 2.718e42 exponent |
   | CtnB5.1 | IP gain `×Exponent^(0.3×effPcs^0.5)`（与 4.1 交换） | `125^costpcs × 36^(costpcs^1.5)` |
   | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.6` | 314 circle |
   | CU5.2 | 星系第二效果底数 `+0.002` | 1e45 circle |
@@ -133,7 +134,7 @@
 - **资源**：永恒点 EP（`player.e.points`）；时间碎片 TS（`player.e.shards`）；永恒定理 ET（`player.er.points`，来源待定）。
 - **EP gain** = `9^(lg(IP)/300) × EU1.2(永恒次数) × EB1.1(3^(pcs^0.9))`；门槛 `IP ≥ 1e308`。实现在 `core-eternity.js` / `row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：每次 E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
-- **时间维度 TD1–TD8**（E 主页，YG 2026-12-03）：8 个 buyable（id 11–14 / 21–24，2 行×4 列，文本仿 AD）；**链式生产** `TD8→TD7→…→TD1→时间碎片`。价格 = `Start × Base^pricePcs × Scale^((pricePcs/7)^2)` 碎片，倍率 = MultpP × EU2.2，产量 = 数量 × 倍率。
+- **时间维度 TD1–TD8**（E 主页，YG 2026-12-03）：8 个 buyable（id 11–14 / 21–24，2 行×4 列，文本仿 AD）；**链式生产** `TD8→TD7→…→TD1→时间碎片`。价格 = `Start × Base^pricePcs × Scale^((pricePcs/7)^2)` **EP**（YG 2026-12-03），倍率 = MultpP × EU2.2，产量 = 数量 × 倍率。
   | 维度 | Start | Base | Scale | MultpP |
   |---|---:|---:|---:|---:|
   | T1D | 10 | 5 | 2 | 3 |
@@ -172,7 +173,7 @@
 | ID7 | 45 | 1e150 | 1e24 | 4e4 |
 | ID8 | 50 | 1e240 | 1e30 | 1e6 |
 
-- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3 × PU0.1倍率`（PU0.1 对 ID 的两项，见第 4 节；需买 PU0.1）；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对所有开启对应自动化的 ID 生效，跨 NG 保留）；IC6C：Rep 因子改除数；IC8C 不再让 ID 倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^2.5`（IC7C 指数 ÷5 → ^0.5；IC8C 指数 ×0 → 效果归 1；IC8B +0.5）。
+- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3 × PU0.1倍率`（PU0.1 对 ID 的两项，见第 4 节；需买 PU0.1；**MultpP 为上表原值，NG2 起按 Nerf2.4 ÷2.5**）；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对所有开启对应自动化的 ID 生效，跨 NG 保留）；IC6C：Rep 因子改除数；IC8C 不再让 ID 倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^2.5`（IC7C 指数 ÷5 → ^0.5；IC8C 指数 ×0 → 效果归 1；IC8B +0.5）。
 - **IPB**（花 IP，价格用 `costPcs`）：
 
 | 编号 | 效果 | 价格 | 接入点 |
