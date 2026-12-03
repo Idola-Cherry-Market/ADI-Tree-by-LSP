@@ -76,7 +76,8 @@ addLayer("ctn", {
 				["display-text", function () {
 					const color = layers.ctn.color
 					return "你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
-						format(ADI_ctnPoints()) + "</b> 连续点数。"
+						format(ADI_ctnPoints()) + "</b> 连续点数。<br>" +
+						"连续次数：<b>" + format(ADI_ctnTimes()) + "</b>"
 				}],
 				"blank",
 				"prestige-button",

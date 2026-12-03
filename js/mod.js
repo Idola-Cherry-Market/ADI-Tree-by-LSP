@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.24",
+	num: "0.2.25",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.25</h3><br>
+	连续层主页显示连续次数；永恒次数初值改 0；CU1.1 改 ×(1+0.2×连续次数)^4；CtnB4.1/5.1 效果与价格公式互换（消耗资源不变）
+	<br>
 	<h3>v0.2.24</h3><br>
 	修复存档导出/导入：改用与 save() 一致的 UTF-8 安全 base64（中文 tab 名曾导致导出抛 InvalidCharacterError）
 	<br>

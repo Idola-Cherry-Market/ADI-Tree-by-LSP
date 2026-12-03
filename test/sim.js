@@ -2161,7 +2161,7 @@ if (gameLayers.length === 0) {
       !sandbox.ADI_cu41AdCostPow().eq(1)) fails.push("CU 未买时应为中性值");
   p.ctn.upgrades = [11, 12, 13, 14, 15, 17, 19];   // CU1.1/1.2/2.1/2.2/3.1/4.1/5.1
   p.ctn.times = new Decimal(3);
-  if (!sandbox.ADI_cu11Mult().eq(16)) fails.push("CU1.1 应为 (1+3)^2=16");
+  if (!sandbox.ADI_cu11Mult().sub(new Decimal(1).add(new Decimal(3).times(0.2)).pow(4)).abs().lt(1e-8)) fails.push("CU1.1 应为 (1+0.2×3)^4");
   if (!sandbox.ADI_cu51A8Exp().eq(0.6)) fails.push("CU5.1 应把 A8D 指数改 0.6");
   if (!sandbox.ADI_cu41AdCostPow().eq(0.98)) fails.push("CU4.1 应把 ADcost 幂改 0.98");
   if (!sandbox.ADI_cu22TBCoefAdd().eq(4)) fails.push("CU2.2 应给 TB 第二效果系数 +4");
@@ -2174,7 +2174,7 @@ if (gameLayers.length === 0) {
   p.ctn.buyables[21] = new Decimal(1); p.ctn.buyables[22] = new Decimal(1);
   p.ctn.buyables[23] = new Decimal(1); p.ctn.buyables[24] = new Decimal(1); p.ctn.buyables[25] = new Decimal(1);
   const cbWant = [new Decimal(100), new Decimal(10).times(new Decimal(5).pow(new Decimal(0.25).pow(2))),
-    new Decimal(1e5), new Decimal(125).times(16), new Decimal(1e15).times(1000)];
+    new Decimal(1e5), new Decimal(1e15).times(1000), new Decimal(125).times(16)];
   for (let i = 1; i <= 5; i++) {
     if (!sandbox.ADI_cbCost(i).sub(cbWant[i - 1]).abs().div(cbWant[i - 1]).lt(1e-9)) {
       fails.push("CtnB" + i + ".1 二级价格不符：期望 " + cbWant[i - 1].toString() + " 实为 " + sandbox.ADI_cbCost(i).toString());
@@ -2190,8 +2190,8 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_cb11MultpPAdd().gt(0)) fails.push("CtnB1.1 效果应 >0");
   if (!sandbox.ADI_cb21AdMult().gt(1)) fails.push("CtnB2.1 效果应 >1");
   if (!sandbox.ADI_cb31TsMultpPAdd().gt(0)) fails.push("CtnB3.1 效果应 >0");
-  if (!sandbox.ADI_cb41IpGainMult().gt(1)) fails.push("CtnB4.1 效果应 >1");
-  if (!sandbox.ADI_cb51CdMult().gt(1)) fails.push("CtnB5.1 效果应 >1");
+  if (!sandbox.ADI_cb41CdMult().gt(1)) fails.push("CtnB4.1 效果应为 CD 倍率且 >1");
+  if (!sandbox.ADI_cb51IpGainMult().gt(1)) fails.push("CtnB5.1 效果应为 IP gain 且 >1");
   if (!sandbox.ADI_cu12Mult().gt(1)) fails.push("CU1.2 效果应 >1");
   if (!sandbox.ADI_cu21Mult().gt(0)) fails.push("CU2.1 效果应 >0");
   if (!sandbox.ADI_cu32IdMult().gt(1)) fails.push("CU3.2 效果应 >1");
@@ -2234,7 +2234,8 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_eternityGain().sub(new Decimal(9).pow(1.0266666666666666)).abs().div(9).lt(1e-9)) {
     fails.push("EP gain(IP=1e308) 应为 9^(308/300)");
   }
-  // 永恒次数：初值 1、E 重置累加 +1、NG 清回 1
+  // 永恒次数：初值 0、E 重置累加 +1、NG 清回 0
+  if (!sandbox.ADI_eternityTimes().eq(0)) fails.push("永恒次数初值应为 0");
   p.e.times = new Decimal(5);
   p.ctn.points = new Decimal("1e50"); p.ctn.buyables[11] = new Decimal(2);
   p.inf.points = new Decimal("1e50"); p.inf.times = new Decimal(9);
@@ -2251,7 +2252,7 @@ if (gameLayers.length === 0) {
   p.ng.points = new Decimal(3);
   sandbox.ADI_doNGReset();
   if (!sandbox.ADI_ngPoints().eq(3)) fails.push("NG 重置不该清 NG 点");
-  if (!sandbox.ADI_eternityTimes().eq(1)) fails.push("NG 应清永恒次数回初值 1，实为 " + sandbox.ADI_eternityTimes().toString());
+  if (!sandbox.ADI_eternityTimes().eq(0)) fails.push("NG 应清永恒次数回初值 0，实为 " + sandbox.ADI_eternityTimes().toString());
   p.ng.points = new Decimal(0);
   p.ctn.points = new Decimal(0);
   for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }

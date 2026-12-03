@@ -154,7 +154,7 @@ function ADI_cdCost(i) {
 // CD 效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB5.1倍率
 function ADI_cdMult(i) {
 	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd())   // CtnB1.1：MultpP + 0.25×effPcs
-	return base.pow(ADI_effPcs("ctn", ADI_cdBuyableId(i))).times(ADI_cb51CdMult())   // CtnB5.1：所有 CD 产物倍率
+	return base.pow(ADI_effPcs("ctn", ADI_cdBuyableId(i))).times(ADI_cb41CdMult())   // CtnB4.1：所有 CD 产物倍率（与 5.1 交换后）
 }
 
 // CD amt（数量口径）：独立维度没有链式输入，amt = 自己的 effPcs
@@ -227,7 +227,7 @@ function ADI_cbEffPcs(i) { return ADI_effPcs("ctn", ADI_cBuyId(i)) }
 function ADI_cbCostPcs(i) { return ADI_pricePcs("ctn", ADI_cBuyId(i)) }
 
 // ---- 10 个 CU 的效果量（未买则中性值）----
-function ADI_cu11Mult() { return ADI_cuHas(1, 1) ? ADI_ctnTimes().add(1).pow(2) : new Decimal(1) }
+function ADI_cu11Mult() { return ADI_cuHas(1, 1) ? ADI_ctnTimes().times(0.2).add(1).pow(4) : new Decimal(1) }
 function ADI_cu12Mult() {
 	if (!ADI_cuHas(1, 2)) return new Decimal(1)
 	let sum = new Decimal(0)
@@ -254,14 +254,14 @@ function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1)) }
 function ADI_cb21AdMult() { return ADI_cdRes(1).add(20).log10().pow(ADI_cbEffPcs(2)) }
 // CtnB3.1：Tickspeed MultpP + 0.002×effPcs
 function ADI_cb31TsMultpPAdd() { return new Decimal(0.002).times(ADI_cbEffPcs(3)) }
-// CtnB4.1：IP gain ×Exponent^(0.2×effPcs)
-function ADI_cb41IpGainMult() { return ADI_cdRes(3).pow(ADI_cbEffPcs(4).times(0.2)) }
-// CtnB5.1：所有 CD 产物的 lg(100+res) 连乘后 ^(0.25×effPcs)，作为所有 CD 的倍率
-function ADI_cb51CdMult() {
+// CtnB4.1（YG 2026-12-03 与 5.1 交换效果/价格）：所有 CD 产物的 lg(100+res) 连乘后 ^(0.25×effPcs)
+function ADI_cb41CdMult() {
 	let prod = new Decimal(1)
 	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cdRes(i).add(100).log10())
-	return prod.pow(ADI_cbEffPcs(5).times(0.25))
+	return prod.pow(ADI_cbEffPcs(4).times(0.25))
 }
+// CtnB5.1：IP gain ×Exponent^(0.2×effPcs)
+function ADI_cb51IpGainMult() { return ADI_cdRes(3).pow(ADI_cbEffPcs(5).times(0.2)) }
 
 // ---- 5 个 CBuyable 的价格（costpcs = 价格购买数；CtnB5.1 第二项用 pcs = 购买次数）----
 function ADI_cbCost(i) {
@@ -270,8 +270,8 @@ function ADI_cbCost(i) {
 		case 1: return new Decimal(100).pow(cp.pow(2))
 		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))
 		case 3: return new Decimal(1e5).pow(cp)
-		case 4: return new Decimal(125).pow(cp).times(new Decimal(16).pow(cp.pow(2)))
-		case 5: return new Decimal(1e15).pow(cp).times(new Decimal(1000).pow(ADI_pcs("ctn", ADI_cBuyId(5)).pow(2)))
+		case 4: return new Decimal(1e15).pow(cp).times(new Decimal(1000).pow(ADI_pcs("ctn", ADI_cBuyId(4)).pow(2)))
+		case 5: return new Decimal(125).pow(cp).times(new Decimal(16).pow(cp.pow(2)))
 	}
 	return new Decimal("1e999")
 }
@@ -281,8 +281,8 @@ const ADI_CB_SHORT_DESC = {
 	1: "所有CD MultpP +0.25×等级",
 	2: "ADMult ×lg(20+Continum)^等级",
 	3: "Tickspeed MultpP +0.002×等级",
-	4: "IP gain ×Exponent^(0.2×等级)",
-	5: "所有CD倍率 ×∏lg(100+res)^(0.25×等级)",
+	4: "所有CD倍率 ×∏lg(100+res)^(0.25×等级)",
+	5: "IP gain ×Exponent^(0.2×等级)",
 }
 
 // YG 2026-12-02：Ctn 升级 / buyable 显示当前效果。下表返回各 CtnB 效果量的当前值（与接入公式同源）。
@@ -291,8 +291,8 @@ function ADI_cbEffectNow(i) {
 		case 1: return "+" + format(ADI_cb11MultpPAdd()) + " MultpP"
 		case 2: return "×" + format(ADI_cb21AdMult()) + " ADMult"
 		case 3: return "+" + format(ADI_cb31TsMultpPAdd()) + " Ts MultpP"
-		case 4: return "×" + format(ADI_cb41IpGainMult()) + " IP gain"
-		case 5: return "×" + format(ADI_cb51CdMult()) + " CD倍率"
+		case 4: return "×" + format(ADI_cb41CdMult()) + " CD倍率"
+		case 5: return "×" + format(ADI_cb51IpGainMult()) + " IP gain"
 	}
 	return ""
 }

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.24）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.25）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -87,7 +87,7 @@
   | 项 | 效果 | 价格（costpcs = 价格购买数） |
   |---|---|---|
   | CtnB1.1 | 所有 CD 的 MultpP `+0.25×effPcs` | `100^(costpcs²)` |
-  | CU1.1 | 连续点获取 `×(1+连续次数)²` | 100 CP |
+  | CU1.1 | 连续点获取 `×(1+0.2×连续次数)^4` | 100 CP |
   | CU1.2 | 连续点获取 `×1.1^(5个CBuyable的effPcs总和)` | 1e6 CP |
   | CtnB2.1 | ADMult `×(lg(20+Continum))^effPcs` | `10^costpcs × 5^((costpcs/4)²)` |
   | CU2.1 | 连续次数获取 `×A8DeffPcs^0.75` | 500 Continum |
@@ -95,10 +95,10 @@
   | CtnB3.1 | Tickspeed MultpP `+0.002×effPcs` | `(1e5)^costpcs` |
   | CU3.1 | Tickspeed Basecost `÷32` | 141 Square |
   | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.05×星系)` | 1.414e14 Square |
-  | CtnB4.1 | IP gain `×Exponent^(0.2×effPcs)` | `125^costpcs × 16^(costpcs²)` |
+  | CtnB4.1 | 所有 CD 倍率 `=∏lg(100+resᵢ) ^(0.25×effPcs)`（与 5.1 交换） | `(1e15)^costpcs × 1000^(pcs²)` |
   | CU4.1 | ADcost 最终值 `^0.98` | 2718 exponent |
   | CU4.2 | 复制能力 `+(lg(100+Exponent))^0.75` | 2.718e28 exponent |
-  | CtnB5.1 | 所有 CD 倍率 `=∏lg(100+resᵢ) ^(0.25×effPcs)` | `(1e15)^costpcs × 1000^(pcs²)` |
+  | CtnB5.1 | IP gain `×Exponent^(0.2×effPcs)`（与 4.1 交换） | `125^costpcs × 16^(costpcs²)` |
   | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.6` | 1e6 circle |
   | CU5.2 | 星系第二效果底数 `+0.002` | 1e30 circle |
 
@@ -112,7 +112,7 @@
 | CD3 | 自然对数 e | exponent | e | 5000 | 25000 | 36 |
 | CD4 | 圆周率 π | circle | π | 1e7 | 1e7 | 100 |
 
-- **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `(MultpP + CtnB1.1加值)^effPcs × CtnB5.1倍率`；产量 `amt × 效果`，`amt = effPcs`（独立无链式输入）。
+- **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `(MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率`；产量 `amt × 效果`，`amt = effPcs`（独立无链式输入）。
 - **主页**：重置按钮上方只显示「你拥有[X]连续点数。」；下方两行显示 4 个资源名与数量（与按钮列对齐），4 个 CD 横向间隔排列（一行 4 个，字号 12px / 标题 15px）。
 
 ## 3.1.1 连续挑战 CC1–CC5（YG 2026-12-03）
@@ -131,7 +131,7 @@
 - **E 右侧三层（YG 2026-12-02 定）**：`displayRow 3` 的 position 1 / 2 / 3 依次为永恒研究 `er`（ER）、永恒挑战 `ec`（EC）、时间膨胀 `dlt`（Dlt）。均为 `type:"none"` 骨架占位层，NG2 显示；挑战内容、研究、膨胀的公式与效果待 YG 给定。
 - **资源**：永恒点 EP（`player.e.points`）。
 - **EP gain** = `9^(lg(IP)/300)`；门槛 `IP ≥ 1e308`。实现在 `core-eternity.js` / `row4.js`。
-- **永恒次数**（`player.e.times`，初值 1）：每次 E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 1。
+- **永恒次数**（`player.e.times`，初值 0）：每次 E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
 - **升级 / 详细说明**：待 YG 后续给定。
 
 ## 4. 无限 `inf`

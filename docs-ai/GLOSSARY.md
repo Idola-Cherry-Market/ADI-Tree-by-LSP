@@ -47,7 +47,7 @@
 - **Ctn 升级**：5 个 CBuyable（CtnB1.1–5.1，buyable 21–25）+ 10 个 CU（CU1.1/1.2 … 5.1/5.2，upgrade 11–20），价格与效果见 `GAME-MECHANICS.md §3.1`；消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。CBuyable 花对应资源、价格随购买数增长；CU 固定价一次性买断。`effPcs` 口径同通用规则。
 - **连续次数**（Continuous Times / CT）：`player.ctn.times`，初值 1；连续重置时获得（本次 = `1 × CU2.1效果`），保留级别 = Ctn(2)（本层累加，DB 及以上清）。
 - **无限次数**（Infinity Times / IT）：`player.inf.times`，保留级别 = I(6)（I 重置累加、E/NG 清）。
-- **永恒次数**（Eternity Times / ET）：`player.e.times`，初值 1；E 重置 +1（本层累加），保留级别 = E(7)（只有 NG 清回 1）。三种次数的保留级别均与所属层级相同。
+- **永恒次数**（Eternity Times / ET）：`player.e.times`，初值 0；E 重置 +1（本层累加），保留级别 = E(7)（只有 NG 清回 0）。三种次数的保留级别均与所属层级相同。
 
 | 中文名 | 英文名 | 简称 | 层 | 清什么（口径级） | 收益 / 花费 |
 |---|---|---|---|---|---|

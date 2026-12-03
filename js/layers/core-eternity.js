@@ -1,7 +1,7 @@
 /* core-eternity.js —— [20] 永恒 E 层
  *
  * YG 2026-12-02：永恒 Eternity / E 层，重置级别与保留级别都高于 I（框架级别 7）。
- * 资源 = 永恒点 EP（player.e.points）；永恒次数 = player.e.times（初值 1，每次 E 重置 +1）。
+ * 资源 = 永恒点 EP（player.e.points）；永恒次数 = player.e.times（初值 0，每次 E 重置 +1）。
  *   · EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308
  *   · onPrestige 清 I 及以下全部（所有游戏层），保留 NG 侧栏四层；times 本层累加、只有 NG 清
  *   · NG2 显示；升级 / 说明后续 YG 给定
@@ -14,9 +14,9 @@ function ADI_eternityPoints() {
 	return (player && player.e && player.e.points) ? new Decimal(player.e.points) : new Decimal(0)
 }
 
-// 永恒次数（player.e.times，初值 1）：保留级别 E(7)，本层重置累加，只有 NG 清
+// 永恒次数（player.e.times，初值 0）：保留级别 E(7)，本层重置累加，只有 NG 清
 function ADI_eternityTimes() {
-	if (!player.e || player.e.times === undefined) return new Decimal(1)
+	if (!player.e || player.e.times === undefined) return new Decimal(0)
 	return new Decimal(player.e.times)
 }
 
@@ -51,7 +51,7 @@ function ADI_eResetLayers() {
 
 // 引擎原生 onPrestige：清 I 及以下全部；EP 入账由引擎 addPoints 负责。
 function ADI_onEternityPrestige() {
-	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 1）
+	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 0）
 	const oldTimes = ADI_eternityTimes()
 	const timesGain = ADI_eternityTimesGain()
 

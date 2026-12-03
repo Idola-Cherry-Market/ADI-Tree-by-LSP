@@ -4,7 +4,7 @@
  * 树链：… → I → E（inf.branches 加 "e"，见 row2.js）；右侧三项为 E 的支线（YG 2026-12-02 指定）。
  * 重置级别 / 保留级别 = 7（高于 I=6），见 core-ng.js 的 ADI_RESET_LEVELS。
  *
- * EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 1）。
+ * EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 0）。
  * ER / EC / Dlt 为骨架占位层，内容与公式待 YG 给定。
  */
 addLayer("e", {
@@ -38,7 +38,7 @@ addLayer("e", {
 	layerShown() { return ADI_ngMilestone2() },
 
 	startData() {
-		return { unlocked: true, points: new Decimal(0), times: new Decimal(1) }
+		return { unlocked: true, points: new Decimal(0), times: new Decimal(0) }
 	},
 
 	tabFormat: {
