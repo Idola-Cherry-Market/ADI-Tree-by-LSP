@@ -292,8 +292,12 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.6（314 circle）"]) {
+  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.6（314 circle）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
+  }
+  const row4Src = read("js/layers/row4.js");
+  if (row4Src.indexOf("ADI_eternityPoints().gte(ADI_tdCost(i))") < 0 || row4Src.indexOf("player.e.points = ADI_eternityPoints().sub(cost)") < 0) {
+    bad.push("TD 购买应花 EP（canAfford / buy 都要读 ADI_eternityPoints）");
   }
 
   // 树分支动态化：NG1 时 AM 直连 I；NG2 达成后走 AM→Ctn→I（a.branches 须为函数）
@@ -836,6 +840,13 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_dimMult(1).sub(n23A1Base.pow(n23Exp2)).abs().div(n23A1Base).lt(1e-9)) fails.push("Nerf2.3：AD 最终倍率应 ^(1/1.08)");
   if (!sandbox.ADI_tsMult().sub(n23TsBase.pow(n23Exp2)).abs().div(n23TsBase).lt(1e-9)) fails.push("Nerf2.3：Tickspeed 最终倍率应 ^(1/1.08)");
   if (!sandbox.ADI_a0Mult().sub(n23A0Base.pow(n23Exp2)).abs().div(n23A0Base).lt(1e-9)) fails.push("Nerf2.3：A0D 最终倍率应 ^(1/1.08)");
+  // Nerf2.4：NG2 起所有 ID 的 MultpP ÷2.5；NG1 不生效
+  for (const base of [15, 20, 25, 30, 35, 40, 45, 50]) {
+    p.ng.points = new Decimal(1);
+    if (!sandbox.ADI_nerf24IdMultpP(base).eq(base)) fails.push("Nerf2.4：NG1 不该改 ID MultpP " + base);
+    p.ng.points = new Decimal(2);
+    if (!sandbox.ADI_nerf24IdMultpP(base).eq(new Decimal(base).div(2.5))) fails.push("Nerf2.4：NG2 时 ID MultpP " + base + " 应 ÷2.5");
+  }
 
   // Continuum（QoL 开关）：默认关；开启后 A1D / Ts 的 effPcs 由当前 AM 反解，价格与购买数不变
   if (sandbox.ADI_continuumOn()) fails.push("Continuum 默认应关闭");
@@ -2251,7 +2262,10 @@ if (gameLayers.length === 0) {
   }
   if (!sandbox.ADI_cu21Mult().gt(0)) fails.push("CU2.1 效果应 >0");
   if (!sandbox.ADI_cu32IdMult().gt(1)) fails.push("CU3.2 效果应 >1");
-  if (!sandbox.ADI_cu42RepPowerAdd().gt(0)) fails.push("CU4.2 效果应 >0");
+  {
+    const cu42Want = sandbox.ADI_cdRes(3).add(100).log10().pow(0.75).times(0.01);
+    if (!sandbox.ADI_cu42RepPowerAdd().sub(cu42Want).abs().div(cu42Want).lt(1e-9)) fails.push("CU4.2 应为 0.01×(lg(100+Exponent))^0.75");
+  }
   if (!sandbox.ADI_cu52GBaseAdd().eq(0.002)) fails.push("CU5.2 应给星系底数 +0.002");
   // 还原
   p.ctn.upgrades = []; p.ctn.times = new Decimal(1);

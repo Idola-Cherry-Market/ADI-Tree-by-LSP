@@ -59,7 +59,7 @@ function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdPro
 // TD 倍率 = MultpP × EU2.2 / 产量 = 数量 × 倍率
 function ADI_tdMult(i) { return ADI_TD_INFO[i - 1].multpP.times(ADI_eu22TdMult()) }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
-// TD 价格 = Start × Base^pricePcs × Scale^((pricePcs/7)^2)，花时间碎片
+// TD 价格 = Start × Base^pricePcs × Scale^((pricePcs/7)^2)，花 EP（YG 2026-12-03）
 function ADI_tdCost(i) {
 	const info = ADI_TD_INFO[i - 1]
 	const pricePcs = ADI_pricePcs("e", ADI_tdBuyableId(i))
