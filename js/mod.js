@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.19",
+	num: "0.2.20",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.20</h3><br>
+	QoL 页新增 Continuum 开关（默认关、跨重置保留）：A1D–A8D / Tickspeed 按当前反物质反解有效购买数，效果取 max(已购, continuum)，价格与购买数仍走整数 pcs
+	<br>
 	<h3>v0.2.19</h3><br>
 	Nerf2.2 调整：Startcost'=(Startcost×5)^1.25、Basecost'=(Basecost×49)^1.1；Nerf2.3 调整：AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.06×NG点))
 	<br>
@@ -388,6 +391,8 @@ function addedPlayerData() {
 		adiAmFree: false,
 		adiIdFree: false,
 		adiTbKeepAM: false,
+		// Continuum 开关：玩家自选，跨所有重置保留（QoL 性质，不属于任何里程碑）
+		adiContinuumOn: false,
 	}
 }
 

@@ -94,6 +94,21 @@ const ADI_AUTO_CLICKABLES = {}
 for (let n = 1; n <= 14; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 for (let n = 101; n <= 108; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 
+// Continuum 开关（id 200，不占挑战 id）：按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数
+ADI_AUTO_CLICKABLES[200] = {
+	title: "Continuum",
+	unlocked() { return true },
+	canClick() { return true },
+	display() { return ADI_continuumOn() ? "已开启" : "已关闭" },
+	tooltip() {
+		return "按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数<br>" +
+			"开启时效果取 max(已购, continuum)；价格与购买仍按整数 pcs<br>" +
+			"开关永久保留，A0D 不受影响。"
+	},
+	onClick() { player.adiContinuumOn = !player.adiContinuumOn },
+	style() { return { "height": "70px", "font-size": "12px" } },
+}
+
 addLayer("auto", {
 	name: "QoL",
 	symbol: "QoL",
@@ -125,6 +140,7 @@ addLayer("auto", {
 				"blank",
 				// 自动献祭 / 自动 DB / 自动 TB / 自动 G 同一行
 				["row", [["clickable", 61], ["clickable", 41], ["clickable", 43], ["clickable", 42]]],
+				["row", [["clickable", 200]]],
 				"blank",
 				// 被动 IP + I1D–I8D 两行：行1 被动IP + I1D–I4D；行2 I5D–I8D
 				["row", [["clickable", 51], ["clickable", 62], ["clickable", 63], ["clickable", 71], ["clickable", 72]]],

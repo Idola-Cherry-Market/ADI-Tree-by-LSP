@@ -4731,11 +4731,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.19",
+	num: "0.2.20",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.20</h3><br>
+	QoL 页新增 Continuum 开关（默认关、跨重置保留）：A1D–A8D / Tickspeed 按当前反物质反解有效购买数，效果取 max(已购, continuum)，价格与购买数仍走整数 pcs
+	<br>
 	<h3>v0.2.19</h3><br>
 	Nerf2.2 调整：Startcost'=(Startcost×5)^1.25、Basecost'=(Basecost×49)^1.1；Nerf2.3 调整：AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.06×NG点))
 	<br>
@@ -5080,6 +5083,8 @@ function addedPlayerData() {
 		adiAmFree: false,
 		adiIdFree: false,
 		adiTbKeepAM: false,
+		// Continuum 开关：玩家自选，跨所有重置保留（QoL 性质，不属于任何里程碑）
+		adiContinuumOn: false,
 	}
 }
 
@@ -5182,6 +5187,8 @@ function ADI_effPcs(layer, id) {
 	if (layer === "rep" && ADI_ic(6)) v = new Decimal(10)
 
 	// —— 第一步：加减（增加/减少有效购买数的效果都写在这一段，直接写表达式，不包函数）——
+	// Continuum（QoL 开关）：A1D–A8D / Tickspeed 的有效购买数取 max(已购, 由当前 AM 反解的 pcs)
+	if (layer === "a" && ((id >= 11 && id <= 24) || id === 31)) v = v.max(ADI_continuumRealPcs(layer, id))
 	// IU2.1：所有反物质维度（A1D–A8D，buyable 11–24）的 effPcs + 2×log10(1 + 无限次数)
 	if (layer === "a" && id >= 11 && id <= 24 && ADI_iuOn(21)) v = v.add(ADI_iu21Effect())
 	// IU3.2：DB / TB / G（buyable 32/34/33）的 effPcs + 0.4×(log10(10 + IP))^0.4
@@ -6047,6 +6054,46 @@ function ADI_ch13Curse(n) { return (ADI_c(13) && n % 2 === 0) ? new Decimal(0) :
 function ADI_ch10CostDiv(n) {
 	if (!ADI_c(10)) return new Decimal(1)
 	return ADI_dbMult().pow(2)
+}
+
+// ---- Continuum（QoL 开关 player.adiContinuumOn）----
+// 只作用于 A1D–A8D / Tickspeed 的「效果购买数」；价格与真实购买数仍走整数 pcs。
+// 价格曲线 cost(q) 在 log10 空间是 a·q² + b·q + c，现场用 cost(0/1/2) 拟合三个系数，
+// 不复制任何价格常量（避免公式数值与价格函数脱钩）。q 是 pricePcs 口径，
+// 除以 ADI_pricePcs(...,1) 还原真实 pcs；效果侧取 max(已购, continuum)，保证开启只会变强。
+function ADI_continuumOn() {
+	return player && player.adiContinuumOn === true
+}
+
+function ADI_continuumRealPcs(layer, id) {
+	if (!ADI_continuumOn() || layer !== "a") return new Decimal(0)
+	const isTs = id === 31
+	const isDim = id >= 11 && id <= 24
+	if (!isTs && !isDim) return new Decimal(0)
+	if (!player.points || player.points.lte(0)) return new Decimal(0)
+
+	const dim = isDim ? (id <= 14 ? id - 10 : id - 16) : 0
+	const costAt = (q) => isTs ? ADI_tsCost(q) : ADI_dimCost(dim, q)
+	const c0 = costAt(0), c1 = costAt(1), c2 = costAt(2)
+	if (!c0 || !c1 || !c2 || !c0.isFinite() || !c1.isFinite() || !c2.isFinite()) return new Decimal(0)
+	const l0 = c0.log10(), l1 = c1.log10(), l2 = c2.log10()
+	const a = l2.minus(l1.times(2)).plus(l0).div(2)
+	const b = l1.minus(l0).minus(a)
+	const c = l0
+	const M = player.points.log10()
+	let q
+	if (a.eq(0)) {
+		if (b.lte(0)) return new Decimal(0)
+		q = M.minus(c).div(b)
+	} else {
+		const disc = b.times(b).minus(a.times(4).times(c.minus(M)))
+		if (disc.lt(0)) return new Decimal(0)
+		q = b.neg().plus(disc.sqrt()).div(a.times(2))
+	}
+	if (!q.isFinite() || q.lt(0)) return new Decimal(0)
+	const priceFactor = ADI_pricePcs(layer, id, 1)
+	if (!priceFactor.isFinite() || priceFactor.lte(0)) return new Decimal(0)
+	return q.div(priceFactor).max(0)
 }
 
 // ---------------- A1D ----------------
@@ -9007,6 +9054,9 @@ function ADI_ui_text_auto() {
 			"　维度 / Tkspd：每帧买满到买不起为止",
 			"　重置类 / DS / ID：每 0.05 秒一轮；单轮每种上限 1000 次",
 			"　DB / TB / G 顺序：G > TB > DB",
+			"",
+			"Continuum：按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数",
+			"　开启时效果取 max(已购, continuum)；价格与购买仍按整数 pcs；A0D 不受影响",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -9189,6 +9239,7 @@ function ADI_ui_text_a() {
 		"　× C1B",
 		"　× IU1.2",
 		"　× C10C",
+		"Continuum（QoL 开关）：effPcs 取 max(已购, 当前AM反解pcs)，价格/购买仍整数",
 		"",
 		"DSMult = 1",
 		"　× (log10(A1Damt) ÷ 7)^2",
@@ -9463,6 +9514,21 @@ const ADI_AUTO_CLICKABLES = {}
 for (let n = 1; n <= 14; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 for (let n = 101; n <= 108; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 
+// Continuum 开关（id 200，不占挑战 id）：按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数
+ADI_AUTO_CLICKABLES[200] = {
+	title: "Continuum",
+	unlocked() { return true },
+	canClick() { return true },
+	display() { return ADI_continuumOn() ? "已开启" : "已关闭" },
+	tooltip() {
+		return "按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数<br>" +
+			"开启时效果取 max(已购, continuum)；价格与购买仍按整数 pcs<br>" +
+			"开关永久保留，A0D 不受影响。"
+	},
+	onClick() { player.adiContinuumOn = !player.adiContinuumOn },
+	style() { return { "height": "70px", "font-size": "12px" } },
+}
+
 addLayer("auto", {
 	name: "QoL",
 	symbol: "QoL",
@@ -9494,6 +9560,7 @@ addLayer("auto", {
 				"blank",
 				// 自动献祭 / 自动 DB / 自动 TB / 自动 G 同一行
 				["row", [["clickable", 61], ["clickable", 41], ["clickable", 43], ["clickable", 42]]],
+				["row", [["clickable", 200]]],
 				"blank",
 				// 被动 IP + I1D–I8D 两行：行1 被动IP + I1D–I4D；行2 I5D–I8D
 				["row", [["clickable", 51], ["clickable", 62], ["clickable", 63], ["clickable", 71], ["clickable", 72]]],

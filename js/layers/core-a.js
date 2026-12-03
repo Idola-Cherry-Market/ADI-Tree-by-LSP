@@ -81,6 +81,46 @@ function ADI_ch10CostDiv(n) {
 	return ADI_dbMult().pow(2)
 }
 
+// ---- Continuum（QoL 开关 player.adiContinuumOn）----
+// 只作用于 A1D–A8D / Tickspeed 的「效果购买数」；价格与真实购买数仍走整数 pcs。
+// 价格曲线 cost(q) 在 log10 空间是 a·q² + b·q + c，现场用 cost(0/1/2) 拟合三个系数，
+// 不复制任何价格常量（避免公式数值与价格函数脱钩）。q 是 pricePcs 口径，
+// 除以 ADI_pricePcs(...,1) 还原真实 pcs；效果侧取 max(已购, continuum)，保证开启只会变强。
+function ADI_continuumOn() {
+	return player && player.adiContinuumOn === true
+}
+
+function ADI_continuumRealPcs(layer, id) {
+	if (!ADI_continuumOn() || layer !== "a") return new Decimal(0)
+	const isTs = id === 31
+	const isDim = id >= 11 && id <= 24
+	if (!isTs && !isDim) return new Decimal(0)
+	if (!player.points || player.points.lte(0)) return new Decimal(0)
+
+	const dim = isDim ? (id <= 14 ? id - 10 : id - 16) : 0
+	const costAt = (q) => isTs ? ADI_tsCost(q) : ADI_dimCost(dim, q)
+	const c0 = costAt(0), c1 = costAt(1), c2 = costAt(2)
+	if (!c0 || !c1 || !c2 || !c0.isFinite() || !c1.isFinite() || !c2.isFinite()) return new Decimal(0)
+	const l0 = c0.log10(), l1 = c1.log10(), l2 = c2.log10()
+	const a = l2.minus(l1.times(2)).plus(l0).div(2)
+	const b = l1.minus(l0).minus(a)
+	const c = l0
+	const M = player.points.log10()
+	let q
+	if (a.eq(0)) {
+		if (b.lte(0)) return new Decimal(0)
+		q = M.minus(c).div(b)
+	} else {
+		const disc = b.times(b).minus(a.times(4).times(c.minus(M)))
+		if (disc.lt(0)) return new Decimal(0)
+		q = b.neg().plus(disc.sqrt()).div(a.times(2))
+	}
+	if (!q.isFinite() || q.lt(0)) return new Decimal(0)
+	const priceFactor = ADI_pricePcs(layer, id, 1)
+	if (!priceFactor.isFinite() || priceFactor.lte(0)) return new Decimal(0)
+	return q.div(priceFactor).max(0)
+}
+
 // ---------------- A1D ----------------
 const ADI_A1D_MultpP = new Decimal(2.125)
 const ADI_A1D_Startcost = new Decimal(10)
