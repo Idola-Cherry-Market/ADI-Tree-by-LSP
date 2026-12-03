@@ -697,8 +697,8 @@ function ADI_ch13PassiveIPRate() {
 	return new Decimal(0.0001).div(base.log10().pow(2))
 }
 
-// 已完成的挑战数（IU2.2 的输入）= 普通挑战完成数 + 2 × 无限挑战完成数。
-// 每个 IC 完成视为 2 个额外普通挑战完成数（YG 2026-11-29）。
+// 已完成的挑战数（IU2.2 的输入）= 普通挑战完成数 + 2 × 无限挑战完成数 + 1 × CC 完成数。
+// 每个 IC 完成视为 2 个额外普通挑战完成数（YG 2026-11-29）；每个 CC 完成视为 1 个（YG 2026-12-03）。
 function ADI_completedChallenges() {
 	let n = 0
 	const ch = player.ch && player.ch.challenges
@@ -713,6 +713,14 @@ function ADI_completedChallenges() {
 		for (const id in ic) {
 			if (!/^\d+$/.test(id)) continue
 			n += 2 * (Number(ic[id]) || 0)
+		}
+	}
+	// YG 2026-12-03：每个完成的 CC 视为 1 个普通挑战完成数（IU2.2 同样计入）
+	const cc = player.cc && player.cc.challenges
+	if (cc) {
+		for (const id in cc) {
+			if (!/^\d+$/.test(id)) continue
+			n += Number(cc[id]) || 0
 		}
 	}
 	return n

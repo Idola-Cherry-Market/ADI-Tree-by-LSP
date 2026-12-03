@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.36",
+	num: "0.2.37",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.37</h3><br>
+	每个完成的 CC 视为 1 个普通挑战完成数（计入 C1B / IU2.2）
+	<br>
 	<h3>v0.2.36</h3><br>
 	CU1.2 底数 1.1→1.25；CC2B 由 DBMultpP+1 改为 DB Basecost+1
 	<br>
@@ -5442,10 +5445,12 @@ function ADI_icChallenge(n, goalText) {
 		},
 	}
 }
-// 已完成的普通挑战数（C1B 的 4^完成数 用）
+// 已完成的普通挑战数（C1B 的 4^完成数、IU2.2 的 2^完成数用）
+// YG 2026-12-03：每个完成的 CC 视为 1 个普通挑战完成数。
 function ADI_normalDone() {
 	let n = 0
 	for (const id of ADI_CH_IDS) if (hasChallenge("ch", id)) n++
+	for (const id of ADI_CC_IDS) if (hasChallenge("cc", id)) n++
 	return n
 }
 // 本次无限经过秒数 / 本次无限中 DB 峰值（C3B / C13B 用）
@@ -8839,8 +8844,8 @@ function ADI_ch13PassiveIPRate() {
 	return new Decimal(0.0001).div(base.log10().pow(2))
 }
 
-// 已完成的挑战数（IU2.2 的输入）= 普通挑战完成数 + 2 × 无限挑战完成数。
-// 每个 IC 完成视为 2 个额外普通挑战完成数（YG 2026-11-29）。
+// 已完成的挑战数（IU2.2 的输入）= 普通挑战完成数 + 2 × 无限挑战完成数 + 1 × CC 完成数。
+// 每个 IC 完成视为 2 个额外普通挑战完成数（YG 2026-11-29）；每个 CC 完成视为 1 个（YG 2026-12-03）。
 function ADI_completedChallenges() {
 	let n = 0
 	const ch = player.ch && player.ch.challenges
@@ -8855,6 +8860,14 @@ function ADI_completedChallenges() {
 		for (const id in ic) {
 			if (!/^\d+$/.test(id)) continue
 			n += 2 * (Number(ic[id]) || 0)
+		}
+	}
+	// YG 2026-12-03：每个完成的 CC 视为 1 个普通挑战完成数（IU2.2 同样计入）
+	const cc = player.cc && player.cc.challenges
+	if (cc) {
+		for (const id in cc) {
+			if (!/^\d+$/.test(id)) continue
+			n += Number(cc[id]) || 0
 		}
 	}
 	return n
@@ -9742,7 +9755,7 @@ function ADI_ui_text_ic() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"无限挑战（IC）：",
-			"每个 IC 完成 = 2 个额外普通挑战完成数",
+			"每个 IC 完成 = 2 个额外普通挑战完成数；每个 CC 完成 = 1 个普通挑战完成数",
 			"ICnC = 进行中限制；ICnB = 完成奖励（自动 I n D + 倍率）",
 			"",
 			"IC1C：同时进行 C1/C2/C3/C4/C5/C9/C11/C12",
@@ -10350,7 +10363,7 @@ addLayer("ch", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note">已完成 <b>' + ADI_normalDone() + ' / 13</b>' +
+					return '<div class="side-note">已完成 <b>' + ADI_normalDone() + ' / 18</b>（普通 13 + CC 5，每个 CC 算 1）' +
 						(player.ch.activeChallenge ? '　当前：c' + ADI_chNum(player.ch.activeChallenge) : '') +
 						'</div>'
 				}],

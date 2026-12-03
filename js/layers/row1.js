@@ -248,7 +248,7 @@ addLayer("ch", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note">已完成 <b>' + ADI_normalDone() + ' / 13</b>' +
+					return '<div class="side-note">已完成 <b>' + ADI_normalDone() + ' / 18</b>（普通 13 + CC 5，每个 CC 算 1）' +
 						(player.ch.activeChallenge ? '　当前：c' + ADI_chNum(player.ch.activeChallenge) : '') +
 						'</div>'
 				}],

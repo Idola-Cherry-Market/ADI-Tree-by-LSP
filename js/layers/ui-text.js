@@ -411,7 +411,7 @@ function ADI_ui_text_ic() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"无限挑战（IC）：",
-			"每个 IC 完成 = 2 个额外普通挑战完成数",
+			"每个 IC 完成 = 2 个额外普通挑战完成数；每个 CC 完成 = 1 个普通挑战完成数",
 			"ICnC = 进行中限制；ICnB = 完成奖励（自动 I n D + 倍率）",
 			"",
 			"IC1C：同时进行 C1/C2/C3/C4/C5/C9/C11/C12",

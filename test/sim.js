@@ -2346,6 +2346,9 @@ if (gameLayers.length === 0) {
 
     const snapPoints = p.points, snapCtn = p.ctn.points, snapRep = p.rep.points;
     const snapABuy = {}, snapAProd = {}, snapIBuy = {}, snapCC = {}, snapCCActive = p.cc.activeChallenge;
+    const snapCh = {}, snapIC = {}, snapIU = p.inf.upgrades.slice();
+    for (const k in (p.ch.challenges || {})) snapCh[k] = p.ch.challenges[k];
+    for (const k in (p.ic.challenges || {})) snapIC[k] = p.ic.challenges[k];
     for (const k in p.a.buyables) snapABuy[k] = p.a.buyables[k];
     for (let i = 1; i <= 8; i++) snapAProd[i] = p.a["prod" + i];
     for (const k in p.inf.buyables) snapIBuy[k] = p.inf.buyables[k];
@@ -2413,6 +2416,15 @@ if (gameLayers.length === 0) {
     p.cc.challenges[22] = 1;
     if (!sandbox.ADI_idCost(1).lt(idBase)) fails.push("CC5B：ID Basecost 应 ^0.9（更便宜）");
     if (!sandbox.ADI_autoDone(15) || !sandbox.ADI_autoDone(16)) fails.push("CC5B：应解锁自动 IPB 与复制品升级");
+
+    // 每个完成的 CC = 1 个普通挑战完成数（C1B / IU2.2 共用 ADI_normalDone）
+    p.ch.challenges = {}; p.ic.challenges = {}; p.cc.challenges = {11: 1, 12: 1, 13: 1};
+    if (sandbox.ADI_normalDone() !== 3) fails.push("3 个 CC 完成应视为 3 个普通挑战完成数，实为 " + sandbox.ADI_normalDone());
+    p.ch.challenges[11] = 1;
+    if (!sandbox.ADI_ch1StartDiv().eq(new Decimal(4).pow(4))) fails.push("C1B 应按普通1+CC3=4 个完成数除 4^4");
+    p.inf.upgrades = [22];
+    if (!sandbox.ADI_iu22Effect().eq(16)) fails.push("IU2.2 应按完成数 4 给 2^4=16");
+    p.ch.challenges = snapCh; p.ic.challenges = snapIC; p.inf.upgrades = snapIU;
 
     p.cc.activeChallenge = snapCCActive;
     p.cc.challenges = {};
