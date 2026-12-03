@@ -2419,12 +2419,13 @@ if (gameLayers.length === 0) {
     p.cc.activeChallenge = 12;
     if (!sandbox.ADI_dbDimMult().eq(1) || sandbox.ADI_dbMult().lte(1)) fails.push("CC2C：DB 应只加成 DS，不再进维度倍率");
     if (!sandbox.ADI_dsMultGain().gt(dsBase)) fails.push("CC2C：DS 增益应吃到 DBMult");
+    if (!sandbox.ADI_dbCost().sub(dbCostBase10).sub(10).abs().lt(1e-8)) fails.push("CC2C 惩罚：挑战中 DB Basecost +1（10 次价格 +10）");
     p.cc.activeChallenge = null;
     p.cc.challenges[12] = 1;
     const dbMultDone1 = (p.a.buyables[32] = new Decimal(1), sandbox.ADI_dbMult());
-    if (!dbMultDone1.sub(dbMultBase1).abs().lt(1e-8)) fails.push("CC2B：DBMultpP 不应再 +1");
+    if (!dbMultDone1.div(dbMultBase1).sub(new Decimal(4).div(3)).abs().lt(1e-8)) fails.push("CC2B：每个 DB 的基础倍率应 +1（3→4）");
     p.a.buyables[32] = new Decimal(10);
-    if (!sandbox.ADI_dbCost().sub(dbCostBase10).sub(10).abs().lt(1e-8)) fails.push("CC2B：DB Basecost 应 +1（10 次价格 +10）");
+    if (!sandbox.ADI_dbCost().sub(dbCostBase10).abs().lt(1e-8)) fails.push("CC2B 不应加花费：完成后 DB 价格应回到基线");
     {
       const snapBuy = {}, snapProd = {}, snapPts = p.points, snapDs = p.a.dsMult;
       for (const k in p.a.buyables) snapBuy[k] = p.a.buyables[k];

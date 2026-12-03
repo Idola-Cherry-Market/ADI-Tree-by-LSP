@@ -153,7 +153,7 @@ function ADI_ui_text_cc() {
 			"CC1：A1D–A8D 效果购买数 ^0.6；目标 2 个 A8D",
 			"　奖励：解锁 AD/Ts 的 Continuum；AD 按前维数量得额外 effPcs（价格同 AM，此方式 costpcs×5）",
 			"CC2：DB 只加成 DS；目标 8 个 A8D",
-			"　奖励：DB 不重置任何东西；DB Base +1",
+			"　奖励：DB 不重置任何东西；每个 DB 的基础倍率 +1",
 			"CC3：Tickspeed 效果数量 ÷5；目标 15 个 A8D",
 			"　奖励：TB 不重置任何东西；TB 第二效果指数 +0.15",
 			"CC4：星系有效数量 ×lg(10+CP) 后 ^0.5；目标 70 个 A8D",

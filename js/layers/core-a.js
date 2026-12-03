@@ -1041,7 +1041,7 @@ function ADI_dbCost() {
 	const dbCostPcs = ADI_pricePcs("a", ADI_DB_BUYABLE_ID)
 
 	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
-	const dbBase = ADI_DB_Basecost.add(ADI_ccDone(2) ? 1 : 0)   // CC2B：DB Basecost +1
+	const dbBase = ADI_DB_Basecost.add(ADI_cc(2) ? 1 : 0)   // CC2C 惩罚：挑战中 DB Basecost +1（不是 CC2B 奖励）
 	let v = new Decimal(0).add(ADI_DB_Startcost.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
 
@@ -1061,7 +1061,7 @@ function ADI_dbMult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（底数 = DBMultpP × IPB1.1 效果；有底数的幂归乘除）——
-	v = v.times(ADI_DB_MultpP.times(ADI_ipb11Effect()).pow(dbEffPcs))
+	v = v.times(ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipb11Effect()).pow(dbEffPcs))   // CC2B：每个 DB 的基础倍率 +1（3→4）
 
 	// —— 第三步：乘方（暂无）——
 
@@ -1123,7 +1123,7 @@ function ADI_resetLayerA(keepBuyableIds, keepAM, resetLevel) {
 // DB 的重置范围：所有维度 + Tkspd + 反物质 + DSMult
 // 保留：DB 自己的次数（32）、TB 次数（34）、星系次数（33）、献祭次数（dsCount）
 function ADI_doDBReset() {
-	if (ADI_ccDone(2)) return   // CC2B：DB 不重置任何东西（Basecost +1 已在 ADI_dbCost 完成）
+	if (ADI_ccDone(2)) return   // CC2B：DB 不重置任何东西（基础倍率 +1 已在 ADI_dbMult 完成）
 	// C13B：追踪本次无限期间 DB 峰值（在重置前取，清 a 层后读不到）
 	const dbNow = ADI_pcs("a", ADI_DB_BUYABLE_ID)
 	if (player.a && dbNow.gt(player.a.peakDimBoost || 0)) player.a.peakDimBoost = dbNow
