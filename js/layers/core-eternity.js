@@ -60,10 +60,13 @@ function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdPro
 function ADI_tdMult(i) { return ADI_TD_INFO[i - 1].multpP.times(ADI_eu22TdMult()) }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
 // TD 价格 = Start × Base^pricePcs × Scale^((pricePcs/7)^2)，花 EP（YG 2026-12-03）
+// NG2 起 Start/Base 吃 Nerf2.2（与 A/ID/CD/Ts 同口径；pricePcs 的 Nerf2.1 在 ADI_pricePcs 里已生效）
 function ADI_tdCost(i) {
 	const info = ADI_TD_INFO[i - 1]
 	const pricePcs = ADI_pricePcs("e", ADI_tdBuyableId(i))
-	return info.start.times(info.base.pow(pricePcs)).times(info.scale.pow(pricePcs.div(7).pow(2)))
+	return ADI_nerf22Start(info.start)
+		.times(ADI_nerf22Base(info.base).pow(pricePcs))
+		.times(info.scale.pow(pricePcs.div(7).pow(2)))
 }
 // 链式生产（YG 2026-12-03）：TD8→TD7→…→TD1→时间碎片，仿 AD 维度链
 function ADI_tdProduce(diff) {

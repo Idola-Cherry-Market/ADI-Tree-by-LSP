@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.52）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.53）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -64,7 +64,7 @@
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点^2))`。
   - Nerf1.3：**仅 NG1 生效**——星系的**价格购买数 ×1.11**（`ADI_pricePcs("a",33)`，作用于 pricePcs）；NG2 起因 Nerf2.1 而失效，两者不叠加。
   - Nerf2.1（NG2 里程碑解锁）：**所有 buyable** 的效果购买数 `effPcs ÷ (1 + 0.025×NG点)`、价格购买数 `pricePcs × (1 + 0.025×NG点)`。实现在 `ADI_effPcs` / `ADI_pricePcs` 的乘除段，对所有层通用。
-  - Nerf2.2（NG2 里程碑解锁）：**21 项**（AD A1D–A8D / ID ID1–ID8 / CD CD1–CD4 / Tickspeed）的 `Startcost' = (Startcost × 5)^1.25`、`Basecost' = (Basecost × 49)^1.1`；DB / TB / G 不受影响。**挑战因子 / Nerf1.1 先进乘方**：C1B `÷4^完成数`、C5B `×0.95`、Nerf1.1 的 `(5×2^序号)^NG点` / `3^NG点` 都算在变换前的 Startcost / Basecost 里。实现：`ADI_nerf22Start()` / `ADI_nerf22Base()`（core-ng.js），加减段用 Startcost、乘除段底数用 Basecost。
+  - Nerf2.2（NG2 里程碑解锁）：**29 项**（AD A1D–A8D / ID ID1–ID8 / CD CD1–CD4 / Tickspeed / TD T1D–T8D）的 `Startcost' = (Startcost × 5)^1.25`、`Basecost' = (Basecost × 49)^1.1`；DB / TB / G 不受影响。**挑战因子 / Nerf1.1 先进乘方**：C1B `÷4^完成数`、C5B `×0.95`、Nerf1.1 的 `(5×2^序号)^NG点` / `3^NG点` 都算在变换前的 Startcost / Basecost 里。实现：`ADI_nerf22Start()` / `ADI_nerf22Base()`（core-ng.js），加减段用 Startcost、乘除段底数用 Basecost。
   - Nerf2.3（NG2 里程碑解锁）：**AD / Tickspeed / A0D 的最终倍率 `^ (1 / (1 + 0.04×NG点数))`**（NG2 时 `^1/1.08`，NG3 时 `^1/1.12`……）。实现：`ADI_nerf23Exp()`（core-ng.js）；AD 在 `ADI_dimMult(i)` 分发层统一乘方（IC4C/IC4B 之后），Ts 在 `ADI_tsMult()` 乘方步，A0D 在 `ADI_a0Mult()` 末尾（^0.5 / IC4B ^1.05 之后）。
   - Nerf2.4（YG 2026-12-03，NG2 里程碑解锁）：**所有 ID 的 MultpP `÷2.5`**（15→6、20→8、…、50→20）。实现：`ADI_nerf24IdMultpP()`（core-ng.js），8 个 `ADI_IDnmult()` 的底数统一走它。
 
@@ -134,7 +134,7 @@
 - **资源**：永恒点 EP（`player.e.points`）；时间碎片 TS（`player.e.shards`）；永恒定理 ET（`player.er.points`，来源待定）。
 - **EP gain** = `9^(lg(IP)/300) × EU1.2(永恒次数) × EB1.1(3^(pcs^0.9))`；门槛 `IP ≥ 1e308`。实现在 `core-eternity.js` / `row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：每次 E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
-- **时间维度 TD1–TD8**（E 主页，YG 2026-12-03）：8 个 buyable（id 11–14 / 21–24，2 行×4 列，文本仿 AD）；**链式生产** `TD8→TD7→…→TD1→时间碎片`。价格 = `Start × Base^pricePcs × Scale^((pricePcs/7)^2)` **EP**（YG 2026-12-03），倍率 = MultpP × EU2.2，产量 = 数量 × 倍率。
+- **时间维度 TD1–TD8**（E 主页，YG 2026-12-03）：8 个 buyable（id 11–14 / 21–24，2 行×4 列，文本仿 AD）；**链式生产** `TD8→TD7→…→TD1→时间碎片`。价格 = `Start × Base^pricePcs × Scale^((pricePcs/7)^2)` **EP**（YG 2026-12-03；NG2 起 Start/Base 吃 Nerf2.2），倍率 = MultpP × EU2.2，产量 = 数量 × 倍率。
   | 维度 | Start | Base | Scale | MultpP |
   |---|---:|---:|---:|---:|
   | T1D | 10 | 5 | 2 | 3 |

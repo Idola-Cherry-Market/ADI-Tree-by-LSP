@@ -797,13 +797,14 @@ if (gameLayers.length === 0) {
   p.a.buyables[33] = new Decimal(0);
   p.inf.buyables[21] = new Decimal(0);
 
-  // Nerf2.2：NG2 后所有维度 + Tickspeed，Startcost'=(S×5)^1.25、Basecost'=(B×49)^1.1；NG1 不生效
+  // Nerf2.2：NG2 后所有维度（含 TD）+ Tickspeed，Startcost'=(S×5)^1.25、Basecost'=(B×49)^1.1；NG1 不生效
   p.ng.points = new Decimal(1);
   p.a.buyables[11] = new Decimal(0);
   p.inf.buyables[21] = new Decimal(0);
   p.ctn.buyables[11] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
-  const n22A1 = sandbox.ADI_A1Dcost(), n22ID1 = sandbox.ADI_idCost(1), n22CD1 = sandbox.ADI_cdCost(1), n22Ts = sandbox.ADI_tsCost();
+  if (p.e) p.e.buyables[11] = new Decimal(0);
+  const n22A1 = sandbox.ADI_A1Dcost(), n22ID1 = sandbox.ADI_idCost(1), n22CD1 = sandbox.ADI_cdCost(1), n22Ts = sandbox.ADI_tsCost(), n22TD1 = sandbox.ADI_tdCost(1);
   // 带购买数时同时验 Basecost：pcs=2 → 价格 = S'×(B')^2×scale^((2/7)^2)，这里只验首价（pcs=0）的 Startcost
   p.ng.points = new Decimal(2);
   // (S×5)^1.25 / S = 5^1.25 × S^0.25（只有 S=1 时恰好等于 5^1.25）
@@ -812,6 +813,7 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_idCost(1).sub(n22ID1.times(n22F).times(new Decimal("1e8").pow(0.25))).abs().div(n22ID1).lt(1e-9)) fails.push("Nerf2.2：ID1 首价应 (1e8×5)^1.25");
   if (!sandbox.ADI_cdCost(1).sub(n22CD1.times(n22F)).abs().div(n22CD1).lt(1e-9)) fails.push("Nerf2.2：CD1 首价应 (1×5)^1.25");
   if (!sandbox.ADI_tsCost().sub(n22Ts.times(n22F)).abs().div(n22Ts).lt(1e-9)) fails.push("Nerf2.2：Tickspeed 首价应 (1×5)^1.25，NG1=" + n22Ts.toString() + " NG2=" + sandbox.ADI_tsCost().toString());
+  if (!sandbox.ADI_tdCost(1).sub(n22TD1.times(n22F).times(new Decimal(10).pow(0.25))).abs().div(n22TD1).lt(1e-9)) fails.push("Nerf2.2：TD1 首价应 (10×5)^1.25");
   // Basecost 变换本身：直接测辅助函数（价格分解会被 Nerf2.1 的 pricePcs ×1.05 干扰）
   const bBase = new Decimal(100).times(0.95).times(100);   // A1D：Basecost × C5B × Nerf1.1(NG2)=(5×2)^2=100
   const bWant = bBase.times(49).pow(1.1);
