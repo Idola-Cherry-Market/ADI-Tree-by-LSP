@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.23",
+	num: "0.2.24",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.24</h3><br>
+	修复存档导出/导入：改用与 save() 一致的 UTF-8 安全 base64（中文 tab 名曾导致导出抛 InvalidCharacterError）
+	<br>
 	<h3>v0.2.23</h3><br>
 	CC1C 重做：改为 A1D–A8D 效果购买数 ^0.5；移除此前的前维扣费与 Startcost/Basecost 变换
 	<br>
