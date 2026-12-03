@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.45）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.46）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -74,7 +74,7 @@
 - **重置链（YG 2026-12-01 定）**：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。
   - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng` / `pu` / `auto`(QoL) / `stat` 的重置级别与保留级别均为 **99**，不参与层级链。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 ≤ R 的重置清除」（**同级保留**，YG 2026-12-02）。判定 `ADI_isResetBy(id, resetLevel) = resetLevel > ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；Ctn 层自身按保留级别框架判定（初始 Ctn(2) 同级不清——CP/CD/res/升级全部保留）。CP gain 由引擎 `addPoints` 在 onPrestige 之后累加到保留的 CP 上。
-  - **DB / TB / G / I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_onInfPrestige`）按各自级别（3/4/5/6）判定是否清 Ctn；三类挑战 `ch`/`ic`/`cc` 保留级别均为 I(6)，故 I 及以下不清，E(7)/NG 仍清。CC 进出另走 G(5) 级重置 `ADI_ccReset()`。NG 重置遍历所有层，也含 Ctn / CC。
+  - **DB / TB / G / I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_onInfPrestige`）按各自级别（3/4/5/6）判定是否清 Ctn；三类挑战 `ch`/`ic`/`cc` 保留级别均为 I(6)，故 I 及以下不清，E(7)/NG 仍清。挑战进出（普通/IC/CC）现在统一按重置级别 **I(6)** 处理 Ctn：`ADI_fullReset()` 末尾调 `ADI_resetCtnContent(6)`，`ADI_ccReset()` 用 `ADI_resetLayerA(..., 6)`；Ctn 保留为 G(5) 时会被清，CC4B 提到 I(6) 后同级保留。NG 重置遍历所有层，也含 Ctn / CC。
   - **引擎原生链不生效**：所有玩法层都设 `resetsNothing:true`（或 `type:"none"`），引擎 `doReset` 在 `addPoints` 后提前 return，`rowReset`/`layerDataReset` 的原生收尾链不走；范围全靠各层 `onPrestige` 手写。`rowReset` 原生判定是 `tmp[layer].row > tmp[lr].row`（严格大于，同级不清），与通用框架 `ADI_isResetBy` 的 `>` 一致；`row:"side"` 的层在原生链里因 `isNaN("side")` 不会被清。
 - **Ctn 保留级别里程碑**（YG 2026-12-02）：当前 CP **实时判定**，掉回门槛以下则回退。
   - 100 CP → Ctn 保留级别提到 **TB(4)**：Ctn / DB / TB 都不清（同级保留），G 及以上才清。
