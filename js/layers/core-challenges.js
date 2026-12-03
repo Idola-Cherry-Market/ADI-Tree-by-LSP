@@ -98,10 +98,12 @@ function ADI_icChallenge(n, goalText) {
 		},
 	}
 }
-// 已完成的普通挑战数（C1B 的 4^完成数 用）
+// 已完成的普通挑战数（C1B 的 4^完成数、IU2.2 的 2^完成数用）
+// YG 2026-12-03：每个完成的 CC 视为 1 个普通挑战完成数。
 function ADI_normalDone() {
 	let n = 0
 	for (const id of ADI_CH_IDS) if (hasChallenge("ch", id)) n++
+	for (const id of ADI_CC_IDS) if (hasChallenge("cc", id)) n++
 	return n
 }
 // 本次无限经过秒数 / 本次无限中 DB 峰值（C3B / C13B 用）

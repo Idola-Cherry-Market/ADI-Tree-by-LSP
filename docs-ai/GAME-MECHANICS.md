@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.36）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.37）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -118,6 +118,7 @@
 ## 3.1.1 连续挑战 CC1–CC5（YG 2026-12-03）
 
 - **框架**：`cc` 层（`type:"none"`、NG2 显示、Ctn 右侧）含 5 个挑战，id `11/12/13/21/22`，目标均为 A8D 数量 `2/8/15/70/500`（`ADI_ccGoal(n)`，`canComplete()` 读 `ADI_dimAmt(8)`）。保留级别 `ch/ic/cc = 6`（= I 层），进出走 `ADI_ccReset()` = G(5) 级重置（`ADI_resetLayerA([G], false, 5)`）。挑战中进行无限重置不获得 IP（`ADI_inAnyChallenge()` 含 CC）。
+- **完成计数**（YG 2026-12-03）：每个完成的 CC 视为 **1 个普通挑战完成数**，计入 `ADI_normalDone()`（C1B 的 `Startcost ÷4^完成数`、IU2.2 的 `2^完成数`）；普通挑战页显示改为 `已完成 N / 18（普通13+CC5）`。
 - **CC1**：挑战中 A1D–A8D 的**效果购买数 ^0.6**（`ADI_effPcs()` 乘方步，位于 Nerf2.1 之后）；价格与扣费完全走原口径，不再消耗前一种维度。奖励：解锁 AD/Ts 的 Continuum 开关；AD 按前一种维度数量获得额外 effPcs，用同一套价格曲线反解、此方式 `costpcs×5`（实现 `ADI_cc1PrevDimPcs()`）。两者的价格曲线拟合与解按 tick 缓存（`ADI_CURVE_CACHE`，`updateTemp()` 每帧清空），避免解锁后每帧重复算 3 次完整价格曲线。
 - **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一走 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：DB 不重置任何东西（`ADI_doDBReset()` 早退）；DB Basecost +1（1.25→2.25，`ADI_dbCost()`）。
 - **CC3**：挑战中 `Tickspeed 效果数量 ÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：TB 不重置任何东西；TB 第二效果指数 `0.75 → 0.90`。
