@@ -183,6 +183,19 @@
 
 /* 窄屏（手机）：8 个倍速按钮按 62px 一排 4 个，避免 4×(74+14) 撑出面板 */
 @media (max-width: 480px) {
+	/* 手机：侧边层按钮缩小并贴右边，避免压住左侧的 AM / i 树节点 */
+	.sideLayers {
+		left: auto;
+		right: 2px;
+		top: 165px;
+	}
+	.sideLayers .smallNode {
+		width: 44px;
+		height: 44px;
+		font-size: 11px;
+		margin: 2px;
+	}
+
 	#clickable-stat-11,
 	#clickable-stat-12,
 	#clickable-stat-13,
