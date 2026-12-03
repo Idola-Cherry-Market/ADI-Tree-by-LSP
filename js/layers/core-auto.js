@@ -51,13 +51,11 @@ function ADI_autoId(n) {
 }
 
 // 解锁来源：1–13 = 普通挑战；14 = IC2（自动 DS）；101–108 = IC1–IC8
-// IC7/IC8 奖励互换后：自动 I8D 走 IC7，自动 I7D 走 IC8
+// 自动 ID 序号与挑战序号相同（IC7→自动 I7D，IC8→自动 I8D）
 function ADI_autoDone(n) {
 	if (n === 14) return ADI_icDone(2)
 	if (n === 15 || n === 16) return ADI_ccDone(5)
-	if (n === 107) return ADI_icDone(8)
-	if (n === 108) return ADI_icDone(7)
-	if (n >= 101 && n <= 106) return ADI_icDone(n - 100)
+	if (n >= 101 && n <= 108) return ADI_icDone(n - 100)
 	return ADI_chDone(n)
 }
 

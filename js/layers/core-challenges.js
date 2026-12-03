@@ -29,8 +29,8 @@ const ADI_IC_INFO = {
 	21: { name: "IC4", desc: "ADMult^0.75", reward: "自动 I4D；ADMult^1.05" },
 	22: { name: "IC5", desc: "DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
 	23: { name: "IC6", desc: "复制品两个升级的效果 pcs=10；Rep 效果改为降低 IDMult", reward: "自动 I6D；复制速度 ×(Tickspeed 有效数量^0.25)" },
-	31: { name: "IC7", desc: "无限力量效果指数 ×0；星系效果数量 ×0.3；DB 效果数量 ×星系效果数量", reward: "自动 I8D；Infinity Power 效果 +0.5" },
-	32: { name: "IC8", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I7D；复制器不被无限重置" },
+	31: { name: "IC7", desc: "无限力量效果指数 ×0；星系效果数量 ×0.3；DB 效果数量 ×星系效果数量", reward: "自动 I7D；Infinity Power 效果 +0.5" },
+	32: { name: "IC8", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I8D；复制器不被无限重置" },
 }
 function ADI_icId(n) { return ADI_IC_IDS[n - 1] }
 function ADI_ic(n) { return inChallenge("ic", ADI_icId(n)) }
@@ -43,8 +43,12 @@ function ADI_inAnyChallenge() {
 	for (let n = 1; n <= 5; n++) if (ADI_cc(n)) return true
 	return false
 }
-// 目标：1e(308×n²) 反物质
-function ADI_icGoal(n) { return new Decimal(10).pow(308 * n * n) }
+// 目标：1e(308×n²) 反物质；IC7/IC8 目标随内容/奖励一起对调
+function ADI_icGoal(n) {
+	if (n === 7) n = 8
+	else if (n === 8) n = 7
+	return new Decimal(10).pow(308 * n * n)
+}
 
 // 连续挑战 CC1–CC5（cc 层）：目标均为 A8D 数量；保留级别 = I(6)，进出重置级别 = G(5)
 const ADI_CC_IDS = [11, 12, 13, 21, 22]

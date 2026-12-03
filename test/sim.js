@@ -292,7 +292,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85"]) {
+  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   const row4Src = read("js/layers/row4.js");
@@ -1606,7 +1606,11 @@ if (gameLayers.length === 0) {
   p.ch.challenges[51] = 0;
 
   // 无限挑战 IC1–IC8（YG 给定数值）
-  if (!sandbox.ADI_icGoal(1).eq(new Decimal("1e308")) || !sandbox.ADI_icGoal(8).eq(new Decimal("1e19712"))) fails.push("IC 目标应为 1e(308n²)");
+  const icGoalWant = [new Decimal("1e308"), new Decimal("1e19712"), new Decimal("1e15092")];
+  const icGoalGot = [sandbox.ADI_icGoal(1), sandbox.ADI_icGoal(7), sandbox.ADI_icGoal(8)];
+  for (let k = 0; k < 3; k++) {
+    if (!icGoalGot[k].sub(icGoalWant[k]).abs().div(icGoalWant[k]).lt(1e-9)) fails.push("IC 目标应为 1e(308n²)，IC7/IC8 已对调（第 " + k + " 项实为 " + icGoalGot[k].toString() + "）");
+  }
   p.ic.challenges = {};
   p.ic.activeChallenge = null;
   p.pu.upgrades = [];
@@ -1692,7 +1696,7 @@ if (gameLayers.length === 0) {
   if (Math.abs(sandbox.ADI_effPcs("a", 34).toNumber() / sandbox.ADI_pcs("a", 34).toNumber() - 1.05) > 1e-9) fails.push("IC5B：TB 效果 pcs 应 ×1.05");
   p.ic.challenges[22] = 0;
 
-  // IC7C：Power 指数 ×0（效果=1）、星系 effPcs ×0.3、DB effPcs ×星系effPcs；IC7B：Power 指数 +0.5（自动 I8D）
+  // IC7C：Power 指数 ×0（效果=1）、星系 effPcs ×0.3、DB effPcs ×星系effPcs；IC7B：Power 指数 +0.5（自动 I7D）
   const ic7GBase = sandbox.ADI_effPcs("a", 33).toNumber();
   const ic7DbBase = sandbox.ADI_effPcs("a", 32).toNumber();
   const ic7IdBase = sandbox.ADI_idMult(1).toString();
@@ -1728,7 +1732,7 @@ if (gameLayers.length === 0) {
   p.ic.activeChallenge = null;
   p.a.buyables[32] = new Decimal(2); p.a.buyables[33] = new Decimal(2);
 
-  // IC8C：Power 指数 ÷5（2.5→0.5）、ADMult ×Rep^0.5；IC8B：无限重置保留 Rep（自动 I7D）
+  // IC8C：Power 指数 ÷5（2.5→0.5）、ADMult ×Rep^0.5；IC8B：无限重置保留 Rep（自动 I8D）
   const ic8PowerBase = sandbox.ADI_powerMult().toNumber();
   const a1NoIc8 = sandbox.ADI_A1Dmult().toNumber();
   const rep8Add = sandbox.ADI_cc5RepAmt().max(1).pow(0.5).toNumber();
@@ -1757,10 +1761,10 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_autoOwned(14)) fails.push("完成 IC2 应解锁自动 DS");
   p.ic.challenges = {}; p.auto.owned = {};
   p.ic.challenges[31] = 1;
-  if (!sandbox.ADI_autoOwned(108) || sandbox.ADI_autoOwned(107)) fails.push("IC7 完成应解锁自动 I8D、不该解锁自动 I7D");
+  if (!sandbox.ADI_autoOwned(107) || sandbox.ADI_autoOwned(108)) fails.push("IC7 完成应解锁自动 I7D、不该解锁自动 I8D");
   p.ic.challenges = {}; p.auto.owned = {};
   p.ic.challenges[32] = 1;
-  if (!sandbox.ADI_autoOwned(107) || sandbox.ADI_autoOwned(108)) fails.push("IC8 完成应解锁自动 I7D、不该解锁自动 I8D");
+  if (!sandbox.ADI_autoOwned(108) || sandbox.ADI_autoOwned(107)) fails.push("IC8 完成应解锁自动 I8D、不该解锁自动 I7D");
   p.ic.challenges = {};
   p.ic.activeChallenge = null;
   p.inf.power = new Decimal(0);
@@ -2207,7 +2211,7 @@ if (gameLayers.length === 0) {
     else if (!String(u.effectDisplay())) fails.push("CU" + uId + " 当前效果为空");
   }
   // CU 固定价格表
-  const cuCosts = {11:100,12:1e6,13:100,14:"1e24",15:141,16:"1.414e21",17:271,18:"2.718e28",19:314,20:"1e34"};
+  const cuCosts = {11:100,12:1e6,13:100,14:"1e24",15:141,16:"1.414e21",17:271,18:"2.718e28",19:314,20:"3.14e31"};
   for (const id in cuCosts) {
     if (!cUpgrades[id] || !cUpgrades[id].cost.eq(cuCosts[id])) fails.push("CU" + id + " 价格不符");
   }

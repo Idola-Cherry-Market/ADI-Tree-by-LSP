@@ -68,10 +68,11 @@ function ADI_ui_text_ng() {
 			"Nerf2.1（2 NG 点解锁）：Nerf1.3 失效",
 			"　所有 buyable 的 effpcs ÷ (1 + 0.025 × NG点)",
 			"　所有 buyable 的 costpcs × (1 + 0.025 × NG点)",
-			"Nerf2.2（2 NG 点解锁）：AD/ID/CD/Tickspeed 的",
+			"Nerf2.2（2 NG 点解锁）：AD/ID/CD/TD/Tickspeed 的",
 			"　Startcost' = (Startcost × 5)^1.25",
 			"　Basecost' = (Basecost × 49)^1.1",
 			"Nerf2.3（2 NG 点解锁）：AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.04×NG点))",
+			"Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -129,7 +130,7 @@ function ADI_ui_text_ctn() {
 			"　CU2.1 次数×A8D effPcs^0.75（100 Continum）；CU2.2 TB效果2系数+3（1e24 Continum）",
 			"　CU3.1 TsBase÷9（141 Square）；CU3.2 IDMult×TsEffPcs^(0.5+0.02星系)（1.414e21 Square）",
 			"　CU4.1 ADcost^0.98（271 exponent）；CU4.2 复制能力+0.01×(lg(100+Exponent))^0.75（2.718e28 exponent）",
-			"　CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）；CU5.2 星系效果2底数+0.002（1e34 circle）",
+			"　CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）；CU5.2 星系效果2底数+0.002（3.14e31 circle）",
 			"注：pricePcs = 价格购买数（所有 CBuyable 价格均用此口径）",
 			"",
 			"连续维度 CD1–CD4（buyable，互相独立，都花 CP 买）：",
@@ -357,8 +358,9 @@ function ADI_ui_text_inf() {
 			"当前反物质 ≥ 1.79e308可重置",
 			"重置 AM 层、ID 数量、Infinity Power、复制品",
 			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costpcs × (1 + 0.025 × NG点)",
-			"Nerf2.2（2 NG 点）：AD/ID/CD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
+			"Nerf2.2（2 NG 点）：AD/ID/CD/TD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
 			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.04×NG点))",
+			"Nerf2.4（2 NG 点）：所有 ID 的 MultpP ÷2.5",
 			"",
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
 			"　× IPB1.3",
@@ -392,8 +394,9 @@ function ADI_ui_text_rep() {
 			"复制品数量不低于1",
 			"每次无限重置清数量",
 			"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costpcs × (1 + 0.025 × NG点)",
-			"Nerf2.2（2 NG 点）：AD/ID/CD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
+			"Nerf2.2（2 NG 点）：AD/ID/CD/TD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
 			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.04×NG点))",
+			"Nerf2.4（2 NG 点）：所有 ID 的 MultpP ÷2.5",
 			"复制间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)÷500) × 0.95^effpcs",
 			"　× IC6B",
 			"复制能力 = 1 + effpcs÷100",
@@ -430,9 +433,9 @@ function ADI_ui_text_ic() {
 			"IC6B：自动 I6D；复制间隔 ÷ max(1,Ts有效数^0.25)",
 			"IC7C：Power 指数 ×0、星系 effpcs ×0.3",
 			"　　　DB effpcs ×星系effpcs",
-			"IC7B：自动 I8D；Power 指数 +0.5",
+			"IC7B：自动 I7D；Power 指数 +0.5",
 			"IC8C：Power 指数 ÷5、ADMult × Rep^0.5",
-			"IC8B：自动 I7D；Rep 不被无限重置",
+			"IC8B：自动 I8D；Rep 不被无限重置",
 		].join("\n") +
 		'</pre></div>'
 }
