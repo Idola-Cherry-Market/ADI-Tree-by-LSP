@@ -2419,7 +2419,7 @@ if (gameLayers.length === 0) {
     p.cc.activeChallenge = 12;
     if (!sandbox.ADI_dbDimMult().eq(1) || sandbox.ADI_dbMult().lte(1)) fails.push("CC2C：DB 应只加成 DS，不再进维度倍率");
     if (!sandbox.ADI_dsMultGain().gt(dsBase)) fails.push("CC2C：DS 增益应吃到 DBMult");
-    if (!sandbox.ADI_dbCost().sub(dbCostBase10).sub(10).abs().lt(1e-8)) fails.push("CC2C 惩罚：挑战中 DB Basecost +1（10 次价格 +10）");
+    if (!sandbox.ADI_dbCost().sub(dbCostBase10).abs().lt(1e-8)) fails.push("CC2C：DB 价格不应受挑战影响");
     p.cc.activeChallenge = null;
     p.cc.challenges[12] = 1;
     const dbMultDone1 = (p.a.buyables[32] = new Decimal(1), sandbox.ADI_dbMult());
