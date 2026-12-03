@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.37",
+	num: "0.2.38",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.38</h3><br>
+	C8B 改为每次献祭都生效（倍数并入 ADI_dsMultGain，canSacrifice 同口径）
+	<br>
 	<h3>v0.2.37</h3><br>
 	每个完成的 CC 视为 1 个普通挑战完成数（计入 C1B / IU2.2）
 	<br>

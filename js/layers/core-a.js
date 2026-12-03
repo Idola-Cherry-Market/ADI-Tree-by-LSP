@@ -969,6 +969,8 @@ function ADI_dsMultGain() {
 	if (ADI_ic(2)) v = v.times(ADI_dimAmt(1).pow(0.25))     // IC2C：×A1D^0.25
 	if (ADI_icDone(2)) v = v.times(ADI_dimAmt(1).pow(0.02)) // IC2B：×A1D^0.02
 	if (ADI_cc(2)) v = v.times(ADI_dbMult())                // CC2C：DB 只加成 DS
+	// C8B：每次献祭都吃到 ×(1 + 献祭前 A8D 有效数量)^3（放进 gain，canSacrifice 也用同一口径）
+	if (ADI_chDone(8)) v = v.times(ADI_dimAmt(8).add(1).pow(3))
 
 	// —— 第三步：乘方（暂无）——
 
@@ -986,9 +988,7 @@ function ADI_canSacrifice() {
 function ADI_doSacrifice() {
 	if (!ADI_canSacrifice()) return
 
-	let gain = ADI_dsMultGain()
-	// C8B：献祭倍率 × (1 + 献祭前 A8D 有效数量)^3（必须在清数量之前算）
-	if (ADI_chDone(8)) gain = gain.times(ADI_dimAmt(8).add(1).pow(3))
+	let gain = ADI_dsMultGain()   // C8B 已包含在 gain 里（见 ADI_dsMultGain）
 	// C8C：现倍率 × 获得倍率（否则替换为本次获得倍率）
 	if (ADI_c(8)) gain = ADI_dsMult().times(gain)
 
