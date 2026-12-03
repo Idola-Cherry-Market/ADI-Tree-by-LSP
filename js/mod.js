@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.47",
+	num: "0.2.48",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.48</h3><br>
+	CC4C 星系有效数量变换指数 0.5→0.25
+	<br>
 	<h3>v0.2.47</h3><br>
 	连续挑战 CC 的重置级别改回星系 G(5)；普通/IC 挑战保持 I(6)
 	<br>
