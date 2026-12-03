@@ -2268,10 +2268,11 @@ if (gameLayers.length === 0) {
 
     p.points = new Decimal("1e12");
     p.a.prod1 = new Decimal("1e12");
-    p.a.buyables[11] = new Decimal(0); p.a.buyables[12] = new Decimal(0);
+    p.a.buyables[11] = new Decimal(16); p.a.buyables[12] = new Decimal(0);
     for (let i = 1; i <= 8; i++) if (i > 2) p.a["prod" + i] = new Decimal(0);
 
     const a1Base = sandbox.ADI_A1Dcost();
+    const a1EffBase = sandbox.ADI_effPcs("a", 11);
     const dsBase = sandbox.ADI_dsMultGain();
     const tsBase = sandbox.ADI_tsEffPcs();
     const gBase = sandbox.ADI_effPcs("a", 33);
@@ -2287,9 +2288,8 @@ if (gameLayers.length === 0) {
 
     p.cc.activeChallenge = 11;
     if (!sandbox.ADI_cc(1)) fails.push("CC1 进行中判定失败");
-    if (!sandbox.ADI_cc1Start(100).sub(new Decimal(2).pow(0.2)).abs().lt(1e-8)) fails.push("CC1C：Startcost 应为 (lg s)^0.2");
-    if (!sandbox.ADI_cc1Base(100).eq(10)) fails.push("CC1C：Basecost 应为 b^0.5");
-    if (!sandbox.ADI_A1Dcost().lt(a1Base)) fails.push("CC1C：A1D Startcost/Basecost 应变便宜");
+    if (!sandbox.ADI_effPcs("a", 11).sub(a1EffBase.sqrt()).abs().lt(1e-8)) fails.push("CC1C：AD effPcs 应 ^0.5");
+    if (!sandbox.ADI_A1Dcost().eq(a1Base)) fails.push("CC1C：价格不应改变");
     p.cc.activeChallenge = null;
 
     p.cc.challenges[11] = 1;

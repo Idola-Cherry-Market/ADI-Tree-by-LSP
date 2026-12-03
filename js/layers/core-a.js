@@ -90,25 +90,6 @@ function ADI_continuumOn() {
 	return player && player.adiContinuumOn === true
 }
 
-// CC1 挑战中的 AD 价格变换（挑战因子先进 Nerf2.2 乘方）
-function ADI_cc1Start(s) { return ADI_cc(1) ? new Decimal(s).log10().pow(0.2) : new Decimal(s) }
-function ADI_cc1Base(b) { return ADI_cc(1) ? new Decimal(b).pow(0.5) : new Decimal(b) }
-// CC1 付款：A1D 用 A0D（未解锁时退化用 AM，避免挑战死锁），其余维度用前一种维度的生产累积。
-function ADI_cc1UsesAM(i) { return i === 1 && !ADI_a0Unlocked() }
-function ADI_cc1PayAmt(i) {
-	if (ADI_cc1UsesAM(i)) return player.points
-	return i === 1 ? ADI_a0Amt() : ADI_dimAmt(i - 1)
-}
-function ADI_cc1PaySub(i, cost) {
-	if (ADI_cc1UsesAM(i)) { player.points = player.points.sub(cost); return }
-	if (i === 1) {
-		if (player.a) player.a.prod0 = ADI_a0Amt().sub(cost).max(1)
-	} else {
-		const cur = ADI_dimProdAmt(i - 1)
-		ADI_addProdAmt(i - 1, cur.sub(cost).max(0).minus(cur))
-	}
-}
-
 // 通用反解：cost(q) 在 log10 空间是 a·q²+b·q+c，用 cost(0/1/2) 现场拟合，
 // 求「给定货币能买到第几组」的实数 q，再除以价格变换因子还原真实 pcs。
 function ADI_curveRealPcs(currency, costAt, priceFactor) {
@@ -164,10 +145,10 @@ function ADI_A1Dcost(rawPcs) {
 	const a1CostPcs = ADI_pricePcs("a", 11, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_nerf22Start(ADI_cc1Start(ADI_A1D_Startcost)).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A1D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a1CostPcs、Basescale^((a1CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADI_nerf22Base(ADI_cc1Base(ADI_A1D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(1)))).pow(a1CostPcs))   // C5B：Basecost ×0.95
+	v = v.times(ADI_nerf22Base(ADI_A1D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(1))).pow(a1CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A1D_Basescale.pow(a1CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(1))   // C10C：ADcost ÷ DBMult^2
@@ -218,10 +199,10 @@ function ADI_A2Dcost(rawPcs) {
 	const a2CostPcs = ADI_pricePcs("a", 12, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_nerf22Start(ADI_cc1Start(ADI_A2D_Startcost)).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A2D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a2CostPcs、Basescale^((a2CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADI_nerf22Base(ADI_cc1Base(ADI_A2D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(2)))).pow(a2CostPcs))   // C5B：Basecost ×0.95
+	v = v.times(ADI_nerf22Base(ADI_A2D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(2))).pow(a2CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A2D_Basescale.pow(a2CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(2))   // C10C：ADcost ÷ DBMult^2
@@ -272,10 +253,10 @@ function ADI_A3Dcost(rawPcs) {
 	const a3CostPcs = ADI_pricePcs("a", 13, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_nerf22Start(ADI_cc1Start(ADI_A3D_Startcost)).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A3D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a3CostPcs、Basescale^((a3CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADI_nerf22Base(ADI_cc1Base(ADI_A3D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(3)))).pow(a3CostPcs))   // C5B：Basecost ×0.95
+	v = v.times(ADI_nerf22Base(ADI_A3D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(3))).pow(a3CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A3D_Basescale.pow(a3CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(3))   // C10C：ADcost ÷ DBMult^2
@@ -326,10 +307,10 @@ function ADI_A4Dcost(rawPcs) {
 	const a4CostPcs = ADI_pricePcs("a", 14, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_nerf22Start(ADI_cc1Start(ADI_A4D_Startcost)).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A4D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a4CostPcs、Basescale^((a4CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADI_nerf22Base(ADI_cc1Base(ADI_A4D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(4)))).pow(a4CostPcs))   // C5B：Basecost ×0.95
+	v = v.times(ADI_nerf22Base(ADI_A4D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(4))).pow(a4CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A4D_Basescale.pow(a4CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(4))   // C10C：ADcost ÷ DBMult^2
@@ -380,10 +361,10 @@ function ADI_A5Dcost(rawPcs) {
 	const a5CostPcs = ADI_pricePcs("a", 21, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_nerf22Start(ADI_cc1Start(ADI_A5D_Startcost)).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A5D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a5CostPcs、Basescale^((a5CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADI_nerf22Base(ADI_cc1Base(ADI_A5D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(5)))).pow(a5CostPcs))   // C5B：Basecost ×0.95
+	v = v.times(ADI_nerf22Base(ADI_A5D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(5))).pow(a5CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A5D_Basescale.pow(a5CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(5))   // C10C：ADcost ÷ DBMult^2
@@ -434,10 +415,10 @@ function ADI_A6Dcost(rawPcs) {
 	const a6CostPcs = ADI_pricePcs("a", 22, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_nerf22Start(ADI_cc1Start(ADI_A6D_Startcost)).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A6D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a6CostPcs、Basescale^((a6CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADI_nerf22Base(ADI_cc1Base(ADI_A6D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(6)))).pow(a6CostPcs))   // C5B：Basecost ×0.95
+	v = v.times(ADI_nerf22Base(ADI_A6D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(6))).pow(a6CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A6D_Basescale.pow(a6CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(6))   // C10C：ADcost ÷ DBMult^2
@@ -488,10 +469,10 @@ function ADI_A7Dcost(rawPcs) {
 	const a7CostPcs = ADI_pricePcs("a", 23, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_nerf22Start(ADI_cc1Start(ADI_A7D_Startcost)).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A7D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a7CostPcs、Basescale^((a7CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADI_nerf22Base(ADI_cc1Base(ADI_A7D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(7)))).pow(a7CostPcs))   // C5B：Basecost ×0.95
+	v = v.times(ADI_nerf22Base(ADI_A7D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(7))).pow(a7CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A7D_Basescale.pow(a7CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(7))   // C10C：ADcost ÷ DBMult^2
@@ -542,10 +523,10 @@ function ADI_A8Dcost(rawPcs) {
 	const a8CostPcs = ADI_pricePcs("a", 24, rawPcs)
 
 	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
-	let v = new Decimal(0).add(ADI_nerf22Start(ADI_cc1Start(ADI_A8D_Startcost)).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
+	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A8D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
 	// —— 第二步：乘除（Basecost^a8CostPcs、Basescale^((a8CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
-	v = v.times(ADI_nerf22Base(ADI_cc1Base(ADI_A8D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(8)))).pow(a8CostPcs))   // C5B：Basecost ×0.95
+	v = v.times(ADI_nerf22Base(ADI_A8D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(8))).pow(a8CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A8D_Basescale.pow(a8CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(8))   // C10C：ADcost ÷ DBMult^2
@@ -856,8 +837,6 @@ function ADI_amFreeBuy() {
 function ADI_canBuyDim(i) {
 	const cost = ADI_dimCost(i)
 	if (cost === null) return false
-	// CC1：买维度消耗前一种维度，门槛也改看前维数量
-	if (ADI_cc(1)) return ADI_cc1PayAmt(i).gte(cost)
 	// 免费=不扣钱，但仍需「买得起」：反物质 ≥ 价格。否则按钮灰色、买满停在此级。
 	return player.points.gte(cost)
 }
@@ -868,14 +847,9 @@ function ADI_canBuyDim(i) {
 function ADI_buyDimOnce(i) {
 	const cost = ADI_dimCost(i)
 	if (cost === null) return false
-	const free = ADI_amFreeBuy() && !ADI_cc(1)
-	if (ADI_cc(1)) {
-		if (ADI_cc1PayAmt(i).lt(cost)) return false
-		ADI_cc1PaySub(i, cost)                     // CC1 始终扣前一种维度，不吃 AM 免费
-	} else {
-		if (player.points.lt(cost)) return false   // 免费=不扣钱，但仍需买得起
-		if (!free) player.points = player.points.sub(cost)
-	}
+	const free = ADI_amFreeBuy()
+	if (player.points.lt(cost)) return false        // 免费=不扣钱，但仍需买得起
+	if (!free) player.points = player.points.sub(cost)
 	addBuyables("a", ADI_dimBuyableId(i), new Decimal(1))
 	if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
 	return true
@@ -892,7 +866,7 @@ function ADI_buyMaxDim(i, refresh = true) {
 	const id = ADI_dimBuyableId(i)
 	// 免费模式（AM > 门槛，不扣钱）：二分找目标 pcs 一次写入，O(log pcs) 替代逐次循环。
 	// C10B 下 DB 重置不清 AM → 免费 + 自动 DB 每 0.05s 买一次 → 维度反复从 0 买满，是掉帧主因。
-	if (ADI_amFreeBuy() && !ADI_cc(1)) {
+	if (ADI_amFreeBuy()) {
 		const cur = ADI_pcs("a", id).toNumber()
 		const target = ADI_freeMaxPcs((n) => ADI_dimCost(i, n), cur)
 		if (target <= cur) return false
