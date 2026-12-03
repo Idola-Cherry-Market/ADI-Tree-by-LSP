@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.47",
+	num: "0.2.48",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.48</h3><br>
+	CC4C 星系有效数量变换指数 0.5→0.25
+	<br>
 	<h3>v0.2.47</h3><br>
 	连续挑战 CC 的重置级别改回星系 G(5)；普通/IC 挑战保持 I(6)
 	<br>
@@ -5325,10 +5328,10 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_ic(2)) v = v.times(0.25)
 	// IC8C：星系（33）效果数量 ×0.3
 	if (layer === "a" && id === 33 && ADI_ic(8)) v = v.times(0.3)
-	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.5（有底数的幂归乘除）
+	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25（有底数的幂归乘除）
 	if (layer === "a" && id === 33 && ADI_cc(4)) {
 		const cp = (typeof ADI_ctnPoints === "function" ? ADI_ctnPoints() : new Decimal(0)).add(10)
-		v = v.times(cp.log10()).pow(0.5)
+		v = v.times(cp.log10()).pow(0.25)
 	}
 	if (layer === "a" && id === 32 && ADI_ic(8)) v = v.times(ADI_effPcs("a", 33))
 	// IC5B：DB / TB / G 的效果购买数 ×1.05
@@ -5430,7 +5433,7 @@ const ADI_CC_INFO = {
 	11: { name: "CC1", desc: "A1D–A8D 效果购买数 ^0.6", goal: "2 个 A8D", reward: "解锁 AD/Ts 的 Continuum；AD 按前维数量获得额外 effPcs（价格公式同 AM，此方式 costpcs×5）" },
 	12: { name: "CC2", desc: "DB 只加成 DS", goal: "8 个 A8D", reward: "DB 不重置任何东西；每个 DB 的基础倍率 +1" },
 	13: { name: "CC3", desc: "Tickspeed 效果数量 ÷5", goal: "15 个 A8D", reward: "TB 不重置任何东西；TB 第二效果指数 +0.15" },
-	21: { name: "CC4", desc: "星系有效数量 ×lg(10+CP) 后 ^0.5", goal: "70 个 A8D", reward: "星系不重置任何东西；Ctn 保留级别提高到与无限相同；连续维度产量 ×Ts效果数量^(1+星系×0.05)" },
+	21: { name: "CC4", desc: "星系有效数量 ×lg(10+CP) 后 ^0.25", goal: "70 个 A8D", reward: "星系不重置任何东西；Ctn 保留级别提高到与无限相同；连续维度产量 ×Ts效果数量^(1+星系×0.05)" },
 	22: { name: "CC5", desc: "复制品加成数量 ^0.2；IPB 效果数量 ÷5", goal: "500 个 A8D", reward: "自动购买 IPB 和复制品升级；ID Basecost^0.9" },
 }
 function ADI_ccId(n) { return ADI_CC_IDS[n - 1] }
@@ -9540,7 +9543,7 @@ function ADI_ui_text_cc() {
 			"　奖励：DB 不重置任何东西；每个 DB 的基础倍率 +1",
 			"CC3：Tickspeed 效果数量 ÷5；目标 15 个 A8D",
 			"　奖励：TB 不重置任何东西；TB 第二效果指数 +0.15",
-			"CC4：星系有效数量 ×lg(10+CP) 后 ^0.5；目标 70 个 A8D",
+			"CC4：星系有效数量 ×lg(10+CP) 后 ^0.25；目标 70 个 A8D",
 			"　奖励：星系不重置任何东西；Ctn 保留级别提高到 I(6)",
 			"　连续维度产量 ×Tickspeed效果数量^(1+星系×0.05)",
 			"CC5：计算加成时的复制品数量 ^0.2；IPB 效果数量 ÷5；目标 500 个 A8D",

@@ -2453,7 +2453,12 @@ if (gameLayers.length === 0) {
     if (!sandbox.ADI_tbEffect().gt(tbBase)) fails.push("CC3B：TB 第二效果指数应 +0.15");
     if (sandbox.ADI_keepLevel("ctn") !== 2) fails.push("CC4 未完成时 Ctn 保留级别仍应为 2");
 
+    const gBefore4 = sandbox.ADI_effPcs("a", 33);
     p.cc.activeChallenge = 21;
+    {
+      const cc4Want = gBefore4.times(sandbox.ADI_ctnPoints().add(10).log10()).pow(0.25);
+      if (!sandbox.ADI_effPcs("a", 33).sub(cc4Want).abs().div(cc4Want).lt(1e-9)) fails.push("CC4C：星系有效数量应为 (G×lg(10+CP))^0.25");
+    }
     if (!sandbox.ADI_cc(4) || !sandbox.ADI_effPcs("a", 33).gt(0)) fails.push("CC4C：星系有效数量变换失败");
     p.cc.activeChallenge = null;
     p.cc.challenges[21] = 1;

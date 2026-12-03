@@ -85,10 +85,10 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_ic(2)) v = v.times(0.25)
 	// IC8C：星系（33）效果数量 ×0.3
 	if (layer === "a" && id === 33 && ADI_ic(8)) v = v.times(0.3)
-	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.5（有底数的幂归乘除）
+	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25（有底数的幂归乘除）
 	if (layer === "a" && id === 33 && ADI_cc(4)) {
 		const cp = (typeof ADI_ctnPoints === "function" ? ADI_ctnPoints() : new Decimal(0)).add(10)
-		v = v.times(cp.log10()).pow(0.5)
+		v = v.times(cp.log10()).pow(0.25)
 	}
 	if (layer === "a" && id === 32 && ADI_ic(8)) v = v.times(ADI_effPcs("a", 33))
 	// IC5B：DB / TB / G 的效果购买数 ×1.05
