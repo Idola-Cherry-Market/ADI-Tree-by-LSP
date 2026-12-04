@@ -112,7 +112,7 @@ function ADI_ui_text_ctn() {
 		[
 			"连续（Ctn）：",
 			"连续点数 CP = (A8D effPcs^[CU5.1后0.65]) ^ (A8D effPcs^[CU5.1后0.65])",
-			"　× (1+0.2×连续次数)^4 [CU1.1] × 1.25^(5个CBuyable的effPcs和) [CU1.2]",
+			"　× (1+0.2×连续次数)^4 [CU1.1] × 1.2^(5个CBuyable的effPcs和) [CU1.2] × EU1.1",
 			"重置条件：A8D effPcs > 1",
 			"重置链：AD/Tkspd — DS — Ctn — DB — TB — G — I（高层清低层所有内容）",
 			"连续重置清 DS 及之前（维度/Tkspd/DS/反物质），保留 DB/TB/G",
@@ -143,7 +143,7 @@ function ADI_ui_text_ctn() {
 			"CD3 自然对数 e：MultpP e / Start 5000 / Base 2560 / Scale 36 → exponent",
 			"CD4 圆周率 π：MultpP π / Start 2e5 / Base 2e5 / Scale 100 → circle",
 			"CDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)",
-			"CD效果 = MultpP^effPcs；产量 = amt × 效果（amt = effPcs）",
+			"CD效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率 × EU1.1倍率；产量 = amt × 效果（amt = effPcs）",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -176,14 +176,14 @@ function ADI_ui_text_e() {
 		[
 			"永恒（Eternity / E）：",
 			"资源：永恒点 EP；时间碎片（TD 产出）",
-			"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308",
+			"EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308",
 			"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示",
 			"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)，只有 NG 清",
 			"时间碎片：Tickspeed 效果 pcs + 7×(lg(10+碎片))^0.85",
 			"时间维度 TD1–TD8：链式生产 TD8→…→TD1→碎片；价格 = Start×Base^pcs×Scale^((pcs/7)^2) EP（NG2 起 Start/Base 吃 Nerf2.2）",
 			"　T1D 10/5/2/M3　T2D 32/16/5/M4　T3D 500/125/20/M5　T4D 1e4/2.7e3/128/M6",
 			"　T5D 1e7/1e4/1000/M7　T6D 1e12/1e10/1e5/M8　T7D 1e25/1e15/1e7/M9　T8D 1e50/1e20/1e10/M10",
-			"EU1.1 CP/IP/IDMult×(10+当前EP)（2EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）",
+			"EU1.1 CD倍率/ID倍率/CP/IP×lg(100+当前EP)^2（2EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）",
 			"EU1.3 可用IP买A8D，pcs倍率1（1e14EP）；EU2.1 次数获取×lg(100+无限次数)（32768EP）",
 			"EU2.2 TD倍率×游玩时间(h)×永恒次数（1e8EP）；EU2.3 Inf Buyable pcs+(lg(100+EP))^0.75（1e25EP）",
 			"EBuyable1.1 EPgain×3^(effPcs^0.9)，花EP 32^costPcs",
@@ -367,7 +367,7 @@ function ADI_ui_text_inf() {
 			"Nerf2.4（2 NG 点）：所有 ID 的 MultpP ÷2.5",
 			"",
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
-			"　× IPB1.3 × IPB1.4 × EU1.1",
+			"　× IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1",
 			"",
 			"IPB1.1 效果 = 1 + 0.2×effPcs^0.75；价格 = 6^(1+costPcs)",
 			"IPB1.2 效果 = 1 + 0.15×effPcs；价格 = 10^(costPcs^2)",
@@ -383,7 +383,7 @@ function ADI_ui_text_inf() {
 			"ID7 1e150 / 1e24 / 4e4　ID8 1e240 / 1e30 / 1e6",
 			"各 ID 原本 MultpP（Nerf2.4 前）：15 / 20 / 25 / 30 / 35 / 40 / 45 / 50（NG2 后 ÷2.5）",
 			"IDcost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)",
-			"IDmult = MultpP^effPcs × RepMult × PU0.1 × IC1B",
+			"IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
 			"产量 = amt × IDmult；ID8 → … → ID1 → Infinity Power",
 			"ADMult ×= max(1, Power)^2.5",
 			"Power 指数 =（2.5 + IC7B）× IC7C × IC8C",
@@ -410,8 +410,8 @@ function ADI_ui_text_rep() {
 			"Rep倍率 = (lg(10+Rep))^3",
 			"",
 			"复制品升级：",
-			"RepU1 间隔：cost = 10^(70 + 16×pcs + (pcs÷7)^2)",
-			"RepU2 能力：cost = 10^(70 + 8×pcs + 0.2×(pcs÷7)^1.5)",
+			"RepU1 间隔：cost = 10^(70 + 10×pcs + (pcs÷7)^2)",
+			"RepU2 能力：cost = 10^(70 + 5×pcs + 0.2×(pcs÷7)^1.5)",
 			"IC6C： effpcs 固定 = 10；进入时复制品数量回到 1",
 		].join("\n") +
 		'</pre></div>'

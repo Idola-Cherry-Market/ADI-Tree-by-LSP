@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.64）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.65）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -73,7 +73,7 @@
 ## 3.1 连续 `ctn`（重置链 AD/Tkspd — DS — Ctn — DB — TB — G — I）
 
 - **显示条件**：`layerShown()` = NG2 达成（NG2 前隐藏）。**树链动态**：NG1 时 `a.branches = ["ch","inf"]`（AM 直连 I）；NG2 后改为 `["ch","ctn"]`，`ctn.branches = ["inf","cc"]`（AM→Ctn→I，Ctn 右侧支线 CC）。Ctn / CC 占 `displayRow 1`，`inf`/`rep`/`ic` 顺移到 `displayRow 2`。
-- **CP gain**：`CP = (A8DeffPcs^0.5) ^ (A8DeffPcs^0.5) × CU1.1 × CU1.2 × EU1.1`（CU5.1 后两个 0.5 都 →0.65；EU1.1 = `10+当前EP`）；门槛 `A8DeffPcs > 1`（`ADI_effPcs("a",24)`，effPcs 口径）。CP 由引擎入账保留。
+- **CP gain**：`CP = (A8DeffPcs^0.5) ^ (A8DeffPcs^0.5) × CU1.1 × CU1.2 × EU1.1`（CU5.1 后两个 0.5 都 →0.65；EU1.1 = `lg(100+当前EP)^2`）；门槛 `A8DeffPcs > 1`（`ADI_effPcs("a",24)`，effPcs 口径）。CP 由引擎入账保留。
 - **重置链（YG 2026-12-01 定）**：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。
   - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng` / `pu` / `auto`(QoL) / `stat` 的重置级别与保留级别均为 **99**，不参与层级链。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 ≤ R 的重置清除」（**同级保留**，YG 2026-12-02）。判定 `ADI_isResetBy(id, resetLevel) = resetLevel > ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；Ctn 层自身按保留级别框架判定（初始 Ctn(2) 同级不清——CP/CD/res/升级全部保留）。CP gain 由引擎 `addPoints` 在 onPrestige 之后累加到保留的 CP 上。
@@ -115,7 +115,7 @@
 | CD3 | 自然对数 e | exponent | e | 5000 | 2560 | 36 |
 | CD4 | 圆周率 π | circle | π | 2e5 | 2e5 | 100 |
 
-- **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `(MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率`；产量 `amt × 效果`。`effPcs = 自己的 effPcs`（独立无链式输入）；各 CD 的 effPcs 会反过来计入 CU1.2 的指数（YG 2026-12-03 修正）。
+- **CD 公式**（照 AD 标准口径）：价格 `Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)`；效果 `(MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率 × EU1.1倍率`；产量 `amt × 效果`。`effPcs = 自己的 effPcs`（独立无链式输入）；各 CD 的 effPcs 会反过来计入 CU1.2 的指数（YG 2026-12-03 修正）。
 - **主页**：重置按钮上方只显示「你拥有[X]连续点数。」；下方两行显示 4 个资源名与数量（与按钮列对齐），4 个 CD 横向间隔排列（一行 4 个，字号 12px / 标题 15px）。
 
 ## 3.1.1 连续挑战 CC1–CC5（YG 2026-12-03）
@@ -134,7 +134,7 @@
 - **树链**：`… → I → E`（`inf.branches` 加 `"e"`）；E 在 `displayRow 3` / position 0，是层级链顶；`e.branches = ["er","ec","dlt"]` 连右侧三条支线（纯视觉）。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
 - **E 右侧三层（YG 2026-12-02 定）**：`displayRow 3` 的 position 1 / 2 / 3 依次为永恒研究 `er`（ER）、永恒挑战 `ec`（EC）、时间膨胀 `dlt`（Dlt）。均为 `type:"none"` 骨架占位层，NG2 显示；挑战内容、研究、膨胀的公式与效果待 YG 给定。
 - **资源**：永恒点 EP（`player.e.points`）；时间碎片 TS（`player.e.shards`）；永恒定理 ET（`player.er.points`，来源待定）。
-- **EP gain** = `9^(lg(IP)/300) × EU1.2(永恒次数) × EB1.1(3^(pcs^0.9))`；门槛 `IP ≥ 1e308`。实现在 `core-eternity.js` / `row4.js`。
+- **EP gain** = `9^(lg(IP)/300) × EU1.2(1+永恒次数)^2 × EB1.1(3^(effPcs^0.9))`；门槛 `IP ≥ 1e308`。实现在 `core-eternity.js` / `row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：每次 E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
 - **时间维度 TD1–TD8**（E 主页，YG 2026-12-03）：8 个 buyable（id 11–14 / 21–24，2 行×4 列，文本仿 AD）；**链式生产** `TD8→TD7→…→TD1→时间碎片`。价格 = `Start × Base^pricePcs × Scale^((pricePcs/7)^2)` **EP**（YG 2026-12-03；NG2 起 Start/Base 吃 Nerf2.2），倍率 = MultpP × EU2.2，产量 = 数量 × 倍率。
   | 维度 | Start | Base | Scale | MultpP |
@@ -150,7 +150,7 @@
 - **时间碎片对 Ts 的加成**（YG 指定）：`ADI_effPcs("a",31) += 7 × (lg(10 + Time Shards))^0.85`；0 碎片时不加成（避免基础 Ts 白送 1 级）。
 - **永恒研究 ER 6×6**（ER 主页）：36 个节点 `ER1.1–ER6.6`（id 11..16 / 21..26 / … / 61..66），显式 `rows:6, cols:6` 保证严格矩形，原生 `upgrades` 网格；主页加纵向滚动条显示溢出内容。货币为永恒定理 ET，价格/效果/定理来源全部待 YG 给定，当前 `canAfford:false` 不可购买。
 - **ET 购买项**：ER 主页上方 4 个 buyable，分别消耗 AM / IP / CP / EP 购买 ET，价格待定（先不可购买）。ER 主页同时有纵向与横向滚动条，手机端可拖动。
-- **永恒升级 EU**（E 主页，价格单位 EP）：EU1.1 `CP / IP / IDMult ×(10+当前EP)`（2）；EU1.2 `EPgain ×(1+永恒次数)^2`（8）；EU1.3 `可用IP买A8D，pcs倍率1`（1e14）；EU2.1 `永恒次数获取 × lg(100+无限次数)`（32768）；EU2.2 `TD倍率 × 游玩时间(h) × 永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
+- **永恒升级 EU**（E 主页，价格单位 EP）：EU1.1 `CD倍率 / ID倍率 / CP / IP ×lg(100+当前EP)^2`（2）；EU1.2 `EPgain ×(1+永恒次数)^2`（8）；EU1.3 `可用IP买A8D，pcs倍率1`（1e14）；EU2.1 `永恒次数获取 × lg(100+无限次数)`（32768）；EU2.2 `TD倍率 × 游玩时间(h) × 永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
 - **永恒购买项 EB**（E 主页，花 EP）：效果用 `effPcs`、价格用 `costPcs`。EB1.1 `EPgain ×3^(effPcs^0.9)`，价格 `32^costPcs`；EB1.2 `IPB1.3底数 +0.05×effPcs^0.5`，价格 `10^(costPcs²)`；EB1.3 `Time Shards 效果系数 ×(1+0.05×effPcs)`，价格 `10^(3×costPcs + 2^(costPcs/10))`。
 
 ## 4. 无限 `inf`
@@ -175,7 +175,7 @@
 | ID7 | 45 | 1e150 | 1e24 | 4e4 |
 | ID8 | 50 | 1e240 | 1e30 | 1e6 |
 
-- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3 × PU0.1倍率`（PU0.1 对 ID 的两项，见第 4 节；需买 PU0.1；**MultpP 为上表原值，NG2 起按 Nerf2.4 ÷2.5**）；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对所有开启对应自动化的 ID 生效，跨 NG 保留）；IC6C：Rep 因子改除数；IC7C 不再让 ID 倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^2.5`（IC8C 指数 ÷5 → ^0.5；IC7C 指数 ×0 → 效果归 1；IC7B +0.5）。
+- **ID**：价格 = `Startcost × Basecost^pricePcs × Basescale^((pricePcs ÷ 7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3 × PU0.1倍率 × CU3.2倍率 × EU1.1倍率`（PU0.1 对 ID 的两项，见第 4 节；需买 PU0.1；**MultpP 为上表原值，NG2 起按 Nerf2.4 ÷2.5**）；产量 = `amt × IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对所有开启对应自动化的 ID 生效，跨 NG 保留）；IC6C：Rep 因子改除数；IC7C 不再让 ID 倍率 ×0。Infinity Power 效果：`ADMult × max(1, power)^2.5`（IC8C 指数 ÷5 → ^0.5；IC7C 指数 ×0 → 效果归 1；IC7B +0.5）。
 - **IPB**（花 IP，价格用 `costPcs`）：
 
 | 编号 | 效果 | 价格 | 接入点 |
@@ -193,7 +193,7 @@
 | IU1.2 | AD 价格 ÷ `(1+IP)` | 325 | 8 个 ADcost |
 | IU1.3 | TB 第一效果系数 4→6 | 2880 | `ADI_tbEff1()` |
 | IU2.1 | AD 的 effPcs + `2×log10(1+无限次数)` | 666 | `ADI_effPcs("a",11–24)` |
-| IU2.2 | Tkspd × `2^(完成挑战数)`；完成数 = 普通数 + 2×IC 数 | 4444 | `ADI_tsMult()` |
+| IU2.2 | Tkspd × `2^(完成挑战数)`；完成数 = 普通数 + 2×IC 数 + CC 数 | 4444 | `ADI_tsMult()` |
 | IU2.3 | AD 倍率 × `IP^0.1 × (log10(100+IP))^2` | 114514 | 8 个 ADMult |
 | IU3.1 | Tkspd 有效数量 + `8×星系有效数量` | 1e270 | `ADI_tsEffPcs()` |
 | IU3.2 | DB / TB / G 的 effPcs + `0.4×(log10(10+IP))^0.4` | 1e233 | `ADI_effPcs("a",32/33/34)` |

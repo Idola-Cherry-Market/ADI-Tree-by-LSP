@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.64）
+# AGENTS.md · 常驻速览（v0.2.65）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话直接读它即可，无需提示词模板。
 > AI 文档只保留 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 指到的场景里读对应文件，不要整批塞进上下文**。
@@ -46,7 +46,7 @@
 | `js/layers/core-auto.js` | [05] QoL（Quality of Life，原自动化；层 id / 函数 / 存档字段仍 `auto`） |
 | `js/layers/core-inf.js` | [12][13][15][16] 无限 / ID / IPB / IU |
 | `js/layers/core-rep.js` | [14] 复制品 |
-| `js/layers/core-eternity.js` | [20] 永恒 E：EP gain `9^(lg(IP)/300)` / 门槛 IP≥1e308 / 永恒次数 / 重置范围 |
+| `js/layers/core-eternity.js` | [20] 永恒 E：EP gain `9^(lg(IP)/300) × EU1.2 × EB1.1` / 门槛 IP≥1e308 / 永恒次数 / 重置范围 |
 | `js/layers/core-stat.js` | [17] 调试倍速 |
 | `js/layers/ui-text.js` | 各层「说明」页公式文字 |
 | `js/layers/side.js` | 侧边栏：`stat` / `auto`（显示名 QoL）/ `ng` / `pu` |
@@ -59,7 +59,7 @@
 
 ## 3. 四类数量口径（写任何公式前必读）
 
-`pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADI_effPcs` = pcs + 增益，NG2 后 ÷(1+0.025×NG点)）；`pricePcs` 只给价格（`ADI_pricePcs` = pcs − 减项，NG2 后 ×(1+0.025×NG点)；Nerf1.3 仅 NG1 对星系 ×1.11）；`amt` 只给生产（各层自存字段）。Nerf2.2（NG2）：21 项（AD/ID/CD/Ts）的 `Startcost' = (Startcost×5)^1.25`、`Basecost' = (Basecost×49)^1.1`，挑战因子/Nerf1.1 先进乘方，走 `ADI_nerf22Start()` / `ADI_nerf22Base()`（core-ng.js）。Nerf2.3（NG2）：AD / Ts / A0D 最终倍率 `^(1/(1+0.04×NG点))`，`ADI_nerf23Exp()`；AD 在 `ADI_dimMult()` 分发层、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步。Continuum（QoL 开关 `player.adiContinuumOn`，默认关、跨重置保留）：A1D–A8D / Ts 由当前 AM 反解价格曲线得真实 pcs（`ADI_continuumRealPcs()`），`effPcs` 取 `max(已购, continuum)`；价格/存档仍走整数 pcs，A0D 不参与；QoL clickable 200 切换。乘方步自检放行任意 `v.pow(...)`（对最终结果 v 的无底数乘方）。术语：NG0=0NG点、NG1=1NG点+里程碑1、NG2=2NG点+里程碑2；**ADMult 一律指 A0D~A8D（9 维）倍率统称**（A1D–A8D 走 `ADI_A<n>Dmult()`，A0D 走 `ADI_a0Mult()` 的 ^0.5 专属公式；YG 2026-12-02）。
+`pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADI_effPcs` = pcs + 增益，NG2 后 ÷(1+0.025×NG点)）；`pricePcs` 只给价格（`ADI_pricePcs` = pcs − 减项，NG2 后 ×(1+0.025×NG点)；Nerf1.3 仅 NG1 对星系 ×1.11）；`amt` 只给生产（各层自存字段）。Nerf2.2（NG2）：29 项（AD/ID/CD/Ts/TD）的 `Startcost' = (Startcost×5)^1.25`、`Basecost' = (Basecost×49)^1.1`，挑战因子/Nerf1.1 先进乘方，走 `ADI_nerf22Start()` / `ADI_nerf22Base()`（core-ng.js）。Nerf2.3（NG2）：AD / Ts / A0D 最终倍率 `^(1/(1+0.04×NG点))`，`ADI_nerf23Exp()`；AD 在 `ADI_dimMult()` 分发层、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步。Continuum（QoL 开关 `player.adiContinuumOn`，默认关、跨重置保留）：A1D–A8D / Ts 由当前 AM 反解价格曲线得真实 pcs（`ADI_continuumRealPcs()`），`effPcs` 取 `max(已购, continuum)`；价格/存档仍走整数 pcs，A0D 不参与；QoL clickable 200 切换。乘方步自检放行任意 `v.pow(...)`（对最终结果 v 的无底数乘方）。术语：NG0=0NG点、NG1=1NG点+里程碑1、NG2=2NG点+里程碑2；**ADMult 一律指 A0D~A8D（9 维）倍率统称**（A1D–A8D 走 `ADI_A<n>Dmult()`，A0D 走 `ADI_a0Mult()` 的 ^0.5 专属公式；YG 2026-12-02）。
 
 变化项直接写在 `ADI_effPcs` / `ADI_pricePcs` 函数体里，不再包子函数；三段顺序固定：**加减 → 乘除 → 乘方**。有底数的幂（含常量/函数/变量指数）归乘除；属于某加数内部的幂归加减；乘方步只放"无底数、作用于整体结果"的幂（如 IC4C/IC4B、Nerf2.3 的 `v.pow(ADI_nerf23Exp())`；sim 自检放行任意 `v.pow(...)`）。公式必须标口径，禁写裸「数量」。
 
