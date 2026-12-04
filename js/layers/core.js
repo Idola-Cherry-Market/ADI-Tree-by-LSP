@@ -98,8 +98,8 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && id === 32 && ADI_ic(7)) v = v.times(ADI_effPcs("a", 33))
 	// IC5B：DB / TB / G 的效果购买数 ×1.05
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_icDone(5)) v = v.times(1.05)
-	// CC5C：IPB 三个升级 + ID1–ID8 的效果数量 ×0.25
-	if (layer === "inf" && ((id >= 11 && id <= 13) || (id >= 21 && id <= 28)) && ADI_cc(5)) v = v.times(0.25)
+	// CC5C：IPB 四个升级 + ID1–ID8 的效果数量 ×0.25
+	if (layer === "inf" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 28)) && ADI_cc(5)) v = v.times(0.25)
 	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.025 × NG点)
 	if (ADI_ngMilestone2()) v = v.div(new Decimal(1).add(ADI_ngPoints().times(0.025)))
 

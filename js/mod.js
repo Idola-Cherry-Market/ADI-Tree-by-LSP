@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.60",
+	num: "0.2.61",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.61</h3><br>
+	新增 NG2 解锁的 IPB1.4：IPgain ×lg(100+Inf Power)^(1+0.25×effPcs)，价格 1e120×(1e5)^costPcs×10^(costPcs^1.5)；IPB 按钮尺寸与无限维度统一
+	<br>
 	<h3>v0.2.60</h3><br>
 	RepU1 价格 16→10、效果底数 0.95→0.9；RepU2 价格 8→5；复制间隔改 1.2×(1+0.01×lg(Rep)^0.5)×1.8^(lg(Rep)/500)×0.9^effPcs；复制能力每级 1%→1.5%
 	<br>

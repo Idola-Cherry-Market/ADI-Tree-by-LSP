@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.60",
+	num: "0.2.61",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.61</h3><br>
+	新增 NG2 解锁的 IPB1.4：IPgain ×lg(100+Inf Power)^(1+0.25×effPcs)，价格 1e120×(1e5)^costPcs×10^(costPcs^1.5)；IPB 按钮尺寸与无限维度统一
+	<br>
 	<h3>v0.2.60</h3><br>
 	RepU1 价格 16→10、效果底数 0.95→0.9；RepU2 价格 8→5；复制间隔改 1.2×(1+0.01×lg(Rep)^0.5)×1.8^(lg(Rep)/500)×0.9^effPcs；复制能力每级 1%→1.5%
 	<br>
@@ -5377,8 +5380,8 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && id === 32 && ADI_ic(7)) v = v.times(ADI_effPcs("a", 33))
 	// IC5B：DB / TB / G 的效果购买数 ×1.05
 	if (layer === "a" && (id === 32 || id === 33 || id === 34) && ADI_icDone(5)) v = v.times(1.05)
-	// CC5C：IPB 三个升级 + ID1–ID8 的效果数量 ×0.25
-	if (layer === "inf" && ((id >= 11 && id <= 13) || (id >= 21 && id <= 28)) && ADI_cc(5)) v = v.times(0.25)
+	// CC5C：IPB 四个升级 + ID1–ID8 的效果数量 ×0.25
+	if (layer === "inf" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 28)) && ADI_cc(5)) v = v.times(0.25)
 	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.025 × NG点)
 	if (ADI_ngMilestone2()) v = v.div(new Decimal(1).add(ADI_ngPoints().times(0.025)))
 
@@ -6224,7 +6227,7 @@ function ADI_infIPGain() {
 
 	// —— 第二步：乘除（10^指数 —— 有底数 10 → 归乘除；再乘 IPB1.3 效果 2^effPcs）——
 	const exp = am.log10().div(divisor)
-	v = v.times(new Decimal(10).pow(exp).times(ADI_ipb13Effect()))
+	v = v.times(new Decimal(10).pow(exp).times(ADI_ipb13Effect()).times(ADI_ipb14Effect()))
 	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×circle^(0.25×effPcs^0.5)
 	v = v.times(ADI_eu11Effect())       // EU1.1：×(10+当前EP)^1.5
 
@@ -8801,11 +8804,13 @@ function ADI_buyId(i) {
 //   · IPB1.1：DBMult 的**底数** × (1 + 0.2 × effPcs^0.75)
 //   · IPB1.2：ADMult 的**底数** × (1 + 0.15 × effPcs)
 //   · IPB1.3：IP gain × 2^effPcs
+//   · IPB1.4（NG2 解锁）：IP gain × (log10(100+Inf Power))^(1+0.25×effPcs)
 // ============================================================
 
 const ADI_IPB11_ID = 11
 const ADI_IPB12_ID = 12
 const ADI_IPB13_ID = 13
+const ADI_IPB14_ID = 14
 const ADI_IPB11_Coef = new Decimal(0.2)
 const ADI_IPB11_Exp = new Decimal(0.75)
 const ADI_IPB12_Coef = new Decimal(0.15)
@@ -8813,6 +8818,9 @@ const ADI_IPB12_Exp = new Decimal(1)   // 线性：effPcs^1 = effPcs
 const ADI_IPB13_Base = new Decimal(2)
 const ADI_IPB13_PriceBase = new Decimal(16)
 const ADI_IPB13_PriceExp = new Decimal(1.1)
+const ADI_IPB14_PriceStart = new Decimal("1e120")
+const ADI_IPB14_PriceBase = new Decimal("1e5")
+const ADI_IPB14_PriceExp = new Decimal(1.5)
 
 // IPB1.1 效果 = 1 + 0.2 × effPcs^0.75（DBMult 底数的倍率）
 function ADI_ipb11Effect() {
@@ -8904,12 +8912,48 @@ function ADI_ipb13Cost() {
 	return v
 }
 
+// IPB1.4 效果 = (log10(100+Inf Power))^(1+0.25×effPcs)（乘在 IP gain 上）
+function ADI_ipb14Effect() {
+	if (!ADI_ngMilestone2()) return new Decimal(1)   // NG2 解锁前不生效
+	const ipb14EffPcs = ADI_effPcs("inf", ADI_IPB14_ID)
+	if (ipb14EffPcs.lte(0)) return new Decimal(1)   // 未购买时不生效
+
+	// —— 第一步：加减（指数 1 + 0.25×effPcs）——
+	const exp = new Decimal(1).add(ipb14EffPcs.times(0.25))
+
+	// —— 第二步：乘除（log10(100+Inf Power)^exp —— 底数已算出 → 归乘除）——
+	const base = new Decimal(100).add(ADI_infPower()).log10()
+	const v = new Decimal(1).times(base.pow(exp))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// IPB1.4 价格 = 1e120 × (1e5)^costPcs × 10^(costPcs^1.5)
+function ADI_ipb14Cost() {
+	const ipb14CostPcs = ADI_pricePcs("inf", ADI_IPB14_ID)
+
+	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
+
+	// —— 第二步：乘除 ——
+	v = v.times(ADI_IPB14_PriceStart)
+		.times(ADI_IPB14_PriceBase.pow(ipb14CostPcs))
+		.times(new Decimal(10).pow(ipb14CostPcs.pow(ADI_IPB14_PriceExp)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
 // 买一个 IPB：花 IP → 价格次数 +1（只改 buyable；effPcs = pricePcs = pcs，无需额外字段）
 function ADI_buyIpb(n) {
 	let cost
 	if (n === 1) cost = ADI_ipb11Cost()
 	else if (n === 2) cost = ADI_ipb12Cost()
 	else if (n === 3) cost = ADI_ipb13Cost()
+	else if (n === 4) cost = ADI_ipb14Cost()
 	else return false
 	if (!player.inf || !player.inf.points || player.inf.points.lt(cost)) return false
 	const id = 10 + n
@@ -9858,11 +9902,13 @@ function ADI_ui_text_inf() {
 			"Nerf2.4（2 NG 点）：所有 ID 的 MultpP ÷2.5",
 			"",
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
-			"　× IPB1.3",
+			"　× IPB1.3 × IPB1.4 × EU1.1",
 			"",
 			"IPB1.1 效果 = 1 + 0.2×effPcs^0.75；价格 = 6^(1+costPcs)",
 			"IPB1.2 效果 = 1 + 0.15×effPcs；价格 = 10^(costPcs^2)",
 			"IPB1.3 效果 = 2^effPcs（乘 IP gain）；价格 = 16^(costPcs^1.1)",
+			"IPB1.4（NG2）效果 = lg(100+Inf Power)^(1+0.25×effPcs)（乘 IP gain）",
+			"　　　价格 = 1e120×(1e5)^costPcs×10^(costPcs^1.5)",
 			"",
 			"无限维度 ID1–ID8：",
 			"各 ID Startcost / Basecost / Basescale：",
@@ -10720,12 +10766,10 @@ addLayer("inf", {
 		},
 	},
 
-	// 无限升级 IPB1.1–1.3（buyable 11–13）：花 IP，分别改 DBMult 底数 / ADMult 底数 / IP gain
+	// 无限购买 IPB1.1–1.4（buyable 11–14）：花 IP；按钮尺寸与无限维度一致（无 style 覆盖）
 	buyables: {
 		11: {
 			title: "IPB1.1",
-			// 竖向排列、稍大于 ID 卡（150×134），三张合计高度与 ID 四行大致平行
-			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 11)) },
 			cost: function () { return ADI_ipb11Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb11Cost()) },
@@ -10738,7 +10782,6 @@ addLayer("inf", {
 		},
 		12: {
 			title: "IPB1.2",
-			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 12)) },
 			cost: function () { return ADI_ipb12Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb12Cost()) },
@@ -10750,7 +10793,6 @@ addLayer("inf", {
 		},
 		13: {
 			title: "IPB1.3",
-			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 13)) },
 			cost: function () { return ADI_ipb13Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb13Cost()) },
@@ -10758,6 +10800,19 @@ addLayer("inf", {
 			display: function () {
 				return "IP gain ×" + format(ADI_ipb13Effect()) +
 					"\n价格 " + format(ADI_ipb13Cost()) + " IP"
+			},
+		},
+		// IPB1.4：NG2 解锁，IP gain × (log10(100+Inf Power))^(1+0.25×effPcs)
+		14: {
+			title: "IPB1.4",
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 14)) },
+			cost: function () { return ADI_ipb14Cost() },
+			canAfford: function () { return ADI_infPoints().gte(ADI_ipb14Cost()) },
+			buy: function () { ADI_buyIpb(4) },
+			unlocked: function () { return ADI_ngMilestone2() },
+			display: function () {
+				return "IP gain ×" + format(ADI_ipb14Effect()) +
+					"\n价格 " + format(ADI_ipb14Cost()) + " IP"
 			},
 		},
 		// 无限维度 ID1–ID8（buyable 21–28）：花 IP，数值按旧版，写法按新版四类口径
@@ -10882,9 +10937,9 @@ addLayer("inf", {
 				// 原生 prestige 按钮（type:"normal"，doReset("inf")）
 				"prestige-button",
 				"blank",
-				// 左列：IPB1.1–1.3 竖向放大；右列：无限维度 ID1–ID8（4 行 × 2 列），两列大致平行
+				// 左列：IPB1.1–1.4；右列：无限维度 ID1–ID8（4 行 × 2 列）
 				["row", [
-					["column", [["buyable", 11], ["buyable", 12], ["buyable", 13]]],
+					["column", [["buyable", 11], ["buyable", 12], ["buyable", 13], ["buyable", 14]]],
 					["column", [
 						["row", [["buyable", 21], ["buyable", 22]]],
 						["row", [["buyable", 23], ["buyable", 24]]],

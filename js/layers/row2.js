@@ -152,12 +152,10 @@ addLayer("inf", {
 		},
 	},
 
-	// 无限升级 IPB1.1–1.3（buyable 11–13）：花 IP，分别改 DBMult 底数 / ADMult 底数 / IP gain
+	// 无限购买 IPB1.1–1.4（buyable 11–14）：花 IP；按钮尺寸与无限维度一致（无 style 覆盖）
 	buyables: {
 		11: {
 			title: "IPB1.1",
-			// 竖向排列、稍大于 ID 卡（150×134），三张合计高度与 ID 四行大致平行
-			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 11)) },
 			cost: function () { return ADI_ipb11Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb11Cost()) },
@@ -170,7 +168,6 @@ addLayer("inf", {
 		},
 		12: {
 			title: "IPB1.2",
-			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 12)) },
 			cost: function () { return ADI_ipb12Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb12Cost()) },
@@ -182,7 +179,6 @@ addLayer("inf", {
 		},
 		13: {
 			title: "IPB1.3",
-			style: { "width": "180px", "height": "176px", "font-size": "12px" },
 			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 13)) },
 			cost: function () { return ADI_ipb13Cost() },
 			canAfford: function () { return ADI_infPoints().gte(ADI_ipb13Cost()) },
@@ -190,6 +186,19 @@ addLayer("inf", {
 			display: function () {
 				return "IP gain ×" + format(ADI_ipb13Effect()) +
 					"\n价格 " + format(ADI_ipb13Cost()) + " IP"
+			},
+		},
+		// IPB1.4：NG2 解锁，IP gain × (log10(100+Inf Power))^(1+0.25×effPcs)
+		14: {
+			title: "IPB1.4",
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 14)) },
+			cost: function () { return ADI_ipb14Cost() },
+			canAfford: function () { return ADI_infPoints().gte(ADI_ipb14Cost()) },
+			buy: function () { ADI_buyIpb(4) },
+			unlocked: function () { return ADI_ngMilestone2() },
+			display: function () {
+				return "IP gain ×" + format(ADI_ipb14Effect()) +
+					"\n价格 " + format(ADI_ipb14Cost()) + " IP"
 			},
 		},
 		// 无限维度 ID1–ID8（buyable 21–28）：花 IP，数值按旧版，写法按新版四类口径
@@ -314,9 +323,9 @@ addLayer("inf", {
 				// 原生 prestige 按钮（type:"normal"，doReset("inf")）
 				"prestige-button",
 				"blank",
-				// 左列：IPB1.1–1.3 竖向放大；右列：无限维度 ID1–ID8（4 行 × 2 列），两列大致平行
+				// 左列：IPB1.1–1.4；右列：无限维度 ID1–ID8（4 行 × 2 列）
 				["row", [
-					["column", [["buyable", 11], ["buyable", 12], ["buyable", 13]]],
+					["column", [["buyable", 11], ["buyable", 12], ["buyable", 13], ["buyable", 14]]],
 					["column", [
 						["row", [["buyable", 21], ["buyable", 22]]],
 						["row", [["buyable", 23], ["buyable", 24]]],

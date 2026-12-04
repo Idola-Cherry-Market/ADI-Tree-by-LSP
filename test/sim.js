@@ -292,8 +292,12 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^25、costpcs×4）", "EU1.1 IDMult与IPgain×(10+当前EP)^1.5（10EP）", "复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs"]) {
+  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^25、costpcs×4）", "EU1.1 IDMult与IPgain×(10+当前EP)^1.5（10EP）", "复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(1+0.25×effPcs)（乘 IP gain）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
+  }
+  const row2Src = read("js/layers/row2.js");
+  if (row2Src.indexOf('"width": "180px"') >= 0 || row2Src.indexOf('"height": "176px"') >= 0) {
+    bad.push("IPB 按钮不应再覆盖尺寸（须与无限维度一致）");
   }
   const row4Src = read("js/layers/row4.js");
   if (row4Src.indexOf("ADI_eternityPoints().gte(ADI_tdCost(i))") < 0 || row4Src.indexOf("player.e.points = ADI_eternityPoints().sub(cost)") < 0) {
@@ -1291,6 +1295,30 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_infGain().sub(20).abs().lt(1e-9)) {
     fails.push("IPB1.3 接入后 IP gain 应为 20，实为 " + sandbox.ADI_infGain().toString());
   }
+
+  // IPB1.4：NG2 解锁；IP gain ×lg(100+Inf Power)^(1+0.25×effPcs)
+  const ipb14NgSnap = p.ng.points, ipb14PowSnap = p.inf.power, ipb14ChSnap = p.cc.activeChallenge;
+  if (!sandbox.ADI_ipb14Effect().eq(1)) fails.push("IPB1.4 在 NG2 前应不生效");
+  p.ng.points = new Decimal(2);
+  p.inf.power = new Decimal(900);
+  p.inf.buyables[14] = new Decimal(0);
+  if (!sandbox.ADI_ipb14Cost().eq(new Decimal("1e120"))) fails.push("IPB1.4 首价应为 1e120");
+  const ipb14Eff0 = sandbox.ADI_ipb14Effect();
+  const ipWith14_0 = sandbox.ADI_infGain();
+  p.inf.buyables[14] = new Decimal(1);
+  const ipb14Nerf = new Decimal(1).add(p.ng.points.times(0.025));   // NG2 的 Nerf2.1
+  const ipb14PricePcs = new Decimal(1).times(ipb14Nerf);   // Nerf2.1：costPcs ×1.05
+  const ipb14Want = new Decimal(3).pow(new Decimal(1).add(new Decimal(0.25).div(ipb14Nerf)));
+  if (!sandbox.ADI_ipb14Effect().sub(ipb14Want).abs().div(ipb14Want).lt(1e-9)) fails.push("IPB1.4 一级效果应为 lg(1000)^(1+0.25×effPcs)");
+  const ipb14CostWant = new Decimal("1e120").times(new Decimal("1e5").pow(ipb14PricePcs))
+    .times(new Decimal(10).pow(ipb14PricePcs.pow(1.5)));
+  if (!sandbox.ADI_ipb14Cost().sub(ipb14CostWant).abs().div(ipb14CostWant).lt(1e-9)) fails.push("IPB1.4 pcs=1 价格不符");
+  if (!sandbox.ADI_infGain().sub(ipWith14_0.times(sandbox.ADI_ipb14Effect().div(ipb14Eff0))).abs().div(ipWith14_0).lt(1e-9)) fails.push("IPB1.4 应乘进 IP gain");
+  p.cc.activeChallenge = 22;
+  if (!sandbox.ADI_effPcs("inf", 14).eq(new Decimal(0.25).div(ipb14Nerf))) fails.push("CC5C：IPB1.4 effPcs 应 ×0.25");
+  p.cc.activeChallenge = ipb14ChSnap;
+  p.inf.buyables[14] = new Decimal(0);
+  p.ng.points = ipb14NgSnap; p.inf.power = ipb14PowSnap;
 
   // 购买：花 IP、价格次数 +1
   for (let id = 11; id <= 13; id++) p.inf.buyables[id] = new Decimal(0);
