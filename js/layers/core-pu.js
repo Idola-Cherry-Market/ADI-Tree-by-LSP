@@ -1,10 +1,8 @@
 /* core-pu.js —— 永久升级 PU0.1 / PU0.2 / PU1.1 / PU1.2
- * 从 core.js 拆出（2026-12-01，原 @@ [09]）；函数名与数值不变，仅物理位置变化。
- * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
  */
 
 // @@ [09] PU 永久升级 @@
-// ============================================================
+// ----
 // 永久升级 / Permanent Upgrade / PU
 //
 //   PU0.1（升级 id 11，价格 1e69 反物质）
@@ -19,7 +17,7 @@
 //   花费走引擎原生 currencyInternalName: "points"，即 player.points（反物质）。
 //   历史最高反物质存 player.maxPoints —— player 根字段（mod.js 的 addedPlayerData），
 //   不属于任何层，所以任何 layerDataReset 都碰不到它。
-// ============================================================
+// ----
 
 const ADI_PU_UPG_PU11 = 11
 const ADI_PU_UPG_PU12 = 12
@@ -89,7 +87,7 @@ function ADI_idTotalEffPcs() {
 function ADI_pu11AllFactor() {
 	const total = ADI_dimTotalEffPcs()
 
-	// —— 第一步：加减（1 + 0.1 × 总有效数，乘法在加数里）——
+	// —— 第一步：加减 ——
 	const v = new Decimal(1).add(ADI_PU11_TotalCoef.times(total))
 
 	return v
@@ -101,15 +99,15 @@ function ADI_pu11Mult(i) {
 
 	const dimEffPcs = ADI_effPcs("a", ADI_dimBuyableId(i))
 
-	// —— 第一步：加减（自己那项：1 + 0.25 × 自己的 dimEffPcs）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const selfBase = new Decimal(1).add(ADI_PU11_Coef.times(dimEffPcs))
 
-	// —— 第二步：乘除（selfBase^2 是「作用于该因子的乘方」→ 归乘除；全体那项也是乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(selfBase.pow(ADI_PU11_Exp))
 	v = v.times(ADI_pu11AllFactor())
 
-	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -132,13 +130,13 @@ function ADI_pu12Effect() {
 	const best = ADI_maxPoints()
 	if (best.lte(0)) return new Decimal(0)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除（(log10(历史最高反物质))^0.75 —— 有底数（log10 的结果）、指数 0.75 → 归乘除）——
 	v = v.times(best.log10().pow(ADI_PU12_Exp))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }

@@ -1,14 +1,7 @@
-/* side.js —— 侧边栏层（不挂树上：row:"side"，不进 TREE_LAYERS）
- *
- * 侧边栏顺序由 position 决定（与 YG 给定的顺序一致）：
- *   1 统计 Stat / 2 QoL / 3 新游戏 NG / 4 永久升级 PU
- *
- * 命名三要素见 docs-ai/GLOSSARY.md 第 1 节；改显示名时层 id 不动（存档字段绑定）。
- *
- * 四层都是 row:"side" 的独立页；QoL 承载挑战解锁开关，NG 为 type:"static"，PU 为买断式升级。
- *
- * 排版约定：长文本包 <div class="side-note">（mod.css 里给了宽度上限并允许换行），
- * 否则引擎的 flex 列布局会按 max-content 撑开、文字被右边缘裁掉。
+/* side.js —— 侧边栏层（row:"side"，不进 TREE_LAYERS）：Stat / QoL / NG / PU
+ * 命名见 docs-ai/GLOSSARY.md；改显示名时层 id 不动（存档字段绑定）。
+ * 长文本包 <div class="side-note">（否则 flex 列按 max-content 撑开裁字）。
+ * QoL 承载挑战开关、NG 为 type:"static"、PU 为买断式升级。
  */
 
 // ---------------- 统计 / statistic / Stat ----------------

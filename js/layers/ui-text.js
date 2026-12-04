@@ -1,22 +1,8 @@
-/* ui-text.js —— 各层「说明」页的公式文字（TMT 层定义里 tabFormat 引用）
- *
- * 位置：js/layers/ui-text.js，modFiles 第 2 项（core.js 之后、side/row*.js 之前）。
- *
- * 写法约定（YG 指定）：
- *   - 一条一行：`机制名 = 公式`
- *   - 来源一律用简称（见 docs-ai/GLOSSARY.md）；条件取值写成 `(来源 → 值)`
- *   - 四类数量一律标口径：`pcs`（购买次数）/ `effPcs`（有效购买数，进效果）/ `pricePcs`（价格购买数，进价格）/ `amt`（数量，进生产）
- *   - 幂用 `^`、乘 `×`、除 `÷`；失效写成 `× (CnC → 0)`
- *   - 运算顺序「先加减 → 后乘除 → 最后乘方」，必要时用中间变量拆层
- *   - 只描述当前代码，不改任何数值
- *
- * 约定函数名：ADI_ui_text_<层id>()，返回 HTML 字符串，层定义的 tabFormat 引用这个函数。
- * 排版：外层包 <div class="side-note">（mod.css 给宽度上限 + 允许换行），否则文字会被面板右边缘裁掉。
- *
- * 这里必须与各 core-*.js 的实现同步；待定内容只保留仍由 YG 指定的部分。
- *
- * 排版统一（YG 指定）：9 个说明页都用 <pre> 左对齐 + 等宽字体；字体 15px；
- * 长行用 pre-wrap + break-word 自动折行（不再横向滚动、不裁切）。
+/* ui-text.js —— 各层「说明」页公式文字（modFiles 第 2 项，层定义 tabFormat 引用）
+ * 函数名 ADI_ui_text_<层id>() → HTML 串；外层包 <div class="side-note">（防 flex 列撑开裁字）。
+ * 写法：一条一行 `机制名 = 公式`、来源用 GLOSSARY 简称、四类数量标口径、运算顺序加减→乘除→乘方；
+ * 只描述当前代码不改数值，口径细则见 docs-ai/GAME-MECHANICS.md §1。
+ * 下面 9 个说明页统一用 ADI_NOTE_PRE_STYLE（<pre> 等宽 15px + pre-wrap 折行）。
  */
 const ADI_NOTE_PRE_STYLE = "white-space:pre-wrap;overflow-wrap:break-word;text-align:left;font-family:Consolas,Monaco,monospace;font-size:15px;line-height:1.45;margin:0;padding:0;";
 

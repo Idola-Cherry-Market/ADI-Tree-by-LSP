@@ -1,10 +1,8 @@
 /* core-rep.js —— 复制品 Rep
- * 从 core.js 拆出（2026-12-01，原 @@ [14]）；函数名与数值不变，仅物理位置变化。
- * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
  */
 
 // @@ [14] 复制品 Rep @@
-// ============================================================
+// ----
 // 复制品 / Replicanti / Rep（按四类口径 + 三段式）
 //   · 资源 = player.rep.points（初值 1）；player.rep.timer = 秒累加器
 //   · 两条升级花 IP：11 = 复制间隔（间隔 ×0.9^pcs），12 = 复制能力（能力 = 1 + 1.5%×effPcs）
@@ -13,7 +11,7 @@
 //   · 能力 = 1 + effPcs×0.015；每 interval 秒 Rep 数量 × 能力
 //   · Rep 倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率（ADI_idMult）
 //   · 无限重置清 Rep 数量与计时（等级保留）；IC8B 完成后不清
-// ============================================================
+// ----
 
 const ADI_REP_INTERVAL_ID = 11
 const ADI_REP_POWER_ID = 12
@@ -29,13 +27,13 @@ function ADI_cc5RepAmt() { return ADI_cc(5) ? ADI_repAmt().pow(0.2) : ADI_repAmt
 function ADI_repCost(id) {
 	const repPcs = ADI_pricePcs("rep", id)
 
-	// —— 第一步：加减（指数的常数项 + 线性项）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const expBase = id === ADI_REP_INTERVAL_ID
 		? new Decimal(70).add(repPcs.times(10))
 		: new Decimal(70).add(repPcs.times(5))
 
-	// —— 第二步：乘除（(repPcs÷7)^n 与 10^指数 都归乘除）——
+	// —— 第二步：乘除 ——
 	const divPart = repPcs.div(7)
 	const tail = id === ADI_REP_INTERVAL_ID
 		? divPart.pow(2)
@@ -43,7 +41,7 @@ function ADI_repCost(id) {
 	const exp = expBase.add(tail)
 	v = v.times(new Decimal(10).pow(exp))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -56,13 +54,13 @@ function ADI_repInterval() {
 	let v = new Decimal(1)
 	const base = new Decimal(1).add(lr.pow(0.5).times(0.01))
 
-	// —— 第二步：乘除（有底数的幂全在这里）——
+	// —— 第二步：乘除 ——
 	v = v.times(new Decimal(1.2).times(base))
 		.times(new Decimal(1.8).pow(lr.div(500)))
 		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -87,10 +85,10 @@ function ADI_repMult() {
 	let v = new Decimal(1)
 	const base = new Decimal(10).add(ADI_cc5RepAmt()).log10()
 
-	// —— 第二步：乘除（有底数的幂归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(base.pow(3))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }

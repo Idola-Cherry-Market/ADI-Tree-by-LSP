@@ -1,11 +1,6 @@
-/* row3.js —— 树第 3 行：连续 Ctn / 连续挑战 CC
- *
- * displayRow 1：position 0 连续 `ctn` / position 1 连续挑战 `cc`（Ctn 右侧）
- * 树链：a(AM) → ctn(Ctn) → inf(I)；inf/rep/ic 已顺移到 displayRow 2。
- * CC 位于 Ctn 右侧，CC1–CC5 目标与奖励已实装。
- *
- * type:"normal"：原生 prestige-button → doReset("ctn") → onPrestige（清 AM 层）→ addPoints（CP 入账）。
- * 主页重置按钮上方按 YG 要求只显示「你拥有[X]连续点数。」。
+/* row3.js —— 树第 3 行：连续 Ctn `ctn` / 连续挑战 CC `cc`（displayRow 1）
+ * 树链 a→ctn→inf；inf/rep/ic 顺移到 displayRow 2。公式见 core-ctn.js / GAME-MECHANICS §3.1。
+ * type:"normal"：prestige-button → doReset("ctn") → onPrestige（清 AM）→ addPoints（CP 入账）。
  */
 
 addLayer("ctn", {

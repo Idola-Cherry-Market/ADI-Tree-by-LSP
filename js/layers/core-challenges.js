@@ -1,15 +1,13 @@
 /* core-challenges.js —— 普通挑战 C1–C13 / 无限挑战 IC1–IC8：元数据、判定、fullReset
- * 从 core.js 拆出（2026-12-01，原 @@ [02]）；函数名与数值不变，仅物理位置变化。
- * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
  */
 
 // @@ [02] 挑战元数据与判定 @@
-// ============================================================
+// ----
 // 普通挑战 C1–C13（ch 层，id 3 列网格）
 //   · 进行中判定 ADI_c(n)：inChallenge("ch", id)；完成判定 ADI_chDone(n)：hasChallenge("ch", id)
 //   · 目标统一 1.79e308 反物质；进入 / 退出走 ADI_fullReset（不送 IP / 无限次数）
 //   · C[n]C / C[n]B 的具体效果内联在各自计算函数里，不另包 *Bonus/*Reduction 函数
-// ============================================================
+// ----
 const ADI_CH_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51]
 const ADI_CH_GOAL = new Decimal("1.79e308")
 

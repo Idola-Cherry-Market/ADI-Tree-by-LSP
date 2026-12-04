@@ -22,11 +22,11 @@ function ADI_eternityTimes() {
 
 // 本次永恒重置获得的永恒次数 = 1 × EU2.1
 function ADI_eternityTimesGain() {
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_eu21TimesGainMult())
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 	return v
 }
 
@@ -80,7 +80,7 @@ function ADI_etCost(i) {
 	// —— 第二步：乘除 ——
 	if (i <= 3) v = v.times(new Decimal(10).pow(exp))
 	else v = v.pow(pcs.pow(1.5))
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 	return v
 }
 function ADI_etCanBuy(i) { return ADI_etResAmt(i).gte(ADI_etCost(i)) }
@@ -131,7 +131,7 @@ function ADI_tsShardEffPcs() {
 	let v = new Decimal(10).add(ADI_timeShards())
 	// —— 第二步：乘除 ——
 	v = v.log10()
-	// —— 第三步：乘方（EB1.3 再乘时间碎片效果系数）——
+	// —— 第三步：乘方 ——
 	v = v.pow(0.85).times(7).times(ADI_eb13ShardMult())
 	return v
 }
@@ -176,11 +176,11 @@ function ADI_eb13Cost() {
 function ADI_eternityGain() {
 	const ip = ADI_infPoints()
 	if (ip.lte(0)) return new Decimal(0)
-	// —— 第一步：加减（暂无）——
-	// —— 第二步：乘除（9^(lg(IP)/300) —— 有底数 9 → 归乘除）——
+	// —— 第一步：加减 ——
+	// —— 第二步：乘除 ——
 	let v = new Decimal(9).pow(ip.log10().div(300))
 	v = v.times(ADI_eu12EpGainMult()).times(ADI_eb11EpGainMult())
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 	return v
 }
 
