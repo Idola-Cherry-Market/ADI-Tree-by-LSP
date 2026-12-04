@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.62",
+	num: "0.2.63",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.63</h3><br>
+	一键买满改为批量购买、末尾只统一刷一次 a 层 tmp（缓解长按 M 掉帧）；IPB1.4 改 lg(100+Inf Power)^(0.5×effPcs)、价格 1e110×(1e5)^costPcs×4^(costPcs^1.25)
+	<br>
 	<h3>v0.2.62</h3><br>
 	IPB1.4 改 lg(100+Inf Power)^effPcs、价格 1e110×(1e4)^costPcs×3^(costPcs^1.25)；自动 IPB 补上 IPB1.4（原先只覆盖 1.1–1.3）
 	<br>
@@ -7157,8 +7160,9 @@ function ADI_buyMaxDim(i, refresh = true) {
 }
 
 // —— 一键买满（所有维度 + Tickspeed）——
-// 用引擎原生 `buyMaxBuyable(layer, id)`（js/utils.js:93）：它会转发到各购买项自己的 `buyMax`，
-// 并在返回时刷新 tmp。DB / 星系是重置项，故意不含在内。
+// 批量调用各 buyMax(refresh=false)，最后统一刷一次 a 层 tmp：
+// 避免 buyMaxBuyable 每次都 updateBuyableTemp("a")（长按 M 时 9 次全层重算会掉帧）。
+// DB / 星系是重置项，故意不含在内。
 function ADI_canBuyMaxAny() {
 	for (let i = 1; i <= ADI_DIM_COUNT; i++) {
 		if (ADI_canBuyDim(i)) return true
@@ -7167,8 +7171,12 @@ function ADI_canBuyMaxAny() {
 }
 
 function ADI_buyMaxAll() {
-	for (let i = 1; i <= ADI_DIM_COUNT; i++) buyMaxBuyable("a", ADI_dimBuyableId(i))
-	buyMaxBuyable("a", 31)
+	let bought = false
+	for (let i = 1; i <= ADI_DIM_COUNT; i++) {
+		if (ADI_buyMaxDim(i, false)) bought = true
+	}
+	if (ADI_buyMaxTs(false)) bought = true
+	if (bought) updateBuyableTemp("a")
 }
 
 
@@ -8807,7 +8815,7 @@ function ADI_buyId(i) {
 //   · IPB1.1：DBMult 的**底数** × (1 + 0.2 × effPcs^0.75)
 //   · IPB1.2：ADMult 的**底数** × (1 + 0.15 × effPcs)
 //   · IPB1.3：IP gain × 2^effPcs
-//   · IPB1.4（NG2 解锁）：IP gain × (log10(100+Inf Power))^effPcs
+//   · IPB1.4（NG2 解锁）：IP gain × (log10(100+Inf Power))^(0.5×effPcs)
 // ============================================================
 
 const ADI_IPB11_ID = 11
@@ -8822,9 +8830,9 @@ const ADI_IPB13_Base = new Decimal(2)
 const ADI_IPB13_PriceBase = new Decimal(16)
 const ADI_IPB13_PriceExp = new Decimal(1.1)
 const ADI_IPB14_PriceStart = new Decimal("1e110")
-const ADI_IPB14_PriceBase = new Decimal("1e4")
+const ADI_IPB14_PriceBase = new Decimal("1e5")
 const ADI_IPB14_PriceExp = new Decimal(1.25)
-const ADI_IPB14_PriceTailBase = new Decimal(3)
+const ADI_IPB14_PriceTailBase = new Decimal(4)
 
 // IPB1.1 效果 = 1 + 0.2 × effPcs^0.75（DBMult 底数的倍率）
 function ADI_ipb11Effect() {
@@ -8916,7 +8924,7 @@ function ADI_ipb13Cost() {
 	return v
 }
 
-// IPB1.4 效果 = (log10(100+Inf Power))^effPcs（乘在 IP gain 上）
+// IPB1.4 效果 = (log10(100+Inf Power))^(0.5×effPcs)（乘在 IP gain 上）
 function ADI_ipb14Effect() {
 	if (!ADI_ngMilestone2()) return new Decimal(1)   // NG2 解锁前不生效
 	const ipb14EffPcs = ADI_effPcs("inf", ADI_IPB14_ID)
@@ -8924,16 +8932,16 @@ function ADI_ipb14Effect() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（log10(100+Inf Power)^effPcs —— 底数已算出 → 归乘除）——
+	// —— 第二步：乘除（log10(100+Inf Power)^(0.5×effPcs) —— 底数已算出 → 归乘除）——
 	const base = new Decimal(100).add(ADI_infPower()).log10()
-	const v = new Decimal(1).times(base.pow(ipb14EffPcs))
+	const v = new Decimal(1).times(base.pow(ipb14EffPcs.times(0.5)))
 
 	// —— 第三步：乘方（暂无）——
 
 	return v
 }
 
-// IPB1.4 价格 = 1e110 × (1e4)^costPcs × 3^(costPcs^1.25)
+// IPB1.4 价格 = 1e110 × (1e5)^costPcs × 4^(costPcs^1.25)
 function ADI_ipb14Cost() {
 	const ipb14CostPcs = ADI_pricePcs("inf", ADI_IPB14_ID)
 
@@ -9910,8 +9918,8 @@ function ADI_ui_text_inf() {
 			"IPB1.1 效果 = 1 + 0.2×effPcs^0.75；价格 = 6^(1+costPcs)",
 			"IPB1.2 效果 = 1 + 0.15×effPcs；价格 = 10^(costPcs^2)",
 			"IPB1.3 效果 = 2^effPcs（乘 IP gain）；价格 = 16^(costPcs^1.1)",
-			"IPB1.4（NG2）效果 = lg(100+Inf Power)^effPcs（乘 IP gain）",
-			"　　　价格 = 1e110×(1e4)^costPcs×3^(costPcs^1.25)",
+			"IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）",
+			"　　　价格 = 1e110×(1e5)^costPcs×4^(costPcs^1.25)",
 			"",
 			"无限维度 ID1–ID8：",
 			"各 ID Startcost / Basecost / Basescale：",

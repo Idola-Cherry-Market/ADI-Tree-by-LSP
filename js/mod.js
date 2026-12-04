@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.62",
+	num: "0.2.63",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.63</h3><br>
+	一键买满改为批量购买、末尾只统一刷一次 a 层 tmp（缓解长按 M 掉帧）；IPB1.4 改 lg(100+Inf Power)^(0.5×effPcs)、价格 1e110×(1e5)^costPcs×4^(costPcs^1.25)
+	<br>
 	<h3>v0.2.62</h3><br>
 	IPB1.4 改 lg(100+Inf Power)^effPcs、价格 1e110×(1e4)^costPcs×3^(costPcs^1.25)；自动 IPB 补上 IPB1.4（原先只覆盖 1.1–1.3）
 	<br>
