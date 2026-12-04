@@ -26,7 +26,7 @@
 | 无限 | Infinity | I / `inf` | 2 / 0 | 重置层：清反物质层全部，**不动挑战层**，换 IP；I 重置会清 CP |
 | 复制品 | Replicanti | Rep / `rep` | 2 / 1 | 资源 `player.rep.points`（初值 1）；每间隔秒 × 复制能力；倍率 `(lg(10+Rep))^3` 接进 ID |
 | 无限挑战 | Infinity Challenge | IC / `ic` | 2 / 2 | IC1–IC8，目标 `1e(308×n²)` |
-| 永恒 | Eternity | E / `e` | 3 / 0 | 重置层：清 I 及以下所有游戏层，换 EP；重置/保留级别 7（高于 I=6）；EP gain `9^(lg(IP)/300)`、门槛 IP≥1e308；NG2 后显示 |
+| 永恒 | Eternity | E / `e` | 3 / 0 | 重置层：清 I 及以下所有游戏层，换 EP；重置/保留级别 7（高于 I=6）；EP gain `9^(lg(IP)/300) × EU1.2 × EB1.1`、门槛 IP≥1e308；NG2 后显示 |
 | 永恒研究 | Eternity Research | ER / `er` | 3 / 1 | E 右侧骨架占位层（内容待 YG 给定）；NG2 显示 |
 | 永恒挑战 | Eternity Challenge | EC / `ec` | 3 / 2 | E 右侧骨架占位层（内容待 YG 给定）；NG2 显示 |
 | 时间膨胀 | Dilation | Dlt / `dlt` | 3 / 3 | E 右侧骨架占位层（内容待 YG 给定）；NG2 显示 |
@@ -83,7 +83,7 @@
 | Nerf1.2 | 1 NG 点里程碑（NG=0 自动退化为原式） | IP gain = `10^(log10(当前反物质) ÷ (300+20×NG点^2))`（`ADI_infIPGain()`） |
 | Nerf1.3 | 仅 NG1 生效 | 星系（id33）：**价格购买数 ×1.11**（`ADI_pricePcs`，作用于 pricePcs）；NG2 起因 Nerf2.1 而失效（不叠加） |
 | Nerf2.1 | NG2 里程碑 | **所有 buyable**：`effPcs ÷ (1+0.025×NG点)`、`pricePcs × (1+0.025×NG点)`（`ADI_effPcs` / `ADI_pricePcs` 乘除段）；NG1 时不生效 |
-| Nerf2.2 | NG2 里程碑 | **AD/ID/CD/Ts 共 21 项**：`Startcost' = (Startcost×5)^1.25`、`Basecost' = (Basecost×49)^1.1`，挑战因子/Nerf1.1 先进乘方；`ADI_nerf22Start()` / `ADI_nerf22Base()` |
+| Nerf2.2 | NG2 里程碑 | **AD/ID/CD/Ts/TD 共 29 项**：`Startcost' = (Startcost×5)^1.25`、`Basecost' = (Basecost×49)^1.1`，挑战因子/Nerf1.1 先进乘方；`ADI_nerf22Start()` / `ADI_nerf22Base()` |
 | Nerf2.3 | NG2 里程碑 | **AD / Ts / A0D 最终倍率** `^(1/(1+0.04×NG点))`；`ADI_nerf23Exp()`，AD 在 `ADI_dimMult()`、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步 |
 
 **Continuum**（QoL 开关 `player.adiContinuumOn`，默认关、跨重置保留）：仅 A1D–A8D / Tickspeed；由当前 AM 反解价格曲线得真实 pcs，`effPcs` 取 `max(已购, continuum)`；价格与购买数仍走整数 pcs，A0D 不参与。QoL 页 clickable 200 切换。

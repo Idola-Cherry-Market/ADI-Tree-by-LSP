@@ -311,7 +311,7 @@ function ADI_infIPGain() {
 	const exp = am.log10().div(divisor)
 	v = v.times(new Decimal(10).pow(exp).times(ADI_ipb13Effect()).times(ADI_ipb14Effect()))
 	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×circle^(0.25×effPcs^0.5)
-	v = v.times(ADI_eu11Effect())       // EU1.1：×(10+当前EP)^1.5
+	v = v.times(ADI_eu11Effect())       // EU1.1：×lg(100+当前EP)^2
 
 	// —— 第三步：乘方（暂无）——
 

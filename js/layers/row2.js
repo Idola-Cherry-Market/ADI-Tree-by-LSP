@@ -188,7 +188,7 @@ addLayer("inf", {
 					"\n价格 " + format(ADI_ipb13Cost()) + " IP"
 			},
 		},
-		// IPB1.4：NG2 解锁，IP gain × (log10(100+Inf Power))^(1+0.25×effPcs)
+		// IPB1.4：NG2 解锁，IP gain × (log10(100+Inf Power))^(0.5×effPcs)
 		14: {
 			title: "IPB1.4",
 			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 14)) },
@@ -449,8 +449,8 @@ addLayer("ic", {
 		21: ADI_icChallenge(4, "1e4928"),
 		22: ADI_icChallenge(5, "1e7700"),
 		23: ADI_icChallenge(6, "1e11088"),
-		31: ADI_icChallenge(7, "1e15092"),
-		32: ADI_icChallenge(8, "1e19712"),
+		31: ADI_icChallenge(7, "1e19712"),
+		32: ADI_icChallenge(8, "1e15092"),
 	},
 
 	tabFormat: {

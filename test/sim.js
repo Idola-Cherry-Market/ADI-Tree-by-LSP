@@ -292,8 +292,19 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^25、costpcs×4）", "EU1.1 CP/IP/IDMult×(10+当前EP)（2EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）", "复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
+  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^25、costpcs×4）", "EU1.1 CD倍率/ID倍率/CP/IP×lg(100+当前EP)^2（2EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）", "复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
+  }
+  for (const s of [
+    "× 1.2^(5个CBuyable的effPcs和) [CU1.2] × EU1.1",
+    "EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308",
+    "CD效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率 × EU1.1倍率",
+    "　× IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1",
+    "IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
+    "RepU1 间隔：cost = 10^(70 + 10×pcs + (pcs÷7)^2)",
+    "RepU2 能力：cost = 10^(70 + 5×pcs + 0.2×(pcs÷7)^1.5)"
+  ]) {
+    if (uiSrc.indexOf(s) < 0) bad.push("说明页文本与代码不符，缺：「" + s + "」");
   }
   const buyMaxAllBody = (read("js/layers/core-a.js").match(/function ADI_buyMaxAll\(\)\s*\{([\s\S]*?)\n\}/) || [])[1] || "";
   if (/buyMaxBuyable/.test(buyMaxAllBody) || (buyMaxAllBody.match(/updateBuyableTemp/g) || []).length !== 1) {
@@ -303,9 +314,15 @@ if (gameLayers.length === 0) {
   if (row2Src.indexOf('"width": "180px"') >= 0 || row2Src.indexOf('"height": "176px"') >= 0) {
     bad.push("IPB 按钮不应再覆盖尺寸（须与无限维度一致）");
   }
+  if (row2Src.indexOf('ADI_icChallenge(7, "1e19712")') < 0 || row2Src.indexOf('ADI_icChallenge(8, "1e15092")') < 0) {
+    bad.push("IC7/IC8 目标描述文本应与 ADI_icGoal 一致（7=1e19712、8=1e15092）");
+  }
   const row4Src = read("js/layers/row4.js");
   if (row4Src.indexOf("ADI_eternityPoints().gte(ADI_tdCost(i))") < 0 || row4Src.indexOf("player.e.points = ADI_eternityPoints().sub(cost)") < 0) {
     bad.push("TD 购买应花 EP（canAfford / buy 都要读 ADI_eternityPoints）");
+  }
+  if (row4Src.indexOf("EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308") < 0) {
+    bad.push("E 页 EP gain 文本应含 EU1.2 × EB1.1");
   }
 
   // 树分支动态化：NG1 时 AM 直连 I；NG2 达成后走 AM→Ctn→I（a.branches 须为函数）
@@ -2455,17 +2472,20 @@ if (gameLayers.length === 0) {
     p.points = new Decimal("1e300");
     p.e.upgrades = [12, 13, 21, 22, 23];   // 除 EU1.1 外全保留，避免 EU2.3 干扰 IP gain
     p.e.points = new Decimal(1000);
-    const eu11A8Snap = p.a.buyables[24];
+    const eu11A8Snap = p.a.buyables[24], eu11CdSnap = p.ctn.buyables[11];
     p.a.buyables[24] = new Decimal(10);    // 让 CP gain 有非零基数
+    p.ctn.buyables[11] = new Decimal(1);   // 让 CD 倍率有非零基数
     const ipNoEu11 = sandbox.ADI_infIPGain();
     const cpNoEu11 = sandbox.ADI_ctnGain();
+    const cdNoEu11 = sandbox.ADI_cdMult(1);
     p.e.upgrades = [11, 12, 13, 21, 22, 23];
     p.e.points = new Decimal(1000); p.e.times = new Decimal(2);
     p.inf.times = new Decimal(9); p.timePlayed = 7200;
-    const eu11Want = new Decimal(1010);
-    if (!sandbox.ADI_eu11IdMult().sub(eu11Want).abs().div(eu11Want).lt(1e-9)) fails.push("EU1.1 应 ×(10+当前EP)");
+    const eu11Want = new Decimal(1100).log10().pow(2);
+    if (!sandbox.ADI_eu11IdMult().sub(eu11Want).abs().div(eu11Want).lt(1e-9)) fails.push("EU1.1 应 ×lg(100+当前EP)^2");
     if (!sandbox.ADI_infIPGain().sub(ipNoEu11.times(eu11Want)).abs().div(ipNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 IP gain");
     if (!sandbox.ADI_ctnGain().sub(cpNoEu11.times(eu11Want)).abs().div(cpNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 CP gain");
+    if (!sandbox.ADI_cdMult(1).sub(cdNoEu11.times(eu11Want)).abs().div(cdNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 CD 倍率");
     if (!sandbox.ADI_eu12EpGainMult().eq(9)) fails.push("EU1.2 应 ×(1+永恒次数)^2=9");
     if (!sandbox.ADI_eu13IpBuyA8d()) fails.push("EU1.3 应解锁 IP 买 A8D");
     if (!sandbox.ADI_eu21TimesGainMult().sub(new Decimal(109).log10()).abs().lt(1e-9)) fails.push("EU2.1 应 ×lg(100+无限次数)");
@@ -2481,7 +2501,7 @@ if (gameLayers.length === 0) {
     if (!sandbox.ADI_tdCost(1).eq(10)) fails.push("T1D 首价应为 10，实为 " + sandbox.ADI_tdCost(1).toString());
     if (!sandbox.ADI_tdCost(8).eq(new Decimal("1e50"))) fails.push("T8D 首价应为 1e50");
     p.e.upgrades = snapEups; p.e.points = snapEP; p.e.times = snapETimes;
-    p.inf.times = snapInfTimes; p.timePlayed = snapPlay; p.a.buyables[24] = eu11A8Snap;
+    p.inf.times = snapInfTimes; p.timePlayed = snapPlay; p.a.buyables[24] = eu11A8Snap; p.ctn.buyables[11] = eu11CdSnap;
     p.ch.activeChallenge = eu11ChSnap; p.ic.activeChallenge = eu11IcSnap; p.points = eu11AmSnap;
     for (const id of [31, 32, 33]) p.e.buyables[id] = snapEB[id];
     const trs = layers.er.upgrades;

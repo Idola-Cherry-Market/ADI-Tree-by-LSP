@@ -42,7 +42,7 @@ function ADI_ctnGain() {
 	let v = new Decimal(1).times(root.pow(root))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
-	v = v.times(ADI_eu11Effect()) // EU1.1：×(10+当前EP)
+	v = v.times(ADI_eu11Effect()) // EU1.1：×lg(100+当前EP)^2
 
 	// —— 第三步：乘方（暂无）——
 
@@ -154,10 +154,10 @@ function ADI_cdEffPcs(i) {
 	return ADI_effPcs("ctn", ADI_cdBuyableId(i))
 }
 
-// CD 效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率
+// CD 效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率 × EU1.1倍率
 function ADI_cdMult(i) {
 	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd())   // CtnB1.1：MultpP + 0.25×effPcs
-	return base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult())   // CtnB4.1：所有 CD 产物倍率
+	return base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_eu11Effect())   // CtnB4.1 + EU1.1
 }
 
 // CD amt（数量口径）：独立维度没有链式输入，amt = 自己的 effPcs

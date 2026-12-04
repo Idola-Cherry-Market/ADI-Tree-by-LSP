@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.64",
+	num: "0.2.65",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.65</h3><br>
+	EU1.1 改 CD倍率/ID倍率/CP/IP ×lg(100+当前EP)^2；全游戏文本审计并同步：EP gain、RepU 价格、CU1.2、ID/CD 倍率、IC7/IC8 目标文本等
+	<br>
 	<h3>v0.2.64</h3><br>
 	EU1.1 改 CP / IP / IDMult ×(10+当前EP)，价格 2EP；EU1.2 改 EPgain ×(1+永恒次数)^2，价格 8EP
 	<br>

@@ -2,7 +2,7 @@
  *
  * YG 2026-12-02：永恒 Eternity / E 层，重置级别与保留级别都高于 I（框架级别 7）。
  * 资源 = 永恒点 EP（player.e.points）；永恒次数 = player.e.times（初值 0，每次 E 重置 +1）。
- *   · EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308
+ *   · EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1，门槛 IP ≥ 1e308
  *   · onPrestige 清 I 及以下全部（所有游戏层），保留 NG 侧栏四层；times 本层累加、只有 NG 清
  *   · NG2 显示；升级 / 说明后续 YG 给定
  */
@@ -97,8 +97,8 @@ function ADI_euHas(id) { return hasUpgrade("e", id) }
 // EB 效果用 effPcs，价格用 costPcs（YG 2026-12-03）
 function ADI_ebPcs(i) { return ADI_effPcs("e", 30 + i) }
 function ADI_ebCostPcs(i) { return ADI_pricePcs("e", 30 + i) }
-// EU1.1：CP / IP / IDMult 都 ×(10 + 当前 EP)
-function ADI_eu11Effect() { return ADI_euHas(11) ? ADI_eternityPoints().add(10) : new Decimal(1) }
+// EU1.1：CD倍率 / ID倍率 / CP / IP 都 ×(log10(100+当前EP))^2
+function ADI_eu11Effect() { return ADI_euHas(11) ? ADI_eternityPoints().add(100).log10().pow(2) : new Decimal(1) }
 function ADI_eu11IdMult() { return ADI_eu11Effect() }
 // EU1.2：EP gain ×(1 + 永恒次数)^2
 function ADI_eu12EpGainMult() { return ADI_euHas(12) ? ADI_eternityTimes().add(1).pow(2) : new Decimal(1) }
@@ -128,7 +128,7 @@ function ADI_eb13Cost() {
 	return new Decimal(10).pow(ADI_ebCostPcs(3).times(3).add(new Decimal(2).pow(ADI_ebCostPcs(3).div(10))))
 }
 
-// EP gain = 9^(lg(IP)/300)
+// EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1
 function ADI_eternityGain() {
 	const ip = ADI_infPoints()
 	if (ip.lte(0)) return new Decimal(0)

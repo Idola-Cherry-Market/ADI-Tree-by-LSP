@@ -4,12 +4,12 @@
  * 树链：… → I → E（inf.branches 加 "e"，见 row2.js）；右侧三项为 E 的支线（YG 2026-12-02 指定）。
  * 重置级别 / 保留级别 = 7（高于 I=6），见 core-ng.js 的 ADI_RESET_LEVELS。
  *
- * EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 0）。
+ * EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 0）。
  * ER / EC / Dlt 为骨架占位层，内容与公式待 YG 给定。
  */
 // 永恒升级 EU（YG 2026-12-03）：价格单位均为 EP
 const ADI_EU_INFO = {
-	11: { title: "EU1.1", desc: "CP、IP、IDMult ×(10+当前EP)", cost: new Decimal(2) },
+	11: { title: "EU1.1", desc: "CD倍率、ID倍率、CP、IP ×(lg(100+当前EP))^2", cost: new Decimal(2) },
 	12: { title: "EU1.2", desc: "EP gain ×(1+永恒次数)^2", cost: new Decimal(8) },
 	13: { title: "EU1.3", desc: "可用 IP 买 A8D（pcs 倍率 1）", cost: new Decimal("1e14") },
 	21: { title: "EU2.1", desc: "永恒次数获取 × lg(100+无限次数)", cost: new Decimal(32768) },
@@ -75,7 +75,7 @@ addLayer("e", {
 	resource: "EP",
 	baseResource: "IP",
 
-	// 原生 prestige：EP gain = 9^(lg(IP)/300)，门槛 IP ≥ 1e308
+	// 原生 prestige：EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1，门槛 IP ≥ 1e308
 	getResetGain() { return ADI_eternityGain() },
 	getNextAt() { return ADI_E_IP_THRESHOLD },
 	canReset() { return ADI_canEternity() },
@@ -145,7 +145,7 @@ addLayer("e", {
 					formatWhole(ADI_eternityTimes()) + "</b> 永恒次数<br>" +
 					"时间碎片：<b>" + format(ADI_timeShards()) + "</b>（TD 产出，参数待定）<br>" +
 					"Tickspeed 效果 pcs + (lg(10+碎片))^0.85 = " + format(ADI_tsShardEffPcs()) + "<br>" +
-					"EP gain = 9^(lg(IP)/300)；门槛 IP ≥ 1e308" +
+					"EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308" +
 					"</div>"
 				}],
 				"blank",
