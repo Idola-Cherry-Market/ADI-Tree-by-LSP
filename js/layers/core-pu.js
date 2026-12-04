@@ -46,7 +46,7 @@ const ADI_PU22_Coef = new Decimal(0.01)     // PU1.2：每个已购 PU 给 Ticks
 //   id 21 = PU1.1（已实装：花 1e85 IP 解锁 A0D；ADI_a0Unlocked / ADI_a0Amt / ADI_a0Mult）
 //   id 22 = PU1.2（1e320 IP；Tickspeed MultpP +0.01×已购 PU 数量）
 //   id 31 = PU2.1（1.79e308 Rep；星系 effPcs + log10(Rep)/300）
-//   id 32 = PU2.2（1.79e308 EP；按 AM 反推 ID1–ID3 价格^25/costpcs×4、TD1–TD3 价格^6400/costpcs×9 的额外 effPcs）
+//   id 32 = PU2.2（1.79e308 EP；按 AM 反推 ID1–ID3 价格^20/costpcs×4、TD1–TD3 价格^5000/costpcs×9 的额外 effPcs 的 2%）
 const ADI_PU_DISPLAY_NAMES = { "11": "PU0.1", "12": "PU0.2", "21": "PU1.1", "22": "PU1.2", "31": "PU2.1", "32": "PU2.2" }
 
 function ADI_puDisplayName(id) {
@@ -169,23 +169,24 @@ function ADI_pu31GalaxyPcsAdd() {
 }
 
 // PU2.2：按当前 AM 反推额外效果 pcs（沿用 CC1 的 costpcs×N 口径：价格曲线入参 q×N，结果÷N）
-// ID1–ID3：原价格 ^25，costpcs×4；TD1–TD3：原价格 ^6400，costpcs×9
-const ADI_PU32_ID_COST_POW = new Decimal(25)
+// ID1–ID3：原价格 ^20，costpcs×4；TD1–TD3：原价格 ^5000，costpcs×9；两者都只取 2%
+const ADI_PU32_ID_COST_POW = new Decimal(20)
 const ADI_PU32_ID_PCS_FACTOR = new Decimal(4)
-const ADI_PU32_TD_COST_POW = new Decimal(6400)
+const ADI_PU32_TD_COST_POW = new Decimal(5000)
 const ADI_PU32_TD_PCS_FACTOR = new Decimal(9)
+const ADI_PU32_RATE = new Decimal(0.02)
 
 function ADI_pu32IdExtraPcs(i) {
 	if (!ADI_puHas(ADI_PU_UPG_PU32) || i < 1 || i > 3) return new Decimal(0)
 	const am = new Decimal(player.points || 0)
 	return ADI_curveCached("pu32:id" + i, am,
-		(q) => ADI_idRawCostAt(i, q).pow(ADI_PU32_ID_COST_POW), ADI_PU32_ID_PCS_FACTOR)
+		(q) => ADI_idRawCostAt(i, q).pow(ADI_PU32_ID_COST_POW), ADI_PU32_ID_PCS_FACTOR).times(ADI_PU32_RATE)
 }
 
 function ADI_pu32TdExtraPcs(i) {
 	if (!ADI_puHas(ADI_PU_UPG_PU32) || i < 1 || i > 3) return new Decimal(0)
 	const am = new Decimal(player.points || 0)
 	return ADI_curveCached("pu32:td" + i, am,
-		(q) => ADI_tdRawCostAt(i, q).pow(ADI_PU32_TD_COST_POW), ADI_PU32_TD_PCS_FACTOR)
+		(q) => ADI_tdRawCostAt(i, q).pow(ADI_PU32_TD_COST_POW), ADI_PU32_TD_PCS_FACTOR).times(ADI_PU32_RATE)
 }
 

@@ -326,7 +326,7 @@ addLayer("pu", {
 			title: "PU2.2 反物质映射",
 			description: function () {
 				return "按当前 AM 额外获得 I1D–I3D / T1D–T3D 效果 pcs<br>" +
-					"ID：原价格 ^25、costpcs×4；TD：原价格 ^6400、costpcs×9<br>" +
+					"ID：原价格 ^20、costpcs×4；TD：原价格 ^5000、costpcs×9；额外 effPcs ×2%<br>" +
 					"当前 I1D +" + format(ADI_pu32IdExtraPcs(1)) + "　T1D +" + format(ADI_pu32TdExtraPcs(1))
 			},
 			cost: ADI_PU32_Price,
