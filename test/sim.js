@@ -292,7 +292,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20、costpcs×4）", "EU1.1 CD倍率/ID倍率/CP/IP×lg(100+当前EP)^2（2EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）", "复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
+  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1 CD倍率/ID倍率/CP/IP×lg(100+当前EP)^2（2EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）", "复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   for (const s of [
@@ -920,20 +920,20 @@ if (gameLayers.length === 0) {
   // NG2 的 Nerf2.1 会把 effPcs 整体 ÷1.05，所以实际增量是 pu31Add/1.05
   const pu31EffAdd = pu31Add.div(new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025)));
   if (!sandbox.ADI_effPcs("a", 33).sub(pu2GalaxyBase.add(pu31EffAdd)).abs().lt(1e-9)) fails.push("PU2.1 应让星系 effPcs +log10(Rep)/300（经 Nerf2.1）");
-  // PU2.2：按 AM 反推额外 effPcs 的 2%（ID 价格^20/costpcs×4；TD 价格^5000/costpcs×9）
+  // PU2.2：按 AM 反推额外 effPcs 的 2%（ID 价格^20；TD 价格^5000；无 costpcs 加倍）
   const pu2Nerf = new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025));
   p.points = new Decimal("1e300");
   const idEffBase = sandbox.ADI_effPcs("inf", 21);
   p.pu.upgrades = [11, 12, 32];
   const idAdd = sandbox.ADI_pu32IdExtraPcs(1);
-  const idWant = sandbox.ADI_curveRealPcs(p.points, (q) => sandbox.ADI_idRawCostAt(1, q).pow(20), new Decimal(4)).times(0.02);
-  if (!idAdd.sub(idWant).abs().div(idWant.max(1)).lt(1e-9)) fails.push("PU2.2：I1D 应按 AM 反推（原价格^20、costpcs×4）的 2%");
+  const idWant = sandbox.ADI_curveRealPcs(p.points, (q) => sandbox.ADI_idRawCostAt(1, q).pow(20), new Decimal(1)).times(0.02);
+  if (!idAdd.sub(idWant).abs().div(idWant.max(1)).lt(1e-9)) fails.push("PU2.2：I1D 应按 AM 反推（原价格^20、无 costpcs 加倍）的 2%");
   if (!sandbox.ADI_effPcs("inf", 21).sub(idEffBase.add(idAdd.div(pu2Nerf))).abs().lt(1e-9)) fails.push("PU2.2：I1D effPcs 应加上反推值（经 Nerf2.1）");
   p.points = new Decimal("1e7000");
   const tdEffBase = sandbox.ADI_effPcs("e", 11);
   const tdAdd = sandbox.ADI_pu32TdExtraPcs(1);
-  const tdWant = sandbox.ADI_curveRealPcs(p.points, (q) => sandbox.ADI_tdRawCostAt(1, q).pow(5000), new Decimal(9)).times(0.02);
-  if (!tdAdd.sub(tdWant).abs().div(tdWant.max(1)).lt(1e-9)) fails.push("PU2.2：T1D 应按 AM 反推（原价格^5000、costpcs×9）的 2%");
+  const tdWant = sandbox.ADI_curveRealPcs(p.points, (q) => sandbox.ADI_tdRawCostAt(1, q).pow(5000), new Decimal(1)).times(0.02);
+  if (!tdAdd.sub(tdWant).abs().div(tdWant.max(1)).lt(1e-9)) fails.push("PU2.2：T1D 应按 AM 反推（原价格^5000、无 costpcs 加倍）的 2%");
   if (!sandbox.ADI_effPcs("e", 11).sub(tdEffBase.add(tdAdd.div(pu2Nerf))).abs().lt(1e-9)) fails.push("PU2.2：T1D effPcs 应加上反推值（经 Nerf2.1）");
   p.pu.upgrades = [11, 12];
   p.rep.points = pu2RepSnap; p.points = pu2AmSnap; p.inf.points = pu2IpSnap;

@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.68",
+	num: "0.2.69",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.69</h3><br>
+	PU2.2 取消 costPcs 加倍（I1D–I3D / T1D–T3D 反推因子均改为 1），保留 ^20 / ^5000 与 2%
+	<br>
 	<h3>v0.2.68</h3><br>
 	PU2.2 改按 AM 反推 I1D–I3D（原价格^20）/ T1D–T3D（原价格^5000）的额外 effPcs 的 2%，价格仍 1.79e308 EP
 	<br>
