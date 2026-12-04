@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.63）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.64）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -73,7 +73,7 @@
 ## 3.1 连续 `ctn`（重置链 AD/Tkspd — DS — Ctn — DB — TB — G — I）
 
 - **显示条件**：`layerShown()` = NG2 达成（NG2 前隐藏）。**树链动态**：NG1 时 `a.branches = ["ch","inf"]`（AM 直连 I）；NG2 后改为 `["ch","ctn"]`，`ctn.branches = ["inf","cc"]`（AM→Ctn→I，Ctn 右侧支线 CC）。Ctn / CC 占 `displayRow 1`，`inf`/`rep`/`ic` 顺移到 `displayRow 2`。
-- **CP gain**：`CP = (A8DeffPcs^0.5) ^ (A8DeffPcs^0.5)`（CU5.1 后两个 0.5 都 →0.65）；门槛 `A8DeffPcs > 1`（`ADI_effPcs("a",24)`，effPcs 口径）。CP 由引擎入账保留。
+- **CP gain**：`CP = (A8DeffPcs^0.5) ^ (A8DeffPcs^0.5) × CU1.1 × CU1.2 × EU1.1`（CU5.1 后两个 0.5 都 →0.65；EU1.1 = `10+当前EP`）；门槛 `A8DeffPcs > 1`（`ADI_effPcs("a",24)`，effPcs 口径）。CP 由引擎入账保留。
 - **重置链（YG 2026-12-01 定）**：`AD/Tkspd — DS — Ctn — DB — TB — G — I`，高层重置清低层所有内容。
   - **重置级别 / 保留级别通用框架（YG 2026-12-02 定）**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng` / `pu` / `auto`(QoL) / `stat` 的重置级别与保留级别均为 **99**，不参与层级链。各层级/机制的**初始保留级别 = 自己的重置级别**；保留级别 R 的含义是「不会被重置级别 ≤ R 的重置清除」（**同级保留**，YG 2026-12-02）。判定 `ADI_isResetBy(id, resetLevel) = resetLevel > ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读取 `ADI_baseKeepLevel(id)` / `ADI_keepLevel(id)`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），**保留 DB/TB/G**；Ctn 层自身按保留级别框架判定（初始 Ctn(2) 同级不清——CP/CD/res/升级全部保留）。CP gain 由引擎 `addPoints` 在 onPrestige 之后累加到保留的 CP 上。
@@ -150,7 +150,7 @@
 - **时间碎片对 Ts 的加成**（YG 指定）：`ADI_effPcs("a",31) += 7 × (lg(10 + Time Shards))^0.85`；0 碎片时不加成（避免基础 Ts 白送 1 级）。
 - **永恒研究 ER 6×6**（ER 主页）：36 个节点 `ER1.1–ER6.6`（id 11..16 / 21..26 / … / 61..66），显式 `rows:6, cols:6` 保证严格矩形，原生 `upgrades` 网格；主页加纵向滚动条显示溢出内容。货币为永恒定理 ET，价格/效果/定理来源全部待 YG 给定，当前 `canAfford:false` 不可购买。
 - **ET 购买项**：ER 主页上方 4 个 buyable，分别消耗 AM / IP / CP / EP 购买 ET，价格待定（先不可购买）。ER 主页同时有纵向与横向滚动条，手机端可拖动。
-- **永恒升级 EU**（E 主页，价格单位 EP）：EU1.1 `IDMult 与 IP gain ×(10+当前EP)^1.5`（10）；EU1.2 `EPgain × 永恒次数`（300）；EU1.3 `可用IP买A8D，pcs倍率1`（1e14）；EU2.1 `永恒次数获取 × lg(100+无限次数)`（32768）；EU2.2 `TD倍率 × 游玩时间(h) × 永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
+- **永恒升级 EU**（E 主页，价格单位 EP）：EU1.1 `CP / IP / IDMult ×(10+当前EP)`（2）；EU1.2 `EPgain ×(1+永恒次数)^2`（8）；EU1.3 `可用IP买A8D，pcs倍率1`（1e14）；EU2.1 `永恒次数获取 × lg(100+无限次数)`（32768）；EU2.2 `TD倍率 × 游玩时间(h) × 永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
 - **永恒购买项 EB**（E 主页，花 EP）：效果用 `effPcs`、价格用 `costPcs`。EB1.1 `EPgain ×3^(effPcs^0.9)`，价格 `32^costPcs`；EB1.2 `IPB1.3底数 +0.05×effPcs^0.5`，价格 `10^(costPcs²)`；EB1.3 `Time Shards 效果系数 ×(1+0.05×effPcs)`，价格 `10^(3×costPcs + 2^(costPcs/10))`。
 
 ## 4. 无限 `inf`

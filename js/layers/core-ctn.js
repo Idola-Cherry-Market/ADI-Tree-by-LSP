@@ -42,6 +42,7 @@ function ADI_ctnGain() {
 	let v = new Decimal(1).times(root.pow(root))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
+	v = v.times(ADI_eu11Effect()) // EU1.1：×(10+当前EP)
 
 	// —— 第三步：乘方（暂无）——
 
