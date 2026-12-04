@@ -525,11 +525,13 @@ function ADI_buyId(i) {
 //   · IPB1.1：DBMult 的**底数** × (1 + 0.2 × effPcs^0.75)
 //   · IPB1.2：ADMult 的**底数** × (1 + 0.15 × effPcs)
 //   · IPB1.3：IP gain × 2^effPcs
+//   · IPB1.4（NG2 解锁）：IP gain × (log10(100+Inf Power))^(1+0.25×effPcs)
 // ============================================================
 
 const ADI_IPB11_ID = 11
 const ADI_IPB12_ID = 12
 const ADI_IPB13_ID = 13
+const ADI_IPB14_ID = 14
 const ADI_IPB11_Coef = new Decimal(0.2)
 const ADI_IPB11_Exp = new Decimal(0.75)
 const ADI_IPB12_Coef = new Decimal(0.15)
@@ -537,6 +539,9 @@ const ADI_IPB12_Exp = new Decimal(1)   // 线性：effPcs^1 = effPcs
 const ADI_IPB13_Base = new Decimal(2)
 const ADI_IPB13_PriceBase = new Decimal(16)
 const ADI_IPB13_PriceExp = new Decimal(1.1)
+const ADI_IPB14_PriceStart = new Decimal("1e120")
+const ADI_IPB14_PriceBase = new Decimal("1e5")
+const ADI_IPB14_PriceExp = new Decimal(1.5)
 
 // IPB1.1 效果 = 1 + 0.2 × effPcs^0.75（DBMult 底数的倍率）
 function ADI_ipb11Effect() {
@@ -628,12 +633,48 @@ function ADI_ipb13Cost() {
 	return v
 }
 
+// IPB1.4 效果 = (log10(100+Inf Power))^(1+0.25×effPcs)（乘在 IP gain 上）
+function ADI_ipb14Effect() {
+	if (!ADI_ngMilestone2()) return new Decimal(1)   // NG2 解锁前不生效
+	const ipb14EffPcs = ADI_effPcs("inf", ADI_IPB14_ID)
+	if (ipb14EffPcs.lte(0)) return new Decimal(1)   // 未购买时不生效
+
+	// —— 第一步：加减（指数 1 + 0.25×effPcs）——
+	const exp = new Decimal(1).add(ipb14EffPcs.times(0.25))
+
+	// —— 第二步：乘除（log10(100+Inf Power)^exp —— 底数已算出 → 归乘除）——
+	const base = new Decimal(100).add(ADI_infPower()).log10()
+	const v = new Decimal(1).times(base.pow(exp))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
+// IPB1.4 价格 = 1e120 × (1e5)^costPcs × 10^(costPcs^1.5)
+function ADI_ipb14Cost() {
+	const ipb14CostPcs = ADI_pricePcs("inf", ADI_IPB14_ID)
+
+	// —— 第一步：加减（暂无）——
+	let v = new Decimal(1)
+
+	// —— 第二步：乘除 ——
+	v = v.times(ADI_IPB14_PriceStart)
+		.times(ADI_IPB14_PriceBase.pow(ipb14CostPcs))
+		.times(new Decimal(10).pow(ipb14CostPcs.pow(ADI_IPB14_PriceExp)))
+
+	// —— 第三步：乘方（暂无）——
+
+	return v
+}
+
 // 买一个 IPB：花 IP → 价格次数 +1（只改 buyable；effPcs = pricePcs = pcs，无需额外字段）
 function ADI_buyIpb(n) {
 	let cost
 	if (n === 1) cost = ADI_ipb11Cost()
 	else if (n === 2) cost = ADI_ipb12Cost()
 	else if (n === 3) cost = ADI_ipb13Cost()
+	else if (n === 4) cost = ADI_ipb14Cost()
 	else return false
 	if (!player.inf || !player.inf.points || player.inf.points.lt(cost)) return false
 	const id = 10 + n

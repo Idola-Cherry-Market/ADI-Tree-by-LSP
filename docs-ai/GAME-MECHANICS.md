@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.60）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.61）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -126,7 +126,7 @@
 - **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一走 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：DB 不重置任何东西（`ADI_doDBReset()` 早退）；每个 DB 的基础倍率 +1（3→4，`ADI_dbMult()` 中 `ADI_ccDone(2)`）。DB 价格不受 CC2 影响。
 - **CC3**：挑战中 `Tickspeed 效果数量 ÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：TB 不重置任何东西；TB 第二效果指数 `0.75 → 0.80`。
 - **CC4**：挑战中星系有效数量 `(G × lg(10+CP))^0.25`（`ADI_effPcs("a",33)` 乘除段）。奖励：星系不重置任何东西；Ctn 保留级别提高到 I(6)（`ADI_keepLevel("ctn")`）；连续维度产量 `× Tickspeed效果数量^(1 + 星系×0.025)`（`ADI_cdProduce()`）。
-- **CC5**：挑战中「计算加成时」的复制品数量 `^0.2`（`ADI_cc5RepAmt()`，用于 `ADI_repMult()` 与 IC8C 的 8 处 ADMult），IPB1.1–1.3 与 ID1–ID8 效果数量 `×0.25`。奖励：QoL 自动购买 IPB 与复制品两个升级（id 15/16，clickable 201/202）；ID Basecost `^0.9`（永久）。
+- **CC5**：挑战中「计算加成时」的复制品数量 `^0.2`（`ADI_cc5RepAmt()`，用于 `ADI_repMult()` 与 IC8C 的 8 处 ADMult），IPB1.1–1.4 与 ID1–ID8 效果数量 `×0.25`。奖励：QoL 自动购买 IPB 与复制品两个升级（id 15/16，clickable 201/202）；ID Basecost `^0.9`（永久）。
 
 ## 3.2 永恒 `e`
 
@@ -156,7 +156,7 @@
 ## 4. 无限 `inf`
 
 - **门槛**：当前反物质 ≥ 1.79e308（取重置前的值，不取整）。
-- **收益 IP**：`10^(log10(当前反物质) ÷ (300 + 20×NG点^2)) × IPB1.3 × CtnB5.1 × EU1.1`（即 Nerf1.2；引擎 `addPoints` 入账）。**任何挑战中（C1–C13 / IC1–IC8）无限重置都不获得 IP**，重置本身照常。
+- **收益 IP**：`10^(log10(当前反物质) ÷ (300 + 20×NG点^2)) × IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1`（即 Nerf1.2；引擎 `addPoints` 入账）。**任何挑战中（C1–C13 / IC1–IC8）无限重置都不获得 IP**，重置本身照常。
 - **重置范围**：反物质层全部 + 反物质归 0；`rep` 数量与计时清空、升级保留；`inf.power` 清零、ID 数量回 `pricePcs`；不动挑战层及 `ic`/`pu`/`ng`/`stat`/`auto`。层级链 NG > I > AM，NG 清 IP。
 - **无限次数**：`player.inf.times`，每次无限重置 +1、IU3.3 每秒再加本次可获次数的 1%；C13B 完成后本次可获次数 = 最高 DB^0.5（保底 1），否则 1。**NG 重置会清零**（不再永久保留）；统计界面已删除该行。
 
@@ -183,6 +183,7 @@
 | IPB1.1 | DBMult 底数 × `(1 + 0.2×effPcs^0.75)` | `6^(1+costPcs)` | `ADI_dbMult()` |
 | IPB1.2 | ADMult 底数 × `(1 + 0.15×effPcs)` | `10^(costPcs²)` | 8 个 `ADI_A<n>Dmult()` |
 | IPB1.3 | IP gain × `2^effPcs` | `16^(costPcs^1.1)` | `ADI_infIPGain()` |
+| IPB1.4（NG2） | IP gain × `lg(100+Inf Power)^(1+0.25×effPcs)`（未购买时 ×1） | `1e120 × (1e5)^costPcs × 10^(costPcs^1.5)` | `ADI_infIPGain()` |
 
 - **IU**（固定价一次性买断，3×3，花 IP）：
 
