@@ -30,7 +30,7 @@ function ADI_eternityTimesGain() {
 	return v
 }
 
-// ---- 时间维度 TD / 时间碎片 TS / 永恒定理 ET（YG 2026-12-03 起，除指定公式外参数待定）----
+// ---- 时间维度 TD / 时间碎片 TS / 永恒定理 ET ----
 const ADI_TD_COUNT = 8
 // 与 AD 同布局：TD1–TD4 用 11–14，TD5–TD8 用 21–24（按钮排成 2 行 × 4 列）
 function ADI_tdBuyableId(i) { return i <= 4 ? 10 + i : 20 + (i - 4) }
@@ -98,7 +98,6 @@ function ADI_etBuy(i) {
 	updateBuyableTemp("er")
 	return true
 }
-function ADI_tdPcs(i) { return ADI_pcs("e", ADI_tdBuyableId(i)) }
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
 function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i)) }
 // TD 倍率 = MultpP × EU2.2 / 产量 = 数量 × 倍率

@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.70",
+	num: "0.2.71",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.71</h3><br>
+	清理 docs-ai 旧描述与 layers 中未使用的函数/常量/过时注释；无玩法数值变更
+	<br>
 	<h3>v0.2.70</h3><br>
 	QoL 新增 CC2B/CC3B/CC4B「DB/TB/G 不重置」开关（完成一次后永久解锁）；C10B/C12B 改保留级别；无限里程碑1 改 DB≥75、奖励 DB 保留级别到 G
 	<br>

@@ -11,7 +11,7 @@
 | 中文名 | 英文名 | 简称 / id | 位置 | 说明 |
 |---|---|---|---|---|
 | 统计 | statistic | Stat / `stat` | 1 | 只读数据页（反物质 / 每秒产量 / 游玩时间），不参与计算 |
-| QoL | Quality of Life | QoL / `auto` | 2 | 22 个挑战解锁的开关（C1–C13 / IC1–IC8，NG 不重置）；原显示名「自动化」，层 id / 函数名 / 存档字段仍为 `auto` |
+| QoL | Quality of Life | QoL / `auto` | 2 | 挑战解锁的开关（C1–C13 / IC1–IC8 / CC1–CC5，含 Continuum）；NG 不重置；层 id / 函数名 / 存档字段仍为 `auto` |
 | 新游戏 | New Game | NG / `ng` | 3 | 重置层：清除 `stat`/`pu`/`ng`/`auto` 外一切，每次 +1 NG 点；重置/保留级别 99 |
 | 永久升级 | Permanent Upgrade | PU / `pu` | 4 | 买断（PU0.1 / PU0.2 花反物质；PU1.1 花 1e85 IP；PU1.2 花 1e320 IP） |
 
@@ -27,13 +27,13 @@
 | 复制品 | Replicanti | Rep / `rep` | 2 / 1 | 资源 `player.rep.points`（初值 1）；每间隔秒 × 复制能力；倍率 `(lg(10+Rep))^3` 接进 ID |
 | 无限挑战 | Infinity Challenge | IC / `ic` | 2 / 2 | IC1–IC8，目标 `1e(308×n²)` |
 | 永恒 | Eternity | E / `e` | 3 / 0 | 重置层：清 I 及以下所有游戏层，换 EP；重置/保留级别 7（高于 I=6）；EP gain `9^(lg(IP)/300) × EU1.2 × EB1.1`、门槛 IP≥1e308；NG2 后显示 |
-| 永恒研究 | Eternity Research | ER / `er` | 3 / 1 | E 右侧骨架占位层（内容待 YG 给定）；NG2 显示 |
+| 永恒研究 | Eternity Research | ER / `er` | 3 / 1 | 6×6 研究表 + 4 种 ET 购买项；研究效果待 YG 给定；NG2 显示 |
 | 永恒挑战 | Eternity Challenge | EC / `ec` | 3 / 2 | E 右侧骨架占位层（内容待 YG 给定）；NG2 显示 |
 | 时间膨胀 | Dilation | Dlt / `dlt` | 3 / 3 | E 右侧骨架占位层（内容待 YG 给定）；NG2 显示 |
 
 约定：层一律写「标准名 + id」（如「反物质层（`a`）」）；顺序由 `position` 决定；连线由 `branches` 决定（纯视觉）。`a.branches` 为动态函数：NG1 时 `["ch","inf"]`（AM 直连 I），NG2 后 `["ch","ctn"]`；另有 `ctn → I/CC`、`inf → Rep/E`、`rep → IC`、`e → ER/EC/Dlt`。`inf` / `rep` / `ic` 在 NG1 前、`ctn` / `cc` / `e` / `er` / `ec` / `dlt` 在 NG2 前 `layerShown()` 返回 false。
 
-- **连续层数 / 连续点数 CP**（Continuous Point）：ctn 层资源 `player.ctn.points`；CP gain = `A8DeffPcs^(A8DeffPcs^0.5 + 0.1×(lg(10+AM))^0.5)`，门槛 `A8DeffPcs > 1`。重置链 `AD/Tkspd — DS — Ctn — DB — TB — G — I`（高层清低层所有内容）。
+- **连续层数 / 连续点数 CP**（Continuous Point）：ctn 层资源 `player.ctn.points`；CP gain = `(A8DeffPcs^0.5)^(A8DeffPcs^0.5) × CU1.1 × CU1.2 × EU1.1`，门槛 `A8DeffPcs > 1`。重置链 `AD/Tkspd — DS — Ctn — DB — TB — G — I`（高层清低层所有内容）。
 - **连续维度 CD1–CD4**（Continuous Dimension）：虚数 `i` / 根号 2 / 自然对数 `e` / 圆周率 `π`；各自独立产出 `Continum` / `Square` / `exponent` / `circle`，都花 CP 买。价格/效果/产量照 AD 标准口径。
 
 ## 2. 挑战 / 里程碑 / 重置
@@ -41,14 +41,14 @@
 - 挑战写 `C<n>`（普通）/ `IC<n>`（无限），禁写 `c13`、`13挑战`。
 - 四种标注不可互换：`C[n]B`（完成奖励，永久）/ `C[n]C`（进行中限制）/ `IC[n]B` / `IC[n]C`。
 - **NG 术语**：NG0 = 0 NG 点；NG1 = 1 NG 点且 NG 里程碑 1 达成；NG2 = 2 NG 点且 NG 里程碑 2 达成。
-- **NG 里程碑**（NG Milestone）：1 NG 点与 2 NG 点两项，文本相同「解锁很多新的内容」；NG1 实际解锁 `inf`/`rep`/`ic` 显示、Nerf1.1 + Nerf1.2 + Nerf1.3 生效、PU1.1 / PU1.2 显示；NG2 解锁 Nerf2.1 / Nerf2.2 / Nerf2.3，同时 Nerf1.3 失效。
+- **NG 里程碑**（NG Milestone）：1 NG 点与 2 NG 点两项，文本相同「解锁很多新的内容」；NG1 实际解锁 `inf`/`rep`/`ic` 显示、Nerf1.1 + Nerf1.2 + Nerf1.3 生效、PU1.1 / PU1.2 显示；NG2 解锁 Nerf2.1 / Nerf2.2 / Nerf2.3 / Nerf2.4，同时 Nerf1.3 失效。
 - **A0D**（第 0 反物质维度）：PU1.1 解锁；数量存 `player.a.prod0`（≥1）；自产 = `数量^0.5 × 全体倍率^0.5`，不吃 Tickspeed；其数量乘进 Tickspeed 倍率。
-- **重置级别 / 保留级别**（Reset Level / Keep Level）：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng`/`pu`/`auto`(QoL)/`stat` 均为 **99**（不参与层级链）。各层级/机制初始保留级别 = 自己的重置级别；保留级别 R 表示不会被重置级别 ≤ R 的重置清除（**同级保留**，YG 2026-12-02）。判定 `ADI_isResetBy(id, resetLevel) = resetLevel > ADI_keepLevel(id)`。Ctn 保留级别可被两个里程碑实时提升（100 CP → TB(4)，1e10 CP → G(5)，按当前 CP 判定）。
+- **重置级别 / 保留级别**（Reset Level / Keep Level）：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng`/`pu`/`auto`(QoL)/`stat` 均为 **99**（不参与层级链）。各层级/机制初始保留级别 = 自己的重置级别；保留级别 R 表示不会被重置级别 ≤ R 的重置清除（**同级保留**，YG 2026-12-02）。判定 `ADI_isResetBy(id, resetLevel) = resetLevel > ADI_keepLevel(id)`。Ctn 保留级别可被里程碑实时提升（100 CP → TB(4)，1e10 CP → G(5)，按当前 CP 判定）；DB 可由 C10B → TB(4)、inf 里程碑1（DB≥75）→ G(5)；TB 可由 C12B → G(5)。
 - **Ctn 升级**：5 个 CBuyable（CtnB1.1–5.1，buyable 21–25）+ 10 个 CU（CU1.1/1.2 … 5.1/5.2，upgrade 11–20），价格与效果见 `GAME-MECHANICS.md §3.1`；消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。CBuyable 花对应资源、价格随购买数增长；CU 固定价一次性买断。`effPcs` 口径同通用规则。
 - **连续次数**（Continuous Times / CT）：`player.ctn.times`，初值 1；连续重置时获得（本次 = `1 × CU2.1效果`），保留级别 = Ctn(2)（本层累加，DB 及以上清）。
 - **无限次数**（Infinity Times / IT）：`player.inf.times`，保留级别 = I(6)（I 重置累加、E/NG 清）。
 - **永恒次数**（Eternity Times / ET）：`player.e.times`，初值 0；E 重置 +1（本层累加），保留级别 = E(7)（只有 NG 清回 0）。三种次数的保留级别均与所属层级相同。
-- **时间维度 / 时间碎片 / 永恒定理**（Time Dimensions / Time Shards / Eternity Theorem）：TD1–TD8 在 E 主页，花时间碎片购买，链式生产 `TD8→…→TD1→碎片`（参数待定）；碎片给 Tickspeed 效果 pcs `+(lg(10+TS))^0.85`（0 碎片不加成）。永恒定理 ET 是 ER 主页 6×6 永恒研究的货币，可由 AM/IP/CP/EP 四种购买项获得，研究效果待定。
+- **时间维度 / 时间碎片 / 永恒定理**（Time Dimensions / Time Shards / Eternity Theorem）：TD1–TD8 在 E 主页，花 EP 购买，链式生产 `TD8→…→TD1→碎片`；碎片给 Tickspeed 效果 pcs `+7×(lg(10+TS))^0.85`（0 碎片不加成）。永恒定理 ET 是 ER 主页 6×6 永恒研究的货币，可由 AM/IP/CP/EP 四种购买项获得，研究效果待定。
 
 | 中文名 | 英文名 | 简称 | 层 | 清什么（口径级） | 收益 / 花费 |
 |---|---|---|---|---|---|
@@ -69,9 +69,9 @@
 | PU0.1 | 维度自强 | 1e69 反物质 | 所有维度倍率 ×`(1 + 0.25×自己effPcs)^2 × (1 + 0.1×同种维度总有效购买数)` |
 | PU0.2 | 历史之力 | 1.79e308 反物质 | 所有反物质维度倍率 ×`(log10(历史最高反物质))^0.75`，显示在按钮上 |
 | PU1.1 | 第零维度 | 1e85 IP | 解锁 A0D：自产 `数量^0.5 × 全体倍率^0.5`、不吃 Ts，数量 ×进 Ts 倍率；NG1 后显示 |
-| PU1.2 | 效果待 YG 定名 | 1e320 IP | 1 NG 点后显示，花 `player.inf.points`；Tickspeed MultpP 加值 = `0.01×已购 PU 数量` |
+| PU1.2 | Tickspeed MultpP | 1e320 IP | 1 NG 点后显示，花 `player.inf.points`；Tickspeed MultpP 加值 = `0.01×已购 PU 数量` |
 
-- 显示名（YG 2026-11-27 重编号）：PU0.1 / PU0.2 / PU1.1 / PU1.2（原称 PU1.1 / PU1.2 / PU2.1 / PU2.2）。**存档 id 与函数名不改**：id `11`=PU0.1、`12`=PU0.2、`21`=PU1.1、`22`=PU1.2；`ADI_pu11Mult` 仍是 PU0.1、`ADI_pu12Effect`/`ADI_pu12Mult` 仍是 PU0.2。显示名统一走 `ADI_puDisplayName(id)`。
+- 显示名（YG 2026-11-27 重编号）：PU0.1 / PU0.2 / PU1.1 / PU1.2（原称 PU1.1 / PU1.2 / PU2.1 / PU2.2）。**存档 id 与函数名不改**：id `11`=PU0.1、`12`=PU0.2、`21`=PU1.1、`22`=PU1.2；`ADI_pu11Mult` 仍是 PU0.1、`ADI_pu12Effect`/`ADI_pu12Mult` 仍是 PU0.2。
 - 买断制，任何重置都不清 `player.pu.upgrades`；PU0.1/PU0.2 花反物质（`currencyInternalName: "points"`），PU1.1 / PU1.2 花 IP（`currencyInternalName: "points"` + `currencyLayer: "inf"`，即 `player.inf.points`）。
 - **NG 门槛口径**：已购买 PU 数 ≥ 需求数；需求按 NG 次数逐档指定 `[2, 4, 6, 9]`（索引 = 已完成 NG 次数，表尾沿用至 YG 给下一档）；四个 PU 均已定价（含 PU1.2 的 1e320 IP）。
 
@@ -85,6 +85,7 @@
 | Nerf2.1 | NG2 里程碑 | **所有 buyable**：`effPcs ÷ (1+0.025×NG点)`、`pricePcs × (1+0.025×NG点)`（`ADI_effPcs` / `ADI_pricePcs` 乘除段）；NG1 时不生效 |
 | Nerf2.2 | NG2 里程碑 | **AD/ID/CD/Ts/TD 共 29 项**：`Startcost' = (Startcost×5)^1.25`、`Basecost' = (Basecost×49)^1.1`，挑战因子/Nerf1.1 先进乘方；`ADI_nerf22Start()` / `ADI_nerf22Base()` |
 | Nerf2.3 | NG2 里程碑 | **AD / Ts / A0D 最终倍率** `^(1/(1+0.04×NG点))`；`ADI_nerf23Exp()`，AD 在 `ADI_dimMult()`、Ts 在 `ADI_tsMult()`、A0D 在 `ADI_a0Mult()` 乘方步 |
+| Nerf2.4 | NG2 里程碑 | 所有 ID 的 MultpP `÷2.5`；`ADI_nerf24IdMultpP()` |
 
 **Continuum**（QoL 开关 `player.adiContinuumOn`，默认关、跨重置保留）：仅 A1D–A8D / Tickspeed；由当前 AM 反解价格曲线得真实 pcs，`effPcs` 取 `max(已购, continuum)`；价格与购买数仍走整数 pcs，A0D 不参与。QoL 页 clickable 200 切换。
 
@@ -102,9 +103,9 @@ Nerf 编号与 PU 不同源（`Nerf1.1` ≠ `PU1.1`）。公式由 YG 给，只�
 | 无限点数 | Infinity Point | IP | `player.inf.points` | 无限重置产物；NG 会清（层级链 NG > I > AM） |
 | 无限维度 | Infinity Dimension | ID1–ID8 | 生产累积 `player.inf.idAmt1…idAmt8`；购买次数 `player.inf.buyables[21–28]` | 花 IP；链式产 Infinity Power；产量 = amt × IDmult |
 | Infinity Power | Infinity Power | IPW / power | `player.inf.power` | ADMult ×`max(1,power)^2.5`（IC7C 指数 ÷5 → ^0.5）；无限重置清零 |
-| 无限升级 | Infinity Buyable | IPB1.1–1.3 | `player.inf.buyables[11–13]` | 花 IP；改 DBMult / ADMult 底数 / IP gain |
+| 无限升级 | Infinity Buyable | IPB1.1–1.4 | `player.inf.buyables[11–14]` | 花 IP；改 DBMult / ADMult 底数 / IP gain |
 | 无限升级 | Infinity Upgrade | IU1.1–3.3 | `player.inf.upgrades[11–19]` | 固定 IP 价一次性买断；9 项效果见 `GAME-MECHANICS.md` §5 |
-| 无限次数 | Infinity Times | IT | `player.inf.times` | 每次无限重置 +1；IU2.1 输入，IU3.3 每秒 +1%；NG 重置清零（不再永久保留），统计界面已删该行 |
+| 无限次数 | Infinity Times | IT | `player.inf.times` | 每次无限重置 +1；IU2.1 输入，IU3.3 每秒 +1%；NG 重置清零 |
 
 **IP（无限点数）/ IT（无限次数）/ IPW（无限力量）是三个不同资源；C13（普通挑战）≠ IC3（无限挑战）。**
 

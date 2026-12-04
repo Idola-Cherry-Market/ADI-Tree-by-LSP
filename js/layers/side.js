@@ -5,8 +5,7 @@
  *
  * 命名三要素见 docs-ai/GLOSSARY.md 第 1 节；改显示名时层 id 不动（存档字段绑定）。
  *
- * 当前状态：页面骨架。四层都是 type:"none"（无本层资源），只有标题、占位说明和「说明」页，
- * 没有任何数值、公式、按钮——等 YG 逐层给定内容后再改成对应类型（ng/pu 会用原生 prestige/static）。
+ * 四层都是 row:"side" 的独立页；QoL 承载挑战解锁开关，NG 为 type:"static"，PU 为买断式升级。
  *
  * 排版约定：长文本包 <div class="side-note">（mod.css 里给了宽度上限并允许换行），
  * 否则引擎的 flex 列布局会按 max-content 撑开、文字被右边缘裁掉。
@@ -295,7 +294,7 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
-		// PU1.2：1e320 IP；Tickspeed MultpP +0.005×已购 PU 数量。花费走 player.inf.points。
+		// PU1.2：1e320 IP；Tickspeed MultpP +0.01×已购 PU 数量。花费走 player.inf.points。
 		// 字段结构与其余三个 PU 统一（title + description），不单独用 fullDisplay。
 		22: {
 			title: "PU1.2",

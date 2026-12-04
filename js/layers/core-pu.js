@@ -47,13 +47,6 @@ const ADI_PU22_Coef = new Decimal(0.01)     // PU1.2：每个已购 PU 给 Ticks
 //   id 22 = PU1.2（1e320 IP；Tickspeed MultpP +0.01×已购 PU 数量）
 //   id 31 = PU2.1（1.79e308 Rep；星系 effPcs + log10(Rep)/300）
 //   id 32 = PU2.2（1.79e308 EP；按 AM 反推 ID1–ID3 价格^20、TD1–TD3 价格^5000 的额外 effPcs 的 2%，无 costpcs 加倍）
-const ADI_PU_DISPLAY_NAMES = { "11": "PU0.1", "12": "PU0.2", "21": "PU1.1", "22": "PU1.2", "31": "PU2.1", "32": "PU2.2" }
-
-function ADI_puDisplayName(id) {
-	const k = String(id)
-	return ADI_PU_DISPLAY_NAMES[k] || ("PU" + k)
-}
-
 // 买过某个 PU 没有：走引擎原生 hasUpgrade（内部同时兼容数字 / 字符串 id，与旧手写遍历行为一致）
 function ADI_puHas(id) {
 	if (!player.pu || !Array.isArray(player.pu.upgrades)) return false
