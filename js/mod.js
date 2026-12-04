@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.81",
+	num: "0.2.82",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.82</h3><br>
+	所有 buyable 的默认显示统一：tooltip 追加有效购买数(effPcs)与价格购买数(costPcs)、按钮追加购买数(pcs)；在引擎 setupBuyables 统一包装，数值不变。<br>
+	<br>
 	<h3>v0.2.81</h3><br>
 	CONTENT-TEMPLATES 开头加各层级初始重置/保留级别表，buyable 显示设为默认规则；纯模板改动。<br>
 	<br>
