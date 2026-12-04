@@ -250,10 +250,10 @@ function ADI_nerf11TsMult() {
 //   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
 //   由无限层使用：ADI_infGain() → 本函数。
 // Nerf1.3：**星系的价格购买数 ×1.11**（仅 NG1 生效）
-//   实现在 ADI_pricePcs：layer=a 且 id=33(星系) → pricePcs ×1.11；条件 NG1 且未达成 NG2。
+//   实现在 ADI_costPcs：layer=a 且 id=33(星系) → costPcs ×1.11；条件 NG1 且未达成 NG2。
 //   到 NG2 时因 Nerf2.1 生效，Nerf1.3 不再生效（不叠加）。
 // Nerf2.1：**所有 buyable 的效果购买数 ÷(1+0.025×NG点)、价格购买数 ×(1+0.025×NG点)**
-//   2 NG 点里程碑后生效；实现在 ADI_effPcs / ADI_pricePcs 的乘除段，对所有层 buyable 通用。
+//   2 NG 点里程碑后生效；实现在 ADI_effPcs / ADI_costPcs 的乘除段，对所有层 buyable 通用。
 // Nerf2.2（YG 2026-12-02 调整）：**所有维度（A1D–A8D / ID1–ID8 / CD1–CD4）+ Tickspeed**
 //   Startcost' = (Startcost × 5)^1.25；Basecost' = (Basecost × 49)^1.1。
 //   2 NG 点里程碑后生效；调用方把「已过挑战因子 / Nerf1.1 的最终 Startcost / Basecost」传进来，

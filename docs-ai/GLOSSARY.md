@@ -86,4 +86,4 @@ DS/DB/TB/G/保底/NG/I 的中文名、简称、清理范围见 `GAME-MECHANICS.m
 | 永恒点 / 次数 / 碎片 | EP / ET / TS | `player.e.points` / `player.e.times` / `player.e.shards` |
 | 永恒定理 | ET | `player.er.points` |
 
-四类数量口径（`pcs`/`effPcs`/`pricePcs`/`amt`）与运算顺序（加减→乘除→乘方）见 `GAME-MECHANICS.md §1`。
+四类数量口径（`pcs`/`effPcs`/`costPcs`/`amt`）与运算顺序（加减→乘除→乘方）见 `GAME-MECHANICS.md §1`。

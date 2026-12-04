@@ -69,7 +69,7 @@ function ADI_etResAmt(i) {
 }
 // ET 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (4+costPcs)^(costPcs^1.5)
 function ADI_etCost(i) {
-	const pcs = ADI_pricePcs("er", ADI_etBuyableId(i))
+	const pcs = ADI_costPcs("er", ADI_etBuyableId(i))
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	let exp = new Decimal(0)
@@ -103,15 +103,15 @@ function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdPro
 // TD 倍率 = MultpP × EU2.2 / 产量 = 数量 × 倍率
 function ADI_tdMult(i) { return ADI_TD_INFO[i - 1].multpP.times(ADI_eu22TdMult()) }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
-// TD 价格 = Start × Base^pricePcs × Scale^((pricePcs/7)^2)，花 EP（YG 2026-12-03）
-// NG2 起 Start/Base 吃 Nerf2.2（与 A/ID/CD/Ts 同口径；pricePcs 的 Nerf2.1 在 ADI_pricePcs 里已生效）
-// PU2.2 用：TD 原价格公式在给定 q 处的值（q 走 ADI_pricePcs 的同一套变换）
+// TD 价格 = Start × Base^costPcs × Scale^((costPcs/7)^2)，花 EP（YG 2026-12-03）
+// NG2 起 Start/Base 吃 Nerf2.2（与 A/ID/CD/Ts 同口径；costPcs 的 Nerf2.1 在 ADI_costPcs 里已生效）
+// PU2.2 用：TD 原价格公式在给定 q 处的值（q 走 ADI_costPcs 的同一套变换）
 function ADI_tdRawCostAt(i, q) {
 	const info = ADI_TD_INFO[i - 1]
-	const pricePcs = ADI_pricePcs("e", ADI_tdBuyableId(i), q)
+	const costPcs = ADI_costPcs("e", ADI_tdBuyableId(i), q)
 	return ADI_nerf22Start(info.start)
-		.times(ADI_nerf22Base(info.base).pow(pricePcs))
-		.times(info.scale.pow(pricePcs.div(7).pow(2)))
+		.times(ADI_nerf22Base(info.base).pow(costPcs))
+		.times(info.scale.pow(costPcs.div(7).pow(2)))
 }
 function ADI_tdCost(i) { return ADI_tdRawCostAt(i, ADI_pcs("e", ADI_tdBuyableId(i))) }
 // 链式生产（YG 2026-12-03）：TD8→TD7→…→TD1→时间碎片，仿 AD 维度链
@@ -140,7 +140,7 @@ function ADI_tsShardEffPcs() {
 function ADI_euHas(id) { return hasUpgrade("e", id) }
 // EB 效果用 effPcs，价格用 costPcs（YG 2026-12-03）
 function ADI_ebPcs(i) { return ADI_effPcs("e", 30 + i) }
-function ADI_ebCostPcs(i) { return ADI_pricePcs("e", 30 + i) }
+function ADI_ebCostPcs(i) { return ADI_costPcs("e", 30 + i) }
 // EU1.1：CD倍率 / ID倍率 / CP / IP 都 ×(log10(100+当前EP))^2
 function ADI_eu11Effect() { return ADI_euHas(11) ? ADI_eternityPoints().add(100).log10().pow(2) : new Decimal(1) }
 function ADI_eu11IdMult() { return ADI_eu11Effect() }

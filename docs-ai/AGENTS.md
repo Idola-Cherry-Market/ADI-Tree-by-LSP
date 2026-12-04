@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.79）
+# AGENTS.md · 常驻速览（v0.2.80）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话读它即可。
 > AI 文档只 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 场景读对应文件，不要整批塞进上下文**。
@@ -37,7 +37,7 @@
 
 | 文件 | 作用 |
 |---|---|
-| `core.js` [01] | 四类数量口径 `ADI_pcs/effPcs/pricePcs`，最先加载 |
+| `core.js` [01] | 四类数量口径 `ADI_pcs/effPcs/costPcs`，最先加载 |
 | `core-challenges.js` [02] | C1–C13/IC1–IC8 元数据、判定、`ADI_fullReset` |
 | `core-pu.js` [09] | PU0.1/0.2/1.1/1.2 |
 | `core-ng.js` [11] | NG/里程碑/Nerf/重置级别-保留级别框架（`ADI_RESET_LEVELS`/`ADI_keepLevel`/`ADI_isResetBy`） |
@@ -59,8 +59,8 @@
 
 ## 3. 写公式前必读（细节见 GAME-MECHANICS.md）
 
-- `pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADI_effPcs`=pcs+增益）；`pricePcs` 只给价格（`ADI_pricePcs`=pcs−减项）；`amt` 只给生产。Nerf2.1/2.2/2.3 与 Continuum 的公式见 `GAME-MECHANICS.md §1/§2/§3`。
-- 三段顺序固定 **加减 → 乘除 → 乘方**；有底数的幂归乘除、无底数作用于整体的幂归乘方（sim 自检放行任意 `v.pow(...)`）。变化项直接写在 `ADI_effPcs`/`ADI_pricePcs` 函数体，不再包子函数。公式必须标口径，禁写裸「数量」。
+- `pcs` 只定位"买到第几个"、**不进公式**；`effPcs` 只给效果（`ADI_effPcs`=pcs+增益）；`costPcs` 只给价格（`ADI_costPcs`=pcs−减项）；`amt` 只给生产。Nerf2.1/2.2/2.3 与 Continuum 的公式见 `GAME-MECHANICS.md §1/§2/§3`。
+- 三段顺序固定 **加减 → 乘除 → 乘方**；有底数的幂归乘除、无底数作用于整体的幂归乘方（sim 自检放行任意 `v.pow(...)`）。变化项直接写在 `ADI_effPcs`/`ADI_costPcs` 函数体，不再包子函数。公式必须标口径，禁写裸「数量」。
 - 术语：NG0=0 NG 点、NG1=1 NG 点+里程碑1、NG2=2 NG 点+里程碑2。**ADMult 一律指 A0D~A8D（9 维）倍率统称**（A1D–A8D 走 `ADI_A<n>Dmult()`，A0D 走 `ADI_a0Mult()` 的 ^0.5 专属公式）。
 - **重置级别/保留级别**：`AD/Tkspd(0)—DS(1)—Ctn(2)—DB(3)—TB(4)—G(5)—I(6)—E(7)`；侧栏 `ng`/`pu`/`auto`(QoL)/`stat` 均为 99。判定 `ADI_isResetBy(id,resetLevel)=resetLevel>ADI_keepLevel(id)`（**同级保留**，严格更高才清）。三类挑战 `ch/ic/cc` 保留级别=I(6)，CC 进出走 G(5)（`ADI_ccReset()`）；支线 ER/EC/Dlt=E(7)。统一入口 `ADI_resetLayerA(keepBuyableIds,keepAM,resetLevel)`（core-a.js）；引擎 `resetsNothing:true` 原生收尾链不走，范围全靠手写 `onPrestige`。三种次数保留级别 = 所属层级（ctnTimes:2/infTimes:6/eTimes:7）。细节见 `GAME-MECHANICS.md §3.1`。
 

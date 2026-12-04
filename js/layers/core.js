@@ -1,4 +1,4 @@
-/* core.js —— 通用基础：四类数量口径（ADI_pcs / ADI_effPcs / ADI_pricePcs）
+/* core.js —— 通用基础：四类数量口径（ADI_pcs / ADI_effPcs / ADI_costPcs）
  *
  *   文件                 原 @@ 段
  *   core.js              [01] 四类数量口径（通用基础，最先加载）
@@ -26,7 +26,7 @@
 //   ① 购买次数   purchase  / pcs       买了几次。引擎字段 player[layer].buyables[id]，只增不减（重置清零）。
 //                                      只用来定位"买到第几个"，不直接进价格或效果公式。
 //   ② 有效购买数 effective / effPcs    = pcs 依次经过「先加减 → 后乘除 → 再乘方」。**用于升级 / 效果计算**。
-//   ③ 价格购买数 price     / pricePcs  = pcs 依次经过「先加减 → 后乘除 → 再乘方」。**用于价格增长**。
+//   ③ 价格购买数 price     / costPcs  = pcs 依次经过「先加减 → 后乘除 → 再乘方」。**用于价格增长**。
 //   ④ 数量       amount    / amt       维度实际持有数量。**用于维度生产**（生产公式只认它）。
 //
 // 三个 pcs**必须分开取**——以后会加"增加有效购买数"和"降低价格购买数"的效果。
@@ -65,7 +65,7 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && id === 31) v = v.add(ADI_tsShardEffPcs())
 	// EU2.3：Inf Buyable 效果 pcs + (lg(100+EP))^0.75
 	if (layer === "inf" && id >= 11 && id <= 13) v = v.add(ADI_eu23InfBuyablePcsAdd())
-	// CC1 奖励：AD 按前一种维度数量获得额外 effPcs（价格公式同 AM，此方式 costpcs×5）
+	// CC1 奖励：AD 按前一种维度数量获得额外 effPcs（价格公式同 AM，此方式 costPcs×5）
 	if (layer === "a" && id >= 11 && id <= 24 && ADI_ccDone(1)) {
 		v = v.add(ADI_cc1PrevDimPcs(id <= 14 ? id - 10 : id - 16))
 	}
@@ -108,7 +108,7 @@ function ADI_effPcs(layer, id) {
 }
 
 // ③ 价格购买数：pcs 起算，先加减 → 后乘除 → 再乘方
-function ADI_pricePcs(layer, id, rawOverride) {
+function ADI_costPcs(layer, id, rawOverride) {
 	let v = new Decimal(0).add(rawOverride === undefined ? ADI_pcs(layer, id) : new Decimal(rawOverride))
 
 	// —— 第一步：加减 ——
