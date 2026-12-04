@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.58",
+	num: "0.2.59",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.59</h3><br>
+	PU2.2 重做：改按 AM 反推 I1D–I3D / T1D–T3D 额外效果 pcs（原价格^25/costpcs×4；原价格^6400/costpcs×9），ID/TD 恢复原货币购买
+	<br>
 	<h3>v0.2.58</h3><br>
 	新增 PU2.1（星系effpcs +lg(Rep)/300，1.79e308 Rep）与 PU2.2（AM买ID1-3/TD，价格^30/^4000，1.79e308 EP）；EU1.1 改 IDMult 与 IP gain ×(10+EP)^1.5（10EP）
 	<br>

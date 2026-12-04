@@ -411,20 +411,30 @@ function ADI_idMult(i) {
 
 // 无限维度价格分发：1..8 → 各自的 IDcost 函数
 function ADI_idCost(i) {
-	let raw
 	switch (i) {
-		case 1: raw = ADI_ID1cost(); break
-		case 2: raw = ADI_ID2cost(); break
-		case 3: raw = ADI_ID3cost(); break
-		case 4: raw = ADI_ID4cost(); break
-		case 5: raw = ADI_ID5cost(); break
-		case 6: raw = ADI_ID6cost(); break
-		case 7: raw = ADI_ID7cost(); break
-		case 8: raw = ADI_ID8cost(); break
-		default: return new Decimal(Infinity)
+		case 1: return ADI_ID1cost()
+		case 2: return ADI_ID2cost()
+		case 3: return ADI_ID3cost()
+		case 4: return ADI_ID4cost()
+		case 5: return ADI_ID5cost()
+		case 6: return ADI_ID6cost()
+		case 7: return ADI_ID7cost()
+		case 8: return ADI_ID8cost()
 	}
-	// PU2.2：ID1–ID3 改用 AM 购买，价格 ^30
-	return ADI_pu32AmBuyId(i) ? raw.pow(ADI_pu32IdCostPow()) : raw
+	return new Decimal(Infinity)
+}
+
+// PU2.2 用：ID1–ID3 原价格公式在给定 q 处的值（q 走 ADI_pricePcs 的同一套变换）
+function ADI_idRawCostAt(i, q) {
+	const info = i === 1
+		? { start: ADI_ID1_Startcost, base: ADI_ID1_Basecost, scale: ADI_ID1_Basescale }
+		: i === 2
+			? { start: ADI_ID2_Startcost, base: ADI_ID2_Basecost, scale: ADI_ID2_Basescale }
+			: { start: ADI_ID3_Startcost, base: ADI_ID3_Basecost, scale: ADI_ID3_Basescale }
+	const costPcs = ADI_pricePcs("inf", 20 + i, q)
+	return ADI_nerf22Start(info.start)
+		.times(ADI_nerf22Base(ADI_cc5IdBase(info.base)).pow(costPcs))
+		.times(info.scale.pow(costPcs.div(7).pow(2)))
 }
 
 // 无限维度数量（amt）：生产累积，存 player.inf.idAmt1..8（扁平字段，照旧版）
@@ -487,24 +497,19 @@ function ADI_idFreeBuy() {
 	if (!player.adiIdFree && ADI_infPoints().gt(ADI_ID_FREE_THRESHOLD)) player.adiIdFree = true
 	return player.adiIdFree === true
 }
-function ADI_idCurrency(i) { return ADI_pu32AmBuyId(i) ? new Decimal(player.points || 0) : ADI_infPoints() }
 function ADI_canBuyId(i) {
-	return ADI_idFreeBuy() || ADI_idCurrency(i).gte(ADI_idCost(i))
+	return ADI_idFreeBuy() || ADI_infPoints().gte(ADI_idCost(i))
 }
 
-// 买一个 ID：PU2.2 后 ID1–ID3 花 AM，其余仍花 IP → 价格次数 +1 → 数量 +1（amt）
+// 买一个 ID：花 IP → 价格次数 +1（只改 buyable）→ 数量 +1（amt）
 function ADI_buyId(i) {
 	if (i < 1 || i > 8) return false
 	const cost = ADI_idCost(i)
 	const free = ADI_idFreeBuy()
-	const am = ADI_pu32AmBuyId(i)
-	const wallet = am ? new Decimal(player.points || 0) : ADI_infPoints()
-	if (!free && wallet.lt(cost)) return false
+	if (!player.inf || !player.inf.points) return false
+	if (!free && player.inf.points.lt(cost)) return false
 	const id = 20 + i
-	if (!free) {
-		if (am) player.points = new Decimal(player.points || 0).sub(cost)
-		else player.inf.points = ADI_infPoints().sub(cost)
-	}
+	if (!free) player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("inf", id, ADI_pcs("inf", id).add(1))
 	ADI_idSetAmt(i, ADI_idAmt(i).add(1))
 	updateBuyableTemp("inf")

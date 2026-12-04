@@ -321,12 +321,13 @@ addLayer("pu", {
 			currencyDisplayName: "Replicanti",
 			unlocked: function () { return ADI_ngMilestone2() },
 		},
-		// PU2.2：1.79e308 EP；AM 买 ID1–ID3 / TD，价格 ^30 / ^4000
+		// PU2.2：1.79e308 EP；按 AM 反推 ID1–ID3 / TD1–TD3 的额外 effPcs
 		32: {
-			title: "PU2.2 反物质代购",
+			title: "PU2.2 反物质映射",
 			description: function () {
-				return "可用 AM 购买 ID1–ID3（价格 ^30）与 TD（价格 ^4000）<br>" +
-					"<i>原本分别花 IP / EP</i>"
+				return "按当前 AM 额外获得 I1D–I3D / T1D–T3D 效果 pcs<br>" +
+					"ID：原价格 ^25、costpcs×4；TD：原价格 ^6400、costpcs×9<br>" +
+					"当前 I1D +" + format(ADI_pu32IdExtraPcs(1)) + "　T1D +" + format(ADI_pu32TdExtraPcs(1))
 			},
 			cost: ADI_PU32_Price,
 			currencyInternalName: "points",
