@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.80",
+	num: "0.2.81",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.81</h3><br>
+	CONTENT-TEMPLATES 开头加各层级初始重置/保留级别表，buyable 显示设为默认规则；纯模板改动。<br>
+	<br>
 	<h3>v0.2.80</h3><br>
 	价格购买数口径统一改名：pricePcs → costPcs（含 ADI_costPcs 函数、局部变量、文档与说明页）；数值不变。<br>
 	<br>
