@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.69）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.70）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -39,11 +39,11 @@
   价格 = `1 × 20^pricePcs × 3^((pricePcs ÷ 7)^2)`。
 - **Continuum**（QoL 开关 `player.adiContinuumOn`，默认关，跨所有重置保留）：仅 A1D–A8D / Tickspeed。由当前 AM 反解价格曲线 `cost(q)`（在 log10 空间为 `a·q²+b·q+c`，用 `cost(0/1/2)` 现场拟合系数），`q ÷ ADI_pricePcs(...,1)` 还原真实 pcs；`effPcs` 取 `max(已购 pcs, continuum pcs)`。价格与购买数仍是整数，A0D 不受影响。实现：`ADI_continuumRealPcs()`（core-a.js）在 `ADI_effPcs()`（core.js）加减段接入；QoL 页 clickable 200 切换。
 - **免费购买**：AM > 1.79e308 → 买 AD/Ts 不扣费；IP > 1e1000 → 买 ID 不扣 IP。只免花费不免门槛（仍需 `points ≥ cost`，不足按钮灰、买满停）。里程碑锁存标记 `adiAmFree` / `adiIdFree`，数值回落不失效；前者在无限 / NG 重置清，后者只在 NG 清。
-- **TB 保留 AM 里程碑**（inf 层，id 12）：TB 购买数达 30 → TB 重置保留反物质（`ADI_doTBReset` 传 `keepAM=ADI_tbKeepAM()`）。锁存标记 `adiTbKeepAM` 跨 TB / 星系 / 无限重置保留，只在 NG 重置清。与 C12B 保留 DB 可叠加。
+- **DB 保留 G 里程碑**（inf 层，id 12）：DB 购买数达 75 → DB 保留级别提高到 G(5)。锁存标记 `adiDbKeepG` 跨 DB / TB / 星系 / 无限重置保留，只在 NG / E 重置清。
 - **保底**：A1D 数量 = 0 且反物质 < A1D 单价 → 每 tick 把反物质补到正好 1 个 A1D 的价格（只补钱，不代点购买）。
 - **维度献祭 DS**：清 A1D–A7D 生产累积（购买次数保留，A8D 不动）；`DSMult = (log10(献祭前 A1D 数量) ÷ 7)^2`，只乘 A8D 倍率；初值 1。条件：有 A8D 且本次收益严格更高。`dsCount`（献祭次数，YG 2026-12-02）**只在 IC2C 有用**：自动献祭间隔 `0.2 × max(1, dsCount)` 秒，无其它玩法用途；所以跨普通重置保留、只在 I / NG / E / 挑战进出清 a 层时归零。
 - **维度提升 DB**：花 A8D；重置所有维度 + Tkspd + DS + 反物质，保留 DB / TB / G 次数。`DBMult = 3^effPcs` 乘所有维度；价格 = `2 + 1.25×pricePcs + (0.2×pricePcs)^2`。
-- **计数频率强化 TB**：花 A8D，需 1 NG 点。重置 DB 及之前一切（维度 / Tkspd / DS / DB / 反物质），保留 TB、星系与献祭次数；会被星系重置。**达成「TB 购买数达 30」里程碑后 TB 重置保留反物质**（见第 3 节）。无 MultpP，效果加在 Tkspd 有效购买数上：第一效果 `4×TB`，第二效果 `10×TB^0.75`（C12C 系数 −6）；即 `Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效数 + 4×TB + 10×TB^0.75)`。价格 = `3 + 2×pricePcs + (0.4×pricePcs)^2`。
+- **计数频率强化 TB**：花 A8D，需 1 NG 点。重置 DB 及之前一切（维度 / Tkspd / DS / DB / 反物质），保留 TB、星系与献祭次数；**C12B 后 TB 保留级别提到 G(5)，可跨星系重置保留**（见第 3 节）。无 MultpP，效果加在 Tkspd 有效购买数上：第一效果 `4×TB`，第二效果 `10×TB^0.75`（C12C 系数 −6）；即 `Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效数 + 4×TB + 10×TB^0.75)`。价格 = `3 + 2×pricePcs + (0.4×pricePcs)^2`。
 - **星系 G**：花 A8D；重置所有维度 + Tkspd + DS + DB + TB + 反物质，保留星系次数。`Geffect1 = 0.015×(1+G)^1.5`、`Geffect2 = 1.01^G`，只改 Tkspd 底数，不动维度倍率。价格 = `4.1 + 4.5×pricePcs + (0.8×pricePcs)^2`。
 - **永久升级 PU**（买断，任何重置都不清）：
   - PU0.1（1e69）：所有维度倍率 × `(1 + 0.25×自己effPcs)^2 × (1 + 0.1×同种维度effPcs之和)`；对**反物质维度（A1D–A8D）与无限维度（ID1–ID8）各自独立生效**——两组各用自己的 effPcs 算自己那项、各自的 8 维 effPcs 之和算全体项（`ADI_pu11IdMult(i)` + `ADI_idTotalEffPcs()`）。
@@ -123,9 +123,9 @@
 - **框架**：`cc` 层（`type:"none"`、NG2 显示、Ctn 右侧）含 5 个挑战，id `11/12/13/21/22`，目标均为 A8D 数量 `2/8/15/70/500`（`ADI_ccGoal(n)`，`canComplete()` 读 `ADI_dimAmt(8)`）。保留级别 `ch/ic/cc = 6`（= I 层），进出走 `ADI_ccReset()` = G(5) 级重置（`ADI_resetLayerA([G], false, 5)`）。挑战中进行无限重置不获得 IP（`ADI_inAnyChallenge()` 含 CC）。
 - **完成计数**（YG 2026-12-03）：每个完成的 CC 视为 **1 个普通挑战完成数**，计入 `ADI_normalDone()`（C1B 的 `Startcost ÷4^完成数`、IU2.2 的 `2^完成数`）；普通挑战页显示改为 `已完成 N / 18（普通13+CC5）`。
 - **CC1**：挑战中 A1D–A8D 的**效果购买数 ^0.6**（`ADI_effPcs()` 乘方步，位于 Nerf2.1 之后）；价格与扣费完全走原口径，不再消耗前一种维度。奖励：解锁 AD/Ts 的 Continuum 开关；AD 按前一种维度数量获得额外 effPcs，用同一套价格曲线反解、此方式 `costpcs×5`（实现 `ADI_cc1PrevDimPcs()`）。两者的价格曲线拟合与解按 tick 缓存（`ADI_CURVE_CACHE`，`updateTemp()` 每帧清空），避免解锁后每帧重复算 3 次完整价格曲线。
-- **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一走 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：DB 不重置任何东西（`ADI_doDBReset()` 早退）；每个 DB 的基础倍率 +1（3→4，`ADI_dbMult()` 中 `ADI_ccDone(2)`）。DB 价格不受 CC2 影响。
-- **CC3**：挑战中 `Tickspeed 效果数量 ÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：TB 不重置任何东西；TB 第二效果指数 `0.75 → 0.80`。
-- **CC4**：挑战中星系有效数量 `(G × lg(10+CP))^0.25`（`ADI_effPcs("a",33)` 乘除段）。奖励：星系不重置任何东西；Ctn 保留级别提高到 I(6)（`ADI_keepLevel("ctn")`）；连续维度产量 `× Tickspeed效果数量^(1 + 星系×0.025)`（`ADI_cdProduce()`）。
+- **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一走 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：QoL 开关「DB 不重置」（完成后永久解锁，开启时 `ADI_doDBReset()` 早退）；每个 DB 的基础倍率 +1（3→4，`ADI_dbMult()` 中 `ADI_ccDone(2)`）。DB 价格不受 CC2 影响。
+- **CC3**：挑战中 `Tickspeed 效果数量 ÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：QoL 开关「TB 不重置」（完成后永久解锁）；TB 第二效果指数 `0.75 → 0.80`。
+- **CC4**：挑战中星系有效数量 `(G × lg(10+CP))^0.25`（`ADI_effPcs("a",33)` 乘除段）。奖励：QoL 开关「G 不重置」（完成后永久解锁）；Ctn 保留级别提高到 I(6)（`ADI_keepLevel("ctn")`）；连续维度产量 `× Tickspeed效果数量^(1 + 星系×0.025)`（`ADI_cdProduce()`）。
 - **CC5**：挑战中「计算加成时」的复制品数量 `^0.2`（`ADI_cc5RepAmt()`，用于 `ADI_repMult()` 与 IC8C 的 8 处 ADMult），IPB1.1–1.4 与 ID1–ID8 效果数量 `×0.25`。奖励：QoL 自动购买 IPB 与复制品两个升级（id 15/16，clickable 201/202）；ID Basecost `^0.9`（永久）。
 
 ## 3.2 永恒 `e`
@@ -223,9 +223,9 @@
 | C7 | 奇数维度数量^(0.75/效果数) ×0.5 | ×`(Π(n=0..8) log10(100+AnD数量))^0.5` + 自动 A7D；A0D 倍率照旧调用该因子（整体再 ^0.5 → 实际 ^0.25） |
 | C8 | DB/星系失效；献祭倍率 = 本次倍率 × 当前倍率^0.8，且重置所有维度（A1D–A8D 购买次数 + 生产累积全清，Tkspd/DB/G 不动） | 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D（C8B 在 `ADI_dsMultGain()` 内，**每次献祭都生效**，`canSacrifice` 同口径） |
 | C9 | Ts 有效数 ×0.5（不取整） | Ts MultpP +0.01 + 自动 Ts |
-| C10 | DB 效果失效；AD 价格 ÷ DBMult^2 | DB 保留当前反物质 + 自动 DB |
+| C10 | DB 效果失效；AD 价格 ÷ DBMult^2 | DB 保留级别提高到 TB(4) + 自动 DB |
 | C11 | 星系效果 ×0.2 | 星系第一效果系数 +0.005 + 自动星系 |
-| C12 | TB 第一效果 ×0；第二效果系数 −6 | TB 保留 DB 数量 + 自动 TB |
+| C12 | TB 第一效果 ×0；第二效果系数 −6 | TB 保留级别提高到 G(5) + 自动 TB |
 | C13 | 偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效 | 被动 IP = 可获IP×0.01%/(lg(1e10+可获IP))^2；无限次数 = 最高 DB^0.5（保底 1；峰值在买 DB 时记录，CC2B 下也照常，跨普通重置保留，I/NG 清零） |
 
 IC1–IC8（IC7/IC8 内容与奖励已互换；目标也随之对调：IC7 = `1e19712`，IC8 = `1e15092`；自动 ID 序号仍与挑战序号相同）：进出 fullReset；IC1C 同时生效 C1/C2/C3/C4/C5/C9/C11/C12（奖励不叠加）；每个 IC 完成 = 2 个额外普通完成数；挑战中无限重置无 IP。
@@ -241,4 +241,4 @@ IC1–IC8（IC7/IC8 内容与奖励已互换；目标也随之对调：IC7 = `1e
 | IC7 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ×0.3；DB 有效数 = DB基础 × 星系有效数（星系已×0.3） | 自动 I7D；Power 指数 +0.5 |
 | IC8 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I8D；复制品不被无限重置 |
 
-> QoL（Quality of Life，原自动化）：A1D–A8D / Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属 QoL，无限次数增加才是奖励。
+> QoL（Quality of Life，原自动化）：A1D–A8D / Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属 QoL，无限次数增加才是奖励。CC2B/CC3B/CC4B 完成后分别永久解锁「DB 不重置」「TB 不重置」「G 不重置」开关；CC5B 解锁「自动 IPB」。开关状态存 `player.auto`，不参与任何重置。
