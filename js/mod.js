@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.78",
+	num: "0.2.79",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.79</h3><br>
+	新增 CONTENT-TEMPLATES.md：新层级/维度/Buyable/升级/挑战 5 类填空模板，只填内容不需概括。<br>
+	<br>
 	<h3>v0.2.78</h3><br>
 	CONTENT-CHECKLIST 按实际对话习惯重写：最短格式 + 完整格式 + 8 类抄用段 + 铁律 + 历史好用示例，只写玩法与玩家可见文字，不含执行细节。<br>
 	<br>
