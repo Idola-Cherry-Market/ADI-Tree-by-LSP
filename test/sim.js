@@ -292,12 +292,12 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5"]) {
+  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　AM 买 ID1–ID3（价格^30）/ TD（价格^4000），价格 1.79e308 EP", "EU1.1 IDMult与IPgain×(10+当前EP)^1.5（10EP）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   const row4Src = read("js/layers/row4.js");
-  if (row4Src.indexOf("ADI_eternityPoints().gte(ADI_tdCost(i))") < 0 || row4Src.indexOf("player.e.points = ADI_eternityPoints().sub(cost)") < 0) {
-    bad.push("TD 购买应花 EP（canAfford / buy 都要读 ADI_eternityPoints）");
+  if (row4Src.indexOf("ADI_tdCurrency().gte(ADI_tdCost(i))") < 0 || row4Src.indexOf("ADI_tdCurrency().lt(cost)") < 0) {
+    bad.push("TD 购买应走 ADI_tdCurrency（默认 EP，PU2.2 后 AM）");
   }
 
   // 树分支动态化：NG1 时 AM 直连 I；NG2 达成后走 AM→Ctn→I（a.branches 须为函数）
@@ -869,7 +869,7 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_effPcs("a", 31).eq(contTsOff)) fails.push("Continuum：关闭后 Ts effPcs 应恢复");
   p.points = contPtsOld;
 
-  // PU1.2：Tickspeed MultpP +0.005×已购 PU 数量（NG2 买 PU1.2 → 3 个已购 → +0.015）
+  // PU1.2：Tickspeed MultpP +0.01×已购 PU 数量（NG2 买 PU1.2 → 3 个已购 → +0.03）
   p.pu.upgrades = [11, 12, 22];
   const pu22Effect = sandbox.ADI_pu22Effect();
   if (!pu22Effect.eq(0.03)) fails.push("PU1.2 加值应为 0.01×3=0.03，实为 " + pu22Effect.toString());
@@ -877,6 +877,29 @@ if (gameLayers.length === 0) {
   p.pu.upgrades = [11, 12];
   const tsUpgWithout = sandbox.ADI_tsUpgEffect();
   if (!tsUpgWith.sub(tsUpgWithout).sub(0.03).abs().lt(1e-9)) fails.push("PU1.2 应让 Tkspd_upg_effect +0.03");
+
+  // PU2.1 / PU2.2（NG2 解锁）
+  p.pu.upgrades = [11, 12];
+  const pu2GalaxyBase = sandbox.ADI_effPcs("a", 33);
+  const pu2RepSnap = p.rep.points, pu2AmSnap = p.points, pu2IpSnap = p.inf.points;
+  const pu2IdSnap = p.inf.buyables[21], pu2TdSnap = p.e.buyables[11];
+  p.rep.points = new Decimal(1000);
+  p.inf.buyables[21] = new Decimal(0);
+  p.e.buyables[11] = new Decimal(0);
+  const idRawCost = sandbox.ADI_idCost(1), tdRawCost = sandbox.ADI_tdCost(1);
+  p.pu.upgrades = [11, 12, 31];
+  const pu31Add = sandbox.ADI_pu31GalaxyPcsAdd();
+  if (!pu31Add.sub(new Decimal(3).div(300)).abs().lt(1e-9)) fails.push("PU2.1 应为 log10(Rep)/300 = 0.01");
+  // NG2 的 Nerf2.1 会把 effPcs 整体 ÷1.05，所以实际增量是 pu31Add/1.05
+  const pu31EffAdd = pu31Add.div(new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025)));
+  if (!sandbox.ADI_effPcs("a", 33).sub(pu2GalaxyBase.add(pu31EffAdd)).abs().lt(1e-9)) fails.push("PU2.1 应让星系 effPcs +log10(Rep)/300（经 Nerf2.1）");
+  p.pu.upgrades = [11, 12, 32];
+  if (!sandbox.ADI_idCost(1).sub(idRawCost.pow(30)).abs().div(idRawCost.pow(30)).lt(1e-9)) fails.push("PU2.2：ID1 价格应 ^30");
+  if (!sandbox.ADI_tdCost(1).sub(tdRawCost.pow(4000)).abs().div(tdRawCost.pow(4000)).lt(1e-9)) fails.push("PU2.2：TD1 价格应 ^4000");
+  if (!sandbox.ADI_idCurrency(1).eq(new Decimal(p.points)) || !sandbox.ADI_tdCurrency().eq(new Decimal(p.points))) fails.push("PU2.2 后 ID1/TD 应花 AM");
+  p.pu.upgrades = [11, 12];
+  p.rep.points = pu2RepSnap; p.points = pu2AmSnap; p.inf.points = pu2IpSnap;
+  p.inf.buyables[21] = pu2IdSnap; p.e.buyables[11] = pu2TdSnap;
 
   p.ng.points = new Decimal(0);
 
@@ -2382,10 +2405,18 @@ if (gameLayers.length === 0) {
     const snapEups = p.e.upgrades.slice(), snapEP = p.e.points, snapETimes = p.e.times;
     const snapInfTimes = p.inf.times, snapPlay = p.timePlayed, snapEB = {};
     for (const id of [31, 32, 33]) snapEB[id] = p.e.buyables[id];
+    const eu11ChSnap = p.ch.activeChallenge, eu11IcSnap = p.ic.activeChallenge, eu11AmSnap = p.points;
+    p.ch.activeChallenge = null; p.ic.activeChallenge = null;
+    p.points = new Decimal("1e300");
+    p.e.upgrades = [12, 13, 21, 22, 23];   // 除 EU1.1 外全保留，避免 EU2.3 干扰 IP gain
+    p.e.points = new Decimal(1000);
+    const ipNoEu11 = sandbox.ADI_infIPGain();
     p.e.upgrades = [11, 12, 13, 21, 22, 23];
     p.e.points = new Decimal(1000); p.e.times = new Decimal(2);
     p.inf.times = new Decimal(9); p.timePlayed = 7200;
-    if (!sandbox.ADI_eu11IdMult().eq(1000)) fails.push("EU1.1 应 ×当前 EP");
+    const eu11Want = new Decimal(1010).pow(1.5);
+    if (!sandbox.ADI_eu11IdMult().sub(eu11Want).abs().div(eu11Want).lt(1e-9)) fails.push("EU1.1 应 ×(10+当前EP)^1.5");
+    if (!sandbox.ADI_infIPGain().sub(ipNoEu11.times(eu11Want)).abs().div(ipNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 IP gain");
     if (!sandbox.ADI_eu12EpGainMult().eq(2)) fails.push("EU1.2 应 ×永恒次数");
     if (!sandbox.ADI_eu13IpBuyA8d()) fails.push("EU1.3 应解锁 IP 买 A8D");
     if (!sandbox.ADI_eu21TimesGainMult().sub(new Decimal(109).log10()).abs().lt(1e-9)) fails.push("EU2.1 应 ×lg(100+无限次数)");
@@ -2402,6 +2433,7 @@ if (gameLayers.length === 0) {
     if (!sandbox.ADI_tdCost(8).eq(new Decimal("1e50"))) fails.push("T8D 首价应为 1e50");
     p.e.upgrades = snapEups; p.e.points = snapEP; p.e.times = snapETimes;
     p.inf.times = snapInfTimes; p.timePlayed = snapPlay;
+    p.ch.activeChallenge = eu11ChSnap; p.ic.activeChallenge = eu11IcSnap; p.points = eu11AmSnap;
     for (const id of [31, 32, 33]) p.e.buyables[id] = snapEB[id];
     const trs = layers.er.upgrades;
     const trIds = Object.keys(trs).filter(function (k) { return !isNaN(k) });

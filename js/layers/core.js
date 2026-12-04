@@ -76,6 +76,8 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && id >= 11 && id <= 24 && ADI_iuOn(21)) v = v.add(ADI_iu21Effect())
 	// IU3.2：DB / TB / G（buyable 32/34/33）的 effPcs + 0.4×(log10(10 + IP))^0.4
 	if (layer === "a" && (id === 32 || id === 33 || id === 34)) v = v.add(ADI_iu32Effect())
+	// PU2.1：星系（33）的 effPcs + log10(Rep)/300
+	if (layer === "a" && id === 33) v = v.add(ADI_pu31GalaxyPcsAdd())
 
 	// —— 第二步：乘除 ——
 	// C1C：A1D 效果数量 ×0.5；C7C：奇数维度（A1D/A3D/A5D/A7D）效果数量 ×0.5

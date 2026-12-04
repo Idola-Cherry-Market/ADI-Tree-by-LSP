@@ -310,7 +310,8 @@ function ADI_infIPGain() {
 	// —— 第二步：乘除（10^指数 —— 有底数 10 → 归乘除；再乘 IPB1.3 效果 2^effPcs）——
 	const exp = am.log10().div(divisor)
 	v = v.times(new Decimal(10).pow(exp).times(ADI_ipb13Effect()))
-	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×Exponent^(0.2×effPcs)（与 4.1 交换后）
+	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×circle^(0.25×effPcs^0.5)
+	v = v.times(ADI_eu11Effect())       // EU1.1：×(10+当前EP)^1.5
 
 	// —— 第三步：乘方（暂无）——
 

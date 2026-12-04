@@ -203,7 +203,7 @@ addLayer("inf", {
 				return "数量 " + format(ADI_idAmt(1)) +
 					"\n倍率 ×" + format(ADI_idMult(1)) +
 					"\n产量 " + format(ADI_idProd(1)) + "/s" +
-					"\n价格 " + format(ADI_ID1cost()) + " IP"
+					"\n价格 " + format(ADI_ID1cost()) + " " + ADI_idCurrencyName(1)
 			},
 		},
 		22: {
@@ -216,7 +216,7 @@ addLayer("inf", {
 				return "数量 " + format(ADI_idAmt(2)) +
 					"\n倍率 ×" + format(ADI_idMult(2)) +
 					"\n产量 " + format(ADI_idProd(2)) + "/s" +
-					"\n价格 " + format(ADI_ID2cost()) + " IP"
+					"\n价格 " + format(ADI_ID2cost()) + " " + ADI_idCurrencyName(2)
 			},
 		},
 		23: {
@@ -229,7 +229,7 @@ addLayer("inf", {
 				return "数量 " + format(ADI_idAmt(3)) +
 					"\n倍率 ×" + format(ADI_idMult(3)) +
 					"\n产量 " + format(ADI_idProd(3)) + "/s" +
-					"\n价格 " + format(ADI_ID3cost()) + " IP"
+					"\n价格 " + format(ADI_ID3cost()) + " " + ADI_idCurrencyName(3)
 			},
 		},
 		24: {

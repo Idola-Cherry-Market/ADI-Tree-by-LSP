@@ -9,7 +9,7 @@
  */
 // 永恒升级 EU（YG 2026-12-03）：价格单位均为 EP
 const ADI_EU_INFO = {
-	11: { title: "EU1.1", desc: "IDMult × 当前 EP", cost: new Decimal(5) },
+	11: { title: "EU1.1", desc: "IDMult 与 IP gain ×(10+当前EP)^1.5", cost: new Decimal(10) },
 	12: { title: "EU1.2", desc: "EP gain × 永恒次数", cost: new Decimal(300) },
 	13: { title: "EU1.3", desc: "可用 IP 买 A8D（pcs 倍率 1）", cost: new Decimal("1e14") },
 	21: { title: "EU2.1", desc: "永恒次数获取 × lg(100+无限次数)", cost: new Decimal(32768) },
@@ -104,11 +104,12 @@ addLayer("e", {
 				title: "第" + i + "时间维度",
 				tooltip: function () { return "有效购买数：" + format(ADI_effPcs("e", ADI_tdBuyableId(i))) },
 				cost: function () { return ADI_tdCost(i) },
-				canAfford: function () { return ADI_eternityPoints().gte(ADI_tdCost(i)) },
+				canAfford: function () { return ADI_tdCurrency().gte(ADI_tdCost(i)) },
 				buy: function () {
 					const cost = ADI_tdCost(i)
-					if (ADI_eternityPoints().lt(cost)) return
-					player.e.points = ADI_eternityPoints().sub(cost)
+					if (ADI_tdCurrency().lt(cost)) return
+					if (ADI_pu32AmBuyTd()) player.points = new Decimal(player.points || 0).sub(cost)
+					else player.e.points = ADI_eternityPoints().sub(cost)
 					addBuyables("e", ADI_tdBuyableId(i), new Decimal(1))
 					updateBuyableTemp("e")
 				},
@@ -120,7 +121,7 @@ addLayer("e", {
 					return "数量 " + format(ADI_tdAmt(i)) +
 						"\n倍率 ×" + format(ADI_tdMult(i)) +
 						"\n产量 " + format(ADI_tdProd(i)) + "/s" +
-						"\n价格 " + format(ADI_tdCost(i)) + " EP"
+						"\n价格 " + format(ADI_tdCost(i)) + " " + ADI_tdCurrencyName()
 				},
 			}
 		}

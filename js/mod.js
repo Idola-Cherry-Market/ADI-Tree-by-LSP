@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.57",
+	num: "0.2.58",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.58</h3><br>
+	新增 PU2.1（星系effpcs +lg(Rep)/300，1.79e308 Rep）与 PU2.2（AM买ID1-3/TD，价格^30/^4000，1.79e308 EP）；EU1.1 改 IDMult 与 IP gain ×(10+EP)^1.5（10EP）
+	<br>
 	<h3>v0.2.57</h3><br>
 	CC5C 改为 IPB 与 ID 效果数量都 ×0.25；CU5.2 星系第二效果底数 +0.002→+0.005
 	<br>

@@ -239,7 +239,7 @@ addLayer("ng", {
 
 // ---------------- 永久升级 / Permanent Upgrade / PU ----------------
 // 花反物质的一次性升级，买完永久生效（存档在 player.pu.upgrades，任何重置都不清）
-// 编号 = 行×10+列：11 = PU0.1、12 = PU0.2；公式全部在 core.js，这里只放界面
+// 编号 = 行×10+列：11 = PU0.1、12 = PU0.2、21/22 = PU1.1/1.2、31/32 = PU2.1/2.2；公式在 core-*.js
 addLayer("pu", {
 	name: "永久升级",
 	symbol: "PU",
@@ -308,6 +308,32 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
+		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)/300
+		31: {
+			title: "PU2.1 复制星系",
+			description: function () {
+				return "星系有效数量 + log10(Replicanti)/300<br>" +
+					"当前：+" + format(ADI_pu31GalaxyPcsAdd())
+			},
+			cost: ADI_PU31_Price,
+			currencyInternalName: "points",
+			currencyLayer: "rep",
+			currencyDisplayName: "Replicanti",
+			unlocked: function () { return ADI_ngMilestone2() },
+		},
+		// PU2.2：1.79e308 EP；AM 买 ID1–ID3 / TD，价格 ^30 / ^4000
+		32: {
+			title: "PU2.2 反物质代购",
+			description: function () {
+				return "可用 AM 购买 ID1–ID3（价格 ^30）与 TD（价格 ^4000）<br>" +
+					"<i>原本分别花 IP / EP</i>"
+			},
+			cost: ADI_PU32_Price,
+			currencyInternalName: "points",
+			currencyLayer: "e",
+			currencyDisplayName: "EP",
+			unlocked: function () { return ADI_ngMilestone2() },
+		},
 	},
 
 	tabFormat: {
@@ -315,6 +341,7 @@ addLayer("pu", {
 			content: [
 				["row", [["upgrade", 11], ["upgrade", 12]]],
 				["row", [["upgrade", 21], ["upgrade", 22]]],
+				["row", [["upgrade", 31], ["upgrade", 32]]],
 			],
 		},
 		"说明": {
