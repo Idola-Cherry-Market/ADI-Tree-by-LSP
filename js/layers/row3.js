@@ -2,7 +2,7 @@
  *
  * displayRow 1：position 0 连续 `ctn` / position 1 连续挑战 `cc`（Ctn 右侧）
  * 树链：a(AM) → ctn(Ctn) → inf(I)；inf/rep/ic 已顺移到 displayRow 2。
- * CC 为骨架占位层（YG 2026-12-02 指定「Ctn 右侧增加连续挑战」）：内容与公式待 YG 给定。
+ * CC 位于 Ctn 右侧，CC1–CC5 目标与奖励已实装。
  *
  * type:"normal"：原生 prestige-button → doReset("ctn") → onPrestige（清 AM 层）→ addPoints（CP 入账）。
  * 主页重置按钮上方按 YG 要求只显示「你拥有[X]连续点数。」。

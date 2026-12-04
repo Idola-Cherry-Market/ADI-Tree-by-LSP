@@ -61,7 +61,7 @@ function ADI_onInfPrestige(gain) {
 	// 重置链 I 在最高级：连带清 Ctn 全部（CP+CD+res）；core-ctn.js 在 core-inf.js 之前加载，函数已定义
 	if (typeof ADI_resetCtnContent === "function") ADI_resetCtnContent(6)   // 重置级别 I=6
 
-	// ID 等级保留（layerDataReset("a") 不动 inf 层）；数量回到价格次数、Infinity Power 清零（照旧版）
+	// ID 等级保留（layerDataReset("a") 不动 inf 层）；数量回到价格次数、Infinity Power 清零
 	player.inf.power = new Decimal(0)
 	for (let i = 1; i <= 8; i++) ADI_idSetAmt(i, ADI_pcs("inf", 20 + i))
 
@@ -73,7 +73,7 @@ function ADI_onInfPrestige(gain) {
 	if (player.a) { player.a.lastBuy = 0 }   // C3C：下次购买从 0.1% 起算
 }
 
-// 兼容入口：老代码 / sim 里的 ADI_doInfReset() 转发到引擎原生 doReset("inf")，
+// 兼容入口：sim 里的 ADI_doInfReset() 转发到引擎原生 doReset("inf")，
 // 真正流程是 prestige-button → doReset → onPrestige（范围）→ addPoints（IP 入账）。
 function ADI_doInfReset() {
 	if (!player.inf || typeof doReset !== "function") return false
@@ -84,8 +84,8 @@ function ADI_doInfReset() {
 
 // @@ [13] 无限维度 ID1–ID8 @@
 // ============================================================
-// 无限维度 / Infinity Dimensions / ID1–ID8（数值照旧版，写法按新版）
-//   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 照旧版表。
+// 无限维度 / Infinity Dimensions / ID1–ID8
+//   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 见 GAME-MECHANICS.md。
 //   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
 //   · 效果 = MultpP^effPcs × (lg(10+Rep))^3（Rep 因子）
 //       IC1B：×log10(Tickspeed 效果)；IC6C：Rep 因子改为除数
@@ -437,7 +437,7 @@ function ADI_idRawCostAt(i, q) {
 		.times(info.scale.pow(costPcs.div(7).pow(2)))
 }
 
-// 无限维度数量（amt）：生产累积，存 player.inf.idAmt1..8（扁平字段，照旧版）
+// 无限维度数量（amt）：生产累积，存 player.inf.idAmt1..8（扁平字段）
 function ADI_idAmt(i) {
 	if (i < 1 || i > 8) return new Decimal(0)
 	const v = player.inf && player.inf["idAmt" + i]

@@ -45,15 +45,10 @@ function ADI_ngResetLayers() {
 	return out
 }
 
-// NG 门槛：**已购买的 PU 数量 ≥ 重置需求数**。
-//   · 需求数初值 = 首次计算时已解锁的 PU 数量（当前 2：PU0.1 / PU0.2）。
-//   · 每次 NG 之后，若新解锁了 PU（NG1 解锁 PU1.1 / PU1.2 共 2 个），
-//     需求数 += 新增的 PU 个数 → 下次 NG 要买到更多 PU。
-//   · 价格待定的 PU 也计入：PU1.1 / PU1.2 解锁后
-//     需求从 2 抬到 4，而它们买不了 → 当前会卡住第二次 NG，等 YG 给价格。
-//   动态枚举而不是写死 id：以后再加 PU 会自动被算进去。
+// NG 门槛：**已购买的 PU 数量 ≥ 逐档需求数**（`ADI_NG_REQUIREMENTS = [2,4,6,9]`）。
+//   NG1 解锁 PU1.1 / PU1.2 后需求抬到 4；四个 PU 均已定价。
 
-// 当前已解锁的 PU id（**不按价格过滤**，与下面 ADI_puGateIds 的用途区分）
+// 当前已解锁的 PU id（不按价格过滤）
 function ADI_puUnlockedIds() {
 	const out = []
 	const upg = layers.pu && layers.pu.upgrades
@@ -68,7 +63,7 @@ function ADI_puUnlockedIds() {
 	return out
 }
 
-// 已定价的 PU id（工具函数；NG 门槛不再用它，但保留给界面/自检）
+// 已定价的 PU id（工具函数；NG 门槛用逐档需求表，不依赖它）
 function ADI_puGateIds() {
 	const out = []
 	const ids = ADI_puUnlockedIds()
@@ -76,7 +71,7 @@ function ADI_puGateIds() {
 		const u = layers.pu.upgrades[ids[i]]
 		const cost = (typeof u.cost === "function") ? u.cost() : u.cost
 		if (cost === undefined || cost === null) continue
-		if (!isFinite(Number(cost.toString()))) continue     // Infinity = 价格待定
+		if (!isFinite(Number(cost.toString()))) continue
 		out.push(ids[i])
 	}
 	return out
@@ -91,7 +86,7 @@ function ADI_ngRequiredPUs() {
 	return new Decimal(ADI_NG_REQUIREMENTS[idx])
 }
 
-// 已购买且已解锁的 PU 数量（待定价 PU 买不了，所以现在最多只有 2）
+// 已购买且已解锁的 PU 数量
 function ADI_ngPurchasedPUs() {
 	const ids = ADI_puUnlockedIds()
 	let n = 0

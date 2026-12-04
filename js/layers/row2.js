@@ -3,12 +3,11 @@
  * 结构：
  *   displayRow 2：position 0 无限 `inf` / 1 复制品 `rep` / 2 无限挑战 `ic`（displayRow 1 让给了连续 Ctn）
  *
- * 机制内容尚为零：IP 收益、复制间隔/能力、IC 目标与奖励都待 YG 给定。
  * type:"none" 的层节点必须自带 tooltip（否则显示「0 undefined」）。
  */
 
 // ---------------- 无限 / Infinity / I ----------------
-// 重置 AM 层的所有内容（不重置挑战层），换 IP；收益公式 = Nerf1.2 的 IP gain（见 core.js 无限段）
+// 重置 AM 层的所有内容（不重置挑战层），换 IP；收益公式见 core-inf.js
 addLayer("inf", {
 	name: "无限",
 	symbol: "I",
@@ -201,7 +200,7 @@ addLayer("inf", {
 					"\n价格 " + format(ADI_ipb14Cost()) + " IP"
 			},
 		},
-		// 无限维度 ID1–ID8（buyable 21–28）：花 IP，数值按旧版，写法按新版四类口径
+		// 无限维度 ID1–ID8（buyable 21–28）：花 IP，四类口径
 		21: {
 			title: "无限维度 1",
 			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 21)) },
@@ -367,7 +366,7 @@ addLayer("rep", {
 	layerShown() { return ADI_ngMilestone1() },
 
 	startData() {
-		// points = 复制品数量（初值 1，照旧版）；timer = 秒累加器
+		// points = 复制品数量（初值 1）；timer = 秒累加器
 		return { unlocked: true, points: new Decimal(1), timer: 0 }
 	},
 

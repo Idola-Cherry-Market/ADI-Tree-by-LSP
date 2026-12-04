@@ -5,7 +5,7 @@
  * 重置级别 / 保留级别 = 7（高于 I=6），见 core-ng.js 的 ADI_RESET_LEVELS。
  *
  * EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 0）。
- * ER / EC / Dlt 为骨架占位层，内容与公式待 YG 给定。
+ * ER 已实装 6×6 研究表与 4 种 ET 购买项（研究效果待 YG）；EC / Dlt 仍为骨架占位。
  */
 // 永恒升级 EU（YG 2026-12-03）：价格单位均为 EP
 const ADI_EU_INFO = {
@@ -92,7 +92,7 @@ addLayer("e", {
 	// NG2 后显示
 	layerShown() { return ADI_ngMilestone2() },
 
-	// 时间维度 TD：每 tick 产出时间碎片（参数待定），碎片给 Tickspeed 效果 pcs 加成
+	// 时间维度 TD：每 tick 产出时间碎片，碎片给 Tickspeed 效果 pcs 加成
 	update(diff) { ADI_tdProduce(diff) },
 
 	upgrades: ADI_eUpgrades(),
@@ -143,7 +143,7 @@ addLayer("e", {
 						format(ADI_eternityPoints()) + "</b> 永恒点数（EP）<br>" +
 					"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
 					formatWhole(ADI_eternityTimes()) + "</b> 永恒次数<br>" +
-					"时间碎片：<b>" + format(ADI_timeShards()) + "</b>（TD 产出，参数待定）<br>" +
+					"时间碎片：<b>" + format(ADI_timeShards()) + "</b>（TD 产出）<br>" +
 					"Tickspeed 效果 pcs + (lg(10+碎片))^0.85 = " + format(ADI_tsShardEffPcs()) + "<br>" +
 					"EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308" +
 					"</div>"

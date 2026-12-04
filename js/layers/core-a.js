@@ -612,13 +612,6 @@ function ADI_dimAmt(i) {
 	if (i % 2 === 1 && ADI_c(7)) v = v.pow(0.75)
 	return v
 }
-// A1D–A8D 有效数量总和（旧 C7B 的输入；v0.1.105 起 C7B 改为逐维叠乘，此函数保留备用）
-function ADI_totalDimAmt() {
-	let t = new Decimal(0)
-	for (let i = 1; i <= ADI_DIM_COUNT; i++) t = t.add(ADI_dimAmt(i))
-	return t
-}
-
 // —— 第 0 反物质维度 A0D（PU1.1 解锁）——
 //   · 数量存 player.a.prod0（初值 1；解锁后不低于 1），没有 buyable，靠自产增长
 //   · 自产：每 tick 数量 += 数量^0.5 × A0D倍率；**不吃 Tickspeed**
@@ -632,7 +625,7 @@ function ADI_a0Amt() {
 	return (v === undefined ? new Decimal(0) : new Decimal(v)).max(1)
 }
 function ADI_a0Mult() {
-	// 【v0.1.93 YG 口径】A0D 倍率吃：维度提升 DBMult、C2B、C3B、C7B、无限力量 Power、
+	// A0D 倍率吃：维度提升 DBMult、C2B、C3B、C7B、无限力量 Power、
 	//   PU0.1 第二个部分（全体项 1+0.1×8维总有效数）、PU0.2、IC4B、IU1.1、IU2.3；
 	//   **不吃** C3C 惩罚 / IC4C / 专属倍率（MultpP^effPcs / PU0.1 自己那项 / DSMult / IC8C）。
 	let v = new Decimal(1)
@@ -723,8 +716,8 @@ function ADI_buyTs() {
 	updateBuyableTemp("a")
 }
 
-// 【v0.1.92 恢复用于批量购买】免费模式二分跳级：找「按当前反物质能买得起的最高购买数」，一次设置到位。
-// 价格随 pcs 单调上升（底数 >1），二分 O(log pcs)，替代逐次循环 2000 次——C10B 免费 + 自动 DB
+// 免费模式二分跳级：找「按当前反物质能买得起的最高购买数」，一次设置到位。
+// 价格随 pcs 单调上升（底数 >1），二分 O(log pcs)，替代逐次循环 2000 次——免费购买 + 自动 DB
 // 每 0.05s 重置维度后要重新买满，逐次循环是掉帧主因。
 // 口径：costAt(n) = 买「第 n+1 个」的价格（costpcs=n）。买得起第 n+1 个 ⟺ costAt(n) ≤ AM。
 //   所以目标 pcs = 最大满足 costAt(n) ≤ AM 的 n 再加 1（买到第 n+1 个）。
@@ -1091,7 +1084,7 @@ function ADI_canBuyDB() {
 //     把本次重置范围内、不该留的 id 清零（js/utils/easyAccess.js:37）。
 // 反物质不归 layerDataReset 管（本层 startData 没有 points），手动归 0，由 ADI_antiStall 兜底补回。
 // a 层 buyable 的**数字** id（引擎会往 buyables 对象注入 layer/rows/cols 等非数字键，
-// 必须滤掉——旧版 Number("rows")=NaN 会让 setBuyableAmount 在 buyables 上塞 "NaN" 垃圾键）
+// 必须滤掉——Number("rows")=NaN 会让 setBuyableAmount 在 buyables 上塞 "NaN" 垃圾键）
 function ADI_aBuyableIds() {
 	const out = []
 	const def = layers && layers.a && layers.a.buyables

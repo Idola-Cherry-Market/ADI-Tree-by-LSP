@@ -13,7 +13,7 @@
  * 约定函数名：ADI_ui_text_<层id>()，返回 HTML 字符串，层定义的 tabFormat 引用这个函数。
  * 排版：外层包 <div class="side-note">（mod.css 给宽度上限 + 允许换行），否则文字会被面板右边缘裁掉。
  *
- * 当前状态：四个侧边栏层只有「内容待定」说明——机制定下来后，这里必须与 core.js 的实现同步。
+ * 这里必须与各 core-*.js 的实现同步；待定内容只保留仍由 YG 指定的部分。
  *
  * 排版统一（YG 指定）：9 个说明页都用 <pre> 左对齐 + 等宽字体；字体 15px；
  * 长行用 pre-wrap + break-word 自动折行（不再横向滚动、不裁切）。
@@ -191,11 +191,11 @@ function ADI_ui_text_e() {
 			"EBuyable1.2 IPB1.3底数+0.05×effPcs^0.5，花EP 10^(costPcs²)",
 			"EBuyable1.3 Time Shards效果系数×(1+0.05×effPcs)，花EP 10^(3×costPcs+2^(costPcs/10))",
 			"注：EB 效果用 effPcs，价格用 costPcs",
-			"ER 主页 6×6 永恒研究表与永恒定理 ET：参数待定",
+			"ER 主页 6×6 永恒研究表（效果待定）与 ET 四种购买项（价格已定）",
 		].join("\n") + '</pre></div>'
 }
 
-// ---------------- E 右侧：永恒研究 ER / 永恒挑战 EC / 时间膨胀 Dlt（骨架占位）----------------
+// ---------------- E 右侧：永恒研究 ER / 永恒挑战 EC / 时间膨胀 Dlt ----------------
 function ADI_ui_text_er() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[

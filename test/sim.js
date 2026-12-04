@@ -686,9 +686,9 @@ if (gameLayers.length === 0) {
   p.pu.upgrades = [11, 12];
   if (!sandbox.ADI_canNG()) fails.push("PU0.1 + PU0.2 全买后应允许 NG");
   if (sandbox.ADI_ngMissingPUs().length !== 0) fails.push("PU 全买后不该还有缺的 PU");
-  // ADI_puGateIds 仍只列「已定价」PU（工具函数），NG 门槛改看逐档需求表（不再按解锁数自增）
-  if (sandbox.ADI_puGateIds().indexOf("21") >= 0 || sandbox.ADI_puGateIds().indexOf("22") >= 0) {
-    fails.push("已定价 PU 列表不该含待定价的 21/22：" + sandbox.ADI_puGateIds().join(","));
+  // ADI_puGateIds 列当前已解锁且已定价的 PU；NG0 只解锁 11/12
+  if (sandbox.ADI_puGateIds().join(",") !== "11,12") {
+    fails.push("NG0 已定价 PU 应为 11/12：" + sandbox.ADI_puGateIds().join(","));
   }
 
   // 里程碑 1：0 NG 点时不显示 inf/rep/ic、PU2.x 不出现、Nerf 占位恒 ×1

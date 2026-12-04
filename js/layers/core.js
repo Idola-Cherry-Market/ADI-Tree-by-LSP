@@ -11,7 +11,7 @@
  *   core-auto.js         [05] QoL（Quality of Life，原自动化；层 id 仍 auto）
  *   core-inf.js          [12][13][15][16] 无限 / ID / IPB / IU
  *   core-rep.js          [14] 复制品
- *   core-eternity.js     [20] 永恒 E（占位骨架）
+ *   core-eternity.js     [20] 永恒 E / TD / ET
  *   core-stat.js         [17] 调试倍速
  * 加载顺序由 js/mod.js 的 modFiles 决定；test/sim.js 的 LAYER_FILES 必须同序。
  * Ctrl+F 搜 @@ 编号可跨文件定位；数值真相仍在各 core-*.js 里，说明页与文档与之一致。

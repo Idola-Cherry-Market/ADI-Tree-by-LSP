@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.70）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.71）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -132,7 +132,7 @@
 
 - **重置级别 / 保留级别**：`E = 7`，高于 `I = 6`（YG 2026-12-02 定）。E 重置按 `ADI_isResetBy(id,7)` 清保留级别 < 7 的层（a / ctn / cc / inf / rep / ic / ch），保留侧栏 `stat`/`pu`/`ng`/`auto`、`e` 自身与同级支线 `er`/`ec`/`dlt`（NG 点不清）。
 - **树链**：`… → I → E`（`inf.branches` 加 `"e"`）；E 在 `displayRow 3` / position 0，是层级链顶；`e.branches = ["er","ec","dlt"]` 连右侧三条支线（纯视觉）。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
-- **E 右侧三层（YG 2026-12-02 定）**：`displayRow 3` 的 position 1 / 2 / 3 依次为永恒研究 `er`（ER）、永恒挑战 `ec`（EC）、时间膨胀 `dlt`（Dlt）。均为 `type:"none"` 骨架占位层，NG2 显示；挑战内容、研究、膨胀的公式与效果待 YG 给定。
+- **E 右侧三层（YG 2026-12-02 定）**：`displayRow 3` 的 position 1 / 2 / 3 依次为永恒研究 `er`（ER）、永恒挑战 `ec`（EC）、时间膨胀 `dlt`（Dlt）。均为 `type:"none"`，NG2 显示；ER 已实装 6×6 研究表与 4 种 ET 购买项（研究效果待 YG），EC / Dlt 仍为骨架占位（内容待 YG）。
 - **资源**：永恒点 EP（`player.e.points`）；时间碎片 TS（`player.e.shards`）；永恒定理 ET（`player.er.points`，由 ER 主页 4 种购买项获得）。
 - **EP gain** = `9^(lg(IP)/300) × EU1.2(1+永恒次数)^2 × EB1.1(3^(effPcs^0.9))`；门槛 `IP ≥ 1e308`。实现在 `core-eternity.js` / `row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：每次 E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
@@ -158,11 +158,11 @@
 - **门槛**：当前反物质 ≥ 1.79e308（取重置前的值，不取整）。
 - **收益 IP**：`10^(log10(当前反物质) ÷ (300 + 20×NG点^2)) × IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1`（即 Nerf1.2；引擎 `addPoints` 入账）。**任何挑战中（C1–C13 / IC1–IC8）无限重置都不获得 IP**，重置本身照常。
 - **重置范围**：反物质层全部 + 反物质归 0；`rep` 数量与计时清空、升级保留；`inf.power` 清零、ID 数量回 `pricePcs`；不动挑战层及 `ic`/`pu`/`ng`/`stat`/`auto`。层级链 NG > I > AM，NG 清 IP。
-- **无限次数**：`player.inf.times`，每次无限重置 +1、IU3.3 每秒再加本次可获次数的 1%；C13B 完成后本次可获次数 = 最高 DB^0.5（保底 1），否则 1。**NG 重置会清零**（不再永久保留）；统计界面已删除该行。
+- **无限次数**：`player.inf.times`，每次无限重置 +1、IU3.3 每秒再加本次可获次数的 1%；C13B 完成后本次可获次数 = 最高 DB^0.5（保底 1），否则 1。**NG 重置会清零**。
 
 ## 5. 无限维度 ID / 无限升级
 
-- **ID 常量**（照旧版 v0.1.20）：
+- **ID 常量**：
 
 | 维度 | MultpP | Startcost | Basecost | Basescale |
 |---|---|---|---|---|

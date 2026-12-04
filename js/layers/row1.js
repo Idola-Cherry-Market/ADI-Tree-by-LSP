@@ -6,7 +6,6 @@
  *
  * 反物质层：8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。
  *   产量：A1D 产反物质，A2D→A1D … A8D→A7D；全部 × 计数频率。
- *   价格与计数频率效果的**数值仍待 YG 给定**，未给时按钮禁用、界面显示「待定」。
  * type:"none" 的层节点不带 points/resource，节点提示必须自带 tooltip（否则会显示「0 undefined」）。
  */
 
@@ -92,7 +91,7 @@ addLayer("a", {
 	},
 
 	buyables: Object.assign(ADI_DIM_BUYABLES, {
-		// 计数频率：买等级，效果乘在 8 个维度的产量上（价格与每级效果待 YG）
+		// 计数频率：买等级，效果乘在 8 个维度的产量上
 		31: {
 			title: "Tickspeed 计数频率",
 			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
