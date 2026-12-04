@@ -292,7 +292,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^25、costpcs×4）", "EU1.1 IDMult与IPgain×(10+当前EP)^1.5（10EP）", "复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
+  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^25、costpcs×4）", "EU1.1 CP/IP/IDMult×(10+当前EP)（2EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）", "复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   const buyMaxAllBody = (read("js/layers/core-a.js").match(/function ADI_buyMaxAll\(\)\s*\{([\s\S]*?)\n\}/) || [])[1] || "";
@@ -2455,14 +2455,18 @@ if (gameLayers.length === 0) {
     p.points = new Decimal("1e300");
     p.e.upgrades = [12, 13, 21, 22, 23];   // 除 EU1.1 外全保留，避免 EU2.3 干扰 IP gain
     p.e.points = new Decimal(1000);
+    const eu11A8Snap = p.a.buyables[24];
+    p.a.buyables[24] = new Decimal(10);    // 让 CP gain 有非零基数
     const ipNoEu11 = sandbox.ADI_infIPGain();
+    const cpNoEu11 = sandbox.ADI_ctnGain();
     p.e.upgrades = [11, 12, 13, 21, 22, 23];
     p.e.points = new Decimal(1000); p.e.times = new Decimal(2);
     p.inf.times = new Decimal(9); p.timePlayed = 7200;
-    const eu11Want = new Decimal(1010).pow(1.5);
-    if (!sandbox.ADI_eu11IdMult().sub(eu11Want).abs().div(eu11Want).lt(1e-9)) fails.push("EU1.1 应 ×(10+当前EP)^1.5");
+    const eu11Want = new Decimal(1010);
+    if (!sandbox.ADI_eu11IdMult().sub(eu11Want).abs().div(eu11Want).lt(1e-9)) fails.push("EU1.1 应 ×(10+当前EP)");
     if (!sandbox.ADI_infIPGain().sub(ipNoEu11.times(eu11Want)).abs().div(ipNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 IP gain");
-    if (!sandbox.ADI_eu12EpGainMult().eq(2)) fails.push("EU1.2 应 ×永恒次数");
+    if (!sandbox.ADI_ctnGain().sub(cpNoEu11.times(eu11Want)).abs().div(cpNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 CP gain");
+    if (!sandbox.ADI_eu12EpGainMult().eq(9)) fails.push("EU1.2 应 ×(1+永恒次数)^2=9");
     if (!sandbox.ADI_eu13IpBuyA8d()) fails.push("EU1.3 应解锁 IP 买 A8D");
     if (!sandbox.ADI_eu21TimesGainMult().sub(new Decimal(109).log10()).abs().lt(1e-9)) fails.push("EU2.1 应 ×lg(100+无限次数)");
     if (!sandbox.ADI_eu22TdMult().eq(4)) fails.push("EU2.2 应 ×游玩小时2×永恒次数2=4");
@@ -2477,7 +2481,7 @@ if (gameLayers.length === 0) {
     if (!sandbox.ADI_tdCost(1).eq(10)) fails.push("T1D 首价应为 10，实为 " + sandbox.ADI_tdCost(1).toString());
     if (!sandbox.ADI_tdCost(8).eq(new Decimal("1e50"))) fails.push("T8D 首价应为 1e50");
     p.e.upgrades = snapEups; p.e.points = snapEP; p.e.times = snapETimes;
-    p.inf.times = snapInfTimes; p.timePlayed = snapPlay;
+    p.inf.times = snapInfTimes; p.timePlayed = snapPlay; p.a.buyables[24] = eu11A8Snap;
     p.ch.activeChallenge = eu11ChSnap; p.ic.activeChallenge = eu11IcSnap; p.points = eu11AmSnap;
     for (const id of [31, 32, 33]) p.e.buyables[id] = snapEB[id];
     const trs = layers.er.upgrades;

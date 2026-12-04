@@ -97,11 +97,11 @@ function ADI_euHas(id) { return hasUpgrade("e", id) }
 // EB 效果用 effPcs，价格用 costPcs（YG 2026-12-03）
 function ADI_ebPcs(i) { return ADI_effPcs("e", 30 + i) }
 function ADI_ebCostPcs(i) { return ADI_pricePcs("e", 30 + i) }
-// EU1.1：IDMult 与 IP gain 都 ×(10 + 当前 EP)^1.5
-function ADI_eu11Effect() { return ADI_euHas(11) ? ADI_eternityPoints().add(10).pow(1.5) : new Decimal(1) }
+// EU1.1：CP / IP / IDMult 都 ×(10 + 当前 EP)
+function ADI_eu11Effect() { return ADI_euHas(11) ? ADI_eternityPoints().add(10) : new Decimal(1) }
 function ADI_eu11IdMult() { return ADI_eu11Effect() }
-// EU1.2：EP gain × 永恒次数
-function ADI_eu12EpGainMult() { return ADI_euHas(12) ? ADI_eternityTimes() : new Decimal(1) }
+// EU1.2：EP gain ×(1 + 永恒次数)^2
+function ADI_eu12EpGainMult() { return ADI_euHas(12) ? ADI_eternityTimes().add(1).pow(2) : new Decimal(1) }
 // EU1.3：解锁用 IP 购买 A8D（价格口径同 AM，pcs 倍率 = 1）
 function ADI_eu13IpBuyA8d() { return ADI_euHas(13) }
 // EU2.1：永恒次数获取 × lg(100 + 无限次数)

@@ -183,7 +183,7 @@ function ADI_ui_text_e() {
 			"时间维度 TD1–TD8：链式生产 TD8→…→TD1→碎片；价格 = Start×Base^pcs×Scale^((pcs/7)^2) EP（NG2 起 Start/Base 吃 Nerf2.2）",
 			"　T1D 10/5/2/M3　T2D 32/16/5/M4　T3D 500/125/20/M5　T4D 1e4/2.7e3/128/M6",
 			"　T5D 1e7/1e4/1000/M7　T6D 1e12/1e10/1e5/M8　T7D 1e25/1e15/1e7/M9　T8D 1e50/1e20/1e10/M10",
-			"EU1.1 IDMult与IPgain×(10+当前EP)^1.5（10EP）；EU1.2 EPgain×永恒次数（300EP）",
+			"EU1.1 CP/IP/IDMult×(10+当前EP)（2EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）",
 			"EU1.3 可用IP买A8D，pcs倍率1（1e14EP）；EU2.1 次数获取×lg(100+无限次数)（32768EP）",
 			"EU2.2 TD倍率×游玩时间(h)×永恒次数（1e8EP）；EU2.3 Inf Buyable pcs+(lg(100+EP))^0.75（1e25EP）",
 			"EBuyable1.1 EPgain×3^(effPcs^0.9)，花EP 32^costPcs",

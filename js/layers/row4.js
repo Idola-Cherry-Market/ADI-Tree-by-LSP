@@ -9,8 +9,8 @@
  */
 // 永恒升级 EU（YG 2026-12-03）：价格单位均为 EP
 const ADI_EU_INFO = {
-	11: { title: "EU1.1", desc: "IDMult 与 IP gain ×(10+当前EP)^1.5", cost: new Decimal(10) },
-	12: { title: "EU1.2", desc: "EP gain × 永恒次数", cost: new Decimal(300) },
+	11: { title: "EU1.1", desc: "CP、IP、IDMult ×(10+当前EP)", cost: new Decimal(2) },
+	12: { title: "EU1.2", desc: "EP gain ×(1+永恒次数)^2", cost: new Decimal(8) },
 	13: { title: "EU1.3", desc: "可用 IP 买 A8D（pcs 倍率 1）", cost: new Decimal("1e14") },
 	21: { title: "EU2.1", desc: "永恒次数获取 × lg(100+无限次数)", cost: new Decimal(32768) },
 	22: { title: "EU2.2", desc: "TD 倍率 × 游玩时间(h) × 永恒次数", cost: new Decimal("1e8") },
