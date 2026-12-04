@@ -362,7 +362,7 @@ addLayer("rep", {
 		return { unlocked: true, points: new Decimal(1), timer: 0 }
 	},
 
-	// 两条升级花 IP：11 = 复制间隔（间隔 ×0.95^pcs，越买越快），12 = 复制能力（能力 = 1 + pcs%）
+	// 两条升级花 IP：11 = 复制间隔（间隔 ×0.9^effPcs，越买越快），12 = 复制能力（能力 = 1 + 1.5%×effPcs）
 	buyables: {
 		11: {
 			title: "复制间隔升级",
@@ -372,7 +372,7 @@ addLayer("rep", {
 			buy: function () { ADI_buyRep(ADI_REP_INTERVAL_ID) },
 			display: function () {
 				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_INTERVAL_ID)) + " 次<br>" +
-					"间隔 ×" + format(new Decimal(0.95).pow(ADI_pcs("rep", ADI_REP_INTERVAL_ID))) + "<br>" +
+					"间隔 ×" + format(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID))) + "<br>" +
 					"当前间隔 " + format(ADI_repInterval()) + " 秒<br>" +
 					"价格 " + format(ADI_repCost(ADI_REP_INTERVAL_ID)) + " IP"
 			},
