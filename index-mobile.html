@@ -4765,11 +4765,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.58",
+	num: "0.2.59",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.59</h3><br>
+	PU2.2 重做：改按 AM 反推 I1D–I3D / T1D–T3D 额外效果 pcs（原价格^25/costpcs×4；原价格^6400/costpcs×9），ID/TD 恢复原货币购买
+	<br>
 	<h3>v0.2.58</h3><br>
 	新增 PU2.1（星系effpcs +lg(Rep)/300，1.79e308 Rep）与 PU2.2（AM买ID1-3/TD，价格^30/^4000，1.79e308 EP）；EU1.1 改 IDMult 与 IP gain ×(10+EP)^1.5（10EP）
 	<br>
@@ -5351,6 +5354,9 @@ function ADI_effPcs(layer, id) {
 	if (layer === "a" && (id === 32 || id === 33 || id === 34)) v = v.add(ADI_iu32Effect())
 	// PU2.1：星系（33）的 effPcs + log10(Rep)/300
 	if (layer === "a" && id === 33) v = v.add(ADI_pu31GalaxyPcsAdd())
+	// PU2.2：按 AM 反推 ID1–ID3 / TD1–TD3 的额外 effPcs
+	if (layer === "inf" && id >= 21 && id <= 23) v = v.add(ADI_pu32IdExtraPcs(id - 20))
+	if (layer === "e" && id >= 11 && id <= 13) v = v.add(ADI_pu32TdExtraPcs(id - 10))
 
 	// —— 第二步：乘除 ——
 	// C1C：A1D 效果数量 ×0.5；C7C：奇数维度（A1D/A3D/A5D/A7D）效果数量 ×0.5
@@ -5737,7 +5743,7 @@ const ADI_PU_UPG_PU12 = 12
 const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
 const ADI_PU_UPG_PU22 = 22          // PU1.2：Tickspeed MultpP +0.01×PU数量
 const ADI_PU_UPG_PU31 = 31          // PU2.1：星系 effPcs + log10(Rep)/300（花 Replicanti）
-const ADI_PU_UPG_PU32 = 32          // PU2.2：AM 买 ID1–ID3 / TD，价格 ^30 / ^4000（花 EP）
+const ADI_PU_UPG_PU32 = 32          // PU2.2：按 AM 反推 I1D–I3D / T1D–T3D 额外 effPcs（花 EP）
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
 const ADI_PU21_Price = new Decimal("1e85")   // PU1.1：1e85 IP（花 player.inf.points）
@@ -5757,7 +5763,7 @@ const ADI_PU22_Coef = new Decimal(0.01)     // PU1.2：每个已购 PU 给 Ticks
 //   id 21 = PU1.1（已实装：花 1e85 IP 解锁 A0D；ADI_a0Unlocked / ADI_a0Amt / ADI_a0Mult）
 //   id 22 = PU1.2（1e320 IP；Tickspeed MultpP +0.01×已购 PU 数量）
 //   id 31 = PU2.1（1.79e308 Rep；星系 effPcs + log10(Rep)/300）
-//   id 32 = PU2.2（1.79e308 EP；AM 买 ID1–ID3 / TD，价格 ^30 / ^4000）
+//   id 32 = PU2.2（1.79e308 EP；按 AM 反推 ID1–ID3 价格^25/costpcs×4、TD1–TD3 价格^6400/costpcs×9 的额外 effPcs）
 const ADI_PU_DISPLAY_NAMES = { "11": "PU0.1", "12": "PU0.2", "21": "PU1.1", "22": "PU1.2", "31": "PU2.1", "32": "PU2.2" }
 
 function ADI_puDisplayName(id) {
@@ -5879,13 +5885,26 @@ function ADI_pu31GalaxyPcsAdd() {
 	return ADI_repAmt().log10().div(300)
 }
 
-// PU2.2：AM 买 ID1–ID3 / TD（全 8 个）的开关
-function ADI_pu32AmBuyId(i) { return ADI_puHas(ADI_PU_UPG_PU32) && i >= 1 && i <= 3 }
-function ADI_pu32AmBuyTd() { return ADI_puHas(ADI_PU_UPG_PU32) }
-function ADI_pu32IdCostPow() { return ADI_puHas(ADI_PU_UPG_PU32) ? new Decimal(30) : new Decimal(1) }
-function ADI_pu32TdCostPow() { return ADI_puHas(ADI_PU_UPG_PU32) ? new Decimal(4000) : new Decimal(1) }
-function ADI_idCurrencyName(i) { return ADI_pu32AmBuyId(i) ? "AM" : "IP" }
-function ADI_tdCurrencyName() { return ADI_pu32AmBuyTd() ? "AM" : "EP" }
+// PU2.2：按当前 AM 反推额外效果 pcs（沿用 CC1 的 costpcs×N 口径：价格曲线入参 q×N，结果÷N）
+// ID1–ID3：原价格 ^25，costpcs×4；TD1–TD3：原价格 ^6400，costpcs×9
+const ADI_PU32_ID_COST_POW = new Decimal(25)
+const ADI_PU32_ID_PCS_FACTOR = new Decimal(4)
+const ADI_PU32_TD_COST_POW = new Decimal(6400)
+const ADI_PU32_TD_PCS_FACTOR = new Decimal(9)
+
+function ADI_pu32IdExtraPcs(i) {
+	if (!ADI_puHas(ADI_PU_UPG_PU32) || i < 1 || i > 3) return new Decimal(0)
+	const am = new Decimal(player.points || 0)
+	return ADI_curveCached("pu32:id" + i, am,
+		(q) => ADI_idRawCostAt(i, q).pow(ADI_PU32_ID_COST_POW), ADI_PU32_ID_PCS_FACTOR)
+}
+
+function ADI_pu32TdExtraPcs(i) {
+	if (!ADI_puHas(ADI_PU_UPG_PU32) || i < 1 || i > 3) return new Decimal(0)
+	const am = new Decimal(player.points || 0)
+	return ADI_curveCached("pu32:td" + i, am,
+		(q) => ADI_tdRawCostAt(i, q).pow(ADI_PU32_TD_COST_POW), ADI_PU32_TD_PCS_FACTOR)
+}
 
 
 </script>
@@ -8665,20 +8684,30 @@ function ADI_idMult(i) {
 
 // 无限维度价格分发：1..8 → 各自的 IDcost 函数
 function ADI_idCost(i) {
-	let raw
 	switch (i) {
-		case 1: raw = ADI_ID1cost(); break
-		case 2: raw = ADI_ID2cost(); break
-		case 3: raw = ADI_ID3cost(); break
-		case 4: raw = ADI_ID4cost(); break
-		case 5: raw = ADI_ID5cost(); break
-		case 6: raw = ADI_ID6cost(); break
-		case 7: raw = ADI_ID7cost(); break
-		case 8: raw = ADI_ID8cost(); break
-		default: return new Decimal(Infinity)
+		case 1: return ADI_ID1cost()
+		case 2: return ADI_ID2cost()
+		case 3: return ADI_ID3cost()
+		case 4: return ADI_ID4cost()
+		case 5: return ADI_ID5cost()
+		case 6: return ADI_ID6cost()
+		case 7: return ADI_ID7cost()
+		case 8: return ADI_ID8cost()
 	}
-	// PU2.2：ID1–ID3 改用 AM 购买，价格 ^30
-	return ADI_pu32AmBuyId(i) ? raw.pow(ADI_pu32IdCostPow()) : raw
+	return new Decimal(Infinity)
+}
+
+// PU2.2 用：ID1–ID3 原价格公式在给定 q 处的值（q 走 ADI_pricePcs 的同一套变换）
+function ADI_idRawCostAt(i, q) {
+	const info = i === 1
+		? { start: ADI_ID1_Startcost, base: ADI_ID1_Basecost, scale: ADI_ID1_Basescale }
+		: i === 2
+			? { start: ADI_ID2_Startcost, base: ADI_ID2_Basecost, scale: ADI_ID2_Basescale }
+			: { start: ADI_ID3_Startcost, base: ADI_ID3_Basecost, scale: ADI_ID3_Basescale }
+	const costPcs = ADI_pricePcs("inf", 20 + i, q)
+	return ADI_nerf22Start(info.start)
+		.times(ADI_nerf22Base(ADI_cc5IdBase(info.base)).pow(costPcs))
+		.times(info.scale.pow(costPcs.div(7).pow(2)))
 }
 
 // 无限维度数量（amt）：生产累积，存 player.inf.idAmt1..8（扁平字段，照旧版）
@@ -8741,24 +8770,19 @@ function ADI_idFreeBuy() {
 	if (!player.adiIdFree && ADI_infPoints().gt(ADI_ID_FREE_THRESHOLD)) player.adiIdFree = true
 	return player.adiIdFree === true
 }
-function ADI_idCurrency(i) { return ADI_pu32AmBuyId(i) ? new Decimal(player.points || 0) : ADI_infPoints() }
 function ADI_canBuyId(i) {
-	return ADI_idFreeBuy() || ADI_idCurrency(i).gte(ADI_idCost(i))
+	return ADI_idFreeBuy() || ADI_infPoints().gte(ADI_idCost(i))
 }
 
-// 买一个 ID：PU2.2 后 ID1–ID3 花 AM，其余仍花 IP → 价格次数 +1 → 数量 +1（amt）
+// 买一个 ID：花 IP → 价格次数 +1（只改 buyable）→ 数量 +1（amt）
 function ADI_buyId(i) {
 	if (i < 1 || i > 8) return false
 	const cost = ADI_idCost(i)
 	const free = ADI_idFreeBuy()
-	const am = ADI_pu32AmBuyId(i)
-	const wallet = am ? new Decimal(player.points || 0) : ADI_infPoints()
-	if (!free && wallet.lt(cost)) return false
+	if (!player.inf || !player.inf.points) return false
+	if (!free && player.inf.points.lt(cost)) return false
 	const id = 20 + i
-	if (!free) {
-		if (am) player.points = new Decimal(player.points || 0).sub(cost)
-		else player.inf.points = ADI_infPoints().sub(cost)
-	}
+	if (!free) player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("inf", id, ADI_pcs("inf", id).add(1))
 	ADI_idSetAmt(i, ADI_idAmt(i).add(1))
 	updateBuyableTemp("inf")
@@ -9269,18 +9293,15 @@ function ADI_tdMult(i) { return ADI_TD_INFO[i - 1].multpP.times(ADI_eu22TdMult()
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
 // TD 价格 = Start × Base^pricePcs × Scale^((pricePcs/7)^2)，花 EP（YG 2026-12-03）
 // NG2 起 Start/Base 吃 Nerf2.2（与 A/ID/CD/Ts 同口径；pricePcs 的 Nerf2.1 在 ADI_pricePcs 里已生效）
-function ADI_tdCost(i) {
+// PU2.2 用：TD 原价格公式在给定 q 处的值（q 走 ADI_pricePcs 的同一套变换）
+function ADI_tdRawCostAt(i, q) {
 	const info = ADI_TD_INFO[i - 1]
-	const pricePcs = ADI_pricePcs("e", ADI_tdBuyableId(i))
-	let v = ADI_nerf22Start(info.start)
+	const pricePcs = ADI_pricePcs("e", ADI_tdBuyableId(i), q)
+	return ADI_nerf22Start(info.start)
 		.times(ADI_nerf22Base(info.base).pow(pricePcs))
 		.times(info.scale.pow(pricePcs.div(7).pow(2)))
-	// PU2.2：TD 改用 AM 购买，价格 ^4000
-	if (ADI_pu32AmBuyTd()) v = v.pow(ADI_pu32TdCostPow())
-	return v
 }
-// PU2.2 后 TD 的支付货币：AM，否则 EP
-function ADI_tdCurrency() { return ADI_pu32AmBuyTd() ? new Decimal(player.points || 0) : ADI_eternityPoints() }
+function ADI_tdCost(i) { return ADI_tdRawCostAt(i, ADI_pcs("e", ADI_tdBuyableId(i))) }
 // 链式生产（YG 2026-12-03）：TD8→TD7→…→TD1→时间碎片，仿 AD 维度链
 function ADI_tdProduce(diff) {
 	if (!player.e) return
@@ -9568,7 +9589,8 @@ function ADI_ui_text_pu() {
 			"PU1.2　Tickspeed MultpP +0.01×PU数量，价格 1e320IP",
 			"",
 			"PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti",
-			"PU2.2　AM 买 ID1–ID3（价格^30）/ TD（价格^4000），价格 1.79e308 EP",
+			"PU2.2　按AM额外获得 I1D–I3D（原价格^25、costpcs×4）",
+			"　　　 / T1D–T3D（原价格^6400、costpcs×9）的effpcs，价格 1.79e308 EP",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -10236,12 +10258,13 @@ addLayer("pu", {
 			currencyDisplayName: "Replicanti",
 			unlocked: function () { return ADI_ngMilestone2() },
 		},
-		// PU2.2：1.79e308 EP；AM 买 ID1–ID3 / TD，价格 ^30 / ^4000
+		// PU2.2：1.79e308 EP；按 AM 反推 ID1–ID3 / TD1–TD3 的额外 effPcs
 		32: {
-			title: "PU2.2 反物质代购",
+			title: "PU2.2 反物质映射",
 			description: function () {
-				return "可用 AM 购买 ID1–ID3（价格 ^30）与 TD（价格 ^4000）<br>" +
-					"<i>原本分别花 IP / EP</i>"
+				return "按当前 AM 额外获得 I1D–I3D / T1D–T3D 效果 pcs<br>" +
+					"ID：原价格 ^25、costpcs×4；TD：原价格 ^6400、costpcs×9<br>" +
+					"当前 I1D +" + format(ADI_pu32IdExtraPcs(1)) + "　T1D +" + format(ADI_pu32TdExtraPcs(1))
 			},
 			cost: ADI_PU32_Price,
 			currencyInternalName: "points",
@@ -10745,7 +10768,7 @@ addLayer("inf", {
 				return "数量 " + format(ADI_idAmt(1)) +
 					"\n倍率 ×" + format(ADI_idMult(1)) +
 					"\n产量 " + format(ADI_idProd(1)) + "/s" +
-					"\n价格 " + format(ADI_ID1cost()) + " " + ADI_idCurrencyName(1)
+					"\n价格 " + format(ADI_ID1cost()) + " IP"
 			},
 		},
 		22: {
@@ -10758,7 +10781,7 @@ addLayer("inf", {
 				return "数量 " + format(ADI_idAmt(2)) +
 					"\n倍率 ×" + format(ADI_idMult(2)) +
 					"\n产量 " + format(ADI_idProd(2)) + "/s" +
-					"\n价格 " + format(ADI_ID2cost()) + " " + ADI_idCurrencyName(2)
+					"\n价格 " + format(ADI_ID2cost()) + " IP"
 			},
 		},
 		23: {
@@ -10771,7 +10794,7 @@ addLayer("inf", {
 				return "数量 " + format(ADI_idAmt(3)) +
 					"\n倍率 ×" + format(ADI_idMult(3)) +
 					"\n产量 " + format(ADI_idProd(3)) + "/s" +
-					"\n价格 " + format(ADI_ID3cost()) + " " + ADI_idCurrencyName(3)
+					"\n价格 " + format(ADI_ID3cost()) + " IP"
 			},
 		},
 		24: {
@@ -11297,12 +11320,11 @@ addLayer("e", {
 				title: "第" + i + "时间维度",
 				tooltip: function () { return "有效购买数：" + format(ADI_effPcs("e", ADI_tdBuyableId(i))) },
 				cost: function () { return ADI_tdCost(i) },
-				canAfford: function () { return ADI_tdCurrency().gte(ADI_tdCost(i)) },
+				canAfford: function () { return ADI_eternityPoints().gte(ADI_tdCost(i)) },
 				buy: function () {
 					const cost = ADI_tdCost(i)
-					if (ADI_tdCurrency().lt(cost)) return
-					if (ADI_pu32AmBuyTd()) player.points = new Decimal(player.points || 0).sub(cost)
-					else player.e.points = ADI_eternityPoints().sub(cost)
+					if (ADI_eternityPoints().lt(cost)) return
+					player.e.points = ADI_eternityPoints().sub(cost)
 					addBuyables("e", ADI_tdBuyableId(i), new Decimal(1))
 					updateBuyableTemp("e")
 				},
@@ -11314,7 +11336,7 @@ addLayer("e", {
 					return "数量 " + format(ADI_tdAmt(i)) +
 						"\n倍率 ×" + format(ADI_tdMult(i)) +
 						"\n产量 " + format(ADI_tdProd(i)) + "/s" +
-						"\n价格 " + format(ADI_tdCost(i)) + " " + ADI_tdCurrencyName()
+						"\n价格 " + format(ADI_tdCost(i)) + " EP"
 				},
 			}
 		}

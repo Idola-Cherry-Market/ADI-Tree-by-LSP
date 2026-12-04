@@ -26,7 +26,7 @@ const ADI_PU_UPG_PU12 = 12
 const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
 const ADI_PU_UPG_PU22 = 22          // PU1.2：Tickspeed MultpP +0.01×PU数量
 const ADI_PU_UPG_PU31 = 31          // PU2.1：星系 effPcs + log10(Rep)/300（花 Replicanti）
-const ADI_PU_UPG_PU32 = 32          // PU2.2：AM 买 ID1–ID3 / TD，价格 ^30 / ^4000（花 EP）
+const ADI_PU_UPG_PU32 = 32          // PU2.2：按 AM 反推 I1D–I3D / T1D–T3D 额外 effPcs（花 EP）
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
 const ADI_PU21_Price = new Decimal("1e85")   // PU1.1：1e85 IP（花 player.inf.points）
@@ -46,7 +46,7 @@ const ADI_PU22_Coef = new Decimal(0.01)     // PU1.2：每个已购 PU 给 Ticks
 //   id 21 = PU1.1（已实装：花 1e85 IP 解锁 A0D；ADI_a0Unlocked / ADI_a0Amt / ADI_a0Mult）
 //   id 22 = PU1.2（1e320 IP；Tickspeed MultpP +0.01×已购 PU 数量）
 //   id 31 = PU2.1（1.79e308 Rep；星系 effPcs + log10(Rep)/300）
-//   id 32 = PU2.2（1.79e308 EP；AM 买 ID1–ID3 / TD，价格 ^30 / ^4000）
+//   id 32 = PU2.2（1.79e308 EP；按 AM 反推 ID1–ID3 价格^25/costpcs×4、TD1–TD3 价格^6400/costpcs×9 的额外 effPcs）
 const ADI_PU_DISPLAY_NAMES = { "11": "PU0.1", "12": "PU0.2", "21": "PU1.1", "22": "PU1.2", "31": "PU2.1", "32": "PU2.2" }
 
 function ADI_puDisplayName(id) {
@@ -168,11 +168,24 @@ function ADI_pu31GalaxyPcsAdd() {
 	return ADI_repAmt().log10().div(300)
 }
 
-// PU2.2：AM 买 ID1–ID3 / TD（全 8 个）的开关
-function ADI_pu32AmBuyId(i) { return ADI_puHas(ADI_PU_UPG_PU32) && i >= 1 && i <= 3 }
-function ADI_pu32AmBuyTd() { return ADI_puHas(ADI_PU_UPG_PU32) }
-function ADI_pu32IdCostPow() { return ADI_puHas(ADI_PU_UPG_PU32) ? new Decimal(30) : new Decimal(1) }
-function ADI_pu32TdCostPow() { return ADI_puHas(ADI_PU_UPG_PU32) ? new Decimal(4000) : new Decimal(1) }
-function ADI_idCurrencyName(i) { return ADI_pu32AmBuyId(i) ? "AM" : "IP" }
-function ADI_tdCurrencyName() { return ADI_pu32AmBuyTd() ? "AM" : "EP" }
+// PU2.2：按当前 AM 反推额外效果 pcs（沿用 CC1 的 costpcs×N 口径：价格曲线入参 q×N，结果÷N）
+// ID1–ID3：原价格 ^25，costpcs×4；TD1–TD3：原价格 ^6400，costpcs×9
+const ADI_PU32_ID_COST_POW = new Decimal(25)
+const ADI_PU32_ID_PCS_FACTOR = new Decimal(4)
+const ADI_PU32_TD_COST_POW = new Decimal(6400)
+const ADI_PU32_TD_PCS_FACTOR = new Decimal(9)
+
+function ADI_pu32IdExtraPcs(i) {
+	if (!ADI_puHas(ADI_PU_UPG_PU32) || i < 1 || i > 3) return new Decimal(0)
+	const am = new Decimal(player.points || 0)
+	return ADI_curveCached("pu32:id" + i, am,
+		(q) => ADI_idRawCostAt(i, q).pow(ADI_PU32_ID_COST_POW), ADI_PU32_ID_PCS_FACTOR)
+}
+
+function ADI_pu32TdExtraPcs(i) {
+	if (!ADI_puHas(ADI_PU_UPG_PU32) || i < 1 || i > 3) return new Decimal(0)
+	const am = new Decimal(player.points || 0)
+	return ADI_curveCached("pu32:td" + i, am,
+		(q) => ADI_tdRawCostAt(i, q).pow(ADI_PU32_TD_COST_POW), ADI_PU32_TD_PCS_FACTOR)
+}
 
