@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.61",
+	num: "0.2.62",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.62</h3><br>
+	IPB1.4 改 lg(100+Inf Power)^effPcs、价格 1e110×(1e4)^costPcs×3^(costPcs^1.25)；自动 IPB 补上 IPB1.4（原先只覆盖 1.1–1.3）
+	<br>
 	<h3>v0.2.61</h3><br>
 	新增 NG2 解锁的 IPB1.4：IPgain ×lg(100+Inf Power)^(1+0.25×effPcs)，价格 1e120×(1e5)^costPcs×10^(costPcs^1.5)；IPB 按钮尺寸与无限维度统一
 	<br>

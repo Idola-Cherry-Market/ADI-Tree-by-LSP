@@ -29,7 +29,7 @@ const ADI_AUTO_INFO = {
 	12: { name: "自动时间膨胀",   desc: "可买时自动执行 TB（优先于 G）" },
 	13: { name: "被动 IP 生成",   desc: "每秒自动获得 IP（自动化，跨 NG 保留）" },
 	14: { name: "自动维度献祭",   desc: "可献祭时自动执行 DS（IC2 奖励）" },
-	15: { name: "自动 IPB",      desc: "可买时自动购买 IPB1.1–1.3（CC5 奖励）" },
+	15: { name: "自动 IPB",      desc: "可买时自动购买 IPB1.1–1.4（CC5 奖励）" },
 	16: { name: "自动复制升级",   desc: "可买时自动购买复制品两个升级（CC5 奖励）" },
 	101: { name: "自动 I1D", desc: "花 IP 买满 I1D" },
 	102: { name: "自动 I2D", desc: "花 IP 买满 I2D" },
@@ -172,9 +172,9 @@ function ADI_autoTick(diff) {
 		while (ADI_buyId(i) && guard++ < 1000) { /* 买满 */ }
 	}
 
-	// CC5B：自动 IPB1.1–1.3 与复制品两个升级（各单轮上限 1000 次）
+	// CC5B：自动 IPB1.1–1.4 与复制品两个升级（各单轮上限 1000 次）
 	if (ADI_autoActive(15)) {
-		for (let n = 1; n <= 3; n++) {
+		for (let n = 1; n <= 4; n++) {
 			let guard = 0
 			while (ADI_buyIpb(n) && guard++ < 1000) { /* 买满 */ }
 		}
