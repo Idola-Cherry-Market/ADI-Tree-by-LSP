@@ -199,8 +199,9 @@ function ADI_ui_text_er() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"永恒研究（ER）：主页含严格 6×6 永恒研究表（ER1.1–ER6.6，共 36 项），页面可拖动",
-			"永恒定理（Eternity Theorem / ET）：来源与价格待定，当前不可购买",
-			"上方 4 个 ET 购买项分别消耗 AM / IP / CP / EP，价格待定",
+			"永恒定理（Eternity Theorem / ET）：通过下方 4 种购买项获得",
+			"ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
+			"ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)",
 			"所有研究效果待 YG 给定",
 		].join("\n") + '</pre></div>'
 }

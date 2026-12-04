@@ -302,7 +302,9 @@ if (gameLayers.length === 0) {
     "　× IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1",
     "IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
     "RepU1 间隔：cost = 10^(70 + 10×pcs + (pcs÷7)^2)",
-    "RepU2 能力：cost = 10^(70 + 5×pcs + 0.2×(pcs÷7)^1.5)"
+    "RepU2 能力：cost = 10^(70 + 5×pcs + 0.2×(pcs÷7)^1.5)",
+    "ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
+    "ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)"
   ]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页文本与代码不符，缺：「" + s + "」");
   }
@@ -2435,6 +2437,8 @@ if (gameLayers.length === 0) {
   // ⑳ 时间维度 TD1–TD8 / 时间碎片 / 6×6 永恒研究 ER / 永恒定理 ET
   {
     const snapShards = p.e.shards, snapTs = p.a.buyables[31], snapET = p.er.points;
+    const snapEtBuy = {}, snapEtRes = [p.points, sandbox.ADI_infPoints(), sandbox.ADI_ctnPoints(), sandbox.ADI_eternityPoints()];
+    for (const k in (p.er.buyables || {})) snapEtBuy[k] = p.er.buyables[k];
     const snapEbuy = {}, snapTdProd = {};
     for (const k in p.e.buyables) snapEbuy[k] = p.e.buyables[k];
     for (let i = 1; i <= 8; i++) snapTdProd[i] = p.e["tdProd" + i];
@@ -2510,10 +2514,49 @@ if (gameLayers.length === 0) {
     for (const id of [11, 16, 21, 66]) if (!trs[id]) fails.push("永恒研究缺节点 " + id);
     if (trs[11].title !== "ER1.1" || trs[11].canAfford !== false) fails.push("ER1.1 应为不可购买的占位节点");
     const etBuys = layers.er.buyables;
+    p.er.buyables = p.er.buyables || {};
     for (const id of [11, 12, 13, 14]) {
-      if (!etBuys[id] || etBuys[id].canAfford !== false) fails.push("ER 顶部 ET buyable " + id + " 应不可购买");
+      p.er.buyables[id] = new Decimal(0);
+      if (!etBuys[id] || typeof etBuys[id].canAfford !== "function" || typeof etBuys[id].buy !== "function") {
+        fails.push("ER 顶部 ET buyable " + id + " 应可购买");
+      }
+    }
+    // ET 四种价格（costPcs = pcs × Nerf2.1）
+    const etNerf = new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025));
+    const etPcs = new Decimal(1).times(etNerf);
+    const etCostWant = [
+      new Decimal(10).pow(new Decimal(25600).add(etPcs.times(1600)).times(etPcs)),
+      new Decimal(10).pow(new Decimal(80).add(etPcs.times(4)).times(etPcs)),
+      new Decimal(10).pow(new Decimal(32).add(etPcs).times(etPcs)),
+      new Decimal(4).add(etPcs).pow(etPcs.pow(1.5)),
+    ];
+    for (let i = 1; i <= 4; i++) {
+      const baseCost = sandbox.ADI_etCost(i);
+      if (!baseCost.eq(1)) fails.push("ET←" + sandbox.ADI_etResourceName(i) + " 首价应为 1，实为 " + baseCost.toString());
+      p.er.buyables[10 + i] = new Decimal(1);
+      if (!sandbox.ADI_etCost(i).sub(etCostWant[i - 1]).abs().div(etCostWant[i - 1]).lt(1e-9)) {
+        fails.push("ET←" + sandbox.ADI_etResourceName(i) + " 二级价格不符，实为 " + sandbox.ADI_etCost(i).toString());
+      }
+      p.er.buyables[10 + i] = new Decimal(0);
+    }
+    // 四种资源各买 1 次：各扣首价 1，ET +4
+    p.points = new Decimal(10);
+    p.inf.points = new Decimal(10);
+    p.ctn.points = new Decimal(10);
+    p.e.points = new Decimal(10);
+    p.er.points = new Decimal(0);
+    const etBefore = sandbox.ADI_eternityTheorems();
+    for (let i = 1; i <= 4; i++) {
+      if (!sandbox.ADI_etCanBuy(i) || !sandbox.ADI_etBuy(i)) fails.push("ET←" + sandbox.ADI_etResourceName(i) + " 首价 1 应可买");
+      if (!p.er.buyables[10 + i].eq(1)) fails.push("ET←" + sandbox.ADI_etResourceName(i) + " 购买后 pcs 应为 1");
+    }
+    if (!sandbox.ADI_eternityTheorems().sub(etBefore.add(4)).abs().lt(1e-9)) fails.push("四次 ET 购买应共 +4 ET");
+    if (!p.points.eq(9) || !sandbox.ADI_infPoints().eq(9) || !sandbox.ADI_ctnPoints().eq(9) || !sandbox.ADI_eternityPoints().eq(9)) {
+      fails.push("ET 四种购买应各扣 1 单位对应资源");
     }
     p.e.shards = snapShards; p.er.points = snapET; p.a.buyables[31] = snapTs;
+    for (const k in snapEtBuy) p.er.buyables[k] = snapEtBuy[k];
+    p.points = snapEtRes[0]; p.inf.points = snapEtRes[1]; p.ctn.points = snapEtRes[2]; p.e.points = snapEtRes[3];
     for (const k in snapEbuy) p.e.buyables[k] = snapEbuy[k];
     for (let i = 1; i <= 8; i++) p.e["tdProd" + i] = snapTdProd[i];
   }

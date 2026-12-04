@@ -4,7 +4,7 @@
  * 资源 = 永恒点 EP（player.e.points）；永恒次数 = player.e.times（初值 0，每次 E 重置 +1）。
  *   · EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1，门槛 IP ≥ 1e308
  *   · onPrestige 清 I 及以下全部（所有游戏层），保留 NG 侧栏四层；times 本层累加、只有 NG 清
- *   · NG2 显示；升级 / 说明后续 YG 给定
+ *   · NG2 显示；ET 可用 AM / IP / CP / EP 四种方式购买（er 层 buyable 11–14）
  */
 const ADI_E_RESET_LEVEL = 7
 const ADI_E_IP_THRESHOLD = new Decimal("1e308")   // 永恒重置门槛：IP ≥ 1e308
@@ -52,6 +52,51 @@ function ADI_timeShards() {
 function ADI_eternityTheorems() {
 	if (!player.er || player.er.points === undefined) return new Decimal(0)
 	return new Decimal(player.er.points)
+}
+
+// ---- ET 四种购买项（er 层 buyable 11–14，花 AM / IP / CP / EP）----
+const ADI_ET_RESOURCES = ["AM", "IP", "CP", "EP"]
+function ADI_etBuyableId(i) { return 10 + i }
+function ADI_etResourceName(i) { return ADI_ET_RESOURCES[i - 1] }
+function ADI_etResAmt(i) {
+	switch (i) {
+		case 1: return (player && player.points) ? new Decimal(player.points) : new Decimal(0)
+		case 2: return ADI_infPoints()
+		case 3: return ADI_ctnPoints()
+		case 4: return ADI_eternityPoints()
+	}
+	return new Decimal(0)
+}
+// ET 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (4+costPcs)^(costPcs^1.5)
+function ADI_etCost(i) {
+	const pcs = ADI_pricePcs("er", ADI_etBuyableId(i))
+	// —— 第一步：加减 ——
+	let v = new Decimal(1)
+	let exp = new Decimal(0)
+	if (i === 1) exp = new Decimal(25600).add(pcs.times(1600)).times(pcs)
+	else if (i === 2) exp = new Decimal(80).add(pcs.times(4)).times(pcs)
+	else if (i === 3) exp = new Decimal(32).add(pcs).times(pcs)
+	else if (i === 4) v = new Decimal(4).add(pcs)
+	// —— 第二步：乘除 ——
+	if (i <= 3) v = v.times(new Decimal(10).pow(exp))
+	else v = v.pow(pcs.pow(1.5))
+	// —— 第三步：乘方（暂无）——
+	return v
+}
+function ADI_etCanBuy(i) { return ADI_etResAmt(i).gte(ADI_etCost(i)) }
+function ADI_etBuy(i) {
+	if (i < 1 || i > 4 || !player.er) return false
+	const cost = ADI_etCost(i)
+	if (ADI_etResAmt(i).lt(cost)) return false
+	if (i === 1) player.points = ADI_etResAmt(1).sub(cost)
+	else if (i === 2) player.inf.points = ADI_infPoints().sub(cost)
+	else if (i === 3) player.ctn.points = ADI_ctnPoints().sub(cost)
+	else player.e.points = ADI_eternityPoints().sub(cost)
+	player.er.points = ADI_eternityTheorems().add(1)
+	const id = ADI_etBuyableId(i)
+	setBuyableAmount("er", id, ADI_pcs("er", id).add(1))
+	updateBuyableTemp("er")
+	return true
 }
 function ADI_tdPcs(i) { return ADI_pcs("e", ADI_tdBuyableId(i)) }
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }

@@ -4769,11 +4769,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.66",
+	num: "0.2.67",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.67</h3><br>
+	ET 实装 AM / IP / CP / EP 四种购买方式及价格；ER 主页、说明页与文档同步
+	<br>
 	<h3>v0.2.66</h3><br>
 	树节点尺寸略微缩小（桌面 100→90 / 手机 84px）；侧边栏移到右上角版本号下方（桌面与手机一致）
 	<br>
@@ -9308,7 +9311,7 @@ function ADI_buyRep(id) {
  * 资源 = 永恒点 EP（player.e.points）；永恒次数 = player.e.times（初值 0，每次 E 重置 +1）。
  *   · EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1，门槛 IP ≥ 1e308
  *   · onPrestige 清 I 及以下全部（所有游戏层），保留 NG 侧栏四层；times 本层累加、只有 NG 清
- *   · NG2 显示；升级 / 说明后续 YG 给定
+ *   · NG2 显示；ET 可用 AM / IP / CP / EP 四种方式购买（er 层 buyable 11–14）
  */
 const ADI_E_RESET_LEVEL = 7
 const ADI_E_IP_THRESHOLD = new Decimal("1e308")   // 永恒重置门槛：IP ≥ 1e308
@@ -9356,6 +9359,51 @@ function ADI_timeShards() {
 function ADI_eternityTheorems() {
 	if (!player.er || player.er.points === undefined) return new Decimal(0)
 	return new Decimal(player.er.points)
+}
+
+// ---- ET 四种购买项（er 层 buyable 11–14，花 AM / IP / CP / EP）----
+const ADI_ET_RESOURCES = ["AM", "IP", "CP", "EP"]
+function ADI_etBuyableId(i) { return 10 + i }
+function ADI_etResourceName(i) { return ADI_ET_RESOURCES[i - 1] }
+function ADI_etResAmt(i) {
+	switch (i) {
+		case 1: return (player && player.points) ? new Decimal(player.points) : new Decimal(0)
+		case 2: return ADI_infPoints()
+		case 3: return ADI_ctnPoints()
+		case 4: return ADI_eternityPoints()
+	}
+	return new Decimal(0)
+}
+// ET 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (4+costPcs)^(costPcs^1.5)
+function ADI_etCost(i) {
+	const pcs = ADI_pricePcs("er", ADI_etBuyableId(i))
+	// —— 第一步：加减 ——
+	let v = new Decimal(1)
+	let exp = new Decimal(0)
+	if (i === 1) exp = new Decimal(25600).add(pcs.times(1600)).times(pcs)
+	else if (i === 2) exp = new Decimal(80).add(pcs.times(4)).times(pcs)
+	else if (i === 3) exp = new Decimal(32).add(pcs).times(pcs)
+	else if (i === 4) v = new Decimal(4).add(pcs)
+	// —— 第二步：乘除 ——
+	if (i <= 3) v = v.times(new Decimal(10).pow(exp))
+	else v = v.pow(pcs.pow(1.5))
+	// —— 第三步：乘方（暂无）——
+	return v
+}
+function ADI_etCanBuy(i) { return ADI_etResAmt(i).gte(ADI_etCost(i)) }
+function ADI_etBuy(i) {
+	if (i < 1 || i > 4 || !player.er) return false
+	const cost = ADI_etCost(i)
+	if (ADI_etResAmt(i).lt(cost)) return false
+	if (i === 1) player.points = ADI_etResAmt(1).sub(cost)
+	else if (i === 2) player.inf.points = ADI_infPoints().sub(cost)
+	else if (i === 3) player.ctn.points = ADI_ctnPoints().sub(cost)
+	else player.e.points = ADI_eternityPoints().sub(cost)
+	player.er.points = ADI_eternityTheorems().add(1)
+	const id = ADI_etBuyableId(i)
+	setBuyableAmount("er", id, ADI_pcs("er", id).add(1))
+	updateBuyableTemp("er")
+	return true
 }
 function ADI_tdPcs(i) { return ADI_pcs("e", ADI_tdBuyableId(i)) }
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
@@ -9759,8 +9807,9 @@ function ADI_ui_text_er() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"永恒研究（ER）：主页含严格 6×6 永恒研究表（ER1.1–ER6.6，共 36 项），页面可拖动",
-			"永恒定理（Eternity Theorem / ET）：来源与价格待定，当前不可购买",
-			"上方 4 个 ET 购买项分别消耗 AM / IP / CP / EP，价格待定",
+			"永恒定理（Eternity Theorem / ET）：通过下方 4 种购买项获得",
+			"ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
+			"ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)",
 			"所有研究效果待 YG 给定",
 		].join("\n") + '</pre></div>'
 }
@@ -11467,7 +11516,7 @@ addLayer("e", {
 // ---------------- 永恒研究 ER 6×6（YG 2026-12-03）----------------
 // 36 个节点按 TMT 原生网格 id = row*10+col（11..16 / 21..26 / … / 61..66）；
 // 显式写 rows/cols 保证严格矩形，不被 setRowCol 推断改掉。
-// 永恒定理 ET 与全部价格/效果待 YG 给定，先设为不可购买（canAfford:false）的中性占位。
+// 36 个 ER 研究节点价格/效果仍待 YG 给定；ET 本身已可由下方 4 种购买项获得。
 function ADI_erId(i, j) { return i * 10 + j }
 function ADI_erResearchUpgrades() {
 	const out = { rows: 6, cols: 6 }
@@ -11487,19 +11536,18 @@ function ADI_erResearchUpgrades() {
 	return out
 }
 
-// ER 主页上方 4 个 ET 购买项：分别消耗 AM / IP / CP / EP，价格待定（先不可购买）
+// ER 主页上方 4 个 ET 购买项：分别消耗 AM / IP / CP / EP
 function ADI_erEtBuyables() {
-	const resources = ["AM", "IP", "CP", "EP"]
 	const out = {}
 	for (let i = 1; i <= 4; i++) {
-		const res = resources[i - 1]
-		out[10 + i] = {
+		const res = ADI_etResourceName(i)
+		out[ADI_etBuyableId(i)] = {
 			title: "ET ← " + res,
-			tooltip() { return "消耗 " + res + " 购买永恒定理；价格待定" },
-			cost: new Decimal("1e999"),
-			canAfford: false,
-			buy() { /* 参数待定 */ },
-			display() { return "永恒定理 ET\n消耗 " + res + "\n价格待定" },
+			tooltip() { return "消耗 " + res + " 购买 1 永恒定理；价格 " + format(ADI_etCost(i)) },
+			cost() { return ADI_etCost(i) },
+			canAfford() { return ADI_etCanBuy(i) },
+			buy() { ADI_etBuy(i) },
+			display() { return "永恒定理 +1\n消耗 " + res + "\n价格 " + format(ADI_etCost(i)) + " " + res },
 		}
 	}
 	return out
@@ -11541,7 +11589,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 				content: isER ? [
 					["display-text", function () {
 						return '<div class="side-note">永恒研究（ER）<br>永恒定理 ET：<b>' +
-							format(ADI_eternityTheorems()) + '</b>（来源待定）<br>6×6 永恒研究表：价格/效果待定</div>'
+							format(ADI_eternityTheorems()) + '</b>（下方 4 种购买项获得）<br>6×6 永恒研究表：价格/效果待定</div>'
 					}],
 					"blank",
 					["row", [1, 2, 3, 4].map(function (i) { return ["buyable", 10 + i] })],
