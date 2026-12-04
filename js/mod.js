@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.66",
+	num: "0.2.67",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.67</h3><br>
+	ET 实装 AM / IP / CP / EP 四种购买方式及价格；ER 主页、说明页与文档同步
+	<br>
 	<h3>v0.2.66</h3><br>
 	树节点尺寸略微缩小（桌面 100→90 / 手机 84px）；侧边栏移到右上角版本号下方（桌面与手机一致）
 	<br>

@@ -168,7 +168,7 @@ addLayer("e", {
 // ---------------- 永恒研究 ER 6×6（YG 2026-12-03）----------------
 // 36 个节点按 TMT 原生网格 id = row*10+col（11..16 / 21..26 / … / 61..66）；
 // 显式写 rows/cols 保证严格矩形，不被 setRowCol 推断改掉。
-// 永恒定理 ET 与全部价格/效果待 YG 给定，先设为不可购买（canAfford:false）的中性占位。
+// 36 个 ER 研究节点价格/效果仍待 YG 给定；ET 本身已可由下方 4 种购买项获得。
 function ADI_erId(i, j) { return i * 10 + j }
 function ADI_erResearchUpgrades() {
 	const out = { rows: 6, cols: 6 }
@@ -188,19 +188,18 @@ function ADI_erResearchUpgrades() {
 	return out
 }
 
-// ER 主页上方 4 个 ET 购买项：分别消耗 AM / IP / CP / EP，价格待定（先不可购买）
+// ER 主页上方 4 个 ET 购买项：分别消耗 AM / IP / CP / EP
 function ADI_erEtBuyables() {
-	const resources = ["AM", "IP", "CP", "EP"]
 	const out = {}
 	for (let i = 1; i <= 4; i++) {
-		const res = resources[i - 1]
-		out[10 + i] = {
+		const res = ADI_etResourceName(i)
+		out[ADI_etBuyableId(i)] = {
 			title: "ET ← " + res,
-			tooltip() { return "消耗 " + res + " 购买永恒定理；价格待定" },
-			cost: new Decimal("1e999"),
-			canAfford: false,
-			buy() { /* 参数待定 */ },
-			display() { return "永恒定理 ET\n消耗 " + res + "\n价格待定" },
+			tooltip() { return "消耗 " + res + " 购买 1 永恒定理；价格 " + format(ADI_etCost(i)) },
+			cost() { return ADI_etCost(i) },
+			canAfford() { return ADI_etCanBuy(i) },
+			buy() { ADI_etBuy(i) },
+			display() { return "永恒定理 +1\n消耗 " + res + "\n价格 " + format(ADI_etCost(i)) + " " + res },
 		}
 	}
 	return out
@@ -242,7 +241,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 				content: isER ? [
 					["display-text", function () {
 						return '<div class="side-note">永恒研究（ER）<br>永恒定理 ET：<b>' +
-							format(ADI_eternityTheorems()) + '</b>（来源待定）<br>6×6 永恒研究表：价格/效果待定</div>'
+							format(ADI_eternityTheorems()) + '</b>（下方 4 种购买项获得）<br>6×6 永恒研究表：价格/效果待定</div>'
 					}],
 					"blank",
 					["row", [1, 2, 3, 4].map(function (i) { return ["buyable", 10 + i] })],
