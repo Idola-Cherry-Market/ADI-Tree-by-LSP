@@ -778,13 +778,13 @@ a {
 /* ==== css/tree-node.css ==== */
 /* Tree nodes, button nodes, and side layers */
 .treeNode {
-	height: 100px;
-	width: 100px;
+	height: 90px;
+	width: 90px;
 	border: var(--hqProperty1);
 	border-color: rgba(0, 0, 0, 0.125);
 	border-radius: 50%;
 	box-shadow: var(--hqProperty2a), var(--hqProperty2b);
-	font-size: 40px;
+	font-size: 36px;
 	font-family: "Lucida Console", "Courier New", monospace;
 	color: rgba(0, 0, 0, 0.5);
 	text-shadow: var(--hqProperty3);
@@ -798,13 +798,13 @@ a {
 }
 
 .treeButton {
-	height: 100px;
-	width: 100px;
+	height: 90px;
+	width: 90px;
 	border: var(--hqProperty1);
 	border-color: rgba(0, 0, 0, 0.125);
 	border-radius: 33%;
 	box-shadow: var(--hqProperty2a), var(--hqProperty2b);
-	font-size: 40px;
+	font-size: 36px;
 	font-family: "Lucida Console", "Courier New", monospace;
 	color: rgba(0, 0, 0, 0.5);
 	text-shadow: var(--hqProperty3);
@@ -812,9 +812,9 @@ a {
 }
 
 .smallNode {
-	height: 60px;
-	width: 60px;
-	font-size: 30px;
+	height: 54px;
+	width: 54px;
+	font-size: 26px;
 }
 
 .resetNotify {
@@ -892,12 +892,11 @@ a {
  * 只放**排版**覆盖，不是玩法数值；改完要重跑 python tools/build_mobile.py。
  */
 
-/* 侧边栏位置：引擎默认放在右侧（right:55px），会压住树第 2 行的 Rep / IC 节点；
-   树只往右长，左侧列始终空着，所以整体挪到左上（齿轮/i/DC 图标下方） */
+/* 侧边栏位置：放在右上角版本号下方，避免压住树节点 */
 .sideLayers {
-	right: auto;
-	left: 14px;
-	top: 165px;   /* 让开左上方的齿轮 / i / Discord 图标 */
+	right: 4px;
+	left: auto;
+	top: 30px;   /* #version top:4px + 行高 */
 }
 
 /* 侧边栏节点：引擎默认 .smallNode 是 60×60 / 字号 30px，
@@ -1093,11 +1092,16 @@ a {
 
 /* 窄屏（手机）：8 个倍速按钮按 62px 一排 4 个，避免 4×(74+14) 撑出面板 */
 @media (max-width: 480px) {
-	/* 手机：侧边层按钮缩小，放在右上角版本号下方 */
+	/* 手机：树节点再缩一点；侧边层按钮缩小并放在右上角版本号下方 */
+	.treeNode, .treeButton {
+		height: 84px;
+		width: 84px;
+		font-size: 34px;
+	}
 	.sideLayers {
 		left: auto;
 		right: 2px;
-		top: 40px;
+		top: 30px;
 	}
 	.sideLayers .smallNode {
 		width: 44px;
@@ -4765,11 +4769,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.65",
+	num: "0.2.66",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.66</h3><br>
+	树节点尺寸略微缩小（桌面 100→90 / 手机 84px）；侧边栏移到右上角版本号下方（桌面与手机一致）
+	<br>
 	<h3>v0.2.65</h3><br>
 	EU1.1 改 CD倍率/ID倍率/CP/IP ×lg(100+当前EP)^2；全游戏文本审计并同步：EP gain、RepU 价格、CU1.2、ID/CD 倍率、IC7/IC8 目标文本等
 	<br>
