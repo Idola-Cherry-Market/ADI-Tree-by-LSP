@@ -101,8 +101,8 @@ function ADI_ui_text_pu() {
 			"PU1.2　Tickspeed MultpP +0.01×PU数量，价格 1e320IP",
 			"",
 			"PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti",
-			"PU2.2　按AM额外获得 I1D–I3D（原价格^25、costpcs×4）",
-			"　　　 / T1D–T3D（原价格^6400、costpcs×9）的effpcs，价格 1.79e308 EP",
+			"PU2.2　按AM额外获得 I1D–I3D（原价格^20、costpcs×4）",
+			"　　　 / T1D–T3D（原价格^5000、costpcs×9）的effpcs的2%，价格 1.79e308 EP",
 		].join("\n") +
 		'</pre></div>'
 }
