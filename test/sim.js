@@ -210,10 +210,10 @@ if (gameLayers.length === 0) {
     if (!def.buyables) continue;
     for (const b in def.buyables) {
       const a = sandbox.ADI_pcs(id, b);
-      if (!a.eq(sandbox.ADI_effPcs(id, b)) || !a.eq(sandbox.ADI_pricePcs(id, b))) bad.push(id + "/" + b);
+      if (!a.eq(sandbox.ADI_effPcs(id, b)) || !a.eq(sandbox.ADI_costPcs(id, b))) bad.push(id + "/" + b);
     }
   }
-  console.log("数量口径自检（effPcs = pricePcs = pcs）：" + (bad.length ? "不一致 " + bad.join(", ") : "通过"));
+  console.log("数量口径自检（effPcs = costPcs = pcs）：" + (bad.length ? "不一致 " + bad.join(", ") : "通过"));
 }
 
 // 口径自检 B：三段顺序标记 + 有底数的幂全在乘除步（YG 2026-11-28）。
@@ -292,7 +292,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1 CD倍率/ID倍率/CP/IP×lg(100+当前EP)^2（2EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）", "复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
+  for (const s of ["100^(costPcs^1.25)", "125^(costPcs^1.25)", "1e4^costPcs × 343^(costPcs^1.5)", "125^costPcs × 36^(costPcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1 CD倍率/ID倍率/CP/IP×lg(100+当前EP)^2（2EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）", "复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   for (const s of [
@@ -449,7 +449,7 @@ if (gameLayers.length === 0) {
   p.a.buyables[24] = new Decimal(1);
   if (!sandbox.ADI_dimMult(8).eq(12)) fails.push("A8D 倍率应为 4×3=12，实为 " + sandbox.ADI_dimMult(8).toString());
 
-  // ⑧ 维度提升 DB：DBcost = 2 + 1.25×costpcs + (0.2×costpcs)^2（花 A8D）；DBMult = 3^effpcs
+  // ⑧ 维度提升 DB：DBcost = 2 + 1.25×costPcs + (0.2×costPcs)^2（花 A8D）；DBMult = 3^effpcs
   resetDims();
   p.a.dsMult = new Decimal(1);
   p.a.buyables[32] = new Decimal(0);
@@ -530,7 +530,7 @@ if (gameLayers.length === 0) {
   if (sandbox.ADI_pcs("a", 11).lte(0)) fails.push("一键买满后 A1D 次数应 > 0");
   if (sandbox.ADI_pcs("a", 31).lte(0)) fails.push("一键买满后 Tkspd 等级应 > 0");
 
-  // ⑪ 星系 G：Gcost = 4.1 + 4.5×costpcs + (0.8×costpcs)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
+  // ⑪ 星系 G：Gcost = 4.1 + 4.5×costPcs + (0.8×costPcs)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
   resetDims();
   p.a.buyables[33] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
@@ -726,7 +726,7 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_nerf11Mult(8).sub(new Decimal(5 * Math.pow(2, 8)).pow(1)).abs().lt(1e-3)) {
     fails.push("Nerf1.1 序号 8（NG=1）应为 (5×2^8)^1，实为 " + sandbox.ADI_nerf11Mult(8).toString());
   }
-  // 而且真的乘进了 Basecost：A1D costpcs=2 → 10 × (1e2 × 10^1)^2 × 3^((2÷7)^2)
+  // 而且真的乘进了 Basecost：A1D costPcs=2 → 10 × (1e2 × 10^1)^2 × 3^((2÷7)^2)
   p.a.buyables[11] = new Decimal(2);
   const nerfA1 = new Decimal(10)
     .times(new Decimal(100).times(nerf1).pow(2))
@@ -740,25 +740,25 @@ if (gameLayers.length === 0) {
   p.a.buyables[31] = new Decimal(4);
   p.a.buyables[33] = new Decimal(4);
   p.a.buyables[32] = new Decimal(4);
-  if (!sandbox.ADI_pricePcs("a", 33).sub(4.44).abs().lt(1e-9)) fails.push("Nerf1.3：星系价格 pcs 应 4×1.11=4.44，实为 " + sandbox.ADI_pricePcs("a", 33).toString());
+  if (!sandbox.ADI_costPcs("a", 33).sub(4.44).abs().lt(1e-9)) fails.push("Nerf1.3：星系价格 pcs 应 4×1.11=4.44，实为 " + sandbox.ADI_costPcs("a", 33).toString());
   if (!sandbox.ADI_tsEffPcs().sub(4).abs().lt(1e-9)) fails.push("Nerf1.3：Ts 最终效果 pcs 不该 ×0.9");
   if (!sandbox.ADI_effPcs("a", 33).sub(4).abs().lt(1e-9)) fails.push("Nerf1.3：星系效果 pcs 不该 ×0.9");
   if (sandbox.ADI_ngMilestone2()) fails.push("NG1 时不该达成里程碑 2");
   p.ng.points = new Decimal(0);
-  if (!sandbox.ADI_pricePcs("a", 33).sub(4).abs().lt(1e-9)) fails.push("NG=0 时星系价格 pcs 应为 4");
+  if (!sandbox.ADI_costPcs("a", 33).sub(4).abs().lt(1e-9)) fails.push("NG=0 时星系价格 pcs 应为 4");
   p.ng.points = new Decimal(1);
   p.a.buyables[11] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[33] = new Decimal(0);
-  // Tickspeed 的 Basecost 也吃 Nerf1.1：NG=1 时 ×3^1=3（costpcs=1 → 价格比 3 倍）
+  // Tickspeed 的 Basecost 也吃 Nerf1.1：NG=1 时 ×3^1=3（costPcs=1 → 价格比 3 倍）
   if (!sandbox.ADI_nerf11TsMult().sub(3).abs().lt(1e-9)) fails.push("Nerf1.1：Ts Basecost 倍率 NG=1 应为 3，实为 " + sandbox.ADI_nerf11TsMult().toString());
   p.a.buyables[31] = new Decimal(1);
   const tsNerfOn = sandbox.ADI_tsCost().toNumber();
   p.ng.points = new Decimal(0);
   const tsNerfOff = sandbox.ADI_tsCost().toNumber();
   p.ng.points = new Decimal(1);
-  if (Math.abs(tsNerfOn / tsNerfOff - 3) > 1e-6) fails.push("Nerf1.1 应让 Tkspd 价格 ×3（NG=1、costpcs=1）");
+  if (Math.abs(tsNerfOn / tsNerfOff - 3) > 1e-6) fails.push("Nerf1.1 应让 Tkspd 价格 ×3（NG=1、costPcs=1）");
   p.a.buyables[31] = new Decimal(0);
 
   // Nerf1.2：NG=1 时 IP gain = 10^(log10(1e300) ÷ 320)，比 NG=0 时低（= 削弱）
@@ -809,17 +809,17 @@ if (gameLayers.length === 0) {
   }
   p.points = new Decimal(0);
 
-  // Nerf2.1：NG2 生效，Nerf1.3 失效；所有 buyable 的 effPcs ÷(1+0.025×NG点)、pricePcs ×(1+0.025×NG点)
+  // Nerf2.1：NG2 生效，Nerf1.3 失效；所有 buyable 的 effPcs ÷(1+0.025×NG点)、costPcs ×(1+0.025×NG点)
   if (!sandbox.ADI_ngMilestone2()) fails.push("NG2 应达成里程碑 2");
   p.a.buyables[33] = new Decimal(4);
   p.inf.buyables[21] = new Decimal(4);
   const n21Mult = new Decimal(1).add(new Decimal(0.025).times(2));  // 1.05
-  if (!sandbox.ADI_pricePcs("a", 33).sub(4.2).abs().lt(1e-9)) fails.push("NG2 时 Nerf1.3 应失效、星系价格 pcs 应 4×1.05=4.2，实为 " + sandbox.ADI_pricePcs("a", 33).toString());
+  if (!sandbox.ADI_costPcs("a", 33).sub(4.2).abs().lt(1e-9)) fails.push("NG2 时 Nerf1.3 应失效、星系价格 pcs 应 4×1.05=4.2，实为 " + sandbox.ADI_costPcs("a", 33).toString());
   if (!sandbox.ADI_effPcs("a", 33).sub(new Decimal(4).div(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：星系效果 pcs 应 4÷1.05");
   p.ng.points = new Decimal(1);
-  const n21PriceI = sandbox.ADI_pricePcs("inf", 21), n21EffI = sandbox.ADI_effPcs("inf", 21);
+  const n21PriceI = sandbox.ADI_costPcs("inf", 21), n21EffI = sandbox.ADI_effPcs("inf", 21);
   p.ng.points = new Decimal(2);
-  if (!sandbox.ADI_pricePcs("inf", 21).sub(n21PriceI.times(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：ID1 价格 pcs 应 ×1.05");
+  if (!sandbox.ADI_costPcs("inf", 21).sub(n21PriceI.times(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：ID1 价格 pcs 应 ×1.05");
   if (!sandbox.ADI_effPcs("inf", 21).sub(n21EffI.div(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：ID1 效果 pcs 应 ÷1.05");
   p.a.buyables[33] = new Decimal(0);
   p.inf.buyables[21] = new Decimal(0);
@@ -841,7 +841,7 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_cdCost(1).sub(n22CD1.times(n22F)).abs().div(n22CD1).lt(1e-9)) fails.push("Nerf2.2：CD1 首价应 (1×5)^1.25");
   if (!sandbox.ADI_tsCost().sub(n22Ts.times(n22F)).abs().div(n22Ts).lt(1e-9)) fails.push("Nerf2.2：Tickspeed 首价应 (1×5)^1.25，NG1=" + n22Ts.toString() + " NG2=" + sandbox.ADI_tsCost().toString());
   if (!sandbox.ADI_tdCost(1).sub(n22TD1.times(n22F).times(new Decimal(10).pow(0.25))).abs().div(n22TD1).lt(1e-9)) fails.push("Nerf2.2：TD1 首价应 (10×5)^1.25");
-  // Basecost 变换本身：直接测辅助函数（价格分解会被 Nerf2.1 的 pricePcs ×1.05 干扰）
+  // Basecost 变换本身：直接测辅助函数（价格分解会被 Nerf2.1 的 costPcs ×1.05 干扰）
   const bBase = new Decimal(100).times(0.95).times(100);   // A1D：Basecost × C5B × Nerf1.1(NG2)=(5×2)^2=100
   const bWant = bBase.times(49).pow(1.1);
   if (!sandbox.ADI_nerf22Base(bBase).sub(bWant).abs().div(bWant).lt(1e-9)) {
@@ -920,20 +920,20 @@ if (gameLayers.length === 0) {
   // NG2 的 Nerf2.1 会把 effPcs 整体 ÷1.05，所以实际增量是 pu31Add/1.05
   const pu31EffAdd = pu31Add.div(new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025)));
   if (!sandbox.ADI_effPcs("a", 33).sub(pu2GalaxyBase.add(pu31EffAdd)).abs().lt(1e-9)) fails.push("PU2.1 应让星系 effPcs +log10(Rep)/300（经 Nerf2.1）");
-  // PU2.2：按 AM 反推额外 effPcs 的 2%（ID 价格^20；TD 价格^5000；无 costpcs 加倍）
+  // PU2.2：按 AM 反推额外 effPcs 的 2%（ID 价格^20；TD 价格^5000；无 costPcs 加倍）
   const pu2Nerf = new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025));
   p.points = new Decimal("1e300");
   const idEffBase = sandbox.ADI_effPcs("inf", 21);
   p.pu.upgrades = [11, 12, 32];
   const idAdd = sandbox.ADI_pu32IdExtraPcs(1);
   const idWant = sandbox.ADI_curveRealPcs(p.points, (q) => sandbox.ADI_idRawCostAt(1, q).pow(20), new Decimal(1)).times(0.02);
-  if (!idAdd.sub(idWant).abs().div(idWant.max(1)).lt(1e-9)) fails.push("PU2.2：I1D 应按 AM 反推（原价格^20、无 costpcs 加倍）的 2%");
+  if (!idAdd.sub(idWant).abs().div(idWant.max(1)).lt(1e-9)) fails.push("PU2.2：I1D 应按 AM 反推（原价格^20、无 costPcs 加倍）的 2%");
   if (!sandbox.ADI_effPcs("inf", 21).sub(idEffBase.add(idAdd.div(pu2Nerf))).abs().lt(1e-9)) fails.push("PU2.2：I1D effPcs 应加上反推值（经 Nerf2.1）");
   p.points = new Decimal("1e7000");
   const tdEffBase = sandbox.ADI_effPcs("e", 11);
   const tdAdd = sandbox.ADI_pu32TdExtraPcs(1);
   const tdWant = sandbox.ADI_curveRealPcs(p.points, (q) => sandbox.ADI_tdRawCostAt(1, q).pow(5000), new Decimal(1)).times(0.02);
-  if (!tdAdd.sub(tdWant).abs().div(tdWant.max(1)).lt(1e-9)) fails.push("PU2.2：T1D 应按 AM 反推（原价格^5000、无 costpcs 加倍）的 2%");
+  if (!tdAdd.sub(tdWant).abs().div(tdWant.max(1)).lt(1e-9)) fails.push("PU2.2：T1D 应按 AM 反推（原价格^5000、无 costPcs 加倍）的 2%");
   if (!sandbox.ADI_effPcs("e", 11).sub(tdEffBase.add(tdAdd.div(pu2Nerf))).abs().lt(1e-9)) fails.push("PU2.2：T1D effPcs 应加上反推值（经 Nerf2.1）");
   p.pu.upgrades = [11, 12];
   p.rep.points = pu2RepSnap; p.points = pu2AmSnap; p.inf.points = pu2IpSnap;
@@ -1253,7 +1253,7 @@ if (gameLayers.length === 0) {
     fails.push("ID1 产 power 应为 4×Rep 因子，实为 " + sandbox.ADI_infPower().toString());
   }
 
-  // ⑰ 复制品 Rep（数值照旧版 v0.1.20；新版口径 effPcs = pricePcs = pcs）
+  // ⑰ 复制品 Rep（数值照旧版 v0.1.20；新版口径 effPcs = costPcs = pcs）
   p.rep.points = new Decimal(1);
   p.rep.timer = 0;
   p.rep.buyables[11] = new Decimal(0);
@@ -1385,11 +1385,11 @@ if (gameLayers.length === 0) {
   const ipWith14_0 = sandbox.ADI_infGain();
   p.inf.buyables[14] = new Decimal(1);
   const ipb14Nerf = new Decimal(1).add(p.ng.points.times(0.025));   // NG2 的 Nerf2.1
-  const ipb14PricePcs = new Decimal(1).times(ipb14Nerf);   // Nerf2.1：costPcs ×1.05
+  const ipb14CostPcs = new Decimal(1).times(ipb14Nerf);   // Nerf2.1：costPcs ×1.05
   const ipb14Want = new Decimal(3).pow(new Decimal(0.5).div(ipb14Nerf));
   if (!sandbox.ADI_ipb14Effect().sub(ipb14Want).abs().div(ipb14Want).lt(1e-9)) fails.push("IPB1.4 一级效果应为 lg(1000)^(0.5×effPcs)");
-  const ipb14CostWant = new Decimal("1e110").times(new Decimal("1e5").pow(ipb14PricePcs))
-    .times(new Decimal(4).pow(ipb14PricePcs.pow(1.25)));
+  const ipb14CostWant = new Decimal("1e110").times(new Decimal("1e5").pow(ipb14CostPcs))
+    .times(new Decimal(4).pow(ipb14CostPcs.pow(1.25)));
   if (!sandbox.ADI_ipb14Cost().sub(ipb14CostWant).abs().div(ipb14CostWant).lt(1e-9)) fails.push("IPB1.4 pcs=1 价格不符");
   if (!sandbox.ADI_infGain().sub(ipWith14_0.times(sandbox.ADI_ipb14Effect().div(ipb14Eff0))).abs().div(ipWith14_0).lt(1e-9)) fails.push("IPB1.4 应乘进 IP gain");
   p.cc.activeChallenge = 22;
@@ -1558,7 +1558,7 @@ if (gameLayers.length === 0) {
 
   // C5C：价格 costPcs ×1.25（A1D pcs=4 → 5）
   p.ch.activeChallenge = 22;
-  if (Math.abs(sandbox.ADI_pricePcs("a", 11).toNumber() - 5) > 1e-9) fails.push("C5C：costPcs 应 4×1.25=5");
+  if (Math.abs(sandbox.ADI_costPcs("a", 11).toNumber() - 5) > 1e-9) fails.push("C5C：costPcs 应 4×1.25=5");
   p.ch.activeChallenge = null;
 
   // C10C：DB 效果失效，AD 价格 ÷ DBMult^2
@@ -1825,11 +1825,11 @@ if (gameLayers.length === 0) {
   p.ic.challenges[21] = 0;
 
   // IC5C：仅 DB/TB/G 价格 pcs ×1.5（AD/Ts 不再吃）；IC5B：DB/TB/G 效果 pcs ×1.05
-  const ic5PcsBase = { 11: sandbox.ADI_pricePcs("a", 11).toNumber(), 31: sandbox.ADI_pricePcs("a", 31).toNumber(),
-    32: sandbox.ADI_pricePcs("a", 32).toNumber(), 33: sandbox.ADI_pricePcs("a", 33).toNumber(), 34: sandbox.ADI_pricePcs("a", 34).toNumber() };
+  const ic5PcsBase = { 11: sandbox.ADI_costPcs("a", 11).toNumber(), 31: sandbox.ADI_costPcs("a", 31).toNumber(),
+    32: sandbox.ADI_costPcs("a", 32).toNumber(), 33: sandbox.ADI_costPcs("a", 33).toNumber(), 34: sandbox.ADI_costPcs("a", 34).toNumber() };
   p.ic.activeChallenge = 22;
-  for (const id of [11, 31]) if (Math.abs(sandbox.ADI_pricePcs("a", id).toNumber() / ic5PcsBase[id] - 1) > 1e-9) fails.push("IC5C：AD/Ts 价格 pcs 不该 ×1.5（id" + id + "）");
-  for (const id of [32, 33, 34]) if (Math.abs(sandbox.ADI_pricePcs("a", id).toNumber() / ic5PcsBase[id] - 1.5) > 1e-9) fails.push("IC5C：DB/TB/G 价格 pcs 应 ×1.5（id" + id + "）");
+  for (const id of [11, 31]) if (Math.abs(sandbox.ADI_costPcs("a", id).toNumber() / ic5PcsBase[id] - 1) > 1e-9) fails.push("IC5C：AD/Ts 价格 pcs 不该 ×1.5（id" + id + "）");
+  for (const id of [32, 33, 34]) if (Math.abs(sandbox.ADI_costPcs("a", id).toNumber() / ic5PcsBase[id] - 1.5) > 1e-9) fails.push("IC5C：DB/TB/G 价格 pcs 应 ×1.5（id" + id + "）");
   p.ic.activeChallenge = null;
   const ic5EffBase = sandbox.ADI_effPcs("a", 32).toNumber();
   p.ic.challenges[22] = 1;

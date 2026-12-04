@@ -25,7 +25,7 @@ function ADI_cc5RepAmt() { return ADI_cc(5) ? ADI_repAmt().pow(0.2) : ADI_repAmt
 
 // 价格（花 IP）：指数按三段式构造，有底数的幂全归乘除步
 function ADI_repCost(id) {
-	const repPcs = ADI_pricePcs("rep", id)
+	const repPcs = ADI_costPcs("rep", id)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
@@ -106,7 +106,7 @@ function ADI_repTick(diff) {
 	if (guard >= 1000) player.rep.timer = 0
 }
 
-// 买复制品升级：花 IP → pcs +1（口径 effPcs = pricePcs = pcs）
+// 买复制品升级：花 IP → pcs +1（口径 effPcs = costPcs = pcs）
 function ADI_buyRep(id) {
 	if (id !== ADI_REP_INTERVAL_ID && id !== ADI_REP_POWER_ID) return false
 	const cost = ADI_repCost(id)

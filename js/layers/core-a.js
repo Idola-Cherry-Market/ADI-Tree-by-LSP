@@ -10,8 +10,8 @@
 // 已定：
 //   · A1D 生产反物质；A2D→A1D … A8D→A7D（每个维度只生产前一个）
 //   · 8 个维度的产量都 × 计数频率（Tkspd）
-//   · 价格：A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs / 5)^2)
-//     其中 costpcs = 价格购买数（pricePcs，就是 ADI_pricePcs("a", 该维度按钮 id)）
+//   · 价格：A[n]Dcost = Startcost × Basecost^costPcs × Basescale^((costPcs / 5)^2)
+//     其中 costPcs = 价格购买数（costPcs，就是 ADI_costPcs("a", 该维度按钮 id)）
 //   · 每个维度的每一项都单独设常量 + 单独的价格函数，不共用参数表
 // ----
 
@@ -82,8 +82,8 @@ function ADI_ch10CostDiv(n) {
 // ---- Continuum（QoL 开关 player.adiContinuumOn）----
 // 只作用于 A1D–A8D / Tickspeed 的「效果购买数」；价格与真实购买数仍走整数 pcs。
 // 价格曲线 cost(q) 在 log10 空间是 a·q² + b·q + c，现场用 cost(0/1/2) 拟合三个系数，
-// 不复制任何价格常量（避免公式数值与价格函数脱钩）。q 是 pricePcs 口径，
-// 除以 ADI_pricePcs(...,1) 还原真实 pcs；效果侧取 max(已购, continuum)，保证开启只会变强。
+// 不复制任何价格常量（避免公式数值与价格函数脱钩）。q 是 costPcs 口径，
+// 除以 ADI_costPcs(...,1) 还原真实 pcs；效果侧取 max(已购, continuum)，保证开启只会变强。
 function ADI_continuumOn() {
 	return player && player.adiContinuumOn === true
 }
@@ -141,16 +141,16 @@ function ADI_continuumRealPcs(layer, id) {
 	if (!isTs && !isDim) return new Decimal(0)
 	const dim = isDim ? (id <= 14 ? id - 10 : id - 16) : 0
 	const costAt = (q) => isTs ? ADI_tsCost(q) : ADI_dimCost(dim, q)
-	return ADI_curveCached("cont:" + layer + ":" + id, player.points, costAt, ADI_pricePcs(layer, id, 1))
+	return ADI_curveCached("cont:" + layer + ":" + id, player.points, costAt, ADI_costPcs(layer, id, 1))
 }
 
 // CC1 奖励：用「前一种维度数量」按 AM 同一套价格公式反解额外 effPcs；
-// 此方式 costpcs×5（价格曲线入参 q 乘 5，等效更贵）。A1D 的前一种取 A0D。
+// 此方式 costPcs×5（价格曲线入参 q 乘 5，等效更贵）。A1D 的前一种取 A0D。
 function ADI_cc1PrevDimPcs(i) {
 	if (!ADI_ccDone(1)) return new Decimal(0)
 	const currency = i === 1 ? ADI_a0Amt() : ADI_dimAmt(i - 1)
 	const id = ADI_dimBuyableId(i)
-	return ADI_curveCached("cc1:" + i, currency, (q) => ADI_dimCost(i, new Decimal(q).times(5)), ADI_pricePcs("a", id, 1))
+	return ADI_curveCached("cc1:" + i, currency, (q) => ADI_dimCost(i, new Decimal(q).times(5)), ADI_costPcs("a", id, 1))
 }
 
 // ---------------- A1D ----------------
@@ -159,9 +159,9 @@ const ADI_A1D_Startcost = new Decimal(10)
 const ADI_A1D_Basecost = new Decimal("1e2")
 const ADI_A1D_Basescale = new Decimal(3)
 
-// A1Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs/7)^2)
+// A1Dcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 function ADI_A1Dcost(rawPcs) {
-	const a1CostPcs = ADI_pricePcs("a", 11, rawPcs)
+	const a1CostPcs = ADI_costPcs("a", 11, rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A1D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -215,7 +215,7 @@ const ADI_A2D_Basecost = new Decimal("1e3")
 const ADI_A2D_Basescale = new Decimal(4)
 
 function ADI_A2Dcost(rawPcs) {
-	const a2CostPcs = ADI_pricePcs("a", 12, rawPcs)
+	const a2CostPcs = ADI_costPcs("a", 12, rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A2D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -269,7 +269,7 @@ const ADI_A3D_Basecost = new Decimal("1e4")
 const ADI_A3D_Basescale = new Decimal(6)
 
 function ADI_A3Dcost(rawPcs) {
-	const a3CostPcs = ADI_pricePcs("a", 13, rawPcs)
+	const a3CostPcs = ADI_costPcs("a", 13, rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A3D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -323,7 +323,7 @@ const ADI_A4D_Basecost = new Decimal("1e6")
 const ADI_A4D_Basescale = new Decimal(9)
 
 function ADI_A4Dcost(rawPcs) {
-	const a4CostPcs = ADI_pricePcs("a", 14, rawPcs)
+	const a4CostPcs = ADI_costPcs("a", 14, rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A4D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -377,7 +377,7 @@ const ADI_A5D_Basecost = new Decimal("1e9")
 const ADI_A5D_Basescale = new Decimal(13)
 
 function ADI_A5Dcost(rawPcs) {
-	const a5CostPcs = ADI_pricePcs("a", 21, rawPcs)
+	const a5CostPcs = ADI_costPcs("a", 21, rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A5D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -431,7 +431,7 @@ const ADI_A6D_Basecost = new Decimal("1e12")
 const ADI_A6D_Basescale = new Decimal(18)
 
 function ADI_A6Dcost(rawPcs) {
-	const a6CostPcs = ADI_pricePcs("a", 22, rawPcs)
+	const a6CostPcs = ADI_costPcs("a", 22, rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A6D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -485,7 +485,7 @@ const ADI_A7D_Basecost = new Decimal("1e15")
 const ADI_A7D_Basescale = new Decimal(24)
 
 function ADI_A7Dcost(rawPcs) {
-	const a7CostPcs = ADI_pricePcs("a", 23, rawPcs)
+	const a7CostPcs = ADI_costPcs("a", 23, rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A7D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -539,7 +539,7 @@ const ADI_A8D_Basecost = new Decimal("1e20")
 const ADI_A8D_Basescale = new Decimal(31)
 
 function ADI_A8Dcost(rawPcs) {
-	const a8CostPcs = ADI_pricePcs("a", 24, rawPcs)
+	const a8CostPcs = ADI_costPcs("a", 24, rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A8D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
@@ -677,9 +677,9 @@ function ADI_tsMult() {
 	return v
 }
 
-// Tkspd 价格 = Startcost × Basecost^costpcs × Basescale^((costpcs/7)^2)
+// Tkspd 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 function ADI_tsCost(rawPcs) {
-	const tsCostPcs = ADI_pricePcs("a", 31, rawPcs)
+	const tsCostPcs = ADI_costPcs("a", 31, rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_Tkspd_Startcost))
@@ -717,7 +717,7 @@ function ADI_buyTs() {
 // 免费模式二分跳级：找「按当前反物质能买得起的最高购买数」，一次设置到位。
 // 价格随 pcs 单调上升（底数 >1），二分 O(log pcs)，替代逐次循环 2000 次——免费购买 + 自动 DB
 // 每 0.05s 重置维度后要重新买满，逐次循环是掉帧主因。
-// 口径：costAt(n) = 买「第 n+1 个」的价格（costpcs=n）。买得起第 n+1 个 ⟺ costAt(n) ≤ AM。
+// 口径：costAt(n) = 买「第 n+1 个」的价格（costPcs=n）。买得起第 n+1 个 ⟺ costAt(n) ≤ AM。
 //   所以目标 pcs = 最大满足 costAt(n) ≤ AM 的 n 再加 1（买到第 n+1 个）。
 // 前置必须用 ADI_canBuyDim/Ts 保证 AM ≥ 首价（历史 bug：AM=0 时二分仍买入）。
 const ADI_FREE_MAX_BOUND = 1e6
@@ -743,7 +743,7 @@ function ADI_freeMaxPcs(costAt, curPcs) {
 }
 
 // 按钮「价格」一行：免费与非免费都与实际购买同源 —— ADI_dimCost(i) / ADI_tsCost() 本身
-// 就是「买下一级」的价格（pricePcs = 当前 pcs，buyOnce 用同一个值扣费/判定）。
+// 就是「买下一级」的价格（costPcs = 当前 pcs，buyOnce 用同一个值扣费/判定）。
 // 注意不要再 +1：曾按「当前 pcs + 1」显示，比实际购买价格贵一级，造成显示与实际不符。免费模式不扣费，价格仅作参考。
 function ADI_displayDimCost(i) {
 	return ADI_dimCost(i)
@@ -1022,8 +1022,8 @@ function ADI_doSacrifice() {
 //   · 收益：DBMult = MultpP^effpcs（DB 的有效购买数）
 //   · 生效：ADMult × DBMult（8 个维度的倍率全部乘上，见各 ADI_A<n>Dmult）
 //   · 花费：**A8D**（不是反物质）。数量 ≥ DBcost 才能买
-//   · 价格：DBcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
-//       线性项与平方项都用**价格购买数**（pricePcs）；Scalebase 0.1
+//   · 价格：DBcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
+//       线性项与平方项都用**价格购买数**（costPcs）；Scalebase 0.1
 // ----
 
 const ADI_DB_BUYABLE_ID = 32          // 购买项 id（与 Tkspd 的 31 同一行）
@@ -1032,9 +1032,9 @@ const ADI_DB_Startcost = new Decimal(2)
 const ADI_DB_Basecost = new Decimal(1.25)
 const ADI_DB_Scalebase = new Decimal(0.2)
 
-// DBcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
+// DBcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
 function ADI_dbCost() {
-	const dbCostPcs = ADI_pricePcs("a", ADI_DB_BUYABLE_ID)
+	const dbCostPcs = ADI_costPcs("a", ADI_DB_BUYABLE_ID)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_DB_Startcost.add(ADI_DB_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
@@ -1161,9 +1161,9 @@ function ADI_buyDB() {
 //       反物质：归 0（由 ADI_antiStall 补回能买 1 个 A1D 的钱，不会死锁）
 //   · 保留：星系自己的购买次数、反物质
 //   · 花费：**A8D**（与 DB 同）；A8D 数量 ≥ Gcost 才能买
-//   · 价格：Gcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
-//       4.1 + 4.5 × costpcs + (0.8 × costpcs)^2  (Startcost 4.1 / Basecost 4.5 / Scalebase 0.8)
-//       两项都用**价格购买数**（与 DB 同口径；当前 pricePcs = pcs，数值无差别）
+//   · 价格：Gcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
+//       4.1 + 4.5 × costPcs + (0.8 × costPcs)^2  (Startcost 4.1 / Basecost 4.5 / Scalebase 0.8)
+//       两项都用**价格购买数**（与 DB 同口径；当前 costPcs = pcs，数值无差别）
 //   · 效果（没有 MultpP）：
 //       Geffect1 = 0.015 × (1 + G)^1.5
 //       Geffect2 = 1.01^G
@@ -1184,9 +1184,9 @@ function ADI_gPcs() {
 	return ADI_effPcs("a", ADI_G_BUYABLE_ID)
 }
 
-// Gcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
+// Gcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
 function ADI_gCost() {
-	const gCostPcs = ADI_pricePcs("a", ADI_G_BUYABLE_ID)
+	const gCostPcs = ADI_costPcs("a", ADI_G_BUYABLE_ID)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_G_Startcost.add(ADI_G_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
@@ -1279,7 +1279,7 @@ function ADI_buyG() {
 //
 //   · 解锁：达成「1 NG 点」里程碑后才出现（ADI_ngMilestone1()）
 //   · 花费：**A8D**（数量 ≥ TBcost），与 DB / 星系同一套重置价格公式
-//       TBcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
+//       TBcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
 //       Startcost 3 / Basecost 2 / Scalebase 0.4
 //   · 重置范围：**DB 及 DB 之前的一切** —— 维度（购买次数 + 生产累积）、Tkspd、DS、DB 次数、反物质归 0；
 //       保留 TB 自己、星系、献祭次数。→ 层级顺序：DS < DB < TB < 星系
@@ -1315,9 +1315,9 @@ function ADI_tbEffPcs() {
 	return ADI_effPcs("a", ADI_TB_BUYABLE_ID)
 }
 
-// TBcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
+// TBcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
 function ADI_tbCost() {
-	const tbCostPcs = ADI_pricePcs("a", ADI_TB_BUYABLE_ID)
+	const tbCostPcs = ADI_costPcs("a", ADI_TB_BUYABLE_ID)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_TB_Startcost.add(ADI_TB_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95

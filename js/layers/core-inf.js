@@ -84,7 +84,7 @@ function ADI_doInfReset() {
 // ----
 // 无限维度 / Infinity Dimensions / ID1–ID8
 //   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 见 GAME-MECHANICS.md。
-//   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+//   · 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 //   · 效果 = MultpP^effPcs × (lg(10+Rep))^3（Rep 因子）
 //       IC1B：×log10(Tickspeed 效果)；IC6C：Rep 因子改为除数
 //   · 产量 = amt × IDMult（不吃 Tickspeed）
@@ -99,9 +99,9 @@ const ADI_ID1_Startcost = new Decimal("1e8")
 const ADI_ID1_Basecost = new Decimal("1e3")
 const ADI_ID1_Basescale = new Decimal(4)
 
-// ID1cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+// ID1cost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 function ADI_ID1cost() {
-	const id1CostPcs = ADI_pricePcs("inf", 21)
+	const id1CostPcs = ADI_costPcs("inf", 21)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID1_Startcost))
@@ -135,9 +135,9 @@ const ADI_ID2_Startcost = new Decimal("1e11")
 const ADI_ID2_Basecost = new Decimal("2e4")
 const ADI_ID2_Basescale = new Decimal(10)
 
-// ID2cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+// ID2cost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 function ADI_ID2cost() {
-	const id2CostPcs = ADI_pricePcs("inf", 22)
+	const id2CostPcs = ADI_costPcs("inf", 22)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID2_Startcost))
@@ -171,9 +171,9 @@ const ADI_ID3_Startcost = new Decimal("1e16")
 const ADI_ID3_Basecost = new Decimal("1e6")
 const ADI_ID3_Basescale = new Decimal(30)
 
-// ID3cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+// ID3cost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 function ADI_ID3cost() {
-	const id3CostPcs = ADI_pricePcs("inf", 23)
+	const id3CostPcs = ADI_costPcs("inf", 23)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID3_Startcost))
@@ -207,9 +207,9 @@ const ADI_ID4_Startcost = new Decimal("1e25")
 const ADI_ID4_Basecost = new Decimal("1e8")
 const ADI_ID4_Basescale = new Decimal(100)
 
-// ID4cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+// ID4cost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 function ADI_ID4cost() {
-	const id4CostPcs = ADI_pricePcs("inf", 24)
+	const id4CostPcs = ADI_costPcs("inf", 24)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID4_Startcost))
@@ -243,9 +243,9 @@ const ADI_ID5_Startcost = new Decimal("1e40")
 const ADI_ID5_Basecost = new Decimal("3e12")
 const ADI_ID5_Basescale = new Decimal(400)
 
-// ID5cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+// ID5cost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 function ADI_ID5cost() {
-	const id5CostPcs = ADI_pricePcs("inf", 25)
+	const id5CostPcs = ADI_costPcs("inf", 25)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID5_Startcost))
@@ -279,9 +279,9 @@ const ADI_ID6_Startcost = new Decimal("1e100")
 const ADI_ID6_Basecost = new Decimal("1e16")
 const ADI_ID6_Basescale = new Decimal("2.5e3")
 
-// ID6cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+// ID6cost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 function ADI_ID6cost() {
-	const id6CostPcs = ADI_pricePcs("inf", 26)
+	const id6CostPcs = ADI_costPcs("inf", 26)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID6_Startcost))
@@ -315,9 +315,9 @@ const ADI_ID7_Startcost = new Decimal("1e150")
 const ADI_ID7_Basecost = new Decimal("1e24")
 const ADI_ID7_Basescale = new Decimal("4e4")
 
-// ID7cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+// ID7cost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 function ADI_ID7cost() {
-	const id7CostPcs = ADI_pricePcs("inf", 27)
+	const id7CostPcs = ADI_costPcs("inf", 27)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID7_Startcost))
@@ -351,9 +351,9 @@ const ADI_ID8_Startcost = new Decimal("1e240")
 const ADI_ID8_Basecost = new Decimal("1e30")
 const ADI_ID8_Basescale = new Decimal("1e6")
 
-// ID8cost = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+// ID8cost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 function ADI_ID8cost() {
-	const id8CostPcs = ADI_pricePcs("inf", 28)
+	const id8CostPcs = ADI_costPcs("inf", 28)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID8_Startcost))
@@ -422,14 +422,14 @@ function ADI_idCost(i) {
 	return new Decimal(Infinity)
 }
 
-// PU2.2 用：ID1–ID3 原价格公式在给定 q 处的值（q 走 ADI_pricePcs 的同一套变换）
+// PU2.2 用：ID1–ID3 原价格公式在给定 q 处的值（q 走 ADI_costPcs 的同一套变换）
 function ADI_idRawCostAt(i, q) {
 	const info = i === 1
 		? { start: ADI_ID1_Startcost, base: ADI_ID1_Basecost, scale: ADI_ID1_Basescale }
 		: i === 2
 			? { start: ADI_ID2_Startcost, base: ADI_ID2_Basecost, scale: ADI_ID2_Basescale }
 			: { start: ADI_ID3_Startcost, base: ADI_ID3_Basecost, scale: ADI_ID3_Basescale }
-	const costPcs = ADI_pricePcs("inf", 20 + i, q)
+	const costPcs = ADI_costPcs("inf", 20 + i, q)
 	return ADI_nerf22Start(info.start)
 		.times(ADI_nerf22Base(ADI_cc5IdBase(info.base)).pow(costPcs))
 		.times(info.scale.pow(costPcs.div(7).pow(2)))
@@ -519,7 +519,7 @@ function ADI_buyId(i) {
 // ----
 // 无限升级 / Infinity Buyable / IPB1.1–1.3
 //   · 花 IP 购买，buyable id 11 / 12 / 13（inf 层已无 clickable，重置按钮走原生 prestige-button）
-//   · 四类口径：pricePcs = ADI_pricePcs("inf", id)；effPcs = ADI_effPcs("inf", id)
+//   · 四类口径：costPcs = ADI_costPcs("inf", id)；effPcs = ADI_effPcs("inf", id)
 //   · IPB1.1：DBMult 的**底数** × (1 + 0.2 × effPcs^0.75)
 //   · IPB1.2：ADMult 的**底数** × (1 + 0.15 × effPcs)
 //   · IPB1.3：IP gain × 2^effPcs
@@ -558,7 +558,7 @@ function ADI_ipb11Effect() {
 
 // IPB1.1 价格 = 6^(1 + costPcs)
 function ADI_ipb11Cost() {
-	const ipb11CostPcs = ADI_pricePcs("inf", ADI_IPB11_ID)
+	const ipb11CostPcs = ADI_costPcs("inf", ADI_IPB11_ID)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
@@ -589,7 +589,7 @@ function ADI_ipb12Effect() {
 
 // IPB1.2 价格 = 10^(costPcs^2)
 function ADI_ipb12Cost() {
-	const ipb12CostPcs = ADI_pricePcs("inf", ADI_IPB12_ID)
+	const ipb12CostPcs = ADI_costPcs("inf", ADI_IPB12_ID)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
@@ -619,7 +619,7 @@ function ADI_ipb13Effect() {
 
 // IPB1.3 价格 = 16^(costPcs^1.1)
 function ADI_ipb13Cost() {
-	const ipb13CostPcs = ADI_pricePcs("inf", ADI_IPB13_ID)
+	const ipb13CostPcs = ADI_costPcs("inf", ADI_IPB13_ID)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
@@ -651,7 +651,7 @@ function ADI_ipb14Effect() {
 
 // IPB1.4 价格 = 1e110 × (1e5)^costPcs × 4^(costPcs^1.25)
 function ADI_ipb14Cost() {
-	const ipb14CostPcs = ADI_pricePcs("inf", ADI_IPB14_ID)
+	const ipb14CostPcs = ADI_costPcs("inf", ADI_IPB14_ID)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
@@ -666,7 +666,7 @@ function ADI_ipb14Cost() {
 	return v
 }
 
-// 买一个 IPB：花 IP → 价格次数 +1（只改 buyable；effPcs = pricePcs = pcs，无需额外字段）
+// 买一个 IPB：花 IP → 价格次数 +1（只改 buyable；effPcs = costPcs = pcs，无需额外字段）
 function ADI_buyIpb(n) {
 	let cost
 	if (n === 1) cost = ADI_ipb11Cost()

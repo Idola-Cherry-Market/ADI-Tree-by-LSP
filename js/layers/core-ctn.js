@@ -12,7 +12,7 @@
  *       CD3 自然对数 e  → exponent   multpP e    / start 5000 / base 25000 / scale 36
  *       CD4 圆周率 π    → circle     multpP π    / start 1e7 / base 1e7 / scale 100
  *   · 价格 / 效果 / 产量照 AD 标准口径（YG 确认）：
- *       价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+ *       价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
  *       效果 = MultpP^effPcs
  *       产量 = amt × 效果；amt = effPcs（独立维度无链式输入），每 tick 产出对应资源。
  *   · 重置链（YG 2026-12-01 定）：AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I。
@@ -132,10 +132,10 @@ const ADI_CD_INFO = [
 
 function ADI_cdBuyableId(i) { return ADI_CD_BUYABLE_BASE + i - 1 }
 
-// CD 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
+// CD 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
 function ADI_cdCost(i) {
 	const info = ADI_CD_INFO[i - 1]
-	const costPcs = ADI_pricePcs("ctn", ADI_cdBuyableId(i))
+	const costPcs = ADI_costPcs("ctn", ADI_cdBuyableId(i))
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(info.start))
@@ -227,7 +227,7 @@ function ADI_cuHas(i, j) { return hasUpgrade("ctn", ADI_cuId(i, j)) }
 
 // CBuyable 的有效购买数 / 价格购买数
 function ADI_cbEffPcs(i) { return ADI_effPcs("ctn", ADI_cBuyId(i)) }
-function ADI_cbCostPcs(i) { return ADI_pricePcs("ctn", ADI_cBuyId(i)) }
+function ADI_cbCostPcs(i) { return ADI_costPcs("ctn", ADI_cBuyId(i)) }
 // CU1.2 口径的有效购买数总和 = 5 个 CBuyable effPcs + 4 个 CD effPcs
 function ADI_cbEffPcsSum() {
 	let sum = new Decimal(0)
@@ -271,7 +271,7 @@ function ADI_cb41CdMult() {
 // CtnB5.1：IP gain ×circle^(0.25×effPcs^0.5)（circle = CD4）
 function ADI_cb51IpGainMult() { return ADI_cdRes(4).pow(ADI_cbEffPcs(5).pow(0.5).times(0.25)) }
 
-// ---- 5 个 CBuyable 的价格（一律用 costpcs = 价格购买数）----
+// ---- 5 个 CBuyable 的价格（一律用 costPcs = 价格购买数）----
 function ADI_cbCost(i) {
 	const cp = ADI_cbCostPcs(i)
 	switch (i) {

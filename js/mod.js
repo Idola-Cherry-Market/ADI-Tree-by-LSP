@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.79",
+	num: "0.2.80",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.80</h3><br>
+	价格购买数口径统一改名：pricePcs → costPcs（含 ADI_costPcs 函数、局部变量、文档与说明页）；数值不变。<br>
+	<br>
 	<h3>v0.2.79</h3><br>
 	新增 CONTENT-TEMPLATES.md：新层级/维度/Buyable/升级/挑战 5 类填空模板，只填内容不需概括。<br>
 	<br>
@@ -144,7 +147,7 @@ let changelog = `<h1>更新日志</h1><br>
 	补 CC2B 回归断言：DB 不重置 AM/DSMult/维度购买数与生产累积
 	<br>
 	<h3>v0.2.41</h3><br>
-	CtnB4.1 价格改 1e4^costpcs×343^(costpcs^1.5)；CtnB5.1 价格第二项指数 2→1.5
+	CtnB4.1 价格改 1e4^costPcs×343^(costPcs^1.5)；CtnB5.1 价格第二项指数 2→1.5
 	<br>
 	<h3>v0.2.38</h3><br>
 	C8B 改为每次献祭都生效（倍数并入 ADI_dsMultGain，canSacrifice 同口径）
@@ -168,7 +171,7 @@ let changelog = `<h1>更新日志</h1><br>
 	ER 主页加横向滚动条；TD1–TD8 填 Start/Base/Scale/MultpP；新增 EU1.1–2.3 与 EBuyable1.1–1.3
 	<br>
 	<h3>v0.2.31</h3><br>
-	CtnB3.1 改 0.003/125^(pricePcs^1.25)；TD 扩至 8 个并链式生产；TR 更名 ER 严格 6×6 + 滚动条；时间定理更名永恒定理 ET；ER 主页加 4 个 ET 购买项（AM/IP/CP/EP）
+	CtnB3.1 改 0.003/125^(costPcs^1.25)；TD 扩至 8 个并链式生产；TR 更名 ER 严格 6×6 + 滚动条；时间定理更名永恒定理 ET；ER 主页加 4 个 ET 购买项（AM/IP/CP/EP）
 	<br>
 	<h3>v0.2.30</h3><br>
 	连续层说明页补全 CtnB1.1–5.1 / CD1–CD4 / CU 的效果与价格
@@ -287,7 +290,7 @@ let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.1.101</h3><br>
 	- 其余 8 个说明页（Stat / Auto / NG / PU / C / I / Rep / IC）统一改为 AM 层的紧凑清单格式，按代码补全此前缺的项（IPB1.3、Rep 因子、IC6/IC7 分支、C13C 的 c3Penalty 公式等），并修正三处过时文案（NG 保留层含 auto、Rep 页 IC6/IC7 已接入、C8B 用 A8D 数量非有效数量）。纯文案改动，不改数值。<br>
 	<h3>v0.1.100</h3><br>
-	- AM 层「说明」页重写为紧凑公式清单格式（口径 → effpcs/costpcs/amt → 倍率 → 价格 → DB/TB/G → Ts → A0D → 产量），按代码补全此前缺的 IU / IC / IPB / Power / C9B·C11B·C13C 等修正项，并修正草稿三处笔误（DSMult 用 log10(A1D数量)、G 无 IC8C、DB/TB/G 价格用 costpcs）。纯文案改动，不改数值。<br>
+	- AM 层「说明」页重写为紧凑公式清单格式（口径 → effpcs/costPcs/amt → 倍率 → 价格 → DB/TB/G → Ts → A0D → 产量），按代码补全此前缺的 IU / IC / IPB / Power / C9B·C11B·C13C 等修正项，并修正草稿三处笔误（DSMult 用 log10(A1D数量)、G 无 IC8C、DB/TB/G 价格用 costPcs）。纯文案改动，不改数值。<br>
 	<h3>v0.1.99</h3><br>
 	- IU3.1 改为「Tkspd 有效数量 +8×星系有效数量」（原价格 ÷log10(100+AM)^2），价格改为 1e270 IP（原 9961）。加项在 C9C/IC3C 之前并入 Ts 有效数量。<br>
 	<h3>v0.1.98</h3><br>
@@ -423,7 +426,7 @@ let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.1.36</h3><br>
 	- 无限维度 ID1–ID8 实装：数值照旧版 v0.1.20（multpP 15..50、start/base/scale 逐维给定）。<br>
 	
-		- 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/5)^1.7)；效果 = IDMult = MultpP^effPcs；产量 = amt × IDMult（不吃 Tickspeed）。<br>
+		- 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/5)^1.7)；效果 = IDMult = MultpP^effPcs；产量 = amt × IDMult（不吃 Tickspeed）。<br>
 	
 		- 链式生产 ID8→…→ID1→Infinity Power；AD 倍率 × max(1,power)^4；无限重置时等级保留、数量回到价格次数、power 清零。<br>
 	
@@ -439,7 +442,7 @@ let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.1.28</h3><br>
 	- 新增 <b>TB（Tickspeed Boost / 计数频率强化）</b>：花 A8D 购买，按钮排在 DB 与星系之间。<br>
 	
-		- 解锁条件：<b>1 NG 点里程碑</b>；价格 = 2 + 2×costpcs + (1 + 0.1×costpcs)^2。<br>
+		- 解锁条件：<b>1 NG 点里程碑</b>；价格 = 2 + 2×costPcs + (1 + 0.1×costPcs)^2。<br>
 	
 		- 重置 <b>DB 及 DB 之前</b>的一切（维度 / Tkspd / DS / DB / 反物质），保留 TB 与星系；<b>星系会重置 TB</b>。<br>
 	
@@ -503,13 +506,13 @@ let changelog = `<h1>更新日志</h1><br>
 	
 		- Tkspd 效果由 1.13^effpcs 改为 Tkspd_upg_effect^effpcs（G=0 时数值不变）。<br>
 	<h3>v0.1.14</h3><br>
-	- DB 改为花费 A8D（不是反物质），线性项与平方项统一用价格购买数 costpcs。<br>
+	- DB 改为花费 A8D（不是反物质），线性项与平方项统一用价格购买数 costPcs。<br>
 	
 		- 新增保底：没有 A1D 又买不起 A1D 时，自动把反物质补到 1 个 A1D 的价格。<br>
 	<h3>v0.1.13</h3><br>
 	- 新机制：维度提升 DB —— 重置所有维度/Tkspd/反物质（反物质回 10），DBMult = 2.5^effpcs 乘在所有维度倍率上。<br>
 	
-		- DBcost = 1 + 1.2×costpcs + (1 + 0.05×pcs)^2；DB 次数保留、DSMult 保留。<br>
+		- DBcost = 1 + 1.2×costPcs + (1 + 0.05×pcs)^2；DB 次数保留、DSMult 保留。<br>
 	<h3>v0.1.12</h3><br>
 	- 维度献祭改为只清 A1D–A7D 的生产累积，购买次数保留（价格不回落，数量降到有效购买数）。<br>
 	
@@ -523,9 +526,9 @@ let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.1.9</h3><br>
 	- 维度倍率 ADMult = MultpP^effpcs；产量 = 数量 × ADMult × Tkspd。<br>
 	
-		- 计数频率实装：MultpP 1.13 / 价格 1 × 20^costpcs × 2.5^((costpcs÷5)^1.7)，效果 1.13^effpcs。<br>
+		- 计数频率实装：MultpP 1.13 / 价格 1 × 20^costPcs × 2.5^((costPcs÷5)^1.7)，效果 1.13^effpcs。<br>
 	<h3>v0.1.8</h3><br>
-	- 维度价格实装：A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs ÷ 5)^1.7)。<br>
+	- 维度价格实装：A[n]Dcost = Startcost × Basecost^costPcs × Basescale^((costPcs ÷ 5)^1.7)。<br>
 	
 		- 每维的 MultpP / Startcost / Basecost / Basescale 与价格函数各自单列（A1D–A8D 共 8 组），不共用参数表。<br>
 	<h3>v0.1.7</h3><br>
@@ -535,9 +538,9 @@ let changelog = `<h1>更新日志</h1><br>
 	
 		- 价格与 Tkspd 效果数值待定：未给时按钮禁用、显示「待定」。<br>
 	<h3>v0.1.3</h3><br>
-	- 四类数量定口径：购买次数（pcs）/ 有效购买数（effPcs）/ 价格购买数（pricePcs）/ 数量（amt）。<br>
+	- 四类数量定口径：购买次数（pcs）/ 有效购买数（effPcs）/ 价格购买数（costPcs）/ 数量（amt）。<br>
 	
-		- 价格只读 pricePcs、效果只读 effPcs、生产只读 amt。<br>
+		- 价格只读 costPcs、效果只读 effPcs、生产只读 amt。<br>
 `
 
 let winText = `待 YG 给定。`
