@@ -64,10 +64,15 @@ function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
 function ADI_tdCost(i) {
 	const info = ADI_TD_INFO[i - 1]
 	const pricePcs = ADI_pricePcs("e", ADI_tdBuyableId(i))
-	return ADI_nerf22Start(info.start)
+	let v = ADI_nerf22Start(info.start)
 		.times(ADI_nerf22Base(info.base).pow(pricePcs))
 		.times(info.scale.pow(pricePcs.div(7).pow(2)))
+	// PU2.2：TD 改用 AM 购买，价格 ^4000
+	if (ADI_pu32AmBuyTd()) v = v.pow(ADI_pu32TdCostPow())
+	return v
 }
+// PU2.2 后 TD 的支付货币：AM，否则 EP
+function ADI_tdCurrency() { return ADI_pu32AmBuyTd() ? new Decimal(player.points || 0) : ADI_eternityPoints() }
 // 链式生产（YG 2026-12-03）：TD8→TD7→…→TD1→时间碎片，仿 AD 维度链
 function ADI_tdProduce(diff) {
 	if (!player.e) return
@@ -95,8 +100,9 @@ function ADI_euHas(id) { return hasUpgrade("e", id) }
 // EB 效果用 effPcs，价格用 costPcs（YG 2026-12-03）
 function ADI_ebPcs(i) { return ADI_effPcs("e", 30 + i) }
 function ADI_ebCostPcs(i) { return ADI_pricePcs("e", 30 + i) }
-// EU1.1：IDMult × 当前 EP
-function ADI_eu11IdMult() { return ADI_euHas(11) ? ADI_eternityPoints() : new Decimal(1) }
+// EU1.1：IDMult 与 IP gain 都 ×(10 + 当前 EP)^1.5
+function ADI_eu11Effect() { return ADI_euHas(11) ? ADI_eternityPoints().add(10).pow(1.5) : new Decimal(1) }
+function ADI_eu11IdMult() { return ADI_eu11Effect() }
 // EU1.2：EP gain × 永恒次数
 function ADI_eu12EpGainMult() { return ADI_euHas(12) ? ADI_eternityTimes() : new Decimal(1) }
 // EU1.3：解锁用 IP 购买 A8D（价格口径同 AM，pcs 倍率 = 1）

@@ -25,10 +25,14 @@ const ADI_PU_UPG_PU11 = 11
 const ADI_PU_UPG_PU12 = 12
 const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
 const ADI_PU_UPG_PU22 = 22          // PU1.2：Tickspeed MultpP +0.01×PU数量
+const ADI_PU_UPG_PU31 = 31          // PU2.1：星系 effPcs + log10(Rep)/300（花 Replicanti）
+const ADI_PU_UPG_PU32 = 32          // PU2.2：AM 买 ID1–ID3 / TD，价格 ^30 / ^4000（花 EP）
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
 const ADI_PU21_Price = new Decimal("1e85")   // PU1.1：1e85 IP（花 player.inf.points）
-const ADI_PU22_Price = new Decimal("1e320")  // PU1.2：1e320 IP（花 player.inf.points，效果待定）
+const ADI_PU22_Price = new Decimal("1e320")  // PU1.2：1e320 IP（花 player.inf.points）
+const ADI_PU31_Price = new Decimal("1.79e308") // PU2.1：花 Replicanti
+const ADI_PU32_Price = new Decimal("1.79e308") // PU2.2：花 EP
 const ADI_PU11_Coef = new Decimal(0.25)     // (1 + 0.25 × effpcs)
 const ADI_PU11_Exp = new Decimal(2)        // ^2
 const ADI_PU11_TotalCoef = new Decimal(0.1)  // 1 + 0.1 × 同种维度的总有效购买数
@@ -36,12 +40,14 @@ const ADI_PU12_Exp = new Decimal(0.75)      // (log10(历史最高反物质))^0.
 const ADI_PU22_Coef = new Decimal(0.01)     // PU1.2：每个已购 PU 给 Tickspeed MultpP +0.01
 
 // —— PU 显示名（PU1.1/1.2 → PU0.1/0.2，PU2.1/2.2 → PU1.1/1.2）——
-// 只改显示名，**存档 id 与函数名一律不动**（player.pu.upgrades 里存的是 11/12/21/22）：
+// 只改显示名，**存档 id 与函数名一律不动**（player.pu.upgrades 里存的是 11/12/21/22/31/32）：
 //   id 11 = PU0.1（原名 PU1.1，效果函数 ADI_pu11Mult）  ← 函数名保留历史命名，勿改，会牵连 8 个维度倍率
 //   id 12 = PU0.2（原名 PU1.2，效果函数 ADI_pu12Effect / ADI_pu12Mult）
 //   id 21 = PU1.1（已实装：花 1e85 IP 解锁 A0D；ADI_a0Unlocked / ADI_a0Amt / ADI_a0Mult）
-//   id 22 = PU1.2（1e320 IP；Tickspeed MultpP +0.005×已购 PU 数量）
-const ADI_PU_DISPLAY_NAMES = { "11": "PU0.1", "12": "PU0.2", "21": "PU1.1", "22": "PU1.2" }
+//   id 22 = PU1.2（1e320 IP；Tickspeed MultpP +0.01×已购 PU 数量）
+//   id 31 = PU2.1（1.79e308 Rep；星系 effPcs + log10(Rep)/300）
+//   id 32 = PU2.2（1.79e308 EP；AM 买 ID1–ID3 / TD，价格 ^30 / ^4000）
+const ADI_PU_DISPLAY_NAMES = { "11": "PU0.1", "12": "PU0.2", "21": "PU1.1", "22": "PU1.2", "31": "PU2.1", "32": "PU2.2" }
 
 function ADI_puDisplayName(id) {
 	const k = String(id)
@@ -150,9 +156,23 @@ function ADI_pu12Mult() {
 	return ADI_pu12Effect()
 }
 
-// PU1.2：Tickspeed MultpP 加值 = 0.005 × 已购 PU 数量（没买则 0）
+// PU1.2：Tickspeed MultpP 加值 = 0.01 × 已购 PU 数量（没买则 0）
 function ADI_pu22Effect() {
 	if (!ADI_puHas(ADI_PU_UPG_PU22)) return new Decimal(0)
 	return ADI_PU22_Coef.times(ADI_ngPurchasedPUs())
 }
+
+// PU2.1：星系有效购买数加值 = log10(当前 Replicanti 数量)/300
+function ADI_pu31GalaxyPcsAdd() {
+	if (!ADI_puHas(ADI_PU_UPG_PU31)) return new Decimal(0)
+	return ADI_repAmt().log10().div(300)
+}
+
+// PU2.2：AM 买 ID1–ID3 / TD（全 8 个）的开关
+function ADI_pu32AmBuyId(i) { return ADI_puHas(ADI_PU_UPG_PU32) && i >= 1 && i <= 3 }
+function ADI_pu32AmBuyTd() { return ADI_puHas(ADI_PU_UPG_PU32) }
+function ADI_pu32IdCostPow() { return ADI_puHas(ADI_PU_UPG_PU32) ? new Decimal(30) : new Decimal(1) }
+function ADI_pu32TdCostPow() { return ADI_puHas(ADI_PU_UPG_PU32) ? new Decimal(4000) : new Decimal(1) }
+function ADI_idCurrencyName(i) { return ADI_pu32AmBuyId(i) ? "AM" : "IP" }
+function ADI_tdCurrencyName() { return ADI_pu32AmBuyTd() ? "AM" : "EP" }
 

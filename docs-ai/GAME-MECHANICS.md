@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.57）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.58）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -50,6 +50,8 @@
   - PU0.2（1.79e308 反物质）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
   - PU1.1（**1e85 IP**，花 `player.inf.points`）：解锁第 0 反物质维度 A0D（见第 2 节），NG1 后显示。
   - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示；Tickspeed MultpP 加值 = `0.01 × 已购 PU 数量`（买 PU1.2 后生效，接进 `ADI_tsUpgEffect()`）。
+  - PU2.1（**1.79e308 Replicanti**，花 `player.rep.points`）：NG2 后显示；星系（a buyable 33）effPcs `+ log10(当前 Replicanti)/300`（`ADI_pu31GalaxyPcsAdd()`）。
+  - PU2.2（**1.79e308 EP**，花 `player.e.points`）：NG2 后显示；可用 AM 购买 ID1–ID3（价格 `^30`）与 TD1–TD8（价格 `^4000`），原 IP/EP 支付改 AM（`ADI_idCurrency()` / `ADI_tdCurrency()`）。
   - 挂载顺序（A8D）：DSMult → DBMult → PU0.1 → PU0.2。
 - **永不重置**：`player.timePlayed`、`player.maxPoints`、`player.devSpeed`。
 
@@ -59,7 +61,7 @@
 - **收益**：每次 +1 NG 点（`ADI_NG_GAIN = 1`），`player.ng.points` 只增不减。
 - **重置范围**：除 `stat`/`pu`/`ng`/`auto` 外所有已注册层全清（含反物质层、挑战、无限、复制品、无限挑战），新层自动纳入。`timePlayed`/`maxPoints`/`devSpeed` 天然保留；反物质归 0 后由保底补回；挑战状态置空。
 - **术语**：NG0 = 0 NG 点；NG1 = 1 NG 点且里程碑 1 达成；NG2 = 2 NG 点且里程碑 2 达成。
-- **里程碑（永久）**：1 NG 点与 2 NG 点两项，文本相同：「解锁很多新的内容」。NG1 实际解锁 `inf` / `rep` / `ic` 显示、Nerf1.1 / 1.2 / 1.3 生效、PU1.1（1e85 IP）/ PU1.2（1e320 IP）显示；NG2 解锁 Nerf2.1，同时 Nerf1.3 失效。
+- **里程碑（永久）**：1 NG 点与 2 NG 点两项，文本相同：「解锁很多新的内容」。NG1 实际解锁 `inf` / `rep` / `ic` 显示、Nerf1.1 / 1.2 / 1.3 生效、PU1.1（1e85 IP）/ PU1.2（1e320 IP）显示；NG2 解锁 Nerf2.1（同时 Nerf1.3 失效）与 PU2.1 / PU2.2 显示。
   - Nerf1.1：AD Basecost × `(5×2^序号)^(NG点)`（i=维度序号）；Tkspd Basecost × `3^(NG点)`。
   - Nerf1.2：`IP gain = 10^(log10(当前反物质) ÷ (300 + 20×NG点^2))`。
   - Nerf1.3：**仅 NG1 生效**——星系的**价格购买数 ×1.11**（`ADI_pricePcs("a",33)`，作用于 pricePcs）；NG2 起因 Nerf2.1 而失效，两者不叠加。
@@ -148,13 +150,13 @@
 - **时间碎片对 Ts 的加成**（YG 指定）：`ADI_effPcs("a",31) += 7 × (lg(10 + Time Shards))^0.85`；0 碎片时不加成（避免基础 Ts 白送 1 级）。
 - **永恒研究 ER 6×6**（ER 主页）：36 个节点 `ER1.1–ER6.6`（id 11..16 / 21..26 / … / 61..66），显式 `rows:6, cols:6` 保证严格矩形，原生 `upgrades` 网格；主页加纵向滚动条显示溢出内容。货币为永恒定理 ET，价格/效果/定理来源全部待 YG 给定，当前 `canAfford:false` 不可购买。
 - **ET 购买项**：ER 主页上方 4 个 buyable，分别消耗 AM / IP / CP / EP 购买 ET，价格待定（先不可购买）。ER 主页同时有纵向与横向滚动条，手机端可拖动。
-- **永恒升级 EU**（E 主页，价格单位 EP）：EU1.1 `IDMult × 当前EP`（5）；EU1.2 `EPgain × 永恒次数`（300）；EU1.3 `可用IP买A8D，pcs倍率1`（1e14）；EU2.1 `永恒次数获取 × lg(100+无限次数)`（32768）；EU2.2 `TD倍率 × 游玩时间(h) × 永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
+- **永恒升级 EU**（E 主页，价格单位 EP）：EU1.1 `IDMult 与 IP gain ×(10+当前EP)^1.5`（10）；EU1.2 `EPgain × 永恒次数`（300）；EU1.3 `可用IP买A8D，pcs倍率1`（1e14）；EU2.1 `永恒次数获取 × lg(100+无限次数)`（32768）；EU2.2 `TD倍率 × 游玩时间(h) × 永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
 - **永恒购买项 EB**（E 主页，花 EP）：效果用 `effPcs`、价格用 `costPcs`。EB1.1 `EPgain ×3^(effPcs^0.9)`，价格 `32^costPcs`；EB1.2 `IPB1.3底数 +0.05×effPcs^0.5`，价格 `10^(costPcs²)`；EB1.3 `Time Shards 效果系数 ×(1+0.05×effPcs)`，价格 `10^(3×costPcs + 2^(costPcs/10))`。
 
 ## 4. 无限 `inf`
 
 - **门槛**：当前反物质 ≥ 1.79e308（取重置前的值，不取整）。
-- **收益 IP**：`10^(log10(当前反物质) ÷ (300 + 20×NG点^2))`（即 Nerf1.2；引擎 `addPoints` 入账）。**任何挑战中（C1–C13 / IC1–IC8）无限重置都不获得 IP**，重置本身照常。
+- **收益 IP**：`10^(log10(当前反物质) ÷ (300 + 20×NG点^2)) × IPB1.3 × CtnB5.1 × EU1.1`（即 Nerf1.2；引擎 `addPoints` 入账）。**任何挑战中（C1–C13 / IC1–IC8）无限重置都不获得 IP**，重置本身照常。
 - **重置范围**：反物质层全部 + 反物质归 0；`rep` 数量与计时清空、升级保留；`inf.power` 清零、ID 数量回 `pricePcs`；不动挑战层及 `ic`/`pu`/`ng`/`stat`/`auto`。层级链 NG > I > AM，NG 清 IP。
 - **无限次数**：`player.inf.times`，每次无限重置 +1、IU3.3 每秒再加本次可获次数的 1%；C13B 完成后本次可获次数 = 最高 DB^0.5（保底 1），否则 1。**NG 重置会清零**（不再永久保留）；统计界面已删除该行。
 
