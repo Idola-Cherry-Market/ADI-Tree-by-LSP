@@ -292,7 +292,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^25、costpcs×4）", "EU1.1 IDMult与IPgain×(10+当前EP)^1.5（10EP）"]) {
+  for (const s of ["100^(pricePcs^1.25)", "125^(pricePcs^1.25)", "1e4^pricePcs × 343^(pricePcs^1.5)", "125^pricePcs × 36^(pricePcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^25、costpcs×4）", "EU1.1 IDMult与IPgain×(10+当前EP)^1.5（10EP）", "复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   const row4Src = read("js/layers/row4.js");
@@ -1181,28 +1181,30 @@ if (gameLayers.length === 0) {
   if (!sandbox.ADI_repCost(12).eq(new Decimal(10).pow(70))) fails.push("RepU2 首价应为 10^70");
   p.rep.buyables[11] = new Decimal(1);
   p.rep.buyables[12] = new Decimal(1);
-  const rc11 = new Decimal(10).pow(new Decimal(70).add(16).add(new Decimal(1).div(7).pow(2)));
-  const rc12 = new Decimal(10).pow(new Decimal(70).add(8).add(new Decimal(0.2).times(new Decimal(1).div(7).pow(1.5))));
+  const rc11 = new Decimal(10).pow(new Decimal(70).add(10).add(new Decimal(1).div(7).pow(2)));
+  const rc12 = new Decimal(10).pow(new Decimal(70).add(5).add(new Decimal(0.2).times(new Decimal(1).div(7).pow(1.5))));
   if (!sandbox.ADI_repCost(11).sub(rc11).abs().lt(rc11.times(1e-12))) fails.push("RepU1 pcs=1 价格应为 " + rc11.toString());
   if (!sandbox.ADI_repCost(12).sub(rc12).abs().lt(rc12.times(1e-12))) fails.push("RepU2 pcs=1 价格应为 " + rc12.toString());
-  // 间隔：2 × (1+0.01×lg2) × 2^(lg2/500) × 0.95^1；能力 = 1.01
+  // 间隔：1.2 × (1+0.01×lg2^0.5) × 1.8^(lg2/500) × 0.9^1；能力 = 1.015
+  p.rep.points = new Decimal(2);
   const repLr = new Decimal(2).log10();
-  const repIv = new Decimal(2).times(new Decimal(1).add(repLr.times(0.01)))
-    .times(new Decimal(2).pow(repLr.div(500))).times(new Decimal(0.95));
+  const repIv = new Decimal(1.2).times(new Decimal(1).add(repLr.pow(0.5).times(0.01)))
+    .times(new Decimal(1.8).pow(repLr.div(500))).times(new Decimal(0.9));
   if (!sandbox.ADI_repInterval().sub(repIv).abs().lt(repIv.times(1e-12))) fails.push("Rep 间隔公式不符，实为 " + sandbox.ADI_repInterval().toString());
-  if (!sandbox.ADI_repPower().sub(1.01).abs().lt(1e-12)) fails.push("Rep 能力应为 1.01，实为 " + sandbox.ADI_repPower().toString());
+  if (!sandbox.ADI_repPower().sub(1.015).abs().lt(1e-12)) fails.push("Rep 能力应为 1.015，实为 " + sandbox.ADI_repPower().toString());
+  p.rep.points = new Decimal(1);
   // Rep 倍率接进 ID：ID6 一级 40 × (lg(10+1))^3（YG 2026-11-28 改；此时 Rep=1）
   const repMult = new Decimal(11).log10().pow(3);
   if (!sandbox.ADI_repMult().sub(repMult).abs().lt(repMult.times(1e-12))) fails.push("Rep 倍率应为 (lg11)^3");
   p.inf.buyables[26] = new Decimal(1);
   if (!sandbox.ADI_idMult(6).sub(new Decimal(40).times(repMult)).abs().lt(1e-9)) fails.push("ID6 倍率应乘 Rep 因子");
   p.inf.buyables[26] = new Decimal(0);
-  // tick：能力 2（pcs12=100），跑一个间隔秒 → 数量 1 × 2
+  // tick：能力 2.5（pcs12=100 ×1.5%），跑一个间隔秒 → 数量 1 × 2.5
   p.rep.buyables[11] = new Decimal(0);
   p.rep.buyables[12] = new Decimal(100);
   p.rep.timer = 0;
   sandbox.ADI_repTick(sandbox.ADI_repInterval().toNumber());
-  if (!sandbox.ADI_repAmt().sub(2).abs().lt(1e-9)) fails.push("Rep tick 后数量应为 2，实为 " + sandbox.ADI_repAmt().toString());
+  if (!sandbox.ADI_repAmt().sub(2.5).abs().lt(1e-9)) fails.push("Rep tick 后数量应为 2.5，实为 " + sandbox.ADI_repAmt().toString());
   // 购买：花 IP、pcs +1
   p.inf.points = new Decimal("1e80");
   const repIpBefore = sandbox.ADI_infPoints();

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.59）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.60）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -202,8 +202,8 @@
 
 
 - 资源初值 **1**（重置后按 1 计），计时器按秒累加；两条升级花 IP。
-- **间隔** = `2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^effPcs` 秒；**能力** = `1 + effPcs/100`；每间隔秒 Rep 数量 × 能力。
-- 价格：RepU1 = `10^(70 + 16×pricePcs + (pricePcs÷7)^2)`；RepU2 = `10^(70 + 8×pricePcs + 0.2×(pricePcs÷7)^1.5)`。
+- **间隔** = `1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)/500) × 0.9^effPcs` 秒；**能力** = `1 + 0.015×effPcs`；每间隔秒 Rep 数量 × 能力。
+- 价格：RepU1 = `10^(70 + 10×pricePcs + (pricePcs÷7)^2)`；RepU2 = `10^(70 + 5×pricePcs + 0.2×(pricePcs÷7)^1.5)`。
 - **Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。
 - 无限重置清数量与计时、等级保留（IC8B 完成后不清）；NG 重置会清。
 

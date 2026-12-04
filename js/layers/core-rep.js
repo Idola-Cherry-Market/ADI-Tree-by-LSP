@@ -7,10 +7,10 @@
 // ============================================================
 // 复制品 / Replicanti / Rep（数值照旧版，写法按新版四类口径 + 三段式）
 //   · 资源 = player.rep.points（初值 1）；player.rep.timer = 秒累加器
-//   · 两条升级花 IP：11 = 复制间隔（间隔 ×0.95^pcs），12 = 复制能力（能力 = 1 + pcs%）
-//   · 价格：11 = 10^(70 + 16×pcs + (pcs÷7)^2)；12 = 10^(70 + 8×pcs + 0.2×(pcs÷7)^1.5)
-//   · 间隔 = 2 × (1 + 0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs
-//   · 能力 = 1 + pcs/100；每 interval 秒 Rep 数量 × 能力
+//   · 两条升级花 IP：11 = 复制间隔（间隔 ×0.9^pcs），12 = 复制能力（能力 = 1 + 1.5%×effPcs）
+//   · 价格：11 = 10^(70 + 10×pcs + (pcs÷7)^2)；12 = 10^(70 + 5×pcs + 0.2×(pcs÷7)^1.5)
+//   · 间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)/500) × 0.9^effPcs
+//   · 能力 = 1 + effPcs×0.015；每 interval 秒 Rep 数量 × 能力
 //   · Rep 倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率（ADI_idMult）
 //   · 无限重置清 Rep 数量与计时（等级保留）；IC8B 完成后不清
 // ============================================================
@@ -32,8 +32,8 @@ function ADI_repCost(id) {
 	// —— 第一步：加减（指数的常数项 + 线性项）——
 	let v = new Decimal(1)
 	const expBase = id === ADI_REP_INTERVAL_ID
-		? new Decimal(70).add(repPcs.times(16))
-		: new Decimal(70).add(repPcs.times(8))
+		? new Decimal(70).add(repPcs.times(10))
+		: new Decimal(70).add(repPcs.times(5))
 
 	// —— 第二步：乘除（(repPcs÷7)^n 与 10^指数 都归乘除）——
 	const divPart = repPcs.div(7)
@@ -48,18 +48,18 @@ function ADI_repCost(id) {
 	return v
 }
 
-// 复制间隔（秒）= 2 × (1+0.01×lg(1+Rep)) × 2^(lg(1+Rep)/500) × 0.95^pcs
+// 复制间隔（秒）= 1.2 × (1+0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)/500) × 0.9^effPcs
 function ADI_repInterval() {
-	const lr = new Decimal(1).add(ADI_repAmt()).log10()
+	const lr = ADI_repAmt().log10()
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const base = new Decimal(1).add(lr.times(0.01))
+	const base = new Decimal(1).add(lr.pow(0.5).times(0.01))
 
 	// —— 第二步：乘除（有底数的幂全在这里）——
-	v = v.times(new Decimal(2).times(base))
-		.times(new Decimal(2).pow(lr.div(500)))
-		.times(new Decimal(0.95).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
+	v = v.times(new Decimal(1.2).times(base))
+		.times(new Decimal(1.8).pow(lr.div(500)))
+		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 
 	// —— 第三步：乘方（暂无）——
@@ -67,10 +67,10 @@ function ADI_repInterval() {
 	return v
 }
 
-// 复制能力 = 1 + pcs/100
+// 复制能力 = 1 + 0.015×effPcs
 function ADI_repPower() {
 	// —— 第一步：加减 ——
-	const v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).div(100)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.01×(lg(100+Exponent))^0.75
+	const v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.015)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.01×(lg(100+Exponent))^0.75
 
 	// —— 第二步：乘除 ——
 	// 暂无
