@@ -4769,11 +4769,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.69",
+	num: "0.2.70",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.70</h3><br>
+	QoL 新增 CC2B/CC3B/CC4B「DB/TB/G 不重置」开关（完成一次后永久解锁）；C10B/C12B 改保留级别；无限里程碑1 改 DB≥75、奖励 DB 保留级别到 G
+	<br>
 	<h3>v0.2.69</h3><br>
 	PU2.2 取消 costPcs 加倍（I1D–I3D / T1D–T3D 反推因子均改为 1），保留 ^20 / ^5000 与 2%
 	<br>
@@ -5264,10 +5267,10 @@ function addedPlayerData() {
 		// 免费购买里程碑的达成标记：一旦达成一次就锁存（跨本层重置保留），只在更高层重置时清除。
 		// adiAmFree：a 层「反物质 > 1.79e308 → AD/Ts 免费」，在 inf 无限重置 / NG 重置时清。
 		// adiIdFree：inf 层「IP > 1e1000 → ID 免费」，只在 NG 重置时清。
-		// adiTbKeepAM：inf 层里程碑「TB 购买数达到 30 → TB 重置保留反物质」，跨 TB/星系/无限重置保留，只在 NG 重置时清。
+		// adiDbKeepG：inf 层里程碑「DB 购买数达到 75 → DB 保留级别提高到 G」，跨 TB/星系/无限重置保留，只在 NG/E 重置时清。
 		adiAmFree: false,
 		adiIdFree: false,
-		adiTbKeepAM: false,
+		adiDbKeepG: false,
 		// Continuum 开关：玩家自选，跨所有重置保留（QoL 性质，不属于任何里程碑）
 		adiContinuumOn: false,
 	}
@@ -5507,9 +5510,9 @@ const ADI_CC_IDS = [11, 12, 13, 21, 22]
 const ADI_CC_GOALS = [2, 8, 15, 70, 500]
 const ADI_CC_INFO = {
 	11: { name: "CC1", desc: "A1D–A8D 效果购买数 ^0.6", goal: "2 个 A8D", reward: "解锁 AD/Ts 的 Continuum；AD 按前维数量获得额外 effPcs（价格公式同 AM，此方式 costpcs×5）" },
-	12: { name: "CC2", desc: "DB 只加成 DS", goal: "8 个 A8D", reward: "DB 不重置任何东西；每个 DB 的基础倍率 +1" },
-	13: { name: "CC3", desc: "Tickspeed 效果数量 ÷5", goal: "15 个 A8D", reward: "TB 不重置任何东西；TB 第二效果指数 +0.05" },
-	21: { name: "CC4", desc: "星系有效数量 ×lg(10+CP) 后 ^0.25", goal: "70 个 A8D", reward: "星系不重置任何东西；Ctn 保留级别提高到与无限相同；连续维度产量 ×Ts效果数量^(1+星系×0.025)" },
+	12: { name: "CC2", desc: "DB 只加成 DS", goal: "8 个 A8D", reward: "QoL 开关「DB 不重置」；每个 DB 的基础倍率 +1" },
+	13: { name: "CC3", desc: "Tickspeed 效果数量 ÷5", goal: "15 个 A8D", reward: "QoL 开关「TB 不重置」；TB 第二效果指数 +0.05" },
+	21: { name: "CC4", desc: "星系有效数量 ×lg(10+CP) 后 ^0.25", goal: "70 个 A8D", reward: "QoL 开关「G 不重置」；Ctn 保留级别提高到与无限相同；连续维度产量 ×Ts效果数量^(1+星系×0.025)" },
 	22: { name: "CC5", desc: "复制品加成数量 ^0.2；IPB 与 ID 效果数量 ×0.25", goal: "500 个 A8D", reward: "自动购买 IPB 和复制品升级；ID Basecost^0.9" },
 }
 function ADI_ccId(n) { return ADI_CC_IDS[n - 1] }
@@ -5529,6 +5532,9 @@ function ADI_ccChallenge(n) {
 		onEnter() { ADI_ccReset() },
 		onExit() { ADI_ccReset() },
 		onComplete() {
+			if (n === 2) ADI_unlockAuto(17)
+			if (n === 3) ADI_unlockAuto(18)
+			if (n === 4) ADI_unlockAuto(19)
 			if (n === 5) { ADI_unlockAuto(15); ADI_unlockAuto(16) }
 		},
 	}
@@ -5590,9 +5596,9 @@ const ADI_CH_INFO = {
 	31: { name: "c7", desc: "奇数维 amt ^0.75、effpcs ×0.5", reward: "自动 A7D；AD Mult × (Π(n=0..8) log10(100+AnD数量))^0.5" },
 	32: { name: "c8", desc: "DB/G 失效；献祭 = 本次倍率 × 当前倍率^0.8，且清全部维度（A1D–A8D pcs + 生产累积）", reward: "自动 A8D；献祭倍率 × (1+献祭前 A8D amt)^3" },
 	33: { name: "c9", desc: "Ts effpcs ×0.5（不取整）", reward: "自动 Tickspeed；Ts MultpP +0.01" },
-	41: { name: "c10", desc: "DB 效果失效；AD Cost ÷ DBMult^2", reward: "自动 DB；DB 重置保留反物质" },
+	41: { name: "c10", desc: "DB 效果失效；AD Cost ÷ DBMult^2", reward: "自动 DB；DB 保留级别提高到 TB(4)" },
 	42: { name: "c11", desc: "星系 effpcs ×0.2（进 Geffect）", reward: "自动星系；Geffect1 系数 +0.005" },
-	43: { name: "c12", desc: "TBeffect1 → 0、TBeffect2 系数 −6", reward: "自动 TB；TB 重置保留 DB 数量" },
+	43: { name: "c12", desc: "TBeffect1 → 0、TBeffect2 系数 −6", reward: "自动 TB；TB 保留级别提高到 G(5)" },
 	51: { name: "c13", desc: "偶数 AD Mult → 0；奇数维链式 A[n]D → A[n−2]D；IU 全失效", reward: "被动 IP 获取，产量为可获得IP的0.0001/(lg(1e10+可获IP))^2倍；无限次数获取 × max(1, 本次最高DB^0.5)" },
 }
 const ADI_CHALLENGES = {
@@ -5741,7 +5747,7 @@ function ADI_fullReset() {
 // CC 进出：重置级别与星系相同（G=5），同级保留 Ctn（保留级别 G(5) 时不清）。
 function ADI_ccReset() {
 	ADI_resetInfTimer()
-	ADI_resetLayerA([ADI_G_BUYABLE_ID], false, 5)
+	ADI_resetLayerA(ADI_aKeepBuyables(5), false, 5)
 }
 
 
@@ -6075,7 +6081,7 @@ function ADI_doNGReset() {
 	// 最高层重置：里程碑锁存标记都清除
 	player.adiAmFree = false
 	player.adiIdFree = false
-	player.adiTbKeepAM = false
+	player.adiDbKeepG = false
 
 	const ids = ADI_ngResetLayers()
 	for (let i = 0; i < ids.length; i++) {
@@ -6141,13 +6147,23 @@ function ADI_baseKeepLevel(id) {
 //   100 CP     → 保留级别提到 TB(4)
 //   1e10 CP    → 保留级别提到 G(5)
 //   CC4 完成  → 保留级别提到 I(6)（与无限层级相同）
+// DB / TB：C10B → DB 提到 TB(4)；inf 里程碑1（DB≥75）→ DB 提到 G(5)；C12B → TB 提到 G(5)
 function ADI_keepLevel(id) {
 	const base = ADI_baseKeepLevel(id)
-	if (id !== "ctn") return base
-	if (typeof ADI_ccDone === "function" && ADI_ccDone(4)) return 6
-	const cp = ADI_ctnPoints ? ADI_ctnPoints() : new Decimal(0)
-	if (cp.gte(ADI_CTN_KEEP_MILESTONE_2)) return 5
-	if (cp.gte(ADI_CTN_KEEP_MILESTONE_1)) return 4
+	if (id === "ctn") {
+		if (typeof ADI_ccDone === "function" && ADI_ccDone(4)) return 6
+		const cp = ADI_ctnPoints ? ADI_ctnPoints() : new Decimal(0)
+		if (cp.gte(ADI_CTN_KEEP_MILESTONE_2)) return 5
+		if (cp.gte(ADI_CTN_KEEP_MILESTONE_1)) return 4
+		return base
+	}
+	// C10B：DB 保留级别 → TB(4)；inf 里程碑1（DB≥75）→ G(5)
+	if (id === "db") {
+		if (typeof ADI_dbKeepGMilestone === "function" && ADI_dbKeepGMilestone()) return 5
+		if (typeof ADI_chDone === "function" && ADI_chDone(10)) return 4
+	}
+	// C12B：TB 保留级别 → G(5)
+	if (id === "tb" && typeof ADI_chDone === "function" && ADI_chDone(12)) return 5
 	return base
 }
 
@@ -7377,6 +7393,14 @@ function ADI_aBuyableIds() {
 // a 层重置（DB / 星系 / TB / Ctn 共用）。keepBuyableIds = 要保留次数的 buyable id（1–3 个）。
 // resetLevel = 本次重置级别（Ctn=2 / DB=3 / TB=4 / G=5），传给 ADI_resetCtnContent 由保留级别框架判定是否清 Ctn。
 // 重置链 AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I：高层重置清低层所有内容。
+// 统一按保留级别决定 DB/TB/G 次数是否保留（C10B / C12B / 无限里程碑1 都改保留级别）。
+function ADI_aKeepBuyables(resetLevel) {
+	const keep = []
+	if (!ADI_isResetBy("db", resetLevel)) keep.push(ADI_DB_BUYABLE_ID)
+	if (!ADI_isResetBy("tb", resetLevel)) keep.push(ADI_TB_BUYABLE_ID)
+	if (!ADI_isResetBy("g", resetLevel)) keep.push(ADI_G_BUYABLE_ID)
+	return keep
+}
 // 用引擎原生 layerDataReset 复用旧 buyables 对象（快路径，避免 layOver 深拷贝），再逐个清零不在 keep 里的 id。
 function ADI_resetLayerA(keepBuyableIds, keepAM, resetLevel) {
 	// keep milestones / infTimer / peakDimBoost：C3B 的「本次无限秒数」与 C13B 的「本次无限 DB 峰值」跨普通重置保留；
@@ -7398,10 +7422,10 @@ function ADI_resetLayerA(keepBuyableIds, keepAM, resetLevel) {
 // DB 的重置范围：所有维度 + Tkspd + 反物质 + DSMult
 // 保留：DB 自己的次数（32）、TB 次数（34）、星系次数（33）、献祭次数（dsCount）
 function ADI_doDBReset() {
-	if (ADI_ccDone(2)) return   // CC2B：DB 不重置任何东西（基础倍率 +1 已在 ADI_dbMult 完成）
-	// C13B 峰值在 ADI_buyDB() 买完 DB 时记录（CC2B 下本函数会早退，不能依赖这里）
-	// DB 不重置 TB：TB 次数随 DB / G 一起保留
-	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], ADI_chDone(10), 3)   // C10B：只 DB 保留 AM；重置级别 DB=3
+	if (ADI_autoActive(17)) return   // QoL「DB 不重置」（CC2B 完成后解锁）
+	// C13B 峰值在 ADI_buyDB() 买完 DB 时记录（QoL 早退时不能依赖这里）
+	// C10B 改 DB 保留级别到 TB：DB 重置仍清 AM，但 DB 次数在更高级重置中保留
+	ADI_resetLayerA(ADI_aKeepBuyables(3), false, 3)   // 重置级别 DB=3
 }
 
 // 买一次 DB：扣 A8D → DB 购买次数 +1（→ DBMult）→ 重置所有维度 / Tkspd / 反物质 / DSMult
@@ -7530,8 +7554,8 @@ function ADI_canBuyG() {
 // 星系的重置范围：所有维度 + Tkspd + DS + DB + 反物质
 // 保留：星系自己的次数（33）、献祭次数（dsCount）
 function ADI_doGalaxyReset() {
-	if (ADI_ccDone(4)) return   // CC4B：星系不重置任何东西（扣费与 +1 已在 ADI_buyG 完成）
-	ADI_resetLayerA([ADI_G_BUYABLE_ID], undefined, 5)   // 重置级别 G=5
+	if (ADI_autoActive(19)) return   // QoL「G 不重置」（CC4B 完成后解锁）
+	ADI_resetLayerA(ADI_aKeepBuyables(5), false, 5)   // 重置级别 G=5
 }
 
 // 买一次星系：扣 A8D → 星系次数 +1 → 重置维度 / Tkspd / DS / DB / **TB**（反物质与星系次数保留）
@@ -7574,12 +7598,12 @@ function ADI_tbPcs() {
 	return ADI_pcs("a", ADI_TB_BUYABLE_ID)
 }
 
-// inf 层里程碑 12：TB 购买数达到 30 后，TB 重置保留反物质数量。
-// 锁存标记 adiTbKeepAM 存 player 根字段（TB 次数会被星系 / 无限重置清零，故必须锁存）；NG 重置时清。
-const ADI_TB_KEEP_AM_THRESHOLD = new Decimal(30)
-function ADI_tbKeepAM() {
-	if (!player.adiTbKeepAM && ADI_tbPcs().gte(ADI_TB_KEEP_AM_THRESHOLD)) player.adiTbKeepAM = true
-	return player.adiTbKeepAM === true
+// inf 层里程碑 12：DB 购买数达到 75 后，DB 保留级别提高到 G(5)。
+// 锁存标记 adiDbKeepG 存 player 根字段（DB 次数会被无限重置清零，故必须锁存）；NG / E 重置时清。
+const ADI_DB_KEEP_G_THRESHOLD = new Decimal(75)
+function ADI_dbKeepGMilestone() {
+	if (!player.adiDbKeepG && ADI_pcs("a", ADI_DB_BUYABLE_ID).gte(ADI_DB_KEEP_G_THRESHOLD)) player.adiDbKeepG = true
+	return player.adiDbKeepG === true
 }
 
 // TB 有效购买数（效果读它；当前 = pcs）
@@ -7673,12 +7697,9 @@ function ADI_buyTB() {
 
 // TB 的重置范围：DB 及 DB 之前的一切；保留 TB 自己、星系、献祭次数
 function ADI_doTBReset() {
-	if (ADI_ccDone(3)) return   // CC3B：TB 不重置任何东西（扣费与 +1 已在 ADI_buyTB 完成）
-	// C12B：TB 保留 DB 数量（其它重置照旧：清维度 / Tkspd / DS / 反物质）
-	const keep = [ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID]
-	if (ADI_chDone(12)) keep.push(ADI_DB_BUYABLE_ID)
-	// inf 层里程碑 12：TB 购买数达到 30 后，TB 重置保留反物质数量（与 C12B 保留 DB 可叠加）
-	ADI_resetLayerA(keep, ADI_tbKeepAM(), 4)   // 重置级别 TB=4
+	if (ADI_autoActive(18)) return   // QoL「TB 不重置」（CC3B 完成后解锁）
+	// C12B 改为 TB 保留级别提升到 G，由 ADI_keepLevel("tb") 统一判定
+	ADI_resetLayerA(ADI_aKeepBuyables(4), false, 4)   // 重置级别 TB=4
 }
 
 
@@ -7803,7 +7824,7 @@ function ADI_onCtnPrestige() {
 	// 复用 DB 的 a 层重置范围：保留 DB(32)/TB(34)/G(33)，清维度/Tkspd/DS/反物质；
 	// 第三参不传 → ADI_resetLayerA 末尾按保留级别判定：Ctn 同级(2) → 连带清 Ctn 全部被跳过，CP/CD/res/升级保留；
 	// CP 随后由引擎 addPoints 入账本次 gain（累加到保留的 CP 上）
-	ADI_resetLayerA([ADI_DB_BUYABLE_ID, ADI_TB_BUYABLE_ID, ADI_G_BUYABLE_ID], false, 2)   // 重置级别 Ctn=2
+	ADI_resetLayerA(ADI_aKeepBuyables(2), false, 2)   // 重置级别 Ctn=2
 	if (player.a) player.a.lastBuy = 0   // C3C：下次购买从 0.1% 起算
 
 	// 连续次数：本层重置时旧次数 + 本次收益累加（保留级别 = Ctn 层级，本层不清旧值）
@@ -8152,6 +8173,9 @@ const ADI_AUTO_INFO = {
 	14: { name: "自动维度献祭",   desc: "可献祭时自动执行 DS（IC2 奖励）" },
 	15: { name: "自动 IPB",      desc: "可买时自动购买 IPB1.1–1.4（CC5 奖励）" },
 	16: { name: "自动复制升级",   desc: "可买时自动购买复制品两个升级（CC5 奖励）" },
+	17: { name: "DB 不重置",     desc: "DB 不再重置任何东西（CC2 奖励）" },
+	18: { name: "TB 不重置",     desc: "TB 不再重置任何东西（CC3 奖励）" },
+	19: { name: "G 不重置",      desc: "G 不再重置任何东西（CC4 奖励）" },
 	101: { name: "自动 I1D", desc: "花 IP 买满 I1D" },
 	102: { name: "自动 I2D", desc: "花 IP 买满 I2D" },
 	103: { name: "自动 I3D", desc: "花 IP 买满 I3D" },
@@ -8161,7 +8185,7 @@ const ADI_AUTO_INFO = {
 	107: { name: "自动 I7D", desc: "花 IP 买满 I7D" },
 	108: { name: "自动 I8D", desc: "花 IP 买满 I8D" },
 }
-const ADI_AUTO_IDS = { 9: "ts", 10: "db", 11: "g", 12: "tb", 13: "ip", 14: "ds", 15: "ipb", 16: "repu" }
+const ADI_AUTO_IDS = { 9: "ts", 10: "db", 11: "g", 12: "tb", 13: "ip", 14: "ds", 15: "ipb", 16: "repu", 17: "dbNoReset", 18: "tbNoReset", 19: "gNoReset" }
 const ADI_AUTO_CLICK_IDS = [0, 62, 63, 71, 72, 73, 81, 82, 83]   // 101–108 的 clickable id
 
 // 挑战序号 → 自动化 key
@@ -8176,6 +8200,9 @@ function ADI_autoId(n) {
 function ADI_autoDone(n) {
 	if (n === 14) return ADI_icDone(2)
 	if (n === 15 || n === 16) return ADI_ccDone(5)
+	if (n === 17) return ADI_ccDone(2)
+	if (n === 18) return ADI_ccDone(3)
+	if (n === 19) return ADI_ccDone(4)
 	if (n >= 101 && n <= 108) return ADI_icDone(n - 100)
 	return ADI_chDone(n)
 }
@@ -8185,6 +8212,9 @@ function ADI_autoClickId(n) {
 	if (n === 14) return 61
 	if (n === 15) return 201
 	if (n === 16) return 202
+	if (n === 17) return 203
+	if (n === 18) return 204
+	if (n === 19) return 205
 	if (n >= 101 && n <= 108) return ADI_AUTO_CLICK_IDS[n - 100]
 	return ADI_chId(n)
 }
@@ -8227,7 +8257,7 @@ function ADI_toggleAuto(n) {
 // 自动化开关：id 用对应挑战 id，让引擎按 3 列排版（11–13 / 21–23 / 31–33 / 41–43 / 51）
 function ADI_autoClickable(n) {
 	const info = ADI_AUTO_INFO[n]
-	const src = n === 14 ? "IC2" : (n >= 101 ? "IC" + (n - 100) : "c" + n)
+	const src = n === 14 ? "IC2" : (n >= 17 && n <= 19 ? "CC" + (n - 15) : (n === 15 || n === 16 ? "CC5" : (n >= 101 ? "IC" + (n - 100) : "c" + n)))
 	return {
 		title: info.name,
 		unlocked() { return ADI_autoOwned(n) },
@@ -9530,7 +9560,7 @@ function ADI_onEternityPrestige() {
 	// 锁存标记：E 高于 I，全部清除
 	player.adiAmFree = false
 	player.adiIdFree = false
-	player.adiTbKeepAM = false
+	player.adiDbKeepG = false
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
 
@@ -9658,6 +9688,7 @@ function ADI_ui_text_auto() {
 			"",
 			"Continuum：按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数",
 			"　开启时效果取 max(已购, continuum)；价格与购买仍按整数 pcs；A0D 不受影响",
+			"CC2B/CC3B/CC4B/CC5B 完成后永久解锁：DB 不重置 / TB 不重置 / G 不重置 / 自动 IPB",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -9773,11 +9804,11 @@ function ADI_ui_text_cc() {
 			"CC1：A1D–A8D 效果购买数 ^0.6；目标 2 个 A8D",
 			"　奖励：解锁 AD/Ts 的 Continuum；AD 按前维数量得额外 effPcs（价格同 AM，此方式 costpcs×5）",
 			"CC2：DB 只加成 DS；目标 8 个 A8D",
-			"　奖励：DB 不重置任何东西；每个 DB 的基础倍率 +1",
+			"　奖励：QoL「DB 不重置」开关；每个 DB 的基础倍率 +1",
 			"CC3：Tickspeed 效果数量 ÷5；目标 15 个 A8D",
-			"　奖励：TB 不重置任何东西；TB 第二效果指数 +0.05",
+			"　奖励：QoL「TB 不重置」开关；TB 第二效果指数 +0.05",
 			"CC4：星系有效数量 ×lg(10+CP) 后 ^0.25；目标 70 个 A8D",
-			"　奖励：星系不重置任何东西；Ctn 保留级别提高到 I(6)",
+			"　奖励：QoL「G 不重置」开关；Ctn 保留级别提高到 I(6)",
 			"　连续维度产量 ×Tickspeed效果数量^(1+星系×0.025)",
 			"CC5：计算加成时的复制品数量 ^0.2；IPB 与 ID 效果数量 ×0.25；目标 500 个 A8D",
 			"　奖励：自动购买 IPB 和复制品升级；ID Basecost^0.9",
@@ -9959,11 +9990,11 @@ function ADI_ui_text_ch() {
 			"C9C：Ts effpcs ×0.5（不取整）",
 			"C9B：自动 Ts；Ts MultpP +0.01",
 			"C10C：DB 效果失效；AD Cost ÷ DBMult^2",
-			"C10B：自动 DB；DB 重置保留反物质",
+			"C10B：自动 DB；DB 保留级别提高到 TB(4)",
 			"C11C：星系 effpcs ×0.2（进 Geffect）",
 			"C11B：自动 G；Geffect1 系数 +0.005",
 			"C12C：TBeffect1 → 0、TBeffect2 系数 −6",
-			"C12B：自动 TB；TB 重置保留 DB 数量",
+			"C12B：自动 TB；TB 保留级别提高到 G(5)",
 			"C13C：偶数 AD Mult → 0；奇数维链式 A[n]D → A[n−2]D；IU 全失效",
 			"C13B：被动 IP 获取，产量为可获得IP的0.0001/(lg(1e10+可获IP))^2倍",
 			"　　　　无限次数获取 × max(1, 本次最高DB^0.5)",
@@ -10158,7 +10189,7 @@ addLayer("stat", {
 // ---------------- QoL / Quality of Life / 自动化（层 id 与函数仍为 auto）----------------
 // QoL 开关：普通挑战用挑战 id，IC 用独立 id（61 / 62–83），引擎按 3 列排版
 const ADI_AUTO_CLICKABLES = {}
-for (let n = 1; n <= 16; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
+for (let n = 1; n <= 19; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 for (let n = 101; n <= 108; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 
 // Continuum 开关（id 200，不占挑战 id）：按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数
@@ -10212,7 +10243,8 @@ addLayer("auto", {
 				// 被动 IP + I1D–I8D 两行：行1 被动IP + I1D–I4D；行2 I5D–I8D
 				["row", [["clickable", 51], ["clickable", 62], ["clickable", 63], ["clickable", 71], ["clickable", 72]]],
 				["row", [["clickable", 73], ["clickable", 81], ["clickable", 82], ["clickable", 83]]],
-				["row", [["clickable", 201], ["clickable", 202]]],
+				["row", [["clickable", 203], ["clickable", 204], ["clickable", 205], ["clickable", 201]]],
+			["row", [["clickable", 202]]],
 			],
 		},
 		"说明": {
@@ -10743,9 +10775,9 @@ addLayer("inf", {
 			done() { return ADI_idFreeBuy() },
 		},
 		12: {
-			requirementDescription: "TB 购买数达到 30",
-			effectDescription: "TB 重置保留反物质数量",
-			done() { return ADI_tbKeepAM() },
+			requirementDescription: "DB 购买数达到 75",
+			effectDescription: "DB 保留级别提高到 G",
+			done() { return ADI_dbKeepGMilestone() },
 		},
 	},
 
@@ -11032,7 +11064,7 @@ addLayer("inf", {
 				// 9 个无限升级 IU1.1–3.3（原生 upgrades 网格）：放在 IPB / ID 下方
 				"upgrades",
 				"blank",
-				// 里程碑显示顺序：TB 保留反物质(12) 在前、ID 免费(11) 在后；id 与存档字段不变
+				// 里程碑显示顺序：DB 保留 G(12) 在前、ID 免费(11) 在后；id 不变
 				["milestones", [12, 11]],
 			],
 		},

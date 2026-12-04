@@ -48,9 +48,9 @@ addLayer("inf", {
 			done() { return ADI_idFreeBuy() },
 		},
 		12: {
-			requirementDescription: "TB 购买数达到 30",
-			effectDescription: "TB 重置保留反物质数量",
-			done() { return ADI_tbKeepAM() },
+			requirementDescription: "DB 购买数达到 75",
+			effectDescription: "DB 保留级别提高到 G",
+			done() { return ADI_dbKeepGMilestone() },
 		},
 	},
 
@@ -337,7 +337,7 @@ addLayer("inf", {
 				// 9 个无限升级 IU1.1–3.3（原生 upgrades 网格）：放在 IPB / ID 下方
 				"upgrades",
 				"blank",
-				// 里程碑显示顺序：TB 保留反物质(12) 在前、ID 免费(11) 在后；id 与存档字段不变
+				// 里程碑显示顺序：DB 保留 G(12) 在前、ID 免费(11) 在后；id 不变
 				["milestones", [12, 11]],
 			],
 		},

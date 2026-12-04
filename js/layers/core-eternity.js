@@ -216,7 +216,7 @@ function ADI_onEternityPrestige() {
 	// 锁存标记：E 高于 I，全部清除
 	player.adiAmFree = false
 	player.adiIdFree = false
-	player.adiTbKeepAM = false
+	player.adiDbKeepG = false
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
 

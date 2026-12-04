@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.69",
+	num: "0.2.70",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.70</h3><br>
+	QoL 新增 CC2B/CC3B/CC4B「DB/TB/G 不重置」开关（完成一次后永久解锁）；C10B/C12B 改保留级别；无限里程碑1 改 DB≥75、奖励 DB 保留级别到 G
+	<br>
 	<h3>v0.2.69</h3><br>
 	PU2.2 取消 costPcs 加倍（I1D–I3D / T1D–T3D 反推因子均改为 1），保留 ^20 / ^5000 与 2%
 	<br>
@@ -534,10 +537,10 @@ function addedPlayerData() {
 		// 免费购买里程碑的达成标记：一旦达成一次就锁存（跨本层重置保留），只在更高层重置时清除。
 		// adiAmFree：a 层「反物质 > 1.79e308 → AD/Ts 免费」，在 inf 无限重置 / NG 重置时清。
 		// adiIdFree：inf 层「IP > 1e1000 → ID 免费」，只在 NG 重置时清。
-		// adiTbKeepAM：inf 层里程碑「TB 购买数达到 30 → TB 重置保留反物质」，跨 TB/星系/无限重置保留，只在 NG 重置时清。
+		// adiDbKeepG：inf 层里程碑「DB 购买数达到 75 → DB 保留级别提高到 G」，跨 TB/星系/无限重置保留，只在 NG/E 重置时清。
 		adiAmFree: false,
 		adiIdFree: false,
-		adiTbKeepAM: false,
+		adiDbKeepG: false,
 		// Continuum 开关：玩家自选，跨所有重置保留（QoL 性质，不属于任何里程碑）
 		adiContinuumOn: false,
 	}

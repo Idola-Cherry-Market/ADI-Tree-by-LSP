@@ -128,7 +128,7 @@ function ADI_doNGReset() {
 	// 最高层重置：里程碑锁存标记都清除
 	player.adiAmFree = false
 	player.adiIdFree = false
-	player.adiTbKeepAM = false
+	player.adiDbKeepG = false
 
 	const ids = ADI_ngResetLayers()
 	for (let i = 0; i < ids.length; i++) {
@@ -194,13 +194,23 @@ function ADI_baseKeepLevel(id) {
 //   100 CP     → 保留级别提到 TB(4)
 //   1e10 CP    → 保留级别提到 G(5)
 //   CC4 完成  → 保留级别提到 I(6)（与无限层级相同）
+// DB / TB：C10B → DB 提到 TB(4)；inf 里程碑1（DB≥75）→ DB 提到 G(5)；C12B → TB 提到 G(5)
 function ADI_keepLevel(id) {
 	const base = ADI_baseKeepLevel(id)
-	if (id !== "ctn") return base
-	if (typeof ADI_ccDone === "function" && ADI_ccDone(4)) return 6
-	const cp = ADI_ctnPoints ? ADI_ctnPoints() : new Decimal(0)
-	if (cp.gte(ADI_CTN_KEEP_MILESTONE_2)) return 5
-	if (cp.gte(ADI_CTN_KEEP_MILESTONE_1)) return 4
+	if (id === "ctn") {
+		if (typeof ADI_ccDone === "function" && ADI_ccDone(4)) return 6
+		const cp = ADI_ctnPoints ? ADI_ctnPoints() : new Decimal(0)
+		if (cp.gte(ADI_CTN_KEEP_MILESTONE_2)) return 5
+		if (cp.gte(ADI_CTN_KEEP_MILESTONE_1)) return 4
+		return base
+	}
+	// C10B：DB 保留级别 → TB(4)；inf 里程碑1（DB≥75）→ G(5)
+	if (id === "db") {
+		if (typeof ADI_dbKeepGMilestone === "function" && ADI_dbKeepGMilestone()) return 5
+		if (typeof ADI_chDone === "function" && ADI_chDone(10)) return 4
+	}
+	// C12B：TB 保留级别 → G(5)
+	if (id === "tb" && typeof ADI_chDone === "function" && ADI_chDone(12)) return 5
 	return base
 }
 

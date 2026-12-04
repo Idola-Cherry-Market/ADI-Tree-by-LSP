@@ -159,7 +159,7 @@ for (const f of LAYER_FILES) {
 // 按层定义建 player：startData() 之后补齐引擎在运行时才会建的容器字段（buyables / upgrades / ...）
 function newPlayer() {
   const p = { points: new Decimal(10), timePlayed: 0, maxPoints: new Decimal(0),
-    adiAmFree: false, adiIdFree: false, adiTbKeepAM: false,
+    adiAmFree: false, adiIdFree: false, adiDbKeepG: false,
     adiContinuumOn: false };   // 里程碑锁存标记 + Continuum 开关（mod.js addedPlayerData 根字段）
   playerRef = p;
   sandbox.player = p;
@@ -1063,23 +1063,78 @@ if (gameLayers.length === 0) {
   sandbox.ADI_buyG();
   if (!p.a.buyables[34].eq(0)) fails.push("星系重置应清掉 TB，实为 " + p.a.buyables[34].toString());
 
-  // inf 层里程碑 12：TB 购买数达到 30 → TB 重置保留反物质（锁存，跨星系/无限重置）
-  p.adiTbKeepAM = false;
-  p.a.buyables[34] = new Decimal(29);
-  if (sandbox.ADI_tbKeepAM() || sandbox.layers.inf.milestones[12].done()) fails.push("TB 29 次不该达成保留 AM 里程碑");
-  p.a.buyables[34] = new Decimal(30);
-  if (!sandbox.ADI_tbKeepAM() || !sandbox.layers.inf.milestones[12].done()) fails.push("TB 30 次应达成保留 AM 里程碑");
-  // 达成后 TB 次数被星系清零，里程碑仍锁存
-  p.a.buyables[34] = new Decimal(0);
-  if (!sandbox.layers.inf.milestones[12].done()) fails.push("TB 次数清零后保留 AM 里程碑应仍锁存");
-  // 实际 TB 重置：反物质不再归零
+  // inf 层里程碑 12：DB 购买数达到 75 → DB 保留级别提高到 G（锁存，跨星系/无限重置）
+  p.adiDbKeepG = false;
+  p.a.buyables[32] = new Decimal(74);
+  if (sandbox.ADI_dbKeepGMilestone() || sandbox.layers.inf.milestones[12].done()) fails.push("DB 74 次不该达成保留 G 里程碑");
+  p.a.buyables[32] = new Decimal(75);
+  if (!sandbox.ADI_dbKeepGMilestone() || !sandbox.layers.inf.milestones[12].done()) fails.push("DB 75 次应达成保留 G 里程碑");
+  if (sandbox.ADI_keepLevel("db") !== 5) fails.push("inf 里程碑达成后 DB 保留级别应为 G(5)");
+  // 达成后 DB 次数被星系清零，里程碑仍锁存
+  p.a.buyables[32] = new Decimal(0);
+  if (!sandbox.layers.inf.milestones[12].done()) fails.push("DB 次数清零后保留 G 里程碑应仍锁存");
+  // 实际星系重置：DB 保留，TB/维度/反物质照清
   p.points = new Decimal("1e50");
   p.a.buyables[11] = new Decimal(5);
   p.a.buyables[32] = new Decimal(3);
-  sandbox.ADI_doTBReset();
-  if (!p.points.eq("1e50")) fails.push("里程碑达成后 TB 重置应保留反物质，实为 " + p.points.toString());
-  if (!p.a.buyables[11].eq(0) || !p.a.buyables[32].eq(0)) fails.push("保留 AM 的 TB 重置仍应清维度/DB");
-  p.adiTbKeepAM = false;   // 还原，避免污染后续断言
+  p.a.buyables[34] = new Decimal(7);
+  sandbox.ADI_doGalaxyReset();
+  if (!p.a.buyables[32].eq(3)) fails.push("保留 G 的 DB 次数应跨星系重置保留");
+  if (!p.a.buyables[11].eq(0) || !p.a.buyables[34].eq(0) || !p.points.eq(0)) fails.push("星系重置仍应清维度/TB/反物质");
+  p.adiDbKeepG = false;   // 还原，避免污染后续断言
+
+  // C10B / C12B 保留级别与 QoL「不重置」开关
+  {
+    const snapCh = {}, snapCc = {}, snapOwned = {}, snapEnabled = {};
+    for (const k in (p.ch.challenges || {})) snapCh[k] = p.ch.challenges[k];
+    for (const k in (p.cc.challenges || {})) snapCc[k] = p.cc.challenges[k];
+    for (const k in (p.auto.owned || {})) snapOwned[k] = p.auto.owned[k];
+    for (const k in (p.auto.enabled || {})) snapEnabled[k] = p.auto.enabled[k];
+
+    // C10B：DB 保留级别 → TB(4)，TB 重置保留 DB 次数但不保留 AM
+    p.ch.challenges = {}; p.ch.challenges[sandbox.ADI_chId(10)] = 1;
+    if (sandbox.ADI_keepLevel("db") !== 4) fails.push("C10B 应让 DB 保留级别提到 TB(4)");
+    p.points = new Decimal("1e50"); p.a.buyables[32] = new Decimal(3); p.a.buyables[11] = new Decimal(5);
+    sandbox.ADI_doTBReset();
+    if (!p.a.buyables[32].eq(3)) fails.push("C10B 下 TB 重置应保留 DB 次数");
+    if (!p.points.eq(0) || !p.a.buyables[11].eq(0)) fails.push("C10B 下 TB 重置仍应清反物质/维度");
+    p.ch.challenges = {};
+
+    // C12B：TB 保留级别 → G(5)，星系重置保留 TB 次数
+    p.ch.challenges[sandbox.ADI_chId(12)] = 1;
+    if (sandbox.ADI_keepLevel("tb") !== 5) fails.push("C12B 应让 TB 保留级别提到 G(5)");
+    p.a.buyables[34] = new Decimal(7); p.a.buyables[32] = new Decimal(0);
+    sandbox.ADI_doGalaxyReset();
+    if (!p.a.buyables[34].eq(7)) fails.push("C12B 下星系重置应保留 TB 次数");
+    p.ch.challenges = {};
+
+    // QoL：CC2B / CC3B / CC4B 各完成一次后解锁「不重置」开关，默认开且永久保留
+    p.cc.challenges = {}; p.auto.owned = {}; p.auto.enabled = {};
+    p.cc.challenges[12] = 1;
+    if (!sandbox.ADI_autoOwned(17) || !sandbox.ADI_autoActive(17)) fails.push("完成 CC2 应解锁 QoL「DB 不重置」");
+    p.points = new Decimal("1e50"); p.a.buyables[11] = new Decimal(5);
+    sandbox.ADI_doDBReset();
+    if (!p.points.eq("1e50") || !p.a.buyables[11].eq(5)) fails.push("QoL「DB 不重置」开启时 DB 重置应完全跳过");
+    sandbox.ADI_toggleAuto(17);
+    sandbox.ADI_doDBReset();
+    if (!p.points.eq(0) || !p.a.buyables[11].eq(0)) fails.push("关闭 QoL「DB 不重置」后 DB 重置应照常");
+
+    p.cc.challenges = {}; p.auto.owned = {}; p.auto.enabled = {};
+    p.cc.challenges[13] = 1;
+    if (!sandbox.ADI_autoOwned(18) || !sandbox.ADI_autoActive(18)) fails.push("完成 CC3 应解锁 QoL「TB 不重置」");
+    p.points = new Decimal("1e50"); p.a.buyables[11] = new Decimal(5);
+    sandbox.ADI_doTBReset();
+    if (!p.points.eq("1e50") || !p.a.buyables[11].eq(5)) fails.push("QoL「TB 不重置」开启时 TB 重置应完全跳过");
+
+    p.cc.challenges = {}; p.auto.owned = {}; p.auto.enabled = {};
+    p.cc.challenges[21] = 1;
+    if (!sandbox.ADI_autoOwned(19) || !sandbox.ADI_autoActive(19)) fails.push("完成 CC4 应解锁 QoL「G 不重置」");
+    p.points = new Decimal("1e50"); p.a.buyables[11] = new Decimal(5);
+    sandbox.ADI_doGalaxyReset();
+    if (!p.points.eq("1e50") || !p.a.buyables[11].eq(5)) fails.push("QoL「G 不重置」开启时星系重置应完全跳过");
+
+    p.ch.challenges = snapCh; p.cc.challenges = snapCc; p.auto.owned = snapOwned; p.auto.enabled = snapEnabled;
+  }
 
   p.ng.points = new Decimal(0);
   p.a.buyables[34] = new Decimal(0);
@@ -1663,7 +1718,7 @@ if (gameLayers.length === 0) {
   // QoL（原自动化，层 id / 函数 / 存档字段仍为 auto）：完成挑战永久解锁开关；NG 清 ch 不清 auto；倍率奖励仍随 NG 失效
   if (layers.auto.name !== "QoL" || layers.auto.symbol !== "QoL") fails.push("auto 层显示名应为 QoL（层 id 不变）");
   if (sandbox.ADI_ngResetLayers().indexOf("auto") >= 0) fails.push("auto 层不该被 NG 重置");
-  if (Object.keys(layers.auto.clickables).length !== 25) fails.push("自动化页应有 25 个开关（含 Continuum / CC5 两项）");
+  if (Object.keys(layers.auto.clickables).length !== 28) fails.push("自动化页应有 28 个开关（含 Continuum / CC5 三项 / CC2–CC4 三项）");
   p.auto.owned = {};
   p.auto.enabled = {};
   if (sandbox.ADI_autoOwned(1)) fails.push("未完成时不该已解锁自动化");
@@ -1972,20 +2027,20 @@ if (gameLayers.length === 0) {
   p.auto.enabled = {};
 
   // 里程碑的失效时机（放在末尾：这些重置会清层数据，避免污染前面的测试）
-  p.adiAmFree = true; p.adiIdFree = true; p.adiTbKeepAM = true;
+  p.adiAmFree = true; p.adiIdFree = true; p.adiDbKeepG = true;
   // 本层（a 层）重置不清除：DB / 星系 / 挑战进出走 ADI_resetLayerA / ADI_fullReset
   sandbox.ADI_resetLayerA([], false);
-  if (!p.adiAmFree || !p.adiIdFree || !p.adiTbKeepAM) fails.push("a 层重置不该清除里程碑标记");
+  if (!p.adiAmFree || !p.adiIdFree || !p.adiDbKeepG) fails.push("a 层重置不该清除里程碑标记");
   sandbox.ADI_fullReset();
-  if (!p.adiAmFree || !p.adiIdFree || !p.adiTbKeepAM) fails.push("挑战重置不该清除里程碑标记");
-  // inf 无限重置：清 a 层标记，保留 inf 层标记（本层，含 TB 保留 AM）
+  if (!p.adiAmFree || !p.adiIdFree || !p.adiDbKeepG) fails.push("挑战重置不该清除里程碑标记");
+  // inf 无限重置：清 a 层标记，保留 inf 层标记（本层，含 DB 保留 G）
   sandbox.ADI_onInfPrestige(new Decimal(0));
   if (p.adiAmFree) fails.push("inf 无限重置后 a 层免费标记应清除");
   if (!p.adiIdFree) fails.push("inf 无限重置后 inf 层免费标记应保留（本层）");
-  if (!p.adiTbKeepAM) fails.push("inf 无限重置后 TB保留AM 里程碑应保留（inf 层）");
+  if (!p.adiDbKeepG) fails.push("inf 无限重置后 DB保留G 里程碑应保留（inf 层）");
   // NG 重置：所有标记都清
   sandbox.ADI_doNGReset();
-  if (p.adiAmFree || p.adiIdFree || p.adiTbKeepAM) fails.push("NG 重置后所有里程碑标记都应清除");
+  if (p.adiAmFree || p.adiIdFree || p.adiDbKeepG) fails.push("NG 重置后所有里程碑标记都应清除");
 
   // === A0D（PU1.1）：数量 ≥1、自产吃全体倍率^0.5、不吃 Ts、Ts×A0D ===
   {
