@@ -35,16 +35,16 @@ function ADI_ctnGain() {
 	const a8 = ADI_effPcs("a", 24)
 	if (a8.lte(1)) return new Decimal(0)
 
-	// —— 第一步：加减（底数与指数都是 A8DeffPcs^e，e = CU5.1 后 0.65）——
+	// —— 第一步：加减 ——
 	const root = a8.pow(ADI_cu51A8Exp())
 
-	// —— 第二步：乘除（有底数的幂归乘除）——
+	// —— 第二步：乘除 ——
 	let v = new Decimal(1).times(root.pow(root))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_eu11Effect()) // EU1.1：×lg(100+当前EP)^2
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -137,14 +137,14 @@ function ADI_cdCost(i) {
 	const info = ADI_CD_INFO[i - 1]
 	const costPcs = ADI_pricePcs("ctn", ADI_cdBuyableId(i))
 
-	// —— 第一步：加减（价格起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(info.start))
 
-	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(info.base).pow(costPcs))
 	v = v.times(info.scale.pow(costPcs.div(7).pow(2)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }

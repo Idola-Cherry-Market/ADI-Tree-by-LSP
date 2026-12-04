@@ -1,11 +1,6 @@
-/* row4.js —— 树第 4 行：永恒 E / 永恒研究 ER / 永恒挑战 EC / 时间膨胀 Dlt
- *
- * displayRow 3：position 0 永恒 `e` / 1 永恒研究 `er` / 2 永恒挑战 `ec` / 3 时间膨胀 `dlt`。
- * 树链：… → I → E（inf.branches 加 "e"，见 row2.js）；右侧三项为 E 的支线（YG 2026-12-02 指定）。
- * 重置级别 / 保留级别 = 7（高于 I=6），见 core-ng.js 的 ADI_RESET_LEVELS。
- *
- * EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1，门槛 IP ≥ 1e308；NG2 后显示；永恒次数 player.e.times（初值 0）。
- * ER 已实装 6×6 研究表与 4 种 ET 购买项（研究效果待 YG）；EC / Dlt 仍为骨架占位。
+/* row4.js —— 树第 4 行：永恒 E `e` / ER `er` / EC `ec` / 时间膨胀 `dlt`（displayRow 3）
+ * 树链 …→I→E；重置/保留级别 7（见 core-ng.js ADI_RESET_LEVELS）；公式见 core-eternity.js / GAME-MECHANICS §3.2。
+ * ER 已实装 6×6 研究表 + 4 种 ET 购买项（效果待 YG）；EC/Dlt 为骨架占位；NG2 后显示。
  */
 // 永恒升级 EU（YG 2026-12-03）：价格单位均为 EP
 const ADI_EU_INFO = {

@@ -1,12 +1,10 @@
 /* core-a.js —— 反物质层：A1D–A8D / Tkspd / DS / DB / 星系 G / TB / 保底
  * ADMult 口径（YG 2026-12-02）：一律指 A0D~A8D 的倍率统称；A1D–A8D 走本文件各自的 ADI_A<n>Dmult，
  * A0D 走 ADI_a0Mult（^0.5 专属公式），两者公式不同但都叫 ADMult。改文案时别把 ADMult 缩回 8 维。
- * 从 core.js 拆出（2026-12-01，原 @@ [03] [04] [06] [07] [08] [10]）；函数名与数值不变，仅物理位置变化。
- * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
  */
 
 // @@ [03] 反物质层 A1D–A8D / Tkspd @@
-// ============================================================
+// ----
 // 反物质层：8 个反物质维度（AM / A1D–A8D）+ 计数频率（Tkspd）
 //
 // 已定：
@@ -15,7 +13,7 @@
 //   · 价格：A[n]Dcost = Startcost × Basecost^costpcs × Basescale^((costpcs / 5)^2)
 //     其中 costpcs = 价格购买数（pricePcs，就是 ADI_pricePcs("a", 该维度按钮 id)）
 //   · 每个维度的每一项都单独设常量 + 单独的价格函数，不共用参数表
-// ============================================================
+// ----
 
 const ADI_DIM_COUNT = 8
 
@@ -165,16 +163,16 @@ const ADI_A1D_Basescale = new Decimal(3)
 function ADI_A1Dcost(rawPcs) {
 	const a1CostPcs = ADI_pricePcs("a", 11, rawPcs)
 
-	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A1D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^a1CostPcs、Basescale^((a1CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_A1D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(1))).pow(a1CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A1D_Basescale.pow(a1CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(1))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	// —— 第三步：乘方 ——
 	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
@@ -184,10 +182,10 @@ function ADI_A1Dcost(rawPcs) {
 function ADI_A1Dmult() {
 	const a1EffPcs = ADI_effPcs("a", 11)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_ch4Base(1).times(ADI_ipb12Effect()).pow(a1EffPcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADI_dbDimMult())                                // DBMult：所有维度共用
 		.times(ADI_pu11Mult(1))                            // PU0.1：读该维自己的 a1EffPcs
@@ -219,16 +217,16 @@ const ADI_A2D_Basescale = new Decimal(4)
 function ADI_A2Dcost(rawPcs) {
 	const a2CostPcs = ADI_pricePcs("a", 12, rawPcs)
 
-	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A2D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^a2CostPcs、Basescale^((a2CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_A2D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(2))).pow(a2CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A2D_Basescale.pow(a2CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(2))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	// —— 第三步：乘方 ——
 	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
@@ -238,10 +236,10 @@ function ADI_A2Dcost(rawPcs) {
 function ADI_A2Dmult() {
 	const a2EffPcs = ADI_effPcs("a", 12)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_ch4Base(2).times(ADI_ipb12Effect()).pow(a2EffPcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADI_dbDimMult())                                // DBMult：所有维度共用
 		.times(ADI_pu11Mult(2))                            // PU0.1：读该维自己的 a2EffPcs
@@ -273,16 +271,16 @@ const ADI_A3D_Basescale = new Decimal(6)
 function ADI_A3Dcost(rawPcs) {
 	const a3CostPcs = ADI_pricePcs("a", 13, rawPcs)
 
-	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A3D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^a3CostPcs、Basescale^((a3CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_A3D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(3))).pow(a3CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A3D_Basescale.pow(a3CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(3))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	// —— 第三步：乘方 ——
 	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
@@ -292,10 +290,10 @@ function ADI_A3Dcost(rawPcs) {
 function ADI_A3Dmult() {
 	const a3EffPcs = ADI_effPcs("a", 13)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_ch4Base(3).times(ADI_ipb12Effect()).pow(a3EffPcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADI_dbDimMult())                                // DBMult：所有维度共用
 		.times(ADI_pu11Mult(3))                            // PU0.1：读该维自己的 a3EffPcs
@@ -327,16 +325,16 @@ const ADI_A4D_Basescale = new Decimal(9)
 function ADI_A4Dcost(rawPcs) {
 	const a4CostPcs = ADI_pricePcs("a", 14, rawPcs)
 
-	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A4D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^a4CostPcs、Basescale^((a4CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_A4D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(4))).pow(a4CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A4D_Basescale.pow(a4CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(4))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	// —— 第三步：乘方 ——
 	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
@@ -346,10 +344,10 @@ function ADI_A4Dcost(rawPcs) {
 function ADI_A4Dmult() {
 	const a4EffPcs = ADI_effPcs("a", 14)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_ch4Base(4).times(ADI_ipb12Effect()).pow(a4EffPcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADI_dbDimMult())                                // DBMult：所有维度共用
 		.times(ADI_pu11Mult(4))                            // PU0.1：读该维自己的 a4EffPcs
@@ -381,16 +379,16 @@ const ADI_A5D_Basescale = new Decimal(13)
 function ADI_A5Dcost(rawPcs) {
 	const a5CostPcs = ADI_pricePcs("a", 21, rawPcs)
 
-	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A5D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^a5CostPcs、Basescale^((a5CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_A5D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(5))).pow(a5CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A5D_Basescale.pow(a5CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(5))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	// —— 第三步：乘方 ——
 	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
@@ -400,10 +398,10 @@ function ADI_A5Dcost(rawPcs) {
 function ADI_A5Dmult() {
 	const a5EffPcs = ADI_effPcs("a", 21)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_ch4Base(5).times(ADI_ipb12Effect()).pow(a5EffPcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADI_dbDimMult())                                // DBMult：所有维度共用
 		.times(ADI_pu11Mult(5))                            // PU0.1：读该维自己的 a5EffPcs
@@ -435,16 +433,16 @@ const ADI_A6D_Basescale = new Decimal(18)
 function ADI_A6Dcost(rawPcs) {
 	const a6CostPcs = ADI_pricePcs("a", 22, rawPcs)
 
-	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A6D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^a6CostPcs、Basescale^((a6CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_A6D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(6))).pow(a6CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A6D_Basescale.pow(a6CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(6))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	// —— 第三步：乘方 ——
 	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
@@ -454,10 +452,10 @@ function ADI_A6Dcost(rawPcs) {
 function ADI_A6Dmult() {
 	const a6EffPcs = ADI_effPcs("a", 22)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_ch4Base(6).times(ADI_ipb12Effect()).pow(a6EffPcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADI_dbDimMult())                                // DBMult：所有维度共用
 		.times(ADI_pu11Mult(6))                            // PU0.1：读该维自己的 a6EffPcs
@@ -489,16 +487,16 @@ const ADI_A7D_Basescale = new Decimal(24)
 function ADI_A7Dcost(rawPcs) {
 	const a7CostPcs = ADI_pricePcs("a", 23, rawPcs)
 
-	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A7D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^a7CostPcs、Basescale^((a7CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_A7D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(7))).pow(a7CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A7D_Basescale.pow(a7CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(7))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	// —— 第三步：乘方 ——
 	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
@@ -508,10 +506,10 @@ function ADI_A7Dcost(rawPcs) {
 function ADI_A7Dmult() {
 	const a7EffPcs = ADI_effPcs("a", 23)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_ch4Base(7).times(ADI_ipb12Effect()).pow(a7EffPcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADI_dbDimMult())                                // DBMult：所有维度共用
 		.times(ADI_pu11Mult(7))                            // PU0.1：读该维自己的 a7EffPcs
@@ -543,16 +541,16 @@ const ADI_A8D_Basescale = new Decimal(31)
 function ADI_A8Dcost(rawPcs) {
 	const a8CostPcs = ADI_pricePcs("a", 24, rawPcs)
 
-	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_A8D_Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
 
-	// —— 第二步：乘除（Basecost^a8CostPcs、Basescale^((a8CostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_A8D_Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(8))).pow(a8CostPcs))   // C5B：Basecost ×0.95
 	v = v.times(ADI_A8D_Basescale.pow(a8CostPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(8))   // C10C：ADcost ÷ DBMult^2
 
-	// —— 第三步：乘方（CU4.1：ADcost 最终值 ^0.98）——
+	// —— 第三步：乘方 ——
 	v = v.pow(ADI_cu41AdCostPow())
 
 	return v
@@ -562,10 +560,10 @@ function ADI_A8Dcost(rawPcs) {
 function ADI_A8Dmult() {
 	const a8EffPcs = ADI_effPcs("a", 24)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（底数 = 该维 MultpP × IPB1.2 效果；有底数的幂归乘除；其余倍率同样连乘）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_ch4Base(8).times(ADI_ipb12Effect()).pow(a8EffPcs))   // C4B MultpP+0.1 / C4C MultpP^0.75                   // MultpP：来源于该维有效购买数的倍率
 		.times(ADI_dsMult())                                // DSMult：只乘 A8D
 		.times(ADI_dbDimMult())                                // DBMult：所有维度共用
@@ -673,7 +671,7 @@ function ADI_tsMult() {
 	let v = ADI_tsUpgEffect().pow(tsEffPcs).times(ADI_iu22Effect())   // IU2.2：×2^(已完成挑战数)
 	if (ADI_a0Unlocked()) v = v.times(ADI_a0Amt())             // A0D：Tickspeed 倍率 × A0D 数量（PU1.1 解锁后）
 
-	// —— 第三步：乘方（Nerf2.3：NG2 后 Tickspeed 最终倍率 ^(1/(1+0.04×NG点))）——
+	// —— 第三步：乘方 ——
 	v = v.pow(ADI_nerf23Exp())
 
 	return v
@@ -683,14 +681,14 @@ function ADI_tsMult() {
 function ADI_tsCost(rawPcs) {
 	const tsCostPcs = ADI_pricePcs("a", 31, rawPcs)
 
-	// —— 第一步：加减（暂无：价格没有加算来源，起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_Tkspd_Startcost))
 
-	// —— 第二步：乘除（Basecost^tsCostPcs、Basescale^((tsCostPcs÷7)^2) 都是「作用于某个因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_Tkspd_Basecost.times(ADI_nerf11TsMult()).div(ADI_cu31TsBaseDiv())).pow(tsCostPcs))   // Nerf1.1：×3^(NG点)；CU3.1：÷32
 	v = v.times(ADI_Tkspd_Basescale.pow(tsCostPcs.div(7).pow(2)))
 
-	// —— 第三步：乘方（暂无：价格没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -926,7 +924,7 @@ function ADI_buyMaxAll() {
 
 
 // @@ [04] DS 献祭 @@
-// ============================================================
+// ----
 // 维度献祭 / Dimensional Sacrifice / DS
 //
 //   · 效果：把第 1–7 反物质维度的**生产累积清零**（A8D 不受影响）
@@ -940,7 +938,7 @@ function ADI_buyMaxAll() {
 //   初值必须为 1：DSMult 是乘在 A8Dmult 上的因子，若初值 0，A8D 在首次献祭前产量恒为 0，
 //   而首次献祭又要求「倍率高于当前」，会死锁。取 1 也等价于"倍率 <1 的献祭永远不会被允许"。
 //   A8D 上一维不存在，prod8 永远为 0，数量只由自己的有效购买数决定。
-// ============================================================
+// ----
 
 const ADI_DS_LogDivisor = new Decimal(7)   // 公式里的 ÷7
 const ADI_DS_Exponent = new Decimal(2)      // 公式里的 ^2
@@ -958,10 +956,10 @@ function ADI_dsMultGain() {
 	const amt = ADI_dimAmt(1)
 	if (amt.lte(0)) return new Decimal(0)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（q^2 —— 有底数 q、指数是常量 2 → 归乘除）——
+	// —— 第二步：乘除 ——
 	const q = amt.log10().div(ADI_DS_LogDivisor)
 	v = v.times(q.pow(ADI_DS_Exponent))
 	if (ADI_ic(2)) v = v.times(ADI_dimAmt(1).pow(0.25))     // IC2C：×A1D^0.25
@@ -970,7 +968,7 @@ function ADI_dsMultGain() {
 	// C8B：每次献祭都吃到 ×(1 + 献祭前 A8D 有效数量)^3（放进 gain，canSacrifice 也用同一口径）
 	if (ADI_chDone(8)) v = v.times(ADI_dimAmt(8).add(1).pow(3))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -1012,7 +1010,7 @@ function ADI_doSacrifice() {
 
 
 // @@ [06] DB 提升 @@
-// ============================================================
+// ----
 // 维度提升 / Dimension Boost / DB
 //
 //   · 重置范围：**所有维度 + Tickspeed + 反物质 + DSMult**
@@ -1026,7 +1024,7 @@ function ADI_doSacrifice() {
 //   · 花费：**A8D**（不是反物质）。数量 ≥ DBcost 才能买
 //   · 价格：DBcost = Startcost + Basecost × costpcs + (Scalebase × costpcs)^2
 //       线性项与平方项都用**价格购买数**（pricePcs）；Scalebase 0.1
-// ============================================================
+// ----
 
 const ADI_DB_BUYABLE_ID = 32          // 购买项 id（与 Tkspd 的 31 同一行）
 const ADI_DB_MultpP = new Decimal(3)
@@ -1038,14 +1036,14 @@ const ADI_DB_Scalebase = new Decimal(0.2)
 function ADI_dbCost() {
 	const dbCostPcs = ADI_pricePcs("a", ADI_DB_BUYABLE_ID)
 
-	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_DB_Startcost.add(ADI_DB_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -1054,13 +1052,13 @@ function ADI_dbCost() {
 function ADI_dbMult() {
 	const dbEffPcs = ADI_effPcs("a", ADI_DB_BUYABLE_ID)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（底数 = DBMultpP × IPB1.1 效果；有底数的幂归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipb11Effect()).pow(dbEffPcs))   // CC2B：每个 DB 的基础倍率 +1（3→4）
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -1154,7 +1152,7 @@ function ADI_buyDB() {
 
 
 // @@ [07] 星系 G @@
-// ============================================================
+// ----
 // 星系 / Galaxy / G
 //
 //   · 重置范围：**反物质维度（A1D–A8D，购买次数 + 生产累积） + Tickspeed + DS + DB**
@@ -1171,7 +1169,7 @@ function ADI_buyDB() {
 //       Geffect2 = 1.01^G
 //       Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2     ← TkspdMultP = 1.13
 //       Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd 的有效购买数)
-// ============================================================
+// ----
 
 const ADI_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32 DB / 33 星系）
 const ADI_G_Startcost = new Decimal(4.1)
@@ -1190,14 +1188,14 @@ function ADI_gPcs() {
 function ADI_gCost() {
 	const gCostPcs = ADI_pricePcs("a", ADI_G_BUYABLE_ID)
 
-	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_G_Startcost.add(ADI_G_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_G_Scalebase.times(gCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -1207,15 +1205,15 @@ function ADI_geffect1() {
 	let G = ADI_gPcs()
 	if (ADI_c(11)) G = G.times(0.2)   // C11C：计算加成时 G ×0.2
 
-	// —— 第一步：加减（系数 0.015 + C11B 的 0.005；底数 1 + G）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	let coef = ADI_G_Eff1Coef.add(ADI_chDone(11) ? 0.005 : 0)   // C11B：系数 +0.005
 	let base = new Decimal(1).add(G)
 
-	// —— 第二步：乘除（(1+G)^1.5 是「作用于该因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(coef.times(base.pow(ADI_G_Eff1Exp)))
 
-	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -1225,13 +1223,13 @@ function ADI_geffect2() {
 	let G = ADI_gPcs()
 	if (ADI_c(11)) G = G.times(0.2)   // C11C
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（1.01^G —— 有底数 1.01、指数是星系数 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).pow(G))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -1245,7 +1243,7 @@ function ADI_tsUpgEffect() {
 	v = v.times(ADI_geffect2())
 	if (ADI_ic(3)) v = v.times(new Decimal(1.1).pow(ADI_gPcs()))   // IC3C：×1.1^G
 
-	// —— 第三步：乘方（在 ADI_tsMult 里对 effpcs 做）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -1276,7 +1274,7 @@ function ADI_buyG() {
 
 
 // @@ [08] TB 计数频率强化 @@
-// ============================================================
+// ----
 // 计数频率强化 / Tickspeed Boost / TB
 //
 //   · 解锁：达成「1 NG 点」里程碑后才出现（ADI_ngMilestone1()）
@@ -1290,7 +1288,7 @@ function ADI_buyG() {
 //       第一效果 = 4 × TB 有效购买数
 //       第二效果 = 10 × (TB 有效购买数)^0.75
 //       Tkspd 效果 = Tkspd_upg_effect ^ (Tkspd 有效购买数 + 第一效果 + 第二效果)
-// ============================================================
+// ----
 
 const ADI_TB_BUYABLE_ID = 34          // 购买项 id（页面排在 DB 32 与星系 33 之间）
 const ADI_TB_Startcost = new Decimal(3)
@@ -1321,13 +1319,13 @@ function ADI_tbEffPcs() {
 function ADI_tbCost() {
 	const tbCostPcs = ADI_pricePcs("a", ADI_TB_BUYABLE_ID)
 
-	// —— 第一步：加减（三项相加；平方项里的乘与幂都是「加减来源的内部构成」→ 全归加减）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_TB_Startcost.add(ADI_TB_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_TB_Scalebase.times(tbCostPcs).pow(2))
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除 ——
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -1337,14 +1335,14 @@ function ADI_tbEff1() {
 	if (ADI_c(12)) return new Decimal(0)   // C12C：第一效果失效
 	const tb = ADI_tbEffPcs()
 
-	// —— 第一步：加减（TB 第一效果的系数：4 + IU1.3 的 2）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	let coef = ADI_TB_Eff1Coef.add(ADI_iu13TBExtra())   // IU1.3：系数 +2
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -1353,14 +1351,14 @@ function ADI_tbEff1() {
 function ADI_tbEff2() {
 	const tb = ADI_tbEffPcs()
 
-	// —— 第一步：加减（第二效果的系数：10 − C12C 的 6）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	let coef = ADI_TB_Eff2Coef.sub(ADI_c(12) ? 6 : 0).add(ADI_cu22TBCoefAdd())   // C12C：−6；CU2.2：+3
 
-	// —— 第二步：乘除（TB^0.75 是「作用于该因子的乘方」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb.pow(ADI_TB_Eff2Exp.add(ADI_ccDone(3) ? 0.05 : 0))))
 
-	// —— 第三步：乘方（暂无：没有「对最终结果」的乘方）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -1410,7 +1408,7 @@ function ADI_doTBReset() {
 
 
 // @@ [10] 保底 Anti-stall @@
-// ============================================================
+// ----
 // 保底 / Anti-stall
 //
 //   条件：**没有 A1D（数量 = 0）且反物质不足以买 1 个 A1D**
@@ -1418,7 +1416,7 @@ function ADI_doTBReset() {
 //
 //   用途：DB 会把反物质归 0、维度全清，没有它就会卡死在"没钱也没产量"。
 //   每 tick 在 a 层 update() 里先跑，所以任何清零后最多一帧就恢复。
-// ============================================================
+// ----
 function ADI_antiStall() {
 	if (!player.a) return
 	if (ADI_dimAmt(1).gt(0)) return          // 还有 A1D 就不干预

@@ -1,6 +1,5 @@
 /* core.js —— 通用基础：四类数量口径（ADI_pcs / ADI_effPcs / ADI_pricePcs）
  *
- * 2026-12-01 拆分：原单一 core.js 按层拆成 9 个文件，函数名/数值一律不变，只改物理位置。
  *   文件                 原 @@ 段
  *   core.js              [01] 四类数量口径（通用基础，最先加载）
  *   core-challenges.js   [02] 挑战 / IC 元数据与判定
@@ -13,8 +12,6 @@
  *   core-rep.js          [14] 复制品
  *   core-eternity.js     [20] 永恒 E / TD / ET
  *   core-stat.js         [17] 调试倍速
- * 加载顺序由 js/mod.js 的 modFiles 决定；test/sim.js 的 LAYER_FILES 必须同序。
- * Ctrl+F 搜 @@ 编号可跨文件定位；数值真相仍在各 core-*.js 里，说明页与文档与之一致。
  *
  * 铁律：
  *   1. 这里的每个数值、每个指数都由 YG 给定，不许「为了平衡」改。
@@ -23,7 +20,7 @@
  */
 
 // @@ [01] 四类数量口径 @@
-// ============================================================
+// ----
 // 四类数量（命名与用途不可混用）
 //
 //   ① 购买次数   purchase  / pcs       买了几次。引擎字段 player[layer].buyables[id]，只增不减（重置清零）。
@@ -46,7 +43,7 @@
 //   · ④ 数量不是 buyable 的等级，**不能**塞进 buyables 字段，各层自存（如 player.a.amt1…）
 //   · 效果读值可用原生 `buyableEffect(layer, id)`（读 tmp 里算好的 effect）
 //   · 等级上限用原生 `purchaseLimit`；"买得起"判定走层内 `canAfford` 钩子
-// ============================================================
+// ----
 
 // ① 购买次数：走 TMT 原生读取（别直接摸 player[layer].buyables）
 function ADI_pcs(layer, id) {
@@ -61,7 +58,7 @@ function ADI_effPcs(layer, id) {
 	// IC6C：复制品两个升级的效果购买数固定 10
 	if (layer === "rep" && ADI_ic(6)) v = new Decimal(10)
 
-	// —— 第一步：加减（增加/减少有效购买数的效果都写在这一段，直接写表达式，不包函数）——
+	// —— 第一步：加减 ——
 	// Continuum（QoL 开关）：A1D–A8D / Tickspeed 的有效购买数取 max(已购, 由当前 AM 反解的 pcs)
 	if (layer === "a" && ((id >= 11 && id <= 24) || id === 31)) v = v.max(ADI_continuumRealPcs(layer, id))
 	// 时间碎片：Tickspeed 效果 pcs + (lg(10 + Time Shards))^0.85

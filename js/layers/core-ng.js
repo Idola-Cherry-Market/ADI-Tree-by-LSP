@@ -1,10 +1,8 @@
 /* core-ng.js —— 新游戏 NG、NG 里程碑、Nerf1.1 / 1.2 / 1.3 / 2.1
- * 从 core.js 拆出（2026-12-01，原 @@ [11]）；函数名与数值不变，仅物理位置变化。
- * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
  */
 
 // @@ [11] NG / 里程碑 / Nerf @@
-// ============================================================
+// ----
 // 新游戏 / New Game / NG
 //
 //   收益：每次 NG 重置 **+1 个 NG 点**（ADI_NG_GAIN = 1，不是公式；YG 原话「获得一个NG点」）
@@ -18,7 +16,7 @@
 //   收益由引擎 doReset("ng") 调 addPoints 入账（game.js:165），范围重置放在 ng.onPrestige；
 //   只有 NG 自己会重置本层，所以 NG 点永不因其它重置减少。
 //   **门槛**：已购买 PU 数 ≥ 需求数；需求按 NG 次数逐档给定（YG 每次指定：第一次 2 / 第二次 4 / 第三次 6 / 第四次 9）。
-// ============================================================
+// ----
 
 const ADI_NG_GAIN = new Decimal(1)                       // 每次 NG 重置获得的 NG 点
 const ADI_NG_KEEP_LAYERS = ["stat", "pu", "ng", "auto"]          // 只保留这四层
@@ -229,13 +227,13 @@ const ADI_CTN_KEEP_MILESTONE_2 = new Decimal("1e10")
 function ADI_nerf11Mult(i) {
 	if (!ADI_ngMilestone1()) return new Decimal(1)
 
-	// —— 第一步：加减（5 × 2^序号）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(new Decimal(5).times(new Decimal(2).pow(i)))
 
-	// —— 第二步：乘除（底数 v、指数 NG点 —— 有底数的幂归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.pow(ADI_ngPoints())
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -270,21 +268,21 @@ const ADI_NERF22_BASE_EXP = new Decimal(1.1)
 
 function ADI_nerf22Start(start) {
 	if (!ADI_ngMilestone2()) return new Decimal(start)
-	// —— 第一步：加减（Startcost ×5 作为起始值）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(new Decimal(start).times(ADI_NERF22_START_MULT))
-	// —— 第二步：乘除（底数 v、指数 1.25 —— 有底数的幂归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.pow(ADI_NERF22_START_EXP)
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 	return v
 }
 
 function ADI_nerf22Base(base) {
 	if (!ADI_ngMilestone2()) return new Decimal(base)
-	// —— 第一步：加减（Basecost ×49 作为起始值）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(new Decimal(base).times(ADI_NERF22_BASE_MULT))
-	// —— 第二步：乘除（底数 v、指数 1.1）——
+	// —— 第二步：乘除 ——
 	v = v.pow(ADI_NERF22_BASE_EXP)
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 	return v
 }
 
@@ -308,17 +306,17 @@ function ADI_infIPGain() {
 	// 任何挑战中（普通 / 无限）进行无限重置都不获得 IP；重置本身照常执行。
 	if (ADI_inAnyChallenge()) return new Decimal(0)
 
-	// —— 第一步：加减（分母 = 300 + 20 × NG点^2）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const divisor = ADI_INF_IPGainBase.add(ADI_INF_IPGainNGCoef.times(ADI_ngPoints().pow(2)))
 
-	// —— 第二步：乘除（10^指数 —— 有底数 10 → 归乘除；再乘 IPB1.3 效果 2^effPcs）——
+	// —— 第二步：乘除 ——
 	const exp = am.log10().div(divisor)
 	v = v.times(new Decimal(10).pow(exp).times(ADI_ipb13Effect()).times(ADI_ipb14Effect()))
 	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×circle^(0.25×effPcs^0.5)
 	v = v.times(ADI_eu11Effect())       // EU1.1：×lg(100+当前EP)^2
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }

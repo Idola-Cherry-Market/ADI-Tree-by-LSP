@@ -1,10 +1,8 @@
 /* core-inf.js —— 无限层：IP / ID1–ID8 / IPB1.1–1.3 / IU1.1–3.3
- * 从 core.js 拆出（2026-12-01，原 @@ [12] [13] [15] [16]）；函数名与数值不变，仅物理位置变化。
- * 所有 core-*.js 必须在 ui-text/side/row1/row2/row3/tree 之前加载；顺序见 js/mod.js 的 modFiles。
  */
 
 // @@ [12] 无限 I / IP @@
-// ============================================================
+// ----
 // 无限 / Infinity / I
 //
 //   重置范围：**AM 层（a）的所有内容** —— 维度（购买次数 + 生产累积）、Tkspd、DS（dsMult/dsCount）、
@@ -19,7 +17,7 @@
 //   可见性：达成「1 NG 点」里程碑后才显示（row2.js 的 layerShown）。
 //   存档：IP 在 player.inf.points（inf 层自己的 startData 字段）。
 //         NG 的重置范围是「除 stat/pu/ng/auto 以外所有层」→ 含 inf，所以 NG 会把 IP 清掉（层级链 NG > I > AM）。
-// ============================================================
+// ----
 
 // 无限重置门槛：当前反物质 ≥ 1.79e308
 const ADI_INF_THRESHOLD = new Decimal("1.79e308")
@@ -83,7 +81,7 @@ function ADI_doInfReset() {
 
 
 // @@ [13] 无限维度 ID1–ID8 @@
-// ============================================================
+// ----
 // 无限维度 / Infinity Dimensions / ID1–ID8
 //   · 常量逐维展开（与 A1D–A8D 同写法）：multpP = 15/20/…/50；start/base/scale 见 GAME-MECHANICS.md。
 //   · 价格 = Startcost × Basecost^pricePcs × Basescale^((pricePcs/7)^2)
@@ -92,7 +90,7 @@ function ADI_doInfReset() {
 //   · 产量 = amt × IDMult（不吃 Tickspeed）
 //   · 链式生产：ID8→ID7→…→ID1→Infinity Power（player.inf.power）
 //   · 购买：花 IP，价格次数 +1 且数量 +1；无限重置时等级保留、数量回到价格次数、power 清零。
-// ============================================================
+// ----
 
 
 // ---------------- ID1 ----------------
@@ -105,14 +103,14 @@ const ADI_ID1_Basescale = new Decimal(4)
 function ADI_ID1cost() {
 	const id1CostPcs = ADI_pricePcs("inf", 21)
 
-	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID1_Startcost))
 
-	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_cc5IdBase(ADI_ID1_Basecost)).pow(id1CostPcs))
 	v = v.times(ADI_ID1_Basescale.pow(id1CostPcs.div(7).pow(2)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -121,13 +119,13 @@ function ADI_ID1cost() {
 function ADI_ID1mult() {
 	const id1EffPcs = ADI_effPcs("inf", 21)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（MultpP^id1EffPcs 是「来源倍率的幂」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(ADI_ID1_MultpP).pow(id1EffPcs))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -141,14 +139,14 @@ const ADI_ID2_Basescale = new Decimal(10)
 function ADI_ID2cost() {
 	const id2CostPcs = ADI_pricePcs("inf", 22)
 
-	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID2_Startcost))
 
-	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_cc5IdBase(ADI_ID2_Basecost)).pow(id2CostPcs))
 	v = v.times(ADI_ID2_Basescale.pow(id2CostPcs.div(7).pow(2)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -157,13 +155,13 @@ function ADI_ID2cost() {
 function ADI_ID2mult() {
 	const id2EffPcs = ADI_effPcs("inf", 22)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（MultpP^id2EffPcs 是「来源倍率的幂」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(ADI_ID2_MultpP).pow(id2EffPcs))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -177,14 +175,14 @@ const ADI_ID3_Basescale = new Decimal(30)
 function ADI_ID3cost() {
 	const id3CostPcs = ADI_pricePcs("inf", 23)
 
-	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID3_Startcost))
 
-	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_cc5IdBase(ADI_ID3_Basecost)).pow(id3CostPcs))
 	v = v.times(ADI_ID3_Basescale.pow(id3CostPcs.div(7).pow(2)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -193,13 +191,13 @@ function ADI_ID3cost() {
 function ADI_ID3mult() {
 	const id3EffPcs = ADI_effPcs("inf", 23)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（MultpP^id3EffPcs 是「来源倍率的幂」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(ADI_ID3_MultpP).pow(id3EffPcs))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -213,14 +211,14 @@ const ADI_ID4_Basescale = new Decimal(100)
 function ADI_ID4cost() {
 	const id4CostPcs = ADI_pricePcs("inf", 24)
 
-	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID4_Startcost))
 
-	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_cc5IdBase(ADI_ID4_Basecost)).pow(id4CostPcs))
 	v = v.times(ADI_ID4_Basescale.pow(id4CostPcs.div(7).pow(2)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -229,13 +227,13 @@ function ADI_ID4cost() {
 function ADI_ID4mult() {
 	const id4EffPcs = ADI_effPcs("inf", 24)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（MultpP^id4EffPcs 是「来源倍率的幂」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(ADI_ID4_MultpP).pow(id4EffPcs))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -249,14 +247,14 @@ const ADI_ID5_Basescale = new Decimal(400)
 function ADI_ID5cost() {
 	const id5CostPcs = ADI_pricePcs("inf", 25)
 
-	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID5_Startcost))
 
-	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_cc5IdBase(ADI_ID5_Basecost)).pow(id5CostPcs))
 	v = v.times(ADI_ID5_Basescale.pow(id5CostPcs.div(7).pow(2)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -265,13 +263,13 @@ function ADI_ID5cost() {
 function ADI_ID5mult() {
 	const id5EffPcs = ADI_effPcs("inf", 25)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（MultpP^id5EffPcs 是「来源倍率的幂」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(ADI_ID5_MultpP).pow(id5EffPcs))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -285,14 +283,14 @@ const ADI_ID6_Basescale = new Decimal("2.5e3")
 function ADI_ID6cost() {
 	const id6CostPcs = ADI_pricePcs("inf", 26)
 
-	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID6_Startcost))
 
-	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_cc5IdBase(ADI_ID6_Basecost)).pow(id6CostPcs))
 	v = v.times(ADI_ID6_Basescale.pow(id6CostPcs.div(7).pow(2)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -301,13 +299,13 @@ function ADI_ID6cost() {
 function ADI_ID6mult() {
 	const id6EffPcs = ADI_effPcs("inf", 26)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（MultpP^id6EffPcs 是「来源倍率的幂」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(ADI_ID6_MultpP).pow(id6EffPcs))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -321,14 +319,14 @@ const ADI_ID7_Basescale = new Decimal("4e4")
 function ADI_ID7cost() {
 	const id7CostPcs = ADI_pricePcs("inf", 27)
 
-	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID7_Startcost))
 
-	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_cc5IdBase(ADI_ID7_Basecost)).pow(id7CostPcs))
 	v = v.times(ADI_ID7_Basescale.pow(id7CostPcs.div(7).pow(2)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -337,13 +335,13 @@ function ADI_ID7cost() {
 function ADI_ID7mult() {
 	const id7EffPcs = ADI_effPcs("inf", 27)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（MultpP^id7EffPcs 是「来源倍率的幂」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(ADI_ID7_MultpP).pow(id7EffPcs))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -357,14 +355,14 @@ const ADI_ID8_Basescale = new Decimal("1e6")
 function ADI_ID8cost() {
 	const id8CostPcs = ADI_pricePcs("inf", 28)
 
-	// —— 第一步：加减（暂无：价格起点就是 Startcost）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(ADI_ID8_Startcost))
 
-	// —— 第二步：乘除（有底数的幂 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_cc5IdBase(ADI_ID8_Basecost)).pow(id8CostPcs))
 	v = v.times(ADI_ID8_Basescale.pow(id8CostPcs.div(7).pow(2)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -373,13 +371,13 @@ function ADI_ID8cost() {
 function ADI_ID8mult() {
 	const id8EffPcs = ADI_effPcs("inf", 28)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（MultpP^id8EffPcs 是「来源倍率的幂」→ 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(ADI_ID8_MultpP).pow(id8EffPcs))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -518,7 +516,7 @@ function ADI_buyId(i) {
 
 
 // @@ [15] IPB1.1–1.3 @@
-// ============================================================
+// ----
 // 无限升级 / Infinity Buyable / IPB1.1–1.3
 //   · 花 IP 购买，buyable id 11 / 12 / 13（inf 层已无 clickable，重置按钮走原生 prestige-button）
 //   · 四类口径：pricePcs = ADI_pricePcs("inf", id)；effPcs = ADI_effPcs("inf", id)
@@ -526,7 +524,7 @@ function ADI_buyId(i) {
 //   · IPB1.2：ADMult 的**底数** × (1 + 0.15 × effPcs)
 //   · IPB1.3：IP gain × 2^effPcs
 //   · IPB1.4（NG2 解锁）：IP gain × (log10(100+Inf Power))^(0.5×effPcs)
-// ============================================================
+// ----
 
 const ADI_IPB11_ID = 11
 const ADI_IPB12_ID = 12
@@ -548,12 +546,12 @@ const ADI_IPB14_PriceTailBase = new Decimal(4)
 function ADI_ipb11Effect() {
 	const ipb11EffPcs = ADI_effPcs("inf", ADI_IPB11_ID)
 
-	// —— 第一步：加减（1 + 加数；加数内部的乘与幂属于该加数的构成 → 归加减）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_IPB11_Coef.times(ipb11EffPcs.pow(ADI_IPB11_Exp)))
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除 ——
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -562,15 +560,15 @@ function ADI_ipb11Effect() {
 function ADI_ipb11Cost() {
 	const ipb11CostPcs = ADI_pricePcs("inf", ADI_IPB11_ID)
 
-	// —— 第一步：加减（底数 6 是常数、指数 1+ipb11CostPcs 是加减来源 → 归加减）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const base = new Decimal(6)
 	const exp = new Decimal(1).add(ipb11CostPcs)
 
-	// —— 第二步：乘除（base^exp —— 有底数的幂 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(base.pow(exp))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -579,12 +577,12 @@ function ADI_ipb11Cost() {
 function ADI_ipb12Effect() {
 	const ipb12EffPcs = ADI_effPcs("inf", ADI_IPB12_ID)
 
-	// —— 第一步：加减（1 + 加数；加数内部的乘与幂属于该加数的构成 → 归加减）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_IPB12_Coef.times(ipb12EffPcs.pow(ADI_IPB12_Exp)))
 
-	// —— 第二步：乘除（暂无）——
+	// —— 第二步：乘除 ——
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -593,13 +591,13 @@ function ADI_ipb12Effect() {
 function ADI_ipb12Cost() {
 	const ipb12CostPcs = ADI_pricePcs("inf", ADI_IPB12_ID)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（10^(costPcs²) —— 底数 10、指数是 costPcs² → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(new Decimal(10).pow(ipb12CostPcs.pow(2)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -608,13 +606,13 @@ function ADI_ipb12Cost() {
 function ADI_ipb13Effect() {
 	const ipb13EffPcs = ADI_effPcs("inf", ADI_IPB13_ID)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（2^ipb13EffPcs —— 有底数 2 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_IPB13_Base.add(ADI_eb12BaseAdd()).pow(ipb13EffPcs))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -623,13 +621,13 @@ function ADI_ipb13Effect() {
 function ADI_ipb13Cost() {
 	const ipb13CostPcs = ADI_pricePcs("inf", ADI_IPB13_ID)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
-	// —— 第二步：乘除（16^(ipb13CostPcs^1.1) —— 底数 16 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ADI_IPB13_PriceBase.pow(ipb13CostPcs.pow(ADI_IPB13_PriceExp)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -640,13 +638,13 @@ function ADI_ipb14Effect() {
 	const ipb14EffPcs = ADI_effPcs("inf", ADI_IPB14_ID)
 	if (ipb14EffPcs.lte(0)) return new Decimal(1)   // 未购买时不生效
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 
-	// —— 第二步：乘除（log10(100+Inf Power)^(0.5×effPcs) —— 底数已算出 → 归乘除）——
+	// —— 第二步：乘除 ——
 	const base = new Decimal(100).add(ADI_infPower()).log10()
 	const v = new Decimal(1).times(base.pow(ipb14EffPcs.times(0.5)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -655,7 +653,7 @@ function ADI_ipb14Effect() {
 function ADI_ipb14Cost() {
 	const ipb14CostPcs = ADI_pricePcs("inf", ADI_IPB14_ID)
 
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
@@ -663,7 +661,7 @@ function ADI_ipb14Cost() {
 		.times(ADI_IPB14_PriceBase.pow(ipb14CostPcs))
 		.times(ADI_IPB14_PriceTailBase.pow(ipb14CostPcs.pow(ADI_IPB14_PriceExp)))
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -687,12 +685,12 @@ function ADI_buyIpb(n) {
 
 
 // @@ [16] IU1.1–3.3 @@
-// ============================================================
+// ----
 // 无限升级 / Infinity Upgrade / IU1.1–3.3
 //   · 固定价格、一次性买断 → TMT 原生 upgrades（player.inf.upgrades）
 //   · 9 个效果函数都返回「乘数/加数」，未购买时返回 1（乘）/ 0（加）
 //   · 接入点：ADMult / ADcost / TB 第一效果 / effPcs / Tkspd / Tkspd 价格 / DB·TB·G Startcost / 自动无限次数
-// ============================================================
+// ----
 
 const ADI_IU11_PRICE = new Decimal(100)
 const ADI_IU12_PRICE = new Decimal(325)
@@ -722,18 +720,18 @@ function ADI_infTimes() {
 
 // 本次无限可获得的无限次数：C13B 完成后 = max(1, 本次无限最高 DB^0.5)，否则 1（IU3.3 的输入）
 function ADI_infTimesGain() {
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const base = new Decimal(1)
 
-	// —— 第二步：乘除（有底数的幂归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(base)
 	if (ADI_chDone(13)) {
 		const peak = (player.a && player.a.peakDimBoost) || new Decimal(0)
 		v = peak.pow(0.5).max(1)
 	}
 
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -744,9 +742,9 @@ function ADI_infTimesGain() {
 function ADI_ch13PassiveIPRate() {
 	if (!ADI_autoActive(13)) return new Decimal(0)
 	const gain = ADI_infGain()
-	// —— 第一步：加减（1e10 + 可获得 IP）——
+	// —— 第一步：加减 ——
 	const base = new Decimal("1e10").add(gain)
-	// —— 第二步：乘除（0.0001 ÷ (log10(base))^2）——
+	// —— 第二步：乘除 ——
 	return new Decimal(0.0001).div(base.log10().pow(2))
 }
 
@@ -782,25 +780,25 @@ function ADI_completedChallenges() {
 // IU1.1 效果（乘进 ADMult）= (log10(10 + 4 × 游玩分钟数))^2
 function ADI_iu11Effect() {
 	if (!ADI_iuOn(ADI_IU11_ID)) return new Decimal(1)
-	// —— 第一步：加减（10 + 4 × 游玩分钟数）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const minutes = new Decimal(player.timePlayed || 0).div(60)
 	const base = new Decimal(10).add(minutes.times(4))
-	// —— 第二步：乘除（log10 是函数不是幂；结果的 ^2 有底数 → 同归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(base.log10().pow(2))
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 	return v
 }
 
 // IU1.2 效果（乘进 AD 价格）= 1 / (1 + IP)
 function ADI_iu12Effect() {
 	if (!ADI_iuOn(ADI_IU12_ID)) return new Decimal(1)
-	// —— 第一步：加减（1 + IP）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const base = new Decimal(1).add(ADI_infPoints())
-	// —— 第二步：乘除（IP 无幂，直接除）——
+	// —— 第二步：乘除 ——
 	v = v.div(base)
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 	return v
 }
 
@@ -812,23 +810,23 @@ function ADI_iu13TBExtra() {
 // IU2.1 效果（加到 AD 的 effPcs）= 2 × log10(1 + 无限次数)
 function ADI_iu21Effect() {
 	if (!ADI_iuOn(ADI_IU21_ID)) return new Decimal(0)
-	// —— 第一步：加减（1 + 无限次数）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const base = new Decimal(1).add(ADI_infTimes())
-	// —— 第二步：乘除（log10 是函数不是幂 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(base.log10()).times(2)
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 	return v
 }
 
 // IU2.2 效果（乘进 Tkspd）= 2^(已完成挑战数)
 function ADI_iu22Effect() {
 	if (!ADI_iuOn(ADI_IU22_ID)) return new Decimal(1)
-	// —— 第一步：加减（暂无）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	// —— 第二步：乘除（2^完成数 —— 有底数 → 归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(new Decimal(2).pow(ADI_completedChallenges()))
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 	return v
 }
 
@@ -836,19 +834,19 @@ function ADI_iu22Effect() {
 function ADI_iu23Effect() {
 	if (!ADI_iuOn(ADI_IU23_ID)) return new Decimal(1)
 	const ip = ADI_infPoints()
-	// —— 第一步：加减（100 + IP）——
+	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const base = new Decimal(100).add(ip)
-	// —— 第二步：乘除（IP^0.1 有底数 → 归乘除；log10 再平方 → 有底数的幂归乘除）——
+	// —— 第二步：乘除 ——
 	v = v.times(ip.pow(new Decimal(0.1)).times(base.log10().pow(2)))
-	// —— 第三步：乘方（暂无）——
+	// —— 第三步：乘方 ——
 	return v
 }
 
 // IU3.1 效果（加进 Tkspd 有效购买数）= 8 × 星系有效购买数（未买则加 0）
 function ADI_iu31Effect() {
 	if (!ADI_iuOn(ADI_IU31_ID)) return new Decimal(0)
-	// —— 第二步：乘除（8 × 星系有效数量）——
+	// —— 第二步：乘除 ——
 	return new Decimal(8).times(ADI_effPcs("a", 33))
 }
 
@@ -856,9 +854,9 @@ function ADI_iu31Effect() {
 function ADI_iu32Effect() {
 	if (!ADI_iuOn(ADI_IU32_ID)) return new Decimal(0)
 	const ip = ADI_infPoints()
-	// —— 第一步：加减（10 + IP）——
+	// —— 第一步：加减 ——
 	const base = new Decimal(10).add(ip)
-	// —— 第二步：乘除（0.4 × (log10(10+IP))^0.4，有底数的幂归乘除）——
+	// —— 第二步：乘除 ——
 	return new Decimal(0.4).times(base.log10().pow(new Decimal(0.4)))
 }
 

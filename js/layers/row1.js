@@ -1,12 +1,6 @@
-/* row1.js —— 树第 1 行：反物质 AM / 挑战 C
- *
- * 结构：
- *   displayRow 0：position 0 反物质 `a` / position 1 挑战 `ch`
- *   `a` 是主资源层（反物质 = player.points），`ch` 是挑战层（挑战挂在这里）
- *
- * 反物质层：8 个反物质维度（A1D–A8D）+ 计数频率（Tkspd）。
- *   产量：A1D 产反物质，A2D→A1D … A8D→A7D；全部 × 计数频率。
- * type:"none" 的层节点不带 points/resource，节点提示必须自带 tooltip（否则会显示「0 undefined」）。
+/* row1.js —— 树第 1 行：反物质 AM `a` / 挑战 C `ch`（displayRow 0）
+ * 反物质 = player.points；A1D 产 AM、A(n)D→A(n−1)D、全乘 Tkspd；公式见 core-a.js。
+ * type:"none" 层节点必须自带 tooltip（否则显示「0 undefined」）。
  */
 
 // 维度按钮：id = 11/12/13/14（第 1 行）+ 21/22/23/24（第 2 行）
