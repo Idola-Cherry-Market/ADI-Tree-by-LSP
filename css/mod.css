@@ -3,12 +3,11 @@
  * 只放**排版**覆盖，不是玩法数值；改完要重跑 python tools/build_mobile.py。
  */
 
-/* 侧边栏位置：引擎默认放在右侧（right:55px），会压住树第 2 行的 Rep / IC 节点；
-   树只往右长，左侧列始终空着，所以整体挪到左上（齿轮/i/DC 图标下方） */
+/* 侧边栏位置：放在右上角版本号下方，避免压住树节点 */
 .sideLayers {
-	right: auto;
-	left: 14px;
-	top: 165px;   /* 让开左上方的齿轮 / i / Discord 图标 */
+	right: 4px;
+	left: auto;
+	top: 30px;   /* #version top:4px + 行高 */
 }
 
 /* 侧边栏节点：引擎默认 .smallNode 是 60×60 / 字号 30px，
@@ -204,11 +203,16 @@
 
 /* 窄屏（手机）：8 个倍速按钮按 62px 一排 4 个，避免 4×(74+14) 撑出面板 */
 @media (max-width: 480px) {
-	/* 手机：侧边层按钮缩小，放在右上角版本号下方 */
+	/* 手机：树节点再缩一点；侧边层按钮缩小并放在右上角版本号下方 */
+	.treeNode, .treeButton {
+		height: 84px;
+		width: 84px;
+		font-size: 34px;
+	}
 	.sideLayers {
 		left: auto;
 		right: 2px;
-		top: 40px;
+		top: 30px;
 	}
 	.sideLayers .smallNode {
 		width: 44px;
