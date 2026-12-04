@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.68）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.69）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名/简称见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。
@@ -51,7 +51,7 @@
   - PU1.1（**1e85 IP**，花 `player.inf.points`）：解锁第 0 反物质维度 A0D（见第 2 节），NG1 后显示。
   - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示；Tickspeed MultpP 加值 = `0.01 × 已购 PU 数量`（买 PU1.2 后生效，接进 `ADI_tsUpgEffect()`）。
   - PU2.1（**1.79e308 Replicanti**，花 `player.rep.points`）：NG2 后显示；星系（a buyable 33）effPcs `+ log10(当前 Replicanti)/300`（`ADI_pu31GalaxyPcsAdd()`）。
-  - PU2.2（**1.79e308 EP**，花 `player.e.points`）：NG2 后显示；按当前 AM 反推额外 effPcs **的 2%**：I1D–I3D 用原价格公式 `^20` 且 `costpcs×4`，T1D–T3D 用原价格公式 `^5000` 且 `costpcs×9`（沿用 CC1 的 costpcs×N 口径：价格曲线入参 q×N、结果÷N）；ID/TD 本身仍按原货币购买。
+  - PU2.2（**1.79e308 EP**，花 `player.e.points`）：NG2 后显示；按当前 AM 反推额外 effPcs **的 2%**：I1D–I3D 用原价格公式 `^20`，T1D–T3D 用原价格公式 `^5000`（均取消 costpcs 加倍）；ID/TD 本身仍按原货币购买。
   - 挂载顺序（A8D）：DSMult → DBMult → PU0.1 → PU0.2。
 - **永不重置**：`player.timePlayed`、`player.maxPoints`、`player.devSpeed`。
 
