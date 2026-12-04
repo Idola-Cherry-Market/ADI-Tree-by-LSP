@@ -525,7 +525,7 @@ function ADI_buyId(i) {
 //   · IPB1.1：DBMult 的**底数** × (1 + 0.2 × effPcs^0.75)
 //   · IPB1.2：ADMult 的**底数** × (1 + 0.15 × effPcs)
 //   · IPB1.3：IP gain × 2^effPcs
-//   · IPB1.4（NG2 解锁）：IP gain × (log10(100+Inf Power))^effPcs
+//   · IPB1.4（NG2 解锁）：IP gain × (log10(100+Inf Power))^(0.5×effPcs)
 // ============================================================
 
 const ADI_IPB11_ID = 11
@@ -540,9 +540,9 @@ const ADI_IPB13_Base = new Decimal(2)
 const ADI_IPB13_PriceBase = new Decimal(16)
 const ADI_IPB13_PriceExp = new Decimal(1.1)
 const ADI_IPB14_PriceStart = new Decimal("1e110")
-const ADI_IPB14_PriceBase = new Decimal("1e4")
+const ADI_IPB14_PriceBase = new Decimal("1e5")
 const ADI_IPB14_PriceExp = new Decimal(1.25)
-const ADI_IPB14_PriceTailBase = new Decimal(3)
+const ADI_IPB14_PriceTailBase = new Decimal(4)
 
 // IPB1.1 效果 = 1 + 0.2 × effPcs^0.75（DBMult 底数的倍率）
 function ADI_ipb11Effect() {
@@ -634,7 +634,7 @@ function ADI_ipb13Cost() {
 	return v
 }
 
-// IPB1.4 效果 = (log10(100+Inf Power))^effPcs（乘在 IP gain 上）
+// IPB1.4 效果 = (log10(100+Inf Power))^(0.5×effPcs)（乘在 IP gain 上）
 function ADI_ipb14Effect() {
 	if (!ADI_ngMilestone2()) return new Decimal(1)   // NG2 解锁前不生效
 	const ipb14EffPcs = ADI_effPcs("inf", ADI_IPB14_ID)
@@ -642,16 +642,16 @@ function ADI_ipb14Effect() {
 
 	// —— 第一步：加减（暂无）——
 
-	// —— 第二步：乘除（log10(100+Inf Power)^effPcs —— 底数已算出 → 归乘除）——
+	// —— 第二步：乘除（log10(100+Inf Power)^(0.5×effPcs) —— 底数已算出 → 归乘除）——
 	const base = new Decimal(100).add(ADI_infPower()).log10()
-	const v = new Decimal(1).times(base.pow(ipb14EffPcs))
+	const v = new Decimal(1).times(base.pow(ipb14EffPcs.times(0.5)))
 
 	// —— 第三步：乘方（暂无）——
 
 	return v
 }
 
-// IPB1.4 价格 = 1e110 × (1e4)^costPcs × 3^(costPcs^1.25)
+// IPB1.4 价格 = 1e110 × (1e5)^costPcs × 4^(costPcs^1.25)
 function ADI_ipb14Cost() {
 	const ipb14CostPcs = ADI_pricePcs("inf", ADI_IPB14_ID)
 

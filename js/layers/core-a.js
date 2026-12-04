@@ -912,8 +912,9 @@ function ADI_buyMaxDim(i, refresh = true) {
 }
 
 // —— 一键买满（所有维度 + Tickspeed）——
-// 用引擎原生 `buyMaxBuyable(layer, id)`（js/utils.js:93）：它会转发到各购买项自己的 `buyMax`，
-// 并在返回时刷新 tmp。DB / 星系是重置项，故意不含在内。
+// 批量调用各 buyMax(refresh=false)，最后统一刷一次 a 层 tmp：
+// 避免 buyMaxBuyable 每次都 updateBuyableTemp("a")（长按 M 时 9 次全层重算会掉帧）。
+// DB / 星系是重置项，故意不含在内。
 function ADI_canBuyMaxAny() {
 	for (let i = 1; i <= ADI_DIM_COUNT; i++) {
 		if (ADI_canBuyDim(i)) return true
@@ -922,8 +923,12 @@ function ADI_canBuyMaxAny() {
 }
 
 function ADI_buyMaxAll() {
-	for (let i = 1; i <= ADI_DIM_COUNT; i++) buyMaxBuyable("a", ADI_dimBuyableId(i))
-	buyMaxBuyable("a", 31)
+	let bought = false
+	for (let i = 1; i <= ADI_DIM_COUNT; i++) {
+		if (ADI_buyMaxDim(i, false)) bought = true
+	}
+	if (ADI_buyMaxTs(false)) bought = true
+	if (bought) updateBuyableTemp("a")
 }
 
 
