@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.2.78）
+# AGENTS.md · 常驻速览（v0.2.79）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话读它即可。
 > AI 文档只 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 场景读对应文件，不要整批塞进上下文**。
@@ -88,6 +88,7 @@ NG 门槛表 `[2,4,6,9]` 的第五档。其余当前规则已实现，等 YG 指
 | 游戏怎么算/改任何数值 | `GAME-MECHANICS.md`（规则与公式唯一汇总） |
 | 命名、简称、口径争议 | `GLOSSARY.md`（命名唯一真相源） |
 | YG 给新需求前照着写 | `CONTENT-CHECKLIST.md`（给用户用的对话模板，只写玩法与玩家可见结果） |
+| 新增层/维度/Buyable/升级/挑战 | `CONTENT-TEMPLATES.md`（5 类填空模板，只填内容） |
 | 改机制前查引擎原生能力 | `TMT-functions.md`（先查再用，别手写） |
 | 历史状态/旧提示词/完整坑表 | `git log` 或 `git show v0.1.73:docs-ai/HANDOFF.md` |
 | 为什么这么改 | `git log`（**不要写进文档**） |
