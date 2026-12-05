@@ -164,6 +164,8 @@ function ADI_ui_text_er() {
 		[
 			"永恒研究（ER）：两张表在子页面；每个研究 = 所在行内容增强所在列内容",
 			"表1 行：直接/DS/DB/TB/G/Rep，列：直接/AM/Ctn/Inf/E；表2 为表1 转置",
+			"标注：左=行内容，上=列内容，右=行挑战，下=列挑战；EC 编号绑定内容，不随转置改变",
+			"EC：AM1/DS2/Ctn3/DB4/Inf5/TB6/E7/G8/直接列9/Rep10/直接行11",
 			"永恒定理（ET）：在主页通过下方 4 种购买项获得",
 			"ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
 			"ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)",

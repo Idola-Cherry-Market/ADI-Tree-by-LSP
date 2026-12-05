@@ -180,6 +180,53 @@ function ADI_erGrid(layerId) {
 	return out
 }
 
+// 永恒挑战 EC 编号（YG 2026-12-05）：以表1 为基准，编号绑定内容、不随表2 转置改变。
+// 先忽略「直接」行/列：第 n 列 = 2n-1、第 n 行 = 2n；直接列 = 9、直接行 = 11 最后编号。
+const ADI_ER_EC_BY_NAME = {
+	"AM": 1, "DS": 2, "Ctn": 3, "DB": 4, "Inf": 5, "TB": 6, "E": 7, "G": 8,
+	"直接列": 9, "Rep": 10, "直接行": 11,
+}
+function ADI_erEcName(name, kind) {
+	const key = (name === "直接") ? ("直接" + (kind === "row" ? "行" : "列")) : name
+	const n = ADI_ER_EC_BY_NAME[key]
+	return n === undefined ? "EC?" : "EC" + n
+}
+
+// 带四边标注的研究表：左=行内容、上=列内容、右=行挑战、下=列挑战。
+// 节点按钮走原生 buyUpg / hasUpgrade，保留购买能力；样式与引擎 .upg 一致。
+function ADI_erTableHtml(tableId) {
+	const def = ADI_ER_TABLES[tableId]
+	const cellW = 120, gap = 4
+	const style = "border-collapse:separate;border-spacing:" + gap + "px;margin:0 auto;"
+	const corner = 'border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;'
+	const lab = 'border:0;text-align:center;font-size:12px;font-weight:500;'
+	let h = '<table style="' + style + '">'
+	// 第一行：左上角空白 + 每列内容（上方标注）
+	h += '<tr><td style="' + corner + '"></td>'
+	for (const c of def.cols) h += '<td style="' + lab + '">' + c + '</td>'
+	h += '<td style="' + corner + '"></td></tr>'
+	// 每行：左=行内容，格子按钮，右=行挑战
+	for (let i = 1; i <= def.rows.length; i++) {
+		const r = def.rows[i - 1]
+		h += '<tr><td style="' + lab + '">' + r + '</td>'
+		for (let j = 1; j <= def.cols.length; j++) {
+			const id = i * 10 + j
+			const bought = typeof hasUpgrade === "function" && hasUpgrade(tableId, id)
+			const cls = "upg " + tableId + (bought ? " bought" : "")
+			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
+				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;' +
+				(bought ? '' : 'opacity:0.55;') + '" onclick="buyUpg(\'' + tableId + '\',' + id + ')">' +
+				def.rows[i - 1] + "→" + def.cols[j - 1] + '</button></td>'
+		}
+		h += '<td style="' + lab + '">' + ADI_erEcName(r, "row") + '</td></tr>'
+	}
+	// 最后一行：每列下方标注挑战名
+	h += '<tr><td style="' + corner + '"></td>'
+	for (const c of def.cols) h += '<td style="' + lab + '">' + ADI_erEcName(c, "col") + '</td>'
+	h += '<td style="' + corner + '"></td></tr>'
+	return h
+}
+
 // 两张表各一个嵌入层：不在树里显示，只在 ER 子页面里渲染自己的网格。
 for (const tableId of ["ert1", "ert2"]) {
 	const def = ADI_ER_TABLES[tableId]
@@ -196,10 +243,11 @@ for (const tableId of ["ert1", "ert2"]) {
 			["display-text", function () {
 				return '<div class="side-note">' + def.title + '<br>' +
 					'每个研究 = 所在行内容增强所在列内容<br>' +
-					(tableId === "ert2" ? "本表为表1 的转置（行列互换）" : "行 = 机制，列 = 重置层") +
+					'左=行内容　上=列内容　右=行挑战　下=列挑战<br>' +
+					(tableId === "ert2" ? "本表为表1 的转置（行列互换，EC 编号随内容不变）" : "行 = 机制，列 = 重置层") +
 					'<br>价格与效果数值待 YG 给定</div>'
 			}],
-			"upgrades",
+			["display-text", function () { return ADI_erTableHtml(tableId) }],
 		],
 	})
 }
