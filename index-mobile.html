@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.4",
+	num: "0.3.5",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -10578,7 +10578,9 @@ function ADI_erEffCount() {
 }
 // ER 递增项 = 已购ER数×(0.5 + 0.02×已购ER数)，购买时单独从 ET 扣（YG 2026-12-05）
 function ADI_erExtraCost() {
+	// 涨价用的 ER 购买数量再乘 (1 + 0.025×NG点)（YG 2026-12-06）
 	const n = new Decimal(ADI_erBoughtCount())
+		.times(new Decimal(1).add(new Decimal(0.025).times(ADI_ngPoints())))
 	return n.times(new Decimal(0.5).add(n.times(0.02)))
 }
 // 节点标价 = 基础价（不再含递增项）；总扣费 = 标价 + 递增项
@@ -10703,7 +10705,8 @@ function ADI_erTableHtml(tableId) {
 	const style = "border-collapse:separate;border-spacing:" + gap + "px;margin:0 auto;"
 	const corner = 'border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;'
 	const lab = 'border:0;text-align:center;font-size:12px;font-weight:500;'
-	let h = '<table style="' + style + '">'
+	let h = '<div style="text-align:center;font-size:14px;margin-bottom:6px">你当前拥有 ' + format(ADI_etAvailable()) + ' 个 ET</div>'
+	h += '<table style="' + style + '">'
 	// 第一行：左上角空白 + 每列内容（上方标注）
 	h += '<tr><td style="' + corner + '"></td>'
 	for (const c of def.cols) h += '<td style="' + lab + '">' + c + '</td>'
@@ -10813,8 +10816,8 @@ for (const def of ADI_E_SIDE_LAYERS) {
 				},
 				content: [
 					["display-text", function () {
-						return '<div class="side-note">永恒研究（ER）<br>永恒定理 ET：<b>' +
-							format(ADI_etAvailable()) + '</b>（下方 4 种购买项的有效数量总和 − 已花费）<br>' +
+						return '<div class="side-note">永恒研究（ER）<br>你当前拥有 <b>' +
+							format(ADI_etAvailable()) + '</b> 个 ET<br>' +
 							'两张研究表在上方子页面：每个研究 = 所在行内容增强所在列内容；表2 为表1 的转置</div>'
 					}],
 					"blank",
