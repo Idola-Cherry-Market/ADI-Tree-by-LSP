@@ -206,6 +206,13 @@ const ADI_ER2_ROW1 = {
 	15: { base: 14, desc: "G Basecost −0.5" },
 	16: { base: 16, desc: "复制速度 ×8" },
 }
+// 表2 第2~5行第1列（YG 2026-12-05）
+const ADI_ER2_COL1 = {
+	21: { base: 5,  desc: "Tickspeed effPcs ×1.02" },
+	31: { base: 8,  desc: "连续升级所有 log10() ×1.5" },
+	41: { base: 10, desc: "IDMultpP ×10" },
+	51: { base: 18, desc: "EPgain ×(3+ER购买数)^2" },
+}
 function ADI_erGrid(layerId) {
 	const def = ADI_ER_TABLES[layerId]
 	const out = { rows: def.rows.length, cols: def.cols.length }
@@ -215,7 +222,8 @@ function ADI_erGrid(layerId) {
 			const id = i * 10 + j
 			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] :
 				((layerId === "ert1" && j === 1) ? ADI_ER1_COL1[id] :
-				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] : undefined))
+				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] :
+				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined)))
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
@@ -278,7 +286,7 @@ function ADI_erTableHtml(tableId) {
 			const upgDef = ADI_ER_TABLES[tableId].rows && layers[tableId].upgrades[id]
 			const detail = upgDef && upgDef.description ? ("<br><small>" + upgDef.description + "</small>") : ""
 			const price = upgDef && typeof upgDef.cost === "function"
-				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? ((ADI_ER1_ROW1[id] || ADI_ER1_COL1[id]) || {}).base : (ADI_ER2_ROW1[id] || {}).base)) +
+				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? ((ADI_ER1_ROW1[id] || ADI_ER1_COL1[id]) || {}).base : ((ADI_ER2_ROW1[id] || ADI_ER2_COL1[id]) || {}).base)) +
 					" + 递增 " + format(ADI_erExtraCost()) + " ET</small>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;' +

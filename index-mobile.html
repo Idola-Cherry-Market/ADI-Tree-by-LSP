@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.1",
+	num: "0.3.2",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5528,6 +5528,8 @@ const ADI_EFF_MULS = [
 	{ name: "cc5c.ipbId", who: "infIpbId", op: "mul", when: () => ADI_cc(5), fn: () => new Decimal(0.25) },
 	// ER1.2（直接→AM）：A8D 的 effPcs ×1.02
 	{ name: "er12.a8d", who: "a8d", op: "mul", when: () => ADI_erHas(1, 12), fn: () => new Decimal(1.02) },
+	// ER2.1（直接→AM）：Tickspeed 的 effPcs ×1.02
+	{ name: "er21.ts", who: "aTs", op: "mul", when: () => ADI_erHas(2, 21), fn: () => new Decimal(1.02) },
 	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.025 × NG点)
 	{
 		name: "nerf21.all", who: "all", op: "div", when: () => ADI_ngMilestone2(),
@@ -7464,6 +7466,12 @@ function ADI_cbEffPcsSum() {
 	return sum
 }
 
+// ER2.3（直接→Ctn）：连续层升级效果里所有 log10() 改为 1.5×log10()（CU + CBuyable 全部，YG 2026-12-05）
+function ADI_cLog10(x) {
+	const v = x.log10()
+	return ADI_erHas(2, 31) ? v.times(1.5) : v
+}
+
 // 10 个 CU 的效果量（未买则中性值）
 function ADI_cu11Mult() { return ADI_cuHas(1, 1) ? ADI_ctnTimes().times(0.2).add(1).pow(4) : new Decimal(1) }
 function ADI_cu12Mult() {
@@ -7479,7 +7487,7 @@ function ADI_cu32IdMult() {
 	return ADI_tsEffPcs().pow(new Decimal(0.5).add(g.times(0.02)))
 }
 function ADI_cu41AdCostPow() { return ADI_cuHas(4, 1) ? new Decimal(0.98) : new Decimal(1) }
-function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cdRes(3).add(100).log10().pow(0.75).times(0.01) : new Decimal(0) }
+function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cLog10(ADI_cdRes(3).add(100)).pow(0.75).times(0.01) : new Decimal(0) }
 function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.65) : new Decimal(0.5) }
 function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new Decimal(0) }
 
@@ -7487,13 +7495,13 @@ function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new 
 // CtnB1.1：所有 CD 的 MultpP + 0.25×effPcs^0.5
 function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1).pow(0.5)) }
 // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
-function ADI_cb21AdMult() { return ADI_cdRes(1).add(20).log10().pow(ADI_cbEffPcs(2)) }
+function ADI_cb21AdMult() { return ADI_cLog10(ADI_cdRes(1).add(20)).pow(ADI_cbEffPcs(2)) }
 // CtnB3.1：Tickspeed MultpP + 0.003×effPcs
 function ADI_cb31TsMultpPAdd() { return new Decimal(0.003).times(ADI_cbEffPcs(3)) }
 // CtnB4.1：所有 CD 产物的 lg(100+res) 再连乘 lg(100+CP)，整体 ^(0.5×effPcs)
 function ADI_cb41CdMult() {
-	let prod = ADI_ctnPoints().add(100).log10()
-	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cdRes(i).add(100).log10())
+	let prod = ADI_cLog10(ADI_ctnPoints().add(100))
+	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cLog10(ADI_cdRes(i).add(100)))
 	return prod.pow(ADI_cbEffPcs(4).times(0.5))
 }
 // CtnB5.1：IP gain ×circle^(0.25×effPcs^0.5)（circle = CD4）
@@ -7944,6 +7952,7 @@ function ADI_idMultBase(n) {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(dim.MultpP).pow(effPcs))
+	if (ADI_erHas(2, 41)) v = v.times(10)   // ER4.1（直接→Inf）：IDMultpP ×10
 
 	return v
 }
@@ -8742,6 +8751,7 @@ function ADI_eternityGain() {
 	// —— 第二步：乘除 ——
 	let v = new Decimal(9).pow(ip.log10().div(300))
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
+	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erBoughtCount()).pow(2))   // ER5.1（直接→E）：×(3+ER购买数)^2
 	return v
 }
 
@@ -10575,6 +10585,13 @@ const ADI_ER2_ROW1 = {
 	15: { base: 14, desc: "G Basecost −0.5" },
 	16: { base: 16, desc: "复制速度 ×8" },
 }
+// 表2 第2~5行第1列（YG 2026-12-05）
+const ADI_ER2_COL1 = {
+	21: { base: 5,  desc: "Tickspeed effPcs ×1.02" },
+	31: { base: 8,  desc: "连续升级所有 log10() ×1.5" },
+	41: { base: 10, desc: "IDMultpP ×10" },
+	51: { base: 18, desc: "EPgain ×(3+ER购买数)^2" },
+}
 function ADI_erGrid(layerId) {
 	const def = ADI_ER_TABLES[layerId]
 	const out = { rows: def.rows.length, cols: def.cols.length }
@@ -10584,7 +10601,8 @@ function ADI_erGrid(layerId) {
 			const id = i * 10 + j
 			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] :
 				((layerId === "ert1" && j === 1) ? ADI_ER1_COL1[id] :
-				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] : undefined))
+				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] :
+				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined)))
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
@@ -10647,7 +10665,7 @@ function ADI_erTableHtml(tableId) {
 			const upgDef = ADI_ER_TABLES[tableId].rows && layers[tableId].upgrades[id]
 			const detail = upgDef && upgDef.description ? ("<br><small>" + upgDef.description + "</small>") : ""
 			const price = upgDef && typeof upgDef.cost === "function"
-				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? ((ADI_ER1_ROW1[id] || ADI_ER1_COL1[id]) || {}).base : (ADI_ER2_ROW1[id] || {}).base)) +
+				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? ((ADI_ER1_ROW1[id] || ADI_ER1_COL1[id]) || {}).base : ((ADI_ER2_ROW1[id] || ADI_ER2_COL1[id]) || {}).base)) +
 					" + 递增 " + format(ADI_erExtraCost()) + " ET</small>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;' +

@@ -2636,6 +2636,24 @@ if (gameLayers.length === 0) {
       p.a.buyables[33] = new Decimal(0);
       const repBase = sandbox.ADI_repInterval();
       if (!withER2(16, sandbox.ADI_repInterval).sub(repBase.div(8)).abs().div(repBase).lt(1e-9)) fails.push("ER2.6 应给复制速度 ×8（间隔 ÷8）");
+      // 表2 第2~5行第1列
+      const tsBase = sandbox.ADI_effPcs("a", 31);
+      if (!withER2(21, function(){ return sandbox.ADI_effPcs("a", 31) }).sub(tsBase.times(1.02)).abs().div(tsBase.max(1)).lt(1e-8)) fails.push("ER2.1 应给 Tickspeed effPcs ×1.02");
+      const lgBase = sandbox.ADI_cLog10(new Decimal(100));
+      if (!withER2(31, function(){ return sandbox.ADI_cLog10(new Decimal(100)) }).sub(lgBase.times(1.5)).abs().lt(1e-9)) fails.push("ER2.3 应给连续升级 log10 ×1.5");
+      const idBase = sandbox.ADI_ID1mult();
+      if (!withER2(41, sandbox.ADI_ID1mult).sub(idBase.times(10)).abs().div(idBase.max(1)).lt(1e-8)) fails.push("ER2.4 应给 IDMultpP ×10");
+      {
+        const snapIP51 = p.inf.points, snapAM51 = p.points;
+        p.inf.points = new Decimal("1e400"); p.points = new Decimal("1e400");
+        const epBase51 = sandbox.ADI_eternityGain();
+        p.ert2.upgrades = [51];
+        const factor = new Decimal(3).add(sandbox.ADI_erBoughtCount()).pow(2);
+        const epWith51 = sandbox.ADI_eternityGain();
+        p.ert2.upgrades = [];
+        if (!epWith51.sub(epBase51.times(factor)).abs().div(epBase51.max(1)).lt(1e-8)) fails.push("ER2.5 应给 EPgain ×(3+ER购买数)^2");
+        p.inf.points = snapIP51; p.points = snapAM51;
+      }
       p.ert2.upgrades = snapERT2;
       // 表1 第2~6行第1列 + 1.4/1.5 替换效果
       function withER1(id, fn) { p.ert1.upgrades = [id]; const r = fn(); p.ert1.upgrades = []; return r }
