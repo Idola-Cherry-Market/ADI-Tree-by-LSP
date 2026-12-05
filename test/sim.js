@@ -2694,6 +2694,38 @@ if (gameLayers.length === 0) {
         if (!td4With.sub(td4Base).abs().div(td4Base.max(1)).lt(1e-8)) fails.push("ER2.5 不应作用于 T4D");
         p.a.dsMult = snapDS;
       }
+      // 表1 第4行（TB→AM/Ctn/Inf/E）
+      {
+        const snapTb4 = p.a.buyables[34];
+        p.a.buyables[34] = new Decimal(4);   // TB=4
+        const tb4 = new Decimal(4);
+        const adBase = sandbox.ADI_effPcs("a", 11);
+        p.ert1.upgrades = [42];
+        const adWith = sandbox.ADI_effPcs("a", 11);
+        p.ert1.upgrades = [];
+        if (!adWith.sub(adBase).sub(new Decimal(0.11).times(tb4)).abs().lt(1e-9)) fails.push("ER4.2 应给所有 AD effPcs +0.11×TB");
+        const cpBase = sandbox.ADI_ctnGain();
+        p.ert1.upgrades = [43];
+        const cpWith = sandbox.ADI_ctnGain();
+        p.ert1.upgrades = [];
+        if (cpBase.gt(0) && !cpWith.sub(cpBase.times(tb4.gt(0) ? new Decimal(6).pow(tb4) : 1)).abs().div(cpBase.max(1)).lt(1e-8)) fails.push("ER4.3 应给 CPgain ×6^TB");
+        const snapPw4 = p.inf.power;
+        p.inf.power = new Decimal(1e10);
+        const pwBase = sandbox.ADI_powerMult();
+        p.ert1.upgrades = [44];
+        const pwWith = sandbox.ADI_powerMult();
+        p.ert1.upgrades = [];
+        if (!pwWith.gt(pwBase)) fails.push("ER4.4 应提高无限力量指数");
+        const snapSh4 = p.e.shards;
+        p.e.shards = new Decimal(1e10);
+        const tsBase4 = sandbox.ADI_tsShardEffPcs();
+        p.ert1.upgrades = [45];
+        const tsWith4 = sandbox.ADI_tsShardEffPcs();
+        p.ert1.upgrades = [];
+        if (!tsWith4.gt(tsBase4)) fails.push("ER4.5 应提高时间碎片效果系数");
+        p.e.shards = snapSh4; p.inf.power = snapPw4; p.a.buyables[34] = snapTb4;
+        p.ert1.upgrades = [];
+      }
       // 表2 第3列 DB（第2~5行）
       {
         const snapDb2 = p.a.buyables[32], snapCtnT = p.ctn.times, snapInfT = p.inf.times, snapET2 = p.e.times;
@@ -2704,7 +2736,7 @@ if (gameLayers.length === 0) {
         if (!withER2(23, sandbox.ADI_dbMult).sub(dbmBase).abs().gt(0)) fails.push("ER2.3 应让 DB MultpP 乘 Tickspeed 每级效果");
         if (!withER2(33, sandbox.ADI_dbMult).sub(dbmBase).abs().gt(0)) fails.push("ER3.3 应让 DB MultpP 乘 (3+连续次数)");
         const dbCostBase = sandbox.ADI_dbCost();
-        if (!withER2(43, sandbox.ADI_dbCost).lt(dbCostBase)) fails.push("ER4.3 应降低 DB cost");
+        if (!withER2(43, sandbox.ADI_dbCost).lt(dbCostBase)) fails.push("ER2.43 应降低 DB Startcost");
         const effBase = sandbox.ADI_effPcs("a", 32);
         if (!withER2(53, function () { return sandbox.ADI_effPcs("a", 32) }).sub(effBase).sub(new Decimal(3)).abs().lt(1e-9)) fails.push("ER5.3 应给 DB 有效购买数 +永恒次数^0.5（9^0.5=3）");
         p.a.buyables[32] = snapDb2; p.ctn.times = snapCtnT; p.inf.times = snapInfT; p.e.times = snapET2;

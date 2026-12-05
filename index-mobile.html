@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.10",
+	num: "0.3.11",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5507,6 +5507,8 @@ const ADI_EFF_ADDS = [
 	{ name: "er11.td1", who: "eTd1", op: "add", when: () => ADI_erHas(1, 11), fn: () => ADI_dsMult().add(10).log10().pow(0.1) },
 	// ER5.3（E→DB）：DB 的有效购买数 + 永恒次数^0.5
 	{ name: "er2.53.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 53), fn: () => ADI_eternityTimes().pow(0.5) },
+	// ER4.3（TB→AM）：所有 AD 的 effPcs + 0.11×TB
+	{ name: "er1.42.ad", who: "aDims", op: "add", when: () => ADI_erHas(1, 42), fn: () => new Decimal(0.11).times(ADI_tbEffPcs()) },
 ]
 
 const ADI_EFF_MULS = [
@@ -6832,6 +6834,9 @@ function ADI_erA2to7Product() {
 	return v
 }
 
+// ER4.5 用：TB 的有效购买数（与 ADI_tbEffPcs 同源，放在 core-a 以便 core-inf 运行时调用）
+function ADI_powerTbPcs() { return ADI_effPcs("a", ADI_TB_BUYABLE_ID) }
+
 // 当前生效的献祭倍率（上一次献祭得到的值；没献祭过是 1）
 function ADI_dsMult() {
 	if (!player.a) return new Decimal(1)
@@ -6926,14 +6931,15 @@ function ADI_dbCost() {
 	// —— 第一步：加减 ——
 	let dbBase = ADI_DB_Basecost
 	if (ADI_erHas(1, 31)) dbBase = dbBase.sub(0.2)   // ER3.1（DS→直接）：DB Basecost −0.2
-	let v = new Decimal(0).add(ADI_DB_Startcost.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
+	let dbStart = ADI_DB_Startcost
+	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(3).times(ADI_infTimes().add(100).log10().pow(2))).max(0)   // ER4.3（Inf→DB）：Startcost −3×(lg(100+无限次数))^2
+	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
-	if (ADI_erHas(2, 43)) v = v.sub(new Decimal(3).times(ADI_infTimes().add(100).log10().pow(2)))   // ER4.3（Inf→DB）：DB cost −3×(lg(100+无限次数))^2
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
 
-	return v.max(0)
+	return v
 }
 
 // DBMult = MultpP^effpcs（乘在所有维度倍率上）
@@ -7308,6 +7314,7 @@ function ADI_ctnGain() {
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
+	if (ADI_erHas(1, 43)) v = v.times(new Decimal(6).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×6^TB
 
 	return v
 }
@@ -8073,6 +8080,7 @@ function ADI_powerMult() {
 	let exp = new Decimal(2.5)
 	// —— 第一步：加减 ——
 	if (ADI_icDone(7)) exp = exp.add(0.5)   // IC7B：指数 +0.5
+	if (ADI_erHas(1, 44)) exp = exp.add(new Decimal(0.05).times(ADI_powerTbPcs().pow(0.5)))   // ER4.4（TB→Inf）：指数 +0.05×TB^0.5
 	// —— 第二步：乘除 ——
 	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（2.5→0.5）
 	if (ADI_ic(7)) exp = exp.times(0)  // IC7C：指数 ×0（无限力量效果归 1）
@@ -8712,7 +8720,8 @@ function ADI_tsShardEffPcs() {
 	// —— 第二步：乘除 ——
 	v = v.log10()
 	// —— 第三步：乘方 ——
-	v = v.pow(0.85).times(7).times(ADI_ebEffect(33))
+	const coef = ADI_erHas(1, 45) ? new Decimal(7).add(new Decimal(0.02).times(ADI_tbEffPcs().pow(0.5))) : new Decimal(7)   // ER4.5（TB→E）
+	v = v.pow(0.85).times(coef).times(ADI_ebEffect(33))
 	return v
 }
 
@@ -10643,6 +10652,13 @@ const ADI_ER1_ROW3 = {
 	34: { base: 20, desc: "IPgain ×20^DB" },
 	35: { base: 32, desc: "EPgain ×(1+DB)^1.5" },
 }
+// 表1 第4行（TB 行）第2~5列（YG 2026-12-06）
+const ADI_ER1_ROW4 = {
+	42: { base: 11, desc: "所有 AD effPcs +0.11×TB" },
+	43: { base: 18, desc: "CPgain ×6^TB" },
+	44: { base: 27, desc: "Inf PWR 指数 +0.05×TB^0.5" },
+	45: { base: 38, desc: "Time Shards 系数 +0.02×TB^0.5" },
+}
 // 表1 第2~6行第1列：按你 2026-12-05 的编号
 const ADI_ER1_COL1 = {
 	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(DB购买数)" },
@@ -10683,7 +10699,7 @@ const ADI_ER2_COL1 = {
 }
 // 表1/表2 节点数据统一查找：按 id 依次查各数据表（避免嵌套三元漏分支）
 function ADI_er1Data(id) {
-	return ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_COL1[id] || undefined
+	return ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_ROW4[id] || ADI_ER1_COL1[id] || undefined
 }
 function ADI_er2Data(id) {
 	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL1[id] || undefined
