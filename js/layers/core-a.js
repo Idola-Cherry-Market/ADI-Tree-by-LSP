@@ -191,6 +191,7 @@ function ADI_dimMultBase(n) {
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C
 	if (ADI_icDone(4)) v = v.pow(1.05)   // IC4B
+	if (ADI_erHas(1, 22) && n <= 7) v = v.times(ADI_dsMult().pow(0.1))   // ER2.2（DS→AM）：DSMult^0.1 对 A1D–A7D
 
 	return v
 }

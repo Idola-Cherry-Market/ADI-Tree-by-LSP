@@ -132,6 +132,7 @@ function ADI_cdMult(i) {
 	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd())   // CtnB1.1：MultpP + 0.25×effPcs
 	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11))   // CtnB4.1 + EU1.1
 	if (ADI_erHas(1, 13)) m = m.times(2)   // ER1.3（直接→Ctn）：连续维度 MultpP ×2
+	if (ADI_erHas(1, 23)) m = m.times(ADI_dsMult().add("1e10").log10().pow(4))   // ER2.3（DS→Ctn）
 	return m
 }
 
