@@ -6,7 +6,7 @@
  * type:"none" 的层节点必须自带 tooltip（否则显示「0 undefined」）。
  */
 
-// ---------------- 无限 / Infinity / I ----------------
+// 无限 / Infinity / I
 // 重置 AM 层的所有内容（不重置挑战层），换 IP；收益公式见 core-inf.js
 addLayer("inf", {
 	name: "无限",
@@ -151,161 +151,8 @@ addLayer("inf", {
 		},
 	},
 
-	// 无限购买 IPB1.1–1.4（buyable 11–14）：花 IP；按钮尺寸与无限维度一致（无 style 覆盖）
-	buyables: {
-		11: {
-			title: "IPB1.1",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 11)) },
-			cost: function () { return ADI_ipb11Cost() },
-			canAfford: function () { return ADI_infPoints().gte(ADI_ipb11Cost()) },
-			buy: function () { ADI_buyIpb(1) },
-			display: function () {
-				return "DBBase ×" + format(ADI_DB_MultpP.times(ADI_ipb11Effect())) +
-					"\n当前 DBMult ×" + format(ADI_dbDimMult()) +
-					"\n价格 " + format(ADI_ipb11Cost()) + " IP"
-			},
-		},
-		12: {
-			title: "IPB1.2",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 12)) },
-			cost: function () { return ADI_ipb12Cost() },
-			canAfford: function () { return ADI_infPoints().gte(ADI_ipb12Cost()) },
-			buy: function () { ADI_buyIpb(2) },
-			display: function () {
-				return "AD MultpP ×" + format(ADI_ipb12Effect()) +
-					"\n价格 " + format(ADI_ipb12Cost()) + " IP"
-			},
-		},
-		13: {
-			title: "IPB1.3",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 13)) },
-			cost: function () { return ADI_ipb13Cost() },
-			canAfford: function () { return ADI_infPoints().gte(ADI_ipb13Cost()) },
-			buy: function () { ADI_buyIpb(3) },
-			display: function () {
-				return "IP gain ×" + format(ADI_ipb13Effect()) +
-					"\n价格 " + format(ADI_ipb13Cost()) + " IP"
-			},
-		},
-		// IPB1.4：NG2 解锁，IP gain × (log10(100+Inf Power))^(0.5×effPcs)
-		14: {
-			title: "IPB1.4",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 14)) },
-			cost: function () { return ADI_ipb14Cost() },
-			canAfford: function () { return ADI_infPoints().gte(ADI_ipb14Cost()) },
-			buy: function () { ADI_buyIpb(4) },
-			unlocked: function () { return ADI_ngMilestone2() },
-			display: function () {
-				return "IP gain ×" + format(ADI_ipb14Effect()) +
-					"\n价格 " + format(ADI_ipb14Cost()) + " IP"
-			},
-		},
-		// 无限维度 ID1–ID8（buyable 21–28）：花 IP，四类口径
-		21: {
-			title: "无限维度 1",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 21)) },
-			cost: function () { return ADI_ID1cost() },
-			canAfford: function () { return ADI_canBuyId(1) },
-			buy: function () { ADI_buyId(1) },
-			display: function () {
-				return "数量 " + format(ADI_idAmt(1)) +
-					"\n倍率 ×" + format(ADI_idMult(1)) +
-					"\n产量 " + format(ADI_idProd(1)) + "/s" +
-					"\n价格 " + format(ADI_ID1cost()) + " IP"
-			},
-		},
-		22: {
-			title: "无限维度 2",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 22)) },
-			cost: function () { return ADI_ID2cost() },
-			canAfford: function () { return ADI_canBuyId(2) },
-			buy: function () { ADI_buyId(2) },
-			display: function () {
-				return "数量 " + format(ADI_idAmt(2)) +
-					"\n倍率 ×" + format(ADI_idMult(2)) +
-					"\n产量 " + format(ADI_idProd(2)) + "/s" +
-					"\n价格 " + format(ADI_ID2cost()) + " IP"
-			},
-		},
-		23: {
-			title: "无限维度 3",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 23)) },
-			cost: function () { return ADI_ID3cost() },
-			canAfford: function () { return ADI_canBuyId(3) },
-			buy: function () { ADI_buyId(3) },
-			display: function () {
-				return "数量 " + format(ADI_idAmt(3)) +
-					"\n倍率 ×" + format(ADI_idMult(3)) +
-					"\n产量 " + format(ADI_idProd(3)) + "/s" +
-					"\n价格 " + format(ADI_ID3cost()) + " IP"
-			},
-		},
-		24: {
-			title: "无限维度 4",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 24)) },
-			cost: function () { return ADI_ID4cost() },
-			canAfford: function () { return ADI_canBuyId(4) },
-			buy: function () { ADI_buyId(4) },
-			display: function () {
-				return "数量 " + format(ADI_idAmt(4)) +
-					"\n倍率 ×" + format(ADI_idMult(4)) +
-					"\n产量 " + format(ADI_idProd(4)) + "/s" +
-					"\n价格 " + format(ADI_ID4cost()) + " IP"
-			},
-		},
-		25: {
-			title: "无限维度 5",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 25)) },
-			cost: function () { return ADI_ID5cost() },
-			canAfford: function () { return ADI_canBuyId(5) },
-			buy: function () { ADI_buyId(5) },
-			display: function () {
-				return "数量 " + format(ADI_idAmt(5)) +
-					"\n倍率 ×" + format(ADI_idMult(5)) +
-					"\n产量 " + format(ADI_idProd(5)) + "/s" +
-					"\n价格 " + format(ADI_ID5cost()) + " IP"
-			},
-		},
-		26: {
-			title: "无限维度 6",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 26)) },
-			cost: function () { return ADI_ID6cost() },
-			canAfford: function () { return ADI_canBuyId(6) },
-			buy: function () { ADI_buyId(6) },
-			display: function () {
-				return "数量 " + format(ADI_idAmt(6)) +
-					"\n倍率 ×" + format(ADI_idMult(6)) +
-					"\n产量 " + format(ADI_idProd(6)) + "/s" +
-					"\n价格 " + format(ADI_ID6cost()) + " IP"
-			},
-		},
-		27: {
-			title: "无限维度 7",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 27)) },
-			cost: function () { return ADI_ID7cost() },
-			canAfford: function () { return ADI_canBuyId(7) },
-			buy: function () { ADI_buyId(7) },
-			display: function () {
-				return "数量 " + format(ADI_idAmt(7)) +
-					"\n倍率 ×" + format(ADI_idMult(7)) +
-					"\n产量 " + format(ADI_idProd(7)) + "/s" +
-					"\n价格 " + format(ADI_ID7cost()) + " IP"
-			},
-		},
-		28: {
-			title: "无限维度 8",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", 28)) },
-			cost: function () { return ADI_ID8cost() },
-			canAfford: function () { return ADI_canBuyId(8) },
-			buy: function () { ADI_buyId(8) },
-			display: function () {
-				return "数量 " + format(ADI_idAmt(8)) +
-					"\n倍率 ×" + format(ADI_idMult(8)) +
-					"\n产量 " + format(ADI_idProd(8)) + "/s" +
-					"\n价格 " + format(ADI_ID8cost()) + " IP"
-			},
-		},
-	},
+	// 无限购买：IPB1.1–1.4（花 IP）+ 无限维度 ID1–ID8（花 IP），两者都由 core-inf 按表生成
+	buyables: Object.assign(ADI_ipbBuyables(), ADI_idBuyables()),
 
 	tabFormat: {
 		"主页": {
@@ -348,7 +195,7 @@ addLayer("inf", {
 	},
 })
 
-// ---------------- 复制品 / Replicanti / Rep ----------------
+// 复制品 / Replicanti / Rep
 addLayer("rep", {
 	name: "复制品",
 	symbol: "Rep",
@@ -423,7 +270,7 @@ addLayer("rep", {
 	},
 })
 
-// ---------------- 无限挑战 / Infinity Challenge / IC ----------------
+// 无限挑战 / Infinity Challenge / IC
 addLayer("ic", {
 	name: "无限挑战",
 	symbol: "IC",

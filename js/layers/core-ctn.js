@@ -1,27 +1,9 @@
-/* core-ctn.js —— 连续层 Ctn（YG 2026-12-01 给定）
+/* core-ctn.js —— 连续层 Ctn（CP / 4 个 CD / CBuyable / CU）。CC 挑战的定义在 core-challenges.js。
  *
- * 位置：js/layers/core-ctn.js，modFiles 里排在 core-a 之后、ui-text 之前。
- *
- * 规格（YG 定，数值不许改）：
- *   · 层资源 CP（连续点数），玩家可见名「连续点数」，简称 Ctn。
- *   · CP gain = (A8D效果数量^0.5)^(A8D效果数量^0.5)；CU5.1 后两个 0.5 都 +0.15；A8D效果数量 > 1 时可重置。
- *     「A8D效果数量」= ADI_effPcs("a",24)（effPcs 口径，YG 明确）。
- *   · 4 个 Continuous Dimension 互相独立（不链式、不参与 CP gain），都花 CP 买：
- *       CD1 虚数 i      → Continum   multpP 1.25 / start 1 / base 64 / scale 5
- *       CD2 根号 2      → Square     multpP √2   / start 128 / base 1250 / scale 9
- *       CD3 自然对数 e  → exponent   multpP e    / start 5000 / base 25000 / scale 36
- *       CD4 圆周率 π    → circle     multpP π    / start 1e7 / base 1e7 / scale 100
- *   · 价格 / 效果 / 产量照 AD 标准口径（YG 确认）：
- *       价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
- *       效果 = MultpP^effPcs
- *       产量 = amt × 效果；amt = effPcs（独立维度无链式输入），每 tick 产出对应资源。
- *   · 重置链（YG 2026-12-01 定）：AD/Tkspd —— DS —— Ctn —— DB —— TB —— G —— I。
- *     高重置级别重置低级别的**所有**内容；同级不清（YG 2026-12-02，ADI_isResetBy 用 >）。故：
- *       Ctn 重置 → 清 DS 及之前（AD/Tkspd/DS），保留 DB/TB/G；自己的 CP+CD+res+升级全部保留，CP 由引擎入账本次 gain。
- *       DB/TB/G/I 重置 → 连带清 Ctn 全部（CP+CD+res+升级）；Ctn 里程碑提升保留级别后更高层也不清。
+ * 重置链（YG 定，名字的唯一定义在 core-ng.js 的 ADI_RESET_CHAIN）：ad — ds — ctn — db — tb — g — i — e。
+ *   「保留级别」= 该层内容能扛到哪一级；判定 ADI_isResetBy(id, resetLevel) = 级别(resetLevel) > keepLevel(id)。
+ *   Ctn 自己的重置只清 DS 及之前，CP/CD/res/升级与 CC 全部保留（同级保留）；DB 及以上才连带清 Ctn。
  */
-
-// @@ [18] 连续 Ctn：CP gain / 门槛 @@
 
 // 连续点数（ctn 层原生资源 player.ctn.points）
 function ADI_ctnPoints() {
@@ -42,9 +24,7 @@ function ADI_ctnGain() {
 	let v = new Decimal(1).times(root.pow(root))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
-	v = v.times(ADI_eu11Effect()) // EU1.1：×lg(100+当前EP)^2
-
-	// —— 第三步：乘方 ——
+	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
 
 	return v
 }
@@ -65,11 +45,7 @@ function ADI_canCtn() {
 	return ADI_effPcs("a", 24).gt(1)
 }
 
-// 按重置级别清 Ctn 层内容（CP / 4 个 CD 购买数 / 4 种资源 / 升级）。
-// resetLevel = 本次重置的级别（Ctn=2 / DB=3 / TB=4 / G=5 / I=6）。
-// YG 2026-12-02「同级保留同级」：ADI_isResetBy = resetLevel > keepLevel。Ctn 重置(2) 不再清自己的
-// CP/CD/res/升级（连 layerDataReset 一起跳过）；DB/TB/G/I 更高层才清，里程碑提升保留级别后同样跳过。
-// 引擎 layerDataReset 会把 startData 全部复原（res1..4、CD 购买数、升级都归零）；CP 随后由引擎 addPoints 入账本次 gain。
+// 清 Ctn 层内容：按重置级别判定（Ctn 自己重置不清）；CP 随后由引擎 addPoints 入账本次 gain。
 function ADI_resetCtnContent(resetLevel) {
 	if (!player.ctn) return
 	if (ADI_isResetBy("ctn", resetLevel)) {
@@ -78,7 +54,7 @@ function ADI_resetCtnContent(resetLevel) {
 		layerDataReset("ctn", keepTimes ? ["times"] : [])
 		updateBuyableTemp("ctn")
 	}
-	// CC 是 Ctn 右侧支线、保留级别 = Ctn(2)：Ctn 重置不清，DB 及以上连带清（YG 同级保留）
+	// CC 与三类挑战同为保留级别 I：Ctn/DB/TB/G/I 都不清，只有 E 与 NG 清（YG 2026-12-03）
 	if (player.cc && ADI_isResetBy("cc", resetLevel)) layerDataReset("cc")
 }
 
@@ -98,7 +74,7 @@ function ADI_onCtnPrestige() {
 	// 复用 DB 的 a 层重置范围：保留 DB(32)/TB(34)/G(33)，清维度/Tkspd/DS/反物质；
 	// 第三参不传 → ADI_resetLayerA 末尾按保留级别判定：Ctn 同级(2) → 连带清 Ctn 全部被跳过，CP/CD/res/升级保留；
 	// CP 随后由引擎 addPoints 入账本次 gain（累加到保留的 CP 上）
-	ADI_resetLayerA(ADI_aKeepBuyables(2), false, 2)   // 重置级别 Ctn=2
+	ADI_resetLayerA(ADI_aKeepBuyables(ADI_RESET_LEVELS.ctn), false, ADI_RESET_LEVELS.ctn)   // 重置级别 Ctn=2
 	if (player.a) player.a.lastBuy = 0   // C3C：下次购买从 0.1% 起算
 
 	// 连续次数：本层重置时旧次数 + 本次收益累加（保留级别 = Ctn 层级，本层不清旧值）
@@ -111,8 +87,6 @@ function ADI_doCtnReset() {
 	doReset("ctn")
 	return true
 }
-
-// @@ [19] 连续维度 CD1–CD4 @@
 
 const ADI_CD_COUNT = 4
 const ADI_CD_BUYABLE_BASE = 11       // CD1..CD4 的 buyable id = 11..14
@@ -144,8 +118,6 @@ function ADI_cdCost(i) {
 	v = v.times(ADI_nerf22Base(info.base).pow(costPcs))
 	v = v.times(info.scale.pow(costPcs.div(7).pow(2)))
 
-	// —— 第三步：乘方 ——
-
 	return v
 }
 
@@ -157,7 +129,7 @@ function ADI_cdEffPcs(i) {
 // CD 效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率 × EU1.1倍率
 function ADI_cdMult(i) {
 	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd())   // CtnB1.1：MultpP + 0.25×effPcs
-	return base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_eu11Effect())   // CtnB4.1 + EU1.1
+	return base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11))   // CtnB4.1 + EU1.1
 }
 
 // CD amt（数量口径）：独立维度没有链式输入，amt = 自己的 effPcs
@@ -197,18 +169,18 @@ function ADI_buyCd(i) {
 }
 
 // 一键买满：循环数学自己写（buyBuyable / buyMaxBuyable 不扣费，坑表 #5）
+// 循环内不刷 tmp：价格/余额都走 player 与 pcs，不读 tmp；买完统一刷一次（同 AD 的批量购买）。
 function ADI_buyMaxCd(i) {
 	const id = ADI_cdBuyableId(i)
 	let n = 0
 	while (n < ADI_CTN_BUYMAX_LIMIT && ADI_canBuyCd(i)) {
 		player.ctn.points = ADI_ctnPoints().sub(ADI_cdCost(i))
 		setBuyableAmount("ctn", id, ADI_pcs("ctn", id).add(1))
-		updateBuyableTemp("ctn")
 		n++
 	}
+	if (n > 0) updateBuyableTemp("ctn")
 }
 
-// @@ [20] 连续层升级 CBuyable / CU（YG 2026-12-02 给数值）@@
 // 5 个 CBuyable（buyable 21..25）+ 10 个 CU（upgrade 11..20）。
 // 消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。
 // CBuyable 用自定义 buy 扣费（引擎 buyBuyable 不扣费，坑表）；CU 用引擎原生 currency 机制扣费。
@@ -236,7 +208,7 @@ function ADI_cbEffPcsSum() {
 	return sum
 }
 
-// ---- 10 个 CU 的效果量（未买则中性值）----
+// 10 个 CU 的效果量（未买则中性值）
 function ADI_cu11Mult() { return ADI_cuHas(1, 1) ? ADI_ctnTimes().times(0.2).add(1).pow(4) : new Decimal(1) }
 function ADI_cu12Mult() {
 	if (!ADI_cuHas(1, 2)) return new Decimal(1)
@@ -255,7 +227,7 @@ function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cdRes(3).add(100).
 function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.65) : new Decimal(0.5) }
 function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new Decimal(0) }
 
-// ---- 5 个 CBuyable 的效果量（乘除段接入各既有公式）----
+// 5 个 CBuyable 的效果量（乘除段接入各既有公式）
 // CtnB1.1：所有 CD 的 MultpP + 0.25×effPcs^0.5
 function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1).pow(0.5)) }
 // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
@@ -271,7 +243,7 @@ function ADI_cb41CdMult() {
 // CtnB5.1：IP gain ×circle^(0.25×effPcs^0.5)（circle = CD4）
 function ADI_cb51IpGainMult() { return ADI_cdRes(4).pow(ADI_cbEffPcs(5).pow(0.5).times(0.25)) }
 
-// ---- 5 个 CBuyable 的价格（一律用 costPcs = 价格购买数）----
+// 5 个 CBuyable 的价格（一律用 costPcs = 价格购买数）
 function ADI_cbCost(i) {
 	const cp = ADI_cbCostPcs(i)
 	switch (i) {
@@ -288,7 +260,7 @@ function ADI_cbCost(i) {
 const ADI_CB_SHORT_DESC = {
 	1: "所有CD MultpP +0.25×等级^0.5",
 	2: "ADMult ×lg(20+Continum)^等级",
-	3: "Tickspeed MultpP +0.002×等级",
+	3: "Tickspeed MultpP +0.003×等级",
 	4: "所有CD倍率 ×[lg(100+CP)×∏lg(100+res)]^(0.5×等级)",
 	5: "IP gain ×circle^(0.25×等级^0.5)",
 }

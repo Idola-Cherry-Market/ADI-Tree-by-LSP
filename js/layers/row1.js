@@ -27,7 +27,7 @@ for (let i = 1; i <= 8; i++) {
 	}
 }
 
-// ---------------- 反物质 / Antimatter / AM ----------------
+// 反物质 / Antimatter / AM
 addLayer("a", {
 	name: "反物质",
 	symbol: "AM",
@@ -76,6 +76,8 @@ addLayer("a", {
 	// 维度链生产：A2D→A1D … A8D→A7D（A1D 产反物质走 getPointGen）
 	update(diff) {
 		ADI_trackMaxPoints()     // 历史最高反物质（PU1.2 与统计页用；先记，避免把保底补的钱算进历史）
+		ADI_checkLatchMilestones()   // 里程碑锁存（AM/IP 免费、DB 保留 G）的唯一写入口
+		ADI_checkAutoUnlocks()       // 挑战已完成但还没登记的自动化开关补登记
 		ADI_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
 		ADI_a0Produce(diff)      // A0D 自产：数量 += 数量^0.5 × A0D倍率（PU1.1 解锁后；不吃 Tickspeed）
 		ADI_produceDims(diff)
@@ -218,7 +220,7 @@ addLayer("a", {
 	},
 })
 
-// ---------------- 挑战 / Challenge / C ----------------
+// 挑战 / Challenge / C
 addLayer("ch", {
 	name: "挑战",
 	symbol: "C",
@@ -256,4 +258,3 @@ addLayer("ch", {
 		},
 	},
 })
-

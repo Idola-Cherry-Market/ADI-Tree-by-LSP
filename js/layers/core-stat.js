@@ -1,22 +1,9 @@
 /* core-stat.js —— 调试倍速
  */
 
-// @@ [17] 调试倍速 @@
-// ----
-// 测试用 · 游戏倍速 / Game Speed（调试工具，不是玩法内容，不计入平衡）
-//
-//   直接复用引擎原生 `player.devSpeed`（js/game.js:419：`if (player.devSpeed) diff *= player.devSpeed`），
-//   不自己改主循环、也不改任何产量公式 —— 所以倍速下所有机制（维度链、DS、DB、星系、保底）
-//   走的都是同一套代码，测试结果与正常速度一致。
-//
-//   · 界面：统计页下方的「测试倍速」按钮组；快捷键 `[` 减速 / `]` 加速 / `0` 复位 1×
-//   · 提示：devSpeed ≠ 1 时引擎右上角浮层会自动显示「Dev Speed: Nx」（systemComponents.js:108）
-//   · 存档：devSpeed 存在 player 里，**会跟着存档一起保存**；不想带着就点「1×」或按 0
-//   · 同时会加速「游玩时间」统计（引擎 addTime(diff) 吃的是同一个 diff），这是预期行为
-//   · 不支持 0×（暂停）：引擎写的是 `if (player.devSpeed)`，0 是假值会被直接忽略；
-//     想暂停请用系统暂停，或把倍速调到最小的 0.01 让时间几乎不动
-// ----
-
+// 测试用 · 游戏倍速：直接复用引擎原生 player.devSpeed（js/game.js:419），不改主循环与产量公式。
+// 它存在 player 里**会跟着存档保存**；devSpeed ≠ 1 时引擎右上角自动显示「Dev Speed: Nx」。
+// 不支持 0×（引擎写的是 if (player.devSpeed)，0 是假值会被忽略）；要暂停就把倍速调到 0.01。
 // 可选倍速档位（按钮与快捷键共用这一份，改档位只改这里）
 const ADI_SPEED_PRESETS = [1, 2, 5, 10, 20, 50, 100, 1000]
 
@@ -63,5 +50,3 @@ function ADI_speedClickable(i) {
 		onClick: function () { ADI_setDevSpeed(preset) },
 	}
 }
-
-

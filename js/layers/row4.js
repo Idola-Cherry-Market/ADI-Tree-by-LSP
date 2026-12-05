@@ -1,56 +1,41 @@
 /* row4.js —— 树第 4 行：永恒 E `e` / ER `er` / EC `ec` / 时间膨胀 `dlt`（displayRow 3）
  * 树链 …→I→E；重置/保留级别 7（见 core-ng.js ADI_RESET_LEVELS）；公式见 core-eternity.js / GAME-MECHANICS §3.2。
- * ER 已实装 6×6 研究表 + 4 种 ET 购买项（效果待 YG）；EC/Dlt 为骨架占位；NG2 后显示。
+ * ER 已实装两张研究表（子页面）+ 4 种 ET 购买项（价格/效果待 YG）；EC/Dlt 为骨架占位；NG2 后显示。
  */
-// 永恒升级 EU（YG 2026-12-03）：价格单位均为 EP
-const ADI_EU_INFO = {
-	11: { title: "EU1.1", desc: "CD倍率、ID倍率、CP、IP ×(lg(100+当前EP))^2", cost: new Decimal(2) },
-	12: { title: "EU1.2", desc: "EP gain ×(1+永恒次数)^2", cost: new Decimal(8) },
-	13: { title: "EU1.3", desc: "可用 IP 买 A8D（pcs 倍率 1）", cost: new Decimal("1e14") },
-	21: { title: "EU2.1", desc: "永恒次数获取 × lg(100+无限次数)", cost: new Decimal(32768) },
-	22: { title: "EU2.2", desc: "TD 倍率 × 游玩时间(h) × 永恒次数", cost: new Decimal("1e8") },
-	23: { title: "EU2.3", desc: "Inf Buyable pcs +(lg(100+EP))^0.75", cost: new Decimal("1e25") },
-}
+// 永恒升级 EU / 购买项 EB：标题、描述、价格、效果都在 core-eternity.js 的
+// ADI_EU_DEFS / ADI_EB_DEFS 里。这里只把它们转成 TMT 需要的对象形状——
+// 数值或文案要改就改 core-eternity.js，不要再在这里写第二份。
 function ADI_eUpgrades() {
 	const out = {}
-	for (const id in ADI_EU_INFO) {
-		const info = ADI_EU_INFO[id]
-		out[id] = {
-			title: info.title,
-			description: info.desc,
-			cost: info.cost,
-			tooltip() { return info.desc + "；价格 " + format(info.cost) + " EP" },
+	for (const d of ADI_EU_DEFS) {
+		out[d.id] = {
+			title: d.title,
+			description: d.desc,
+			cost: d.cost,
+			tooltip() { return d.desc + "；价格 " + format(d.cost) + " EP" },
 		}
 	}
 	return out
 }
 
-// 永恒购买项 EB（YG 2026-12-03）：花 EP，价格随购买数增长
-const ADI_EB_INFO = {
-	31: { title: "EBuyable1.1", desc: "EP gain ×3^(effPcs^0.9)", cost() { return ADI_eb11Cost() } },
-	32: { title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×effPcs^0.5", cost() { return ADI_eb12Cost() } },
-	33: { title: "EBuyable1.3", desc: "Time Shards 效果系数 ×(1+0.05×effPcs)", cost() { return ADI_eb13Cost() } },
-}
 function ADI_eBuyables() {
 	const out = {}
-	for (const id in ADI_EB_INFO) {
-		const info = ADI_EB_INFO[id]
-		const i = id - 30
-		out[id] = {
-			title: info.title,
-			tooltip() { return info.desc + "；价格 " + format(info.cost()) + " EP" },
-			cost() { return info.cost() },
-			canAfford() { return ADI_eternityPoints().gte(info.cost()) },
+	for (const d of ADI_EB_DEFS) {
+		out[d.id] = {
+			title: d.title,
+			tooltip() { return d.desc + "；价格 " + format(d.cost()) + " EP" },
+			cost() { return d.cost() },
+			canAfford() { return ADI_eternityPoints().gte(d.cost()) },
 			buy() {
-				const cost = info.cost()
+				const cost = d.cost()
 				if (ADI_eternityPoints().lt(cost)) return
 				player.e.points = ADI_eternityPoints().sub(cost)
-				addBuyables("e", id, new Decimal(1))
+				addBuyables("e", d.id, new Decimal(1))
 				updateBuyableTemp("e")
 			},
 			display() {
-				return info.desc + "\n等级 " + formatWhole(ADI_ebPcs(i)) +
-					"\n价格 " + format(info.cost()) + " EP"
+				return d.desc + "\n等级 " + formatWhole(ADI_ebPcs(d.id)) +
+					"\n价格 " + format(d.cost()) + " EP"
 			},
 		}
 	}
@@ -160,27 +145,63 @@ addLayer("e", {
 	},
 })
 
-// ---------------- 永恒研究 ER 6×6（YG 2026-12-03）----------------
-// 36 个节点按 TMT 原生网格 id = row*10+col（11..16 / 21..26 / … / 61..66）；
-// 显式写 rows/cols 保证严格矩形，不被 setRowCol 推断改掉。
-// 36 个 ER 研究节点价格/效果仍待 YG 给定；ET 本身已可由下方 4 种购买项获得。
-function ADI_erId(i, j) { return i * 10 + j }
-function ADI_erResearchUpgrades() {
-	const out = { rows: 6, cols: 6 }
-	for (let i = 1; i <= 6; i++) {
-		for (let j = 1; j <= 6; j++) {
-			const id = ADI_erId(i, j)
-			out[id] = {
-				title: "ER" + i + "." + j,
-				description: "永恒定理 / 效果待定",
+// 永恒研究 ER 两页表（YG 2026-12-05）
+// 每个研究效果 = 「所在行代表的内容」增强「所在列代表的内容」；表2 为表1 的转置。
+// 两表列数不同（5 / 6），单套 upgrades 无法共用，故各用一个原生嵌入层承载。
+// 行列名用 GLOSSARY 标准简称；价格与效果的具体公式待 YG 下一批，节点先占位。
+const ADI_ER_TABLES = {
+	ert1: {
+		title: "永恒研究表1",
+		rows: ["直接", "DS", "DB", "TB", "G", "Rep"],
+		cols: ["直接", "AM", "Ctn", "Inf", "E"],
+	},
+	ert2: {
+		title: "永恒研究表2",
+		rows: ["直接", "AM", "Ctn", "Inf", "E"],
+		cols: ["直接", "DS", "DB", "TB", "G", "Rep"],
+	},
+}
+function ADI_erGrid(layerId) {
+	const def = ADI_ER_TABLES[layerId]
+	const out = { rows: def.rows.length, cols: def.cols.length }
+	for (let i = 1; i <= def.rows.length; i++) {
+		for (let j = 1; j <= def.cols.length; j++) {
+			const who = def.rows[i - 1], what = def.cols[j - 1]
+			out[i * 10 + j] = {
+				title: who + "→" + what,
+				description: who + " 增强 " + what,
 				cost: new Decimal("1e999"),
 				canAfford: false,
 				unlocked() { return true },
-				tooltip() { return "永恒研究 ER" + i + "." + j + "：价格与效果待 YG 给定" },
+				tooltip() { return "效果：" + who + " 增强 " + what + "；价格与效果数值待 YG 给定" },
 			}
 		}
 	}
 	return out
+}
+
+// 两张表各一个嵌入层：不在树里显示，只在 ER 子页面里渲染自己的网格。
+for (const tableId of ["ert1", "ert2"]) {
+	const def = ADI_ER_TABLES[tableId]
+	addLayer(tableId, {
+		name: def.title,
+		symbol: "ER" + tableId.slice(-1),
+		color: "#d59ac4",
+		row: 1,
+		type: "none",
+		layerShown() { return false },
+		startData() { return { unlocked: true } },
+		upgrades: ADI_erGrid(tableId),
+		tabFormat: [
+			["display-text", function () {
+				return '<div class="side-note">' + def.title + '<br>' +
+					'每个研究 = 所在行内容增强所在列内容<br>' +
+					(tableId === "ert2" ? "本表为表1 的转置（行列互换）" : "行 = 机制，列 = 重置层") +
+					'<br>价格与效果数值待 YG 给定</div>'
+			}],
+			"upgrades",
+		],
+	})
 }
 
 // ER 主页上方 4 个 ET 购买项：分别消耗 AM / IP / CP / EP
@@ -200,7 +221,7 @@ function ADI_erEtBuyables() {
 	return out
 }
 
-// ---------------- E 右侧三层的骨架占位（YG 2026-12-02 指定）----------------
+// E 右侧三层的骨架占位（YG 2026-12-02 指定）
 // 三项都只搭骨架：type:"none" 自带 tooltip、NG2 显示、主页占位说明 + 说明页；公式/内容待 YG 给定。
 const ADI_E_SIDE_LAYERS = [
 	{ id: "er",  name: "永恒研究", symbol: "ER",  color: "#d59ac4", position: 1, text: ADI_ui_text_er },
@@ -220,29 +241,36 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		tooltip: def.name,
 		layerShown() { return ADI_ngMilestone2() },
 		startData() { return isER ? { unlocked: true, points: new Decimal(0) } : { unlocked: true } },
-		upgrades: isER ? ADI_erResearchUpgrades() : undefined,
+		upgrades: undefined,
 		buyables: isER ? ADI_erEtBuyables() : undefined,
-		tabFormat: {
+		tabFormat: isER ? {
 			"主页": {
-				style: isER ? {
+				style: {
 					"max-height": "calc(100vh - 150px)",
-					"min-width": "860px",
 					"overflow-x": "auto",
 					"overflow-y": "auto",
 					"-webkit-overflow-scrolling": "touch",
 					"overscroll-behavior": "contain",
 					"padding-right": "6px",
-				} : undefined,
-				content: isER ? [
+				},
+				content: [
 					["display-text", function () {
 						return '<div class="side-note">永恒研究（ER）<br>永恒定理 ET：<b>' +
-							format(ADI_eternityTheorems()) + '</b>（下方 4 种购买项获得）<br>6×6 永恒研究表：价格/效果待定</div>'
+							format(ADI_eternityTheorems()) + '</b>（下方 4 种购买项获得）<br>' +
+							'两张研究表在上方子页面：每个研究 = 所在行内容增强所在列内容；表2 为表1 的转置</div>'
 					}],
 					"blank",
 					["row", [1, 2, 3, 4].map(function (i) { return ["buyable", 10 + i] })],
-					"blank",
-					"upgrades",
-				] : [["display-text", function () {
+				],
+			},
+			"永恒研究表1": { embedLayer: "ert1" },
+			"永恒研究表2": { embedLayer: "ert2" },
+			"说明": {
+				content: [["display-text", function () { return def.text() }]],
+			},
+		} : {
+			"主页": {
+				content: [["display-text", function () {
 					return '<div class="side-note">' + def.name + '（' + def.symbol + '）<br>内容待定，由 YG 后续给定。</div>'
 				}]],
 			},

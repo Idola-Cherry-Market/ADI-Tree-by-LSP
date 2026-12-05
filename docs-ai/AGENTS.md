@@ -1,25 +1,26 @@
-# AGENTS.md · 常驻速览（v0.2.85）
+# AGENTS.md · 常驻速览（v0.2.97）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话读它即可。
-> AI 文档只 4 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 场景读对应文件，不要整批塞进上下文**。
+> AI 文档 6 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 场景读对应文件，不要整批塞进上下文**。
 
 ## 0. 铁律（违反即返工）
 
 1. 数值/公式一律 **YG 定**：不改、不平衡、不新增平衡参数。**公式数值优先于文本数值**。
 2. 改文件 → `git commit` + 版本末位 +1；四处一致：`js/mod.js` 的 `VERSION.num` = git tag = `index-mobile.html` 内联值 = 文档版本号。
-3. **没跑完 §1 三关不许说"改好了"**；sim 只求不崩，时长由 YG 亲自测。
+3. **没跑完 §1 四关不许说"改好了"**；sim 只求不崩，时长由 YG 亲自测。
 4. 模糊指代先复述成 `GLOSSARY.md` 标准名再动手；新数值先登记 GLOSSARY 再写代码。
 5. 一条公式三处同步：对应 `core-*.js`（唯一真相）→ `ui-text.js`（玩家可见）→ `GAME-MECHANICS.md`。冲突以代码为准。
 
-## 1. 三关（每次改完必做）
+## 1. 四关（每次改完必做）
 
 | # | 命令 | 判据 |
 |---|---|---|
 | 1 | `node --check <改过的 js>` | 语法（引号/反引号写错在这抓） |
-| 2 | 项目根 `node test/sim.js` | 退出码 0、stderr 空、无 NaN、机制断言过、静态防坑自检过 |
-| 3 | `python tools/build_mobile.py` → `node tools/verify.mjs` | 单文件版已重灌；`readyState=complete`、版本号一致、JS 异常 0 |
+| 2 | 项目根 `node test/sim.js` | 退出码 0、无 NaN、机制断言过、静态防坑自检过、体检项过 |
+| 3 | `python tools/build_mobile.py` | 单文件版重灌；与源码不同步时 gates 会红并提示重跑 |
+| 4 | `node tools/verify.mjs` | `readyState=complete`、版本号一致、JS 异常 0 |
 
-一键：`powershell -ExecutionPolicy Bypass -File tools\gates.ps1`（可加 `-SkipBrowser`/`-SkipBuild`；退出码 0 = 全过）。
+一键：`tools\gates.ps1`（syntax → sim → 单文件同步 → 浏览器；可加 `-SkipBrowser`/`-SkipBuild`；退出码 0 = 全过）。
 
 **本机工具链**：PATH 里没有 node/python/git（`Get-Command` 拿到 WindowsApps 空壳，执行即报「系统找不到指定的路径」）。用 gates.ps1 或全路径：
 
@@ -40,7 +41,7 @@
 | `core.js` [01] | 四类数量口径 `ADI_pcs/effPcs/costPcs`，最先加载 |
 | `core-challenges.js` [02] | C1–C13/IC1–IC8 元数据、判定、`ADI_fullReset` |
 | `core-pu.js` [09] | PU0.1/0.2/1.1/1.2 |
-| `core-ng.js` [11] | NG/里程碑/Nerf/重置级别-保留级别框架（`ADI_RESET_LEVELS`/`ADI_keepLevel`/`ADI_isResetBy`） |
+| `core-ng.js` [11] | NG/里程碑/Nerf/重置级别-保留级别框架（`ADI_RESET_CHAIN`/`ADI_RESET_LEVELS`/`ADI_KEEP_BOOSTS`/`ADI_keepLevel`/`ADI_isResetBy`） |
 | `core-a.js` [03][04][06][07][08][10] | AM 层：A1D–A8D/Tkspd/DS/DB/G/TB/保底 |
 | `core-ctn.js` [18][19][20] | Ctn：CP gain/门槛/4 CD/5 CBuyable+10 CU（`ADI_cbNN*`/`ADI_cuNN*`）/连续次数/`ADI_resetCtnContent(level)` |
 | `core-auto.js` [05] | QoL（原自动化；层 id/函数/存档字段仍 `auto`） |
@@ -75,11 +76,10 @@ NG 门槛表 `[2,4,6,9]` 的第五档。其余当前规则已实现，等 YG 指
 1. `tabFormat` 每页必须 `{content:[...]}`，裸数组会「按钮在、内容空」。
 2. 无数据组件写**裸字符串** `"milestones"`；写成 `["milestones"]` 静默不渲染。
 3. 新副作用函数加进 `mod.js` 的 `doNotCallTheseFunctionsEveryTick`，否则每 tick 被误调。
-4. 改 `index.html` 或层文件必须重跑 `build_mobile.py`。
-5. 手改 `pcs` 后必须 `updateBuyableTemp(layer)`；`buyBuyable`/`buyMaxBuyable` 不扣费，循环数学自己写。
-6. sim 没有 `tmp` 树：新用原生函数要补 shim。
-7. 节点 id = 行×10+列；写了 `rows`/`cols` 就不推断位置。
-8. 360 拦 git 写 `.git/index.lock` → 目录改名再原样复制回同名新目录，别改代码。
+4. 手改 `pcs` 后必须 `updateBuyableTemp(layer)`；`buyBuyable`/`buyMaxBuyable` 不扣费，循环数学自己写。
+5. sim 没有 `tmp` 树：新用原生函数要补 shim。
+6. 节点 id = 行×10+列；写了 `rows`/`cols` 就不推断位置。
+7. 360 拦 git 写 `.git/index.lock` → 目录改名再原样复制回同名新目录，别改代码。
 
 ## 6. 按需查阅（不要全文读）
 

@@ -4,7 +4,7 @@
  * QoL 承载挑战开关、NG 为 type:"static"、PU 为买断式升级。
  */
 
-// ---------------- 统计 / statistic / Stat ----------------
+// 统计 / statistic / Stat
 addLayer("stat", {
 	name: "统计",
 	symbol: "Stat",
@@ -80,7 +80,7 @@ addLayer("stat", {
 	},
 })
 
-// ---------------- QoL / Quality of Life / 自动化（层 id 与函数仍为 auto）----------------
+// QoL / Quality of Life / 自动化（层 id 与函数仍为 auto）
 // QoL 开关：普通挑战用挑战 id，IC 用独立 id（61 / 62–83），引擎按 3 列排版
 const ADI_AUTO_CLICKABLES = {}
 for (let n = 1; n <= 19; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
@@ -149,7 +149,7 @@ addLayer("auto", {
 	},
 })
 
-// ---------------- 新游戏 / New Game / NG ----------------
+// 新游戏 / New Game / NG
 // 每次 NG 重置 +1 NG 点；除 统计 / PU / NG 以外的所有层全清（公式与范围见 core.js 的 NG 段）
 addLayer("ng", {
 	name: "新游戏",
@@ -170,7 +170,7 @@ addLayer("ng", {
 		return { unlocked: true, points: new Decimal(0), puRequirement: 0, seenPUs: 0 }
 	},
 
-	// ---- 原生 prestige 配置 ----
+	// 原生 prestige 配置
 	// 收益固定 +1：getResetGain 钩子优先于引擎 static 公式（game.js:14-15），所以收益与 baseAmount 无关
 	getResetGain() { return ADI_NG_GAIN },
 	getNextAt() { return new Decimal(1) },
@@ -230,7 +230,7 @@ addLayer("ng", {
 	},
 })
 
-// ---------------- 永久升级 / Permanent Upgrade / PU ----------------
+// 永久升级 / Permanent Upgrade / PU
 // 花反物质的一次性升级，买完永久生效（存档在 player.pu.upgrades，任何重置都不清）
 // 编号 = 行×10+列：11 = PU0.1、12 = PU0.2、21/22 = PU1.1/1.2、31/32 = PU2.1/2.2；公式在 core-*.js
 addLayer("pu", {

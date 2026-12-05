@@ -1,23 +1,9 @@
 /* core-ng.js —— 新游戏 NG、NG 里程碑、Nerf1.1 / 1.2 / 1.3 / 2.1
  */
 
-// @@ [11] NG / 里程碑 / Nerf @@
-// ----
-// 新游戏 / New Game / NG
-//
-//   收益：每次 NG 重置 **+1 个 NG 点**（ADI_NG_GAIN = 1，不是公式；YG 原话「获得一个NG点」）
-//   重置范围：**只保留** 统计（stat）/ 永久升级（pu）/ 新游戏（ng）/ QoL（auto），
-//             其余所有已注册层（反物质 a、挑战 ch、无限 inf、复制品 rep、无限挑战 ic、QoL auto）
-//             一律用引擎原生 `layerDataReset` 复原到各自 startData()。
-//   反物质 player.points 不属于任何层数据，单独归 0；下一 tick 由 ADI_antiStall 补回 1 个 A1D 的价钱。
-//   player 根字段（timePlayed / maxPoints）与调试用的 player.devSpeed 不归任何层管 → 天然保留。
-//
-//   NG 点是 ng 层的原生重置资源 player.ng.points（ng 为 type:"static"）：
-//   收益由引擎 doReset("ng") 调 addPoints 入账（game.js:165），范围重置放在 ng.onPrestige；
-//   只有 NG 自己会重置本层，所以 NG 点永不因其它重置减少。
-//   **门槛**：已购买 PU 数 ≥ 需求数；需求按 NG 次数逐档给定（YG 每次指定：第一次 2 / 第二次 4 / 第三次 6 / 第四次 9）。
-// ----
-
+// 新游戏 NG：每次 +1 NG 点，只保留 stat/pu/ng/auto 四层，其余层一律 layerDataReset 回 startData。
+// 门槛：已购 PU 数 ≥ ADI_NG_REQUIREMENTS[已完成 NG 次数]（逐档由 YG 指定，超出表尾沿用末档）。
+// NG 点存 ng 层原生资源 player.ng.points，永不因其它重置减少。
 const ADI_NG_GAIN = new Decimal(1)                       // 每次 NG 重置获得的 NG 点
 const ADI_NG_KEEP_LAYERS = ["stat", "pu", "ng", "auto"]          // 只保留这四层
 // NG 门槛逐档由 YG 指定；索引 = 已完成的 NG 次数（当前 NG 点数）。超出表尾则沿用最后一档，直到 YG 给下一档。
@@ -44,9 +30,7 @@ function ADI_ngResetLayers() {
 }
 
 // NG 门槛：**已购买的 PU 数量 ≥ 逐档需求数**（`ADI_NG_REQUIREMENTS = [2,4,6,9]`）。
-//   NG1 解锁 PU1.1 / PU1.2 后需求抬到 4；四个 PU 均已定价。
-
-// 当前已解锁的 PU id（不按价格过滤）
+// 门槛实现：已购 PU 数 ≥ 逐档需求（ADI_NG_REQUIREMENTS），不再按已解锁 PU 数自增。
 function ADI_puUnlockedIds() {
 	const out = []
 	const upg = layers.pu && layers.pu.upgrades
@@ -141,13 +125,7 @@ function ADI_doNGReset() {
 }
 
 // —— NG 里程碑 ——
-// NG 点是里程碑的解锁条件，里程碑决定新内容是否生效；NG 点永不减少 → 里程碑只增不减。
-// 【里程碑 1】1 NG 点：
-//     · 无限（inf）/ 复制品（rep）/ 无限挑战（ic）三个层级开始显示
-//     · Nerf1.1 / Nerf1.2 / Nerf1.3 开始生效（Nerf1.3 只在 NG1 生效，NG2 起失效）
-//     · PU1.1 / PU1.2 开始显示
-// 【里程碑 2】2 NG 点：
-//     · Nerf2.1 开始生效；同时 Nerf1.3 失效（两者互斥）
+// 里程碑按 NG 点判定（只增不减）：1 点开无限/复制品/IC、Nerf1.1–1.3 与 PU1.1/1.2；2 点开 Nerf2.x 并让 Nerf1.3 失效。
 const ADI_NG_MILESTONE_1 = new Decimal(1)
 const ADI_NG_MILESTONE_2 = new Decimal(2)
 
@@ -160,70 +138,78 @@ function ADI_ngMilestone2() {
 }
 
 // —— 重置级别 / 保留级别通用框架（YG 2026-12-02 定）——
-// 级别链：AD/Tickspeed(0) — DS(1) — Ctn(2) — DB(3) — TB(4) — G(5) — I(6) — E(7)。
-// "重置级别" = 该重置属于哪一级；"保留级别" = 该层级/机制的内容能扛到哪一级。
-// 初始：每个层级/机制的保留级别 = 自己的重置级别（只被本级及更高级重置清）。
-// 判定：高重置清低层所有内容 → resetLevel >= 目标的保留级别时才清除。
+// 级别 = 在 ADI_RESET_CHAIN 里的位置。加一层只在数组里加一个名字：
+// 不用重编号、不用改 6 个重置入口传的级别、里程碑也只写名字。
+// 判定：本次重置级别**严格高于**保留级别才清（同级保留）；侧栏四层在链外（99）。
+// 目前只有一条链（不做多条分支链）。
+const ADI_RESET_CHAIN = ["ad", "ds", "ctn", "db", "tb", "g", "i", "e"]
+const ADI_OFF_CHAIN = 99
+
+// 级别名 / 序号 → 序号；未知名字（含 undefined）返回 -1 = 不触发任何清理（与旧行为一致）
+function ADI_level(lv) {
+	if (typeof lv === "number") return lv
+	const i = ADI_RESET_CHAIN.indexOf(lv)
+	return i < 0 ? -1 : i
+}
+
+// 每个层 / 机制归在哪一级（写名字）。次数是资源，按「所属层级」保留。
 const ADI_RESET_LEVELS = {
-	ad: 0, ts: 0, ds: 1, ctn: 2, db: 3, tb: 4, g: 5, i: 6, e: 7,
-	// 三种「次数」机制的保留级别与所属层级相同（YG 2026-12-02 定）
-	ctnTimes: 2,   // 连续次数：Ctn 重置时累加（不清），DB 及以上清
-	infTimes: 6,   // 无限次数：I 重置时累加（不清），E 及以上清
-	eTimes: 7,     // 永恒次数：E 重置时累加（不清），NG 清
-	// 侧栏四层（YG 2026-12-02 定）：重置级别 / 保留级别都视为 99，不参与 0–7 的层级链。
-	// NG 点仍是唯一例外：只有 NG 自己能改（+1），任何层级重置都碰不到。
-	ng: 99, pu: 99, auto: 99, stat: 99,
-	// 三类挑战的保留级别 = 无限层级 I(6)（YG 2026-12-03）：I 重置不清，E(7)/NG 仍清。
-	ch: 6, ic: 6, cc: 6,
-	// 支线层沿用所属主层级（YG 2026-12-02「同级保留」）：ER/EC/Dlt 跟 E=7。
-	er: 7, ec: 7, dlt: 7,
+	// 反物质层与它的机制
+	a: "ad", ad: "ad", ts: "ad", ds: "ds",
+	// 层级链成员
+	ctn: "ctn", db: "db", tb: "tb", g: "g", i: "i", e: "e",
+	// 次数（资源）：保留级别 = 所属层级
+	ctnTimes: "ctn", infTimes: "i", eTimes: "e",
+	// 侧栏四层：链外（99），任何层级重置都碰不到；NG 点只有 NG 自己改
+	ng: "off", pu: "off", auto: "off", stat: "off",
+	// 三类挑战：保留级别 = I
+	ch: "i", ic: "i", cc: "i",
+	// 支线层沿用 E
+	er: "e", ec: "e", dlt: "e",
 }
-// 各层级/机制的初始保留级别（= 重置级别）；目前只有 Ctn 会被里程碑动态提升
+
+// 各层级 / 机制的初始保留级别（数字；未登记视为 0 = 任何重置都清；"off" = 链外 99）
 function ADI_baseKeepLevel(id) {
-	return ADI_RESET_LEVELS[id] === undefined ? 0 : ADI_RESET_LEVELS[id]
+	const name = ADI_RESET_LEVELS[id]
+	if (name === undefined) return 0
+	if (name === "off") return ADI_OFF_CHAIN
+	return ADI_level(name)
 }
 
-// 当前保留级别：Ctn 由两个里程碑实时提升（当前 CP 判定，掉回门槛以下则回退）
-//   100 CP     → 保留级别提到 TB(4)
-//   1e10 CP    → 保留级别提到 G(5)
-//   CC4 完成  → 保留级别提到 I(6)（与无限层级相同）
-// DB / TB：C10B → DB 提到 TB(4)；inf 里程碑1（DB≥75）→ DB 提到 G(5)；C12B → TB 提到 G(5)
+// 保留级别的动态提升：每条 = 一个奖励 / 里程碑，达成条件就把该实体的保留级别提到某层。
+// 多条同时成立取最高；加一条只加一行（与 effPcs 的规则表同一套思路）。
+const ADI_KEEP_BOOSTS = [
+	{ who: "ctn", to: "i", when: () => typeof ADI_ccDone === "function" && ADI_ccDone(4) },
+	{ who: "ctn", to: "g", when: () => typeof ADI_ctnPoints === "function" && ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_2) },
+	{ who: "ctn", to: "tb", when: () => typeof ADI_ctnPoints === "function" && ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_1) },
+	{ who: "db", to: "g", when: () => typeof ADI_dbKeepGMilestone === "function" && ADI_dbKeepGMilestone() },
+	{ who: "db", to: "tb", when: () => typeof ADI_chDone === "function" && ADI_chDone(10) },
+	{ who: "tb", to: "g", when: () => typeof ADI_chDone === "function" && ADI_chDone(12) },
+]
+
+// 当前保留级别（数字）= 初始值 + 动态提升里的最高值
 function ADI_keepLevel(id) {
-	const base = ADI_baseKeepLevel(id)
-	if (id === "ctn") {
-		if (typeof ADI_ccDone === "function" && ADI_ccDone(4)) return 6
-		const cp = ADI_ctnPoints ? ADI_ctnPoints() : new Decimal(0)
-		if (cp.gte(ADI_CTN_KEEP_MILESTONE_2)) return 5
-		if (cp.gte(ADI_CTN_KEEP_MILESTONE_1)) return 4
-		return base
+	let best = ADI_baseKeepLevel(id)
+	for (const b of ADI_KEEP_BOOSTS) {
+		if (b.who !== id || !b.when()) continue
+		const lv = ADI_level(b.to)
+		if (lv > best) best = lv
 	}
-	// C10B：DB 保留级别 → TB(4)；inf 里程碑1（DB≥75）→ G(5)
-	if (id === "db") {
-		if (typeof ADI_dbKeepGMilestone === "function" && ADI_dbKeepGMilestone()) return 5
-		if (typeof ADI_chDone === "function" && ADI_chDone(10)) return 4
-	}
-	// C12B：TB 保留级别 → G(5)
-	if (id === "tb" && typeof ADI_chDone === "function" && ADI_chDone(12)) return 5
-	return base
+	return best
 }
 
-// 本次重置（resetLevel）是否会清掉目标（id）的内容
+// 本次重置（resetLevel 可为名字或序号）是否会清掉目标（id）的内容
 // YG 2026-12-02：同级不清——只有重置级别**严格高于**保留级别才清该内容。
 // 旧口径 >= 会让本层重置清掉自己的内容（如 Ctn 重置清 CP/CD/res/升级）；改为 > 后同级内容保留。
 function ADI_isResetBy(id, resetLevel) {
-	return resetLevel > ADI_keepLevel(id)
+	return ADI_level(resetLevel) > ADI_keepLevel(id)
 }
 
 const ADI_CTN_KEEP_MILESTONE_1 = new Decimal(100)
 const ADI_CTN_KEEP_MILESTONE_2 = new Decimal("1e10")
 
 // —— Nerf（削弱）：NG 解锁的反向效果，达成「1 NG 点」里程碑后开始生效 ——
-// 注意：Nerf 编号与 PU 编号是两套东西（Nerf1.1 ≠ PU1.1）。
-
-// Nerf1.1：**AD / Tickspeed 的 Basecost 变大**
-//   AD Basecost'  = Basecost × (5 × 2^序号)^(NG点)，序号 = 维度序号（A1D = 1 … A8D = 8）
-//   Ts Basecost'  = Basecost × 3^(NG点)
-//   未达成里程碑 → ×1（= Nerf 未生效，价格与原来完全一致）
+// Nerf：NG 解锁的反向效果。编号与 PU 是两套（Nerf1.1 ≠ PU1.1），全部接在各计算函数里。
 function ADI_nerf11Mult(i) {
 	if (!ADI_ngMilestone1()) return new Decimal(1)
 
@@ -232,8 +218,6 @@ function ADI_nerf11Mult(i) {
 
 	// —— 第二步：乘除 ——
 	v = v.pow(ADI_ngPoints())
-
-	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -244,23 +228,11 @@ function ADI_nerf11TsMult() {
 	return new Decimal(3).pow(ADI_ngPoints())
 }
 
-// Nerf1.2：**降低 IP 获取**
-//   IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点^2))
-//   分母越大 → 指数越小 → 一次无限拿到的 IP 越少（这就是"降低"）
-//   NG 点 = 0 时退化成 10^(log10(AM) ÷ 300)，也就是"没有被削弱"的原式。
-//   由无限层使用：ADI_infGain() → 本函数。
-// Nerf1.3：**星系的价格购买数 ×1.11**（仅 NG1 生效）
-//   实现在 ADI_costPcs：layer=a 且 id=33(星系) → costPcs ×1.11；条件 NG1 且未达成 NG2。
-//   到 NG2 时因 Nerf2.1 生效，Nerf1.3 不再生效（不叠加）。
-// Nerf2.1：**所有 buyable 的效果购买数 ÷(1+0.025×NG点)、价格购买数 ×(1+0.025×NG点)**
-//   2 NG 点里程碑后生效；实现在 ADI_effPcs / ADI_costPcs 的乘除段，对所有层 buyable 通用。
-// Nerf2.2（YG 2026-12-02 调整）：**所有维度（A1D–A8D / ID1–ID8 / CD1–CD4）+ Tickspeed**
-//   Startcost' = (Startcost × 5)^1.25；Basecost' = (Basecost × 49)^1.1。
-//   2 NG 点里程碑后生效；调用方把「已过挑战因子 / Nerf1.1 的最终 Startcost / Basecost」传进来，
-//   所以 C1B(÷4^完成数) / C5B(×0.95) / Nerf1.1(×(5×2^n)^NG点, ×3^NG点) 都被包进乘方里。
-//   未达成 NG2 → 原样返回（价格与原来完全一致）。
-// Nerf2.3（YG 2026-12-02 调整）：**AD / Tickspeed / A0D 的最终倍率 ^(1 / (1 + 0.04×NG点数))**（NG2 里程碑解锁）。
-// Nerf2.4（YG 2026-12-03）：**所有 ID 的 MultpP ÷2.5**（NG2 里程碑解锁）。
+// Nerf1.2：IP gain 分母 = 300 + 20×NG点²（越大 IP 越少）。
+// Nerf1.3：星系 costPcs ×1.11，仅 NG1，NG2 起被 Nerf2.1 取代。
+// Nerf2.1：所有 buyable 的 effPcs ÷(1+0.025×NG点)、costPcs ×(1+0.025×NG点)。
+// Nerf2.2：AD/ID/CD/TD/Ts 的 Startcost'=(Startcost×5)^1.25、Basecost'=(Basecost×49)^1.1（包裹挑战因子与 Nerf1.1）。
+// Nerf2.3：AD/Ts/A0D 最终倍率 ^(1/(1+0.04×NG点))；Nerf2.4：ID 的 MultpP ÷2.5。均在 NG2 解锁。
 const ADI_NERF22_START_MULT = new Decimal(5)
 const ADI_NERF22_START_EXP = new Decimal(1.25)
 const ADI_NERF22_BASE_MULT = new Decimal(49)
@@ -312,12 +284,9 @@ function ADI_infIPGain() {
 
 	// —— 第二步：乘除 ——
 	const exp = am.log10().div(divisor)
-	v = v.times(new Decimal(10).pow(exp).times(ADI_ipb13Effect()).times(ADI_ipb14Effect()))
+	v = v.times(new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4)))
 	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×circle^(0.25×effPcs^0.5)
-	v = v.times(ADI_eu11Effect())       // EU1.1：×lg(100+当前EP)^2
-
-	// —— 第三步：乘方 ——
+	v = v.times(ADI_euEffect(11))       // EU1.1：×lg(100+当前EP)^2
 
 	return v
 }
-

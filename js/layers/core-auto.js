@@ -2,16 +2,7 @@
  * 层 id / 函数名 / 存档字段仍为 auto，只改显示名；级别 99（core-ng.js 的 ADI_RESET_LEVELS）。
  */
 
-// @@ [05] QoL（原自动化，挑战解锁，NG 不重置） @@
-// ----
-// QoL：完成 C1B–C13B 时永久解锁对应开关。
-//   · 解锁状态存 player.auto.owned，开关存 player.auto.enabled（auto 层不参与 NG 重置）
-//   · 挑战的倍率奖励仍由 ADI_chDone() 提供，NG 后随 ch 层一起失效
-//   · C1B–C8B 自动 A1D–A8D、C9B 自动 Tkspd、C10B 自动 DB、
-//     C11B 自动 G、C12B 自动 TB、C13B 被动 IP
-//   每 0.25 秒一轮；DB > TB > G 优先级，每轮只执行一个。
-// ----
-
+// QoL 开关：解锁状态存 player.auto.owned、开关存 enabled（auto 层不参与 NG 重置）。
 const ADI_AUTO_INFO = {
 	1:  { name: "自动购买 A1D",  desc: "每轮买满 A1D" },
 	2:  { name: "自动购买 A2D",  desc: "每轮买满 A2D" },
@@ -87,16 +78,25 @@ function ADI_unlockAuto(n) {
 	}
 }
 
-// 已解锁判定；顺带把「挑战已完成但还没登记」的旧存档补上
+// 已解锁判定（纯读）：标记没写时按「挑战已完成」判定；补登记由 ADI_checkAutoUnlocks() 每 tick 做。
+// 以前这里会直接调 ADI_unlockAuto 写 player.auto —— 而按钮 unlocked() 会在渲染期调这个函数。
 function ADI_autoOwned(n) {
 	const id = ADI_autoId(n)
 	if (!id || !player.auto) return false
 	if (player.auto.owned && player.auto.owned[id]) return true
-	if (ADI_autoDone(n)) {
-		ADI_unlockAuto(n)
-		return true
+	return ADI_autoDone(n)
+}
+
+// 每 tick 一次：把「挑战已完成但还没登记」的开关补进 player.auto.owned（旧存档 / 首次达成）
+function ADI_checkAutoUnlocks() {
+	if (!player.auto) return
+	for (const key in ADI_AUTO_INFO) {
+		const n = Number(key)
+		const id = ADI_autoId(n)
+		if (!id) continue
+		if (player.auto.owned && player.auto.owned[id]) continue
+		if (ADI_autoDone(n)) ADI_unlockAuto(n)
 	}
-	return false
 }
 
 function ADI_autoActive(n) {
@@ -172,25 +172,25 @@ function ADI_autoTick(diff) {
 	// IC2B：自动 DS（可献祭时执行一次）
 	if (ADI_autoActive(14) && ADI_canSacrifice()) ADI_doSacrifice()
 
-	// IC1B–IC8B：自动 I1D–I8D（花 IP 买满，单维每 tick 上限 1000 次）
+	// IC1B–IC8B / CC5B：自动买满 ID1–ID8 与 IPB1.1–1.4。
+	// 单次购买函数不刷 tmp，本 tick 结束时 inf 层只刷一次（以前是每买一次刷整层，最坏 12,000 次/帧）。
+	let infBought = false
 	for (let i = 1; i <= 8; i++) {
-		if (!ADI_autoActive(100 + i)) continue
-		let guard = 0
-		while (ADI_buyId(i) && guard++ < 1000) { /* 买满 */ }
+		if (ADI_autoActive(100 + i) && ADI_buyMaxId(i, false)) infBought = true
 	}
-
-	// CC5B：自动 IPB1.1–1.4 与复制品两个升级（各单轮上限 1000 次）
 	if (ADI_autoActive(15)) {
 		for (let n = 1; n <= 4; n++) {
-			let guard = 0
-			while (ADI_buyIpb(n) && guard++ < 1000) { /* 买满 */ }
+			if (ADI_buyMaxIpb(n, false)) infBought = true
 		}
 	}
+	if (infBought) updateBuyableTemp("inf")
+
+	// CC5B：自动买满复制品两个升级（同样单次不刷，末尾刷一次 rep 层）
 	if (ADI_autoActive(16)) {
+		let repBought = false
 		for (const id of [ADI_REP_INTERVAL_ID, ADI_REP_POWER_ID]) {
-			let guard = 0
-			while (ADI_buyRep(id) && guard++ < 1000) { /* 买满 */ }
+			if (ADI_buyMaxRep(id, false)) repBought = true
 		}
+		if (repBought) updateBuyableTemp("rep")
 	}
 }
-

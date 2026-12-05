@@ -1,13 +1,7 @@
 /* core-challenges.js —— 普通挑战 C1–C13 / 无限挑战 IC1–IC8：元数据、判定、fullReset
  */
 
-// @@ [02] 挑战元数据与判定 @@
-// ----
-// 普通挑战 C1–C13（ch 层，id 3 列网格）
-//   · 进行中判定 ADI_c(n)：inChallenge("ch", id)；完成判定 ADI_chDone(n)：hasChallenge("ch", id)
-//   · 目标统一 1.79e308 反物质；进入 / 退出走 ADI_fullReset（不送 IP / 无限次数）
-//   · C[n]C / C[n]B 的具体效果内联在各自计算函数里，不另包 *Bonus/*Reduction 函数
-// ----
+// 普通挑战 C1–C13 / 无限挑战 IC1–IC8 / 连续挑战 CC1–CC5：元数据 + 判定 + 进出重置。
 const ADI_CH_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51]
 const ADI_CH_GOAL = new Decimal("1.79e308")
 
@@ -33,6 +27,12 @@ const ADI_IC_INFO = {
 function ADI_icId(n) { return ADI_IC_IDS[n - 1] }
 function ADI_ic(n) { return inChallenge("ic", ADI_icId(n)) }
 function ADI_icDone(n) { return hasChallenge("ic", ADI_icId(n)) }
+// 已完成的无限挑战数（IC1–IC8）：IU2.2 的输入要用它乘 2
+function ADI_icDoneCount() {
+	let n = 0
+	for (const id of ADI_IC_IDS) if (hasChallenge("ic", id)) n++
+	return n
+}
 // 是否处于任意挑战中（普通 C1–C13 或无限 IC1–IC8）；含 IC1 内同时生效的普通挑战。
 // 用途：挑战中进行无限重置不获得 IP。
 function ADI_inAnyChallenge() {
@@ -144,138 +144,25 @@ const ADI_CH_INFO = {
 	43: { name: "c12", desc: "TBeffect1 → 0、TBeffect2 系数 −6", reward: "自动 TB；TB 保留级别提高到 G(5)" },
 	51: { name: "c13", desc: "偶数 AD Mult → 0；奇数维链式 A[n]D → A[n−2]D；IU 全失效", reward: "被动 IP 获取，产量为可获得IP的0.0001/(lg(1e10+可获IP))^2倍；无限次数获取 × max(1, 本次最高DB^0.5)" },
 }
-const ADI_CHALLENGES = {
-	11: {
-		name: "c1",
-		challengeDescription: ADI_CH_INFO[11].desc,
+
+// 13 张普通挑战卡：结构完全相同，只有展示文案与 onComplete 的序号不同 → 工厂 + 循环生成
+// （ADI_ccChallenge / ADI_icChallenge 早就是这种写法，这里只是把剩下的 13 份拷贝统一掉）
+function ADI_challenge(n) {
+	const id = ADI_chId(n)
+	const info = ADI_CH_INFO[id]
+	return {
+		name: info.name,
+		challengeDescription: info.desc,
 		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[11].reward,
+		rewardDescription: info.reward,
 		goal: ADI_CH_GOAL,
 		onEnter() { ADI_fullReset() },
 		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(1) },
-	},
-	12: {
-		name: "c2",
-		challengeDescription: ADI_CH_INFO[12].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[12].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(2) },
-	},
-	13: {
-		name: "c3",
-		challengeDescription: ADI_CH_INFO[13].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[13].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(3) },
-	},
-	21: {
-		name: "c4",
-		challengeDescription: ADI_CH_INFO[21].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[21].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(4) },
-	},
-	22: {
-		name: "c5",
-		challengeDescription: ADI_CH_INFO[22].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[22].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(5) },
-	},
-	23: {
-		name: "c6",
-		challengeDescription: ADI_CH_INFO[23].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[23].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(6) },
-	},
-	31: {
-		name: "c7",
-		challengeDescription: ADI_CH_INFO[31].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[31].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(7) },
-	},
-	32: {
-		name: "c8",
-		challengeDescription: ADI_CH_INFO[32].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[32].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(8) },
-	},
-	33: {
-		name: "c9",
-		challengeDescription: ADI_CH_INFO[33].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[33].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(9) },
-	},
-	41: {
-		name: "c10",
-		challengeDescription: ADI_CH_INFO[41].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[41].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(10) },
-	},
-	42: {
-		name: "c11",
-		challengeDescription: ADI_CH_INFO[42].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[42].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(11) },
-	},
-	43: {
-		name: "c12",
-		challengeDescription: ADI_CH_INFO[43].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[43].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(12) },
-	},
-	51: {
-		name: "c13",
-		challengeDescription: ADI_CH_INFO[51].desc,
-		goalDescription: "达到1.79e308反物质",
-		rewardDescription: ADI_CH_INFO[51].reward,
-		goal: ADI_CH_GOAL,
-		onEnter() { ADI_fullReset() },
-		onExit() { ADI_fullReset() },
-		onComplete() { ADI_unlockAuto(13) },
-	},
+		onComplete() { ADI_unlockAuto(n) },
+	}
 }
+const ADI_CHALLENGES = {}
+for (let n = 1; n <= ADI_CH_IDS.length; n++) ADI_CHALLENGES[ADI_chId(n)] = ADI_challenge(n)
 
 // 挑战进出的完整重置（不给 IP / 无限次数，只重置计时）
 function ADI_fullReset() {
@@ -284,13 +171,11 @@ function ADI_fullReset() {
 	layerDataReset("a", ["milestones"])
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
-	ADI_resetCtnContent(6)   // 挑战重置级别 = I(6)：高于 Ctn 星系级保留(5) 时连带清 Ctn
+	ADI_resetCtnContent(ADI_RESET_LEVELS.i)   // 挑战重置级别 = I(6)：高于 Ctn 星系级保留(5) 时连带清 Ctn
 }
 
 // CC 进出：重置级别与星系相同（G=5），同级保留 Ctn（保留级别 G(5) 时不清）。
 function ADI_ccReset() {
 	ADI_resetInfTimer()
-	ADI_resetLayerA(ADI_aKeepBuyables(5), false, 5)
+	ADI_resetLayerA(ADI_aKeepBuyables(ADI_RESET_LEVELS.g), false, ADI_RESET_LEVELS.g)
 }
-
-
