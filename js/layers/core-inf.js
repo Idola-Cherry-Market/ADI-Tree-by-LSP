@@ -101,6 +101,7 @@ function ADI_idMultBase(n) {
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(dim.MultpP).pow(effPcs))
 	if (ADI_erHas(2, 41)) v = v.times(10)   // ER4.1（直接→Inf）：IDMultpP ×10
+	if (ADI_erHas(1, 24)) v = v.times(ADI_dsMult().pow(0.03))   // ER2.4（DS→Inf）：DSMult^0.03
 
 	return v
 }

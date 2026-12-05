@@ -189,6 +189,13 @@ const ADI_ER1_ROW1 = {
 	14: { base: 10, desc: "IPgain 中 NG 点系数 −5" },
 	15: { base: 16, desc: "EB1.1 效果底数 +0.5" },
 }
+// 表1 第2行（DS 行）第2~5列（YG 2026-12-05）
+const ADI_ER1_ROW2 = {
+	22: { base: 8,  desc: "A1D–A7D 倍率 ×DSMult^0.1" },
+	23: { base: 12, desc: "连续维度 Mult ×(lg(1e10+DSMult))^4" },
+	24: { base: 17, desc: "ID 倍率 ×DSMult^0.03" },
+	25: { base: 25, desc: "T1D–T3D 倍率 ×DSMult^0.01" },
+}
 // 表1 第2~6行第1列：按你 2026-12-05 的编号
 const ADI_ER1_COL1 = {
 	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(DB购买数)" },
@@ -221,9 +228,10 @@ function ADI_erGrid(layerId) {
 			const who = def.rows[i - 1], what = def.cols[j - 1]
 			const id = i * 10 + j
 			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] :
+				((layerId === "ert1" && i === 2) ? ADI_ER1_ROW2[id] :
 				((layerId === "ert1" && j === 1) ? ADI_ER1_COL1[id] :
 				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] :
-				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined)))
+				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined))))
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
@@ -286,7 +294,7 @@ function ADI_erTableHtml(tableId) {
 			const upgDef = ADI_ER_TABLES[tableId].rows && layers[tableId].upgrades[id]
 			const detail = upgDef && upgDef.description ? ("<br><small>" + upgDef.description + "</small>") : ""
 			const price = upgDef && typeof upgDef.cost === "function"
-				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? ((ADI_ER1_ROW1[id] || ADI_ER1_COL1[id]) || {}).base : ((ADI_ER2_ROW1[id] || ADI_ER2_COL1[id]) || {}).base)) +
+				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? ((ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_COL1[id]) || {}).base : ((ADI_ER2_ROW1[id] || ADI_ER2_COL1[id]) || {}).base)) +
 					" + 递增 " + format(ADI_erExtraCost()) + " ET</small>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;' +

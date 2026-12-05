@@ -108,7 +108,11 @@ function ADI_etBuy(i) {
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
 function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i)) }
 // TD 倍率 = MultpP × EU2.2 / 产量 = 数量 × 倍率
-function ADI_tdMult(i) { return ADI_TD_INFO[i - 1].multpP.times(ADI_euEffect(22)) }
+function ADI_tdMult(i) {
+	let v = ADI_TD_INFO[i - 1].multpP.times(ADI_euEffect(22))
+	if (ADI_erHas(1, 25) && i <= 3) v = v.times(ADI_dsMult().pow(0.01))   // ER2.5（DS→E）：DSMult^0.01 对 T1D–T3D
+	return v
+}
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
 // TD 价格 = Start × Base^costPcs × Scale^((costPcs/7)^2)，花 EP（YG 2026-12-03）
 // NG2 起 Start/Base 吃 Nerf2.2（与 A/ID/CD/Ts 同口径；costPcs 的 Nerf2.1 在 ADI_costPcs 里已生效）

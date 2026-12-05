@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.2",
+	num: "0.3.3",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6499,6 +6499,7 @@ function ADI_dimMultBase(n) {
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C
 	if (ADI_icDone(4)) v = v.pow(1.05)   // IC4B
+	if (ADI_erHas(1, 22) && n <= 7) v = v.times(ADI_dsMult().pow(0.1))   // ER2.2（DS→AM）：DSMult^0.1 对 A1D–A7D
 
 	return v
 }
@@ -7387,6 +7388,7 @@ function ADI_cdMult(i) {
 	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd())   // CtnB1.1：MultpP + 0.25×effPcs
 	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11))   // CtnB4.1 + EU1.1
 	if (ADI_erHas(1, 13)) m = m.times(2)   // ER1.3（直接→Ctn）：连续维度 MultpP ×2
+	if (ADI_erHas(1, 23)) m = m.times(ADI_dsMult().add("1e10").log10().pow(4))   // ER2.3（DS→Ctn）
 	return m
 }
 
@@ -7953,6 +7955,7 @@ function ADI_idMultBase(n) {
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(dim.MultpP).pow(effPcs))
 	if (ADI_erHas(2, 41)) v = v.times(10)   // ER4.1（直接→Inf）：IDMultpP ×10
+	if (ADI_erHas(1, 24)) v = v.times(ADI_dsMult().pow(0.03))   // ER2.4（DS→Inf）：DSMult^0.03
 
 	return v
 }
@@ -8632,7 +8635,11 @@ function ADI_etBuy(i) {
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
 function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i)) }
 // TD 倍率 = MultpP × EU2.2 / 产量 = 数量 × 倍率
-function ADI_tdMult(i) { return ADI_TD_INFO[i - 1].multpP.times(ADI_euEffect(22)) }
+function ADI_tdMult(i) {
+	let v = ADI_TD_INFO[i - 1].multpP.times(ADI_euEffect(22))
+	if (ADI_erHas(1, 25) && i <= 3) v = v.times(ADI_dsMult().pow(0.01))   // ER2.5（DS→E）：DSMult^0.01 对 T1D–T3D
+	return v
+}
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
 // TD 价格 = Start × Base^costPcs × Scale^((costPcs/7)^2)，花 EP（YG 2026-12-03）
 // NG2 起 Start/Base 吃 Nerf2.2（与 A/ID/CD/Ts 同口径；costPcs 的 Nerf2.1 在 ADI_costPcs 里已生效）
@@ -10568,6 +10575,13 @@ const ADI_ER1_ROW1 = {
 	14: { base: 10, desc: "IPgain 中 NG 点系数 −5" },
 	15: { base: 16, desc: "EB1.1 效果底数 +0.5" },
 }
+// 表1 第2行（DS 行）第2~5列（YG 2026-12-05）
+const ADI_ER1_ROW2 = {
+	22: { base: 8,  desc: "A1D–A7D 倍率 ×DSMult^0.1" },
+	23: { base: 12, desc: "连续维度 Mult ×(lg(1e10+DSMult))^4" },
+	24: { base: 17, desc: "ID 倍率 ×DSMult^0.03" },
+	25: { base: 25, desc: "T1D–T3D 倍率 ×DSMult^0.01" },
+}
 // 表1 第2~6行第1列：按你 2026-12-05 的编号
 const ADI_ER1_COL1 = {
 	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(DB购买数)" },
@@ -10600,9 +10614,10 @@ function ADI_erGrid(layerId) {
 			const who = def.rows[i - 1], what = def.cols[j - 1]
 			const id = i * 10 + j
 			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] :
+				((layerId === "ert1" && i === 2) ? ADI_ER1_ROW2[id] :
 				((layerId === "ert1" && j === 1) ? ADI_ER1_COL1[id] :
 				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] :
-				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined)))
+				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined))))
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
@@ -10665,7 +10680,7 @@ function ADI_erTableHtml(tableId) {
 			const upgDef = ADI_ER_TABLES[tableId].rows && layers[tableId].upgrades[id]
 			const detail = upgDef && upgDef.description ? ("<br><small>" + upgDef.description + "</small>") : ""
 			const price = upgDef && typeof upgDef.cost === "function"
-				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? ((ADI_ER1_ROW1[id] || ADI_ER1_COL1[id]) || {}).base : ((ADI_ER2_ROW1[id] || ADI_ER2_COL1[id]) || {}).base)) +
+				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? ((ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_COL1[id]) || {}).base : ((ADI_ER2_ROW1[id] || ADI_ER2_COL1[id]) || {}).base)) +
 					" + 递增 " + format(ADI_erExtraCost()) + " ET</small>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;' +
