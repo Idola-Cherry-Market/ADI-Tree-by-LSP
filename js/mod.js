@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.99",
+	num: "0.3.0",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.0</h3><br>
+	ER 表2 第1行 6 项实装：1.1 IU2.1 无限次数^3（价2）；1.2 DSMult^1.15（5）；1.3 DBMult^1.1（8）；1.4 TB 系数+0.5/+1（11）；1.5 G Basecost−0.5（14）；1.6 复制速度×8（16）。价格拆分：标价=基础价，递增项单独从 ET 扣；按钮上同步显示效果与价格。<br>
+	<br>
 	<h3>v0.2.99</h3><br>
 	ER 表1 第1行（直接行）5 项实装：1.1 T1D effPcs+(lg(10+DSMult))^0.1（基础价1）；1.2 A8D effPcs×1.02（4）；1.3 连续维度 MultpP×2（6）；1.4 IPgain×EP（9）；1.5 EPgain×lg(10+IP)（13）。价格 = 基础价 + 已购ER数×(0.5+0.02×已购ER数)，已购数按表1+表2 合计，花 ET。其余 55 节点仍占位。<br>
 	<br>

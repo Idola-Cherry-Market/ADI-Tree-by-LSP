@@ -516,7 +516,8 @@ const ADI_DS_Exponent = new Decimal(2)      // 公式里的 ^2
 function ADI_dsMult() {
 	if (!player.a) return new Decimal(1)
 	const v = player.a.dsMult
-	return v === undefined ? new Decimal(1) : new Decimal(v)
+	const base = v === undefined ? new Decimal(1) : new Decimal(v)
+	return ADI_erHas(2, 12) ? base.pow(1.15) : base   // ER2.2（直接→DS）：DSMult^1.15
 }
 
 // 本次献祭能拿到的倍率 = (log10(A1D数量) ÷ 7)^2
@@ -607,6 +608,7 @@ function ADI_dbMult() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipbEffect(1)).pow(dbEffPcs))   // CC2B：每个 DB 的基础倍率 +1（3→4）
+	if (ADI_erHas(2, 13)) v = v.pow(1.1)   // ER2.3（直接→DB）：DBMult^1.1
 
 	return v
 }
@@ -724,7 +726,9 @@ function ADI_gCost() {
 	const gCostPcs = ADI_costPcs("a", ADI_G_BUYABLE_ID)
 
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_G_Startcost.add(ADI_G_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
+	let gBase = ADI_G_Basecost
+	if (ADI_erHas(2, 15)) gBase = gBase.sub(0.5)   // ER2.5（直接→G）：Basecost −0.5
+	let v = new Decimal(0).add(ADI_G_Startcost.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_G_Scalebase.times(gCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -809,6 +813,9 @@ const ADI_TB_Scalebase = new Decimal(0.4)
 const ADI_TB_Eff1Coef = new Decimal(4)     // 第一效果系数
 const ADI_TB_Eff2Coef = new Decimal(10)    // 第二效果系数
 const ADI_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数
+// ER2.4（表2 直接→TB）：两系数分别 +0.5 / +1
+function ADI_tbEff1Coef() { return ADI_erHas(2, 14) ? ADI_TB_Eff1Coef.add(0.5) : ADI_TB_Eff1Coef }
+function ADI_tbEff2Coef() { return ADI_erHas(2, 14) ? ADI_TB_Eff2Coef.add(1) : ADI_TB_Eff2Coef }
 
 function ADI_tbPcs() {
 	return ADI_pcs("a", ADI_TB_BUYABLE_ID)
@@ -845,7 +852,7 @@ function ADI_tbEff1() {
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	let coef = ADI_TB_Eff1Coef.add(ADI_iu13TBExtra())   // IU1.3：系数 +2
+	let coef = ADI_tbEff1Coef().add(ADI_iu13TBExtra())   // IU1.3：系数 +2；ER2.4：+0.5
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb))
@@ -859,7 +866,7 @@ function ADI_tbEff2() {
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	let coef = ADI_TB_Eff2Coef.sub(ADI_c(12) ? 6 : 0).add(ADI_cu22TBCoefAdd())   // C12C：−6；CU2.2：+3
+	let coef = ADI_tbEff2Coef().sub(ADI_c(12) ? 6 : 0).add(ADI_cu22TBCoefAdd())   // C12C：−6；CU2.2：+3；ER2.4：+1
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb.pow(ADI_TB_Eff2Exp.add(ADI_ccDone(3) ? 0.05 : 0))))

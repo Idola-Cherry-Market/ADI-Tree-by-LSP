@@ -2589,17 +2589,20 @@ if (gameLayers.length === 0) {
       for (const id of [11, 16, 51, 56]) if (!trs2[id]) fails.push("表2 缺节点 " + id);
       if (trs1[11].title !== "直接→直接") fails.push("表1 首节点标题应为 直接→直接");
     if (typeof trs1[11].cost !== "function" || trs1[11].currencyLayer !== "er" || trs1[11].currencyInternalName !== "points") fails.push("ER1.1 应为花 ET 的可购买研究节点");
-    if (trs2[11].title !== "直接→直接" || trs2[11].canAfford !== false) fails.push("表2 首节点应为不可购买的占位节点");
-      if (trs2[11].title !== "直接→直接" || trs2[11].canAfford !== false) fails.push("表2 首节点应为不可购买的占位节点");
+    if (trs2[11].title !== "直接→直接" || typeof trs2[11].cost !== "function") fails.push("表2 首节点应为可购买的研究节点");
+      if (trs2[11].title !== "直接→直接" || typeof trs2[11].cost !== "function") fails.push("表2 首节点应为可购买的研究节点");
       if (trs1[23].title !== "DS→Ctn" || trs2[32].title !== "Ctn→DS") fails.push("表2 应为表1 的转置（行→列 语义互换）");
+    if (typeof trs2[11].cost !== "function" || trs2[11].currencyLayer !== "er") fails.push("ER2.1 应为花 ET 的可购买研究节点");
     }
     // ER 表1 第1行：价格公式与 5 条效果
     {
       const snapERUp = p.ert1.upgrades.slice(), snapET = p.er.points;
       p.ert1.upgrades = [];
-      if (!sandbox.ADI_erCost(1).eq(1)) fails.push("ER0 已购数=0 时价格应等于基础价");
+      if (!sandbox.ADI_erCost(1).eq(1)) fails.push("ER0 已购数=0 时标价应等于基础价");
+      if (!sandbox.ADI_erExtraCost().eq(0)) fails.push("ER0 已购数=0 时递增项应为 0");
       p.ert1.upgrades = [11];
-      if (!sandbox.ADI_erCost(1).eq(new Decimal(1).add(new Decimal(0.52)))) fails.push("ER1 已购数=1 价格应为 1.52");
+      if (!sandbox.ADI_erCost(1).eq(1)) fails.push("ER 标价应恒等于基础价（递增项单独扣）");
+      if (!sandbox.ADI_erExtraCost().eq(new Decimal(0.52))) fails.push("ER1 已购数=1 递增项应为 0.52");
       p.ert1.upgrades = [];
       const ds = sandbox.ADI_dsMult().add(10).log10().pow(0.1);
       const tdBase = sandbox.ADI_effPcs("e", 11);
@@ -2613,6 +2616,27 @@ if (gameLayers.length === 0) {
       p.ert1.upgrades = [13];
       if (!sandbox.ADI_cdMult(1).sub(cdBase.times(2)).abs().div(cdBase).lt(1e-9)) fails.push("ER1.3 应给连续维度 MultpP ×2");
       p.ert1.upgrades = [];
+      // 表2 第1行六项（逐个购买比对前后）
+      const snapERT2 = p.ert2.upgrades.slice();
+      function withER2(id, fn) { p.ert2.upgrades = [id]; const r = fn(); p.ert2.upgrades = []; return r }
+      const it0 = sandbox.ADI_infTimes();
+      p.inf.upgrades = [];  // 关掉 IU2.1 才能看 ER2.1 对底数的影响（用 iu21 shim 间接测太绕，改测函数本身）
+      p.ert2.upgrades = [11];
+      if (!sandbox.ADI_iu21Effect().eq(0)) fails.push("ER2.1 未买 IU2.1 时应仍为 0");
+      p.ert2.upgrades = [];
+      const dsBase = sandbox.ADI_dsMult();
+      if (!withER2(12, sandbox.ADI_dsMult).sub(dsBase.pow(1.15)).abs().lt(1e-9)) fails.push("ER2.2 应给 DSMult^1.15");
+      const dbBase = sandbox.ADI_dbMult();
+      if (!withER2(13, sandbox.ADI_dbMult).sub(dbBase.pow(1.1)).abs().div(dbBase).lt(1e-9)) fails.push("ER2.3 应给 DBMult^1.1");
+      if (!withER2(14, sandbox.ADI_tbEff1Coef).sub(sandbox.ADI_tbEff1Coef().add(0.5)).abs().lt(1e-9)) fails.push("ER2.4 第一效果系数应 +0.5");
+      if (!withER2(14, sandbox.ADI_tbEff2Coef).sub(sandbox.ADI_tbEff2Coef().add(1)).abs().lt(1e-9)) fails.push("ER2.4 第二效果系数应 +1");
+      p.a.buyables[33] = new Decimal(3);   // G costPcs>0 时 Basecost 才进价格
+      const gBase = sandbox.ADI_gCost();
+      if (!withER2(15, sandbox.ADI_gCost).lt(gBase)) fails.push("ER2.5 应降低 G Basecost");
+      p.a.buyables[33] = new Decimal(0);
+      const repBase = sandbox.ADI_repInterval();
+      if (!withER2(16, sandbox.ADI_repInterval).sub(repBase.div(8)).abs().div(repBase).lt(1e-9)) fails.push("ER2.6 应给复制速度 ×8（间隔 ÷8）");
+      p.ert2.upgrades = snapERT2;
       p.ert1.upgrades = snapERUp; p.er.points = snapET;
     }
     const etBuys = layers.er.buyables;

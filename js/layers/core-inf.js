@@ -485,11 +485,13 @@ function ADI_iu13TBExtra() {
 }
 
 // IU2.1 效果（加到 AD 的 effPcs）= 2 × log10(1 + 无限次数)
+// ER2.1（表2 直接→直接，花 ET）：式中的「无限次数」改为 ^3
 function ADI_iu21Effect() {
 	if (!ADI_iuOn(ADI_IU21_ID)) return new Decimal(0)
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const base = new Decimal(1).add(ADI_infTimes())
+	const itBase = ADI_erHas(2, 11) ? ADI_infTimes().pow(3) : ADI_infTimes()
+	const base = new Decimal(1).add(itBase)
 	// —— 第二步：乘除 ——
 	v = v.times(base.log10()).times(2)
 	return v

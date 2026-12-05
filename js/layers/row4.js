@@ -174,11 +174,13 @@ function ADI_erBoughtCount() {
 	for (const id of [11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 26, 31, 32, 33, 34, 35, 36, 41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 56]) if (ADI_erHas(2, id)) n++
 	return n
 }
-// ER 价格：基础价 + 已购ER数×(0.5 + 0.02×已购ER数)
-function ADI_erCost(base) {
+// ER 递增项 = 已购ER数×(0.5 + 0.02×已购ER数)，购买时单独从 ET 扣（YG 2026-12-05）
+function ADI_erExtraCost() {
 	const n = new Decimal(ADI_erBoughtCount())
-	return new Decimal(base).add(n.times(new Decimal(0.5).add(n.times(0.02))))
+	return n.times(new Decimal(0.5).add(n.times(0.02)))
 }
+// 节点标价 = 基础价（不再含递增项）；总扣费 = 标价 + 递增项
+function ADI_erCost(base) { return new Decimal(base) }
 // 表1 第1行（直接行）5 项：基础价与效果描述；其他节点仍待 YG
 const ADI_ER1_ROW1 = {
 	11: { base: 1,  desc: "T1D effPcs + (lg(10+DSMult))^0.1" },
@@ -187,6 +189,15 @@ const ADI_ER1_ROW1 = {
 	14: { base: 9,  desc: "IPgain ×EP" },
 	15: { base: 13, desc: "EPgain ×lg(10+IP)" },
 }
+// 表2 第1行（直接行）6 项（YG 2026-12-05）
+const ADI_ER2_ROW1 = {
+	11: { base: 2,  desc: "IU2.1 无限次数 ^3" },
+	12: { base: 5,  desc: "DSMult ^1.15" },
+	13: { base: 8,  desc: "DBMult ^1.1" },
+	14: { base: 11, desc: "TB 第一/第二效果系数 +0.5/+1" },
+	15: { base: 14, desc: "G Basecost −0.5" },
+	16: { base: 16, desc: "复制速度 ×8" },
+}
 function ADI_erGrid(layerId) {
 	const def = ADI_ER_TABLES[layerId]
 	const out = { rows: def.rows.length, cols: def.cols.length }
@@ -194,17 +205,18 @@ function ADI_erGrid(layerId) {
 		for (let j = 1; j <= def.cols.length; j++) {
 			const who = def.rows[i - 1], what = def.cols[j - 1]
 			const id = i * 10 + j
-			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] : undefined
+			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] :
+				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] : undefined)
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
 					description: r1.desc,
-					cost() { return ADI_erCost(r1.base) },
+					cost() { return ADI_erCost(r1.base).add(ADI_erExtraCost()) },
 					currencyInternalName: "points",
 					currencyLayer: "er",
 					currencyDisplayName: "ET",
 					unlocked() { return true },
-					tooltip() { return "效果：" + r1.desc + "；价格 " + format(ADI_erCost(r1.base)) + " ET（基础价 " + r1.base + "）" },
+					tooltip() { return "效果：" + r1.desc + "；标价 " + format(r1.base) + " ET + 递增 " + format(ADI_erExtraCost()) + " ET" },
 				}
 			} else {
 				out[id] = {
@@ -254,10 +266,15 @@ function ADI_erTableHtml(tableId) {
 			const id = i * 10 + j
 			const bought = typeof hasUpgrade === "function" && hasUpgrade(tableId, id)
 			const cls = "upg " + tableId + (bought ? " bought" : "")
+			const upgDef = ADI_ER_TABLES[tableId].rows && layers[tableId].upgrades[id]
+			const detail = upgDef && upgDef.description ? ("<br><small>" + upgDef.description + "</small>") : ""
+			const price = upgDef && typeof upgDef.cost === "function"
+				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? (ADI_ER1_ROW1[id] || {}).base : (ADI_ER2_ROW1[id] || {}).base)) +
+					" + 递增 " + format(ADI_erExtraCost()) + " ET</small>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;' +
 				(bought ? '' : 'opacity:0.55;') + '" onclick="buyUpg(\'' + tableId + '\',' + id + ')">' +
-				def.rows[i - 1] + "→" + def.cols[j - 1] + '</button></td>'
+				def.rows[i - 1] + "→" + def.cols[j - 1] + detail + price + '</button></td>'
 		}
 		h += '<td style="' + lab + '">' + ADI_erEcName(r, "row") + '</td></tr>'
 	}
@@ -286,7 +303,7 @@ for (const tableId of ["ert1", "ert2"]) {
 					'每个研究 = 所在行内容增强所在列内容<br>' +
 					'左=行内容　上=列内容　右=行挑战　下=列挑战<br>' +
 					(tableId === "ert2" ? "本表为表1 的转置（行列互换，EC 编号随内容不变）" : "行 = 机制，列 = 重置层") +
-					'<br>表1 第1行已实装（5 项）；其余节点价格与效果待 YG 给定</div>'
+					'<br>表1/表2 第1行已实装；其余节点价格与效果待 YG 给定</div>'
 			}],
 			["display-text", function () { return ADI_erTableHtml(tableId) }],
 		],
