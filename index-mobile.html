@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.0",
+	num: "0.3.1",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6289,14 +6289,14 @@ function ADI_infIPGain() {
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const divisor = ADI_INF_IPGainBase.add(ADI_INF_IPGainNGCoef.times(ADI_ngPoints().pow(2)))
+	const ngCoef = ADI_erHas(1, 14) ? ADI_INF_IPGainNGCoef.sub(5) : ADI_INF_IPGainNGCoef   // ER1.4 追加：NG 点系数 −5
+	const divisor = ADI_INF_IPGainBase.add(ngCoef.times(ADI_ngPoints().pow(2)))
 
 	// —— 第二步：乘除 ——
 	const exp = am.log10().div(divisor)
 	v = v.times(new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4)))
 	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×circle^(0.25×effPcs^0.5)
 	v = v.times(ADI_euEffect(11))       // EU1.1：×lg(100+当前EP)^2
-	if (ADI_erHas(1, 14)) v = v.times(ADI_eternityPoints())   // ER1.4（直接→Inf）：IPgain ×EP
 
 	return v
 }
@@ -6841,6 +6841,8 @@ function ADI_dsMultGain() {
 	if (ADI_ic(2)) v = v.times(ADI_dimAmt(1).pow(0.25))     // IC2C：×A1D^0.25
 	if (ADI_icDone(2)) v = v.times(ADI_dimAmt(1).pow(0.02)) // IC2B：×A1D^0.02
 	if (ADI_cc(2)) v = v.times(ADI_dbMult())                // CC2C：DB 只加成 DS
+	// ER2.1（表1 直接→DS）：DS gain ×(A8D effPcs)^(DB购买数)
+	if (ADI_erHas(1, 21)) v = v.times(ADI_effPcs("a", 24).pow(ADI_pcs("a", ADI_DB_BUYABLE_ID)))
 	// C8B：每次献祭都吃到 ×(1 + 献祭前 A8D 有效数量)^3（放进 gain，canSacrifice 也用同一口径）
 	if (ADI_chDone(8)) v = v.times(ADI_dimAmt(8).add(1).pow(3))
 
@@ -6896,7 +6898,9 @@ function ADI_dbCost() {
 	const dbCostPcs = ADI_costPcs("a", ADI_DB_BUYABLE_ID)
 
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_DB_Startcost.add(ADI_DB_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
+	let dbBase = ADI_DB_Basecost
+	if (ADI_erHas(1, 31)) dbBase = dbBase.sub(0.2)   // ER3.1（DS→直接）：DB Basecost −0.2
+	let v = new Decimal(0).add(ADI_DB_Startcost.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -7068,7 +7072,7 @@ function ADI_geffect2() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).pow(G))
+	v = v.times(ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).add(ADI_erHas(1, 51) ? 0.005 : 0).pow(G))   // ER5.1（G→直接）：底数 +0.005
 
 	return v
 }
@@ -7145,7 +7149,9 @@ function ADI_tbCost() {
 	const tbCostPcs = ADI_costPcs("a", ADI_TB_BUYABLE_ID)
 
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_TB_Startcost.add(ADI_TB_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
+	let tbBase = ADI_TB_Basecost
+	if (ADI_erHas(1, 41)) tbBase = tbBase.sub(0.5)   // ER4.1（TB→直接）：TB Basecost −0.5
+	let v = new Decimal(0).add(ADI_TB_Startcost.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_TB_Scalebase.times(tbCostPcs).pow(2))
 
 	return v
@@ -8439,8 +8445,8 @@ function ADI_repInterval() {
 // 复制能力 = 1 + 0.015×effPcs
 function ADI_repPower() {
 	// —— 第一步：加减 ——
-	const v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.015)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.01×(lg(100+Exponent))^0.75
-
+	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.015)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.01×(lg(100+Exponent))^0.75
+	if (ADI_erHas(1, 61)) v = v.pow(3)   // ER6.1（Rep→直接）：复制能力 ^3
 	return v
 }
 
@@ -8692,7 +8698,10 @@ const ADI_EU_DEFS = [
 const ADI_EB_DEFS = [
 	{
 		id: 31, title: "EBuyable1.1", desc: "EP gain ×3^(effPcs^0.9)",
-		effect: function () { return new Decimal(3).pow(ADI_ebPcs(31).pow(0.9)) },
+		effect: function () {
+			const base = ADI_erHas(1, 15) ? new Decimal(3.5) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +0.5
+			return base.pow(ADI_ebPcs(31).pow(0.9))
+		},
 		cost: function () { return new Decimal(32).pow(ADI_ebCostPcs(31)) },
 	},
 	{
@@ -8733,7 +8742,6 @@ function ADI_eternityGain() {
 	// —— 第二步：乘除 ——
 	let v = new Decimal(9).pow(ip.log10().div(300))
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
-	if (ADI_erHas(1, 15)) v = v.times(ip.add(10).log10())   // ER1.5（直接→E）：EPgain ×lg(10+IP)
 	return v
 }
 
@@ -10547,8 +10555,16 @@ const ADI_ER1_ROW1 = {
 	11: { base: 1,  desc: "T1D effPcs + (lg(10+DSMult))^0.1" },
 	12: { base: 4,  desc: "A8D effPcs ×1.02" },
 	13: { base: 6,  desc: "连续维度 MultpP ×2" },
-	14: { base: 9,  desc: "IPgain ×EP" },
-	15: { base: 13, desc: "EPgain ×lg(10+IP)" },
+	14: { base: 10, desc: "IPgain 中 NG 点系数 −5" },
+	15: { base: 16, desc: "EB1.1 效果底数 +0.5" },
+}
+// 表1 第2~6行第1列：按你 2026-12-05 的编号
+const ADI_ER1_COL1 = {
+	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(DB购买数)" },
+	31: { base: 4,  desc: "DB Basecost −0.2" },
+	41: { base: 7,  desc: "TB Basecost −0.5" },
+	51: { base: 11, desc: "G 第二效果底数 +0.005" },
+	61: { base: 18, desc: "复制能力 ^3" },
 }
 // 表2 第1行（直接行）6 项（YG 2026-12-05）
 const ADI_ER2_ROW1 = {
@@ -10567,7 +10583,8 @@ function ADI_erGrid(layerId) {
 			const who = def.rows[i - 1], what = def.cols[j - 1]
 			const id = i * 10 + j
 			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] :
-				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] : undefined)
+				((layerId === "ert1" && j === 1) ? ADI_ER1_COL1[id] :
+				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] : undefined))
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
@@ -10630,7 +10647,7 @@ function ADI_erTableHtml(tableId) {
 			const upgDef = ADI_ER_TABLES[tableId].rows && layers[tableId].upgrades[id]
 			const detail = upgDef && upgDef.description ? ("<br><small>" + upgDef.description + "</small>") : ""
 			const price = upgDef && typeof upgDef.cost === "function"
-				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? (ADI_ER1_ROW1[id] || {}).base : (ADI_ER2_ROW1[id] || {}).base)) +
+				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? ((ADI_ER1_ROW1[id] || ADI_ER1_COL1[id]) || {}).base : (ADI_ER2_ROW1[id] || {}).base)) +
 					" + 递增 " + format(ADI_erExtraCost()) + " ET</small>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;' +

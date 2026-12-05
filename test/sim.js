@@ -2637,6 +2637,56 @@ if (gameLayers.length === 0) {
       const repBase = sandbox.ADI_repInterval();
       if (!withER2(16, sandbox.ADI_repInterval).sub(repBase.div(8)).abs().div(repBase).lt(1e-9)) fails.push("ER2.6 应给复制速度 ×8（间隔 ÷8）");
       p.ert2.upgrades = snapERT2;
+      // 表1 第2~6行第1列 + 1.4/1.5 替换效果
+      function withER1(id, fn) { p.ert1.upgrades = [id]; const r = fn(); p.ert1.upgrades = []; return r }
+      p.a.buyables[24] = new Decimal(5); p.a.buyables[32] = new Decimal(2);
+      p.a.prod1 = new Decimal(1e10);
+      const dsGainBase = sandbox.ADI_dsMultGain();
+      if (dsGainBase.gt(0) && !withER1(21, sandbox.ADI_dsMultGain).sub(dsGainBase.times(sandbox.ADI_effPcs("a", 24).pow(2))).abs().div(dsGainBase).lt(1e-8)) fails.push("ER2.1 应给 DS gain ×(A8D effPcs)^DB");
+      p.a.prod1 = new Decimal(0); p.a.buyables[24] = new Decimal(0); p.a.buyables[32] = new Decimal(0);
+      p.a.buyables[32] = new Decimal(3);
+      if (!withER1(31, sandbox.ADI_dbCost).lt(sandbox.ADI_dbCost())) fails.push("ER3.1 应降低 DB Basecost");
+      p.a.buyables[32] = new Decimal(0);
+      p.a.buyables[34] = new Decimal(3);
+      if (!withER1(41, sandbox.ADI_tbCost).lt(sandbox.ADI_tbCost())) fails.push("ER4.1 应降低 TB Basecost");
+      p.a.buyables[34] = new Decimal(0);
+      p.a.buyables[33] = new Decimal(3);
+      const ge2Base = sandbox.ADI_geffect2();
+      if (!withER1(51, sandbox.ADI_geffect2).gt(ge2Base)) fails.push("ER5.1 应提高 G 第二效果底数");
+      p.a.buyables[33] = new Decimal(0);
+      const rpBase = sandbox.ADI_repPower();
+      if (!withER1(61, sandbox.ADI_repPower).sub(rpBase.pow(3)).abs().lt(1e-9)) fails.push("ER6.1 应给复制能力 ^3");
+      // 1.4 替换：NG 点系数 −5（分母变小 → IPgain 变大）；挑战中 IPgain 恒 0，故显式清挑战状态
+      {
+        const snapNG = p.ng && p.ng.points, snapAM14 = p.points;
+        const chSnap = [p.ch.activeChallenge, p.ic && p.ic.activeChallenge, p.cc && p.cc.activeChallenge];
+        p.ch.activeChallenge = null;
+        if (p.ic) p.ic.activeChallenge = null;
+        if (p.cc) p.cc.activeChallenge = null;
+        if (p.ng) p.ng.points = new Decimal(3);
+        p.points = new Decimal("1e400");
+        const ipBase = sandbox.ADI_infIPGain();
+        p.ert1.upgrades = [14];
+        if (!sandbox.ADI_infIPGain().gt(ipBase)) fails.push("ER1.4 应让 NG 点系数 −5（IPgain 变大）");
+        p.ert1.upgrades = [];
+        if (p.ng) p.ng.points = snapNG;
+        p.points = snapAM14;
+        p.ch.activeChallenge = chSnap[0];
+        if (p.ic) p.ic.activeChallenge = chSnap[1];
+        if (p.cc) p.cc.activeChallenge = chSnap[2];
+      }
+      // 1.5 替换：EB1.1 底数 +0.5
+      {
+        const snapEB = p.e.buyables[31], snapIP = p.inf.points;
+        p.e.buyables[31] = new Decimal(2);
+        p.inf.points = new Decimal("1e400");
+        p.ert1.upgrades = [];
+        const epBase = sandbox.ADI_eternityGain();
+        p.ert1.upgrades = [15];
+        if (!sandbox.ADI_eternityGain().gt(epBase)) fails.push("ER1.5 应让 EB1.1 底数 +0.5（EPgain 变大）");
+        p.ert1.upgrades = [];
+        p.e.buyables[31] = snapEB; p.inf.points = snapIP;
+      }
       p.ert1.upgrades = snapERUp; p.er.points = snapET;
     }
     const etBuys = layers.er.buyables;
