@@ -161,19 +161,60 @@ const ADI_ER_TABLES = {
 		cols: ["直接", "DS", "DB", "TB", "G", "Rep"],
 	},
 }
+// ER 研究是否已购（表1/表2 共用 hasUpgrade）
+function ADI_erHas(table, id) {
+	if (typeof hasUpgrade !== "function") return false
+	return hasUpgrade(table === 1 ? "ert1" : "ert2", id)
+}
+// 已购研究数（表1+表2 合计），用于价格公式
+function ADI_erBoughtCount() {
+	if (typeof hasUpgrade !== "function") return 0
+	let n = 0
+	for (const id of [11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 41, 42, 43, 44, 45, 51, 52, 53, 54, 55, 61, 62, 63, 64, 65]) if (ADI_erHas(1, id)) n++
+	for (const id of [11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 26, 31, 32, 33, 34, 35, 36, 41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 56]) if (ADI_erHas(2, id)) n++
+	return n
+}
+// ER 价格：基础价 + 已购ER数×(0.5 + 0.02×已购ER数)
+function ADI_erCost(base) {
+	const n = new Decimal(ADI_erBoughtCount())
+	return new Decimal(base).add(n.times(new Decimal(0.5).add(n.times(0.02))))
+}
+// 表1 第1行（直接行）5 项：基础价与效果描述；其他节点仍待 YG
+const ADI_ER1_ROW1 = {
+	11: { base: 1,  desc: "T1D effPcs + (lg(10+DSMult))^0.1" },
+	12: { base: 4,  desc: "A8D effPcs ×1.02" },
+	13: { base: 6,  desc: "连续维度 MultpP ×2" },
+	14: { base: 9,  desc: "IPgain ×EP" },
+	15: { base: 13, desc: "EPgain ×lg(10+IP)" },
+}
 function ADI_erGrid(layerId) {
 	const def = ADI_ER_TABLES[layerId]
 	const out = { rows: def.rows.length, cols: def.cols.length }
 	for (let i = 1; i <= def.rows.length; i++) {
 		for (let j = 1; j <= def.cols.length; j++) {
 			const who = def.rows[i - 1], what = def.cols[j - 1]
-			out[i * 10 + j] = {
-				title: who + "→" + what,
-				description: who + " 增强 " + what,
-				cost: new Decimal("1e999"),
-				canAfford: false,
-				unlocked() { return true },
-				tooltip() { return "效果：" + who + " 增强 " + what + "；价格与效果数值待 YG 给定" },
+			const id = i * 10 + j
+			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] : undefined
+			if (r1) {
+				out[id] = {
+					title: who + "→" + what,
+					description: r1.desc,
+					cost() { return ADI_erCost(r1.base) },
+					currencyInternalName: "points",
+					currencyLayer: "er",
+					currencyDisplayName: "ET",
+					unlocked() { return true },
+					tooltip() { return "效果：" + r1.desc + "；价格 " + format(ADI_erCost(r1.base)) + " ET（基础价 " + r1.base + "）" },
+				}
+			} else {
+				out[id] = {
+					title: who + "→" + what,
+					description: who + " 增强 " + what,
+					cost: new Decimal("1e999"),
+					canAfford: false,
+					unlocked() { return true },
+					tooltip() { return "效果：" + who + " 增强 " + what + "；价格与效果数值待 YG 给定" },
+				}
 			}
 		}
 	}
@@ -245,7 +286,7 @@ for (const tableId of ["ert1", "ert2"]) {
 					'每个研究 = 所在行内容增强所在列内容<br>' +
 					'左=行内容　上=列内容　右=行挑战　下=列挑战<br>' +
 					(tableId === "ert2" ? "本表为表1 的转置（行列互换，EC 编号随内容不变）" : "行 = 机制，列 = 重置层") +
-					'<br>价格与效果数值待 YG 给定</div>'
+					'<br>表1 第1行已实装（5 项）；其余节点价格与效果待 YG 给定</div>'
 			}],
 			["display-text", function () { return ADI_erTableHtml(tableId) }],
 		],

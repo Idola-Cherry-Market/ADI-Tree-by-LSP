@@ -2587,9 +2587,33 @@ if (gameLayers.length === 0) {
       if (ids2.length !== 30 || trs2.rows !== 5 || trs2.cols !== 6) fails.push("表2 应严格 5 行×6 列=30 项（表1 转置）");
       for (const id of [11, 15, 61, 65]) if (!trs1[id]) fails.push("表1 缺节点 " + id);
       for (const id of [11, 16, 51, 56]) if (!trs2[id]) fails.push("表2 缺节点 " + id);
-      if (trs1[11].title !== "直接→直接" || trs1[11].canAfford !== false) fails.push("表1 首节点应为不可购买的占位节点");
+      if (trs1[11].title !== "直接→直接") fails.push("表1 首节点标题应为 直接→直接");
+    if (typeof trs1[11].cost !== "function" || trs1[11].currencyLayer !== "er" || trs1[11].currencyInternalName !== "points") fails.push("ER1.1 应为花 ET 的可购买研究节点");
+    if (trs2[11].title !== "直接→直接" || trs2[11].canAfford !== false) fails.push("表2 首节点应为不可购买的占位节点");
       if (trs2[11].title !== "直接→直接" || trs2[11].canAfford !== false) fails.push("表2 首节点应为不可购买的占位节点");
       if (trs1[23].title !== "DS→Ctn" || trs2[32].title !== "Ctn→DS") fails.push("表2 应为表1 的转置（行→列 语义互换）");
+    }
+    // ER 表1 第1行：价格公式与 5 条效果
+    {
+      const snapERUp = p.ert1.upgrades.slice(), snapET = p.er.points;
+      p.ert1.upgrades = [];
+      if (!sandbox.ADI_erCost(1).eq(1)) fails.push("ER0 已购数=0 时价格应等于基础价");
+      p.ert1.upgrades = [11];
+      if (!sandbox.ADI_erCost(1).eq(new Decimal(1).add(new Decimal(0.52)))) fails.push("ER1 已购数=1 价格应为 1.52");
+      p.ert1.upgrades = [];
+      const ds = sandbox.ADI_dsMult().add(10).log10().pow(0.1);
+      const tdBase = sandbox.ADI_effPcs("e", 11);
+      p.ert1.upgrades = [11];
+      if (!sandbox.ADI_effPcs("e", 11).sub(tdBase).sub(ds).abs().lt(1e-9)) fails.push("ER1.1 应给 T1D effPcs +(lg(10+DSMult))^0.1");
+      const a8Base = (function(){ p.ert1.upgrades=[]; return sandbox.ADI_effPcs("a", 24) })();
+      p.ert1.upgrades = [12];
+      if (!sandbox.ADI_effPcs("a", 24).sub(a8Base.times(1.02)).abs().div(a8Base.max(1)).lt(1e-9)) fails.push("ER1.2 应给 A8D effPcs ×1.02");
+      p.ert1.upgrades = [13];
+      const cdBase = (function(){ p.ert1.upgrades=[]; return sandbox.ADI_cdMult(1) })();
+      p.ert1.upgrades = [13];
+      if (!sandbox.ADI_cdMult(1).sub(cdBase.times(2)).abs().div(cdBase).lt(1e-9)) fails.push("ER1.3 应给连续维度 MultpP ×2");
+      p.ert1.upgrades = [];
+      p.ert1.upgrades = snapERUp; p.er.points = snapET;
     }
     const etBuys = layers.er.buyables;
     p.er.buyables = p.er.buyables || {};

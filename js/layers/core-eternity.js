@@ -224,6 +224,7 @@ function ADI_eternityGain() {
 	// —— 第二步：乘除 ——
 	let v = new Decimal(9).pow(ip.log10().div(300))
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
+	if (ADI_erHas(1, 15)) v = v.times(ip.add(10).log10())   // ER1.5（直接→E）：EPgain ×lg(10+IP)
 	return v
 }
 
