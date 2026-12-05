@@ -617,11 +617,12 @@ function ADI_dbCost() {
 	if (ADI_erHas(1, 31)) dbBase = dbBase.sub(0.2)   // ER3.1（DS→直接）：DB Basecost −0.2
 	let v = new Decimal(0).add(ADI_DB_Startcost.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
+	if (ADI_erHas(2, 43)) v = v.sub(new Decimal(3).times(ADI_infTimes().add(100).log10().pow(2)))   // ER4.3（Inf→DB）：DB cost −3×(lg(100+无限次数))^2
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
 
-	return v
+	return v.max(0)
 }
 
 // DBMult = MultpP^effpcs（乘在所有维度倍率上）
@@ -632,7 +633,10 @@ function ADI_dbMult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipbEffect(1)).pow(dbEffPcs))   // CC2B：每个 DB 的基础倍率 +1（3→4）
+	let base = ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipbEffect(1))   // CC2B：每个 DB 的基础倍率 +1（3→4）
+	if (ADI_erHas(2, 23)) base = base.times(ADI_tsUpgEffect())                    // ER2.3（AM→DB）：MultpP × Tickspeed 每级效果
+	if (ADI_erHas(2, 33)) base = base.times(new Decimal(3).add(ADI_ctnTimes()))   // ER3.3（Ctn→DB）：MultpP ×(3+连续次数)
+	v = v.times(base.pow(dbEffPcs))
 	if (ADI_erHas(2, 13)) v = v.pow(1.1)   // ER2.3（直接→DB）：DBMult^1.1
 
 	return v

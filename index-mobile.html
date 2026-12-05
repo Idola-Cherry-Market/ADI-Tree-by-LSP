@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.9",
+	num: "0.3.10",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5505,6 +5505,8 @@ const ADI_EFF_ADDS = [
 	{ name: "pu32.td", who: "eTd123", op: "add", fn: (c) => ADI_pu32TdExtraPcs(c.dim) },
 	// ER1.1（直接→直接）：T1D 的 effPcs + (lg(10 + DSMult))^0.1
 	{ name: "er11.td1", who: "eTd1", op: "add", when: () => ADI_erHas(1, 11), fn: () => ADI_dsMult().add(10).log10().pow(0.1) },
+	// ER5.3（E→DB）：DB 的有效购买数 + 永恒次数^0.5
+	{ name: "er2.53.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 53), fn: () => ADI_eternityTimes().pow(0.5) },
 ]
 
 const ADI_EFF_MULS = [
@@ -6926,11 +6928,12 @@ function ADI_dbCost() {
 	if (ADI_erHas(1, 31)) dbBase = dbBase.sub(0.2)   // ER3.1（DS→直接）：DB Basecost −0.2
 	let v = new Decimal(0).add(ADI_DB_Startcost.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
+	if (ADI_erHas(2, 43)) v = v.sub(new Decimal(3).times(ADI_infTimes().add(100).log10().pow(2)))   // ER4.3（Inf→DB）：DB cost −3×(lg(100+无限次数))^2
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
 
-	return v
+	return v.max(0)
 }
 
 // DBMult = MultpP^effpcs（乘在所有维度倍率上）
@@ -6941,7 +6944,10 @@ function ADI_dbMult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipbEffect(1)).pow(dbEffPcs))   // CC2B：每个 DB 的基础倍率 +1（3→4）
+	let base = ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipbEffect(1))   // CC2B：每个 DB 的基础倍率 +1（3→4）
+	if (ADI_erHas(2, 23)) base = base.times(ADI_tsUpgEffect())                    // ER2.3（AM→DB）：MultpP × Tickspeed 每级效果
+	if (ADI_erHas(2, 33)) base = base.times(new Decimal(3).add(ADI_ctnTimes()))   // ER3.3（Ctn→DB）：MultpP ×(3+连续次数)
+	v = v.times(base.pow(dbEffPcs))
 	if (ADI_erHas(2, 13)) v = v.pow(1.1)   // ER2.3（直接→DB）：DBMult^1.1
 
 	return v
@@ -10661,6 +10667,13 @@ const ADI_ER2_ROW2 = {
 	42: { base: 13, desc: "DSMult × 无限力量效果" },
 	52: { base: 25, desc: "DSMult × 时间碎片带来的 Tickspeed" },
 }
+// 表2 第3列 DB（第2~5行，YG 2026-12-06）
+const ADI_ER2_COL3 = {
+	23: { base: 11, desc: "DB MultpP × Tickspeed 每级效果" },
+	33: { base: 15, desc: "DB MultpP ×(3+连续次数)" },
+	43: { base: 23, desc: "DB cost −3×(lg(100+无限次数))^2" },
+	53: { base: 30, desc: "DB 有效购买数 +永恒次数^0.5" },
+}
 // 表2 第2~5行第1列（YG 2026-12-05）
 const ADI_ER2_COL1 = {
 	21: { base: 5,  desc: "Tickspeed effPcs ×1.02" },
@@ -10668,6 +10681,15 @@ const ADI_ER2_COL1 = {
 	41: { base: 10, desc: "IDMultpP ×10" },
 	51: { base: 18, desc: "EPgain ×(3+ER购买数)^2" },
 }
+// 表1/表2 节点数据统一查找：按 id 依次查各数据表（避免嵌套三元漏分支）
+function ADI_er1Data(id) {
+	return ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_COL1[id] || undefined
+}
+function ADI_er2Data(id) {
+	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL1[id] || undefined
+}
+function ADI_erData(tableId, id) { return tableId === "ert1" ? ADI_er1Data(id) : ADI_er2Data(id) }
+
 function ADI_erGrid(layerId) {
 	const def = ADI_ER_TABLES[layerId]
 	const out = { rows: def.rows.length, cols: def.cols.length }
@@ -10675,13 +10697,7 @@ function ADI_erGrid(layerId) {
 		for (let j = 1; j <= def.cols.length; j++) {
 			const who = def.rows[i - 1], what = def.cols[j - 1]
 			const id = i * 10 + j
-			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] :
-				((layerId === "ert1" && i === 2) ? ADI_ER1_ROW2[id] :
-				((layerId === "ert1" && i === 3) ? ADI_ER1_ROW3[id] :
-				((layerId === "ert1" && j === 1) ? ADI_ER1_COL1[id] :
-				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] :
-				((layerId === "ert2" && i === 2) ? ADI_ER2_ROW2[id] :
-				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined))))))
+			const r1 = ADI_erData(layerId, id)
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
@@ -10723,9 +10739,8 @@ function ADI_erEcName(name, kind) {
 
 // 研究购买：ET 是实时导出值，player.er.points 记作已花费，不能走引擎原生余额扣费。
 function ADI_erNodeBase(tableId, id) {
-	return tableId === "ert1"
-		? ((ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_COL1[id]) || {}).base
-		: ((ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL1[id]) || {}).base
+	const d = ADI_erData(tableId, id)
+	return d ? d.base : undefined
 }
 function ADI_erNodeCost(tableId, id) {
 	const base = ADI_erNodeBase(tableId, id)
