@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.5",
+	num: "0.3.6",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -10721,14 +10721,14 @@ function ADI_erTableHtml(tableId) {
 			const upgDef = ADI_ER_TABLES[tableId].rows && layers[tableId].upgrades[id]
 			const nodeCost = ADI_erNodeCost(tableId, id)
 			const afford = !bought && nodeCost !== null && ADI_etAvailable().gte(nodeCost)
-			const cls = "upg " + tableId + (bought ? " bought" : (afford ? "" : " locked"))
+			// 三态走引擎原生 class：可买 can / 买不起 locked / 已买 bought（不要再用行内 opacity，避免双重变暗）
+			const cls = "upg " + tableId + (bought ? " bought" : (afford ? " can" : " locked"))
 			const detail = upgDef && upgDef.description ? ("<br><small>" + upgDef.description + "</small>") : ""
 			const price = nodeCost !== null
 				? ("<br><small>标价 " + format(ADI_erCost(ADI_erNodeBase(tableId, id))) +
 					" + 递增 " + format(ADI_erExtraCost()) + " ET</small>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
-				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;' +
-				(afford ? '' : 'opacity:0.55;') + '" onclick="ADI_erBuyResearch(\'' + tableId + '\',' + id + ')">' +
+				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;" onclick="ADI_erBuyResearch(\'' + tableId + '\',' + id + ')">' +
 				def.rows[i - 1] + "→" + def.cols[j - 1] + detail + price + '</button></td>'
 		}
 		h += '<td style="' + lab + '">' + ADI_erEcName(r, "row") + '</td></tr>'
