@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.3）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.4）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -187,8 +187,8 @@
     | 2.1 (21) | Tickspeed effPcs ×1.02 | 5 |
     | 3.1 (31) | 连续升级所有 log10() ×1.5（CU + CBuyable 全部） | 8 |
     | 4.1 (41) | IDMultpP ×10 | 10 |
-    | 5.1 (51) | EPgain ×(3+ER购买数)^2 | 18 |
-  - **价格拆分**（YG 2026-12-05）：节点标价 = 基础价；递增项 `已购ER数×(0.5+0.02×已购ER数)` 不再并入标价，购买时与标价合计从 ET 扣（`cost()` 返回两者之和，按钮分别显示标价与递增）。
+    | 5.1 (51) | EPgain ×(3+ER有效数量)^2 | 18 |
+  - **ET / ER 数量口径（YG 2026-12-06）**：ET 总量 = 4 个 ET Buyable 的有效数量之和（实时导出）；`player.er.points` 记作**已花费 ET**，可用 ET = 总量 − 已花费；买 ET Buyable 不再给 points +1。**涨价公式**用 ER 的**购买数量**（`ADI_erBoughtCount()`），**效果公式中的 ER 数量**用 ER 的**有效数量**（`ADI_erEffCount()`，已购一个记 1）。
   - **按钮显示**（YG 2026-12-05）：每个已实装研究的按钮上同步显示效果文本与购买价格（标价 + 递增 ET）。
   - 其余 49 节点价格与效果待 YG 下一批，仍 `canAfford:false` 不可购买。
 - **ET 购买项**：ER 主页上方 4 buyable，各消耗 AM/IP/CP/EP 买 1 ET；价格用 `costPcs`：AM `1e((25600+1600×costPcs)×costPcs)`、IP `1e((80+4×costPcs)×costPcs)`、CP `1e((32+costPcs)×costPcs)`、EP `(4+costPcs)^(costPcs^1.5)`。主页有纵横滚动条，手机端可拖动。
