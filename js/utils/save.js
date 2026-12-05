@@ -341,7 +341,9 @@ var saveInterval = setInterval(function () {
 }, 5000);
 
 window.onbeforeunload = () => {
-    if (player.autosave) {
-        save();
-    }
+	// 关页面时按开关存一次。注意：自动存档的开关在 options.autosave（不是 player.autosave），
+	// 而且页面可能在 player/options 还没建好就被离开 —— 两种情况都要挡掉，否则控制台报
+	// "Cannot read properties of undefined (reading 'autosave')"。
+	if (typeof player === 'undefined' || typeof options === 'undefined') return
+	if (options.autosave) save()
 };
