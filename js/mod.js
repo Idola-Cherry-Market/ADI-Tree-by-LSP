@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.84",
+	num: "0.2.85",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.85</h3><br>
+	复制间隔成长项 1.8^(lg(Rep)/500) → 2^(lg(Rep)/600)（其余项不变）。<br>
+	<br>
 	<h3>v0.2.84</h3><br>
 	修 onbeforeunload 的报错：原来读的是 player.autosave（不存在的字段），关页面时会抛 Cannot read properties of undefined；改为读 options.autosave 并加 undefined 保护，同时让关闭页面时真的按开关存档一次。数值与机制零改动。<br>
 	<br>

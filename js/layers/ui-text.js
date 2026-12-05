@@ -391,7 +391,7 @@ function ADI_ui_text_rep() {
 			"Nerf2.2（2 NG 点）：AD/ID/CD/TD/Ts 的 Startcost ×5 后 ^1.25、Basecost ×49 后 ^1.1",
 			"Nerf2.3（2 NG 点）：AD / Ts / A0D 最终倍率 ^(1/(1+0.04×NG点))",
 			"Nerf2.4（2 NG 点）：所有 ID 的 MultpP ÷2.5",
-			"复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)÷500) × 0.9^effpcs",
+			"复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 2^(lg(Rep)÷600) × 0.9^effpcs",
 			"　× IC6B",
 			"复制能力 = 1 + effpcs×0.015",
 			"每 interval 秒：Rep = Rep × 复制能力",

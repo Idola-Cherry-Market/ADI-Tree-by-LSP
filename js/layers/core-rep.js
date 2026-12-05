@@ -7,7 +7,7 @@
 //   · 资源 = player.rep.points（初值 1）；player.rep.timer = 秒累加器
 //   · 两条升级花 IP：11 = 复制间隔（间隔 ×0.9^pcs），12 = 复制能力（能力 = 1 + 1.5%×effPcs）
 //   · 价格：11 = 10^(70 + 10×pcs + (pcs÷7)^2)；12 = 10^(70 + 5×pcs + 0.2×(pcs÷7)^1.5)
-//   · 间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)/500) × 0.9^effPcs
+//   · 间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 2^(lg(Rep)/600) × 0.9^effPcs
 //   · 能力 = 1 + effPcs×0.015；每 interval 秒 Rep 数量 × 能力
 //   · Rep 倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率（ADI_idMult）
 //   · 无限重置清 Rep 数量与计时（等级保留）；IC8B 完成后不清
@@ -46,7 +46,7 @@ function ADI_repCost(id) {
 	return v
 }
 
-// 复制间隔（秒）= 1.2 × (1+0.01×lg(Rep)^0.5) × 1.8^(lg(Rep)/500) × 0.9^effPcs
+// 复制间隔（秒）= 1.2 × (1+0.01×lg(Rep)^0.5) × 2^(lg(Rep)/600) × 0.9^effPcs
 function ADI_repInterval() {
 	const lr = ADI_repAmt().log10()
 
@@ -56,7 +56,7 @@ function ADI_repInterval() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(new Decimal(1.2).times(base))
-		.times(new Decimal(1.8).pow(lr.div(500)))
+		.times(new Decimal(2).pow(lr.div(600)))
 		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 
