@@ -535,6 +535,8 @@ function ADI_dsMultGain() {
 	if (ADI_ic(2)) v = v.times(ADI_dimAmt(1).pow(0.25))     // IC2C：×A1D^0.25
 	if (ADI_icDone(2)) v = v.times(ADI_dimAmt(1).pow(0.02)) // IC2B：×A1D^0.02
 	if (ADI_cc(2)) v = v.times(ADI_dbMult())                // CC2C：DB 只加成 DS
+	// ER2.1（表1 直接→DS）：DS gain ×(A8D effPcs)^(DB购买数)
+	if (ADI_erHas(1, 21)) v = v.times(ADI_effPcs("a", 24).pow(ADI_pcs("a", ADI_DB_BUYABLE_ID)))
 	// C8B：每次献祭都吃到 ×(1 + 献祭前 A8D 有效数量)^3（放进 gain，canSacrifice 也用同一口径）
 	if (ADI_chDone(8)) v = v.times(ADI_dimAmt(8).add(1).pow(3))
 
@@ -590,7 +592,9 @@ function ADI_dbCost() {
 	const dbCostPcs = ADI_costPcs("a", ADI_DB_BUYABLE_ID)
 
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_DB_Startcost.add(ADI_DB_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
+	let dbBase = ADI_DB_Basecost
+	if (ADI_erHas(1, 31)) dbBase = dbBase.sub(0.2)   // ER3.1（DS→直接）：DB Basecost −0.2
+	let v = new Decimal(0).add(ADI_DB_Startcost.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -762,7 +766,7 @@ function ADI_geffect2() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).pow(G))
+	v = v.times(ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).add(ADI_erHas(1, 51) ? 0.005 : 0).pow(G))   // ER5.1（G→直接）：底数 +0.005
 
 	return v
 }
@@ -839,7 +843,9 @@ function ADI_tbCost() {
 	const tbCostPcs = ADI_costPcs("a", ADI_TB_BUYABLE_ID)
 
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_TB_Startcost.add(ADI_TB_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
+	let tbBase = ADI_TB_Basecost
+	if (ADI_erHas(1, 41)) tbBase = tbBase.sub(0.5)   // ER4.1（TB→直接）：TB Basecost −0.5
+	let v = new Decimal(0).add(ADI_TB_Startcost.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_TB_Scalebase.times(tbCostPcs).pow(2))
 
 	return v

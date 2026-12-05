@@ -183,7 +183,10 @@ const ADI_EU_DEFS = [
 const ADI_EB_DEFS = [
 	{
 		id: 31, title: "EBuyable1.1", desc: "EP gain ×3^(effPcs^0.9)",
-		effect: function () { return new Decimal(3).pow(ADI_ebPcs(31).pow(0.9)) },
+		effect: function () {
+			const base = ADI_erHas(1, 15) ? new Decimal(3.5) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +0.5
+			return base.pow(ADI_ebPcs(31).pow(0.9))
+		},
 		cost: function () { return new Decimal(32).pow(ADI_ebCostPcs(31)) },
 	},
 	{
@@ -224,7 +227,6 @@ function ADI_eternityGain() {
 	// —— 第二步：乘除 ——
 	let v = new Decimal(9).pow(ip.log10().div(300))
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
-	if (ADI_erHas(1, 15)) v = v.times(ip.add(10).log10())   // ER1.5（直接→E）：EPgain ×lg(10+IP)
 	return v
 }
 

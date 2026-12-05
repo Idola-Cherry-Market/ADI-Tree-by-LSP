@@ -280,14 +280,14 @@ function ADI_infIPGain() {
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const divisor = ADI_INF_IPGainBase.add(ADI_INF_IPGainNGCoef.times(ADI_ngPoints().pow(2)))
+	const ngCoef = ADI_erHas(1, 14) ? ADI_INF_IPGainNGCoef.sub(5) : ADI_INF_IPGainNGCoef   // ER1.4 追加：NG 点系数 −5
+	const divisor = ADI_INF_IPGainBase.add(ngCoef.times(ADI_ngPoints().pow(2)))
 
 	// —— 第二步：乘除 ——
 	const exp = am.log10().div(divisor)
 	v = v.times(new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4)))
 	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×circle^(0.25×effPcs^0.5)
 	v = v.times(ADI_euEffect(11))       // EU1.1：×lg(100+当前EP)^2
-	if (ADI_erHas(1, 14)) v = v.times(ADI_eternityPoints())   // ER1.4（直接→Inf）：IPgain ×EP
 
 	return v
 }
