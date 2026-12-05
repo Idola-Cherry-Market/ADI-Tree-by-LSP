@@ -2588,11 +2588,11 @@ if (gameLayers.length === 0) {
       for (const id of [11, 15, 61, 65]) if (!trs1[id]) fails.push("表1 缺节点 " + id);
       for (const id of [11, 16, 51, 56]) if (!trs2[id]) fails.push("表2 缺节点 " + id);
       if (trs1[11].title !== "直接→直接") fails.push("表1 首节点标题应为 直接→直接");
-    if (typeof trs1[11].cost !== "function" || trs1[11].currencyLayer !== "er" || trs1[11].currencyInternalName !== "points") fails.push("ER1.1 应为花 ET 的可购买研究节点");
+    if (typeof trs1[11].cost !== "function") fails.push("ER1.1 应为花 ET 的可购买研究节点");
     if (trs2[11].title !== "直接→直接" || typeof trs2[11].cost !== "function") fails.push("表2 首节点应为可购买的研究节点");
       if (trs2[11].title !== "直接→直接" || typeof trs2[11].cost !== "function") fails.push("表2 首节点应为可购买的研究节点");
       if (trs1[23].title !== "DS→Ctn" || trs2[32].title !== "Ctn→DS") fails.push("表2 应为表1 的转置（行→列 语义互换）");
-    if (typeof trs2[11].cost !== "function" || trs2[11].currencyLayer !== "er") fails.push("ER2.1 应为花 ET 的可购买研究节点");
+    if (typeof trs2[11].cost !== "function") fails.push("ER2.1 应为花 ET 的可购买研究节点");
     }
     // ER 表1 第1行：价格公式与 5 条效果
     {
@@ -2648,7 +2648,7 @@ if (gameLayers.length === 0) {
         p.inf.points = new Decimal("1e400"); p.points = new Decimal("1e400");
         const epBase51 = sandbox.ADI_eternityGain();
         p.ert2.upgrades = [51];
-        const factor = new Decimal(3).add(sandbox.ADI_erBoughtCount()).pow(2);
+        const factor = new Decimal(3).add(sandbox.ADI_erEffCount()).pow(2);
         const epWith51 = sandbox.ADI_eternityGain();
         p.ert2.upgrades = [];
         if (!epWith51.sub(epBase51.times(factor)).abs().div(epBase51.max(1)).lt(1e-8)) fails.push("ER2.5 应给 EPgain ×(3+ER购买数)^2");
@@ -2773,7 +2773,9 @@ if (gameLayers.length === 0) {
       if (!sandbox.ADI_etCanBuy(i) || !sandbox.ADI_etBuy(i)) fails.push("ET←" + sandbox.ADI_etResourceName(i) + " 首价 1 应可买");
       if (!p.er.buyables[10 + i].eq(1)) fails.push("ET←" + sandbox.ADI_etResourceName(i) + " 购买后 pcs 应为 1");
     }
-    if (!sandbox.ADI_eternityTheorems().sub(etBefore.add(4)).abs().lt(1e-9)) fails.push("四次 ET 购买应共 +4 ET");
+    if (!sandbox.ADI_eternityTheorems().sub(etBefore.add(4)).abs().lt(1e-9)) fails.push("四次 ET 购买应共 +4 ET（有效数量）");
+    if (!p.er.points.eq(0)) fails.push("买 ET Buyable 不应改 player.er.points（该字段记作已花费）");
+    if (!sandbox.ADI_etAvailable().sub(etBefore.add(4)).abs().lt(1e-9)) fails.push("可用 ET 应随有效数量同步增长");
     if (!p.points.eq(9) || !sandbox.ADI_infPoints().eq(9) || !sandbox.ADI_ctnPoints().eq(9) || !sandbox.ADI_eternityPoints().eq(9)) {
       fails.push("ET 四种购买应各扣 1 单位对应资源");
     }

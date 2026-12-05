@@ -48,10 +48,18 @@ function ADI_timeShards() {
 	if (!player.e || player.e.shards === undefined) return new Decimal(0)
 	return new Decimal(player.e.shards)
 }
+// ET 总量（YG 2026-12-06）：= 4 个 ET Buyable 的有效数量总和（实时导出，不再是 player.er.points）
 function ADI_eternityTheorems() {
+	let v = new Decimal(0)
+	for (let i = 11; i <= 14; i++) v = v.add(ADI_effPcs("er", i))
+	return v
+}
+// 已花费 ET 存在 player.er.points；可用 ET = 总量 − 已花费
+function ADI_etSpent() {
 	if (!player.er || player.er.points === undefined) return new Decimal(0)
 	return new Decimal(player.er.points)
 }
+function ADI_etAvailable() { return ADI_eternityTheorems().sub(ADI_etSpent()) }
 
 // ET 四种购买项（er 层 buyable 11–14）：资源、价格、扣费都在这一张表里（改哪一种只改一条）
 const ADI_ET_DEFS = [
@@ -99,7 +107,6 @@ function ADI_etBuy(i) {
 	const cost = ADI_etCost(i)
 	if (ADI_etResAmt(i).lt(cost)) return false
 	d.spend(cost)
-	player.er.points = ADI_eternityTheorems().add(1)
 	const id = ADI_etBuyableId(i)
 	setBuyableAmount("er", id, ADI_pcs("er", id).add(1))
 	updateBuyableTemp("er")
@@ -231,7 +238,7 @@ function ADI_eternityGain() {
 	// —— 第二步：乘除 ——
 	let v = new Decimal(9).pow(ip.log10().div(300))
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
-	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erBoughtCount()).pow(2))   // ER5.1（直接→E）：×(3+ER购买数)^2
+	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(2))   // ER5.1（直接→E）：×(3+ER有效数量)^2
 	return v
 }
 

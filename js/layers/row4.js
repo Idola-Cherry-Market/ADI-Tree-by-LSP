@@ -174,6 +174,15 @@ function ADI_erBoughtCount() {
 	for (const id of [11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 26, 31, 32, 33, 34, 35, 36, 41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 56]) if (ADI_erHas(2, id)) n++
 	return n
 }
+// ER 有效数量（YG 2026-12-06）：每个已购研究记 1，效果公式里的「ER 数量」走这里；
+// 涨价公式仍用 ADI_erBoughtCount()（购买数量口径）。
+function ADI_erEffPcs(table, id) { return ADI_erHas(table, id) ? new Decimal(1) : new Decimal(0) }
+function ADI_erEffCount() {
+	let n = new Decimal(0)
+	for (const id of [11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 41, 42, 43, 44, 45, 51, 52, 53, 54, 55, 61, 62, 63, 64, 65]) n = n.add(ADI_erEffPcs(1, id))
+	for (const id of [11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 26, 31, 32, 33, 34, 35, 36, 41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 56]) n = n.add(ADI_erEffPcs(2, id))
+	return n
+}
 // ER 递增项 = 已购ER数×(0.5 + 0.02×已购ER数)，购买时单独从 ET 扣（YG 2026-12-05）
 function ADI_erExtraCost() {
 	const n = new Decimal(ADI_erBoughtCount())
@@ -237,6 +246,7 @@ function ADI_erGrid(layerId) {
 					title: who + "→" + what,
 					description: r1.desc,
 					cost() { return ADI_erCost(r1.base).add(ADI_erExtraCost()) },
+					// 字段仅供引擎 canAfford 判定；实际购买走 ADI_erBuyResearch（ET 为实时导出值）
 					currencyInternalName: "points",
 					currencyLayer: "er",
 					currencyDisplayName: "ET",
@@ -270,6 +280,28 @@ function ADI_erEcName(name, kind) {
 	return n === undefined ? "EC?" : "EC" + n
 }
 
+// 研究购买：ET 是实时导出值，player.er.points 记作已花费，不能走引擎原生余额扣费。
+function ADI_erNodeBase(tableId, id) {
+	return tableId === "ert1"
+		? ((ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_COL1[id]) || {}).base
+		: ((ADI_ER2_ROW1[id] || ADI_ER2_COL1[id]) || {}).base
+}
+function ADI_erNodeCost(tableId, id) {
+	const base = ADI_erNodeBase(tableId, id)
+	if (base === undefined) return null
+	return ADI_erCost(base).add(ADI_erExtraCost())
+}
+function ADI_erBuyResearch(tableId, id) {
+	if (typeof hasUpgrade === "function" && hasUpgrade(tableId, id)) return false
+	if (!player[tableId] || !player.er) return false
+	const cost = ADI_erNodeCost(tableId, id)
+	if (cost === null || ADI_etAvailable().lt(cost)) return false
+	player.er.points = ADI_etSpent().add(cost)
+	player[tableId].upgrades.push(Number(id))
+	needCanvasUpdate = true
+	return true
+}
+
 // 带四边标注的研究表：左=行内容、上=列内容、右=行挑战、下=列挑战。
 // 节点按钮走原生 buyUpg / hasUpgrade，保留购买能力；样式与引擎 .upg 一致。
 function ADI_erTableHtml(tableId) {
@@ -290,15 +322,17 @@ function ADI_erTableHtml(tableId) {
 		for (let j = 1; j <= def.cols.length; j++) {
 			const id = i * 10 + j
 			const bought = typeof hasUpgrade === "function" && hasUpgrade(tableId, id)
-			const cls = "upg " + tableId + (bought ? " bought" : "")
 			const upgDef = ADI_ER_TABLES[tableId].rows && layers[tableId].upgrades[id]
+			const nodeCost = ADI_erNodeCost(tableId, id)
+			const afford = !bought && nodeCost !== null && ADI_etAvailable().gte(nodeCost)
+			const cls = "upg " + tableId + (bought ? " bought" : (afford ? "" : " locked"))
 			const detail = upgDef && upgDef.description ? ("<br><small>" + upgDef.description + "</small>") : ""
-			const price = upgDef && typeof upgDef.cost === "function"
-				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? ((ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_COL1[id]) || {}).base : ((ADI_ER2_ROW1[id] || ADI_ER2_COL1[id]) || {}).base)) +
+			const price = nodeCost !== null
+				? ("<br><small>标价 " + format(ADI_erCost(ADI_erNodeBase(tableId, id))) +
 					" + 递增 " + format(ADI_erExtraCost()) + " ET</small>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;' +
-				(bought ? '' : 'opacity:0.55;') + '" onclick="buyUpg(\'' + tableId + '\',' + id + ')">' +
+				(afford ? '' : 'opacity:0.55;') + '" onclick="ADI_erBuyResearch(\'' + tableId + '\',' + id + ')">' +
 				def.rows[i - 1] + "→" + def.cols[j - 1] + detail + price + '</button></td>'
 		}
 		h += '<td style="' + lab + '">' + ADI_erEcName(r, "row") + '</td></tr>'
@@ -387,7 +421,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 				content: [
 					["display-text", function () {
 						return '<div class="side-note">永恒研究（ER）<br>永恒定理 ET：<b>' +
-							format(ADI_eternityTheorems()) + '</b>（下方 4 种购买项获得）<br>' +
+							format(ADI_etAvailable()) + '</b>（下方 4 种购买项的有效数量总和 − 已花费）<br>' +
 							'两张研究表在上方子页面：每个研究 = 所在行内容增强所在列内容；表2 为表1 的转置</div>'
 					}],
 					"blank",
