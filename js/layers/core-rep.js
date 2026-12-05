@@ -48,6 +48,7 @@ function ADI_repInterval() {
 		.times(new Decimal(2).pow(lr.div(600)))
 		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
+	if (ADI_erHas(2, 16)) v = v.div(8)   // ER2.6（直接→Rep）：复制速度 ×8（间隔 ÷8）
 
 	return v
 }

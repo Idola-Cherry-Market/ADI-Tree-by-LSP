@@ -39,7 +39,7 @@
 - **重置级别 / 保留级别**（Reset Level / Keep Level）：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng`/`pu`/`auto`(QoL)/`stat` 均为 99（不参与层级链）。判定 `ADI_isResetBy(id,resetLevel)=resetLevel>ADI_keepLevel(id)`（**同级保留**）；表 `ADI_RESET_LEVELS`，读 `ADI_baseKeepLevel`/`ADI_keepLevel`（core-ng.js）。机制与实时提升见 `GAME-MECHANICS.md §3.1`。
 - **连续点数 CP**（Continuous Point）：ctn 层资源 `player.ctn.points`；**连续维度 CD1–CD4**（Continuous Dimension）= 虚数 `i`（Continum）/ 根号 2（Square）/ 自然对数 `e`（exponent）/ 圆周率 `π`（circle），都花 CP 买。
 - **三种次数**（保留级别 = 所属层级，本层重置累加、更高级清回初值）：连续次数 CT `player.ctn.times`（初值 1）；无限次数 IT `player.inf.times`（NG 清）；永恒次数 ET `player.e.times`（初值 0，只有 NG 清）。
-- **时间维度 / 时间碎片 / 永恒定理**（Time Dimensions / Time Shards / Eternity Theorem）：TD1–TD8 在 E 主页花 EP 买，链式产 `TD8→…→TD1→碎片`；ET 是 ER 两张研究表的货币，由 ER 主页 AM/IP/CP/EP 四种购买项获得。EC 编号绑定内容：AM1/DS2/Ctn3/DB4/Inf5/TB6/E7/G8/直接列9/Rep10/直接行11，表2 转置不改变编号。ER 研究价格 = 基础价 + 已购ER数×(0.5+0.02×已购ER数)，已购数按表1+表2 合计。
+- **时间维度 / 时间碎片 / 永恒定理**（Time Dimensions / Time Shards / Eternity Theorem）：TD1–TD8 在 E 主页花 EP 买，链式产 `TD8→…→TD1→碎片`；ET 是 ER 两张研究表的货币，由 ER 主页 AM/IP/CP/EP 四种购买项获得。EC 编号绑定内容：AM1/DS2/Ctn3/DB4/Inf5/TB6/E7/G8/直接列9/Rep10/直接行11，表2 转置不改变编号。ER 研究标价 = 基础价，递增项 = 已购ER数×(0.5+0.02×已购ER数)（已购数按表1+表2 合计），购买时两者合计从 ET 扣；按钮同步显示效果与价格。
 - **ADMult**（反物质维度倍率）：一律指 A0D~A8D 共 9 维倍率统称，不再仅指 A1D–A8D；A1D–A8D 走各自 `ADI_A<n>Dmult()`、A0D 走 `ADI_a0Mult()`（^0.5），公式不同但都叫 ADMult。写「ADMult」含 A0D，写「A1D–A8D 倍率」才排除。
 - **IP / IT / IPW**（Infinity Point / Times / Power）是三个不同资源；**C13**（普通挑战）≠ **IC3**（无限挑战）；**Nerf 编号与 PU 不同源**（`Nerf1.1`≠`PU1.1`）。
 

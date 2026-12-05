@@ -4769,11 +4769,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.99",
+	num: "0.3.0",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.0</h3><br>
+	ER 表2 第1行 6 项实装：1.1 IU2.1 无限次数^3（价2）；1.2 DSMult^1.15（5）；1.3 DBMult^1.1（8）；1.4 TB 系数+0.5/+1（11）；1.5 G Basecost−0.5（14）；1.6 复制速度×8（16）。价格拆分：标价=基础价，递增项单独从 ET 扣；按钮上同步显示效果与价格。<br>
+	<br>
 	<h3>v0.2.99</h3><br>
 	ER 表1 第1行（直接行）5 项实装：1.1 T1D effPcs+(lg(10+DSMult))^0.1（基础价1）；1.2 A8D effPcs×1.02（4）；1.3 连续维度 MultpP×2（6）；1.4 IPgain×EP（9）；1.5 EPgain×lg(10+IP)（13）。价格 = 基础价 + 已购ER数×(0.5+0.02×已购ER数)，已购数按表1+表2 合计，花 ET。其余 55 节点仍占位。<br>
 	<br>
@@ -6819,7 +6822,8 @@ const ADI_DS_Exponent = new Decimal(2)      // 公式里的 ^2
 function ADI_dsMult() {
 	if (!player.a) return new Decimal(1)
 	const v = player.a.dsMult
-	return v === undefined ? new Decimal(1) : new Decimal(v)
+	const base = v === undefined ? new Decimal(1) : new Decimal(v)
+	return ADI_erHas(2, 12) ? base.pow(1.15) : base   // ER2.2（直接→DS）：DSMult^1.15
 }
 
 // 本次献祭能拿到的倍率 = (log10(A1D数量) ÷ 7)^2
@@ -6910,6 +6914,7 @@ function ADI_dbMult() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipbEffect(1)).pow(dbEffPcs))   // CC2B：每个 DB 的基础倍率 +1（3→4）
+	if (ADI_erHas(2, 13)) v = v.pow(1.1)   // ER2.3（直接→DB）：DBMult^1.1
 
 	return v
 }
@@ -7027,7 +7032,9 @@ function ADI_gCost() {
 	const gCostPcs = ADI_costPcs("a", ADI_G_BUYABLE_ID)
 
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_G_Startcost.add(ADI_G_Basecost.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
+	let gBase = ADI_G_Basecost
+	if (ADI_erHas(2, 15)) gBase = gBase.sub(0.5)   // ER2.5（直接→G）：Basecost −0.5
+	let v = new Decimal(0).add(ADI_G_Startcost.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_G_Scalebase.times(gCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -7112,6 +7119,9 @@ const ADI_TB_Scalebase = new Decimal(0.4)
 const ADI_TB_Eff1Coef = new Decimal(4)     // 第一效果系数
 const ADI_TB_Eff2Coef = new Decimal(10)    // 第二效果系数
 const ADI_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数
+// ER2.4（表2 直接→TB）：两系数分别 +0.5 / +1
+function ADI_tbEff1Coef() { return ADI_erHas(2, 14) ? ADI_TB_Eff1Coef.add(0.5) : ADI_TB_Eff1Coef }
+function ADI_tbEff2Coef() { return ADI_erHas(2, 14) ? ADI_TB_Eff2Coef.add(1) : ADI_TB_Eff2Coef }
 
 function ADI_tbPcs() {
 	return ADI_pcs("a", ADI_TB_BUYABLE_ID)
@@ -7148,7 +7158,7 @@ function ADI_tbEff1() {
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	let coef = ADI_TB_Eff1Coef.add(ADI_iu13TBExtra())   // IU1.3：系数 +2
+	let coef = ADI_tbEff1Coef().add(ADI_iu13TBExtra())   // IU1.3：系数 +2；ER2.4：+0.5
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb))
@@ -7162,7 +7172,7 @@ function ADI_tbEff2() {
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	let coef = ADI_TB_Eff2Coef.sub(ADI_c(12) ? 6 : 0).add(ADI_cu22TBCoefAdd())   // C12C：−6；CU2.2：+3
+	let coef = ADI_tbEff2Coef().sub(ADI_c(12) ? 6 : 0).add(ADI_cu22TBCoefAdd())   // C12C：−6；CU2.2：+3；ER2.4：+1
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb.pow(ADI_TB_Eff2Exp.add(ADI_ccDone(3) ? 0.05 : 0))))
@@ -8313,11 +8323,13 @@ function ADI_iu13TBExtra() {
 }
 
 // IU2.1 效果（加到 AD 的 effPcs）= 2 × log10(1 + 无限次数)
+// ER2.1（表2 直接→直接，花 ET）：式中的「无限次数」改为 ^3
 function ADI_iu21Effect() {
 	if (!ADI_iuOn(ADI_IU21_ID)) return new Decimal(0)
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const base = new Decimal(1).add(ADI_infTimes())
+	const itBase = ADI_erHas(2, 11) ? ADI_infTimes().pow(3) : ADI_infTimes()
+	const base = new Decimal(1).add(itBase)
 	// —— 第二步：乘除 ——
 	v = v.times(base.log10()).times(2)
 	return v
@@ -8419,6 +8431,7 @@ function ADI_repInterval() {
 		.times(new Decimal(2).pow(lr.div(600)))
 		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
+	if (ADI_erHas(2, 16)) v = v.div(8)   // ER2.6（直接→Rep）：复制速度 ×8（间隔 ÷8）
 
 	return v
 }
@@ -8992,6 +9005,9 @@ function ADI_ui_text_er() {
 			"研究价格 = 基础价 + 已购ER数×(0.5 + 0.02×已购ER数)，花 ET（已购数=表1+表2 合计）",
 			"表1 第1行：1.1 基础价1 T1D effPcs+(lg(10+DSMult))^0.1；1.2 基础价4 A8D effPcs×1.02",
 			"1.3 基础价6 CD MultpP×2；1.4 基础价9 IPgain×EP；1.5 基础价13 EPgain×lg(10+IP)",
+			"表2 第1行：1.1 价2 IU2.1无限次数^3；1.2 价5 DSMult^1.15；1.3 价8 DBMult^1.1",
+			"1.4 价11 TB系数+0.5/+1；1.5 价14 G Basecost−0.5；1.6 价16 复制速度×8",
+			"递增项 = 已购ER数×(0.5+0.02×已购ER数)，标价不含递增；购买时两笔合计从 ET 扣",
 			"永恒定理（ET）：在主页通过下方 4 种购买项获得",
 			"ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
 			"ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)",
@@ -10519,11 +10535,13 @@ function ADI_erBoughtCount() {
 	for (const id of [11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 26, 31, 32, 33, 34, 35, 36, 41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 56]) if (ADI_erHas(2, id)) n++
 	return n
 }
-// ER 价格：基础价 + 已购ER数×(0.5 + 0.02×已购ER数)
-function ADI_erCost(base) {
+// ER 递增项 = 已购ER数×(0.5 + 0.02×已购ER数)，购买时单独从 ET 扣（YG 2026-12-05）
+function ADI_erExtraCost() {
 	const n = new Decimal(ADI_erBoughtCount())
-	return new Decimal(base).add(n.times(new Decimal(0.5).add(n.times(0.02))))
+	return n.times(new Decimal(0.5).add(n.times(0.02)))
 }
+// 节点标价 = 基础价（不再含递增项）；总扣费 = 标价 + 递增项
+function ADI_erCost(base) { return new Decimal(base) }
 // 表1 第1行（直接行）5 项：基础价与效果描述；其他节点仍待 YG
 const ADI_ER1_ROW1 = {
 	11: { base: 1,  desc: "T1D effPcs + (lg(10+DSMult))^0.1" },
@@ -10532,6 +10550,15 @@ const ADI_ER1_ROW1 = {
 	14: { base: 9,  desc: "IPgain ×EP" },
 	15: { base: 13, desc: "EPgain ×lg(10+IP)" },
 }
+// 表2 第1行（直接行）6 项（YG 2026-12-05）
+const ADI_ER2_ROW1 = {
+	11: { base: 2,  desc: "IU2.1 无限次数 ^3" },
+	12: { base: 5,  desc: "DSMult ^1.15" },
+	13: { base: 8,  desc: "DBMult ^1.1" },
+	14: { base: 11, desc: "TB 第一/第二效果系数 +0.5/+1" },
+	15: { base: 14, desc: "G Basecost −0.5" },
+	16: { base: 16, desc: "复制速度 ×8" },
+}
 function ADI_erGrid(layerId) {
 	const def = ADI_ER_TABLES[layerId]
 	const out = { rows: def.rows.length, cols: def.cols.length }
@@ -10539,17 +10566,18 @@ function ADI_erGrid(layerId) {
 		for (let j = 1; j <= def.cols.length; j++) {
 			const who = def.rows[i - 1], what = def.cols[j - 1]
 			const id = i * 10 + j
-			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] : undefined
+			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] :
+				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] : undefined)
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
 					description: r1.desc,
-					cost() { return ADI_erCost(r1.base) },
+					cost() { return ADI_erCost(r1.base).add(ADI_erExtraCost()) },
 					currencyInternalName: "points",
 					currencyLayer: "er",
 					currencyDisplayName: "ET",
 					unlocked() { return true },
-					tooltip() { return "效果：" + r1.desc + "；价格 " + format(ADI_erCost(r1.base)) + " ET（基础价 " + r1.base + "）" },
+					tooltip() { return "效果：" + r1.desc + "；标价 " + format(r1.base) + " ET + 递增 " + format(ADI_erExtraCost()) + " ET" },
 				}
 			} else {
 				out[id] = {
@@ -10599,10 +10627,15 @@ function ADI_erTableHtml(tableId) {
 			const id = i * 10 + j
 			const bought = typeof hasUpgrade === "function" && hasUpgrade(tableId, id)
 			const cls = "upg " + tableId + (bought ? " bought" : "")
+			const upgDef = ADI_ER_TABLES[tableId].rows && layers[tableId].upgrades[id]
+			const detail = upgDef && upgDef.description ? ("<br><small>" + upgDef.description + "</small>") : ""
+			const price = upgDef && typeof upgDef.cost === "function"
+				? ("<br><small>标价 " + format(ADI_erCost(tableId === "ert1" ? (ADI_ER1_ROW1[id] || {}).base : (ADI_ER2_ROW1[id] || {}).base)) +
+					" + 递增 " + format(ADI_erExtraCost()) + " ET</small>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;' +
 				(bought ? '' : 'opacity:0.55;') + '" onclick="buyUpg(\'' + tableId + '\',' + id + ')">' +
-				def.rows[i - 1] + "→" + def.cols[j - 1] + '</button></td>'
+				def.rows[i - 1] + "→" + def.cols[j - 1] + detail + price + '</button></td>'
 		}
 		h += '<td style="' + lab + '">' + ADI_erEcName(r, "row") + '</td></tr>'
 	}
@@ -10631,7 +10664,7 @@ for (const tableId of ["ert1", "ert2"]) {
 					'每个研究 = 所在行内容增强所在列内容<br>' +
 					'左=行内容　上=列内容　右=行挑战　下=列挑战<br>' +
 					(tableId === "ert2" ? "本表为表1 的转置（行列互换，EC 编号随内容不变）" : "行 = 机制，列 = 重置层") +
-					'<br>表1 第1行已实装（5 项）；其余节点价格与效果待 YG 给定</div>'
+					'<br>表1/表2 第1行已实装；其余节点价格与效果待 YG 给定</div>'
 			}],
 			["display-text", function () { return ADI_erTableHtml(tableId) }],
 		],
