@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.7",
+	num: "0.3.8",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6821,12 +6821,31 @@ function ADI_buyMaxAll() {
 const ADI_DS_LogDivisor = new Decimal(7)   // 公式里的 ÷7
 const ADI_DS_Exponent = new Decimal(2)      // 公式里的 ^2
 
+// 表2 第2行（AM→DS）因子 1：A2D~A7D 数量连乘（都为 0 时返回 0，由调用方跳过）
+function ADI_erA2to7Product() {
+	let v = new Decimal(1)
+	for (let i = 2; i <= 7; i++) v = v.times(ADI_dimAmt(i))
+	return v
+}
+
 // 当前生效的献祭倍率（上一次献祭得到的值；没献祭过是 1）
 function ADI_dsMult() {
 	if (!player.a) return new Decimal(1)
 	const v = player.a.dsMult
-	const base = v === undefined ? new Decimal(1) : new Decimal(v)
-	return ADI_erHas(2, 12) ? base.pow(1.15) : base   // ER2.2（直接→DS）：DSMult^1.15
+	let m = v === undefined ? new Decimal(1) : new Decimal(v)
+	if (ADI_erHas(2, 12)) m = m.pow(1.15)   // 表2 1.2（直接→DS）：DSMult^1.15
+	// —— 表2 第2行（AM→DS）：DSMult × 各因子；因子为 0 时不乘（否则 DSMult 归零、整局卡死）——
+	if (ADI_erHas(2, 22)) {
+		const p = ADI_erA2to7Product()
+		if (p.gt(0)) m = m.times(p.pow(0.001))
+	}
+	if (ADI_erHas(2, 32)) {
+		const p = ADI_erCtn5Product()
+		if (p.gt(0)) m = m.times(p)
+	}
+	if (ADI_erHas(2, 42)) m = m.times(ADI_powerMult())
+	if (ADI_erHas(2, 52)) m = m.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()))
+	return m
 }
 
 // 本次献祭能拿到的倍率 = (log10(A1D数量) ÷ 7)^2
@@ -7395,6 +7414,13 @@ function ADI_cdMult(i) {
 // CD amt（数量口径）：独立维度没有链式输入，amt = 自己的 effPcs
 function ADI_cdAmt(i) {
 	return ADI_cdEffPcs(i)
+}
+
+// 表2 3.2 因子：Ctn 层 5 种资源（CP + 4 个 CD 资源）连乘
+function ADI_erCtn5Product() {
+	let v = ADI_ctnPoints()
+	for (let i = 1; i <= 4; i++) v = v.times(ADI_cdRes(i))
+	return v
 }
 
 // 已产出的资源数量（Continum / Square / exponent / circle）
@@ -10617,6 +10643,13 @@ const ADI_ER2_ROW1 = {
 	15: { base: 14, desc: "G Basecost −0.5" },
 	16: { base: 16, desc: "复制速度 ×8" },
 }
+// 表2 第2行（AM 行）第2~5列（YG 2026-12-06）
+const ADI_ER2_ROW2 = {
+	22: { base: 7,  desc: "DSMult ×(A2D–A7D 数量连乘)^0.001" },
+	32: { base: 9,  desc: "DSMult ×(Ctn 五资源连乘)" },
+	42: { base: 13, desc: "DSMult × 无限力量效果" },
+	52: { base: 25, desc: "DSMult × 时间碎片带来的 Tickspeed" },
+}
 // 表2 第2~5行第1列（YG 2026-12-05）
 const ADI_ER2_COL1 = {
 	21: { base: 5,  desc: "Tickspeed effPcs ×1.02" },
@@ -10635,7 +10668,8 @@ function ADI_erGrid(layerId) {
 				((layerId === "ert1" && i === 2) ? ADI_ER1_ROW2[id] :
 				((layerId === "ert1" && j === 1) ? ADI_ER1_COL1[id] :
 				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] :
-				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined))))
+				((layerId === "ert2" && i === 2) ? ADI_ER2_ROW2[id] :
+				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined)))))
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
@@ -10679,7 +10713,7 @@ function ADI_erEcName(name, kind) {
 function ADI_erNodeBase(tableId, id) {
 	return tableId === "ert1"
 		? ((ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_COL1[id]) || {}).base
-		: ((ADI_ER2_ROW1[id] || ADI_ER2_COL1[id]) || {}).base
+		: ((ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL1[id]) || {}).base
 }
 function ADI_erNodeCost(tableId, id) {
 	const base = ADI_erNodeBase(tableId, id)

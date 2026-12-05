@@ -141,6 +141,13 @@ function ADI_cdAmt(i) {
 	return ADI_cdEffPcs(i)
 }
 
+// 表2 3.2 因子：Ctn 层 5 种资源（CP + 4 个 CD 资源）连乘
+function ADI_erCtn5Product() {
+	let v = ADI_ctnPoints()
+	for (let i = 1; i <= 4; i++) v = v.times(ADI_cdRes(i))
+	return v
+}
+
 // 已产出的资源数量（Continum / Square / exponent / circle）
 function ADI_cdRes(i) {
 	if (!player.ctn || player.ctn["res" + i] === undefined) return new Decimal(0)

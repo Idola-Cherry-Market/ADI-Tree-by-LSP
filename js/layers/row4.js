@@ -224,6 +224,13 @@ const ADI_ER2_ROW1 = {
 	15: { base: 14, desc: "G Basecost −0.5" },
 	16: { base: 16, desc: "复制速度 ×8" },
 }
+// 表2 第2行（AM 行）第2~5列（YG 2026-12-06）
+const ADI_ER2_ROW2 = {
+	22: { base: 7,  desc: "DSMult ×(A2D–A7D 数量连乘)^0.001" },
+	32: { base: 9,  desc: "DSMult ×(Ctn 五资源连乘)" },
+	42: { base: 13, desc: "DSMult × 无限力量效果" },
+	52: { base: 25, desc: "DSMult × 时间碎片带来的 Tickspeed" },
+}
 // 表2 第2~5行第1列（YG 2026-12-05）
 const ADI_ER2_COL1 = {
 	21: { base: 5,  desc: "Tickspeed effPcs ×1.02" },
@@ -242,7 +249,8 @@ function ADI_erGrid(layerId) {
 				((layerId === "ert1" && i === 2) ? ADI_ER1_ROW2[id] :
 				((layerId === "ert1" && j === 1) ? ADI_ER1_COL1[id] :
 				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] :
-				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined))))
+				((layerId === "ert2" && i === 2) ? ADI_ER2_ROW2[id] :
+				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined)))))
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
@@ -286,7 +294,7 @@ function ADI_erEcName(name, kind) {
 function ADI_erNodeBase(tableId, id) {
 	return tableId === "ert1"
 		? ((ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_COL1[id]) || {}).base
-		: ((ADI_ER2_ROW1[id] || ADI_ER2_COL1[id]) || {}).base
+		: ((ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL1[id]) || {}).base
 }
 function ADI_erNodeCost(tableId, id) {
 	const base = ADI_erNodeBase(tableId, id)

@@ -2694,6 +2694,28 @@ if (gameLayers.length === 0) {
         if (!td4With.sub(td4Base).abs().div(td4Base.max(1)).lt(1e-8)) fails.push("ER2.5 不应作用于 T4D");
         p.a.dsMult = snapDS;
       }
+      // 表2 第2行（AM→DS）四项：都乘在 DSMult 上
+      {
+        const snapDS2 = p.a.dsMult, snapCtn = [p.ctn.points, p.ctn.res1, p.ctn.res2, p.ctn.res3, p.ctn.res4];
+        const snapDim = [p.a.buyables[12], p.a.buyables[13], p.a.buyables[14], p.a.buyables[21], p.a.buyables[22], p.a.buyables[23]];
+        const snapPw = p.inf.power, snapSh = p.e.shards;
+        p.a.dsMult = new Decimal(1); p.ert2.upgrades = [];
+        for (const k of [12, 13, 14, 21, 22, 23]) p.a.buyables[k] = new Decimal(10);
+        p.ctn.points = new Decimal(100); p.ctn.res1 = p.ctn.res2 = p.ctn.res3 = p.ctn.res4 = new Decimal(10);
+        p.inf.power = new Decimal(1e6); p.e.shards = new Decimal(1e6);
+        const dsBase = sandbox.ADI_dsMult();
+        const prodA = sandbox.ADI_erA2to7Product();
+        if (!withER2(22, sandbox.ADI_dsMult).sub(dsBase.times(prodA.pow(0.001))).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.2 应给 DSMult ×(A2D–A7D 连乘)^0.001");
+        const prodC = sandbox.ADI_erCtn5Product();
+        if (!withER2(32, sandbox.ADI_dsMult).sub(dsBase.times(prodC)).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.3 应给 DSMult ×(Ctn 五资源连乘)");
+        if (!withER2(42, sandbox.ADI_dsMult).sub(dsBase.times(sandbox.ADI_powerMult())).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.4 应给 DSMult × 无限力量效果");
+        const tsF = sandbox.ADI_tsUpgEffect().pow(sandbox.ADI_tsShardEffPcs());
+        if (!withER2(52, sandbox.ADI_dsMult).sub(dsBase.times(tsF)).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.5 应给 DSMult × 时间碎片带来的 Tickspeed");
+        p.a.dsMult = snapDS2; p.ert2.upgrades = [];
+        for (let k = 0; k < 5; k++) p.ctn[["points", "res1", "res2", "res3", "res4"][k]] = snapCtn[k];
+        [12, 13, 14, 21, 22, 23].forEach(function (id, i) { p.a.buyables[id] = snapDim[i] });
+        p.inf.power = snapPw; p.e.shards = snapSh;
+      }
       p.a.prod1 = new Decimal(1e10);
       const dsGainBase = sandbox.ADI_dsMultGain();
       if (dsGainBase.gt(0) && !withER1(21, sandbox.ADI_dsMultGain).sub(dsGainBase.times(sandbox.ADI_effPcs("a", 24).pow(2))).abs().div(dsGainBase).lt(1e-8)) fails.push("ER2.1 应给 DS gain ×(A8D effPcs)^DB");

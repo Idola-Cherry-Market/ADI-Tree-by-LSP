@@ -513,12 +513,31 @@ function ADI_buyMaxAll() {
 const ADI_DS_LogDivisor = new Decimal(7)   // 公式里的 ÷7
 const ADI_DS_Exponent = new Decimal(2)      // 公式里的 ^2
 
+// 表2 第2行（AM→DS）因子 1：A2D~A7D 数量连乘（都为 0 时返回 0，由调用方跳过）
+function ADI_erA2to7Product() {
+	let v = new Decimal(1)
+	for (let i = 2; i <= 7; i++) v = v.times(ADI_dimAmt(i))
+	return v
+}
+
 // 当前生效的献祭倍率（上一次献祭得到的值；没献祭过是 1）
 function ADI_dsMult() {
 	if (!player.a) return new Decimal(1)
 	const v = player.a.dsMult
-	const base = v === undefined ? new Decimal(1) : new Decimal(v)
-	return ADI_erHas(2, 12) ? base.pow(1.15) : base   // ER2.2（直接→DS）：DSMult^1.15
+	let m = v === undefined ? new Decimal(1) : new Decimal(v)
+	if (ADI_erHas(2, 12)) m = m.pow(1.15)   // 表2 1.2（直接→DS）：DSMult^1.15
+	// —— 表2 第2行（AM→DS）：DSMult × 各因子；因子为 0 时不乘（否则 DSMult 归零、整局卡死）——
+	if (ADI_erHas(2, 22)) {
+		const p = ADI_erA2to7Product()
+		if (p.gt(0)) m = m.times(p.pow(0.001))
+	}
+	if (ADI_erHas(2, 32)) {
+		const p = ADI_erCtn5Product()
+		if (p.gt(0)) m = m.times(p)
+	}
+	if (ADI_erHas(2, 42)) m = m.times(ADI_powerMult())
+	if (ADI_erHas(2, 52)) m = m.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()))
+	return m
 }
 
 // 本次献祭能拿到的倍率 = (log10(A1D数量) ÷ 7)^2
