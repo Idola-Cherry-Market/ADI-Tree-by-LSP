@@ -207,6 +207,13 @@ const ADI_ER1_ROW2 = {
 	24: { base: 17, desc: "ID 倍率 ×DSMult^0.03" },
 	25: { base: 25, desc: "T1D–T3D 倍率 ×DSMult^0.01" },
 }
+// 表1 第3行（DB 行）第2~5列（YG 2026-12-06）
+const ADI_ER1_ROW3 = {
+	32: { base: 9,  desc: "DBMult 对 Tickspeed 生效" },
+	33: { base: 14, desc: "DBMult^0.07 对连续维度生效" },
+	34: { base: 20, desc: "IPgain ×20^DB" },
+	35: { base: 32, desc: "EPgain ×(1+DB)^1.5" },
+}
 // 表1 第2~6行第1列：按你 2026-12-05 的编号
 const ADI_ER1_COL1 = {
 	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(DB购买数)" },
@@ -247,10 +254,11 @@ function ADI_erGrid(layerId) {
 			const id = i * 10 + j
 			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] :
 				((layerId === "ert1" && i === 2) ? ADI_ER1_ROW2[id] :
+				((layerId === "ert1" && i === 3) ? ADI_ER1_ROW3[id] :
 				((layerId === "ert1" && j === 1) ? ADI_ER1_COL1[id] :
 				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] :
 				((layerId === "ert2" && i === 2) ? ADI_ER2_ROW2[id] :
-				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined)))))
+				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined))))))
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
@@ -293,7 +301,7 @@ function ADI_erEcName(name, kind) {
 // 研究购买：ET 是实时导出值，player.er.points 记作已花费，不能走引擎原生余额扣费。
 function ADI_erNodeBase(tableId, id) {
 	return tableId === "ert1"
-		? ((ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_COL1[id]) || {}).base
+		? ((ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_COL1[id]) || {}).base
 		: ((ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL1[id]) || {}).base
 }
 function ADI_erNodeCost(tableId, id) {

@@ -2694,6 +2694,38 @@ if (gameLayers.length === 0) {
         if (!td4With.sub(td4Base).abs().div(td4Base.max(1)).lt(1e-8)) fails.push("ER2.5 不应作用于 T4D");
         p.a.dsMult = snapDS;
       }
+      // 表1 第3行（DB→AM/Ctn/Inf/E）
+      {
+        const snapDbUp = p.a.buyables[32];
+        p.a.buyables[32] = new Decimal(5);
+        const dbm = sandbox.ADI_dbDimMult();
+        const tsB = sandbox.ADI_tsMult();
+        p.ert1.upgrades = [32];
+        const tsW = sandbox.ADI_tsMult();
+        p.ert1.upgrades = [];
+        if (!tsW.sub(tsB.times(dbm)).abs().div(tsB.max(1)).lt(1e-8)) fails.push("ER3.2 应让 DBMult 对 Tickspeed 生效");
+        const cdB = sandbox.ADI_cdMult(1);
+        p.ert1.upgrades = [33];
+        const cdW = sandbox.ADI_cdMult(1);
+        p.ert1.upgrades = [];
+        if (!cdW.sub(cdB.times(dbm.pow(0.07))).abs().div(cdB.max(1)).lt(1e-8)) fails.push("ER3.3 应给 CD ×DBMult^0.07");
+        const snapAM3 = p.points, snapEP3 = p.e.points;
+        p.points = new Decimal("1e400"); p.e.points = new Decimal(2);
+        const ipB = sandbox.ADI_infIPGain();
+        p.ert1.upgrades = [34];
+        const ipW = sandbox.ADI_infIPGain();
+        p.ert1.upgrades = [];
+        if (!ipW.sub(ipB.times(new Decimal(20).pow(5))).abs().div(ipB.max(1)).lt(1e-8)) fails.push("ER3.4 应给 IPgain ×20^DB");
+        p.inf.points = p.inf.points || new Decimal(0);
+        const snapIP3 = p.inf.points;
+        p.inf.points = new Decimal("1e400");
+        const epB = sandbox.ADI_eternityGain();
+        p.ert1.upgrades = [35];
+        const epW = sandbox.ADI_eternityGain();
+        p.ert1.upgrades = [];
+        if (!epW.sub(epB.times(new Decimal(6).pow(1.5))).abs().div(epB.max(1)).lt(1e-8)) fails.push("ER3.5 应给 EPgain ×(1+DB)^1.5");
+        p.inf.points = snapIP3; p.points = snapAM3; p.e.points = snapEP3; p.a.buyables[32] = snapDbUp;
+      }
       // 表2 第2行（AM→DS）四项：都乘在 DSMult 上
       {
         const snapDS2 = p.a.dsMult, snapCtn = [p.ctn.points, p.ctn.res1, p.ctn.res2, p.ctn.res3, p.ctn.res4];
