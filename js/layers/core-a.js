@@ -287,6 +287,7 @@ function ADI_tsMult() {
 	// Tkspd_upg_effect^tsEffPcs 也是「来源倍率的幂」→ 归乘除
 	let v = ADI_tsUpgEffect().pow(tsEffPcs).times(ADI_iu22Effect())   // IU2.2：×2^(已完成挑战数)
 	if (ADI_a0Unlocked()) v = v.times(ADI_a0Amt())             // A0D：Tickspeed 倍率 × A0D 数量（PU1.1 解锁后）
+	if (ADI_erHas(1, 32)) v = v.times(ADI_dbDimMult())          // ER3.2（DB→AM）：DBMult 对 Tickspeed 生效
 
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_nerf23Exp())

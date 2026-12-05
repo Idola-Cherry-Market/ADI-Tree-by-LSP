@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.8",
+	num: "0.3.9",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6299,6 +6299,7 @@ function ADI_infIPGain() {
 	v = v.times(new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4)))
 	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×circle^(0.25×effPcs^0.5)
 	v = v.times(ADI_euEffect(11))       // EU1.1：×lg(100+当前EP)^2
+	if (ADI_erHas(1, 34)) v = v.times(new Decimal(20).pow(ADI_effPcs("a", 32)))   // ER3.4（DB→Inf）：×20^DB
 
 	return v
 }
@@ -6595,6 +6596,7 @@ function ADI_tsMult() {
 	// Tkspd_upg_effect^tsEffPcs 也是「来源倍率的幂」→ 归乘除
 	let v = ADI_tsUpgEffect().pow(tsEffPcs).times(ADI_iu22Effect())   // IU2.2：×2^(已完成挑战数)
 	if (ADI_a0Unlocked()) v = v.times(ADI_a0Amt())             // A0D：Tickspeed 倍率 × A0D 数量（PU1.1 解锁后）
+	if (ADI_erHas(1, 32)) v = v.times(ADI_dbDimMult())          // ER3.2（DB→AM）：DBMult 对 Tickspeed 生效
 
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_nerf23Exp())
@@ -7408,6 +7410,7 @@ function ADI_cdMult(i) {
 	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11))   // CtnB4.1 + EU1.1
 	if (ADI_erHas(1, 13)) m = m.times(2)   // ER1.3（直接→Ctn）：连续维度 MultpP ×2
 	if (ADI_erHas(1, 23)) m = m.times(ADI_dsMult().add("1e10").log10().pow(4))   // ER2.3（DS→Ctn）
+	if (ADI_erHas(1, 33)) m = m.times(ADI_dbDimMult().pow(0.07))   // ER3.3（DB→Ctn）：DBMult^0.07
 	return m
 }
 
@@ -8792,6 +8795,7 @@ function ADI_eternityGain() {
 	let v = new Decimal(9).pow(ip.log10().div(300))
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
 	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(2))   // ER5.1（直接→E）：×(3+ER有效数量)^2
+	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(1.5))   // ER3.5（DB→E）：×(1+DB)^1.5
 	return v
 }
 
@@ -10626,6 +10630,13 @@ const ADI_ER1_ROW2 = {
 	24: { base: 17, desc: "ID 倍率 ×DSMult^0.03" },
 	25: { base: 25, desc: "T1D–T3D 倍率 ×DSMult^0.01" },
 }
+// 表1 第3行（DB 行）第2~5列（YG 2026-12-06）
+const ADI_ER1_ROW3 = {
+	32: { base: 9,  desc: "DBMult 对 Tickspeed 生效" },
+	33: { base: 14, desc: "DBMult^0.07 对连续维度生效" },
+	34: { base: 20, desc: "IPgain ×20^DB" },
+	35: { base: 32, desc: "EPgain ×(1+DB)^1.5" },
+}
 // 表1 第2~6行第1列：按你 2026-12-05 的编号
 const ADI_ER1_COL1 = {
 	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(DB购买数)" },
@@ -10666,10 +10677,11 @@ function ADI_erGrid(layerId) {
 			const id = i * 10 + j
 			const r1 = (layerId === "ert1" && i === 1) ? ADI_ER1_ROW1[id] :
 				((layerId === "ert1" && i === 2) ? ADI_ER1_ROW2[id] :
+				((layerId === "ert1" && i === 3) ? ADI_ER1_ROW3[id] :
 				((layerId === "ert1" && j === 1) ? ADI_ER1_COL1[id] :
 				((layerId === "ert2" && i === 1) ? ADI_ER2_ROW1[id] :
 				((layerId === "ert2" && i === 2) ? ADI_ER2_ROW2[id] :
-				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined)))))
+				((layerId === "ert2" && j === 1) ? ADI_ER2_COL1[id] : undefined))))))
 			if (r1) {
 				out[id] = {
 					title: who + "→" + what,
@@ -10712,7 +10724,7 @@ function ADI_erEcName(name, kind) {
 // 研究购买：ET 是实时导出值，player.er.points 记作已花费，不能走引擎原生余额扣费。
 function ADI_erNodeBase(tableId, id) {
 	return tableId === "ert1"
-		? ((ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_COL1[id]) || {}).base
+		? ((ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_COL1[id]) || {}).base
 		: ((ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL1[id]) || {}).base
 }
 function ADI_erNodeCost(tableId, id) {
