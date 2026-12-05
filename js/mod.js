@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.83",
+	num: "0.2.84",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.84</h3><br>
+	修 onbeforeunload 的报错：原来读的是 player.autosave（不存在的字段），关页面时会抛 Cannot read properties of undefined；改为读 options.autosave 并加 undefined 保护，同时让关闭页面时真的按开关存档一次。数值与机制零改动。<br>
+	<br>
 	<h3>v0.2.83</h3><br>
 	新增 GitHub Pages 部署：.github/workflows/deploy-pages.yml 在 push 时只发布游戏本体（index / css / js / 图片），不公开 docs-ai、test、tools、saves；补 README（在线地址、本地运行、存档说明）。游戏内容与数值零改动。<br>
 	<br>
