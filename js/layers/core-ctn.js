@@ -128,8 +128,11 @@ function ADI_cdEffPcs(i) {
 
 // CD 效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率 × EU1.1倍率
 function ADI_cdMult(i) {
+	// —— 第二步：乘除 ——
 	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd())   // CtnB1.1：MultpP + 0.25×effPcs
-	return base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11))   // CtnB4.1 + EU1.1
+	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11))   // CtnB4.1 + EU1.1
+	if (ADI_erHas(1, 13)) m = m.times(2)   // ER1.3（直接→Ctn）：连续维度 MultpP ×2
+	return m
 }
 
 // CD amt（数量口径）：独立维度没有链式输入，amt = 自己的 effPcs

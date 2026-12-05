@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.98",
+	num: "0.2.99",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.99</h3><br>
+	ER 表1 第1行（直接行）5 项实装：1.1 T1D effPcs+(lg(10+DSMult))^0.1（基础价1）；1.2 A8D effPcs×1.02（4）；1.3 连续维度 MultpP×2（6）；1.4 IPgain×EP（9）；1.5 EPgain×lg(10+IP)（13）。价格 = 基础价 + 已购ER数×(0.5+0.02×已购ER数)，已购数按表1+表2 合计，花 ET。其余 55 节点仍占位。<br>
+	<br>
 	<h3>v0.2.98</h3><br>
 	ER 两张研究表加四边标注：左=行内容、上=列内容、右=行挑战、下=列挑战，表2 同格式。EC 编号绑定内容、不随表2 转置改变（AM1/DS2/Ctn3/DB4/Inf5/TB6/E7/G8/直接列9/Rep10/直接行11）；节点仍占位不可购买。<br>
 	<br>

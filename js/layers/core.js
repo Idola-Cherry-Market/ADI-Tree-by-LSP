@@ -55,6 +55,8 @@ const ADI_SEL = {
 	infIpbId: (L, id) => L === "inf" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 28)), // IPB1.1–1.4 + ID1–ID8
 	infId123: (L, id) => L === "inf" && id >= 21 && id <= 23,
 	eTd123:   (L, id) => L === "e" && id >= 11 && id <= 13,
+	eTd1:     (L, id) => L === "e" && id === 11,
+	a8d:      (L, id) => L === "a" && id === 24,
 	repUpg:   (L) => L === "rep",
 }
 
@@ -80,6 +82,8 @@ const ADI_EFF_ADDS = [
 	// PU2.2：按 AM 反推 ID1–ID3 / TD1–TD3 的额外 effPcs
 	{ name: "pu32.id", who: "infId123", op: "add", fn: (c) => ADI_pu32IdExtraPcs(c.dim) },
 	{ name: "pu32.td", who: "eTd123", op: "add", fn: (c) => ADI_pu32TdExtraPcs(c.dim) },
+	// ER1.1（直接→直接）：T1D 的 effPcs + (lg(10 + DSMult))^0.1
+	{ name: "er11.td1", who: "eTd1", op: "add", when: () => ADI_erHas(1, 11), fn: () => ADI_dsMult().add(10).log10().pow(0.1) },
 ]
 
 const ADI_EFF_MULS = [
@@ -101,6 +105,8 @@ const ADI_EFF_MULS = [
 	{ name: "ic5b.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_icDone(5), fn: () => new Decimal(1.05) },
 	// CC5C：IPB 四个升级 + ID1–ID8 的效果数量 ×0.25
 	{ name: "cc5c.ipbId", who: "infIpbId", op: "mul", when: () => ADI_cc(5), fn: () => new Decimal(0.25) },
+	// ER1.2（直接→AM）：A8D 的 effPcs ×1.02
+	{ name: "er12.a8d", who: "a8d", op: "mul", when: () => ADI_erHas(1, 12), fn: () => new Decimal(1.02) },
 	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.025 × NG点)
 	{
 		name: "nerf21.all", who: "all", op: "div", when: () => ADI_ngMilestone2(),
