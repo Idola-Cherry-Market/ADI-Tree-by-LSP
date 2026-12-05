@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.2.85）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.2.97）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -143,7 +143,10 @@
   | T8D | 1e50 | 1e20 | 1e10 | 10 |
 
 - **时间碎片对 Ts 加成**：`ADI_effPcs("a",31) += 7×(lg(10+Time Shards))^0.85`；0 碎片不加成。
-- **永恒研究 ER 6×6**：36 节点 `ER1.1–ER6.6`（id 11..16/21..26/…/61..66），显式 `rows:6,cols:6`，原生 `upgrades` 网格；主页加纵向滚动条。货币 ET，价格/效果待 YG，当前 36 节点 `canAfford:false` 不可购买。
+- **永恒研究 ER 两页表**（YG 2026-12-05）：ER 层三个子页 = 主页（介绍 + ET 购买）+ 永恒研究表1 + 永恒研究表2。两表各用一个原生嵌入层 `ert1` / `ert2` 承载（`layerShown:false`，不在树里显示）——列数不同（5 / 6），单套 `upgrades` 装不下。每个研究效果 = **所在行内容增强所在列内容**；表2 = 表1 转置（行列互换，效果方向随之互换）。
+  - 表1（`ert1`，6 行×5 列）：行 = 直接/DS/DB/TB/G/Rep，列 = 直接/AM/Ctn/Inf/E，30 节点（id 11..15 / 21..25 / … / 61..65）。
+  - 表2（`ert2`，5 行×6 列）：行 = 直接/AM/Ctn/Inf/E，列 = 直接/DS/DB/TB/G/Rep，30 节点（id 11..16 / … / 51..56）。
+  - 货币 ET；价格与效果的具体公式待 YG 下一批，当前 60 节点 `canAfford:false` 不可购买。
 - **ET 购买项**：ER 主页上方 4 buyable，各消耗 AM/IP/CP/EP 买 1 ET；价格用 `costPcs`：AM `1e((25600+1600×costPcs)×costPcs)`、IP `1e((80+4×costPcs)×costPcs)`、CP `1e((32+costPcs)×costPcs)`、EP `(4+costPcs)^(costPcs^1.5)`。主页有纵横滚动条，手机端可拖动。
 - **永恒升级 EU**（E 主页，单位 EP）：EU1.1 `CD/ID/CP/IP 倍率 ×lg(100+当前EP)^2`（2）；EU1.2 `EPgain×(1+永恒次数)^2`（8）；EU1.3 `可用IP买A8D，pcs倍率1`（1e14）；EU2.1 `永恒次数获取×lg(100+无限次数)`（32768）；EU2.2 `TD倍率×游玩时间(h)×永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
 - **永恒购买项 EB**（E 主页花 EP，效果用 effPcs、价格用 costPcs）：EB1.1 `EPgain×3^(effPcs^0.9)`，价格 `32^costPcs`；EB1.2 `IPB1.3底数+0.05×effPcs^0.5`，价格 `10^(costPcs²)`；EB1.3 `Time Shards 效果系数×(1+0.05×effPcs)`，价格 `10^(3×costPcs+2^(costPcs/10))`。

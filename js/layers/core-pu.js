@@ -1,24 +1,7 @@
 /* core-pu.js —— 永久升级 PU0.1 / PU0.2 / PU1.1 / PU1.2
  */
 
-// @@ [09] PU 永久升级 @@
-// ----
-// 永久升级 / Permanent Upgrade / PU
-//
-//   PU0.1（升级 id 11，价格 1e69 反物质）
-//       效果：所有维度的倍率 × (1 + 0.25 × 自己的有效购买数)^2 × (1 + 0.1 × 总有效购买数)
-//       「自己的」= 该维度自己的 effPcs（A1D 用 A1D 的、A8D 用 A8D 的）
-//   PU0.2（升级 id 12，价格 1.79e308 反物质）
-//       效果：所有反物质维度的倍率 × (log10(历史最高反物质))^0.75
-//       倍率写在按钮描述里（随历史最高反物质实时变）
-//
-//   买一次永久生效：存档在 player.pu.upgrades（引擎原生 upgrades 数组），
-//   而 DB / 星系等重置只动 a 层（layerDataReset("a")）→ PU 的购买状态不会被清。
-//   花费走引擎原生 currencyInternalName: "points"，即 player.points（反物质）。
-//   历史最高反物质存 player.maxPoints —— player 根字段（mod.js 的 addedPlayerData），
-//   不属于任何层，所以任何 layerDataReset 都碰不到它。
-// ----
-
+// 永久升级 PU：存档在 player.pu.upgrades（原生 upgrades），NG 与任何重置都不清。
 const ADI_PU_UPG_PU11 = 11
 const ADI_PU_UPG_PU12 = 12
 const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
@@ -37,15 +20,8 @@ const ADI_PU11_TotalCoef = new Decimal(0.1)  // 1 + 0.1 × 同种维度的总有
 const ADI_PU12_Exp = new Decimal(0.75)      // (log10(历史最高反物质))^0.75
 const ADI_PU22_Coef = new Decimal(0.01)     // PU1.2：每个已购 PU 给 Tickspeed MultpP +0.01
 
-// —— PU 显示名（PU1.1/1.2 → PU0.1/0.2，PU2.1/2.2 → PU1.1/1.2）——
-// 只改显示名，**存档 id 与函数名一律不动**（player.pu.upgrades 里存的是 11/12/21/22/31/32）：
-//   id 11 = PU0.1（原名 PU1.1，效果函数 ADI_pu11Mult）  ← 函数名保留历史命名，勿改，会牵连 8 个维度倍率
-//   id 12 = PU0.2（原名 PU1.2，效果函数 ADI_pu12Effect / ADI_pu12Mult）
-//   id 21 = PU1.1（已实装：花 1e85 IP 解锁 A0D；ADI_a0Unlocked / ADI_a0Amt / ADI_a0Mult）
-//   id 22 = PU1.2（1e320 IP；Tickspeed MultpP +0.01×已购 PU 数量）
-//   id 31 = PU2.1（1.79e308 Rep；星系 effPcs + log10(Rep)/300）
-//   id 32 = PU2.2（1.79e308 EP；按 AM 反推 ID1–ID3 价格^20、TD1–TD3 价格^5000 的额外 effPcs 的 2%，无 costPcs 加倍）
-// 买过某个 PU 没有：走引擎原生 hasUpgrade（内部同时兼容数字 / 字符串 id，与旧手写遍历行为一致）
+// 显示名与存档 id / 函数名**不是一套**（只改过显示名）：id 11=PU0.1、12=PU0.2、21=PU1.1、22=PU1.2、31=PU2.1、32=PU2.2。
+// 函数名保留历史编号（ADI_pu11Mult 对应 id 11 = 显示名 PU0.1），改名会牵连 8 个维度倍率，勿动。
 function ADI_puHas(id) {
 	if (!player.pu || !Array.isArray(player.pu.upgrades)) return false
 	return hasUpgrade("pu", id)
@@ -107,8 +83,6 @@ function ADI_pu11Mult(i) {
 	v = v.times(selfBase.pow(ADI_PU11_Exp))
 	v = v.times(ADI_pu11AllFactor())
 
-	// —— 第三步：乘方 ——
-
 	return v
 }
 
@@ -135,8 +109,6 @@ function ADI_pu12Effect() {
 
 	// —— 第二步：乘除（(log10(历史最高反物质))^0.75 —— 有底数（log10 的结果）、指数 0.75 → 归乘除）——
 	v = v.times(best.log10().pow(ADI_PU12_Exp))
-
-	// —— 第三步：乘方 ——
 
 	return v
 }
@@ -180,4 +152,3 @@ function ADI_pu32TdExtraPcs(i) {
 	return ADI_curveCached("pu32:td" + i, am,
 		(q) => ADI_tdRawCostAt(i, q).pow(ADI_PU32_TD_COST_POW), ADI_PU32_TD_PCS_FACTOR).times(ADI_PU32_RATE)
 }
-

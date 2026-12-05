@@ -6,7 +6,7 @@
  *   · onPrestige 清 I 及以下全部（所有游戏层），保留 NG 侧栏四层；times 本层累加、只有 NG 清
  *   · NG2 显示；ET 可用 AM / IP / CP / EP 四种方式购买（er 层 buyable 11–14）
  */
-const ADI_E_RESET_LEVEL = 7
+const ADI_E_RESET_LEVEL = "e"
 const ADI_E_IP_THRESHOLD = new Decimal("1e308")   // 永恒重置门槛：IP ≥ 1e308
 
 // 本层资源：永恒点 EP
@@ -25,12 +25,11 @@ function ADI_eternityTimesGain() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_eu21TimesGainMult())
-	// —— 第三步：乘方 ——
+	v = v.times(ADI_euEffect(21))
 	return v
 }
 
-// ---- 时间维度 TD / 时间碎片 TS / 永恒定理 ET ----
+// 时间维度 TD / 时间碎片 TS / 永恒定理 ET
 const ADI_TD_COUNT = 8
 // 与 AD 同布局：TD1–TD4 用 11–14，TD5–TD8 用 21–24（按钮排成 2 行 × 4 列）
 function ADI_tdBuyableId(i) { return i <= 4 ? 10 + i : 20 + (i - 4) }
@@ -54,44 +53,52 @@ function ADI_eternityTheorems() {
 	return new Decimal(player.er.points)
 }
 
-// ---- ET 四种购买项（er 层 buyable 11–14，花 AM / IP / CP / EP）----
-const ADI_ET_RESOURCES = ["AM", "IP", "CP", "EP"]
+// ET 四种购买项（er 层 buyable 11–14）：资源、价格、扣费都在这一张表里（改哪一种只改一条）
+const ADI_ET_DEFS = [
+	{
+		id: 11, resName: "AM",
+		amt: function () { return (player && player.points) ? new Decimal(player.points) : new Decimal(0) },
+		spend: function (cost) { player.points = ADI_etResAmt(1).sub(cost) },
+		// 价格 = 1e((25600 + 1600×costPcs) × costPcs)
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25600).add(pcs.times(1600)).times(pcs)) },
+	},
+	{
+		id: 12, resName: "IP",
+		amt: function () { return ADI_infPoints() },
+		spend: function (cost) { player.inf.points = ADI_infPoints().sub(cost) },
+		// 价格 = 1e((80 + 4×costPcs) × costPcs)
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(80).add(pcs.times(4)).times(pcs)) },
+	},
+	{
+		id: 13, resName: "CP",
+		amt: function () { return ADI_ctnPoints() },
+		spend: function (cost) { player.ctn.points = ADI_ctnPoints().sub(cost) },
+		// 价格 = 1e((32 + costPcs) × costPcs)
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(32).add(pcs).times(pcs)) },
+	},
+	{
+		id: 14, resName: "EP",
+		amt: function () { return ADI_eternityPoints() },
+		spend: function (cost) { player.e.points = ADI_eternityPoints().sub(cost) },
+		// 价格 = (4 + costPcs)^(costPcs^1.5)
+		cost: function (pcs) { return new Decimal(4).add(pcs).pow(pcs.pow(1.5)) },
+	},
+]
+const ADI_ET_RESOURCES = ADI_ET_DEFS.map(function (d) { return d.resName })
+
+function ADI_etDef(i) { return ADI_ET_DEFS[i - 1] }
 function ADI_etBuyableId(i) { return 10 + i }
-function ADI_etResourceName(i) { return ADI_ET_RESOURCES[i - 1] }
-function ADI_etResAmt(i) {
-	switch (i) {
-		case 1: return (player && player.points) ? new Decimal(player.points) : new Decimal(0)
-		case 2: return ADI_infPoints()
-		case 3: return ADI_ctnPoints()
-		case 4: return ADI_eternityPoints()
-	}
-	return new Decimal(0)
-}
-// ET 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (4+costPcs)^(costPcs^1.5)
-function ADI_etCost(i) {
-	const pcs = ADI_costPcs("er", ADI_etBuyableId(i))
-	// —— 第一步：加减 ——
-	let v = new Decimal(1)
-	let exp = new Decimal(0)
-	if (i === 1) exp = new Decimal(25600).add(pcs.times(1600)).times(pcs)
-	else if (i === 2) exp = new Decimal(80).add(pcs.times(4)).times(pcs)
-	else if (i === 3) exp = new Decimal(32).add(pcs).times(pcs)
-	else if (i === 4) v = new Decimal(4).add(pcs)
-	// —— 第二步：乘除 ——
-	if (i <= 3) v = v.times(new Decimal(10).pow(exp))
-	else v = v.pow(pcs.pow(1.5))
-	// —— 第三步：乘方 ——
-	return v
-}
+function ADI_etResourceName(i) { const d = ADI_etDef(i); return d ? d.resName : "" }
+function ADI_etResAmt(i) { const d = ADI_etDef(i); return d ? d.amt() : new Decimal(0) }
+// 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (4+costPcs)^(costPcs^1.5)
+function ADI_etCost(i) { const d = ADI_etDef(i); return d ? d.cost(ADI_costPcs("er", ADI_etBuyableId(i))) : new Decimal(1) }
 function ADI_etCanBuy(i) { return ADI_etResAmt(i).gte(ADI_etCost(i)) }
 function ADI_etBuy(i) {
-	if (i < 1 || i > 4 || !player.er) return false
+	const d = ADI_etDef(i)
+	if (!d || !player.er) return false
 	const cost = ADI_etCost(i)
 	if (ADI_etResAmt(i).lt(cost)) return false
-	if (i === 1) player.points = ADI_etResAmt(1).sub(cost)
-	else if (i === 2) player.inf.points = ADI_infPoints().sub(cost)
-	else if (i === 3) player.ctn.points = ADI_ctnPoints().sub(cost)
-	else player.e.points = ADI_eternityPoints().sub(cost)
+	d.spend(cost)
 	player.er.points = ADI_eternityTheorems().add(1)
 	const id = ADI_etBuyableId(i)
 	setBuyableAmount("er", id, ADI_pcs("er", id).add(1))
@@ -101,7 +108,7 @@ function ADI_etBuy(i) {
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
 function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i)) }
 // TD 倍率 = MultpP × EU2.2 / 产量 = 数量 × 倍率
-function ADI_tdMult(i) { return ADI_TD_INFO[i - 1].multpP.times(ADI_eu22TdMult()) }
+function ADI_tdMult(i) { return ADI_TD_INFO[i - 1].multpP.times(ADI_euEffect(22)) }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
 // TD 价格 = Start × Base^costPcs × Scale^((costPcs/7)^2)，花 EP（YG 2026-12-03）
 // NG2 起 Start/Base 吃 Nerf2.2（与 A/ID/CD/Ts 同口径；costPcs 的 Nerf2.1 在 ADI_costPcs 里已生效）
@@ -132,55 +139,91 @@ function ADI_tsShardEffPcs() {
 	// —— 第二步：乘除 ——
 	v = v.log10()
 	// —— 第三步：乘方 ——
-	v = v.pow(0.85).times(7).times(ADI_eb13ShardMult())
+	v = v.pow(0.85).times(7).times(ADI_ebEffect(33))
 	return v
 }
 
-// ---- 永恒升级 EU / 永恒购买项 EB（YG 2026-12-03）----
-function ADI_euHas(id) { return hasUpgrade("e", id) }
-// EB 效果用 effPcs，价格用 costPcs（YG 2026-12-03）
-function ADI_ebPcs(i) { return ADI_effPcs("e", 30 + i) }
-function ADI_ebCostPcs(i) { return ADI_costPcs("e", 30 + i) }
-// EU1.1：CD倍率 / ID倍率 / CP / IP 都 ×(log10(100+当前EP))^2
-function ADI_eu11Effect() { return ADI_euHas(11) ? ADI_eternityPoints().add(100).log10().pow(2) : new Decimal(1) }
-function ADI_eu11IdMult() { return ADI_eu11Effect() }
-// EU1.2：EP gain ×(1 + 永恒次数)^2
-function ADI_eu12EpGainMult() { return ADI_euHas(12) ? ADI_eternityTimes().add(1).pow(2) : new Decimal(1) }
-// EU1.3：解锁用 IP 购买 A8D（价格口径同 AM，pcs 倍率 = 1）
-function ADI_eu13IpBuyA8d() { return ADI_euHas(13) }
-// EU2.1：永恒次数获取 × lg(100 + 无限次数)
-function ADI_eu21TimesGainMult() { return ADI_euHas(21) ? new Decimal(100).add(ADI_infTimes()).log10() : new Decimal(1) }
-// EU2.2：TD 倍率 × 总游玩时间(h) × 永恒次数
-function ADI_eu22TdMult() {
-	if (!ADI_euHas(22)) return new Decimal(1)
-	return new Decimal(player.timePlayed || 0).div(3600).times(ADI_eternityTimes())
-}
-// EU2.3：Inf Buyable 效果 pcs + (lg(100+EP))^0.75
-function ADI_eu23InfBuyablePcsAdd() {
-	return ADI_euHas(23) ? new Decimal(100).add(ADI_eternityPoints()).log10().pow(0.75) : new Decimal(0)
-}
-// EB1.1：EP gain × 3^(pcs^0.9)
-function ADI_eb11EpGainMult() { return new Decimal(3).pow(ADI_ebPcs(1).pow(0.9)) }
-// EB1.2：IPB1.3 的底数 + 0.05×pcs^0.5
-function ADI_eb12BaseAdd() { return new Decimal(0.05).times(ADI_ebPcs(2).pow(0.5)) }
-// EB1.3：Time Shards 的效果系数 ×(1+0.05×effPcs)
-function ADI_eb13ShardMult() { return ADI_ebPcs(3).times(0.05).add(1) }
-// EB 价格（一律用 costPcs）
-function ADI_eb11Cost() { return new Decimal(32).pow(ADI_ebCostPcs(1)) }
-function ADI_eb12Cost() { return new Decimal(10).pow(ADI_ebCostPcs(2).pow(2)) }
-function ADI_eb13Cost() {
-	return new Decimal(10).pow(ADI_ebCostPcs(3).times(3).add(new Decimal(2).pow(ADI_ebCostPcs(3).div(10))))
-}
+// ===================== 永恒升级 EU / 购买项 EB =====================
+// 一条 = 一个升级：效果、价格、标题与描述都在同一个表项里（改一个 EU 只改一条）。
+// neutral = 未购买时 effect() 的返回值（乘性给 1、加性给 0、开关型给 false）。
+const ADI_EU_DEFS = [
+	{
+		id: 11, title: "EU1.1", cost: new Decimal(2), neutral: new Decimal(1),
+		desc: "CD倍率、ID倍率、CP、IP ×(lg(100+当前EP))^2",
+		effect: function () { return ADI_eternityPoints().add(100).log10().pow(2) },
+	},
+	{
+		id: 12, title: "EU1.2", cost: new Decimal(8), neutral: new Decimal(1),
+		desc: "EP gain ×(1+永恒次数)^2",
+		effect: function () { return ADI_eternityTimes().add(1).pow(2) },
+	},
+	{
+		id: 13, title: "EU1.3", cost: new Decimal("1e14"), neutral: false,
+		desc: "可用 IP 买 A8D（pcs 倍率 1）",
+		effect: function () { return true },
+	},
+	{
+		id: 21, title: "EU2.1", cost: new Decimal(32768), neutral: new Decimal(1),
+		desc: "永恒次数获取 × lg(100+无限次数)",
+		effect: function () { return new Decimal(100).add(ADI_infTimes()).log10() },
+	},
+	{
+		id: 22, title: "EU2.2", cost: new Decimal("1e8"), neutral: new Decimal(1),
+		desc: "TD 倍率 × 游玩时间(h) × 永恒次数",
+		effect: function () { return new Decimal(player.timePlayed || 0).div(3600).times(ADI_eternityTimes()) },
+	},
+	{
+		id: 23, title: "EU2.3", cost: new Decimal("1e25"), neutral: new Decimal(0),
+		desc: "Inf Buyable pcs +(lg(100+EP))^0.75",
+		effect: function () { return new Decimal(100).add(ADI_eternityPoints()).log10().pow(0.75) },
+	},
+]
 
+// 永恒购买项 EB（花 EP，价格随购买数增长）；每条 effect 用 effPcs、cost 用 costPcs，id = 31..33
+const ADI_EB_DEFS = [
+	{
+		id: 31, title: "EBuyable1.1", desc: "EP gain ×3^(effPcs^0.9)",
+		effect: function () { return new Decimal(3).pow(ADI_ebPcs(31).pow(0.9)) },
+		cost: function () { return new Decimal(32).pow(ADI_ebCostPcs(31)) },
+	},
+	{
+		id: 32, title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×effPcs^0.5",
+		effect: function () { return new Decimal(0.05).times(ADI_ebPcs(32).pow(0.5)) },
+		cost: function () { return new Decimal(10).pow(ADI_ebCostPcs(32).pow(2)) },
+	},
+	{
+		id: 33, title: "EBuyable1.3", desc: "Time Shards 效果系数 ×(1+0.05×effPcs)",
+		effect: function () { return ADI_ebPcs(33).times(0.05).add(1) },
+		cost: function () {
+			const pcs = ADI_ebCostPcs(33)
+			return new Decimal(10).pow(pcs.times(3).add(new Decimal(2).pow(pcs.div(10))))
+		},
+	},
+]
+
+function ADI_euDef(id) { for (let i = 0; i < ADI_EU_DEFS.length; i++) if (ADI_EU_DEFS[i].id === Number(id)) return ADI_EU_DEFS[i]; return null }
+function ADI_ebDef(id) { for (let i = 0; i < ADI_EB_DEFS.length; i++) if (ADI_EB_DEFS[i].id === Number(id)) return ADI_EB_DEFS[i]; return null }
+
+// EU 是否已购买（原生 upgrades）
+function ADI_euHas(id) { return hasUpgrade("e", id) }
+// 统一取值入口：未购买返回该条目的 neutral（乘 1 / 加 0 / false）
+function ADI_euEffect(id) {
+	const d = ADI_euDef(id)
+	if (!d) return new Decimal(0)
+	return ADI_euHas(d.id) ? d.effect() : d.neutral
+}
+// EB 效果与价格（id = 31..33）
+function ADI_ebPcs(id) { return ADI_effPcs("e", id) }
+function ADI_ebCostPcs(id) { return ADI_costPcs("e", id) }
+function ADI_ebEffect(id) { const d = ADI_ebDef(id); return d ? d.effect() : new Decimal(1) }
+function ADI_ebCost(id) { const d = ADI_ebDef(id); return d ? d.cost() : new Decimal(Infinity) }
 // EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1
 function ADI_eternityGain() {
 	const ip = ADI_infPoints()
 	if (ip.lte(0)) return new Decimal(0)
-	// —— 第一步：加减 ——
 	// —— 第二步：乘除 ——
 	let v = new Decimal(9).pow(ip.log10().div(300))
-	v = v.times(ADI_eu12EpGainMult()).times(ADI_eb11EpGainMult())
-	// —— 第三步：乘方 ——
+	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
 	return v
 }
 

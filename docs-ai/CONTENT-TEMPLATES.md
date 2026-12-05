@@ -7,24 +7,11 @@
 
 ### 0.1 各层级初始重置级别 / 保留级别
 
-取自 `core-ng.js` 的 `ADI_RESET_LEVELS`；初始保留级别 = 初始重置级别，判定 `ADI_isResetBy = 重置级别 > 当前保留级别`（同级保留）。
+唯一真源是 `core-ng.js` 的 `ADI_RESET_CHAIN`（级别按数组位置算）+ `ADI_RESET_LEVELS`（每个层/机制归在哪一级）；初始保留级别 = 初始重置级别，判定 `ADI_isResetBy = 重置级别 > 当前保留级别`（同级保留）。
 
-| 层级 / 机制 | 初始重置级别 | 初始保留级别 |
-|---|---:|---:|
-| AD / Tkspd（a 层维度） | 0 | 0 |
-| DS | 1 | 1 |
-| Ctn（连续） | 2 | 2 |
-| DB | 3 | 3 |
-| TB | 4 | 4 |
-| G（星系） | 5 | 5 |
-| I（无限） | 6 | 6 |
-| E（永恒） | 7 | 7 |
-| ER / EC / Dlt | 7 | 7 |
-| ch / ic / cc（三类挑战） | — | 6 |
-| ctnTimes / infTimes / eTimes | — | 2 / 6 / 7 |
-| ng / pu / auto / stat（侧栏） | 99 | 99 |
+级别链：AD/Tkspd 0 — DS 1 — Ctn 2 — DB 3 — TB 4 — G 5 — I 6 — E 7；侧栏 `ng`/`pu`/`auto`/`stat` = 99；`ch`/`ic`/`cc` 保留 6；`ctnTimes`/`infTimes`/`eTimes` = 2/6/7。
 
-动态提升（只在条件达成时生效，初始仍按上表）：Ctn 100CP→4 / 1e10CP→5 / CC4 完成→6；DB C10B→4 / 无限里程碑1→5；TB C12B→5。
+动态提升（只在条件达成时生效）：Ctn 100CP→4 / 1e10CP→5 / CC4 完成→6；DB C10B→4 / 无限里程碑1→5；TB C12B→5。
 
 ### 0.2 所有 Buyable 的默认显示
 

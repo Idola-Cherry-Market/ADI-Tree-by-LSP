@@ -26,7 +26,7 @@
 | 复制品 | Replicanti | Rep / `rep` | 2 / 1 | 资源 `player.rep.points`（初值 1）；每间隔秒 × 复制能力；倍率 `(lg(10+Rep))^3` 接进 ID |
 | 无限挑战 | Infinity Challenge | IC / `ic` | 2 / 2 | IC1–IC8，目标 `1e(308×n²)` |
 | 永恒 | Eternity | E / `e` | 3 / 0 | 重置层：清 I 及以下所有游戏层，换 EP；重置/保留级别 7；门槛 IP≥1e308；NG2 后显示 |
-| 永恒研究 | Eternity Research | ER / `er` | 3 / 1 | 6×6 研究表 + 4 种 ET 购买项；研究效果待 YG；NG2 显示 |
+| 永恒研究 | Eternity Research | ER / `er` | 3 / 1 | 两张研究表（子页面 ert1/ert2）+ 4 种 ET 购买项；研究效果 = 行增强列，价格/效果待 YG；NG2 显示 |
 | 永恒挑战 | Eternity Challenge | EC / `ec` | 3 / 2 | E 右侧骨架占位层（内容待 YG）；NG2 显示 |
 | 时间膨胀 | Dilation | Dlt / `dlt` | 3 / 3 | E 右侧骨架占位层（内容待 YG）；NG2 显示 |
 
@@ -39,7 +39,7 @@
 - **重置级别 / 保留级别**（Reset Level / Keep Level）：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng`/`pu`/`auto`(QoL)/`stat` 均为 99（不参与层级链）。判定 `ADI_isResetBy(id,resetLevel)=resetLevel>ADI_keepLevel(id)`（**同级保留**）；表 `ADI_RESET_LEVELS`，读 `ADI_baseKeepLevel`/`ADI_keepLevel`（core-ng.js）。机制与实时提升见 `GAME-MECHANICS.md §3.1`。
 - **连续点数 CP**（Continuous Point）：ctn 层资源 `player.ctn.points`；**连续维度 CD1–CD4**（Continuous Dimension）= 虚数 `i`（Continum）/ 根号 2（Square）/ 自然对数 `e`（exponent）/ 圆周率 `π`（circle），都花 CP 买。
 - **三种次数**（保留级别 = 所属层级，本层重置累加、更高级清回初值）：连续次数 CT `player.ctn.times`（初值 1）；无限次数 IT `player.inf.times`（NG 清）；永恒次数 ET `player.e.times`（初值 0，只有 NG 清）。
-- **时间维度 / 时间碎片 / 永恒定理**（Time Dimensions / Time Shards / Eternity Theorem）：TD1–TD8 在 E 主页花 EP 买，链式产 `TD8→…→TD1→碎片`；ET 是 ER 6×6 研究货币，由 AM/IP/CP/EP 四种购买项获得。
+- **时间维度 / 时间碎片 / 永恒定理**（Time Dimensions / Time Shards / Eternity Theorem）：TD1–TD8 在 E 主页花 EP 买，链式产 `TD8→…→TD1→碎片`；ET 是 ER 两张研究表的货币，由 ER 主页 AM/IP/CP/EP 四种购买项获得。
 - **ADMult**（反物质维度倍率）：一律指 A0D~A8D 共 9 维倍率统称，不再仅指 A1D–A8D；A1D–A8D 走各自 `ADI_A<n>Dmult()`、A0D 走 `ADI_a0Mult()`（^0.5），公式不同但都叫 ADMult。写「ADMult」含 A0D，写「A1D–A8D 倍率」才排除。
 - **IP / IT / IPW**（Infinity Point / Times / Power）是三个不同资源；**C13**（普通挑战）≠ **IC3**（无限挑战）；**Nerf 编号与 PU 不同源**（`Nerf1.1`≠`PU1.1`）。
 

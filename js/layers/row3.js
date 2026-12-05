@@ -111,7 +111,7 @@ addLayer("ctn", {
 	},
 })
 
-// ---------------- 连续挑战 / Continuous Challenge / CC ----------------
+// 连续挑战 / Continuous Challenge / CC
 // Ctn 右侧的 CC 层：5 个挑战，目标均为 A8D 数量；进出走 G(5) 级重置，保留级别 = I(6)。
 // type:"none" 的树节点也自带 tooltip（否则引擎显示「0 undefined」）；与 Ctn 同为 NG2 显示。
 addLayer("cc", {

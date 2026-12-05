@@ -1,17 +1,8 @@
 /* core-rep.js —— 复制品 Rep
  */
 
-// @@ [14] 复制品 Rep @@
-// ----
-// 复制品 / Replicanti / Rep（按四类口径 + 三段式）
-//   · 资源 = player.rep.points（初值 1）；player.rep.timer = 秒累加器
-//   · 两条升级花 IP：11 = 复制间隔（间隔 ×0.9^pcs），12 = 复制能力（能力 = 1 + 1.5%×effPcs）
-//   · 价格：11 = 10^(70 + 10×pcs + (pcs÷7)^2)；12 = 10^(70 + 5×pcs + 0.2×(pcs÷7)^1.5)
-//   · 间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 2^(lg(Rep)/600) × 0.9^effPcs
-//   · 能力 = 1 + effPcs×0.015；每 interval 秒 Rep 数量 × 能力
-//   · Rep 倍率 = (lg(10+Rep))^3，乘进每个 ID 的倍率（ADI_idMult）
-//   · 无限重置清 Rep 数量与计时（等级保留）；IC8B 完成后不清
-// ----
+// 复制品 Rep：数量存 player.rep.points（≥1），timer 累加；每 interval 秒数量 × 复制能力。
+// 两条升级花 IP；Rep 倍率 (lg(10+Rep))^3 乘进 ID 倍率；无限重置清数量与计时（IC8B 例外）。
 
 const ADI_REP_INTERVAL_ID = 11
 const ADI_REP_POWER_ID = 12
@@ -41,8 +32,6 @@ function ADI_repCost(id) {
 	const exp = expBase.add(tail)
 	v = v.times(new Decimal(10).pow(exp))
 
-	// —— 第三步：乘方 ——
-
 	return v
 }
 
@@ -60,8 +49,6 @@ function ADI_repInterval() {
 		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 
-	// —— 第三步：乘方 ——
-
 	return v
 }
 
@@ -69,12 +56,6 @@ function ADI_repInterval() {
 function ADI_repPower() {
 	// —— 第一步：加减 ——
 	const v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.015)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.01×(lg(100+Exponent))^0.75
-
-	// —— 第二步：乘除 ——
-	// 暂无
-
-	// —— 第三步：乘方 ——
-	// 暂无
 
 	return v
 }
@@ -88,32 +69,53 @@ function ADI_repMult() {
 	// —— 第二步：乘除 ——
 	v = v.times(base.pow(3))
 
-	// —— 第三步：乘方 ——
-
 	return v
 }
 
 // 每 interval 秒 Rep 数量 × 能力（guard 防止极端小间隔死循环）
+// 旧写法在触发 guard 时把 timer 直接清零 —— 会静默丢掉「本次所有未处理的复制时间」，
+// 长离线补帧时表现为复制品少涨一大截。改为保留余数（下一帧继续消化）+ 只提示一次。
+let ADI_REP_GUARD_WARNED = false
 function ADI_repTick(diff) {
 	if (!player.rep) return
 	player.rep.timer = (player.rep.timer || 0) + diff
 	let guard = 0
 	const interval = ADI_repInterval().toNumber()
+	if (!(interval > 0)) { player.rep.timer = 0; return }   // 间隔异常（0/NaN）时不进入循环
 	while (player.rep.timer >= interval && guard++ < 1000) {
 		player.rep.timer -= interval
 		player.rep.points = ADI_repAmt().times(ADI_repPower())
 	}
-	if (guard >= 1000) player.rep.timer = 0
+	if (guard >= 1000) {
+		if (!ADI_REP_GUARD_WARNED) {
+			ADI_REP_GUARD_WARNED = true
+			console.warn("[ADI] Replicanti 单帧复制次数达到上限 1000，剩余 " + player.rep.timer + " 秒将顺延到后续帧（不再清零）")
+		}
+	}
 }
 
-// 买复制品升级：花 IP → pcs +1（口径 effPcs = costPcs = pcs）
-function ADI_buyRep(id) {
+// 单次购买复制品升级（不刷 tmp；口径 effPcs = costPcs = pcs）
+function ADI_buyRepOnce(id) {
 	if (id !== ADI_REP_INTERVAL_ID && id !== ADI_REP_POWER_ID) return false
 	const cost = ADI_repCost(id)
 	if (!player.rep || !player.inf || !player.inf.points || player.inf.points.lt(cost)) return false
 	player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("rep", id, ADI_pcs("rep", id).add(1))
+	return true
+}
+
+// 买一次：花 IP → pcs +1
+function ADI_buyRep(id) {
+	if (!ADI_buyRepOnce(id)) return false
 	updateBuyableTemp("rep")
 	return true
 }
 
+// 买满单个复制品升级：refresh=false 供自动化批量调用
+function ADI_buyMaxRep(id, refresh = true) {
+	let bought = false
+	let guard = 0
+	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyRepOnce(id)) bought = true
+	if (refresh && bought) updateBuyableTemp("rep")
+	return bought
+}

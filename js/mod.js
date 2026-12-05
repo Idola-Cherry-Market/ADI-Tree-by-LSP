@@ -39,11 +39,61 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.2.85",
+	num: "0.2.97",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.2.97</h3><br>
+	ER 改两页表：主页只留介绍 + 4 种 ET 购买；新增「永恒研究表1」「永恒研究表2」两个子页面，各用独立嵌入层 ert1/ert2（表1 6 行×5 列、表2 为表1 转置 5 行×6 列）。每个研究效果 = 所在行内容增强所在列内容；价格与效果的具体公式待 YG 下一批，节点仍占位不可购买。<br>
+	<br>
+	<h3>v0.2.96</h3><br>
+	重置级别框架改成「按名字」：链只在 core-ng.js 的 ADI_RESET_CHAIN 里声明一次，数字由数组位置算。以后在链中间插一层，只需加一个名字——不用把上面的层重编号、不用改 6 个重置入口传的级别、里程碑也只写名字（tb / g / i）而不是 4/5/6。<br>
+	保留级别的动态提升改成一张表 ADI_KEEP_BOOSTS（CC4→i、100CP→tb、1e10CP→g、DB≥75→g、C10B→tb、C12B→g），ADI_keepLevel 从三段 if 变成「初始值 + 取最高」。重置次数属于资源，保留级别 = 所属层级，仍记录在同一张表里。<br>
+	顺带修正 core-ctn 一条过时注释（CC 的保留级别是 I(6)，不是 Ctn(2)）。玩法数值零改动（sim 输出与 v0.2.95 逐行一致）。<br>
+	<br>
+	<h3>v0.2.95</h3><br>
+	ET 四种购买项（AM / IP / CP / EP）表化：资源取值、价格、扣费收进 ADI_ET_DEFS，ADI_etResAmt / ADI_etCost / ADI_etBuy 都变成查表（与 IPB / EU 同一套写法）。<br>
+	挑战完成数合并：ADI_completedChallenges 改为 ADI_normalDone() + 2×已完成 IC 数——挑战全部单次完成（全仓没有 completionLimit），原来 25 行的三重循环可以整段删掉。<br>
+	玩法数值零改动（sim 输出与 v0.2.91 基线逐行一致）。<br>
+	<br>
+	<h3>v0.2.94</h3><br>
+	ID1–ID8 的 8 个 buyable 从 row2.js 手写的 107 行改成 core-inf 的 ADI_idBuyables() 生成（与 IPB 同一套写法），按钮标题/数字/文案逐字不变。row2.js 425 → 319 行。玩法数值零改动（sim 输出与 v0.2.93 逐行一致）。<br>
+	<br>
+	<h3>v0.2.93</h3><br>
+	文档精简（不涉及游戏内容）：删除草稿文件 做层级公式.txt；README 的 Pages 部署步骤压成两行、版本号对齐；AGENTS 的「三关」更正为实际的四道门（多了单文件版同步检查）、删掉已被门覆盖的坑条目；CONTENT-CHECKLIST 删掉「以前对话里好用的写法」整节（历史抄写，不是规范）。<br>
+	<br>
+	<h3>v0.2.92</h3><br>
+	游戏内「说明」页精简：删掉解释性文字（注记、括号里的后果补充、状态提示），并把与 NG 页完全重复的 Nerf2.1–2.4 段落从无限页 / 复制品页删除（Nerf 只在 NG 页保留一份）；EC / Dlt 的「内容待定，由 YG 后续给定」缩成「待定」。文本条目 323 → 291 条。<br>
+	公式、数值、条件一字未改（sim 里「说明页与代码一致」的静态检查全部通过；参考数值不变）。<br>
+	<br>
+	<h3>v0.2.91</h3><br>
+	永恒层 EU / EB 表化：把 6 个 EU 与 3 个 EB 的「标题 / 描述 / 价格 / 效果」收进 core-eternity.js 的 ADI_EU_DEFS / ADI_EB_DEFS，row2 式的第二份文案（row4 里的 ADI_EU_INFO / ADI_EB_INFO）删除，row4 只负责把表转成 TMT 的对象形状。对外取值统一成 ADI_euEffect(id) / ADI_ebEffect(id) / ADI_ebCost(id)（旧的 ADI_eu11Effect 这类具名函数并入表）。<br>
+	另外 ADI_ebPcs / ADI_ebCostPcs 改为直接收 buyable id（31–33），不再在内部做 id-30。玩法数值零改动（sim 输出与 v0.2.90 逐行一致）。<br>
+	<br>
+	<h3>v0.2.90</h3><br>
+	IPB1.1–1.4 表化：四条 buyable 的效果 / 价格 / 显示文案 / 解锁条件收进一张 ADI_IPB_DEFS，row2.js 不再手写四份 buyable（改由 ADI_ipbBuyables() 生成），对外入口统一成 ADI_ipbEffect(n) / ADI_ipbCost(n)（旧的 ADI_ipb11Effect 这类具名函数并入表）。<br>
+	resetLevel 具名化：DB/TB/G/Ctn/I 的 3/4/5/6 改为 ADI_RESET_LEVELS.db / .tb / .g / .ctn / .i，改层级顺序不用再全仓搜数字。玩法数值零改动（sim 输出与 v0.2.89 逐行一致）。<br>
+	<br>
+	<h3>v0.2.89</h3><br>
+	重构「有效购买数 / 价格购买数」的实现，玩法数值零改动（sim 输出与 v0.2.88 逐行一致）。原来是 50 行条件墙，加一条效果要手动找位置、抄 id 区间、还要保证放进正确的三段；现在改成「选择器表 ADI_SEL + 四张规则数组」：一条效果 = 一行 { name, who, op, when, fn }，数组位置决定阶段（加减/乘除/乘方），数组内顺序决定应用顺序；ADI_effPcs / ADI_costPcs 只剩「建 ctx → 跑三段」。<br>
+	加载时自检：选择器不存在 / 规则重名 / op 放错阶段都会在进游戏前抛错；sim 新增「25 条规则是否都命中」的体检（当前全部命中）。控制台可直接用 ADI_rulesFor("a", 32) 查某个 buyable 吃到哪些效果。<br>
+	<br>
+	<h3>v0.2.88</h3><br>
+	性能：自动买 ID / IPB / 复制品以前是「每买一次就重刷一次整层 tmp」，外面套着 1000 次循环，IP 免费时单帧最多 12,000 次 inf 层全量重算（和 v0.1.63 在 AD 维度上修掉的是同一个 bug，当时漏了这三条）。改为 ADI_buyIdOnce / ADI_buyIpbOnce / ADI_buyRepOnce（不刷）+ ADI_buyMaxId / ADI_buyMaxIpb / ADI_buyMaxRep，tick 末尾每层只刷一次。<br>
+	架构：「达成即锁存」的三个标记（AM 免费 / ID 免费 / DB 保留 G）和自动化开关补登记，原本写在 ADI_amFreeBuy / ADI_idFreeBuy / ADI_dbKeepGMilestone / ADI_autoOwned 这些 getter 里；而它们会被 tooltip、按钮 unlocked()、里程碑 done() 在渲染期调用 —— 等于一边渲染一边改存档。现在 getter 改为纯读（未锁存时按当前数值判定，行为不变），写入统一到每 tick 一次的 ADI_checkLatchMilestones / ADI_checkAutoUnlocks。<br>
+	门：断言失败现在会真的返回非 0（以前机制自测失败只打印一行，CI 照样绿）；新增「*Once 单次购买不得刷 tmp」静态检查与「updateBuyableTemp 调用次数」预算；长跑起点改为重建全新存档，参考数值不再随测试改动漂移。<br>
+	玩法数值零改动；sim 的 600s 参考值因起点固定而变化（旧值 1e69 带着测试残留，新值 7.77e42）。<br>
+	<br>
+	<h3>v0.2.87</h3><br>
+	注释清理，纯注释改动（代码、数值、存档零变动）：删掉没有代码的三段标记、占位「暂无」、装饰性分隔线、重复的规格复述与被新表取代的旧说明；各 core-*.js 顶部的大段说明压成几行契约（重置范围 / 初值死锁 / 存档键 / 性能坑）。注释行 1006 → 660。<br>
+	sim 里「ADI_infTimesGain 必须带三段标记」这条断言的是注释而非行为，改为只断言收益为 1。<br>
+	<br>
+	<h3>v0.2.86</h3><br>
+	工程重构，数值 / 存档 / 加载顺序零改动：AD 与 ID 的 8 份克隆改成「一张表 + 通用公式」（−614 行），C1–C13 改成工厂（−112 行）；ADI_effPcs / ADI_costPcs 的 id 区间改用具名谓词，并把 buyable.id 统一转数字（引擎注入的是字符串，31–34 的 tooltip 口径此前实际没生效）。<br>
+	修：CBuyable1.3 文案 0.002→0.003；CD 头注释常量按代码更正；买 DB / 星系 / TB 改为按「数量」扣费（先扣生产累积再扣购买次数，C6C 下不再把 A6D 的生产写进购买次数）；C8C 献祭改走 setBuyableAmount；复制品计时触顶不再清零（保留余数）；CD 一键买满不再每级刷 tmp。<br>
+	工程：sim 的写法自检改为断言通用函数 + 断言转发；gates 增加单文件版同步检查（不再静默重建）。<br>
+	<br>
 	<h3>v0.2.85</h3><br>
 	复制间隔成长项 1.8^(lg(Rep)/500) → 2^(lg(Rep)/600)（其余项不变）。<br>
 	<br>

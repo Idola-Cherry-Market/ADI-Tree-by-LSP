@@ -3,9 +3,9 @@
 一个基于 [The Modding Tree](https://github.com/Acamaeda/The-Modding-Tree) 的增量游戏（Antimatter Dimensions 风格）。
 纯静态、零外部依赖：双击 `index.html` 或 `启动游戏.bat` 就能离线玩；手机用单文件版 `index-mobile.html`。
 
-- **在线游玩**：https://GITHUB_USERNAME.github.io/GITHUB_REPO/
+- **在线游玩**：https://GITHUB_USERNAME.github.io/GITHUB_REPO/（部署后替换成实际地址）
 - 手机单文件版：同上地址加 `index-mobile.html`
-- 当前版本：`0.2.83`
+- 当前版本：`0.2.93`
 
 ## 本地运行
 
@@ -35,15 +35,7 @@
 （`index.html`、`index-mobile.html`、`css/`、`js/`、图片、`README.md`）打包上传为 Pages 站点，
 **不会**公开 `docs-ai/`、`test/`、`tools/`、`saves/`。
 
-启用步骤：
-
-1. 仓库 → **Settings** → **Pages**；
-2. **Build and deployment → Source** 选 **GitHub Actions**；
-3. 推送任意提交（或在 **Actions** 里手动 Run workflow）；
-4. 等 Actions 变绿，站点地址就是 `https://<用户名>.github.io/<仓库名>/`。
-
-> 若想用「Deploy from a branch」，就得让 Pages 直接发布整个分支根目录 —— 那样 `docs-ai/`、`saves/`
-> 也会公开。**只建议在本仓库保持私有、或你不在意这些文件公开时**才这么选。
+启用：仓库 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**，推送后等 Actions 变绿即可。
 
 ## 存档
 
