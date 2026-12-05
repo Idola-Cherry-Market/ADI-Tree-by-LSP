@@ -150,7 +150,8 @@ function ADI_tsShardEffPcs() {
 	// —— 第二步：乘除 ——
 	v = v.log10()
 	// —— 第三步：乘方 ——
-	v = v.pow(0.85).times(7).times(ADI_ebEffect(33))
+	const coef = ADI_erHas(1, 45) ? new Decimal(7).add(new Decimal(0.02).times(ADI_tbEffPcs().pow(0.5))) : new Decimal(7)   // ER4.5（TB→E）
+	v = v.pow(0.85).times(coef).times(ADI_ebEffect(33))
 	return v
 }
 

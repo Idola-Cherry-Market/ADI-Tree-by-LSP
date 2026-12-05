@@ -521,6 +521,9 @@ function ADI_erA2to7Product() {
 	return v
 }
 
+// ER4.5 用：TB 的有效购买数（与 ADI_tbEffPcs 同源，放在 core-a 以便 core-inf 运行时调用）
+function ADI_powerTbPcs() { return ADI_effPcs("a", ADI_TB_BUYABLE_ID) }
+
 // 当前生效的献祭倍率（上一次献祭得到的值；没献祭过是 1）
 function ADI_dsMult() {
 	if (!player.a) return new Decimal(1)
@@ -615,14 +618,15 @@ function ADI_dbCost() {
 	// —— 第一步：加减 ——
 	let dbBase = ADI_DB_Basecost
 	if (ADI_erHas(1, 31)) dbBase = dbBase.sub(0.2)   // ER3.1（DS→直接）：DB Basecost −0.2
-	let v = new Decimal(0).add(ADI_DB_Startcost.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
+	let dbStart = ADI_DB_Startcost
+	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(3).times(ADI_infTimes().add(100).log10().pow(2))).max(0)   // ER4.3（Inf→DB）：Startcost −3×(lg(100+无限次数))^2
+	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
-	if (ADI_erHas(2, 43)) v = v.sub(new Decimal(3).times(ADI_infTimes().add(100).log10().pow(2)))   // ER4.3（Inf→DB）：DB cost −3×(lg(100+无限次数))^2
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
 
-	return v.max(0)
+	return v
 }
 
 // DBMult = MultpP^effpcs（乘在所有维度倍率上）
