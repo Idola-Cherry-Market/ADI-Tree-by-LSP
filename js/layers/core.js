@@ -107,6 +107,8 @@ const ADI_EFF_MULS = [
 	{ name: "cc5c.ipbId", who: "infIpbId", op: "mul", when: () => ADI_cc(5), fn: () => new Decimal(0.25) },
 	// ER1.2（直接→AM）：A8D 的 effPcs ×1.02
 	{ name: "er12.a8d", who: "a8d", op: "mul", when: () => ADI_erHas(1, 12), fn: () => new Decimal(1.02) },
+	// ER2.1（直接→AM）：Tickspeed 的 effPcs ×1.02
+	{ name: "er21.ts", who: "aTs", op: "mul", when: () => ADI_erHas(2, 21), fn: () => new Decimal(1.02) },
 	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.025 × NG点)
 	{
 		name: "nerf21.all", who: "all", op: "div", when: () => ADI_ngMilestone2(),

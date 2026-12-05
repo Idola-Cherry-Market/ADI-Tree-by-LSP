@@ -211,6 +211,12 @@ function ADI_cbEffPcsSum() {
 	return sum
 }
 
+// ER2.3（直接→Ctn）：连续层升级效果里所有 log10() 改为 1.5×log10()（CU + CBuyable 全部，YG 2026-12-05）
+function ADI_cLog10(x) {
+	const v = x.log10()
+	return ADI_erHas(2, 31) ? v.times(1.5) : v
+}
+
 // 10 个 CU 的效果量（未买则中性值）
 function ADI_cu11Mult() { return ADI_cuHas(1, 1) ? ADI_ctnTimes().times(0.2).add(1).pow(4) : new Decimal(1) }
 function ADI_cu12Mult() {
@@ -226,7 +232,7 @@ function ADI_cu32IdMult() {
 	return ADI_tsEffPcs().pow(new Decimal(0.5).add(g.times(0.02)))
 }
 function ADI_cu41AdCostPow() { return ADI_cuHas(4, 1) ? new Decimal(0.98) : new Decimal(1) }
-function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cdRes(3).add(100).log10().pow(0.75).times(0.01) : new Decimal(0) }
+function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cLog10(ADI_cdRes(3).add(100)).pow(0.75).times(0.01) : new Decimal(0) }
 function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.65) : new Decimal(0.5) }
 function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new Decimal(0) }
 
@@ -234,13 +240,13 @@ function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new 
 // CtnB1.1：所有 CD 的 MultpP + 0.25×effPcs^0.5
 function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1).pow(0.5)) }
 // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
-function ADI_cb21AdMult() { return ADI_cdRes(1).add(20).log10().pow(ADI_cbEffPcs(2)) }
+function ADI_cb21AdMult() { return ADI_cLog10(ADI_cdRes(1).add(20)).pow(ADI_cbEffPcs(2)) }
 // CtnB3.1：Tickspeed MultpP + 0.003×effPcs
 function ADI_cb31TsMultpPAdd() { return new Decimal(0.003).times(ADI_cbEffPcs(3)) }
 // CtnB4.1：所有 CD 产物的 lg(100+res) 再连乘 lg(100+CP)，整体 ^(0.5×effPcs)
 function ADI_cb41CdMult() {
-	let prod = ADI_ctnPoints().add(100).log10()
-	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cdRes(i).add(100).log10())
+	let prod = ADI_cLog10(ADI_ctnPoints().add(100))
+	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cLog10(ADI_cdRes(i).add(100)))
 	return prod.pow(ADI_cbEffPcs(4).times(0.5))
 }
 // CtnB5.1：IP gain ×circle^(0.25×effPcs^0.5)（circle = CD4）
