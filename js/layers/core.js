@@ -84,6 +84,8 @@ const ADI_EFF_ADDS = [
 	{ name: "pu32.td", who: "eTd123", op: "add", fn: (c) => ADI_pu32TdExtraPcs(c.dim) },
 	// ER1.1（直接→直接）：T1D 的 effPcs + (lg(10 + DSMult))^0.1
 	{ name: "er11.td1", who: "eTd1", op: "add", when: () => ADI_erHas(1, 11), fn: () => ADI_dsMult().add(10).log10().pow(0.1) },
+	// ER5.3（E→DB）：DB 的有效购买数 + 永恒次数^0.5
+	{ name: "er2.53.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 53), fn: () => ADI_eternityTimes().pow(0.5) },
 ]
 
 const ADI_EFF_MULS = [

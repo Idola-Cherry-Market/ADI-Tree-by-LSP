@@ -2694,6 +2694,22 @@ if (gameLayers.length === 0) {
         if (!td4With.sub(td4Base).abs().div(td4Base.max(1)).lt(1e-8)) fails.push("ER2.5 不应作用于 T4D");
         p.a.dsMult = snapDS;
       }
+      // 表2 第3列 DB（第2~5行）
+      {
+        const snapDb2 = p.a.buyables[32], snapCtnT = p.ctn.times, snapInfT = p.inf.times, snapET2 = p.e.times;
+        p.a.buyables[32] = new Decimal(4);
+        p.ctn.times = new Decimal(100); p.inf.times = new Decimal(1e4); p.e.times = new Decimal(9);
+        const tsEff = sandbox.ADI_tsUpgEffect();
+        const dbmBase = sandbox.ADI_dbMult();
+        if (!withER2(23, sandbox.ADI_dbMult).sub(dbmBase).abs().gt(0)) fails.push("ER2.3 应让 DB MultpP 乘 Tickspeed 每级效果");
+        if (!withER2(33, sandbox.ADI_dbMult).sub(dbmBase).abs().gt(0)) fails.push("ER3.3 应让 DB MultpP 乘 (3+连续次数)");
+        const dbCostBase = sandbox.ADI_dbCost();
+        if (!withER2(43, sandbox.ADI_dbCost).lt(dbCostBase)) fails.push("ER4.3 应降低 DB cost");
+        const effBase = sandbox.ADI_effPcs("a", 32);
+        if (!withER2(53, function () { return sandbox.ADI_effPcs("a", 32) }).sub(effBase).sub(new Decimal(3)).abs().lt(1e-9)) fails.push("ER5.3 应给 DB 有效购买数 +永恒次数^0.5（9^0.5=3）");
+        p.a.buyables[32] = snapDb2; p.ctn.times = snapCtnT; p.inf.times = snapInfT; p.e.times = snapET2;
+        p.ert2.upgrades = [];
+      }
       // 表1 第3行（DB→AM/Ctn/Inf/E）
       {
         const snapDbUp = p.a.buyables[32];
