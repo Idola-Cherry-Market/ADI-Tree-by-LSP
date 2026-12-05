@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.6",
+	num: "0.3.7",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -10697,6 +10697,12 @@ function ADI_erBuyResearch(tableId, id) {
 	return true
 }
 
+// ET 横幅：主页与两张表上方共用；数字放大并用 ER 层色（#d59ac4）
+function ADI_erEtBanner() {
+	return '<div style="text-align:center;font-size:18px;margin-bottom:8px">你当前拥有 ' +
+		'<b style="color:#d59ac4;font-size:26px">' + format(ADI_etAvailable()) + '</b> 个 ET</div>'
+}
+
 // 带四边标注的研究表：左=行内容、上=列内容、右=行挑战、下=列挑战。
 // 节点按钮走原生 buyUpg / hasUpgrade，保留购买能力；样式与引擎 .upg 一致。
 function ADI_erTableHtml(tableId) {
@@ -10705,7 +10711,7 @@ function ADI_erTableHtml(tableId) {
 	const style = "border-collapse:separate;border-spacing:" + gap + "px;margin:0 auto;"
 	const corner = 'border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;'
 	const lab = 'border:0;text-align:center;font-size:12px;font-weight:500;'
-	let h = '<div style="text-align:center;font-size:14px;margin-bottom:6px">你当前拥有 ' + format(ADI_etAvailable()) + ' 个 ET</div>'
+	let h = ADI_erEtBanner()
 	h += '<table style="' + style + '">'
 	// 第一行：左上角空白 + 每列内容（上方标注）
 	h += '<tr><td style="' + corner + '"></td>'
@@ -10723,13 +10729,13 @@ function ADI_erTableHtml(tableId) {
 			const afford = !bought && nodeCost !== null && ADI_etAvailable().gte(nodeCost)
 			// 三态走引擎原生 class：可买 can / 买不起 locked / 已买 bought（不要再用行内 opacity，避免双重变暗）
 			const cls = "upg " + tableId + (bought ? " bought" : (afford ? " can" : " locked"))
-			const detail = upgDef && upgDef.description ? ("<br><small>" + upgDef.description + "</small>") : ""
+			const detail = upgDef && upgDef.description ? upgDef.description : ""
 			const price = nodeCost !== null
-				? ("<br><small>标价 " + format(ADI_erCost(ADI_erNodeBase(tableId, id))) +
-					" + 递增 " + format(ADI_erExtraCost()) + " ET</small>") : ""
+				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">标价 " + format(ADI_erCost(ADI_erNodeBase(tableId, id))) +
+					" + 递增 " + format(ADI_erExtraCost()) + " ET</span>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
-				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:10px;overflow:visible;" onclick="ADI_erBuyResearch(\'' + tableId + '\',' + id + ')">' +
-				def.rows[i - 1] + "→" + def.cols[j - 1] + detail + price + '</button></td>'
+				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:13px;line-height:1.35;padding:6px;overflow:visible;" onclick="ADI_erBuyResearch(\'' + tableId + '\',' + id + ')">' +
+				detail + price + '</button></td>'
 		}
 		h += '<td style="' + lab + '">' + ADI_erEcName(r, "row") + '</td></tr>'
 	}
@@ -10753,13 +10759,6 @@ for (const tableId of ["ert1", "ert2"]) {
 		startData() { return { unlocked: true } },
 		upgrades: ADI_erGrid(tableId),
 		tabFormat: [
-			["display-text", function () {
-				return '<div class="side-note">' + def.title + '<br>' +
-					'每个研究 = 所在行内容增强所在列内容<br>' +
-					'左=行内容　上=列内容　右=行挑战　下=列挑战<br>' +
-					(tableId === "ert2" ? "本表为表1 的转置（行列互换，EC 编号随内容不变）" : "行 = 机制，列 = 重置层") +
-					'<br>表1/表2 第1行已实装；其余节点价格与效果待 YG 给定</div>'
-			}],
 			["display-text", function () { return ADI_erTableHtml(tableId) }],
 		],
 	})
@@ -10816,9 +10815,10 @@ for (const def of ADI_E_SIDE_LAYERS) {
 				},
 				content: [
 					["display-text", function () {
-						return '<div class="side-note">永恒研究（ER）<br>你当前拥有 <b>' +
-							format(ADI_etAvailable()) + '</b> 个 ET<br>' +
-							'两张研究表在上方子页面：每个研究 = 所在行内容增强所在列内容；表2 为表1 的转置</div>'
+						return '<div class="side-note">永恒研究（ER）<br>' + ADI_erEtBanner() +
+							'每个研究 = 所在行内容增强所在列内容<br>' +
+							'左=行内容　上=列内容　右=行挑战　下=列挑战<br>' +
+							'两张研究表在上方子页面；表2 为表1 的转置</div>'
 					}],
 					"blank",
 					["row", [1, 2, 3, 4].map(function (i) { return ["buyable", 10 + i] })],
