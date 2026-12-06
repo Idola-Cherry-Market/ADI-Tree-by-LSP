@@ -13,6 +13,17 @@ function ADI_repAmt() {
 }
 // CC5C：计算加成时的复制品数量 ^0.2（只影响加成，不影响复制间隔/成长）
 function ADI_cc5RepAmt() { return ADI_cc(5) ? ADI_repAmt().pow(0.2) : ADI_repAmt() }
+// 计算「加成」时用的复制品数量：在 CC5C 口径之上，ER2.36（Ctn→Rep）再 × (Ctn 4 种资源连乘)^2。
+// 只用于加成公式（Rep 倍率 / IC8C / ER6.3-6.5），不用于复制间隔与成长。
+function ADI_repBonusAmt() {
+	let a = ADI_cc5RepAmt()
+	if (ADI_erHas(2, 36)) {
+		let prod = new Decimal(1)
+		for (let i = 1; i <= 4; i++) prod = prod.times(ADI_cdRes(i))
+		a = a.times(prod.pow(2))
+	}
+	return a
+}
 
 // 价格（花 IP）：指数按三段式构造，有底数的幂全归乘除步
 function ADI_repCost(id) {
@@ -31,6 +42,7 @@ function ADI_repCost(id) {
 		: new Decimal(0.2).times(divPart.pow(1.5))
 	const exp = expBase.add(tail)
 	v = v.times(new Decimal(10).pow(exp))
+	if (ADI_erHas(2, 56)) v = v.div(ADI_eternityPoints().pow(9))   // ER2.56（E→Rep）：RepU 价格 ÷ EP^9
 
 	return v
 }
@@ -49,6 +61,7 @@ function ADI_repInterval() {
 		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 	if (ADI_erHas(2, 16)) v = v.div(8)   // ER2.6（直接→Rep）：复制速度 ×8（间隔 ÷8）
+	if (ADI_erHas(2, 26)) v = v.div(ADI_tsEffPcs().pow(0.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^0.75（间隔取倒数）
 
 	return v
 }
@@ -58,6 +71,7 @@ function ADI_repPower() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.015)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.01×(lg(100+Exponent))^0.75
 	if (ADI_erHas(1, 61)) v = v.pow(3)   // ER6.1（Rep→直接）：复制能力 ^3
+	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerMult())   // ER2.46（Inf→Rep）：复制能力 ^(无限力量效果)
 	return v
 }
 
@@ -65,7 +79,7 @@ function ADI_repPower() {
 function ADI_repMult() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const base = new Decimal(10).add(ADI_cc5RepAmt()).log10()
+	const base = new Decimal(10).add(ADI_repBonusAmt()).log10()
 
 	// —— 第二步：乘除 ——
 	v = v.times(base.pow(3))

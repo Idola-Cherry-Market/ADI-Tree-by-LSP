@@ -2677,6 +2677,34 @@ if (gameLayers.length === 0) {
         p.ert1.upgrades = [];
         p.rep.points = snapRep6; p.a.buyables[24] = snapA86; p.inf.points = snapIP6;
       }
+      // 表2 第6列：Rep 列（26 / 36 / 46 / 56）
+      {
+        const snapTs6 = p.a.buyables[31], snapEP6 = p.e.points, snapRepU6 = p.rep.buyables[12], snapPwr6 = p.inf.power;
+        const snapCD6 = [p.ctn.res1, p.ctn.res2, p.ctn.res3, p.ctn.res4];
+        p.a.buyables[31] = new Decimal(16);
+        p.rep.buyables[12] = new Decimal(5);   // 复制能力 >1，才测得出 ^(无限力量效果)
+        p.inf.power = new Decimal("1e6");       // 力量效果 >1，否则 ^1 无变化
+        p.e.points = new Decimal("1e30");
+        p.ctn.res1 = new Decimal(4); p.ctn.res2 = new Decimal(4);
+        p.ctn.res3 = new Decimal(4); p.ctn.res4 = new Decimal(4);
+        p.ert2.upgrades = [];
+        const ivB = sandbox.ADI_repInterval();
+        const rmB = sandbox.ADI_repMult();
+        const rpB = sandbox.ADI_repPower();
+        const rcB = sandbox.ADI_repCost(11);
+        p.ert2.upgrades = [26];
+        if (!sandbox.ADI_repInterval().lt(ivB)) fails.push("ER2.26 应让复制速度 ×Ts有效数量^0.75（间隔变小）");
+        p.ert2.upgrades = [36];
+        if (!sandbox.ADI_repMult().gt(rmB)) fails.push("ER2.36 应让加成口径 Rep 数量吃 Ctn4资源连乘^2");
+        p.ert2.upgrades = [46];
+        if (!sandbox.ADI_repPower().gt(rpB)) fails.push("ER2.46 应让复制能力 ^(无限力量效果)");
+        p.ert2.upgrades = [56];
+        if (!sandbox.ADI_repCost(11).sub(rcB.div(new Decimal("1e30").pow(9))).abs().div(rcB.max(1)).lt(1e-6)) fails.push("ER2.56 应让 RepU 价格 ÷ EP^9");
+        p.ert2.upgrades = [];
+        p.a.buyables[31] = snapTs6; p.e.points = snapEP6; p.rep.buyables[12] = snapRepU6; p.inf.power = snapPwr6;
+        p.ctn.res1 = snapCD6[0]; p.ctn.res2 = snapCD6[1];
+        p.ctn.res3 = snapCD6[2]; p.ctn.res4 = snapCD6[3];
+      }
       // 表2 第5列：E → G（25 / 35 / 45 / 55）
       {
         const snapAM25 = p.points, snapT45 = p.inf.times, snapG55 = p.a.buyables[33];
