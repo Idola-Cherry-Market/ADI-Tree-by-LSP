@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.13",
+	num: "0.3.14",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -8834,7 +8834,7 @@ function ADI_eternityGain() {
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
 	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(2))   // ER5.1（直接→E）：×(3+ER有效数量)^2
 	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(1.5))   // ER3.5（DB→E）：×(1+DB)^1.5
-	if (ADI_erHas(1, 55)) v = v.times(new Decimal(2).add(ADI_pcs("a", 33)).pow(4))   // ER5.5（G→E）：×(2+星系数量)^4
+	if (ADI_erHas(1, 55)) v = v.times(new Decimal(2).add(ADI_gPcs()).pow(4))   // ER5.5（G→E）：×(2+星系有效数量)^4
 	return v
 }
 
@@ -10688,7 +10688,7 @@ const ADI_ER1_ROW5 = {
 	52: { base: 17, desc: "Tickspeed effPcs +星系有效数量^2" },
 	53: { base: 24, desc: "G 有效数量个 Tickspeed 对 CD 生效" },
 	54: { base: 30, desc: "复制品升级 effPcs +2×星系有效数量" },
-	55: { base: 40, desc: "EPgain ×(2+星系数量)^4" },
+	55: { base: 40, desc: "EPgain ×(2+星系有效数量)^4" },
 }
 // 表1 第2~6行第1列：按你 2026-12-05 的编号
 const ADI_ER1_COL1 = {
@@ -10744,6 +10744,11 @@ function ADI_er2Data(id) {
 }
 function ADI_erData(tableId, id) { return tableId === "ert1" ? ADI_er1Data(id) : ADI_er2Data(id) }
 
+// 节点名 = 表号.行.列（表1 前缀 1.、表2 前缀 2.），如 1.2.3 = 表1 第2行第3列
+function ADI_erNodeName(tableId, i, j) {
+	return (tableId === "ert1" ? "1." : "2.") + i + "." + j
+}
+
 function ADI_erGrid(layerId) {
 	const def = ADI_ER_TABLES[layerId]
 	const out = { rows: def.rows.length, cols: def.cols.length }
@@ -10754,7 +10759,7 @@ function ADI_erGrid(layerId) {
 			const r1 = ADI_erData(layerId, id)
 			if (r1) {
 				out[id] = {
-					title: who + "→" + what,
+					title: ADI_erNodeName(layerId, i, j),
 					description: r1.desc,
 					cost() { return ADI_erCost(r1.base).add(ADI_erExtraCost()) },
 					// 字段仅供引擎 canAfford 判定；实际购买走 ADI_erBuyResearch（ET 为实时导出值）
@@ -10766,7 +10771,7 @@ function ADI_erGrid(layerId) {
 				}
 			} else {
 				out[id] = {
-					title: who + "→" + what,
+					title: ADI_erNodeName(layerId, i, j),
 					description: who + " 增强 " + what,
 					cost: new Decimal("1e999"),
 					canAfford: false,
@@ -10845,12 +10850,14 @@ function ADI_erTableHtml(tableId) {
 			// 三态走引擎原生 class：可买 can / 买不起 locked / 已买 bought（不要再用行内 opacity，避免双重变暗）
 			const cls = "upg " + tableId + (bought ? " bought" : (afford ? " can" : " locked"))
 			const detail = upgDef && upgDef.description ? upgDef.description : ""
+			const nameLine = '<span style="font-size:12px;color:var(--muted-foreground);display:block;margin-bottom:2px">' +
+				ADI_erNodeName(tableId, i, j) + '</span>'
 			const price = nodeCost !== null
 				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">标价 " + format(ADI_erCost(ADI_erNodeBase(tableId, id))) +
 					" + 递增 " + format(ADI_erExtraCost()) + " ET</span>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:13px;line-height:1.35;padding:6px;overflow:visible;" onclick="ADI_erBuyResearch(\'' + tableId + '\',' + id + ')">' +
-				detail + price + '</button></td>'
+				nameLine + detail + price + '</button></td>'
 		}
 		h += '<td style="' + lab + '">' + ADI_erEcName(r, "row") + '</td></tr>'
 	}

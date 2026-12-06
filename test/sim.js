@@ -2587,11 +2587,11 @@ if (gameLayers.length === 0) {
       if (ids2.length !== 30 || trs2.rows !== 5 || trs2.cols !== 6) fails.push("表2 应严格 5 行×6 列=30 项（表1 转置）");
       for (const id of [11, 15, 61, 65]) if (!trs1[id]) fails.push("表1 缺节点 " + id);
       for (const id of [11, 16, 51, 56]) if (!trs2[id]) fails.push("表2 缺节点 " + id);
-      if (trs1[11].title !== "直接→直接") fails.push("表1 首节点标题应为 直接→直接");
+      if (trs1[11].title !== "1.1.1") fails.push("表1 首节点标题应为 1.1.1");
     if (typeof trs1[11].cost !== "function") fails.push("ER1.1 应为花 ET 的可购买研究节点");
-    if (trs2[11].title !== "直接→直接" || typeof trs2[11].cost !== "function") fails.push("表2 首节点应为可购买的研究节点");
-      if (trs2[11].title !== "直接→直接" || typeof trs2[11].cost !== "function") fails.push("表2 首节点应为可购买的研究节点");
-      if (trs1[23].title !== "DS→Ctn" || trs2[32].title !== "Ctn→DS") fails.push("表2 应为表1 的转置（行→列 语义互换）");
+    if (trs2[11].title !== "2.1.1" || typeof trs2[11].cost !== "function") fails.push("表2 首节点应为可购买的研究节点");
+      if (trs2[11].title !== "2.1.1" || typeof trs2[11].cost !== "function") fails.push("表2 首节点应为可购买的研究节点");
+      if (trs1[23].title !== "1.2.3" || trs2[32].title !== "2.3.2") fails.push("表2 应为表1 的转置（节点名随表号+行列位置变化）");
     if (typeof trs2[11].cost !== "function") fails.push("ER2.1 应为花 ET 的可购买研究节点");
     }
     // ER 表1 第1行：价格公式与 5 条效果
