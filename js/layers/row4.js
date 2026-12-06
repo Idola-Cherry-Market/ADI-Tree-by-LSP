@@ -238,7 +238,7 @@ const ADI_ER1_COL1 = {
 }
 // 表2 第1行（直接行）6 项（YG 2026-12-05）
 const ADI_ER2_ROW1 = {
-	11: { base: 2,  desc: "IU2.1 无限次数 ^3" },
+	11: { base: 2,  desc: "无限次数在所有效果公式中按 ^3 计算" },
 	12: { base: 5,  desc: "DSMult ^1.15" },
 	13: { base: 8,  desc: "DBMult ^1.1" },
 	14: { base: 11, desc: "TB 第一/第二效果系数 +0.5/+1" },
@@ -365,7 +365,7 @@ function ADI_erEtBanner() {
 // 节点按钮走原生 buyUpg / hasUpgrade，保留购买能力；样式与引擎 .upg 一致。
 function ADI_erTableHtml(tableId) {
 	const def = ADI_ER_TABLES[tableId]
-	const cellW = 120, gap = 4
+	const cellW = 180, gap = 4
 	const style = "border-collapse:separate;border-spacing:" + gap + "px;margin:0 auto;"
 	const corner = 'border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;'
 	const lab = 'border:0;text-align:center;font-size:12px;font-weight:500;'

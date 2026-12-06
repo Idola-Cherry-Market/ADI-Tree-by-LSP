@@ -425,6 +425,14 @@ function ADI_infTimes() {
 	return new Decimal(player.inf.times)
 }
 
+// 无限次数在「效果公式」里的取值：ER2.1.1（表2 直接→直接）后统一按 ^3 计（YG 2026-12-06）。
+// 注意：产量/存档/显示仍用 ADI_infTimes()（原始次数），只有效果公式走这里。
+function ADI_infTimesEff() {
+	const t = ADI_infTimes()
+	// 用连乘而非 pow(3)：Decimal.pow 对整数幂会带浮点误差（2^3 → 7.999999999999999）
+	return ADI_erHas(2, 11) ? t.times(t).times(t) : t
+}
+
 // 本次无限可获得的无限次数：C13B 完成后 = max(1, 本次无限最高 DB^0.5)，否则 1（IU3.3 的输入）
 function ADI_infTimesGain() {
 	// —— 第一步：加减 ——
@@ -488,12 +496,12 @@ function ADI_iu13TBExtra() {
 }
 
 // IU2.1 效果（加到 AD 的 effPcs）= 2 × log10(1 + 无限次数)
-// ER2.1（表2 直接→直接，花 ET）：式中的「无限次数」改为 ^3
+// ER2.1.1（表2 直接→直接）：无限次数在所有效果公式中按 ^3 计
 function ADI_iu21Effect() {
 	if (!ADI_iuOn(ADI_IU21_ID)) return new Decimal(0)
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const itBase = ADI_erHas(2, 11) ? ADI_infTimes().pow(3) : ADI_infTimes()
+	const itBase = ADI_infTimesEff()   // ER2.1.1：无限次数按 ^3 计
 	const base = new Decimal(1).add(itBase)
 	// —— 第二步：乘除 ——
 	v = v.times(base.log10()).times(2)
