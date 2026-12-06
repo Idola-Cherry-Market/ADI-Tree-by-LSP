@@ -214,6 +214,12 @@ function ADI_cuHas(i, j) { return hasUpgrade("ctn", ADI_cuId(i, j)) }
 function ADI_cbEffPcs(i) { return ADI_effPcs("ctn", ADI_cBuyId(i)) }
 function ADI_cbCostPcs(i) { return ADI_costPcs("ctn", ADI_cBuyId(i)) }
 // CU1.2 口径的有效购买数总和 = 5 个 CBuyable effPcs + 4 个 CD effPcs
+// 仅 5 个 CtnB 的有效购买数之和（3.4 的「CtnB 总有效购买数」，不含 CD）
+function ADI_cbOnlySum() {
+	let sum = new Decimal(0)
+	for (let i = 1; i <= 5; i++) sum = sum.add(ADI_cbEffPcs(i))
+	return sum
+}
 function ADI_cbEffPcsSum() {
 	let sum = new Decimal(0)
 	for (let i = 1; i <= 5; i++) sum = sum.add(ADI_cbEffPcs(i))

@@ -252,6 +252,13 @@ const ADI_ER2_COL3 = {
 	43: { base: 23, desc: "DB cost −3×(lg(100+无限次数))^2" },
 	53: { base: 30, desc: "DB 有效购买数 +永恒次数^0.5" },
 }
+// 表2 第4列 TB（第2~5行，YG 2026-12-06）
+const ADI_ER2_COL4 = {
+	24: { base: 16, desc: "TB Startcost − Tickspeed effPcs^0.5" },
+	34: { base: 20, desc: "TB 第一效果系数 +0.1×CtnB总有效购买数^0.5" },
+	44: { base: 27, desc: "IU1.3/2.1/3.2 对 TB 再生效一次" },
+	54: { base: 35, desc: "TB effPcs +0.5×lg(1e10+EP)" },
+}
 // 表2 第2~5行第1列（YG 2026-12-05）
 const ADI_ER2_COL1 = {
 	21: { base: 5,  desc: "Tickspeed effPcs ×1.02" },
@@ -264,7 +271,7 @@ function ADI_er1Data(id) {
 	return ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_ROW4[id] || ADI_ER1_COL1[id] || undefined
 }
 function ADI_er2Data(id) {
-	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL1[id] || undefined
+	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL4[id] || ADI_ER2_COL1[id] || undefined
 }
 function ADI_erData(tableId, id) { return tableId === "ert1" ? ADI_er1Data(id) : ADI_er2Data(id) }
 

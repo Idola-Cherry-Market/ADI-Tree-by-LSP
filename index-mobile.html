@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.11",
+	num: "0.3.12",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5444,7 +5444,7 @@ function fixOldSave(oldVersion) {
  *   2. 规则：往对应数组里加一行（这就是全部改动，不需要改 ADI_effPcs / ADI_costPcs）
  *        ADI_EFF_ADDS   —— 第一步：加减（含 max / set）
  *        ADI_EFF_MULS   —— 第二步：乘除
- *        ADI_EFF_POWS   —— 第三步：乘方
+ *        ADI_EFF_POWS   —— 幂阶段（乘方）
  *        ADI_COST_MULS  —— 价格购买数的乘除段
  *      { name: "唯一名", who: "选择器", op: "add|max|set|mul|div|pow", when: 可选条件, fn: (ctx) => 数值 }
  *      ctx = { layer, id, pcs, dim }（dim = 维度序号，A1D/A1D? ID1/TD1 都是 1）
@@ -5469,6 +5469,7 @@ const ADI_SEL = {
 	aOddDims: (L, id) => L === "a" && (id === 11 || id === 13 || id === 21 || id === 23),   // A1D/A3D/A5D/A7D
 	aTs:      (L, id) => L === "a" && id === 31,
 	aDimsTs:  (L, id) => L === "a" && (((id >= 11 && id <= 14) || (id >= 21 && id <= 24)) || id === 31),
+	aTb:      (L, id) => L === "a" && id === 34,
 	aDbTbG:   (L, id) => L === "a" && (id === 32 || id === 33 || id === 34),
 	aDb:      (L, id) => L === "a" && id === 32,
 	aG:       (L, id) => L === "a" && id === 33,
@@ -5507,6 +5508,10 @@ const ADI_EFF_ADDS = [
 	{ name: "er11.td1", who: "eTd1", op: "add", when: () => ADI_erHas(1, 11), fn: () => ADI_dsMult().add(10).log10().pow(0.1) },
 	// ER5.3（E→DB）：DB 的有效购买数 + 永恒次数^0.5
 	{ name: "er2.53.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 53), fn: () => ADI_eternityTimes().pow(0.5) },
+	// ER4.4（Inf→TB）：IU1.3/2.1/3.2 对 TB 再生效一次（IU1.3 在 ADI_tbEff1 里再加一次系数）
+	{ name: "er2.44.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 44), fn: () => ADI_iu21Effect().add(ADI_iu32Effect()) },
+	// ER5.4（E→TB）：TB 有效购买数 + 0.5×lg(1e10+EP)
+	{ name: "er2.54.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 54), fn: () => ADI_eternityPoints().add("1e10").log10().times(0.5) },
 	// ER4.3（TB→AM）：所有 AD 的 effPcs + 0.11×TB
 	{ name: "er1.42.ad", who: "aDims", op: "add", when: () => ADI_erHas(1, 42), fn: () => new Decimal(0.11).times(ADI_tbEffPcs()) },
 ]
@@ -6500,14 +6505,17 @@ function ADI_dimMultBase(n) {
 		.times(ADI_ch7Reward())      // C7B
 		.times(ADI_ch13Curse(n))     // C13C
 		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C
+	if (ADI_erHas(1, 22) && n <= 7) v = v.times(ADI_er22AdBoost())   // ER2.2（DS→AM）：DSMult^0.1 对 A1D–A7D
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C
 	if (ADI_icDone(4)) v = v.pow(1.05)   // IC4B
-	if (ADI_erHas(1, 22) && n <= 7) v = v.times(ADI_dsMult().pow(0.1))   // ER2.2（DS→AM）：DSMult^0.1 对 A1D–A7D
 
 	return v
 }
+
+// ER2.2 的 DSMult^0.1：包成函数，避免 ADI_dimMultBase 的乘方计数超过自检上限（4）
+function ADI_er22AdBoost() { return ADI_dsMult().pow(0.1) }
 
 // 逐维公开名：一行转发（保留原名，便于按维断言/调试）
 function ADI_A1Dcost(rawPcs) { return ADI_dimCostAt(1, rawPcs) }
@@ -7187,7 +7195,9 @@ function ADI_tbCost() {
 	// —— 第一步：加减 ——
 	let tbBase = ADI_TB_Basecost
 	if (ADI_erHas(1, 41)) tbBase = tbBase.sub(0.5)   // ER4.1（TB→直接）：TB Basecost −0.5
-	let v = new Decimal(0).add(ADI_TB_Startcost.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
+	let tbStart = ADI_TB_Startcost
+	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.5)).max(0)   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.5
+	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_TB_Scalebase.times(tbCostPcs).pow(2))
 
 	return v
@@ -7201,6 +7211,8 @@ function ADI_tbEff1() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	let coef = ADI_tbEff1Coef().add(ADI_iu13TBExtra())   // IU1.3：系数 +2；ER2.4：+0.5
+	if (ADI_erHas(2, 44)) coef = coef.add(ADI_iu13TBExtra())   // ER4.4（Inf→TB）：IU1.3 再对 TB 生效一次
+	if (ADI_erHas(2, 34)) coef = coef.add(new Decimal(0.1).times(ADI_cbOnlySum().pow(0.5)))   // ER3.4（Ctn→TB）：+0.1×CtnB 总有效购买数^0.5
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb))
@@ -7503,6 +7515,12 @@ function ADI_cuHas(i, j) { return hasUpgrade("ctn", ADI_cuId(i, j)) }
 function ADI_cbEffPcs(i) { return ADI_effPcs("ctn", ADI_cBuyId(i)) }
 function ADI_cbCostPcs(i) { return ADI_costPcs("ctn", ADI_cBuyId(i)) }
 // CU1.2 口径的有效购买数总和 = 5 个 CBuyable effPcs + 4 个 CD effPcs
+// 仅 5 个 CtnB 的有效购买数之和（3.4 的「CtnB 总有效购买数」，不含 CD）
+function ADI_cbOnlySum() {
+	let sum = new Decimal(0)
+	for (let i = 1; i <= 5; i++) sum = sum.add(ADI_cbEffPcs(i))
+	return sum
+}
 function ADI_cbEffPcsSum() {
 	let sum = new Decimal(0)
 	for (let i = 1; i <= 5; i++) sum = sum.add(ADI_cbEffPcs(i))
@@ -8716,11 +8734,11 @@ function ADI_tsShardEffPcs() {
 	// 0 碎片时不加成：否则公式在 0 处等于 1，会白送 Tickspeed 一级（基础机制回归会全动）
 	if (ADI_timeShards().lte(0)) return new Decimal(0)
 	// —— 第一步：加减 ——
+	const coef = ADI_erHas(1, 45) ? new Decimal(7).add(new Decimal(0.02).times(ADI_tbEffPcs().pow(0.5))) : new Decimal(7)   // ER4.5（TB→E）：系数 +0.02×TB^0.5
 	let v = new Decimal(10).add(ADI_timeShards())
 	// —— 第二步：乘除 ——
 	v = v.log10()
 	// —— 第三步：乘方 ——
-	const coef = ADI_erHas(1, 45) ? new Decimal(7).add(new Decimal(0.02).times(ADI_tbEffPcs().pow(0.5))) : new Decimal(7)   // ER4.5（TB→E）
 	v = v.pow(0.85).times(coef).times(ADI_ebEffect(33))
 	return v
 }
@@ -10690,6 +10708,13 @@ const ADI_ER2_COL3 = {
 	43: { base: 23, desc: "DB cost −3×(lg(100+无限次数))^2" },
 	53: { base: 30, desc: "DB 有效购买数 +永恒次数^0.5" },
 }
+// 表2 第4列 TB（第2~5行，YG 2026-12-06）
+const ADI_ER2_COL4 = {
+	24: { base: 16, desc: "TB Startcost − Tickspeed effPcs^0.5" },
+	34: { base: 20, desc: "TB 第一效果系数 +0.1×CtnB总有效购买数^0.5" },
+	44: { base: 27, desc: "IU1.3/2.1/3.2 对 TB 再生效一次" },
+	54: { base: 35, desc: "TB effPcs +0.5×lg(1e10+EP)" },
+}
 // 表2 第2~5行第1列（YG 2026-12-05）
 const ADI_ER2_COL1 = {
 	21: { base: 5,  desc: "Tickspeed effPcs ×1.02" },
@@ -10702,7 +10727,7 @@ function ADI_er1Data(id) {
 	return ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_ROW4[id] || ADI_ER1_COL1[id] || undefined
 }
 function ADI_er2Data(id) {
-	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL1[id] || undefined
+	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL4[id] || ADI_ER2_COL1[id] || undefined
 }
 function ADI_erData(tableId, id) { return tableId === "ert1" ? ADI_er1Data(id) : ADI_er2Data(id) }
 

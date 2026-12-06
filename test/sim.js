@@ -2726,6 +2726,29 @@ if (gameLayers.length === 0) {
         p.e.shards = snapSh4; p.inf.power = snapPw4; p.a.buyables[34] = snapTb4;
         p.ert1.upgrades = [];
       }
+      // 表2 第4列 TB（第2~5行）
+      {
+        const snapTb4b = p.a.buyables[34], snapTb31 = p.a.buyables[31], snapCB = [];
+        if (!p.ctn.buyables) p.ctn.buyables = {};
+        for (let i = 21; i <= 25; i++) { snapCB.push(p.ctn.buyables[i] !== undefined ? p.ctn.buyables[i] : new Decimal(0)); p.ctn.buyables[i] = new Decimal(4); }
+        p.a.buyables[34] = new Decimal(3); p.a.buyables[31] = new Decimal(9);
+        const tsE = sandbox.ADI_tsEffPcs();
+        const costB = sandbox.ADI_tbCost();
+        if (!withER2(24, sandbox.ADI_tbCost).lt(costB)) fails.push("ER2.24 应降低 TB Startcost");
+        const coefB = sandbox.ADI_tbEff1Coef();
+        const eff1B = sandbox.ADI_tbEff1();
+        const cbSum = sandbox.ADI_cbOnlySum();
+        if (!withER2(34, sandbox.ADI_tbEff1).gt(eff1B)) fails.push("ER3.4 应提高 TB 第一效果系数（+0.1×CtnB总和^0.5）");
+        const iu21 = sandbox.ADI_iu21Effect(), iu32 = sandbox.ADI_iu32Effect();
+        const tbeffB = sandbox.ADI_effPcs("a", 34);
+        if (!withER2(44, function () { return sandbox.ADI_effPcs("a", 34) }).sub(tbeffB).sub(iu21.add(iu32)).abs().lt(1e-9)) fails.push("ER4.4 应让 IU2.1/IU3.2 对 TB 再生效一次");
+        const epe = sandbox.ADI_eternityPoints().add("1e10").log10().times(0.5);
+        const tbeffB2 = sandbox.ADI_effPcs("a", 34);
+        if (!withER2(54, function () { return sandbox.ADI_effPcs("a", 34) }).sub(tbeffB2).sub(epe).abs().lt(1e-9)) fails.push("ER5.4 应给 TB effPcs +0.5×lg(1e10+EP)");
+        p.a.buyables[34] = snapTb4b; p.a.buyables[31] = snapTb31;
+        for (let i = 0; i < 5; i++) p.ctn.buyables[21 + i] = snapCB[i];
+        p.ert2.upgrades = [];
+      }
       // 表2 第3列 DB（第2~5行）
       {
         const snapDb2 = p.a.buyables[32], snapCtnT = p.ctn.times, snapInfT = p.inf.times, snapET2 = p.e.times;
