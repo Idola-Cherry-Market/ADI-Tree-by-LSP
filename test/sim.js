@@ -2726,6 +2726,35 @@ if (gameLayers.length === 0) {
         p.e.shards = snapSh4; p.inf.power = snapPw4; p.a.buyables[34] = snapTb4;
         p.ert1.upgrades = [];
       }
+      // 表1 第5行（G→AM/Ctn/TB/E）
+      {
+        const snapG5 = p.a.buyables[33], snapTs5 = p.a.buyables[31], snapRep5 = [p.rep.buyables[11], p.rep.buyables[12]];
+        p.a.buyables[33] = new Decimal(4); p.a.buyables[31] = new Decimal(2);
+        p.rep.buyables[11] = new Decimal(1); p.rep.buyables[12] = new Decimal(1);
+        const gEff = sandbox.ADI_gPcs();
+        const tsBase5 = sandbox.ADI_effPcs("a", 31);
+        if (!withER1(52, function () { return sandbox.ADI_effPcs("a", 31) }).sub(tsBase5).sub(gEff.pow(2)).abs().lt(1e-9)) fails.push("ER5.2 应给 Tickspeed effPcs +星系有效数量^2");
+        const cdBase5 = sandbox.ADI_cdMult(1);
+        const tsU = sandbox.ADI_tsUpgEffect();
+        p.ert1.upgrades = [53];
+        const cdWith5 = sandbox.ADI_cdMult(1);
+        p.ert1.upgrades = [];
+        if (!cdWith5.sub(cdBase5.times(tsU.pow(gEff))).abs().div(cdBase5.max(1)).lt(1e-8)) fails.push("ER5.3 应让 G 有效数量个 Tickspeed 对 CD 生效");
+        const repBase5 = sandbox.ADI_effPcs("rep", 12);
+        if (!withER1(54, function () { return sandbox.ADI_effPcs("rep", 12) }).sub(repBase5).sub(gEff.times(2)).abs().lt(1e-9)) fails.push("ER5.4 应给 RepU effPcs +2×星系有效数量");
+        const snapIP5 = p.inf.points;
+        p.inf.points = new Decimal("1e400");
+        const epBase5 = sandbox.ADI_eternityGain();
+        p.ert1.upgrades = [55];
+        const epWith5 = sandbox.ADI_eternityGain();
+        p.ert1.upgrades = [];
+        const gpcs = sandbox.ADI_pcs("a", 33);
+        if (!epWith5.sub(epBase5.times(new Decimal(2).add(gpcs).pow(4))).abs().div(epBase5.max(1)).lt(1e-8)) fails.push("ER5.5 应给 EPgain ×(2+星系数量)^4");
+        p.inf.points = snapIP5;
+        p.a.buyables[33] = snapG5; p.a.buyables[31] = snapTs5;
+        p.rep.buyables[11] = snapRep5[0]; p.rep.buyables[12] = snapRep5[1];
+        p.ert1.upgrades = [];
+      }
       // 表2 第4列 TB（第2~5行）
       {
         const snapTb4b = p.a.buyables[34], snapTb31 = p.a.buyables[31], snapCB = [];

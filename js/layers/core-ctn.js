@@ -135,6 +135,7 @@ function ADI_cdMult(i) {
 	if (ADI_erHas(1, 13)) m = m.times(2)   // ER1.3（直接→Ctn）：连续维度 MultpP ×2
 	if (ADI_erHas(1, 23)) m = m.times(ADI_dsMult().add("1e10").log10().pow(4))   // ER2.3（DS→Ctn）
 	if (ADI_erHas(1, 33)) m = m.times(ADI_dbDimMult().pow(0.07))   // ER3.3（DB→Ctn）：DBMult^0.07
+	if (ADI_erHas(1, 53)) m = m.times(ADI_tsUpgEffect().pow(ADI_gPcs()))   // ER5.3（G→Ctn）：G 有效数量个 Tickspeed
 	return m
 }
 
