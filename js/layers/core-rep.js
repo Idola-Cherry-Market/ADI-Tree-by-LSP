@@ -71,7 +71,7 @@ function ADI_repPower() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.015)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.01×(lg(100+Exponent))^0.75
 	if (ADI_erHas(1, 61)) v = v.pow(3)   // ER6.1（Rep→直接）：复制能力 ^3
-	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerMult())   // ER2.46（Inf→Rep）：复制能力 ^(无限力量效果)
+	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerExp())   // ER2.46（Inf→Rep）：复制能力 ^(Inf PWR 的指数)
 	return v
 }
 

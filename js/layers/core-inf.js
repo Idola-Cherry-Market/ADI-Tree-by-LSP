@@ -181,7 +181,8 @@ function ADI_infPower() {
 }
 
 // powerMult = max(1, Infinity Power)^2.5（IC8C 指数 ÷5 → 0.5；IC7C 指数 ×0；IC7B 指数 +0.5）
-function ADI_powerMult() {
+// 无限力量的「指数」（2.5 起，受 IC7B / ER4.4 / IC8C / IC7C 影响）；效果 = max(1, PWR)^该指数
+function ADI_powerExp() {
 	let exp = new Decimal(2.5)
 	// —— 第一步：加减 ——
 	if (ADI_icDone(7)) exp = exp.add(0.5)   // IC7B：指数 +0.5
@@ -189,7 +190,10 @@ function ADI_powerMult() {
 	// —— 第二步：乘除 ——
 	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（2.5→0.5）
 	if (ADI_ic(7)) exp = exp.times(0)  // IC7C：指数 ×0（无限力量效果归 1）
-	return new Decimal(1).max(ADI_infPower()).pow(exp)
+	return exp
+}
+function ADI_powerMult() {
+	return new Decimal(1).max(ADI_infPower()).pow(ADI_powerExp())
 }
 
 // 链式生产：ID8→ID7→…→ID1→Infinity Power。
