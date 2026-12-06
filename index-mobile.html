@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.15",
+	num: "0.3.16",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5516,6 +5516,8 @@ const ADI_EFF_ADDS = [
 	{ name: "er5.2.ts", who: "aTs", op: "add", when: () => ADI_erHas(1, 52), fn: () => ADI_gPcs().pow(2) },
 	// ER5.4（G→TB）：复制品升级的有效购买数 + 2×星系有效数量
 	{ name: "er5.4.rep", who: "repUpg", op: "add", when: () => ADI_erHas(1, 54), fn: () => ADI_gPcs().times(2) },
+	// ER2.45（E→G）：G 的有效购买数 + lg(10+无限次数)（无限次数走效果值口径，见 ADI_infTimesEff）
+	{ name: "er2.45.g", who: "aG", op: "add", when: () => ADI_erHas(2, 45), fn: () => ADI_infTimesEff().add(10).log10() },
 	// ER4.3（TB→AM）：所有 AD 的 effPcs + 0.11×TB
 	{ name: "er1.42.ad", who: "aDims", op: "add", when: () => ADI_erHas(1, 42), fn: () => new Decimal(0.11).times(ADI_tbEffPcs()) },
 ]
@@ -7086,7 +7088,9 @@ function ADI_gCost() {
 	// —— 第一步：加减 ——
 	let gBase = ADI_G_Basecost
 	if (ADI_erHas(2, 15)) gBase = gBase.sub(0.5)   // ER2.5（直接→G）：Basecost −0.5
-	let v = new Decimal(0).add(ADI_G_Startcost.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
+	let gStart = ADI_G_Startcost
+	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum())).max(0)   // ER2.35（E→G）：Startcost −2×所有CD有效购买数总和
+	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_G_Scalebase.times(gCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -7104,9 +7108,11 @@ function ADI_geffect1() {
 	let v = new Decimal(1)
 	let coef = ADI_G_Eff1Coef.add(ADI_chDone(11) ? 0.005 : 0)   // C11B：系数 +0.005
 	let base = new Decimal(1).add(G)
+	let exp = ADI_G_Eff1Exp
+	if (ADI_erHas(2, 25)) exp = exp.add(new Decimal(0.1).times(new Decimal(1e10).add(player.points || 0).log10().log10()))   // ER2.25（E→G）：第一效果指数 +0.1×lg(lg(1e10+AM))
 
 	// —— 第二步：乘除 ——
-	v = v.times(coef.times(base.pow(ADI_G_Eff1Exp)))
+	v = v.times(coef.times(base.pow(exp)))
 
 	return v
 }
@@ -7120,7 +7126,9 @@ function ADI_geffect2() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).add(ADI_erHas(1, 51) ? 0.005 : 0).pow(G))   // ER5.1（G→直接）：底数 +0.005
+	let g2base = ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).add(ADI_erHas(1, 51) ? 0.005 : 0)   // ER5.1（G→直接）：底数 +0.005
+	if (ADI_erHas(2, 55)) g2base = g2base.add(new Decimal(0.001).times(ADI_ebPcsSum().pow(0.5)))   // ER2.55（E→G）：第二效果底数 +0.001×EB有效数量总和^0.5
+	v = v.times(g2base.pow(G))
 
 	return v
 }
@@ -7524,6 +7532,12 @@ function ADI_cbCostPcs(i) { return ADI_costPcs("ctn", ADI_cBuyId(i)) }
 function ADI_cbOnlySum() {
 	let sum = new Decimal(0)
 	for (let i = 1; i <= 5; i++) sum = sum.add(ADI_cbEffPcs(i))
+	return sum
+}
+// 仅 4 个 CD 的有效购买数之和（2.3.5 的「所有CD有效购买数总和」）
+function ADI_cdOnlySum() {
+	let sum = new Decimal(0)
+	for (let i = 1; i <= ADI_CD_COUNT; i++) sum = sum.add(ADI_cdEffPcs(i))
 	return sum
 }
 function ADI_cbEffPcsSum() {
@@ -8830,6 +8844,12 @@ function ADI_euEffect(id) {
 }
 // EB 效果与价格（id = 31..33）
 function ADI_ebPcs(id) { return ADI_effPcs("e", id) }
+// 3 个 EBuyable 的有效购买数总和（2.5.5 的「EB有效数量总和」）
+function ADI_ebPcsSum() {
+	let sum = new Decimal(0)
+	for (let id = 31; id <= 33; id++) sum = sum.add(ADI_ebPcs(id))
+	return sum
+}
 function ADI_ebCostPcs(id) { return ADI_costPcs("e", id) }
 function ADI_ebEffect(id) { const d = ADI_ebDef(id); return d ? d.effect() : new Decimal(1) }
 function ADI_ebCost(id) { const d = ADI_ebDef(id); return d ? d.cost() : new Decimal(Infinity) }
@@ -10736,6 +10756,13 @@ const ADI_ER2_COL4 = {
 	44: { base: 27, desc: "IU1.3/2.1/3.2 对 TB 再生效一次" },
 	54: { base: 35, desc: "TB effPcs +0.5×lg(1e10+EP)" },
 }
+// 表2 第5列 E（第2~5行，YG 2026-12-06）
+const ADI_ER2_COL5 = {
+	25: { base: 19, desc: "G 第一效果指数 +0.1×lg(lg(1e10+AM))" },
+	35: { base: 25, desc: "G Startcost −2×所有CD有效购买数总和" },
+	45: { base: 35, desc: "G 有效数量 +lg(10+无限次数)" },
+	55: { base: 48, desc: "G 第二效果底数 +0.001×EB有效数量总和^0.5" },
+}
 // 表2 第2~5行第1列（YG 2026-12-05）
 const ADI_ER2_COL1 = {
 	21: { base: 5,  desc: "Tickspeed effPcs ×1.02" },
@@ -10748,7 +10775,7 @@ function ADI_er1Data(id) {
 	return ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_ROW4[id] || ADI_ER1_ROW5[id] || ADI_ER1_COL1[id] || undefined
 }
 function ADI_er2Data(id) {
-	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL4[id] || ADI_ER2_COL1[id] || undefined
+	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL4[id] || ADI_ER2_COL5[id] || ADI_ER2_COL1[id] || undefined
 }
 function ADI_erData(tableId, id) { return tableId === "ert1" ? ADI_er1Data(id) : ADI_er2Data(id) }
 

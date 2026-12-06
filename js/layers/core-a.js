@@ -764,7 +764,9 @@ function ADI_gCost() {
 	// —— 第一步：加减 ——
 	let gBase = ADI_G_Basecost
 	if (ADI_erHas(2, 15)) gBase = gBase.sub(0.5)   // ER2.5（直接→G）：Basecost −0.5
-	let v = new Decimal(0).add(ADI_G_Startcost.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
+	let gStart = ADI_G_Startcost
+	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum())).max(0)   // ER2.35（E→G）：Startcost −2×所有CD有效购买数总和
+	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_G_Scalebase.times(gCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -782,9 +784,11 @@ function ADI_geffect1() {
 	let v = new Decimal(1)
 	let coef = ADI_G_Eff1Coef.add(ADI_chDone(11) ? 0.005 : 0)   // C11B：系数 +0.005
 	let base = new Decimal(1).add(G)
+	let exp = ADI_G_Eff1Exp
+	if (ADI_erHas(2, 25)) exp = exp.add(new Decimal(0.1).times(new Decimal(1e10).add(player.points || 0).log10().log10()))   // ER2.25（E→G）：第一效果指数 +0.1×lg(lg(1e10+AM))
 
 	// —— 第二步：乘除 ——
-	v = v.times(coef.times(base.pow(ADI_G_Eff1Exp)))
+	v = v.times(coef.times(base.pow(exp)))
 
 	return v
 }
@@ -798,7 +802,9 @@ function ADI_geffect2() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).add(ADI_erHas(1, 51) ? 0.005 : 0).pow(G))   // ER5.1（G→直接）：底数 +0.005
+	let g2base = ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).add(ADI_erHas(1, 51) ? 0.005 : 0)   // ER5.1（G→直接）：底数 +0.005
+	if (ADI_erHas(2, 55)) g2base = g2base.add(new Decimal(0.001).times(ADI_ebPcsSum().pow(0.5)))   // ER2.55（E→G）：第二效果底数 +0.001×EB有效数量总和^0.5
+	v = v.times(g2base.pow(G))
 
 	return v
 }
