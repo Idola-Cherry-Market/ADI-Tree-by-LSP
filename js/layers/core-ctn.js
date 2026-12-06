@@ -26,6 +26,7 @@ function ADI_ctnGain() {
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
 	if (ADI_erHas(1, 43)) v = v.times(new Decimal(6).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×6^TB
+	if (ADI_erHas(1, 63)) v = v.times(ADI_repAmt().pow(0.33))   // ER6.3（Rep→Ctn）：CPgain ×Rep^0.33
 
 	return v
 }

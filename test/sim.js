@@ -2655,6 +2655,28 @@ if (gameLayers.length === 0) {
       p.a.buyables[33] = new Decimal(0);
       const repBase = sandbox.ADI_repInterval();
       if (!withER2(16, sandbox.ADI_repInterval).sub(repBase.div(8)).abs().div(repBase).lt(1e-9)) fails.push("ER2.6 应给复制速度 ×8（间隔 ÷8）");
+      // 表1 第6行：Rep → （62 / 63 / 64 / 65）
+      {
+        const snapRep6 = p.rep.points, snapA86 = p.a.buyables[24], snapIP6 = p.inf.points;
+        p.rep.points = new Decimal(100);
+        p.a.buyables[24] = new Decimal(5);
+        p.inf.points = new Decimal("1e400");
+        p.ert1.upgrades = [];
+        const adCostB = sandbox.ADI_dimCost(1);
+        const cpB = sandbox.ADI_ctnGain();
+        const idB = sandbox.ADI_ID1mult();
+        const epB = sandbox.ADI_eternityGain();
+        p.ert1.upgrades = [62];
+        if (!sandbox.ADI_dimCost(1).sub(adCostB.div(100)).abs().div(adCostB.max(1)).lt(1e-9)) fails.push("ER6.2 应让 ADcost ÷ Rep");
+        p.ert1.upgrades = [63];
+        if (!sandbox.ADI_ctnGain().sub(cpB.times(new Decimal(100).pow(0.33))).abs().div(cpB.max(1)).lt(1e-9)) fails.push("ER6.3 应让 CPgain ×Rep^0.33");
+        p.ert1.upgrades = [64];
+        if (!sandbox.ADI_ID1mult().sub(idB.times(new Decimal(100).pow(0.12))).abs().div(idB.max(1)).lt(1e-9)) fails.push("ER6.4 应让 IDMult ×Rep^0.12");
+        p.ert1.upgrades = [65];
+        if (!sandbox.ADI_eternityGain().sub(epB.times(2)).abs().div(epB.max(1)).lt(1e-9)) fails.push("ER6.5 应让 EPgain ×lg(Rep)");
+        p.ert1.upgrades = [];
+        p.rep.points = snapRep6; p.a.buyables[24] = snapA86; p.inf.points = snapIP6;
+      }
       // 表2 第5列：E → G（25 / 35 / 45 / 55）
       {
         const snapAM25 = p.points, snapT45 = p.inf.times, snapG55 = p.a.buyables[33];

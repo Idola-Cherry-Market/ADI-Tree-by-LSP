@@ -155,6 +155,7 @@ function ADI_dimCostAt(n, rawPcs) {
 	v = v.times(dim.Basescale.pow(costPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(n))   // C10C：ADcost ÷ DBMult^2
+	if (ADI_erHas(1, 62)) v = v.div(ADI_repAmt())   // ER6.2（Rep→AM）：ADcost ÷ Rep
 
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_cu41AdCostPow())   // CU4.1：价格 ^0.98
