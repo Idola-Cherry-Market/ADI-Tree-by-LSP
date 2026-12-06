@@ -266,6 +266,13 @@ const ADI_ER2_COL4 = {
 	44: { base: 27, desc: "IU1.3/2.1/3.2 对 TB 再生效一次" },
 	54: { base: 35, desc: "TB effPcs +0.5×lg(1e10+EP)" },
 }
+// 表2 第5列 E（第2~5行，YG 2026-12-06）
+const ADI_ER2_COL5 = {
+	25: { base: 19, desc: "G 第一效果指数 +0.1×lg(lg(1e10+AM))" },
+	35: { base: 25, desc: "G Startcost −2×所有CD有效购买数总和" },
+	45: { base: 35, desc: "G 有效数量 +lg(10+无限次数)" },
+	55: { base: 48, desc: "G 第二效果底数 +0.001×EB有效数量总和^0.5" },
+}
 // 表2 第2~5行第1列（YG 2026-12-05）
 const ADI_ER2_COL1 = {
 	21: { base: 5,  desc: "Tickspeed effPcs ×1.02" },
@@ -278,7 +285,7 @@ function ADI_er1Data(id) {
 	return ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_ROW4[id] || ADI_ER1_ROW5[id] || ADI_ER1_COL1[id] || undefined
 }
 function ADI_er2Data(id) {
-	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL4[id] || ADI_ER2_COL1[id] || undefined
+	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL4[id] || ADI_ER2_COL5[id] || ADI_ER2_COL1[id] || undefined
 }
 function ADI_erData(tableId, id) { return tableId === "ert1" ? ADI_er1Data(id) : ADI_er2Data(id) }
 

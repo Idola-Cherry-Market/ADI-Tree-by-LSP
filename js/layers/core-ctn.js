@@ -221,6 +221,12 @@ function ADI_cbOnlySum() {
 	for (let i = 1; i <= 5; i++) sum = sum.add(ADI_cbEffPcs(i))
 	return sum
 }
+// 仅 4 个 CD 的有效购买数之和（2.3.5 的「所有CD有效购买数总和」）
+function ADI_cdOnlySum() {
+	let sum = new Decimal(0)
+	for (let i = 1; i <= ADI_CD_COUNT; i++) sum = sum.add(ADI_cdEffPcs(i))
+	return sum
+}
 function ADI_cbEffPcsSum() {
 	let sum = new Decimal(0)
 	for (let i = 1; i <= 5; i++) sum = sum.add(ADI_cbEffPcs(i))

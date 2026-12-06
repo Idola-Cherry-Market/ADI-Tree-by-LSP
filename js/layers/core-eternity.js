@@ -229,6 +229,12 @@ function ADI_euEffect(id) {
 }
 // EB 效果与价格（id = 31..33）
 function ADI_ebPcs(id) { return ADI_effPcs("e", id) }
+// 3 个 EBuyable 的有效购买数总和（2.5.5 的「EB有效数量总和」）
+function ADI_ebPcsSum() {
+	let sum = new Decimal(0)
+	for (let id = 31; id <= 33; id++) sum = sum.add(ADI_ebPcs(id))
+	return sum
+}
 function ADI_ebCostPcs(id) { return ADI_costPcs("e", id) }
 function ADI_ebEffect(id) { const d = ADI_ebDef(id); return d ? d.effect() : new Decimal(1) }
 function ADI_ebCost(id) { const d = ADI_ebDef(id); return d ? d.cost() : new Decimal(Infinity) }

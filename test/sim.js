@@ -2655,6 +2655,37 @@ if (gameLayers.length === 0) {
       p.a.buyables[33] = new Decimal(0);
       const repBase = sandbox.ADI_repInterval();
       if (!withER2(16, sandbox.ADI_repInterval).sub(repBase.div(8)).abs().div(repBase).lt(1e-9)) fails.push("ER2.6 应给复制速度 ×8（间隔 ÷8）");
+      // 表2 第5列：E → G（25 / 35 / 45 / 55）
+      {
+        const snapAM25 = p.points, snapT45 = p.inf.times, snapG55 = p.a.buyables[33];
+        const snapEB = [];
+        for (let i = 31; i <= 33; i++) { snapEB.push(p.e.buyables[i]); p.e.buyables[i] = new Decimal(2); }
+        if (!p.ctn.buyables) p.ctn.buyables = {};
+        const snapCD = [];
+        for (let i = 11; i <= 14; i++) { snapCD.push(p.ctn.buyables[i]); p.ctn.buyables[i] = new Decimal(2); }
+        p.a.buyables[33] = new Decimal(4);
+        p.points = new Decimal("1e100");
+        p.inf.times = new Decimal(3);
+        p.ert2.upgrades = [];
+        const e1Base = sandbox.ADI_geffect1();
+        const gCostBase = sandbox.ADI_gCost();
+        const gPcsBase = sandbox.ADI_effPcs("a", 33);
+        const e2Base = sandbox.ADI_geffect2();
+        p.ert2.upgrades = [25];
+        if (!sandbox.ADI_geffect1().gt(e1Base)) fails.push("ER2.25 应抬 G 第一效果指数");
+        p.ert2.upgrades = [35];
+        if (!sandbox.ADI_gCost().lt(gCostBase)) fails.push("ER2.35 应降 G Startcost（CD有效数>0）");
+        p.ert2.upgrades = [45];
+        if (!sandbox.ADI_effPcs("a", 33).gt(gPcsBase)) fails.push("ER2.45 应给 G 有效数量 +lg(10+无限次数)");
+        p.ert2.upgrades = [55];
+        if (!sandbox.ADI_geffect2().gt(e2Base)) fails.push("ER2.55 应抬 G 第二效果底数（EB有效数>0）");
+        p.ert2.upgrades = [];
+        p.a.buyables[33] = snapG55;
+        p.points = snapAM25;
+        p.inf.times = snapT45;
+        for (let i = 0; i < 3; i++) p.e.buyables[31 + i] = snapEB[i];
+        for (let i = 0; i < 4; i++) p.ctn.buyables[11 + i] = snapCD[i];
+      }
       // 表2 第2~5行第1列
       const tsBase = sandbox.ADI_effPcs("a", 31);
       if (!withER2(21, function(){ return sandbox.ADI_effPcs("a", 31) }).sub(tsBase.times(1.02)).abs().div(tsBase.max(1)).lt(1e-8)) fails.push("ER2.1 应给 Tickspeed effPcs ×1.02");
