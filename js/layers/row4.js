@@ -228,6 +228,13 @@ const ADI_ER1_ROW5 = {
 	54: { base: 30, desc: "复制品升级 effPcs +2×星系有效数量" },
 	55: { base: 40, desc: "EPgain ×(2+星系有效数量)^4" },
 }
+// 表1 第6行（Rep 行）第2~5列（YG 2026-12-06）
+const ADI_ER1_ROW6 = {
+	62: { base: 21, desc: "ADcost ÷ Rep" },
+	63: { base: 33, desc: "CPgain ×Rep^0.33" },
+	64: { base: 60, desc: "IDMult ×Rep^0.12" },
+	65: { base: 78, desc: "EPgain ×lg(Rep)" },
+}
 // 表1 第2~6行第1列：按你 2026-12-05 的编号
 const ADI_ER1_COL1 = {
 	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(DB购买数)" },
@@ -282,7 +289,7 @@ const ADI_ER2_COL1 = {
 }
 // 表1/表2 节点数据统一查找：按 id 依次查各数据表（避免嵌套三元漏分支）
 function ADI_er1Data(id) {
-	return ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_ROW4[id] || ADI_ER1_ROW5[id] || ADI_ER1_COL1[id] || undefined
+	return ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_ROW4[id] || ADI_ER1_ROW5[id] || ADI_ER1_ROW6[id] || ADI_ER1_COL1[id] || undefined
 }
 function ADI_er2Data(id) {
 	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL4[id] || ADI_ER2_COL5[id] || ADI_ER2_COL1[id] || undefined
