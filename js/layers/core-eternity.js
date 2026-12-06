@@ -241,6 +241,7 @@ function ADI_eternityGain() {
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
 	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(2))   // ER5.1（直接→E）：×(3+ER有效数量)^2
 	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(1.5))   // ER3.5（DB→E）：×(1+DB)^1.5
+	if (ADI_erHas(1, 55)) v = v.times(new Decimal(2).add(ADI_pcs("a", 33)).pow(4))   // ER5.5（G→E）：×(2+星系数量)^4
 	return v
 }
 
