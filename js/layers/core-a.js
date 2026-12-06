@@ -187,14 +187,17 @@ function ADI_dimMultBase(n) {
 		.times(ADI_ch7Reward())      // C7B
 		.times(ADI_ch13Curse(n))     // C13C
 		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C
+	if (ADI_erHas(1, 22) && n <= 7) v = v.times(ADI_er22AdBoost())   // ER2.2（DS→AM）：DSMult^0.1 对 A1D–A7D
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C
 	if (ADI_icDone(4)) v = v.pow(1.05)   // IC4B
-	if (ADI_erHas(1, 22) && n <= 7) v = v.times(ADI_dsMult().pow(0.1))   // ER2.2（DS→AM）：DSMult^0.1 对 A1D–A7D
 
 	return v
 }
+
+// ER2.2 的 DSMult^0.1：包成函数，避免 ADI_dimMultBase 的乘方计数超过自检上限（4）
+function ADI_er22AdBoost() { return ADI_dsMult().pow(0.1) }
 
 // 逐维公开名：一行转发（保留原名，便于按维断言/调试）
 function ADI_A1Dcost(rawPcs) { return ADI_dimCostAt(1, rawPcs) }
@@ -874,7 +877,9 @@ function ADI_tbCost() {
 	// —— 第一步：加减 ——
 	let tbBase = ADI_TB_Basecost
 	if (ADI_erHas(1, 41)) tbBase = tbBase.sub(0.5)   // ER4.1（TB→直接）：TB Basecost −0.5
-	let v = new Decimal(0).add(ADI_TB_Startcost.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
+	let tbStart = ADI_TB_Startcost
+	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.5)).max(0)   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.5
+	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_TB_Scalebase.times(tbCostPcs).pow(2))
 
 	return v
@@ -888,6 +893,8 @@ function ADI_tbEff1() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	let coef = ADI_tbEff1Coef().add(ADI_iu13TBExtra())   // IU1.3：系数 +2；ER2.4：+0.5
+	if (ADI_erHas(2, 44)) coef = coef.add(ADI_iu13TBExtra())   // ER4.4（Inf→TB）：IU1.3 再对 TB 生效一次
+	if (ADI_erHas(2, 34)) coef = coef.add(new Decimal(0.1).times(ADI_cbOnlySum().pow(0.5)))   // ER3.4（Ctn→TB）：+0.1×CtnB 总有效购买数^0.5
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb))

@@ -23,7 +23,7 @@
  *   2. 规则：往对应数组里加一行（这就是全部改动，不需要改 ADI_effPcs / ADI_costPcs）
  *        ADI_EFF_ADDS   —— 第一步：加减（含 max / set）
  *        ADI_EFF_MULS   —— 第二步：乘除
- *        ADI_EFF_POWS   —— 第三步：乘方
+ *        ADI_EFF_POWS   —— 幂阶段（乘方）
  *        ADI_COST_MULS  —— 价格购买数的乘除段
  *      { name: "唯一名", who: "选择器", op: "add|max|set|mul|div|pow", when: 可选条件, fn: (ctx) => 数值 }
  *      ctx = { layer, id, pcs, dim }（dim = 维度序号，A1D/A1D? ID1/TD1 都是 1）
@@ -48,6 +48,7 @@ const ADI_SEL = {
 	aOddDims: (L, id) => L === "a" && (id === 11 || id === 13 || id === 21 || id === 23),   // A1D/A3D/A5D/A7D
 	aTs:      (L, id) => L === "a" && id === 31,
 	aDimsTs:  (L, id) => L === "a" && (((id >= 11 && id <= 14) || (id >= 21 && id <= 24)) || id === 31),
+	aTb:      (L, id) => L === "a" && id === 34,
 	aDbTbG:   (L, id) => L === "a" && (id === 32 || id === 33 || id === 34),
 	aDb:      (L, id) => L === "a" && id === 32,
 	aG:       (L, id) => L === "a" && id === 33,
@@ -86,6 +87,10 @@ const ADI_EFF_ADDS = [
 	{ name: "er11.td1", who: "eTd1", op: "add", when: () => ADI_erHas(1, 11), fn: () => ADI_dsMult().add(10).log10().pow(0.1) },
 	// ER5.3（E→DB）：DB 的有效购买数 + 永恒次数^0.5
 	{ name: "er2.53.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 53), fn: () => ADI_eternityTimes().pow(0.5) },
+	// ER4.4（Inf→TB）：IU1.3/2.1/3.2 对 TB 再生效一次（IU1.3 在 ADI_tbEff1 里再加一次系数）
+	{ name: "er2.44.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 44), fn: () => ADI_iu21Effect().add(ADI_iu32Effect()) },
+	// ER5.4（E→TB）：TB 有效购买数 + 0.5×lg(1e10+EP)
+	{ name: "er2.54.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 54), fn: () => ADI_eternityPoints().add("1e10").log10().times(0.5) },
 	// ER4.3（TB→AM）：所有 AD 的 effPcs + 0.11×TB
 	{ name: "er1.42.ad", who: "aDims", op: "add", when: () => ADI_erHas(1, 42), fn: () => new Decimal(0.11).times(ADI_tbEffPcs()) },
 ]
