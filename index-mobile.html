@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.18",
+	num: "0.3.19",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -8116,7 +8116,8 @@ function ADI_infPower() {
 }
 
 // powerMult = max(1, Infinity Power)^2.5（IC8C 指数 ÷5 → 0.5；IC7C 指数 ×0；IC7B 指数 +0.5）
-function ADI_powerMult() {
+// 无限力量的「指数」（2.5 起，受 IC7B / ER4.4 / IC8C / IC7C 影响）；效果 = max(1, PWR)^该指数
+function ADI_powerExp() {
 	let exp = new Decimal(2.5)
 	// —— 第一步：加减 ——
 	if (ADI_icDone(7)) exp = exp.add(0.5)   // IC7B：指数 +0.5
@@ -8124,7 +8125,10 @@ function ADI_powerMult() {
 	// —— 第二步：乘除 ——
 	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（2.5→0.5）
 	if (ADI_ic(7)) exp = exp.times(0)  // IC7C：指数 ×0（无限力量效果归 1）
-	return new Decimal(1).max(ADI_infPower()).pow(exp)
+	return exp
+}
+function ADI_powerMult() {
+	return new Decimal(1).max(ADI_infPower()).pow(ADI_powerExp())
 }
 
 // 链式生产：ID8→ID7→…→ID1→Infinity Power。
@@ -8563,7 +8567,7 @@ function ADI_repPower() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.015)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.01×(lg(100+Exponent))^0.75
 	if (ADI_erHas(1, 61)) v = v.pow(3)   // ER6.1（Rep→直接）：复制能力 ^3
-	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerMult())   // ER2.46（Inf→Rep）：复制能力 ^(无限力量效果)
+	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerExp())   // ER2.46（Inf→Rep）：复制能力 ^(Inf PWR 的指数)
 	return v
 }
 
@@ -10792,7 +10796,7 @@ const ADI_ER2_COL5 = {
 const ADI_ER2_COL6 = {
 	26: { base: 21, desc: "复制速度 ×Tickspeed有效数量^0.75" },
 	36: { base: 30, desc: "计算加成时 Rep 数量 ×(Ctn4资源连乘)^2" },
-	46: { base: 50, desc: "复制能力 ^(无限力量效果)" },
+	46: { base: 50, desc: "复制能力 ^(Inf PWR 的指数)" },
 	56: { base: 69, desc: "RepU 价格 ÷ EP^9" },
 }
 // 表2 第2~5行第1列（YG 2026-12-05）

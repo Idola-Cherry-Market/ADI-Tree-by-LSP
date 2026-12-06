@@ -2697,7 +2697,7 @@ if (gameLayers.length === 0) {
         p.ert2.upgrades = [36];
         if (!sandbox.ADI_repMult().gt(rmB)) fails.push("ER2.36 应让加成口径 Rep 数量吃 Ctn4资源连乘^2");
         p.ert2.upgrades = [46];
-        if (!sandbox.ADI_repPower().gt(rpB)) fails.push("ER2.46 应让复制能力 ^(无限力量效果)");
+        if (!sandbox.ADI_repPower().sub(rpB.pow(sandbox.ADI_powerExp())).abs().div(rpB.max(1)).lt(1e-9)) fails.push("ER2.46 应让复制能力 ^(Inf PWR 的指数)");
         p.ert2.upgrades = [56];
         if (!sandbox.ADI_repCost(11).sub(rcB.div(new Decimal("1e30").pow(9))).abs().div(rcB.max(1)).lt(1e-6)) fails.push("ER2.56 应让 RepU 价格 ÷ EP^9");
         p.ert2.upgrades = [];
@@ -2841,8 +2841,8 @@ if (gameLayers.length === 0) {
         p.ert1.upgrades = [55];
         const epWith5 = sandbox.ADI_eternityGain();
         p.ert1.upgrades = [];
-        const gpcs = sandbox.ADI_pcs("a", 33);
-        if (!epWith5.sub(epBase5.times(new Decimal(2).add(gpcs).pow(4))).abs().div(epBase5.max(1)).lt(1e-8)) fails.push("ER5.5 应给 EPgain ×(2+星系数量)^4");
+        const gpcs = sandbox.ADI_gPcs();
+        if (!epWith5.sub(epBase5.times(new Decimal(2).add(gpcs).pow(4))).abs().div(epBase5.max(1)).lt(1e-8)) fails.push("ER5.5 应给 EPgain ×(2+星系有效数量)^4");
         p.inf.points = snapIP5;
         p.a.buyables[33] = snapG5; p.a.buyables[31] = snapTs5;
         p.rep.buyables[11] = snapRep5[0]; p.rep.buyables[12] = snapRep5[1];
