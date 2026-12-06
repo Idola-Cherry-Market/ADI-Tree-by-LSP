@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.17",
+	num: "0.3.18",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6511,7 +6511,7 @@ function ADI_dimMultBase(n) {
 		.times(ADI_ch3Reward())      // C3B
 		.times(ADI_ch7Reward())      // C7B
 		.times(ADI_ch13Curse(n))     // C13C
-		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C
+		.times(ADI_ic(8) ? ADI_repBonusAmt().max(1).pow(0.5) : 1)   // IC8C
 	if (ADI_erHas(1, 22) && n <= 7) v = v.times(ADI_er22AdBoost())   // ER2.2（DS→AM）：DSMult^0.1 对 A1D–A7D
 
 	// —— 第三步：乘方 ——
@@ -7340,7 +7340,7 @@ function ADI_ctnGain() {
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
 	if (ADI_erHas(1, 43)) v = v.times(new Decimal(6).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×6^TB
-	if (ADI_erHas(1, 63)) v = v.times(ADI_repAmt().pow(0.33))   // ER6.3（Rep→Ctn）：CPgain ×Rep^0.33
+	if (ADI_erHas(1, 63)) v = v.times(ADI_repBonusAmt().pow(0.33))   // ER6.3（Rep→Ctn）：CPgain ×Rep^0.33
 
 	return v
 }
@@ -8037,7 +8037,7 @@ function ADI_idMultBase(n) {
 	v = v.times(ADI_nerf24IdMultpP(dim.MultpP).pow(effPcs))
 	if (ADI_erHas(2, 41)) v = v.times(10)   // ER4.1（直接→Inf）：IDMultpP ×10
 	if (ADI_erHas(1, 24)) v = v.times(ADI_dsMult().pow(0.03))   // ER2.4（DS→Inf）：DSMult^0.03
-	if (ADI_erHas(1, 64)) v = v.times(ADI_repAmt().pow(0.12))   // ER6.4（Rep→Inf）：IDMult ×Rep^0.12
+	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.12))   // ER6.4（Rep→Inf）：IDMult ×Rep^0.12
 
 	return v
 }
@@ -8505,6 +8505,17 @@ function ADI_repAmt() {
 }
 // CC5C：计算加成时的复制品数量 ^0.2（只影响加成，不影响复制间隔/成长）
 function ADI_cc5RepAmt() { return ADI_cc(5) ? ADI_repAmt().pow(0.2) : ADI_repAmt() }
+// 计算「加成」时用的复制品数量：在 CC5C 口径之上，ER2.36（Ctn→Rep）再 × (Ctn 4 种资源连乘)^2。
+// 只用于加成公式（Rep 倍率 / IC8C / ER6.3-6.5），不用于复制间隔与成长。
+function ADI_repBonusAmt() {
+	let a = ADI_cc5RepAmt()
+	if (ADI_erHas(2, 36)) {
+		let prod = new Decimal(1)
+		for (let i = 1; i <= 4; i++) prod = prod.times(ADI_cdRes(i))
+		a = a.times(prod.pow(2))
+	}
+	return a
+}
 
 // 价格（花 IP）：指数按三段式构造，有底数的幂全归乘除步
 function ADI_repCost(id) {
@@ -8523,6 +8534,7 @@ function ADI_repCost(id) {
 		: new Decimal(0.2).times(divPart.pow(1.5))
 	const exp = expBase.add(tail)
 	v = v.times(new Decimal(10).pow(exp))
+	if (ADI_erHas(2, 56)) v = v.div(ADI_eternityPoints().pow(9))   // ER2.56（E→Rep）：RepU 价格 ÷ EP^9
 
 	return v
 }
@@ -8541,6 +8553,7 @@ function ADI_repInterval() {
 		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 	if (ADI_erHas(2, 16)) v = v.div(8)   // ER2.6（直接→Rep）：复制速度 ×8（间隔 ÷8）
+	if (ADI_erHas(2, 26)) v = v.div(ADI_tsEffPcs().pow(0.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^0.75（间隔取倒数）
 
 	return v
 }
@@ -8550,6 +8563,7 @@ function ADI_repPower() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.015)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.01×(lg(100+Exponent))^0.75
 	if (ADI_erHas(1, 61)) v = v.pow(3)   // ER6.1（Rep→直接）：复制能力 ^3
+	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerMult())   // ER2.46（Inf→Rep）：复制能力 ^(无限力量效果)
 	return v
 }
 
@@ -8557,7 +8571,7 @@ function ADI_repPower() {
 function ADI_repMult() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const base = new Decimal(10).add(ADI_cc5RepAmt()).log10()
+	const base = new Decimal(10).add(ADI_repBonusAmt()).log10()
 
 	// —— 第二步：乘除 ——
 	v = v.times(base.pow(3))
@@ -8866,7 +8880,7 @@ function ADI_eternityGain() {
 	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(2))   // ER5.1（直接→E）：×(3+ER有效数量)^2
 	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(1.5))   // ER3.5（DB→E）：×(1+DB)^1.5
 	if (ADI_erHas(1, 55)) v = v.times(new Decimal(2).add(ADI_gPcs()).pow(4))   // ER5.5（G→E）：×(2+星系有效数量)^4
-	if (ADI_erHas(1, 65)) v = v.times(ADI_repAmt().log10())   // ER6.5（Rep→E）：EPgain ×lg(Rep)
+	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10())   // ER6.5（Rep→E）：EPgain ×lg(Rep)
 	return v
 }
 
@@ -10774,6 +10788,13 @@ const ADI_ER2_COL5 = {
 	45: { base: 35, desc: "G 有效数量 +lg(10+无限次数)" },
 	55: { base: 48, desc: "G 第二效果底数 +0.001×EB有效数量总和^0.5" },
 }
+// 表2 第6列 Rep（第2~5行，YG 2026-12-06）
+const ADI_ER2_COL6 = {
+	26: { base: 21, desc: "复制速度 ×Tickspeed有效数量^0.75" },
+	36: { base: 30, desc: "计算加成时 Rep 数量 ×(Ctn4资源连乘)^2" },
+	46: { base: 50, desc: "复制能力 ^(无限力量效果)" },
+	56: { base: 69, desc: "RepU 价格 ÷ EP^9" },
+}
 // 表2 第2~5行第1列（YG 2026-12-05）
 const ADI_ER2_COL1 = {
 	21: { base: 5,  desc: "Tickspeed effPcs ×1.02" },
@@ -10786,7 +10807,7 @@ function ADI_er1Data(id) {
 	return ADI_ER1_ROW1[id] || ADI_ER1_ROW2[id] || ADI_ER1_ROW3[id] || ADI_ER1_ROW4[id] || ADI_ER1_ROW5[id] || ADI_ER1_ROW6[id] || ADI_ER1_COL1[id] || undefined
 }
 function ADI_er2Data(id) {
-	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL4[id] || ADI_ER2_COL5[id] || ADI_ER2_COL1[id] || undefined
+	return ADI_ER2_ROW1[id] || ADI_ER2_ROW2[id] || ADI_ER2_COL3[id] || ADI_ER2_COL4[id] || ADI_ER2_COL5[id] || ADI_ER2_COL6[id] || ADI_ER2_COL1[id] || undefined
 }
 function ADI_erData(tableId, id) { return tableId === "ert1" ? ADI_er1Data(id) : ADI_er2Data(id) }
 

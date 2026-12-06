@@ -187,7 +187,7 @@ function ADI_dimMultBase(n) {
 		.times(ADI_ch3Reward())      // C3B
 		.times(ADI_ch7Reward())      // C7B
 		.times(ADI_ch13Curse(n))     // C13C
-		.times(ADI_ic(8) ? ADI_cc5RepAmt().max(1).pow(0.5) : 1)   // IC8C
+		.times(ADI_ic(8) ? ADI_repBonusAmt().max(1).pow(0.5) : 1)   // IC8C
 	if (ADI_erHas(1, 22) && n <= 7) v = v.times(ADI_er22AdBoost())   // ER2.2（DS→AM）：DSMult^0.1 对 A1D–A7D
 
 	// —— 第三步：乘方 ——
