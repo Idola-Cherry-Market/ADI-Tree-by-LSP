@@ -622,7 +622,7 @@ function ADI_dbCost() {
 	let dbBase = ADI_DB_Basecost
 	if (ADI_erHas(1, 31)) dbBase = dbBase.sub(0.2)   // ER3.1（DS→直接）：DB Basecost −0.2
 	let dbStart = ADI_DB_Startcost
-	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(3).times(ADI_infTimes().add(100).log10().pow(2))).max(0)   // ER4.3（Inf→DB）：Startcost −3×(lg(100+无限次数))^2
+	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(3).times(ADI_infTimesEff().add(100).log10().pow(2))).max(0)   // ER4.3（Inf→DB）：Startcost −3×(lg(100+无限次数))^2
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
 

@@ -2631,6 +2631,18 @@ if (gameLayers.length === 0) {
       p.ert2.upgrades = [11];
       if (!sandbox.ADI_iu21Effect().eq(0)) fails.push("ER2.1 未买 IU2.1 时应仍为 0");
       p.ert2.upgrades = [];
+      // ER2.1.1：无限次数在所有效果公式中按 ^3（效果取值，原始次数不变）
+      {
+        const snapT = p.inf.times;
+        p.inf.times = new Decimal(2);
+        p.ert2.upgrades = [];
+        if (!sandbox.ADI_infTimesEff().eq(2)) fails.push("ER2.1.1 未买时效果用无限次数应等于原值");
+        if (!sandbox.ADI_infTimes().eq(2)) fails.push("ER2.1.1 不应改原始无限次数");
+        p.ert2.upgrades = [11];
+        if (!sandbox.ADI_infTimesEff().eq(8)) fails.push("ER2.1.1 买后无限次数在效果公式中应为 ^3");
+        p.ert2.upgrades = [];
+        p.inf.times = snapT;
+      }
       const dsBase = sandbox.ADI_dsMult();
       if (!withER2(12, sandbox.ADI_dsMult).sub(dsBase.pow(1.15)).abs().lt(1e-9)) fails.push("ER2.2 应给 DSMult^1.15");
       const dbBase = sandbox.ADI_dbMult();

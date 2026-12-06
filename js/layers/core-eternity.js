@@ -177,7 +177,7 @@ const ADI_EU_DEFS = [
 	{
 		id: 21, title: "EU2.1", cost: new Decimal(32768), neutral: new Decimal(1),
 		desc: "永恒次数获取 × lg(100+无限次数)",
-		effect: function () { return new Decimal(100).add(ADI_infTimes()).log10() },
+		effect: function () { return new Decimal(100).add(ADI_infTimesEff()).log10() },
 	},
 	{
 		id: 22, title: "EU2.2", cost: new Decimal("1e8"), neutral: new Decimal(1),
