@@ -230,11 +230,15 @@ function ADI_ecDimMult(L, id) {
 	return new Decimal(1)
 }
 
-// EC 挑战内峰值追踪（EC1B 用 A1D 倍率、EC2B 用 A8D 数量）：只在对应挑战进行中更新。
+// EC 峰值记录门槛（YG 2026-12-08）：所有 EC 的加成峰值都必须在挑战内先达到永恒要求
+// （IP ≥ ADI_E_IP_THRESHOLD，即 ADI_canEternity()）之后才开始记录；未达标时整段追踪直接早退。
+function ADI_ecPeakUnlocked() { return ADI_canEternity() }
+
+// EC 挑战内峰值追踪（EC1B 用 A1D 倍率、EC2B 用 A8D 数量）：只在对应挑战进行中、且已过永恒门槛时更新。
 // 保留级别 = E(7)：E 重置同级保留、只有 NG 清（player.ec 由 NG 的 layerDataReset 清）。
 // 峰值口径（YG 2026-12-07）：player.ec.peak* 一律取「历史最高」，进出挑战与重开一轮都不清零。
 function ADI_ecTrackPeak() {
-	if (!player.ec) return
+	if (!player.ec || !ADI_ecPeakUnlocked()) return
 	if (ADI_ec(1)) {
 		const cur = ADI_A1Dmult()
 		if (!player.ec.peakA1D || cur.gt(player.ec.peakA1D)) player.ec.peakA1D = cur

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.59）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.60）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -360,7 +360,7 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 
 - **目标**：暂用 1.79e308 反物质（`ADI_ecGoal()` = `ADI_CH_GOAL`，YG 未给 EC 专属目标）。
 - **保留/重置**：EC 保留级别 = E(7)，与永恒层级相同——E 重置同级保留，只有 NG(99) 清；进出挑战走 `ADI_ecReset()` → `ADI_eResetContent()`（与永恒重置同一份 E 级内容），按 E 级清 I 及以下（`a/ctn/cc/inf/rep/ic/ch`）与时间碎片，保留 `e/er/ec/dlt` 与侧栏；不发 EP / 永恒次数、不结算 DP、不恢复 ER 预设。
-- **峰值追踪**（均存 `player.ec`，只在对应挑战进行中每 tick 由 `ADI_ecTrackPeak()` 取最大值；保留级别 = E，E 重置不清、NG 清）。**口径（YG 2026-12-07）：峰值一律取「历史最高」——进出挑战、重开一轮都不清零**，所以第二次进同一张 EC 会直接兑现上一轮的成绩；玩家可见的当前峰值列在 EC 说明页。字段：`peakA1D`（初值 1，EC1 用 A1D 倍率）、`peakA8D`（初值 0，EC2 用 A8D 数量）、`peakCP`（初值 0，EC3 用连续点）、`peakDbPcs`/`peakTbPcs`/`peakGPcs`（初值 0，EC4/6/8 用主动购买 DB/TB/G 数）、`peakIP`（初值 0，EC5 用 IP）、`peakTsMult`（初值 1，EC7 用 Tickspeed 最终倍率 `ADI_tsMult()`）、`peakEffPcs`/`peakRepEff`/`peakDimMult`（空对象，EC9/10/11 用「每维各自」峰值，key = `layer_id`，如 `a_11`/`rep_11`）。
+- **峰值追踪**（均存 `player.ec`，只在对应挑战进行中每 tick 由 `ADI_ecTrackPeak()` 取最大值；**YG 2026-12-08：所有 EC 都必须在挑战内先达到永恒要求 IP ≥ 1e308（`ADI_canEternity()` / `ADI_ecPeakUnlocked()`）后才开始记录**，未达标时整段追踪早退；保留级别 = E，E 重置不清、NG 清）。**口径（YG 2026-12-07）：峰值一律取「历史最高」——进出挑战、重开一轮都不清零**，所以第二次进同一张 EC 会直接兑现上一轮的成绩；玩家可见的当前峰值列在 EC 说明页。字段：`peakA1D`（初值 1，EC1 用 A1D 倍率）、`peakA8D`（初值 0，EC2 用 A8D 数量）、`peakCP`（初值 0，EC3 用连续点）、`peakDbPcs`/`peakTbPcs`/`peakGPcs`（初值 0，EC4/6/8 用主动购买 DB/TB/G 数）、`peakIP`（初值 0，EC5 用 IP）、`peakTsMult`（初值 1，EC7 用 Tickspeed 最终倍率 `ADI_tsMult()`）、`peakEffPcs`/`peakRepEff`/`peakDimMult`（空对象，EC9/10/11 用「每维各自」峰值，key = `layer_id`，如 `a_11`/`rep_11`）。
 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|

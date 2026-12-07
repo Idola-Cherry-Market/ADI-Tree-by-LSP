@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.59",
+	num: "0.3.60",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.60</h3><br>
+	所有 EC 的加成峰值改为「挑战内先达到永恒要求（IP≥1e308）后才开始记录」：ADI_ecTrackPeak() 统一门槛 ADI_ecPeakUnlocked()=ADI_canEternity()（EC1–EC11 全部生效，未达标不写入 peak*）。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.59</h3><br>
 	CtnB4.1 价格按 YG 定为 1e4^costPcs × 64^((costPcs/1.25)^1.5)（最终口径；公式 / 说明页 / 规则文档 / sim 断言同步）。<br>
 	<h3>v0.3.58</h3><br>
@@ -6029,11 +6031,15 @@ function ADI_ecDimMult(L, id) {
 	return new Decimal(1)
 }
 
-// EC 挑战内峰值追踪（EC1B 用 A1D 倍率、EC2B 用 A8D 数量）：只在对应挑战进行中更新。
+// EC 峰值记录门槛（YG 2026-12-08）：所有 EC 的加成峰值都必须在挑战内先达到永恒要求
+// （IP ≥ ADI_E_IP_THRESHOLD，即 ADI_canEternity()）之后才开始记录；未达标时整段追踪直接早退。
+function ADI_ecPeakUnlocked() { return ADI_canEternity() }
+
+// EC 挑战内峰值追踪（EC1B 用 A1D 倍率、EC2B 用 A8D 数量）：只在对应挑战进行中、且已过永恒门槛时更新。
 // 保留级别 = E(7)：E 重置同级保留、只有 NG 清（player.ec 由 NG 的 layerDataReset 清）。
 // 峰值口径（YG 2026-12-07）：player.ec.peak* 一律取「历史最高」，进出挑战与重开一轮都不清零。
 function ADI_ecTrackPeak() {
-	if (!player.ec) return
+	if (!player.ec || !ADI_ecPeakUnlocked()) return
 	if (ADI_ec(1)) {
 		const cur = ADI_A1Dmult()
 		if (!player.ec.peakA1D || cur.gt(player.ec.peakA1D)) player.ec.peakA1D = cur
@@ -9822,7 +9828,7 @@ function ADI_ui_text_ec() {
 			"",
 			"EC1C：ADMultpP 底数 ^0.1；每个 Tickspeed 每级倍率（底数）^0.1",
 			"EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高 A1D 倍率))^0.2（永久；A0D 无 MultpP 不参与）",
-			"　峰值只在 EC1 内进行中记录，存 player.ec.peakA1D",
+			"　峰值只在 EC1 内、达到永恒要求（IP≥1e308）后才记录，存 player.ec.peakA1D",
 			"EC2C：强制每 tick 献祭 DS（可献祭就献祭）；DSMult^0.25；所有来源于 DSMult 的效果反转：",
 			"　乘→除、加→减、乘方^x→^(1/x)（含 A8D 自身 ×DSMult→÷DSMult、ER1.1/ER2.x 各使用点）",
 			"　不包括对 DSMult 自身的加强（ER2.1.2 的 ^1.15、表2第2行的 ×各因子不反转）",
@@ -9844,7 +9850,7 @@ function ADI_ui_text_ec() {
 			"EC11C：所有维度倍率 = min(原倍率, (lg原倍率)^5 × 原倍率^0.05)",
 			"EC11B：每维倍率 ×(该维挑战内最高倍率)^0.2（削弱后实际值）",
 			"",
-			"—— 峰值（历史最高，进出挑战 / 重开一轮都不清零）——",
+			"—— 峰值（所有 EC 均须在挑战内达到永恒要求 IP≥1e308 后才开始记录；历史最高，进出挑战 / 重开一轮都不清零）——",
 		].concat(ADI_ecPeakLines()).join("\n") + '</pre></div>'
 }
 

@@ -13,9 +13,12 @@
     p.ec.activeChallenge = 11;
     if (Math.abs(sandbox.ADI_ch4Base(1).toNumber() - Math.pow(ch4Normal, 0.1)) > 1e-9) fails.push("EC1C：ADMultpP 底数应 ^0.1");
     if (Math.abs(sandbox.ADI_tsUpgEffect().toNumber() - Math.pow(tsNormal, 0.1)) > 1e-9) fails.push("EC1C：Tickspeed 每级倍率底数应 ^0.1");
-    // 峰值追踪：进挑战后由 update 记录，再退出
+    // 峰值追踪：进挑战且达到永恒要求后由 update 记录，再退出
+    const ipSnap1 = p.inf.points;
+    p.inf.points = new Decimal("1e308");
     sandbox.ADI_ecTrackPeak();
     const peak = sandbox.ADI_ec1Peak().toNumber();
+    p.inf.points = ipSnap1;
     if (peak < 1) fails.push("EC1B：峰值应 ≥1");
     p.ec.activeChallenge = null;
     if (!sandbox.ADI_ec1Reward().eq(1)) fails.push("EC1B：未完成时奖励应为 1");
@@ -51,8 +54,11 @@
     if (!sandbox.ADI_ec2Peak().eq(0)) fails.push("EC2B：初始 A8D 峰值应为 0");
     p.ec.activeChallenge = 12;
     p.a.buyables[24] = new Decimal(5);   // A8D pcs=5 → 数量至少 5
+    const ipSnap2 = p.inf.points;
+    p.inf.points = new Decimal("1e308");
     sandbox.ADI_ecTrackPeak();
     const peak8 = sandbox.ADI_ec2Peak().toNumber();
+    p.inf.points = ipSnap2;
     if (peak8 < 5) fails.push("EC2B：A8D 峰值应记录 ≥5");
     p.ec.activeChallenge = null;
     if (!sandbox.ADI_ec2RewardExp().eq(1)) fails.push("EC2B：未完成时奖励指数应为 1");
@@ -241,6 +247,38 @@
     if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - want11) > 1e-6) fails.push("EC11B：倍率应 ×峰值^0.2");
     p.ec.challenges[42] = 0; p.ec.peakDimMult = {};
     p.a.buyables[11] = new Decimal(0);
+  }
+
+  // YG 2026-12-08：所有 EC 的峰值加成必须在挑战内达到永恒要求后才开始记录
+  {
+    const ipSnap = p.inf.points, a8Snap = p.a.buyables[24];
+    const lowIP = new Decimal("1e308").div(10), okIP = new Decimal("1e308");
+    p.ec.activeChallenge = sandbox.ADI_ecId(2);
+    p.a.buyables[24] = new Decimal(5);
+    p.ec.peakA8D = new Decimal(0);
+    p.inf.points = lowIP;
+    sandbox.ADI_ecTrackPeak();
+    if (!p.ec.peakA8D.eq(0)) fails.push("未达永恒要求时不应记录 EC2 峰值");
+    p.inf.points = okIP;
+    sandbox.ADI_ecTrackPeak();
+    if (p.ec.peakA8D.lt(5)) fails.push("达到永恒要求后应记录 EC2 峰值");
+    // EC9/10/11 的每维峰值走同一道门槛
+    for (const n of [9, 10, 11]) {
+      const store = n === 9 ? "peakEffPcs" : (n === 10 ? "peakRepEff" : "peakDimMult");
+      p.ec[store] = {};
+      p.ec.activeChallenge = sandbox.ADI_ecId(n);
+      p.inf.points = lowIP;
+      sandbox.ADI_ecTrackPeak();
+      if (Object.keys(p.ec[store]).length !== 0) fails.push("EC" + n + " 未达永恒要求不应记录峰值");
+      p.inf.points = okIP;
+      sandbox.ADI_ecTrackPeak();
+      if (Object.keys(p.ec[store]).length === 0) fails.push("EC" + n + " 达到永恒要求后应记录峰值");
+    }
+    p.ec.activeChallenge = null;
+    p.ec.peakA8D = new Decimal(0);
+    p.ec.peakEffPcs = {}; p.ec.peakRepEff = {}; p.ec.peakDimMult = {};
+    p.a.buyables[24] = a8Snap;
+    p.inf.points = ipSnap;
   }
 
   // EC 进出直接复用 E 级重置内容（不再自带一份手工清单）；只额外重置本次计时

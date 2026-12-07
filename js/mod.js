@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.59",
+	num: "0.3.60",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.60</h3><br>
+	所有 EC 的加成峰值改为「挑战内先达到永恒要求（IP≥1e308）后才开始记录」：ADI_ecTrackPeak() 统一门槛 ADI_ecPeakUnlocked()=ADI_canEternity()（EC1–EC11 全部生效，未达标不写入 peak*）。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.59</h3><br>
 	CtnB4.1 价格按 YG 定为 1e4^costPcs × 64^((costPcs/1.25)^1.5)（最终口径；公式 / 说明页 / 规则文档 / sim 断言同步）。<br>
 	<h3>v0.3.58</h3><br>
