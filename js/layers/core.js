@@ -120,6 +120,8 @@ const ADI_EFF_ADDS = [
 	{ name: "ec9.dimEff", who: "ec9Dims", op: "add", fn: (c) => ADI_ec9EffAdd(c.layer, c.id) },
 	// EC10B：RepU 每维 effPcs + 该维挑战内最高 effPcs ×0.1（永久）
 	{ name: "ec10.repEff", who: "repUpg", op: "add", fn: (c) => ADI_ec10EffAdd(c.id) },
+	// EU1.3：A8D effPcs += 3×(按当前 IP 用原 A8D 价格公式反解的购买数)
+	{ name: "eu13.a8d", who: "a8d", op: "add", when: () => ADI_euEffect(13), fn: () => ADI_eu13A8EffPcs() },
 	// DltB1.3：星系 effPcs += (1+0.05×eff13)×(lg(峰值dt))^0.85
 	{ name: "dlt13.galaxy", who: "aG", op: "add", fn: () => ADI_dltGalaxyPcsAdd() },
 ]

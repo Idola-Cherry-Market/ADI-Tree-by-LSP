@@ -140,6 +140,13 @@ function ADI_cc1PrevDimPcs(i) {
 	return ADI_curveCached("cc1:" + i, currency, (q) => ADI_dimCost(i, new Decimal(q).times(5)), ADI_costPcs("a", id, 1))
 }
 
+// EU1.3：按当前 IP 用 A8D 原价格公式反解购买数，×3 作为 A8D 额外 effPcs（不扣 IP、不改真实 pcs）
+function ADI_eu13A8EffPcs() {
+	if (!ADI_euEffect(13)) return new Decimal(0)
+	const pcs = ADI_curveCached("eu13:a8", ADI_infPoints(), (q) => ADI_dimCost(8, q), ADI_costPcs("a", 24, 1))
+	return pcs.times(3)
+}
+
 // 8 个反物质维度：改数值改这张表，不要逐维复制公式。extraMult 只有 A8D 有（DSMult）。
 const ADI_AD_DIMS = [
 	{ n: 1, id: 11, MultpP: new Decimal(2.125), Startcost: new Decimal(10),     Basecost: new Decimal("1e2"),  Basescale: new Decimal(3) },
@@ -458,8 +465,6 @@ function ADI_amFreeBuy() {
 function ADI_canBuyDim(i) {
 	const cost = ADI_dimCost(i)
 	if (cost === null) return false
-	// EU1.3：A8D 可以用 IP 买（pcs 倍率 = 1，价格口径不变）
-	if (i === 8 && ADI_euEffect(13)) return ADI_infPoints().gte(cost)
 	// 免费=不扣钱，但仍需「买得起」：反物质 ≥ 价格。否则按钮灰色、买满停在此级。
 	return player.points.gte(cost)
 }
@@ -471,13 +476,8 @@ function ADI_buyDimOnce(i) {
 	const cost = ADI_dimCost(i)
 	if (cost === null) return false
 	const free = ADI_amFreeBuy()
-	if (i === 8 && ADI_euEffect(13)) {
-		if (ADI_infPoints().lt(cost)) return false
-		player.inf.points = ADI_infPoints().sub(cost)
-	} else {
-		if (player.points.lt(cost)) return false    // 免费=不扣钱，但仍需买得起
-		if (!free) player.points = player.points.sub(cost)
-	}
+	if (player.points.lt(cost)) return false    // 免费=不扣钱，但仍需买得起
+	if (!free) player.points = player.points.sub(cost)
 	addBuyables("a", ADI_dimBuyableId(i), new Decimal(1))
 	if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
 	return true

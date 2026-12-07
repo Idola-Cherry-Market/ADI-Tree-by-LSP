@@ -62,13 +62,31 @@
     p.e.upgrades = [11, 12, 13, 21, 22, 23];
     p.e.points = new Decimal(1000); p.e.times = new Decimal(2);
     p.inf.times = new Decimal(9); p.timePlayed = 7200;
-    const eu11Want = new Decimal(1100).log10().pow(2);
-    if (!sandbox.ADI_euEffect(11).sub(eu11Want).abs().div(eu11Want).lt(1e-9)) fails.push("EU1.1 应 ×lg(100+当前EP)^2");
+    const eu11Want = new Decimal(1050).log10().pow(3);
+    if (!sandbox.ADI_euEffect(11).sub(eu11Want).abs().div(eu11Want).lt(1e-9)) fails.push("EU1.1 应 ×lg(50+当前EP)^3");
     if (!sandbox.ADI_infIPGain().sub(ipNoEu11.times(eu11Want)).abs().div(ipNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 IP gain");
     if (!sandbox.ADI_ctnGain().sub(cpNoEu11.times(eu11Want)).abs().div(cpNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 CP gain");
     if (!sandbox.ADI_cdMult(1).sub(cdNoEu11.times(eu11Want)).abs().div(cdNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 CD 倍率");
     if (!sandbox.ADI_euEffect(12).eq(9)) fails.push("EU1.2 应 ×(1+永恒次数)^2=9");
-    if (!sandbox.ADI_euEffect(13)) fails.push("EU1.3 应解锁 IP 买 A8D");
+    // EU1.3：按当前 IP 反解 A8D 原价格购买数 ×3，作为 A8D effPcs 加值（不再用 IP 直接买 A8D）
+    {
+      const ipSnap = p.inf.points, upsSnap = p.e.upgrades.slice();
+      p.inf.points = new Decimal("1e40");
+      sandbox.ADI_continuumClearCache();
+      const want13 = sandbox.ADI_curveCached("eu13:a8", p.inf.points,
+        (q) => sandbox.ADI_dimCost(8, q), sandbox.ADI_costPcs("a", 24, 1)).times(3);
+      const got13 = sandbox.ADI_eu13A8EffPcs();
+      if (!got13.sub(want13).abs().div(want13.max(1)).lt(1e-9)) fails.push("EU1.3 应为 3×按 IP 反解的 A8D 购买数");
+      const effWith = sandbox.ADI_effPcs("a", 24);
+      p.e.upgrades = upsSnap.filter(function (x) { return Number(x) !== 13 });
+      sandbox.ADI_continuumClearCache();
+      const effWithout = sandbox.ADI_effPcs("a", 24);
+      p.e.upgrades = upsSnap;
+      sandbox.ADI_continuumClearCache();
+      if (!effWith.sub(effWithout).sub(got13).abs().div(got13.max(1)).lt(1e-9))
+        fails.push("EU1.3 应作为 A8D effPcs 加值生效");
+      p.inf.points = ipSnap;
+    }
     if (!sandbox.ADI_euEffect(21).sub(new Decimal(109).log10()).abs().lt(1e-9)) fails.push("EU2.1 应 ×lg(100+无限次数)");
     if (!sandbox.ADI_euEffect(22).eq(4)) fails.push("EU2.2 应 ×游玩小时2×永恒次数2=4");
     if (!sandbox.ADI_euEffect(23).sub(new Decimal(1100).log10().pow(0.75)).abs().lt(1e-9)) fails.push("EU2.3 应 +(lg(100+EP))^0.75");

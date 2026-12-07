@@ -165,9 +165,9 @@ function ADI_tsShardEffPcs() {
 // neutral = 未购买时 effect() 的返回值（乘性给 1、加性给 0、开关型给 false）。
 const ADI_EU_DEFS = [
 	{
-		id: 11, title: "EU1.1", cost: new Decimal(2), neutral: new Decimal(1),
-		desc: "CD倍率、ID倍率、CP、IP ×(lg(100+当前EP))^2",
-		effect: function () { return ADI_eternityPoints().add(100).log10().pow(2) },
+		id: 11, title: "EU1.1", cost: new Decimal(1), neutral: new Decimal(1),
+		desc: "CD倍率、ID倍率、CP、IP ×(lg(50+当前EP))^3",
+		effect: function () { return ADI_eternityPoints().add(50).log10().pow(3) },
 	},
 	{
 		id: 12, title: "EU1.2", cost: new Decimal(8), neutral: new Decimal(1),
@@ -176,7 +176,7 @@ const ADI_EU_DEFS = [
 	},
 	{
 		id: 13, title: "EU1.3", cost: new Decimal("1e14"), neutral: false,
-		desc: "可用 IP 买 A8D（pcs 倍率 1）",
+		desc: "A8D effPcs += 3×(按当前 IP 用原 A8D 价格公式反解的购买数)",
 		effect: function () { return true },
 	},
 	{
