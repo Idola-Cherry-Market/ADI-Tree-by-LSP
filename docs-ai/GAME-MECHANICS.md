@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.58）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.59）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -95,7 +95,7 @@
   | CtnB3.1 | Tickspeed MultpP `+0.008×effPcs` | `125^(costPcs^1.25)` |
   | CU3.1 | Tickspeed Basecost `÷9` | 141 Square |
   | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.02×星系)` | 1.414e21 Square |
-  | CtnB4.1 | 所有 CD 倍率 `=[lg(100+CP)×∏lg(100+resᵢ)]^(0.5×effPcs)`（与 5.1 交换） | `1e4^costPcs × 64^(costPcs^1.5)` |
+  | CtnB4.1 | 所有 CD 倍率 `=[lg(100+CP)×∏lg(100+resᵢ)]^(0.5×effPcs)`（与 5.1 交换） | `1e4^costPcs × 64^((costPcs/1.25)^1.5)` |
   | CU4.1 | ADcost 最终值 `^0.98` | 271 exponent |
   | CU4.2 | 复制能力 `+0.03×(lg(100+Exponent))^0.75` | 2.718e28 exponent |
   | CtnB5.1 | IP gain `×circle^(0.25×effPcs^0.5)`（circle = CD4） | `125^costPcs × 36^(costPcs^1.5)` |

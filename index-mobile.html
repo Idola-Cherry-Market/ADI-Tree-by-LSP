@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.58",
+	num: "0.3.59",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.59</h3><br>
+	CtnB4.1 价格按 YG 定为 1e4^costPcs × 64^((costPcs/1.25)^1.5)（最终口径；公式 / 说明页 / 规则文档 / sim 断言同步）。<br>
 	<h3>v0.3.58</h3><br>
 	CtnB4.1 价格按 YG 更正为 1e4^costPcs × 64^(costPcs^1.5)（去掉上一版误加的 /1.5；公式 / 说明页 / 规则文档 / sim 断言同步）。<br>
 	<h3>v0.3.57</h3><br>
@@ -8198,7 +8200,7 @@ function ADI_cbCost(i) {
 		case 1: return new Decimal(100).pow(cp.pow(1.25))
 		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))
 		case 3: return new Decimal(125).pow(cp.pow(1.25))
-		case 4: return new Decimal(1e4).pow(cp).times(new Decimal(64).pow(cp.pow(1.5)))
+		case 4: return new Decimal(1e4).pow(cp).times(new Decimal(64).pow(cp.div(1.25).pow(1.5)))
 		case 5: return new Decimal(125).pow(cp).times(new Decimal(36).pow(cp.pow(1.5)))
 	}
 	return new Decimal("1e999")
@@ -9727,7 +9729,7 @@ function ADI_ui_text_ctn() {
 			"　CtnB1.1 效果：所有CD MultpP +0.25×effPcs^0.5；价格：100^(costPcs^1.25) CP",
 			"　CtnB2.1 效果：ADMult×(lg(20+Continum))^effPcs；价格：10^costPcs × 5^((costPcs/4)²) Continum",
 			"　CtnB3.1 效果：TsMultpP +0.008effPcs；价格：125^(costPcs^1.25) Square",
-			"　CtnB4.1 效果：所有CD倍率=[lg(100+CP)×∏lg(100+resi)]^(0.5effPcs)；价格：1e4^costPcs × 64^(costPcs^1.5) exponent",
+			"　CtnB4.1 效果：所有CD倍率=[lg(100+CP)×∏lg(100+resi)]^(0.5effPcs)；价格：1e4^costPcs × 64^((costPcs/1.25)^1.5) exponent",
 			"　CtnB5.1 效果：IPgain×circle^(0.25×effPcs^0.5)；价格：125^costPcs × 36^(costPcs^1.5) circle",
 			"　CU1.1 CP×(1+0.2×次数)^4（100 CP）；CU1.2 CP×1.2^(ΣCBuyable effPcs + ΣCD effPcs)（1e6 CP）",
 			"　CU2.1 次数×A8D effPcs^0.75（100 Continum）；CU2.2 TB效果2系数+3（1e24 Continum）",
