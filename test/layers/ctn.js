@@ -188,7 +188,7 @@
   var cUpgIds = Object.keys(cUpgrades).map(Number).sort((a, b) => a - b);
   if (cBuyIds.length !== 5) fails.push("CBuyable 应有 5 个，实为 " + cBuyIds.length);
   if (cUpgIds.length !== 10) fails.push("CU 应有 10 个，实为 " + cUpgIds.length);
-  // 价格公式：pcs=0 时首价 = 100^0=1 / 10^0×5^0=1 / 1e5^0=1 / 125^0×16^0=1 / 1e15^0×1000^0=1
+  // 价格公式：pcs=0 时各 CtnB 首价均为 1（底数^0 = 1）
   for (let i = 1; i <= 5; i++) {
     const b = cBuyables[cBuyIds[i - 1]];
     if (b.title !== "CtnB" + i + ".1") fails.push("CtnB" + i + ".1 标题不符");
@@ -247,7 +247,7 @@
   p.ctn.buyables[21] = new Decimal(1); p.ctn.buyables[22] = new Decimal(1);
   p.ctn.buyables[23] = new Decimal(1); p.ctn.buyables[24] = new Decimal(1); p.ctn.buyables[25] = new Decimal(1);
   var cbWant = [new Decimal(100), new Decimal(10).times(new Decimal(5).pow(new Decimal(0.25).pow(2))),
-    new Decimal(125), new Decimal(1e4).times(343), new Decimal(125).times(36)];
+    new Decimal(125), new Decimal(1e4).times(new Decimal(64).pow(new Decimal(1).div(1.5).pow(1.5))), new Decimal(125).times(36)];
   for (let i = 1; i <= 5; i++) {
     if (!sandbox.ADI_cbCost(i).sub(cbWant[i - 1]).abs().div(cbWant[i - 1]).lt(1e-9)) {
       fails.push("CtnB" + i + ".1 二级价格不符：期望 " + cbWant[i - 1].toString() + " 实为 " + sandbox.ADI_cbCost(i).toString());

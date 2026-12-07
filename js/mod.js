@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.56",
+	num: "0.3.57",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.57</h3><br>
+	CtnB4.1 价格改为 1e4^costPcs × 64^((costPcs/1.5)^1.5)（原 343^(costPcs^1.5)；公式 / 说明页 / 规则文档 / sim 二级价格断言同步）。<br>
 	<h3>v0.3.56</h3><br>
 	QQ: 226885014 移到顶端反物质/每秒产量下方（走引擎原生 displayThings，反物质层主页不再重复显示）；IC8B 奖励文案改为「复制品的保留级别提升到无限(I6)」（挑战卡/说明页/规则文档同步，机制不变）。<br>
 	<h3>v0.3.55</h3><br>
