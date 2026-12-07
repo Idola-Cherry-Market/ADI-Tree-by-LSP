@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.57",
+	num: "0.3.58",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.58</h3><br>
+	CtnB4.1 价格按 YG 更正为 1e4^costPcs × 64^(costPcs^1.5)（去掉上一版误加的 /1.5；公式 / 说明页 / 规则文档 / sim 断言同步）。<br>
 	<h3>v0.3.57</h3><br>
 	CtnB4.1 价格改为 1e4^costPcs × 64^((costPcs/1.5)^1.5)（原 343^(costPcs^1.5)；公式 / 说明页 / 规则文档 / sim 二级价格断言同步）。<br>
 	<h3>v0.3.56</h3><br>

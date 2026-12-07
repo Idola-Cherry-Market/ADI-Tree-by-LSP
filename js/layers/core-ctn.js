@@ -293,7 +293,7 @@ function ADI_cbCost(i) {
 		case 1: return new Decimal(100).pow(cp.pow(1.25))
 		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))
 		case 3: return new Decimal(125).pow(cp.pow(1.25))
-		case 4: return new Decimal(1e4).pow(cp).times(new Decimal(64).pow(cp.div(1.5).pow(1.5)))
+		case 4: return new Decimal(1e4).pow(cp).times(new Decimal(64).pow(cp.pow(1.5)))
 		case 5: return new Decimal(125).pow(cp).times(new Decimal(36).pow(cp.pow(1.5)))
 	}
 	return new Decimal("1e999")
