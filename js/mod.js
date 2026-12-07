@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.60",
+	num: "0.3.61",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.61</h3><br>
+	CtnB3.1 效果改为 TsMultpP +0.008×effPcs×(log(Square))^0.25（Square=CD2 资源，log 走项目 log10 口径并受 ER2.3 影响；Square≤1 时因子按 0 处理）。公式 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.60</h3><br>
 	所有 EC 的加成峰值改为「挑战内先达到永恒要求（IP≥1e308）后才开始记录」：ADI_ecTrackPeak() 统一门槛 ADI_ecPeakUnlocked()=ADI_canEternity()（EC1–EC11 全部生效，未达标不写入 peak*）。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.59</h3><br>
