@@ -96,6 +96,7 @@
       sandbox.ADI_baseKeepLevel("ec") !== 7 || sandbox.ADI_baseKeepLevel("dlt") !== 7) {
     fails.push("保留级别应为 ch/ic/cc=6、ER7 / EC7 / Dlt7");
   }
+  var emCtnSnapTimes = p.e.times; p.e.times = new Decimal(0);  // 排除永恒里程碑影响，测基础级别
   var eResetIds = sandbox.ADI_eResetLayers();
   for (const keepId of ["e", "er", "ec", "dlt", "stat", "pu", "ng", "auto"]) {
     if (eResetIds.indexOf(keepId) >= 0) fails.push("E 重置不该清同级的 " + keepId);
@@ -103,6 +104,7 @@
   if (eResetIds.indexOf("a") < 0 || eResetIds.indexOf("ctn") < 0 || eResetIds.indexOf("cc") < 0) {
     fails.push("E 重置应清 a/ctn/cc（保留级别低于 7）");
   }
+  p.e.times = emCtnSnapTimes;
   // YG 2026-12-07 新增级别登记：
   // C/IC 重置级别=无限、保留级别=无限；CC 重置级别=星系、保留级别=无限（ch/ic/cc 保留级别均 6）
   if (sandbox.ADI_baseKeepLevel("ch") !== 6 || sandbox.ADI_baseKeepLevel("ic") !== 6 ||

@@ -75,6 +75,25 @@ addLayer("e", {
 	// 时间维度 TD：每 tick 产出时间碎片，碎片给 Tickspeed 效果 pcs 加成
 	update(diff) { ADI_tdProduce(diff) },
 
+	// 永恒里程碑（YG 2026-12-08）：按当前永恒次数实时判定，NG 清次数后自动回退
+	milestones: {
+		11: {
+			requirementDescription: "永恒次数达到 1",
+			effectDescription: "连续挑战的保留级别提升到 E（永恒重置不清 CC 挑战）",
+			done() { return ADI_eternityTimes().gte(1) },
+		},
+		12: {
+			requirementDescription: "永恒次数达到 2",
+			effectDescription: "挑战的保留级别提升到 E（永恒重置不清 C 挑战）",
+			done() { return ADI_eternityTimes().gte(2) },
+		},
+		13: {
+			requirementDescription: "永恒次数达到 4",
+			effectDescription: "无限挑战的保留级别提升到 E（永恒重置不清 IC 挑战）",
+			done() { return ADI_eternityTimes().gte(4) },
+		},
+	},
+
 	upgrades: ADI_eUpgrades(),
 
 	buyables: Object.assign((function () {
@@ -130,6 +149,7 @@ addLayer("e", {
 				}],
 				"blank",
 				"prestige-button",
+				"milestones",
 				"blank",
 				["row", [1, 2, 3, 4].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
 				["row", [5, 6, 7, 8].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],

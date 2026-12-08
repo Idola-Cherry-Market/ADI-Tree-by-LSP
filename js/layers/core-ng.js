@@ -191,6 +191,10 @@ const ADI_KEEP_BOOSTS = [
 	{ who: "tb", to: "g", when: () => typeof ADI_chDone === "function" && ADI_chDone(12) },
 	// 复制品数量/计时：IC8B 后保留级别从 G(5) 提到 I(6)（无限重置不清）
 	{ who: "rep", to: "i", when: () => typeof ADI_icDone === "function" && ADI_icDone(8) },
+	// 永恒里程碑（YG 2026-12-08）：永恒次数达到门槛后，三类挑战的保留级别从 I(6) 提到 E(7)，E 重置同级不再清
+	{ who: "cc", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(1) },
+	{ who: "ch", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(2) },
+	{ who: "ic", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(4) },
 ]
 
 // 当前保留级别（数字）= 初始值 + 动态提升里的最高值

@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.64",
+	num: "0.3.65",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.65</h3><br>
+	新增三条永恒里程碑（E 主页）：永恒次数 1 → 连续挑战 CC 保留级别提升到 E；2 → 挑战 C 保留级别提升到 E；4 → 无限挑战 IC 保留级别提升到 E。经 ADI_KEEP_BOOSTS 实时判定，E 重置同级不再清对应挑战；NG 清次数后自动回退。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.64</h3><br>
 	CtnB2.1 效果改为 ADMult×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs；CtnB3.1 的 log(Square) 指数 0.25 → 0.5；ER 价格递增项改为 已购ER数×(0.25+0.01×已购ER数)（NG 修正保留）。公式 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.63</h3><br>
@@ -6784,6 +6786,10 @@ const ADI_KEEP_BOOSTS = [
 	{ who: "tb", to: "g", when: () => typeof ADI_chDone === "function" && ADI_chDone(12) },
 	// 复制品数量/计时：IC8B 后保留级别从 G(5) 提到 I(6)（无限重置不清）
 	{ who: "rep", to: "i", when: () => typeof ADI_icDone === "function" && ADI_icDone(8) },
+	// 永恒里程碑（YG 2026-12-08）：永恒次数达到门槛后，三类挑战的保留级别从 I(6) 提到 E(7)，E 重置同级不再清
+	{ who: "cc", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(1) },
+	{ who: "ch", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(2) },
+	{ who: "ic", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(4) },
 ]
 
 // 当前保留级别（数字）= 初始值 + 动态提升里的最高值
@@ -9802,6 +9808,7 @@ function ADI_ui_text_e() {
 			"EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308",
 			"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示",
 			"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)",
+			"永恒里程碑：1 次→连续挑战保留级别提升到 E；2 次→挑战保留级别提升到 E；4 次→无限挑战保留级别提升到 E",
 			"时间碎片：Tickspeed 效果 pcs + 7×(lg(10+碎片))^0.85",
 			"时间维度 TD1–TD8：链式生产 TD8→…→TD1→碎片；价格 = Start×Base^pcs×Scale^((pcs/7)^2) EP（NG2 起 Start/Base 吃 Nerf2.2）",
 			"　TD 倍率 = MultpP^effPcs × EU2.2（指数只算主动购买的有效数，链式产出不进指数；0 个时倍率=1）；产量 = 含链式产出的数量×倍率",
@@ -11348,6 +11355,25 @@ addLayer("e", {
 	// 时间维度 TD：每 tick 产出时间碎片，碎片给 Tickspeed 效果 pcs 加成
 	update(diff) { ADI_tdProduce(diff) },
 
+	// 永恒里程碑（YG 2026-12-08）：按当前永恒次数实时判定，NG 清次数后自动回退
+	milestones: {
+		11: {
+			requirementDescription: "永恒次数达到 1",
+			effectDescription: "连续挑战的保留级别提升到 E（永恒重置不清 CC 挑战）",
+			done() { return ADI_eternityTimes().gte(1) },
+		},
+		12: {
+			requirementDescription: "永恒次数达到 2",
+			effectDescription: "挑战的保留级别提升到 E（永恒重置不清 C 挑战）",
+			done() { return ADI_eternityTimes().gte(2) },
+		},
+		13: {
+			requirementDescription: "永恒次数达到 4",
+			effectDescription: "无限挑战的保留级别提升到 E（永恒重置不清 IC 挑战）",
+			done() { return ADI_eternityTimes().gte(4) },
+		},
+	},
+
 	upgrades: ADI_eUpgrades(),
 
 	buyables: Object.assign((function () {
@@ -11403,6 +11429,7 @@ addLayer("e", {
 				}],
 				"blank",
 				"prestige-button",
+				"milestones",
 				"blank",
 				["row", [1, 2, 3, 4].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
 				["row", [5, 6, 7, 8].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],

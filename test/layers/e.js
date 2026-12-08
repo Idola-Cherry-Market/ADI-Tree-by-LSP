@@ -28,6 +28,34 @@
   if (sandbox.ADI_baseKeepLevel("e") !== 7 || sandbox.ADI_keepLevel("e") !== 7) fails.push("E 保留级别应为 7");
   if (sandbox.ADI_baseKeepLevel("eTimes") !== 7 || sandbox.ADI_baseKeepLevel("ctnTimes") !== 2 ||
       sandbox.ADI_baseKeepLevel("infTimes") !== 6) fails.push("三种次数的保留级别应等于所属层级 2/6/7");
+  // 永恒里程碑（YG 2026-12-08）：永恒次数 1/2/4 分别把 cc/ch/ic 的动态保留级别提到 E(7)
+  {
+    var emSnapTimes = p.e.times;
+    p.e.times = new Decimal(0);
+    if (sandbox.ADI_keepLevel("cc") !== 6 || sandbox.ADI_keepLevel("ch") !== 6 || sandbox.ADI_keepLevel("ic") !== 6)
+      fails.push("永恒次数 0 时三类挑战保留级别应为 I(6)");
+    if (sandbox.layers.e.milestones[11].done() || sandbox.layers.e.milestones[12].done() || sandbox.layers.e.milestones[13].done())
+      fails.push("永恒次数 0 时三个永恒里程碑都不该达成");
+    for (const id of ["cc", "ch", "ic"]) {
+      if (sandbox.ADI_eResetLayers().indexOf(id) < 0) fails.push("E 重置默认应清 " + id);
+    }
+    p.e.times = new Decimal(1);
+    if (sandbox.ADI_keepLevel("cc") !== 7 || sandbox.ADI_keepLevel("ch") !== 6 || sandbox.ADI_keepLevel("ic") !== 6 ||
+        !sandbox.layers.e.milestones[11].done() || sandbox.layers.e.milestones[12].done())
+      fails.push("永恒里程碑1：仅 CC 保留级别应提到 E(7)");
+    if (sandbox.ADI_eResetLayers().indexOf("cc") >= 0) fails.push("里程碑1 后 E 重置不该清 CC");
+    p.e.times = new Decimal(2);
+    if (sandbox.ADI_keepLevel("ch") !== 7 || sandbox.ADI_keepLevel("ic") !== 6 || !sandbox.layers.e.milestones[12].done())
+      fails.push("永恒里程碑2：仅 C 保留级别应提到 E(7)");
+    if (sandbox.ADI_eResetLayers().indexOf("ch") >= 0) fails.push("里程碑2 后 E 重置不该清 C");
+    p.e.times = new Decimal(4);
+    if (sandbox.ADI_keepLevel("ic") !== 7 || !sandbox.layers.e.milestones[13].done())
+      fails.push("永恒里程碑3：IC 保留级别应提到 E(7)");
+    for (const id of ["cc", "ch", "ic"]) {
+      if (sandbox.ADI_eResetLayers().indexOf(id) >= 0) fails.push("三个里程碑都达成后 E 重置不该清 " + id);
+    }
+    p.e.times = emSnapTimes;
+  }
   // EP gain：IP=1e300 → 9^1=9；IP=1e600 → 9^2=81
   p.inf.points = new Decimal("1e300");
   if (!sandbox.ADI_eternityGain().sub(9).abs().lt(1e-9)) fails.push("EP gain(IP=1e300) 应为 9，实为 " + sandbox.ADI_eternityGain().toString());

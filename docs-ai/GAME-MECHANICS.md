@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.64）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.65）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -74,9 +74,9 @@
 - **CP gain**：`CP = (A8DeffPcs^0.5)^(A8DeffPcs^0.5) × CU1.1 × CU1.2 × EU1.1`（CU5.1 后两个 0.5 都 →0.65；EU1.1 = `lg(50+当前EP)^3`）；门槛 `A8DeffPcs>1`（`ADI_effPcs("a",24)`）。CP 由引擎入账保留。
 - **重置级别/保留级别框架**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏 `ng`/`pu`/`auto`(QoL)/`stat` 均为 **99**，不参与层级链。各层级初始保留级别 = 自己的重置级别；保留级别 R 表示不会被重置级别 ≤ R 的重置清除（**同级保留**）。判定 `ADI_isResetBy(id,resetLevel)=resetLevel>ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读 `ADI_baseKeepLevel`/`ADI_keepLevel`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），保留 DB/TB/G；Ctn 自身按框架判定（初始 Ctn(2) 同级不清——CP/CD/res/升级全保留）。CP gain 由引擎 `addPoints` 在 onPrestige 后累加到保留的 CP 上。
-  - **DB/TB/G/I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_iResetContent`）按各自级别（3/4/5/6）判定是否清 Ctn；三类挑战 `ch`/`ic`/`cc` 保留级别均 I(6)，故 I 及以下不清、E(7)/NG 仍清。NG 遍历所有层含 Ctn/CC。
+  - **DB/TB/G/I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_iResetContent`）按各自级别（3/4/5/6）判定是否清 Ctn；三类挑战 `ch`/`ic`/`cc` 基础保留级别均 I(6)，故 I 及以下不清、E(7)/NG 仍清（永恒里程碑达标后各自提升到 E(7)，见 §3.2）。NG 遍历所有层含 Ctn/CC。
   - **挑战直接复用所属级别的重置内容**（YG 2026-12-08）：C/IC 进出走 `ADI_fullReset()` → `ADI_iResetContent(true)`，与无限重置共用同一份 I 级内容（AM 免费标记、Rep 数量/计时、InfPWR、ID 数量、Ctn 全按级别判定；只额外保留 `a.milestones` 防重复弹窗，且不发 IP/无限次数）；CC 进出走 `ADI_ccReset()` → `ADI_gResetContent()`（星系购买同函数，QoL「G 不重置」早退只在购买路径）；EC/Dlt 进出与 ER 重置预设走 `ADI_ecReset()` → `ADI_eResetContent()`（永恒重置同函数，含时间碎片；不发 EP/永恒次数、不结算 DP、不恢复 ER 预设）。
-  - **挑战级别明确**（YG 2026-12-07）：C/IC 重置级别=无限 I(6)、保留级别=I(6)；CC 重置级别=星系 G(5)、保留级别=I(6)。`ch`/`ic`/`cc` 三项 `ADI_baseKeepLevel=6`，sim 已固化断言。
+  - **挑战级别明确**（YG 2026-12-07）：C/IC 重置级别=无限 I(6)、保留级别=I(6)；CC 重置级别=星系 G(5)、保留级别=I(6)。`ch`/`ic`/`cc` 三项 `ADI_baseKeepLevel=6`，sim 已固化断言；永恒里程碑经 `ADI_KEEP_BOOSTS` 分别把 `cc`/`ch`/`ic` 的动态保留级别提到 E(7)。
   - **InfPWR / IDamt**（YG 2026-12-07）：`ADI_RESET_LEVELS` 登记 `infPower:"g"`/`idAmt:"g"`，保留级别 G(5)——星系(G5)同级不清、无限(I6)及以上才清。I 级重置时 `ADI_iResetContent()` 按 `ADI_isResetBy` 判定：清 power 回 0、ID 数量回价格购买数（pcs）。星系重置不碰这两个字段。**进入 C / IC（挑战重置级别 I=6）也重置 InfPWR 与 ID 数量**（共用 `ADI_iResetContent`），CC 进出（G=5）不清。
   - **复制品 Rep**（YG 2026-12-07）：数量/计时保留级别 G(5)，`ADI_KEEP_BOOSTS` 加 `{who:"rep",to:"i",when:IC8B}` → IC8B 后升到 I(6)，无限重置不清数量（IC8B 前清）。升级等级 `repBuyables` 保留级别恒 I(6)（无限重置同级不清、始终保留），只有 E/NG 清。
   - **引擎原生链不生效**：所有玩法层设 `resetsNothing:true`（或 `type:"none"`），引擎 `doReset` 在 `addPoints` 后提前 return，原生收尾链不走；范围全靠各层 `onPrestige` 手写。原生 `rowReset` 判定是严格 `>`（同级不清），与 `ADI_isResetBy` 一致；`row:"side"` 层在原生链里因 `isNaN("side")` 不被清。
@@ -117,7 +117,7 @@
 
 ## 3.1.1 连续挑战 CC1–CC5
 
-- **框架**：`cc` 层（`type:"none"`、NG2 显示、Ctn 右侧）含 5 个挑战，id `11/12/13/21/22`，目标 A8D 数量 `2/8/15/70/500`（`ADI_ccGoal(n)`，`canComplete()` 读 `ADI_dimAmt(8)`）。保留级别 `ch/ic/cc=6`（=I 层），进出走 `ADI_ccReset()` → `ADI_gResetContent()` = G(5) 级（DB/TB 按级别清、G 保留，Ctn/InfPWR/Rep 同级不清）。挑战中进行无限重置不获得 IP（`ADI_inAnyChallenge()` 含 CC）。
+- **框架**：`cc` 层（`type:"none"`、NG2 显示、Ctn 右侧）含 5 个挑战，id `11/12/13/21/22`，目标 A8D 数量 `2/8/15/70/500`（`ADI_ccGoal(n)`，`canComplete()` 读 `ADI_dimAmt(8)`）。基础保留级别 `ch/ic/cc=6`（=I 层；永恒里程碑可提到 E(7)），进出走 `ADI_ccReset()` → `ADI_gResetContent()` = G(5) 级（DB/TB 按级别清、G 保留，Ctn/InfPWR/Rep 同级不清）。挑战中进行无限重置不获得 IP（`ADI_inAnyChallenge()` 含 CC）。
 - **完成计数**：每个完成的 CC 视为 1 个普通挑战完成数，计入 `ADI_normalDone()`（C1B 的 `Startcost÷4^完成数`、IU2.2 的 `2^完成数`）；普通挑战页显示改为 `已完成 N/18（普通13+CC5）`。
 - **CC1**：挑战中 A1D–A8D 的**效果购买数 ^0.6**（`ADI_effPcs()` 乘方步，Nerf2.1 之后）；价格扣费走原口径，不消耗前一种维度。奖励：解锁 AD/Ts 的 Continuum 开关；AD 按前一种维度数量获得额外 effPcs，用同一价格曲线反解、此方式 `costPcs×5`（`ADI_cc1PrevDimPcs()`）。曲线拟合按 tick 缓存（`ADI_CURVE_CACHE`，`updateTemp()` 每帧清空）。
 - **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：QoL 开关「DB 不重置」（完成后永久解锁，`ADI_doDBReset()` 早退）；每个 DB 基础倍率 +1（3→4）。DB 价格不受影响。
@@ -127,12 +127,18 @@
 
 ## 3.2 永恒 `e`
 
-- **重置级别/保留级别**：`E=7`，高于 `I=6`。E 重置按 `ADI_isResetBy(id,7)` 清保留级别 <7 的层（a/ctn/cc/inf/rep/ic/ch），保留侧栏 `stat`/`pu`/`ng`/`auto`、`e` 自身与同级支线 `er`/`ec`/`dlt`（NG 点不清）。
+- **重置级别/保留级别**：`E=7`，高于 `I=6`。E 重置按 `ADI_isResetBy(id,7)` 清保留级别 <7 的层（默认 a/ctn/cc/inf/rep/ic/ch），保留侧栏 `stat`/`pu`/`ng`/`auto`、`e` 自身与同级支线 `er`/`ec`/`dlt`（NG 点不清）。永恒里程碑达标后 `cc`/`ch`/`ic` 的保留级别提到 E(7)，E 重置同级不清这三类挑战。
 - **树链**：`…→I→E`（`inf.branches` 加 `"e"`）；E 在 `displayRow 3`/position 0，是层级链顶；`e.branches=["er","ec","dlt"]`（纯视觉）。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
 - **E 右侧三层**：`displayRow 3` 的 position 1/2/3 依次 `er`(ER)/`ec`(EC)/`dlt`(Dlt)，均 `type:"none"`、NG2 显示；ER 已实装 6×6 研究表与 4 种 ET 购买项，EC 已实装 11 张挑战卡（内容见 §7），Dlt 已实装挑战式开关与指数削弱（见 §7.2）。
 - **资源**：EP `player.e.points`；时间碎片 TS `player.e.shards`；永恒定理 ET `player.er.points`（ER 主页 4 种购买项获得）。
 - **EP gain** = `9^(lg(IP)/300) × EU1.2(1+永恒次数)^2 × EB1.1(3^(effPcs^0.9))`；门槛 `IP≥1e308`。实现在 `core-eternity.js`/`row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
+- **永恒里程碑**（e 层 `milestones` 11/12/13，YG 2026-12-08）：按当前永恒次数实时判定（NG 清次数后自动回退），经 `ADI_KEEP_BOOSTS` 改变动态保留级别：
+  | 里程碑 | 要求 | 内容 |
+  |---|---|---|
+  | 1 | 永恒次数 ≥1 | 连续挑战 `cc` 保留级别提升到 E(7) |
+  | 2 | 永恒次数 ≥2 | 挑战 `ch` 保留级别提升到 E(7) |
+  | 3 | 永恒次数 ≥4 | 无限挑战 `ic` 保留级别提升到 E(7) |
 - **时间维度 TD1–TD8**（E 主页，8 个 buyable id 11–14/21–24，2 行×4 列文本仿 AD）：**链式生产** `TD8→…→TD1→时间碎片`。价格 = `Start×Base^costPcs×Scale^((costPcs/7)^2)` **EP**（NG2 起 Start/Base 吃 Nerf2.2）；倍率 = `MultpP^effPcs × EU2.2`（指数只取主动购买的有效购买数 `ADI_effPcs("e",buyableId)`，**不含链式产出 tdProdAmt**；effPcs=0 时 `MultpP^0=1`，EU2.2 未买中性值 1 → 倍率 1；YG 2026-12-07）；产量 = `ADI_tdAmt(i)`（数量含链式产出）×倍率。
 
   | 维度 | Start | Base | Scale | MultpP |
@@ -265,7 +271,7 @@
   - **生命周期**：切场景时 `ADI_erPresetSync()`（ER 层每 tick 调）先存旧场景快照、再载新场景预设（新场景首次为空）；买 ER 时 `ADI_erBuyResearch()` 调 `ADI_erPresetSave()` 即写入当前场景；**只有玩家点重置才清空**该场景预设——引擎的 E / EC / Dlt 自动重置不改预设。首次 sync（含老存档迁移）把当前 ER 状态作为当前场景基线、不清空。NG 会随 `player.er` 一起全清。
   - **加载时 ET 不足**（YG 2026-12-07）：`ADI_erPresetApply()` 不再直接恢复清单+花费，而是清空当前 ER 后按**节点标价（不含递增项，`ADI_erNodeBase`）从便宜到贵**依次购买；实际扣费仍用 `ADI_erNodeCost()`（标价+随已购数增长的递增项），ET 不够的跳过。因此恢复后 `spent` 可能 ≠ 预设记录的 `spent`（递增项随当前已购数变化）。
   - **E 重置不清 ER**（YG 2026-12-07）：`ADI_onEternityPrestige()` 在重置链后把 ER 恢复到 **none 基础预设**（走 `ADI_erPresetApply()`），并设 `skipPresetSaveOnce` 防止下一 tick 把恢复的 none ER 误写进当前场景预设；其他场景预设不变。时间碎片 `player.e.shards` 在 E 级重置内容 `ADI_eResetContent()` 里清零，永恒 / EC / Dlt / 本按钮都清。
-  - **重置按钮**（ER 主页 clickable id=11，「重置永恒研究」）：`ADI_erResetPreset()` 清空当前场景 ER + ET 花费（`player.er.points=0`，即返还 ET）、清空该场景预设，并执行一次 **E 级重置链**（`ADI_ecReset()` → `ADI_eResetContent()`：清 I 及以下 a/ctn/cc/inf/rep/ic/ch 与时间碎片），但**不给 EP、不涨永恒次数、不结算 Dlt DP、不恢复 ER 预设**；其他场景预设不受影响。
+  - **重置按钮**（ER 主页 clickable id=11，「重置永恒研究」）：`ADI_erResetPreset()` 清空当前场景 ER + ET 花费（`player.er.points=0`，即返还 ET）、清空该场景预设，并执行一次 **E 级重置链**（`ADI_ecReset()` → `ADI_eResetContent()`：清 I 及以下 a/ctn/cc/inf/rep/ic/ch 与时间碎片；永恒里程碑达标后 `cc/ch/ic` 按 E 级保留），但**不给 EP、不涨永恒次数、不结算 Dlt DP、不恢复 ER 预设**；其他场景预设不受影响。
 - **永恒升级 EU**（E 主页，单位 EP）：EU1.1 `CD/ID/CP/IP 倍率 ×lg(50+当前EP)^3`（1）；EU1.2 `EPgain×(1+永恒次数)^2`（8）；EU1.3 `A8D effPcs += 3×按当前 IP 用原 A8D 价格公式反解的购买数`（1e14）；EU2.1 `永恒次数获取×lg(100+无限次数)`（32768）；EU2.2 `TD倍率×游玩时间(h)×永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
 - **永恒购买项 EB**（E 主页花 EP，效果用 effPcs、价格用 costPcs）：EB1.1 `EPgain×3^(effPcs^0.9)`，价格 `32^costPcs`；EB1.2 `IPB1.3底数+0.05×effPcs^0.5`，价格 `10^(costPcs²)`；EB1.3 `Time Shards 效果系数×(1+0.05×effPcs)`，价格 `10^(3×costPcs+2^(costPcs/10))`。
 
@@ -359,7 +365,7 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 `ec` 层（`type:"none"`、NG2 显示）含 11 张挑战卡，id `11/12/13/21/22/23/31/32/33/41/42`（`ADI_EC_IDS`），判定 `ADI_ec(n)`/`ADI_ecDone(n)`（inChallenge/hasChallenge("ec")）。**编号绑定 ER 表1 内容、不随表2 转置改变**：AM=EC1、DS=EC2、Ctn=EC3、DB=EC4、Inf=EC5、TB=EC6、E=EC7、G=EC8、直接列=EC9、Rep=EC10、直接行=EC11。EC12/EC13 已按 YG 要求删除（2026-12-07）。
 
 - **目标**：暂用 1.79e308 反物质（`ADI_ecGoal()` = `ADI_CH_GOAL`，YG 未给 EC 专属目标）。
-- **保留/重置**：EC 保留级别 = E(7)，与永恒层级相同——E 重置同级保留，只有 NG(99) 清；进出挑战走 `ADI_ecReset()` → `ADI_eResetContent()`（与永恒重置同一份 E 级内容），按 E 级清 I 及以下（`a/ctn/cc/inf/rep/ic/ch`）与时间碎片，保留 `e/er/ec/dlt` 与侧栏；不发 EP / 永恒次数、不结算 DP、不恢复 ER 预设。
+- **保留/重置**：EC 保留级别 = E(7)，与永恒层级相同——E 重置同级保留，只有 NG(99) 清；进出挑战走 `ADI_ecReset()` → `ADI_eResetContent()`（与永恒重置同一份 E 级内容），按 E 级清 I 及以下（默认 `a/ctn/cc/inf/rep/ic/ch`；永恒里程碑达标后 `cc/ch/ic` 按 E 级保留）与时间碎片，保留 `e/er/ec/dlt` 与侧栏；不发 EP / 永恒次数、不结算 DP、不恢复 ER 预设。
 - **峰值追踪**（均存 `player.ec`，只在对应挑战进行中每 tick 由 `ADI_ecTrackPeak()` 取最大值；**YG 2026-12-08：所有 EC 都必须在挑战内先达到永恒要求 IP ≥ 1e308（`ADI_canEternity()` / `ADI_ecPeakUnlocked()`）后才开始记录**，未达标时整段追踪早退；保留级别 = E，E 重置不清、NG 清）。**口径（YG 2026-12-07）：峰值一律取「历史最高」——进出挑战、重开一轮都不清零**，所以第二次进同一张 EC 会直接兑现上一轮的成绩；玩家可见的当前峰值列在 EC 说明页。字段：`peakA1D`（初值 1，EC1 用 A1D 倍率）、`peakA8D`（初值 0，EC2 用 A8D 数量）、`peakCP`（初值 0，EC3 用连续点）、`peakDbPcs`/`peakTbPcs`/`peakGPcs`（初值 0，EC4/6/8 用主动购买 DB/TB/G 数）、`peakIP`（初值 0，EC5 用 IP）、`peakTsMult`（初值 1，EC7 用 Tickspeed 最终倍率 `ADI_tsMult()`）、`peakEffPcs`/`peakRepEff`/`peakDimMult`（空对象，EC9/10/11 用「每维各自」峰值，key = `layer_id`，如 `a_11`/`rep_11`）。
 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
@@ -382,7 +388,7 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 
 ### 7.2 时间膨胀 Dlt
 
-`dlt` 层（`type:"none"`、NG2 显示）为**挑战式开关**：单张挑战卡 id=11，点卡片进入/退出，`ADI_inDlt()` = `inChallenge("dlt",11)`。进入/退出都走 `ADI_ecReset()` → `ADI_eResetContent()`（与 EC / 永恒同一份 E 级内容：清 I 及以下与时间碎片，不发 EP/永恒次数），再单独清本轮 dt；保留级别 = E(7)，只有 NG 清。
+`dlt` 层（`type:"none"`、NG2 显示）为**挑战式开关**：单张挑战卡 id=11，点卡片进入/退出，`ADI_inDlt()` = `inChallenge("dlt",11)`。进入/退出都走 `ADI_ecReset()` → `ADI_eResetContent()`（与 EC / 永恒同一份 E 级内容：清 I 及以下与时间碎片，不发 EP/永恒次数；永恒里程碑达标后 `cc/ch/ic` 按 E 级保留），再单独清本轮 dt；保留级别 = E(7)，只有 NG 清。
 
 - **指数削弱**（YG 2026-12-07）：膨胀中，所有维度倍率（A1D–A8D、ID1–ID8、TD1–TD8、CD1–CD4、A0D）、Tickspeed（`ADI_tsMult()`）、IP gain（`ADI_infIPGain()`）、CP gain（`ADI_ctnGain()`）、EP gain（`ADI_eternityGain()`）统一由 `10^x` 变 `10^(x^0.8)`，即 `v → 10^((lg v)^0.8)`（`ADI_dltExp()`，接在各统一出口；v≤1 时原样，因 lg(1)=0→10^0=1）。退出 Dlt 即恢复。
 - **DP**（膨胀点数）：`DP = 5^((lg EPgain)/20)`，`log` 按项目惯例取 log10。**不累积**——在 Dlt 内的永恒重置时由 `ADI_dltSettle()` 基于当次（削弱后）EPgain 覆盖写 `player.dlt.dp`（不 +=；`player.dlt.points` 自 2026-12-07 起改存 dt）；退出 Dlt 后 DP 保留。EPgain≤1 时 lg≤0 → DP<1，按公式字面不设保底。
