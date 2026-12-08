@@ -264,11 +264,16 @@
     const cb11Want = new Decimal(0.25).times(sandbox.ADI_cbEffPcs(1).pow(0.5));
     if (!sandbox.ADI_cb11MultpPAdd().sub(cb11Want).abs().div(cb11Want).lt(1e-9)) fails.push("CtnB1.1 应为 0.25×effPcs^0.5");
   }
-  if (!sandbox.ADI_cb21AdMult().gt(1)) fails.push("CtnB2.1 效果应 >1");
   {
-    const want31 = new Decimal(0.008).times(sandbox.ADI_cbEffPcs(3)).times(sandbox.ADI_cLog10(sandbox.ADI_cdRes(2)).pow(0.25));
+    const amFactor = new Decimal(p.points).add(20).log10().pow(0.5);
+    const cb21Want = amFactor.times(sandbox.ADI_cLog10(sandbox.ADI_cResBonus(1).add(20))).pow(sandbox.ADI_cbEffPcs(2));
+    if (!sandbox.ADI_cb21AdMult().sub(cb21Want).abs().div(cb21Want.max(1)).lt(1e-9))
+      fails.push("CtnB2.1 应为 (log10(20+AM)^0.5 × lg(20+Continum))^effPcs");
+  }
+  {
+    const want31 = new Decimal(0.008).times(sandbox.ADI_cbEffPcs(3)).times(sandbox.ADI_cLog10(sandbox.ADI_cdRes(2)).pow(0.5));
     if (!sandbox.ADI_cb31TsMultpPAdd().sub(want31).abs().div(want31.max(1)).lt(1e-9))
-      fails.push("CtnB3.1 效果应为 0.008×effPcs×(log(Square))^0.25");
+      fails.push("CtnB3.1 效果应为 0.008×effPcs×(log(Square))^0.5");
     const res2Snap = p.ctn.res2;   // Square = CD2 资源 = res2
     p.ctn.res2 = new Decimal(0);
     if (!sandbox.ADI_cb31TsMultpPAdd().eq(0)) fails.push("CtnB3.1：Square≤1 时 log 因子应为 0");

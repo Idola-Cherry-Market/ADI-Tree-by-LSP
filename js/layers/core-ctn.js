@@ -273,13 +273,18 @@ function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new 
 // 5 个 CBuyable 的效果量（乘除段接入各既有公式）
 // CtnB1.1：所有 CD 的 MultpP + 0.25×effPcs^0.5
 function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1).pow(0.5)) }
-// CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
-function ADI_cb21AdMult() { return ADI_cLog10(ADI_cResBonus(1).add(20)).pow(ADI_cbEffPcs(2)) }
-// CtnB3.1：Tickspeed MultpP + 0.008×effPcs×(log(Square))^0.25
+// CtnB2.1：ADMult ×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs
+// AM 因子按字面用普通 log10；Continum 仍走 ADI_cLog10（受 ER2.3 ×1.5）。
+function ADI_cb21AdMult() {
+	const am = (player && player.points) ? new Decimal(player.points) : new Decimal(0)
+	const base = am.add(20).log10().pow(0.5).times(ADI_cLog10(ADI_cResBonus(1).add(20)))
+	return base.pow(ADI_cbEffPcs(2))
+}
+// CtnB3.1：Tickspeed MultpP + 0.008×effPcs×(log(Square))^0.5
 // log = ADI_cLog10（log10，受 ER2.3 ×1.5）；Square = CD2 资源 res3，≤1 时按 log(1)=0 → 因子 0，避免负数/负无穷。
 function ADI_cb31TsMultpPAdd() {
 	const square = ADI_cResBonus(2).max(1)
-	return new Decimal(0.008).times(ADI_cbEffPcs(3)).times(ADI_cLog10(square).pow(0.25))
+	return new Decimal(0.008).times(ADI_cbEffPcs(3)).times(ADI_cLog10(square).pow(0.5))
 }
 // CtnB4.1：所有 CD 产物的 lg(100+res) 再连乘 lg(100+CP)，整体 ^(0.5×effPcs)
 function ADI_cb41CdMult() {

@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.63",
+	num: "0.3.64",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.64</h3><br>
+	CtnB2.1 效果改为 ADMult×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs；CtnB3.1 的 log(Square) 指数 0.25 → 0.5；ER 价格递增项改为 已购ER数×(0.25+0.01×已购ER数)（NG 修正保留）。公式 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.63</h3><br>
 	ET 四种购买价格改为 AM 1e((16000+1000×costPcs)×costPcs)、IP 1e((60+3×costPcs)×costPcs)、CP 1e((25+costPcs)×costPcs)、EP (3+0.25×costPcs)^(costPcs^1.25)。公式 / 说明页 / 规则文档 / sim 二级价格断言同步。<br>
 	<h3>v0.3.62</h3><br>

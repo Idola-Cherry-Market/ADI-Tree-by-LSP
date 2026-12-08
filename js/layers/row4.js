@@ -183,12 +183,12 @@ function ADI_erEffCount() {
 	for (const id of [11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 26, 31, 32, 33, 34, 35, 36, 41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 56]) n = n.add(ADI_erEffPcs(2, id))
 	return n
 }
-// ER 递增项 = 已购ER数×(0.5 + 0.02×已购ER数)，购买时单独从 ET 扣（YG 2026-12-05）
+// ER 递增项 = 已购ER数×(0.25 + 0.01×已购ER数)，购买时单独从 ET 扣（YG 2026-12-08）
 function ADI_erExtraCost() {
 	// 涨价用的 ER 购买数量再乘 (1 + 0.025×NG点)（YG 2026-12-06）
 	const n = new Decimal(ADI_erBoughtCount())
 		.times(new Decimal(1).add(new Decimal(0.025).times(ADI_ngPoints())))
-	return n.times(new Decimal(0.5).add(n.times(0.02)))
+	return n.times(new Decimal(0.25).add(n.times(0.01)))
 }
 // 节点标价 = 基础价（不再含递增项）；总扣费 = 标价 + 递增项
 function ADI_erCost(base) { return new Decimal(base) }

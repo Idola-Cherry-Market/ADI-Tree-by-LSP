@@ -128,12 +128,12 @@
       if (!sandbox.ADI_erExtraCost().eq(0)) fails.push("ER0 已购数=0 时递增项应为 0");
       p.ert1.upgrades = [11];
       if (!sandbox.ADI_erCost(1).eq(1)) fails.push("ER 标价应恒等于基础价（递增项单独扣）");
-      if (!sandbox.ADI_erExtraCost().eq(new Decimal(0.52))) fails.push("ER1 已购数=1 递增项应为 0.52");
+      if (!sandbox.ADI_erExtraCost().eq(new Decimal(0.26))) fails.push("ER1 已购数=1 递增项应为 0.26");
       {
         const snapNG2 = p.ng && p.ng.points;
         if (p.ng) p.ng.points = new Decimal(4);
-        // n' = 1×(1+0.025×4)=1.1 → 1.1×(0.5+0.022)=0.5742
-        if (!sandbox.ADI_erExtraCost().eq(new Decimal(1.1).times(new Decimal(0.5).add(new Decimal(1.1).times(0.02))))) fails.push("ER 递增项应乘 (1+0.025×NG点)");
+        // n' = 1×(1+0.025×4)=1.1 → 1.1×(0.25+0.011)=0.2871
+        if (!sandbox.ADI_erExtraCost().eq(new Decimal(1.1).times(new Decimal(0.25).add(new Decimal(1.1).times(0.01))))) fails.push("ER 递增项应乘 (1+0.025×NG点)");
         if (p.ng) p.ng.points = snapNG2;
       }
       p.ert1.upgrades = [];

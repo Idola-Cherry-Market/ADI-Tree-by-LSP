@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.63）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.64）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -89,10 +89,10 @@
   | CtnB1.1 | 所有 CD 的 MultpP `+0.25×effPcs^0.5` | `100^(costPcs^1.25)` |
   | CU1.1 | 连续点获取 `×(1+0.2×连续次数)^4` | 100 CP |
   | CU1.2 | 连续点获取 `×1.2^(5个CBuyable的effPcs总和+4个CD的effPcs总和)` | 1e6 CP |
-  | CtnB2.1 | ADMult `×(lg(20+Continum))^effPcs` | `10^costPcs × 5^((costPcs/4)²)` |
+  | CtnB2.1 | ADMult `×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs`（AM 因子用普通 log10，Continuum 走 `ADI_cLog10`） | `10^costPcs × 5^((costPcs/4)²)` |
   | CU2.1 | 连续次数获取 `×A8DeffPcs^0.75` | 100 Continum |
   | CU2.2 | TB 第二效果系数 `+3` | 1e24 Continum |
-  | CtnB3.1 | Tickspeed MultpP `+0.008×effPcs×(log(Square))^0.25`（log = `ADI_cLog10` 即 log10、受 ER2.3 ×1.5；Square = CD2 资源 `res3`，≤1 时按 `log(1)=0` → 因子 0） | `125^(costPcs^1.25)` |
+  | CtnB3.1 | Tickspeed MultpP `+0.008×effPcs×(log(Square))^0.5`（log = `ADI_cLog10` 即 log10、受 ER2.3 ×1.5；Square = CD2 资源 `res3`，≤1 时按 `log(1)=0` → 因子 0） | `125^(costPcs^1.25)` |
   | CU3.1 | Tickspeed Basecost `÷9` | 141 Square |
   | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.02×星系)` | 1.414e21 Square |
   | CtnB4.1 | 所有 CD 倍率 `=[lg(100+CP)×∏lg(100+resᵢ)]^(0.5×effPcs)`（与 5.1 交换） | `1e4^costPcs × 64^((costPcs/1.25)^1.5)` |
@@ -102,7 +102,7 @@
   | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.65`（底数与指数都加） | 314 circle |
   | CU5.2 | 星系第二效果底数 `+0.005` | 3.14e31 circle |
 
-  `effPcs` 未买 CBuyable 时中性（CtnB1.1 加值 0、CtnB2.1/5.1 倍率 1）；CU5.1 改在 CP gain 的 `a8^0.5→a8^0.65`；CtnB2.1 的 `lg` = log10。
+  `effPcs` 未买 CBuyable 时中性（CtnB1.1 加值 0、CtnB2.1/5.1 倍率 1）；CU5.1 改在 CP gain 的 `a8^0.5→a8^0.65`；CtnB2.1 底数里的 `log10(20+当前AM)` 是普通 log10，`lg(20+Continum)` 走 `ADI_cLog10`。
 - **4 个连续维度 CD1–CD4**（互相独立、不链式、不参与 CP gain，都花 CP 买）：
 
 | 编号 | 名称 | 产出资源 | MultpP | Startcost | Basecost | Basescale |
@@ -152,7 +152,7 @@
   - 表2（`ert2`，5 行×6 列）：行 = 直接/AM/Ctn/Inf/E，列 = 直接/DS/DB/TB/G/Rep，30 节点（id 11..16 / … / 51..56）。
   - **四边标注**（YG 2026-12-05）：左=行内容、上=列内容、右=行挑战名、下=列挑战名；表2 同格式。
   - **EC 编号绑定内容、不随表2 转置改变**（以表1 为基准）：先忽略「直接」行/列，第 n 列 = `2n-1`、第 n 行 = `2n`，最后直接列 = EC9、直接行 = EC11。即 `AM=EC1, DS=EC2, Ctn=EC3, DB=EC4, Inf=EC5, TB=EC6, E=EC7, G=EC8, 直接列=EC9, Rep=EC10, 直接行=EC11`。
-  - **价格**（表1 第1行起）：`基础价 + 已购ER数 × (0.5 + 0.02 × 已购ER数)`，花 ET；已购ER数 = 表1+表2 合计（`ADI_erBoughtCount()`）。购买走 `pay` 钩子从 `player.er.points` 扣，价格同源显示。
+  - **价格**（表1 第1行起）：`基础价 + 已购ER数 × (0.25 + 0.01 × 已购ER数)`，花 ET；已购ER数 = 表1+表2 合计（`ADI_erBoughtCount()`）。购买走 `pay` 钩子从 `player.er.points` 扣，价格同源显示。
   - **表1 第1行（直接行，已实装）**：
     | 节点 | 效果 | 基础价 |
     |---|---|---:|
@@ -257,7 +257,7 @@
     | 4.1 (41) | IDMultpP ×10 | 10 |
     | 5.1 (51) | EPgain ×(3+ER有效数量)^2 | 18 |
   - **ET / ER 数量口径（YG 2026-12-06）**：ET 总量 = 4 个 ET Buyable 的有效数量之和（实时导出）；`player.er.points` 记作**已花费 ET**，可用 ET = 总量 − 已花费；买 ET Buyable 不再给 points +1。**涨价公式**用 ER 的**购买数量**（`ADI_erBoughtCount()`），**效果公式中的 ER 数量**用 ER 的**有效数量**（`ADI_erEffCount()`，已购一个记 1）。
-  - **涨价 NG 修正（YG 2026-12-06）**：涨价公式里的 ER 购买数量先乘 `(1 + 0.025×NG点)`，再代入 `n×(0.5+0.02n)`。主页与两张研究表上方显示「你当前拥有 x 个 ET」（可用 ET）。
+  - **涨价 NG 修正（YG 2026-12-06）**：涨价公式里的 ER 购买数量先乘 `(1 + 0.025×NG点)`，再代入 `n×(0.25+0.01n)`。主页与两张研究表上方显示「你当前拥有 x 个 ET」（可用 ET）。
   - **按钮显示**（YG 2026-12-05）：每个已实装研究的按钮上同步显示效果文本与购买价格（标价 + 递增 ET）。
   - 其余 49 节点价格与效果待 YG 下一批，仍 `canAfford:false` 不可购买。
 - **ET 购买项**：ER 主页上方 4 buyable，各消耗 AM/IP/CP/EP 买 1 ET；价格用 `costPcs`：AM `1e((16000+1000×costPcs)×costPcs)`、IP `1e((60+3×costPcs)×costPcs)`、CP `1e((25+costPcs)×costPcs)`、EP `(3+0.25×costPcs)^(costPcs^1.25)`。主页有纵横滚动条，手机端可拖动。
