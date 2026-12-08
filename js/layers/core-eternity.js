@@ -132,7 +132,7 @@ function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdPro
 // TD 倍率 = MultpP^effPcs × EU2.2 / 产量 = 数量 × 倍率（YG 2026-12-07：数量 0 时倍率=1）
 // 指数只取主动购买的有效购买数 effPcs，不含链式产出 tdProdAmt（与 TD 数量口径分开）
 function ADI_tdMult(i) {
-	if (typeof ADI_ec === "function" && ADI_ec(9) && i >= 6) return new Decimal(1)   // EC9C：T6D–T8D 倍率=1
+	if (typeof ADI_ec === "function" && ADI_ec(9) && i >= 6) return new Decimal(0)   // EC9C：T6D–T8D 倍率=0
 	let v = ADI_TD_INFO[i - 1].multpP.pow(ADI_effPcs("e", ADI_tdBuyableId(i))).times(ADI_euEffect(22))   // MultpP^effPcs × EU2.2（effPcs=0 时 ^0=1）
 	if (ADI_erHas(1, 25) && i <= 3) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.01)))   // ER2.5（DS→E）：DSMult^0.01 对 T1D–T3D；EC2C 乘→除、^x→^(1/x)
 	if (typeof ADI_ec === "function" && ADI_ec(7)) v = v.pow(0.1)   // EC7C：TDMult ^0.1

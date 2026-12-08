@@ -188,11 +188,11 @@ const ADI_EC_INFO = {
 	11: { name: "EC1", desc: "AD 与 Tickspeed 倍率底数被削弱", reward: "根据挑战内最高 A1D 倍率提升 AD 倍率底数" },
 	12: { name: "EC2", desc: "强制献祭并反转 DSMult 相关效果", reward: "根据挑战内最高 A8D 数量提升 DSMult 指数" },
 	13: { name: "EC3", desc: "连续层资源的加成计算被削弱", reward: "根据挑战内最高连续点提升连续维度倍率" },
-	21: { name: "EC4", desc: "DB 规模与价格被提高", reward: "根据挑战内最高 DB 购买数提升 DB 效果数量" },
+	21: { name: "EC4", desc: "DB 规模与价格被提高", reward: "根据挑战内最高 DB 有效购买数提升 DB 效果数量" },
 	22: { name: "EC5", desc: "ID / IPB 效果被削弱", reward: "根据挑战内最高 IP 提升 ID / IPB 效果数量" },
-	23: { name: "EC6", desc: "TB 规模与价格被提高", reward: "根据挑战内最高 TB 购买数提升 TB 效果数量" },
+	23: { name: "EC6", desc: "TB 规模与价格被提高", reward: "根据挑战内最高 TB 有效购买数提升 TB 效果数量" },
 	31: { name: "EC7", desc: "TD 倍率被削弱", reward: "根据挑战内最高 Tickspeed 提升 TD 倍率" },
-	32: { name: "EC8", desc: "星系规模与价格被提高", reward: "根据挑战内最高星系购买数提升星系效果数量" },
+	32: { name: "EC8", desc: "星系规模与价格被提高", reward: "根据挑战内最高星系有效购买数提升星系效果数量" },
 	33: { name: "EC9", desc: "高维 AD / ID / TD 倍率失效", reward: "按各维保留挑战内最高效果数量" },
 	41: { name: "EC10", desc: "RepU 价格提高，复制速度 / 能力被削弱", reward: "按各维保留挑战内最高效果数量" },
 	42: { name: "EC11", desc: "所有维度倍率被削弱", reward: "按各维保留挑战内最高倍率" },
@@ -255,15 +255,15 @@ function ADI_ecTrackPeak() {
 		if (!player.ec.peakCP || cur.gt(player.ec.peakCP)) player.ec.peakCP = cur
 	}
 	if (ADI_ec(4)) {
-		const cur = ADI_pcs("a", ADI_DB_BUYABLE_ID)
+		const cur = ADI_effPcs("a", ADI_DB_BUYABLE_ID)
 		if (!player.ec.peakDbPcs || cur.gt(player.ec.peakDbPcs)) player.ec.peakDbPcs = cur
 	}
 	if (ADI_ec(6)) {
-		const cur = ADI_pcs("a", ADI_TB_BUYABLE_ID)
+		const cur = ADI_effPcs("a", ADI_TB_BUYABLE_ID)
 		if (!player.ec.peakTbPcs || cur.gt(player.ec.peakTbPcs)) player.ec.peakTbPcs = cur
 	}
 	if (ADI_ec(8)) {
-		const cur = ADI_pcs("a", ADI_G_BUYABLE_ID)
+		const cur = ADI_effPcs("a", ADI_G_BUYABLE_ID)
 		if (!player.ec.peakGPcs || cur.gt(player.ec.peakGPcs)) player.ec.peakGPcs = cur
 	}
 	if (ADI_ec(5)) {
@@ -291,11 +291,11 @@ function ADI_ecTrackPeak() {
 }
 function ADI_ec1Peak() { return (player.ec && player.ec.peakA1D) ? new Decimal(player.ec.peakA1D) : new Decimal(1) }
 function ADI_ec2Peak() { return (player.ec && player.ec.peakA8D) ? new Decimal(player.ec.peakA8D) : new Decimal(0) }
-// EC1B 完成奖励：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.2
+// EC1B 完成奖励：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.25
 // 乘在 MultpP 底数上（与 EC1C 同位置），随后进 ADI_dimMultBase 的 ^effPcs；A0D 无 MultpP，不参与。
 function ADI_ec1Reward() {
 	if (!ADI_ecDone(1)) return new Decimal(1)
-	return ADI_ec1Peak().log10().pow(0.2)
+	return ADI_ec1Peak().log10().pow(0.25)
 }
 // EC2 活跃标记：EC2C 的所有 DSMult 反转 + 强制献祭都走这里
 function ADI_ec2Active() { return ADI_ec(2) }
@@ -304,11 +304,11 @@ function ADI_ec2ForceSacrifice() {
 	if (!ADI_ec2Active()) return
 	if (typeof ADI_canSacrifice === "function" && ADI_canSacrifice()) ADI_doSacrifice()
 }
-// EC2B 完成奖励：DSMult^(1 + 0.003×挑战内最高A8D数量^0.5)
+// EC2B 完成奖励：DSMult^(1 + 0.01×挑战内最高A8D数量^0.5)
 // 乘在 DSMult 的最终出口 ADI_dsMult()（所有用到 DSMult 的效果都会吃到）。
 function ADI_ec2RewardExp() {
 	if (!ADI_ecDone(2)) return new Decimal(1)
-	return new Decimal(1).add(new Decimal(0.003).times(ADI_ec2Peak().pow(0.5)))
+	return new Decimal(1).add(new Decimal(0.01).times(ADI_ec2Peak().pow(0.5)))
 }
 // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
 function ADI_ec3Reward() {
@@ -316,18 +316,18 @@ function ADI_ec3Reward() {
 	const peak = (player.ec && player.ec.peakCP) ? new Decimal(player.ec.peakCP) : new Decimal(0)
 	return peak.pow(0.1)
 }
-// EC4B/EC6B/EC8B：有效购买数 + 挑战中最高主动购买数 ×0.1
+// EC4B/EC6B/EC8B：有效购买数 + 挑战内最高有效购买数 ×0.15
 function ADI_ecBuyableReward(id, peakKey) {
 	if (!ADI_ecDone(id)) return new Decimal(0)
 	const peak = (player.ec && player.ec[peakKey]) ? new Decimal(player.ec[peakKey]) : new Decimal(0)
-	return peak.times(0.1)
+	return peak.times(0.15)
 }
-// EC5B：ID 与 IPB 的 effPcs +0.15×(lg(挑战内最高IP))^0.5
+// EC5B：ID 与 IPB 的 effPcs +0.5×(lg(挑战内最高IP))^0.5
 function ADI_ec5EffAdd() {
 	if (!ADI_ecDone(5)) return new Decimal(0)
 	const peak = (player.ec && player.ec.peakIP) ? new Decimal(player.ec.peakIP) : new Decimal(0)
 	if (peak.lte(0)) return new Decimal(0)
-	return new Decimal(0.15).times(peak.log10().pow(0.5))
+	return new Decimal(0.5).times(peak.log10().pow(0.5))
 }
 // EC7B：TDMult ×8^((lg(挑战内最高Tickspeed))^0.5/100)
 function ADI_ec7Reward() {
@@ -336,22 +336,22 @@ function ADI_ec7Reward() {
 	if (peak.lte(0)) return new Decimal(1)
 	return new Decimal(8).pow(peak.log10().pow(0.5).div(100))
 }
-// EC9B：每维「挑战内最高 effPcs ×0.01」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
+// EC9B：每维「挑战内最高 effPcs ×0.025」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
 function ADI_ec9EffAdd(L, id) {
 	if (!ADI_ecDone(9)) return new Decimal(0)
-	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.01)
+	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.025)
 }
 // EC10B：RepU 每维「挑战内最高 effPcs ×0.1」保留到挑战外，加进该 RepU effPcs
 function ADI_ec10EffAdd(id) {
 	if (!ADI_ecDone(10)) return new Decimal(0)
 	return ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).times(0.1)
 }
-// EC11C：所有维度倍率降低到 min(原倍率, (lg(原倍率))^5 × 原倍率^0.05)；原倍率 ≤1 时 log≤0，cap 退化为原倍率
+// EC11C：所有维度倍率降低到 min(原倍率, (lg(原倍率))^5 × 原倍率^0.15)；原倍率 ≤1 时 log≤0，cap 退化为原倍率
 // EC11B：再乘该维「挑战内最高倍率（削弱后实际值）^0.2」（永久）
 function ADI_ec11DimOut(L, id, v) {
 	if (ADI_ec(11)) {
 		if (v.gt(1)) {
-			const cap = v.log10().pow(5).times(v.pow(0.05))
+			const cap = v.log10().pow(5).times(v.pow(0.15))
 			v = v.min(cap)
 		}
 	}
