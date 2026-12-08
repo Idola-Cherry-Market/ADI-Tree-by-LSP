@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.62",
+	num: "0.3.63",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.63</h3><br>
+	ET 四种购买价格改为 AM 1e((16000+1000×costPcs)×costPcs)、IP 1e((60+3×costPcs)×costPcs)、CP 1e((25+costPcs)×costPcs)、EP (3+0.25×costPcs)^(costPcs^1.25)。公式 / 说明页 / 规则文档 / sim 二级价格断言同步。<br>
 	<h3>v0.3.62</h3><br>
 	EU1.1 改为 CD/ID/CP/IP ×lg(50+当前EP)^3，价格 1 EP；EU1.3 改为按当前 IP 用原 A8D 价格公式反解购买数 ×3 作为 A8D 额外 effPcs（不再用 IP 直接买 A8D），价格仍 1e14 EP。公式 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.61</h3><br>

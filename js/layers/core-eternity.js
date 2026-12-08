@@ -68,29 +68,29 @@ const ADI_ET_DEFS = [
 		id: 11, resName: "AM",
 		amt: function () { return (player && player.points) ? new Decimal(player.points) : new Decimal(0) },
 		spend: function (cost) { player.points = ADI_etResAmt(1).sub(cost) },
-		// 价格 = 1e((25600 + 1600×costPcs) × costPcs)
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25600).add(pcs.times(1600)).times(pcs)) },
+		// 价格 = 1e((16000 + 1000×costPcs) × costPcs)
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(16000).add(pcs.times(1000)).times(pcs)) },
 	},
 	{
 		id: 12, resName: "IP",
 		amt: function () { return ADI_infPoints() },
 		spend: function (cost) { player.inf.points = ADI_infPoints().sub(cost) },
-		// 价格 = 1e((80 + 4×costPcs) × costPcs)
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(80).add(pcs.times(4)).times(pcs)) },
+		// 价格 = 1e((60 + 3×costPcs) × costPcs)
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(60).add(pcs.times(3)).times(pcs)) },
 	},
 	{
 		id: 13, resName: "CP",
 		amt: function () { return ADI_ctnPoints() },
 		spend: function (cost) { player.ctn.points = ADI_ctnPoints().sub(cost) },
-		// 价格 = 1e((32 + costPcs) × costPcs)
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(32).add(pcs).times(pcs)) },
+		// 价格 = 1e((25 + costPcs) × costPcs)
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25).add(pcs).times(pcs)) },
 	},
 	{
 		id: 14, resName: "EP",
 		amt: function () { return ADI_eternityPoints() },
 		spend: function (cost) { player.e.points = ADI_eternityPoints().sub(cost) },
-		// 价格 = (4 + costPcs)^(costPcs^1.5)
-		cost: function (pcs) { return new Decimal(4).add(pcs).pow(pcs.pow(1.5)) },
+		// 价格 = (3 + 0.25×costPcs)^(costPcs^1.25)
+		cost: function (pcs) { return new Decimal(3).add(pcs.times(0.25)).pow(pcs.pow(1.25)) },
 	},
 ]
 const ADI_ET_RESOURCES = ADI_ET_DEFS.map(function (d) { return d.resName })
@@ -99,7 +99,7 @@ function ADI_etDef(i) { return ADI_ET_DEFS[i - 1] }
 function ADI_etBuyableId(i) { return 10 + i }
 function ADI_etResourceName(i) { const d = ADI_etDef(i); return d ? d.resName : "" }
 function ADI_etResAmt(i) { const d = ADI_etDef(i); return d ? d.amt() : new Decimal(0) }
-// 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (4+costPcs)^(costPcs^1.5)
+// 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (3+0.25×costPcs)^(costPcs^1.25)
 function ADI_etCost(i) { const d = ADI_etDef(i); return d ? d.cost(ADI_costPcs("er", ADI_etBuyableId(i))) : new Decimal(1) }
 function ADI_etCanBuy(i) { return ADI_etResAmt(i).gte(ADI_etCost(i)) }
 function ADI_etBuy(i) {

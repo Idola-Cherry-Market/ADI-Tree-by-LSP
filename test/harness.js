@@ -322,8 +322,8 @@ if (gameLayers.length === 0) {
     "IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
     "RepU1 间隔：cost = 10^(60 + 10×pcs + (pcs÷7)^2)",
     "RepU2 能力：cost = 10^(60 + 5×pcs + 0.2×(pcs÷7)^1.5)",
-    "ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
-    "ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)"
+    "ET←AM：1e((16000+1000×costPcs)×costPcs)；ET←IP：1e((60+3×costPcs)×costPcs)",
+    "ET←CP：1e((25+costPcs)×costPcs)；ET←EP：(3+0.25×costPcs)^(costPcs^1.25)"
   ]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页文本与代码不符，缺：「" + s + "」");
   }

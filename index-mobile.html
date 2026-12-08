@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.62",
+	num: "0.3.63",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.63</h3><br>
+	ET 四种购买价格改为 AM 1e((16000+1000×costPcs)×costPcs)、IP 1e((60+3×costPcs)×costPcs)、CP 1e((25+costPcs)×costPcs)、EP (3+0.25×costPcs)^(costPcs^1.25)。公式 / 说明页 / 规则文档 / sim 二级价格断言同步。<br>
 	<h3>v0.3.62</h3><br>
 	EU1.1 改为 CD/ID/CP/IP ×lg(50+当前EP)^3，价格 1 EP；EU1.3 改为按当前 IP 用原 A8D 价格公式反解购买数 ×3 作为 A8D 额外 effPcs（不再用 IP 直接买 A8D），价格仍 1e14 EP。公式 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.61</h3><br>
@@ -9344,29 +9346,29 @@ const ADI_ET_DEFS = [
 		id: 11, resName: "AM",
 		amt: function () { return (player && player.points) ? new Decimal(player.points) : new Decimal(0) },
 		spend: function (cost) { player.points = ADI_etResAmt(1).sub(cost) },
-		// 价格 = 1e((25600 + 1600×costPcs) × costPcs)
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25600).add(pcs.times(1600)).times(pcs)) },
+		// 价格 = 1e((16000 + 1000×costPcs) × costPcs)
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(16000).add(pcs.times(1000)).times(pcs)) },
 	},
 	{
 		id: 12, resName: "IP",
 		amt: function () { return ADI_infPoints() },
 		spend: function (cost) { player.inf.points = ADI_infPoints().sub(cost) },
-		// 价格 = 1e((80 + 4×costPcs) × costPcs)
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(80).add(pcs.times(4)).times(pcs)) },
+		// 价格 = 1e((60 + 3×costPcs) × costPcs)
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(60).add(pcs.times(3)).times(pcs)) },
 	},
 	{
 		id: 13, resName: "CP",
 		amt: function () { return ADI_ctnPoints() },
 		spend: function (cost) { player.ctn.points = ADI_ctnPoints().sub(cost) },
-		// 价格 = 1e((32 + costPcs) × costPcs)
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(32).add(pcs).times(pcs)) },
+		// 价格 = 1e((25 + costPcs) × costPcs)
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25).add(pcs).times(pcs)) },
 	},
 	{
 		id: 14, resName: "EP",
 		amt: function () { return ADI_eternityPoints() },
 		spend: function (cost) { player.e.points = ADI_eternityPoints().sub(cost) },
-		// 价格 = (4 + costPcs)^(costPcs^1.5)
-		cost: function (pcs) { return new Decimal(4).add(pcs).pow(pcs.pow(1.5)) },
+		// 价格 = (3 + 0.25×costPcs)^(costPcs^1.25)
+		cost: function (pcs) { return new Decimal(3).add(pcs.times(0.25)).pow(pcs.pow(1.25)) },
 	},
 ]
 const ADI_ET_RESOURCES = ADI_ET_DEFS.map(function (d) { return d.resName })
@@ -9375,7 +9377,7 @@ function ADI_etDef(i) { return ADI_ET_DEFS[i - 1] }
 function ADI_etBuyableId(i) { return 10 + i }
 function ADI_etResourceName(i) { const d = ADI_etDef(i); return d ? d.resName : "" }
 function ADI_etResAmt(i) { const d = ADI_etDef(i); return d ? d.amt() : new Decimal(0) }
-// 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (4+costPcs)^(costPcs^1.5)
+// 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (3+0.25×costPcs)^(costPcs^1.25)
 function ADI_etCost(i) { const d = ADI_etDef(i); return d ? d.cost(ADI_costPcs("er", ADI_etBuyableId(i))) : new Decimal(1) }
 function ADI_etCanBuy(i) { return ADI_etResAmt(i).gte(ADI_etCost(i)) }
 function ADI_etBuy(i) {
@@ -9824,8 +9826,8 @@ function ADI_ui_text_er() {
 			"主页「重置永恒研究」按钮：清空当前场景 ER 并返还 ET，同时执行一次无收益永恒（清 I 及以下，不给 EP / 不涨次数）",
 			"永恒时：ER 恢复到基础预设（不随永恒清空），时间碎片清零",
 			"永恒定理（ET）：在主页通过下方 4 种购买项获得",
-			"ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
-			"ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)",
+			"ET←AM：1e((16000+1000×costPcs)×costPcs)；ET←IP：1e((60+3×costPcs)×costPcs)",
+			"ET←CP：1e((25+costPcs)×costPcs)；ET←EP：(3+0.25×costPcs)^(costPcs^1.25)",
 		].join("\n") + '</pre></div>'
 }
 

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.62）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.63）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -260,7 +260,7 @@
   - **涨价 NG 修正（YG 2026-12-06）**：涨价公式里的 ER 购买数量先乘 `(1 + 0.025×NG点)`，再代入 `n×(0.5+0.02n)`。主页与两张研究表上方显示「你当前拥有 x 个 ET」（可用 ET）。
   - **按钮显示**（YG 2026-12-05）：每个已实装研究的按钮上同步显示效果文本与购买价格（标价 + 递增 ET）。
   - 其余 49 节点价格与效果待 YG 下一批，仍 `canAfford:false` 不可购买。
-- **ET 购买项**：ER 主页上方 4 buyable，各消耗 AM/IP/CP/EP 买 1 ET；价格用 `costPcs`：AM `1e((25600+1600×costPcs)×costPcs)`、IP `1e((80+4×costPcs)×costPcs)`、CP `1e((32+costPcs)×costPcs)`、EP `(4+costPcs)^(costPcs^1.5)`。主页有纵横滚动条，手机端可拖动。
+- **ET 购买项**：ER 主页上方 4 buyable，各消耗 AM/IP/CP/EP 买 1 ET；价格用 `costPcs`：AM `1e((16000+1000×costPcs)×costPcs)`、IP `1e((60+3×costPcs)×costPcs)`、CP `1e((25+costPcs)×costPcs)`、EP `(3+0.25×costPcs)^(costPcs^1.25)`。主页有纵横滚动条，手机端可拖动。
 - **ER 场景预设（后台，不展示给玩家）**：`player.er.presets` 按场景 key 存一套 ER 清单 `{t1, t2, spent}`（`t1`/`t2` = 两表已购 id 数组，`spent` = 该场景已花费 ET）。场景 key 由 `ADI_erSceneKey()` 判定，**Dlt > 当前 EC(ec1..ec11) > none**，优先级固定（Dlt 与 EC 可同时存在时算 Dlt）。`player.er.curScene` 记当前场景 key。
   - **生命周期**：切场景时 `ADI_erPresetSync()`（ER 层每 tick 调）先存旧场景快照、再载新场景预设（新场景首次为空）；买 ER 时 `ADI_erBuyResearch()` 调 `ADI_erPresetSave()` 即写入当前场景；**只有玩家点重置才清空**该场景预设——引擎的 E / EC / Dlt 自动重置不改预设。首次 sync（含老存档迁移）把当前 ER 状态作为当前场景基线、不清空。NG 会随 `player.er` 一起全清。
   - **加载时 ET 不足**（YG 2026-12-07）：`ADI_erPresetApply()` 不再直接恢复清单+花费，而是清空当前 ER 后按**节点标价（不含递增项，`ADI_erNodeBase`）从便宜到贵**依次购买；实际扣费仍用 `ADI_erNodeCost()`（标价+随已购数增长的递增项），ET 不够的跳过。因此恢复后 `spent` 可能 ≠ 预设记录的 `spent`（递增项随当前已购数变化）。

@@ -176,8 +176,8 @@ function ADI_ui_text_er() {
 			"主页「重置永恒研究」按钮：清空当前场景 ER 并返还 ET，同时执行一次无收益永恒（清 I 及以下，不给 EP / 不涨次数）",
 			"永恒时：ER 恢复到基础预设（不随永恒清空），时间碎片清零",
 			"永恒定理（ET）：在主页通过下方 4 种购买项获得",
-			"ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
-			"ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)",
+			"ET←AM：1e((16000+1000×costPcs)×costPcs)；ET←IP：1e((60+3×costPcs)×costPcs)",
+			"ET←CP：1e((25+costPcs)×costPcs)；ET←EP：(3+0.25×costPcs)^(costPcs^1.25)",
 		].join("\n") + '</pre></div>'
 }
 

@@ -528,10 +528,10 @@
     const etNerf = new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025));
     const etPcs = new Decimal(1).times(etNerf);
     const etCostWant = [
-      new Decimal(10).pow(new Decimal(25600).add(etPcs.times(1600)).times(etPcs)),
-      new Decimal(10).pow(new Decimal(80).add(etPcs.times(4)).times(etPcs)),
-      new Decimal(10).pow(new Decimal(32).add(etPcs).times(etPcs)),
-      new Decimal(4).add(etPcs).pow(etPcs.pow(1.5)),
+      new Decimal(10).pow(new Decimal(16000).add(etPcs.times(1000)).times(etPcs)),
+      new Decimal(10).pow(new Decimal(60).add(etPcs.times(3)).times(etPcs)),
+      new Decimal(10).pow(new Decimal(25).add(etPcs).times(etPcs)),
+      new Decimal(3).add(etPcs.times(0.25)).pow(etPcs.pow(1.25)),
     ];
     for (let i = 1; i <= 4; i++) {
       const baseCost = sandbox.ADI_etCost(i);
