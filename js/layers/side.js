@@ -292,7 +292,7 @@ addLayer("pu", {
 		22: {
 			title: "PU1.2",
 			description: function () {
-				return "Tickspeed MultpP +0.01×PU数量<br>" +
+				return "星系第二效果底数 +0.003×PU数量<br>" +
 					"当前：+" + format(ADI_pu22Effect()) + "<br>价格 1e320 IP"
 			},
 			cost: ADI_PU22_Price,
@@ -301,11 +301,11 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
-		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)^0.5/16
+		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)^0.75/50
 		31: {
 			title: "PU2.1 复制星系",
 			description: function () {
-				return "星系有效数量 + log10(Replicanti)^0.5 / 16<br>" +
+				return "星系有效数量 + log10(Replicanti)^0.75 / 50<br>" +
 					"当前：+" + format(ADI_pu31GalaxyPcsAdd())
 			},
 			cost: ADI_PU31_Price,

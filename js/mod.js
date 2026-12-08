@@ -39,11 +39,17 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.70",
+	num: "0.3.71",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.71</h3><br>
+	- PU1.2 效果从「Tickspeed MultpP +0.01×PU数量」改为「星系第二效果底数 +0.003×PU数量」（接进 Geffect2 底数）。<br>
+	- PU2.1 星系 effPcs 加值改为 log10(Replicanti)^0.75 / 50（原 ^0.5 / 16）。<br>
+	- ER1.5.1（表1 第5行第1列）G 第二效果底数 +0.005 → +0.01。<br>
+	- 在 EC 中时每个 ER 价格 + (2 + 0.5×EC序号)；加在标价 ADI_erCost 上，总价与按钮显示同步。<br>
+	- 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.70</h3><br>
 	- 为**所有 Buyable**（a/inf/rep/ctn/e/er/dlt）加上和 AD 同款的一键买满：按钮按住 **Shift + 点击** 即可买满；非免费逐次扣费循环购买，末尾统一刷一次 tmp。<br>
 	- 免费状态（AM/IP 门槛）下买满走 AD 同款**二分跳级**（O(log pcs)，不扣费但仍要买得起）：ID/IPB/RepU 接入通用 ` + "ADI_freeMaxPcs" + `（ID 同步 idAmt）；AD/Ts 沿用原二分。<br>

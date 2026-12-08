@@ -225,8 +225,15 @@ function ADI_erExtraCost() {
 		.times(new Decimal(1).add(new Decimal(0.025).times(ADI_ngPoints())))
 	return n.times(new Decimal(0.25).add(n.times(0.01)))
 }
-// 节点标价 = 基础价（不再含递增项）；总扣费 = 标价 + 递增项
-function ADI_erCost(base) { return new Decimal(base) }
+// 节点标价 = 基础价 + EC 加价（不在 EC 中则 0）；总扣费 = 标价 + 递增项。
+// EC 加价（YG 2026-12-08）：在 EC 中时每个 ER + (2 + 0.5×EC序号)，序号取当前进行的 EC（1–11）。
+function ADI_erEcSurcharge() {
+	if (!player.ec || player.ec.activeChallenge === null || player.ec.activeChallenge === undefined) return new Decimal(0)
+	const n = ADI_ecNum(player.ec.activeChallenge)
+	if (!(n >= 1)) return new Decimal(0)
+	return new Decimal(2).add(new Decimal(0.5).times(n))
+}
+function ADI_erCost(base) { return new Decimal(base).add(ADI_erEcSurcharge()) }
 // 表1 第1行（直接行）5 项：基础价与效果描述；其他节点仍待 YG
 const ADI_ER1_ROW1 = {
 	11: { base: 1,  desc: "T1D effPcs + (lg(10+DSMult))^0.1" },
@@ -275,7 +282,7 @@ const ADI_ER1_COL1 = {
 	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(DB购买数)" },
 	31: { base: 4,  desc: "DB Basecost −0.2" },
 	41: { base: 7,  desc: "TB Basecost −0.5" },
-	51: { base: 11, desc: "G 第二效果底数 +0.005" },
+	51: { base: 11, desc: "G 第二效果底数 +0.01" },
 	61: { base: 18, desc: "复制能力 ^3" },
 }
 // 表2 第1行（直接行）6 项（YG 2026-12-05）

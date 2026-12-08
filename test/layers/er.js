@@ -129,6 +129,16 @@
       p.ert1.upgrades = [11];
       if (!sandbox.ADI_erCost(1).eq(1)) fails.push("ER 标价应恒等于基础价（递增项单独扣）");
       if (!sandbox.ADI_erExtraCost().eq(new Decimal(0.26))) fails.push("ER1 已购数=1 递增项应为 0.26");
+      // 在 EC 中时每个 ER 加价 = 2 + 0.5×EC序号（不在 EC 为 0）
+      {
+        const snapECActive = p.ec.activeChallenge;
+        p.ec.activeChallenge = sandbox.ADI_ecId(3);
+        if (!sandbox.ADI_erCost(1).eq(4.5)) fails.push("EC3 中 ER 标价应为 1 + (2+0.5×3) = 4.5，实为 " + sandbox.ADI_erCost(1).toString());
+        const wantTotal = new Decimal(4.5).add(sandbox.ADI_erExtraCost());
+        if (!sandbox.ADI_erNodeCost("ert1", 11).eq(wantTotal)) fails.push("EC3 中 ER 总价应为 标价+递增项");
+        p.ec.activeChallenge = snapECActive;
+        if (!sandbox.ADI_erCost(1).eq(1)) fails.push("不在 EC 中 ER 标价应恢复基础价");
+      }
       {
         const snapNG2 = p.ng && p.ng.points;
         if (p.ng) p.ng.points = new Decimal(4);
@@ -657,13 +667,13 @@
     var ls = { t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(), spent: p.er.points,
       et: p.er.buyables[11], ec: p.ec.activeChallenge, dlt: p.dlt.activeChallenge, cur: p.er.curScene, presets: p.er.presets };
     p.er.presets = { ec1: { t1: [15, 12, 11], t2: [], spent: new Decimal(21) } };
-    p.er.buyables[11] = new Decimal(3);   // ET 总量 3，只够买标价 1 的 ER1.1
+    p.er.buyables[11] = new Decimal(5);   // EC1 中加价 2.5 → ER1.1 标价 3.5；ET=5 只够买这一个
     p.ec.activeChallenge = sandbox.ADI_ecId(1); p.dlt.activeChallenge = null;
     p.er.curScene = "none"; p.ert1.upgrades = []; p.ert2.upgrades = [];
     sandbox.ADI_erPresetSync();
     if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 11)
-      fails.push("ET=3 加载预设应只买最便宜的 11（标价1），实为 " + p.ert1.upgrades);
-    if (!p.er.points.eq(1)) fails.push("ET=3 加载预设 ET 花费应为 1，实为 " + p.er.points.toString());
+      fails.push("EC1 中 ET=5 加载预设应只买最便宜的 11（标价3.5），实为 " + p.ert1.upgrades);
+    if (!p.er.points.eq(3.5)) fails.push("EC1 中 ET=5 加载预设 ET 花费应为 3.5，实为 " + p.er.points.toString());
     p.ert1.upgrades = ls.t1; p.ert2.upgrades = ls.t2; p.er.points = ls.spent; p.er.buyables[11] = ls.et;
     p.ec.activeChallenge = ls.ec; p.dlt.activeChallenge = ls.dlt; p.er.curScene = ls.cur; p.er.presets = ls.presets;
   }

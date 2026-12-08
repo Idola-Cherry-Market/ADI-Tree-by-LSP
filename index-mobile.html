@@ -4769,11 +4769,17 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.70",
+	num: "0.3.71",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.71</h3><br>
+	- PU1.2 效果从「Tickspeed MultpP +0.01×PU数量」改为「星系第二效果底数 +0.003×PU数量」（接进 Geffect2 底数）。<br>
+	- PU2.1 星系 effPcs 加值改为 log10(Replicanti)^0.75 / 50（原 ^0.5 / 16）。<br>
+	- ER1.5.1（表1 第5行第1列）G 第二效果底数 +0.005 → +0.01。<br>
+	- 在 EC 中时每个 ER 价格 + (2 + 0.5×EC序号)；加在标价 ADI_erCost 上，总价与按钮显示同步。<br>
+	- 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.70</h3><br>
 	- 为**所有 Buyable**（a/inf/rep/ctn/e/er/dlt）加上和 AD 同款的一键买满：按钮按住 **Shift + 点击** 即可买满；非免费逐次扣费循环购买，末尾统一刷一次 tmp。<br>
 	- 免费状态（AM/IP 门槛）下买满走 AD 同款**二分跳级**（O(log pcs)，不扣费但仍要买得起）：ID/IPB/RepU 接入通用 ` + "ADI_freeMaxPcs" + `（ID 同步 idAmt）；AD/Ts 沿用原二分。<br>
@@ -5619,7 +5625,7 @@ const ADI_EFF_ADDS = [
 	{ name: "iu21.dims", who: "aDims", op: "add", when: () => ADI_iuOn(21), fn: () => ADI_iu21Effect() },
 	// IU3.2：DB / TB / G 的 effPcs + 0.4×(log10(10 + IP))^0.4
 	{ name: "iu32.dbTbG", who: "aDbTbG", op: "add", fn: () => ADI_iu32Effect() },
-	// PU2.1：星系的 effPcs + log10(Rep)^0.5/16
+	// PU2.1：星系的 effPcs + log10(Rep)^0.75/50
 	{ name: "pu31.galaxy", who: "aG", op: "add", fn: () => ADI_pu31GalaxyPcsAdd() },
 	// PU2.2：按 AM 反推 ID1–ID3 / TD1–TD3 的额外 effPcs
 	{ name: "pu32.id", who: "infId123", op: "add", fn: (c) => ADI_pu32IdExtraPcs(c.dim) },
@@ -6467,8 +6473,8 @@ function ADI_dltResetTimer() {
 const ADI_PU_UPG_PU11 = 11
 const ADI_PU_UPG_PU12 = 12
 const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
-const ADI_PU_UPG_PU22 = 22          // PU1.2：Tickspeed MultpP +0.01×PU数量
-const ADI_PU_UPG_PU31 = 31          // PU2.1：星系 effPcs + log10(Rep)^0.5/16（花 Replicanti）
+const ADI_PU_UPG_PU22 = 22          // PU1.2：星系第二效果底数 +0.003×PU数量
+const ADI_PU_UPG_PU31 = 31          // PU2.1：星系 effPcs + log10(Rep)^0.75/50（花 Replicanti）
 const ADI_PU_UPG_PU32 = 32          // PU2.2：按 AM 反推 I1D–I3D / T1D–T3D 额外 effPcs（花 EP）
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
@@ -6480,7 +6486,7 @@ const ADI_PU11_Coef = new Decimal(0.25)     // (1 + 0.25 × effpcs)
 const ADI_PU11_Exp = new Decimal(2)        // ^2
 const ADI_PU11_TotalCoef = new Decimal(0.1)  // 1 + 0.1 × 同种维度的总有效购买数
 const ADI_PU12_Exp = new Decimal(0.75)      // (log10(历史最高反物质))^0.75
-const ADI_PU22_Coef = new Decimal(0.01)     // PU1.2：每个已购 PU 给 Tickspeed MultpP +0.01
+const ADI_PU22_Coef = new Decimal(0.003)    // PU1.2：每个已购 PU 给星系第二效果底数 +0.003
 
 // 显示名与存档 id / 函数名**不是一套**（只改过显示名）：id 11=PU0.1、12=PU0.2、21=PU1.1、22=PU1.2、31=PU2.1、32=PU2.2。
 // 函数名保留历史编号（ADI_pu11Mult 对应 id 11 = 显示名 PU0.1），改名会牵连 8 个维度倍率，勿动。
@@ -6581,16 +6587,16 @@ function ADI_pu12Mult() {
 	return ADI_pu12Effect()
 }
 
-// PU1.2：Tickspeed MultpP 加值 = 0.01 × 已购 PU 数量（没买则 0）
+// PU1.2：星系第二效果底数加值 = 0.003 × 已购 PU 数量（没买则 0）
 function ADI_pu22Effect() {
 	if (!ADI_puHas(ADI_PU_UPG_PU22)) return new Decimal(0)
 	return ADI_PU22_Coef.times(ADI_ngPurchasedPUs())
 }
 
-// PU2.1：星系有效购买数加值 = log10(当前 Replicanti 数量)^0.5 / 16
+// PU2.1：星系有效购买数加值 = log10(当前 Replicanti 数量)^0.75 / 50
 function ADI_pu31GalaxyPcsAdd() {
 	if (!ADI_puHas(ADI_PU_UPG_PU31)) return new Decimal(0)
-	return ADI_repAmt().log10().pow(0.5).div(16)
+	return ADI_repAmt().log10().pow(0.75).div(50)
 }
 
 // PU2.2：按当前 AM 反推额外效果 pcs（取消 costPcs 加倍，因子为 1）
@@ -7772,7 +7778,7 @@ function ADI_geffect2() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	let g2base = ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).add(ADI_erHas(1, 51) ? 0.005 : 0)   // ER5.1（G→直接）：底数 +0.005
+	let g2base = ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).add(ADI_erHas(1, 51) ? 0.01 : 0).add(ADI_pu22Effect())   // ER5.1（G→直接）：底数 +0.01；PU1.2：+0.003×PU数量
 	if (ADI_erHas(2, 55)) g2base = g2base.add(new Decimal(0.001).times(ADI_ebPcsSum().pow(0.5)))   // ER2.55（E→G）：第二效果底数 +0.001×EB有效数量总和^0.5
 	v = v.times(g2base.pow(G))
 
@@ -7782,7 +7788,7 @@ function ADI_geffect2() {
 // Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2
 function ADI_tsUpgEffect() {
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_pu22Effect()).add(ADI_cb31TsMultpPAdd()))   // C9B：+0.01；PU1.2：+0.01×PU数量；CtnB3.1：+0.003×effPcs
+	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_cb31TsMultpPAdd()))   // C9B：+0.01；CtnB3.1：+0.003×effPcs；PU1.2 已移到 Geffect2 底数
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_geffect2())
@@ -9918,8 +9924,8 @@ function ADI_ui_text_pu() {
 			"　产量 = A0D数量^0.5 × A0D倍率；Tickspeed × A0D数量",
 			"　A0D倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
 			"　　^ IC4B（^1.05）",
-			"PU1.2：Tickspeed MultpP +0.01×PU数量，价格 1e320IP",
-			"PU2.1　星系effpcs + log10(Replicanti)^0.5 / 16，价格 1.79e308 Replicanti",
+			"PU1.2：星系第二效果底数 +0.003×PU数量，价格 1e320IP",
+			"PU2.1　星系effpcs + log10(Replicanti)^0.75 / 50，价格 1.79e308 Replicanti",
 			"PU2.2　按AM额外获得 I1D–I3D（原价格^20）",
 			"　　　 / T1D–T3D（原价格^5000）的effpcs的2%，价格 1.79e308 EP",
 		].join("\n") +
@@ -10015,12 +10021,13 @@ function ADI_ui_text_er() {
 			"表1 行：直接/DS/DB/TB/G/Rep，列：直接/AM/Ctn/Inf/E；表2 为表1 转置",
 			"标注：左=行内容，上=列内容，右=行挑战，下=列挑战；EC 编号绑定内容，不随转置改变",
 			"EC：AM1/DS2/Ctn3/DB4/Inf5/TB6/E7/G8/直接列9/Rep10/直接行11",
-			"研究价格 = 基础价 + 已购ER数×(0.25 + 0.01×已购ER数)，花 ET（已购数=表1+表2 合计）",
+			"研究价格 = 基础价 + EC加价 + 已购ER数×(0.25 + 0.01×已购ER数)，花 ET（已购数=表1+表2 合计）",
+			"EC加价：在 EC 中时每个 ER + (2 + 0.5×EC序号)，不在 EC 中为 0",
 			"表1 第1行：1.1 基础价1 T1D effPcs+(lg(10+DSMult))^0.1；1.2 基础价4 A8D effPcs×1.02",
 			"1.3 基础价6 CD MultpP×2；1.4 基础价9 IPgain×EP；1.5 基础价13 EPgain×lg(10+IP)",
 			"表2 第1行：1.1 价2 无限次数在所有效果公式中按^3；1.2 价5 DSMult^1.15；1.3 价8 DBMult^1.1",
 			"1.4 价11 TB系数+0.5/+1；1.5 价14 G Basecost−0.5；1.6 价16 复制速度×8",
-			"递增项 = 已购ER数×(0.25+0.01×已购ER数)，标价不含递增；购买时两笔合计从 ET 扣",
+			"递增项 = 已购ER数×(0.25+0.01×已购ER数)，标价含基础价+EC加价、不含递增；购买时合计从 ET 扣",
 			"主页「重置永恒研究」按钮：清空当前场景 ER 并返还 ET，同时执行一次无收益永恒（清 I 及以下，不给 EP / 不涨次数）",
 			"永恒时：ER 恢复到基础预设（不随永恒清空），时间碎片清零",
 			"永恒定理（ET）：在主页通过下方 4 种购买项获得",
@@ -10194,13 +10201,13 @@ function ADI_ui_text_a() {
 		"　÷ Nerf2.1",
 		"G costPcs =（0 + pcs）× IC5C × Nerf1.3（NG1）/ Nerf2.1（NG2）",
 		"Geffect1 =（0.015 + C11B）× (1 + effpcs)^1.5　× C11C",
-		"Geffect2 =（1.01 + IC3B）^ effpcs　× C11C",
+		"Geffect2 =（1.01 + IC3B + CU5.2 + ER1.5.1(+0.01) + PU1.2(+0.003×PU数量)）^ effpcs　× C11C",
 		"",
 		"DB/TB/G Costformula =（Startcost + Basecost × costPcs + (Basescale × costPcs)^2）",
 		"　× C6B × C6C",
 		"Startcost / Basecost / Basescale：DB 2 / 1.25 / 0.2　TB 3 / 2 / 0.4　G 4.1 / 4.5 / 0.8",
 		"",
-		"Tkspd_upg_effect =（1.13 + C9B + Geffect1 + PU1.2）× Geffect2",
+		"Tkspd_upg_effect =（1.13 + C9B + Geffect1）× Geffect2",
 		"　× IC3C",
 		"Ts effpcs =（（（0 + Tspcs）÷ Nerf2.1 + TBeffect1 + TBeffect2 + IU3.1）",
 		"　× C9C）",
@@ -10637,7 +10644,7 @@ addLayer("pu", {
 		22: {
 			title: "PU1.2",
 			description: function () {
-				return "Tickspeed MultpP +0.01×PU数量<br>" +
+				return "星系第二效果底数 +0.003×PU数量<br>" +
 					"当前：+" + format(ADI_pu22Effect()) + "<br>价格 1e320 IP"
 			},
 			cost: ADI_PU22_Price,
@@ -10646,11 +10653,11 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
-		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)^0.5/16
+		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)^0.75/50
 		31: {
 			title: "PU2.1 复制星系",
 			description: function () {
-				return "星系有效数量 + log10(Replicanti)^0.5 / 16<br>" +
+				return "星系有效数量 + log10(Replicanti)^0.75 / 50<br>" +
 					"当前：+" + format(ADI_pu31GalaxyPcsAdd())
 			},
 			cost: ADI_PU31_Price,
@@ -11694,8 +11701,15 @@ function ADI_erExtraCost() {
 		.times(new Decimal(1).add(new Decimal(0.025).times(ADI_ngPoints())))
 	return n.times(new Decimal(0.25).add(n.times(0.01)))
 }
-// 节点标价 = 基础价（不再含递增项）；总扣费 = 标价 + 递增项
-function ADI_erCost(base) { return new Decimal(base) }
+// 节点标价 = 基础价 + EC 加价（不在 EC 中则 0）；总扣费 = 标价 + 递增项。
+// EC 加价（YG 2026-12-08）：在 EC 中时每个 ER + (2 + 0.5×EC序号)，序号取当前进行的 EC（1–11）。
+function ADI_erEcSurcharge() {
+	if (!player.ec || player.ec.activeChallenge === null || player.ec.activeChallenge === undefined) return new Decimal(0)
+	const n = ADI_ecNum(player.ec.activeChallenge)
+	if (!(n >= 1)) return new Decimal(0)
+	return new Decimal(2).add(new Decimal(0.5).times(n))
+}
+function ADI_erCost(base) { return new Decimal(base).add(ADI_erEcSurcharge()) }
 // 表1 第1行（直接行）5 项：基础价与效果描述；其他节点仍待 YG
 const ADI_ER1_ROW1 = {
 	11: { base: 1,  desc: "T1D effPcs + (lg(10+DSMult))^0.1" },
@@ -11744,7 +11758,7 @@ const ADI_ER1_COL1 = {
 	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(DB购买数)" },
 	31: { base: 4,  desc: "DB Basecost −0.2" },
 	41: { base: 7,  desc: "TB Basecost −0.5" },
-	51: { base: 11, desc: "G 第二效果底数 +0.005" },
+	51: { base: 11, desc: "G 第二效果底数 +0.01" },
 	61: { base: 18, desc: "复制能力 ^3" },
 }
 // 表2 第1行（直接行）6 项（YG 2026-12-05）

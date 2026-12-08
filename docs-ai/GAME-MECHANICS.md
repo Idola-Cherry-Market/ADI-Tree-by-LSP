@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.70）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.71）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -34,7 +34,7 @@
 | A8D | 3 | 1e25 | 1e20 | 31 |
 
 - **价格**：`A[n]Dcost = Startcost × Basecost^costPcs × Basescale^((costPcs÷7)^2)`，每维独立常量与函数。
-- **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 3；效果 = `Tkspd_upg_effect^effPcs`，`Tkspd_upg_effect = (1.13 + C9B + Geffect1 + PU1.2加值) × Geffect2`（G=0 且无加成时 1.145）；价格 = `1 × 20^costPcs × 3^((costPcs÷7)^2)`。
+- **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 3；效果 = `Tkspd_upg_effect^effPcs`，`Tkspd_upg_effect = (1.13 + C9B + Geffect1) × Geffect2`（G=0 且无加成时 1.145）；价格 = `1 × 20^costPcs × 3^((costPcs÷7)^2)`。
 - **Continuum**（QoL 开关 `player.adiContinuumOn`，默认关、跨所有重置保留）：仅 A1D–A8D / Ts。由当前 AM 反解价格曲线 `cost(q)`（log10 空间 `a·q²+b·q+c`，用 `cost(0/1/2)` 现场拟合），`q÷ADI_costPcs(...,1)` 还原真实 pcs；`effPcs = max(已购 pcs, continuum pcs)`。价格/存档仍走整数，A0D 不受影响。实现 `ADI_continuumRealPcs()`（core-a.js）接进 `ADI_effPcs()` 加减段；QoL clickable 200 切换。
 - **免费购买**：AM > 1.79e308 → 买 AD/Ts 不扣费；IP > 1e1000（无限里程碑2）→ 买 ID1–ID8、**IPB1.1–1.4、RepU1–2** 不扣 IP。只免花费不免门槛（仍需 `points ≥ cost`，不足按钮灰、买满停）。锁存标记 `adiAmFree`/`adiIdFree`，数值回落不失效；前者在无限/NG 重置清，后者只在 NG 清。
 - **一键买满**（YG 2026-12-08）：**所有 Buyable**（a/inf/rep/ctn/e/er/dlt）都挂 `buyMax`，按钮 **Shift+点击** 触发（`components.js` 的 buyable click 判 `$event.shiftKey` → `buyMaxBuyable`；长按仍是单次购买）；M 键 / a 层「一键买满」按钮买满全部维度 + Tkspd。买满始终可用：免费状态（AM/IP 门槛）走 `ADI_freeMaxPcs()` 二分跳级一次写入（O(log pcs)，不扣费但需买得起；ID 同步 idAmt）；其余走逐次扣费循环（上限 2000 次），末尾统一刷一次 tmp。DB/G/TB 因购买会重置维度（A8D 被清）只能逐次重算价格；「不重置」开关开启时不扣 A8D，每轮限 1 次防掉帧（同 v0.3.68 口径）。
@@ -43,13 +43,13 @@
 - **DS 维度献祭**：清 A1D–A7D 生产累积（购买次数保留，A8D 不动）；`DSMult = (log10(献祭前 A1D 数量)÷7)^2`，只乘 A8D；初值 1；条件：有 A8D 且收益严格更高。`dsCount` 只在 IC2C 自动献祭间隔有用：`0.2×max(1,dsCount)` 秒，跨普通重置保留、只在 I/NG/E/挑战进出清 a 层时归零。
 - **DB 维度提升**：花 A8D；重置所有维度+Tkspd+DS+反物质，保留 DB/TB/G 次数。`DBMult = 3^effPcs` 乘所有维度；价格 = `2+1.25×costPcs+(0.2×costPcs)^2`。
 - **TB 计数频率强化**：花 A8D，需 1 NG 点。重置 DB 及之前一切（维度/Tkspd/DS/DB/反物质），保留 TB/星系/献祭次数；C12B 后保留级别提到 G(5)，可跨星系保留。无 MultpP，效果加在 Tkspd 有效购买数：第一效果 `4×TB`，第二 `10×TB^0.75`（C12C 系数 −6）；即 `Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效数 + 4×TB + 10×TB^0.75)`。价格 = `3+2×costPcs+(0.4×costPcs)^2`。
-- **G 星系**：花 A8D；重置所有维度+Tkspd+DS+DB+TB+反物质，保留星系次数。`Geffect1 = 0.015×(1+G)^1.5`、`Geffect2 = 1.01^G`，只改 Tkspd 底数；价格 = `4.1+4.5×costPcs+(0.8×costPcs)^2`。
+- **G 星系**：花 A8D；重置所有维度+Tkspd+DS+DB+TB+反物质，保留星系次数。`Geffect1 = 0.015×(1+G)^1.5`、`Geffect2 = (1.01 + IC3B + CU5.2 + ER1.5.1(+0.01) + PU1.2(+0.003×PU数量))^G`，只改 Tkspd 底数；价格 = `4.1+4.5×costPcs+(0.8×costPcs)^2`。
 - **PU 永久升级**（买断，任何重置都不清）：
   - PU0.1（1e69）：所有维度倍率 × `(1+0.25×自己effPcs)^2 × (1+0.1×同种维度effPcs之和)`；对**反物质维度（A1D–A8D）与无限维度（ID1–ID8）各自独立生效**（各用自己的 effPcs 算自己那项、各自的 8 维和算全体项；`ADI_pu11IdMult(i)`+`ADI_idTotalEffPcs()`）。
   - PU0.2（1.79e308 反物质）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
   - PU1.1（**1e85 IP**，花 `player.inf.points`）：解锁 A0D（见上），NG1 后显示。
-  - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示；Tickspeed MultpP 加值 = `0.01×已购 PU 数量`（接进 `ADI_tsUpgEffect()`）。
-  - PU2.1（**1.79e308 Replicanti**，花 `player.rep.points`）：NG2 后显示；星系（a buyable 33）effPcs `+log10(当前 Replicanti)^0.5 / 16`。
+  - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示；星系第二效果底数加值 = `0.003×已购 PU 数量`（接进 `ADI_geffect2()` 的 `g2base`，YG 2026-12-08 从原 Tickspeed MultpP 加值挪来）。
+  - PU2.1（**1.79e308 Replicanti**，花 `player.rep.points`）：NG2 后显示；星系（a buyable 33）effPcs `+log10(当前 Replicanti)^0.75 / 50`。
   - PU2.2（**1.79e308 EP**，花 `player.e.points`）：NG2 后显示；按当前 AM 反推额外 effPcs **的 2%**：I1D–I3D 用原价格公式 `^20`，T1D–T3D 用 `^5000`（均取消 costPcs 加倍）；ID/TD 本身仍按原货币购买。
   - 挂载顺序（A8D）：DSMult → DBMult → PU0.1 → PU0.2。
 - **永不重置**：`player.timePlayed`、`player.maxPoints`、`player.devSpeed`。
@@ -162,7 +162,7 @@
   - 表2（`ert2`，5 行×6 列）：行 = 直接/AM/Ctn/Inf/E，列 = 直接/DS/DB/TB/G/Rep，30 节点（id 11..16 / … / 51..56）。
   - **四边标注**（YG 2026-12-05）：左=行内容、上=列内容、右=行挑战名、下=列挑战名；表2 同格式。
   - **EC 编号绑定内容、不随表2 转置改变**（以表1 为基准）：先忽略「直接」行/列，第 n 列 = `2n-1`、第 n 行 = `2n`，最后直接列 = EC9、直接行 = EC11。即 `AM=EC1, DS=EC2, Ctn=EC3, DB=EC4, Inf=EC5, TB=EC6, E=EC7, G=EC8, 直接列=EC9, Rep=EC10, 直接行=EC11`。
-  - **价格**（表1 第1行起）：`基础价 + 已购ER数 × (0.25 + 0.01 × 已购ER数)`，花 ET；已购ER数 = 表1+表2 合计（`ADI_erBoughtCount()`）。购买走 `pay` 钩子从 `player.er.points` 扣，价格同源显示。
+  - **价格**（表1 第1行起）：`基础价 + EC加价 + 已购ER数 × (0.25 + 0.01 × 已购ER数)`，花 ET；已购ER数 = 表1+表2 合计（`ADI_erBoughtCount()`）。**EC 加价**（YG 2026-12-08）：在 EC 中时每个 ER `+ (2 + 0.5 × EC序号)`（序号 1–11，取 `ADI_ecNum(player.ec.activeChallenge)`），不在 EC 中为 0；加在标价 `ADI_erCost()` 上，因此总价与按钮显示同步。购买走 `pay` 钩子从 `player.er.points` 扣，价格同源显示。
   - **表1 第1行（直接行，已实装）**：
     | 节点 | 效果 | 基础价 |
     |---|---|---:|
@@ -177,7 +177,7 @@
     | 2.1 (21) | DS gain ×(A8D effPcs)^(DB购买数) | 3 |
     | 3.1 (31) | DB Basecost −0.2 | 4 |
     | 4.1 (41) | TB Basecost −0.5 | 7 |
-    | 5.1 (51) | G 第二效果底数 +0.005 | 11 |
+    | 5.1 (51) | G 第二效果底数 +0.01 | 11 |
     | 6.1 (61) | 复制能力 ^3 | 18 |
   - **表1 第2行 DS（第2~5列，已实装）**：
     | 节点 | 效果 | 基础价 |
