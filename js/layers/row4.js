@@ -13,6 +13,11 @@ function ADI_eUpgrades() {
 			description: d.desc,
 			cost: d.cost,
 			tooltip() { return d.desc + "；价格 " + format(d.cost) + " EP" },
+			effectDisplay() {
+				if (d.neutral === false) return ADI_euHas(d.id) ? "已激活" : "未激活"
+				if (new Decimal(d.neutral).eq(0)) return "+" + format(ADI_euEffect(d.id))
+				return "×" + format(ADI_euEffect(d.id))
+			},
 		}
 	}
 	return out
@@ -527,6 +532,15 @@ function ADI_dltUpgrades() {
 			description: function () { return d.desc + "<br><i>价格 " + d.cost.toString() + " dt</i>" },
 			cost: d.cost,
 			currencyDisplayName: "dt",   // 花 dlt 层原生资源 points(=dt)
+			effectDisplay() {
+				if (d.id === 11) return "×" + format(ADI_dltU11Mult())
+				if (d.id === 12) return "+" + format(ADI_dltU12Add())
+				if (d.id === 13) return "×" + format(ADI_dltU13Mult())
+				if (d.id === 21) return "^" + format(ADI_dltU21Exp())
+				if (d.id === 22) return "×" + format(ADI_dltU22Mult())
+				if (d.id === 23) return "×" + format(ADI_dltU23Scale())
+				return ""
+			},
 		}
 	}
 	return out

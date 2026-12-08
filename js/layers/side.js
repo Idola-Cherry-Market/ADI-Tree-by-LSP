@@ -257,6 +257,7 @@ addLayer("pu", {
 			cost: ADI_PU11_Price,
 			currencyInternalName: "points",   // 花 player.points（反物质）
 			currencyDisplayName: "反物质",
+			effectDisplay() { return "×" + format(ADI_pu11Mult(1)) },
 		},
 		// PU0.2：所有反物质维度倍率 × (log10(历史最高反物质))^0.75，1.79e308 反物质
 		12: {
@@ -269,6 +270,7 @@ addLayer("pu", {
 			cost: ADI_PU12_Price,
 			currencyInternalName: "points",
 			currencyDisplayName: "反物质",
+			effectDisplay() { return "×" + format(ADI_pu12Effect()) },
 		},
 		// PU1.1：1 NG 点里程碑后显示；花 1e85 IP 解锁第 0 反物质维度 A0D。
 		// 与其它 PU 不同，它花 IP（player.inf.points）→ 用 currencyLayer:"inf"；
@@ -286,6 +288,7 @@ addLayer("pu", {
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
+			effectDisplay() { return ADI_a0Unlocked() ? "A0D " + format(ADI_a0Amt()) : "未解锁" },
 		},
 		// PU1.2：1e320 IP；Tickspeed MultpP +0.01×已购 PU 数量。花费走 player.inf.points。
 		// 字段结构与其余三个 PU 统一（title + description），不单独用 fullDisplay。

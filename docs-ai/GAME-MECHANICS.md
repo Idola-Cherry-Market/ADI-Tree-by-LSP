@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.74）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.75）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -330,6 +330,8 @@
 - **复制品 Rep**：资源初值 1（重置后按 1 计），计时按秒累加；两条升级花 IP。**间隔** = `1.2×(1+0.02×lg(Rep)^0.5)×3^((lg(Rep)/600)^1.25)×0.9^effPcs` 秒；**能力** = `1+0.04×effPcs`；每间隔秒 Rep 数量 × 能力。价格：RepU1 = `10^(60+10×costPcs+(costPcs÷7)^2)`；RepU2 = `10^(60+5×costPcs+0.2×(costPcs÷7)^1.5)`。**Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。无限重置清数量与计时、等级保留（IC8B 后不清）；NG 清。
 
 ## 7. 挑战
+
+**展示口径（YG 2026-12-08）**：挑战卡只写概括性描述（「根据 x 增加 y」），不写具体公式；具体公式一律放说明页（游戏内 side-note / 本文档 §7）。挑战卡显示 `当前：` 奖励效果实际值（`rewardDisplay` → `ADI_chRewardNow(kind,n)`，引擎组件渲染中文「当前：」）；有动态效果的升级也用原生 `effectDisplay` 显示当前值。
 
 普通挑战 C1–C13：目标统一 1.79e308，进/出都走 I 级重置内容（`ADI_iResetContent(true)`，与无限重置同一份内容，不送 IP/无限次数）；完成 B 奖励永久生效，C1B–C12B 解锁 QoL（原自动化）。
 

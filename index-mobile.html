@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.74",
+	num: "0.3.75",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.75</h3><br>
+	- 所有挑战卡文本改为概括性描述（「根据 x 增加 y」），具体公式只在说明页；挑战卡与升级卡原生显示中文「当前：」实际效果值（C/IC/CC/EC 挂 rewardDisplay，PU/EU/DltU 补齐 effectDisplay）。<br>
 	<h3>v0.3.74</h3><br>
 	- IU3.3「每秒自动获得本次可获无限次数」的比例 1% → 10%（公式 / 按钮描述 / 规则文档 / sim 断言同步）。<br>
 	<h3>v0.3.73</h3><br>
@@ -5855,14 +5857,14 @@ function ADI_chDone(n) { return hasChallenge("ch", ADI_chId(n)) }
 const ADI_IC_IDS = [11, 12, 13, 21, 22, 23, 31, 32]
 const ADI_IC1_CHS = [1, 2, 3, 4, 5, 9, 11, 12]
 const ADI_IC_INFO = {
-	11: { name: "IC1", desc: "同时进行 C1/C2/C3/C4/C5/C9/C11/C12", reward: "自动 I1D；ID 倍率 ×lg(Tickspeed)" },
-	12: { name: "IC2", desc: "只能自动献祭，间隔 0.2×DS次数 秒；DS倍率 ×A1D^0.25；DB/TB/G 有效数量 ×0.25", reward: "自动 I2D / 自动 DS；DS倍率 ×A1D^0.02；DS 不重置任何东西" },
-	13: { name: "IC3", desc: "Tickspeed 有效数量^0.75；Tickspeed upg 效果 ×1.1^G", reward: "自动 I3D；星系第二效果的底数 +0.005" },
-	21: { name: "IC4", desc: "ADMult^0.75", reward: "自动 I4D；ADMult^1.05" },
-	22: { name: "IC5", desc: "DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
-	23: { name: "IC6", desc: "复制品两个升级的效果 pcs=50；Rep 效果改为降低 IDMult", reward: "自动 I6D；复制速度 ×(Tickspeed 有效数量^0.25)" },
-	31: { name: "IC7", desc: "无限力量效果指数 ×0；星系效果数量 ×0.3；DB 效果数量 ×星系效果数量", reward: "自动 I7D；Infinity Power 效果 +0.5" },
-	32: { name: "IC8", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I8D；复制品的保留级别提升到无限(I6)" },
+	11: { name: "IC1", desc: "同时进行多个普通挑战", reward: "自动 I1D；根据 Tickspeed 提升 ID 倍率" },
+	12: { name: "IC2", desc: "献祭受限，维度与 DB/TB/G 效果被削弱", reward: "自动 I2D / 自动 DS；根据 A1D 提升 DS 倍率；DS 不重置" },
+	13: { name: "IC3", desc: "Tickspeed 效果与升级效果被削弱", reward: "自动 I3D；提升星系第二效果底数" },
+	21: { name: "IC4", desc: "AD 倍率被削弱", reward: "自动 I4D；增强 AD 倍率" },
+	22: { name: "IC5", desc: "DB / TB / G 的价格被提高", reward: "自动 I5D；增强 DB / TB / G 效果" },
+	23: { name: "IC6", desc: "复制品升级效果固定，复制品效果改为降低 ID 倍率", reward: "自动 I6D；根据 Tickspeed 提升复制速度" },
+	31: { name: "IC7", desc: "无限力量、星系与 DB 效果被改变", reward: "自动 I7D；增强 Infinity Power 效果" },
+	32: { name: "IC8", desc: "无限力量指数被削弱，AD 倍率受复制品影响", reward: "自动 I8D；提升复制品保留级别" },
 }
 function ADI_icId(n) { return ADI_IC_IDS[n - 1] }
 function ADI_ic(n) { return inChallenge("ic", ADI_icId(n)) }
@@ -5892,11 +5894,11 @@ function ADI_icGoal(n) {
 const ADI_CC_IDS = [11, 12, 13, 21, 22]
 const ADI_CC_GOALS = [2, 8, 15, 70, 500]
 const ADI_CC_INFO = {
-	11: { name: "CC1", desc: "A1D–A8D 效果购买数 ^0.6", goal: "2 个 A8D", reward: "解锁 AD/Ts 的 Continuum；AD 按前维数量获得额外 effPcs（价格公式同 AM，此方式 costPcs×5）" },
-	12: { name: "CC2", desc: "DB 只加成 DS", goal: "8 个 A8D", reward: "QoL 开关「DB 不重置」；每个 DB 的基础倍率 +1" },
-	13: { name: "CC3", desc: "Tickspeed 效果数量 ÷5", goal: "15 个 A8D", reward: "QoL 开关「TB 不重置」；TB 第二效果指数 +0.05" },
-	21: { name: "CC4", desc: "星系有效数量 ×lg(10+CP) 后 ^0.25", goal: "70 个 A8D", reward: "QoL 开关「G 不重置」；Ctn 保留级别提高到与无限相同；连续维度产量 ×Ts效果数量^(1+星系×0.025)" },
-	22: { name: "CC5", desc: "复制品加成数量 ^0.2；IPB 与 ID 效果数量 ×0.25", goal: "500 个 A8D", reward: "自动购买 IPB 和复制品升级；ID Basecost^0.9" },
+	11: { name: "CC1", desc: "维度效果数量被削弱", goal: "2 个 A8D", reward: "解锁 Continuum；根据前维数量提升 AD 效果数量" },
+	12: { name: "CC2", desc: "DB 加成范围受限", goal: "8 个 A8D", reward: "解锁「DB 不重置」；增强 DB 基础倍率" },
+	13: { name: "CC3", desc: "Tickspeed 效果数量被削弱", goal: "15 个 A8D", reward: "解锁「TB 不重置」；增强 TB 第二效果" },
+	21: { name: "CC4", desc: "星系效果被削弱", goal: "70 个 A8D", reward: "解锁「G 不重置」；提升 Ctn 保留级别与连续维度产量" },
+	22: { name: "CC5", desc: "复制品与 IPB / ID 效果被削弱", goal: "500 个 A8D", reward: "自动购买 IPB 与复制品升级；降低 ID 基础价格增长" },
 }
 function ADI_ccId(n) { return ADI_CC_IDS[n - 1] }
 function ADI_ccGoal(n) { return new Decimal(ADI_CC_GOALS[n - 1] || 0) }
@@ -5910,6 +5912,7 @@ function ADI_ccChallenge(n) {
 		challengeDescription: info.desc,
 		goalDescription: "拥有 " + info.goal,
 		rewardDescription: info.reward,
+		rewardDisplay: () => ADI_chRewardNow("cc", n),
 		goal: ADI_ccGoal(n),
 		canComplete() { return ADI_dimAmt(8).gte(this.goal) },
 		onEnter() { ADI_ccReset() },
@@ -5931,6 +5934,7 @@ function ADI_icChallenge(n, goalText) {
 		challengeDescription: ADI_IC_INFO[id].desc,
 		goalDescription: "达到" + goalText + "反物质",
 		rewardDescription: ADI_IC_INFO[id].reward,
+		rewardDisplay: () => ADI_chRewardNow("ic", n),
 		goal: ADI_icGoal(n),
 		onEnter() {
 			ADI_fullReset()
@@ -5970,19 +5974,19 @@ function ADI_c3Penalty() {
 }
 
 const ADI_CH_INFO = {
-	11: { name: "c1", desc: "A1D amt ^0.5、effpcs ×0.5", reward: "自动 A1D；AD Startcost ÷ 4^完成数" },
-	12: { name: "c2", desc: "AD Mult ÷ 3^序号", reward: "自动 A2D；AD Mult × (1+DB×0.1+TB×0.25+G×0.5)^2" },
-	13: { name: "c3", desc: "买入后 c3Penalty = min(1, 0.001+0.001×距上次买入秒数)", reward: "自动 A3D；AD Mult × (1+0.1×本次无限秒数)" },
-	21: { name: "c4", desc: "MultpP ^0.75", reward: "自动 A4D；AD MultpP +0.1" },
-	22: { name: "c5", desc: "AD costPcs ×1.25", reward: "自动 A5D；AD Basecost ×0.95" },
-	23: { name: "c6", desc: "A7D/A8D Mult → 0；DB/G 改吃 A6D 且价格 ×2", reward: "自动 A6D；DB/TB/G Basecost ×0.95" },
-	31: { name: "c7", desc: "奇数维 amt ^0.75、effpcs ×0.5", reward: "自动 A7D；AD Mult × (Π(n=0..8) log10(100+AnD数量))^0.5" },
-	32: { name: "c8", desc: "DB/G 失效；献祭 = 本次倍率 × 当前倍率^0.8，且清全部维度（A1D–A8D pcs + 生产累积）", reward: "自动 A8D；献祭倍率 × (1+献祭前 A8D amt)^3" },
-	33: { name: "c9", desc: "Ts effpcs ×0.5（不取整）", reward: "自动 Tickspeed；Ts MultpP +0.01" },
-	41: { name: "c10", desc: "DB 效果失效；AD Cost ÷ DBMult^2", reward: "自动 DB；DB 保留级别提高到 TB(4)" },
-	42: { name: "c11", desc: "星系 effpcs ×0.2（进 Geffect）", reward: "自动星系；Geffect1 系数 +0.005" },
-	43: { name: "c12", desc: "TBeffect1 → 0、TBeffect2 系数 −6", reward: "自动 TB；TB 保留级别提高到 G(5)" },
-	51: { name: "c13", desc: "偶数 AD Mult → 0；奇数维链式 A[n]D → A[n−2]D；IU 全失效", reward: "被动 IP 获取，产量为可获得IP的0.0001/(lg(1e10+可获IP))^2倍；无限次数获取 × max(1, 本次最高DB^0.5)" },
+	11: { name: "c1", desc: "A1D 数量与效果被削弱", reward: "自动 A1D；根据完成数降低 AD 起始价格" },
+	12: { name: "c2", desc: "AD 倍率按挑战序号被削弱", reward: "自动 A2D；根据 DB / TB / G 提升 AD 倍率" },
+	13: { name: "c3", desc: "购买后 AD 倍率暂时下降，随时间恢复", reward: "自动 A3D；根据本次无限时长提升 AD 倍率" },
+	21: { name: "c4", desc: "AD 倍率底数被削弱", reward: "自动 A4D；提升 AD 倍率底数" },
+	22: { name: "c5", desc: "AD 价格购买数被提高", reward: "自动 A5D；降低 AD 基础价格增长" },
+	23: { name: "c6", desc: "高阶维度失效，DB / G 资源与价格改变", reward: "自动 A6D；降低 DB / TB / G 基础价格增长" },
+	31: { name: "c7", desc: "奇数维度数量与效果被削弱", reward: "自动 A7D；根据各维数量提升 AD 倍率" },
+	32: { name: "c8", desc: "DB / G 失效，献祭后清空维度", reward: "自动 A8D；根据献祭前 A8D 数量提升献祭倍率" },
+	33: { name: "c9", desc: "Tickspeed 效果数量被削弱", reward: "自动 Tickspeed；提升 Ts 倍率底数" },
+	41: { name: "c10", desc: "DB 效果失效，AD 价格受 DB 倍率影响", reward: "自动 DB；提升 DB 保留级别" },
+	42: { name: "c11", desc: "星系效果数量被削弱", reward: "自动星系；增强星系第一效果" },
+	43: { name: "c12", desc: "TB 效果被削弱", reward: "自动 TB；提升 TB 保留级别" },
+	51: { name: "c13", desc: "偶数维度失效、奇数维链式、IU 失效", reward: "被动获得 IP；提升无限次数获取" },
 }
 
 // 13 张普通挑战卡：结构完全相同，只有展示文案与 onComplete 的序号不同 → 工厂 + 循环生成
@@ -5995,6 +5999,7 @@ function ADI_challenge(n) {
 		challengeDescription: info.desc,
 		goalDescription: "达到1.79e308反物质",
 		rewardDescription: info.reward,
+		rewardDisplay: () => ADI_chRewardNow("c", n),
 		goal: ADI_CH_GOAL,
 		onEnter() { ADI_fullReset() },
 		onExit() { ADI_fullReset() },
@@ -6022,17 +6027,17 @@ function ADI_ccReset() {
 // 保留级别 = E(7)：与永恒层级相同，E 重置同级保留（不清），只有 NG 清；进出挑战按 E 级重置 I 及以下。
 const ADI_EC_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42]
 const ADI_EC_INFO = {
-	11: { name: "EC1", desc: "ADMultpP^0.1、Tickspeed 倍率^0.1", reward: "所有 AD 的 MultpP ×(lg(挑战内最高A1D倍率))^0.2" },
-	12: { name: "EC2", desc: "强制献祭 DS；DSMult^0.25；所有来源于 DSMult 的效果反转（乘→除、加→减、^x→^(1/x)；不含对 DSMult 自身的加强）", reward: "DSMult^(1+0.003×挑战内最高A8D数量^0.5)" },
-	13: { name: "EC3", desc: "连续层 5 种资源计算加成时 ^0.05；连续点 = root^(root×0.75)", reward: "连续维度 Mult ×(挑战中最高连续点)^0.1" },
-	21: { name: "EC4", desc: "DB Basescale ×20 且价格 ×3", reward: "DB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1（=购买数 pcs，不含 IU/ER/星系等外部加成）" },
-	22: { name: "EC5", desc: "IDMult^0.25；IPB effPcs ×0.25", reward: "ID 和 IPB effPcs +0.15×(lg(挑战内最高IP))^0.5" },
-	23: { name: "EC6", desc: "TB Basescale ×10 且价格 ×3", reward: "TB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1（=购买数 pcs，不含外部加成）" },
-	31: { name: "EC7", desc: "TDMult^0.1", reward: "TDMult ×8^((lg(挑战内最高Tickspeed))^0.5/100)" },
-	32: { name: "EC8", desc: "G Basescale ×5 且价格 ×3", reward: "G 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1（=购买数 pcs，不含外部加成）" },
-	33: { name: "EC9", desc: "AD/ID/TD 各第6–8维倍率=1（CD仅4维不参与）", reward: "每维各自：挑战内最高有效pcs的1%保留到挑战外（加进该维 effPcs）" },
-	41: { name: "EC10", desc: "RepU 价格 pcs×3 且价格整体^2；复制速度^0.75（间隔^(4/3)）、复制能力^0.75", reward: "每维各自：挑战内最高有效pcs的10%保留到挑战外（加进 RepU effPcs）" },
-	42: { name: "EC11", desc: "所有维度倍率 = min(原倍率, (lg(原倍率))^5 × 原倍率^0.05)", reward: "每维各自：挑战内最高维度倍率的^0.2保留到挑战外（乘进该维倍率）" },
+	11: { name: "EC1", desc: "AD 与 Tickspeed 倍率底数被削弱", reward: "根据挑战内最高 A1D 倍率提升 AD 倍率底数" },
+	12: { name: "EC2", desc: "强制献祭并反转 DSMult 相关效果", reward: "根据挑战内最高 A8D 数量提升 DSMult 指数" },
+	13: { name: "EC3", desc: "连续层资源的加成计算被削弱", reward: "根据挑战内最高连续点提升连续维度倍率" },
+	21: { name: "EC4", desc: "DB 规模与价格被提高", reward: "根据挑战内最高 DB 购买数提升 DB 效果数量" },
+	22: { name: "EC5", desc: "ID / IPB 效果被削弱", reward: "根据挑战内最高 IP 提升 ID / IPB 效果数量" },
+	23: { name: "EC6", desc: "TB 规模与价格被提高", reward: "根据挑战内最高 TB 购买数提升 TB 效果数量" },
+	31: { name: "EC7", desc: "TD 倍率被削弱", reward: "根据挑战内最高 Tickspeed 提升 TD 倍率" },
+	32: { name: "EC8", desc: "星系规模与价格被提高", reward: "根据挑战内最高星系购买数提升星系效果数量" },
+	33: { name: "EC9", desc: "高维 AD / ID / TD 倍率失效", reward: "按各维保留挑战内最高效果数量" },
+	41: { name: "EC10", desc: "RepU 价格提高，复制速度 / 能力被削弱", reward: "按各维保留挑战内最高效果数量" },
+	42: { name: "EC11", desc: "所有维度倍率被削弱", reward: "按各维保留挑战内最高倍率" },
 }
 function ADI_ecId(n) { return ADI_EC_IDS[n - 1] }
 function ADI_ecNum(id) { return ADI_EC_IDS.indexOf(Number(id)) + 1 }
@@ -6201,6 +6206,66 @@ function ADI_ec11MultReward(L, id) {
 	return peak.lte(0) ? new Decimal(1) : peak.pow(0.2)
 }
 
+// 挑战卡「当前：」奖励效果（概括文案在卡上，公式在说明页）。统一返回带前缀的字符串。
+function ADI_chRewardNow(kind, n) {
+	const f = (v) => format(new Decimal(v))
+	const un = "未激活"
+	if (kind === "c") {
+		if (n === 1) return "÷" + f(ADI_ch1StartDiv())
+		if (n === 2) return "×" + f(ADI_ch2Reward())
+		if (n === 3) return "×" + f(ADI_ch3Reward())
+		if (n === 4) return "+" + f(ADI_chDone(4) ? 0.1 : 0)
+		if (n === 5 || n === 6) return "×" + f(ADI_chDone(n) ? 0.95 : 1)
+		if (n === 7) return "×" + f(ADI_ch7Reward())
+		if (n === 8) return "×" + f(ADI_chDone(8) ? ADI_dimAmt(8).add(1).pow(3) : 1)
+		if (n === 9) return "+" + f(ADI_chDone(9) ? 0.01 : 0)
+		if (n === 10) return ADI_chDone(10) ? "保留级别 TB(4)" : un
+		if (n === 11) return "+" + f(ADI_chDone(11) ? 0.005 : 0)
+		if (n === 12) return ADI_chDone(12) ? "保留级别 G(5)" : un
+		if (n === 13) return ADI_chDone(13) ? "已激活" : un
+	}
+	if (kind === "ic") {
+		if (n === 1) return "×" + f(ADI_tsMult().log10().max(1))
+		if (n === 2) return "×" + f(ADI_dimAmt(1).pow(0.02))
+		if (n === 3) return "+" + f(ADI_icDone(3) ? 0.005 : 0)
+		if (n === 4) return "^" + f(ADI_icDone(4) ? 1.05 : 1)
+		if (n === 5) return "×" + f(ADI_icDone(5) ? 1.05 : 1)
+		if (n === 6) return "×" + f(ADI_tsEffPcs().pow(0.25).max(1))
+		if (n === 7) return "+" + f(ADI_icDone(7) ? 0.5 : 0)
+		if (n === 8) return ADI_icDone(8) ? "保留级别 I(6)" : un
+	}
+	if (kind === "cc") {
+		if (n === 1) return ADI_ccDone(1) ? "已解锁 Continuum" : un
+		if (n === 2) return "+" + f(ADI_ccDone(2) ? 1 : 0)
+		if (n === 3) return "+" + f(ADI_ccDone(3) ? 0.05 : 0)
+		if (n === 4) return ADI_ccDone(4) ? "已激活" : un
+		if (n === 5) return "^" + f(ADI_ccDone(5) ? 0.9 : 1)
+	}
+	if (kind === "ec") {
+		if (n === 1) return "×" + f(ADI_ec1Reward())
+		if (n === 2) return "^" + f(ADI_ec2RewardExp())
+		if (n === 3) return "×" + f(ADI_ec3Reward())
+		if (n === 4) return "+" + f(ADI_ecBuyableReward(4, "peakDbPcs"))
+		if (n === 5) return "+" + f(ADI_ec5EffAdd())
+		if (n === 6) return "+" + f(ADI_ecBuyableReward(6, "peakTbPcs"))
+		if (n === 7) return "×" + f(ADI_ec7Reward())
+		if (n === 8) return "+" + f(ADI_ecBuyableReward(8, "peakGPcs"))
+		if (n === 9 || n === 11) {
+			let best = new Decimal(0)
+			for (const [L, ids] of ADI_EC_DIM_SLOTS) {
+				for (const id of ids) best = Decimal.max(best, n === 9 ? ADI_ec9EffAdd(L, id) : ADI_ec11MultReward(L, id))
+			}
+			return (n === 9 ? "+" : "×") + f(best)
+		}
+		if (n === 10) {
+			let best = new Decimal(0)
+			for (const id of [11, 12]) best = Decimal.max(best, ADI_ec10EffAdd(id))
+			return "+" + f(best)
+		}
+	}
+	return un
+}
+
 // EC / Dlt 进出、ER 重置预设：直接走 E 级重置内容（不给 EP / 永恒次数 / DP，不恢复 ER 预设）。
 // 清 I 及以下（a/ctn/cc/inf/rep/ic/ch）与时间碎片，保留 e/er/ec/dlt 与侧栏。
 function ADI_ecReset() {
@@ -6217,6 +6282,7 @@ function ADI_ecChallenge(n) {
 		challengeDescription: info.desc,
 		goalDescription: "达到1.79e308反物质",
 		rewardDescription: info.reward,
+		rewardDisplay: () => ADI_chRewardNow("ec", n),
 		goal: ADI_ecGoal(),
 		onEnter() { ADI_ecReset() },
 		onExit() { ADI_ecReset() },
@@ -6452,7 +6518,7 @@ const ADI_DLT_CHALLENGES = {
 		name: "时间膨胀",
 		challengeDescription: "所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.8)；DP 不累积，每次永恒重置覆盖",
 		goalDescription: "进入膨胀（可随时退出）",
-		rewardDescription: "DP = 5^(lg(EPgain)/20)",
+		rewardDescription: "根据当前 EP 产量获得 DP",
 		goal: new Decimal(0),
 		style: { width: "260px", height: "130px", borderRadius: "8px" },   // 长方形（覆盖默认 200×280 椭圆）
 		// 卡片压矮后默认的挑战描述/Goal/Reward 三行会被裁掉；用 fullDisplay 留空，介绍统一写到主页
@@ -10248,6 +10314,7 @@ function ADI_ui_text_ch() {
 			"进入和退出挑战重置AM层",
 			"挑战中无限重置不获得任何东西",
 			"CnC = 进行中限制；CnB = 完成奖励",
+			"挑战卡只写概括效果并列出「当前：」实际数值；具体公式一律见本说明页",
 			"",
 			"C1C：A1D amt ^0.5、effpcs ×0.5",
 			"C1B：自动 A1D；AD Startcost ÷ 4^完成数",
@@ -10627,6 +10694,7 @@ addLayer("pu", {
 			cost: ADI_PU11_Price,
 			currencyInternalName: "points",   // 花 player.points（反物质）
 			currencyDisplayName: "反物质",
+			effectDisplay() { return "×" + format(ADI_pu11Mult(1)) },
 		},
 		// PU0.2：所有反物质维度倍率 × (log10(历史最高反物质))^0.75，1.79e308 反物质
 		12: {
@@ -10639,6 +10707,7 @@ addLayer("pu", {
 			cost: ADI_PU12_Price,
 			currencyInternalName: "points",
 			currencyDisplayName: "反物质",
+			effectDisplay() { return "×" + format(ADI_pu12Effect()) },
 		},
 		// PU1.1：1 NG 点里程碑后显示；花 1e85 IP 解锁第 0 反物质维度 A0D。
 		// 与其它 PU 不同，它花 IP（player.inf.points）→ 用 currencyLayer:"inf"；
@@ -10656,6 +10725,7 @@ addLayer("pu", {
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
+			effectDisplay() { return ADI_a0Unlocked() ? "A0D " + format(ADI_a0Amt()) : "未解锁" },
 		},
 		// PU1.2：1e320 IP；Tickspeed MultpP +0.01×已购 PU 数量。花费走 player.inf.points。
 		// 字段结构与其余三个 PU 统一（title + description），不单独用 fullDisplay。
@@ -11507,6 +11577,11 @@ function ADI_eUpgrades() {
 			description: d.desc,
 			cost: d.cost,
 			tooltip() { return d.desc + "；价格 " + format(d.cost) + " EP" },
+			effectDisplay() {
+				if (d.neutral === false) return ADI_euHas(d.id) ? "已激活" : "未激活"
+				if (new Decimal(d.neutral).eq(0)) return "+" + format(ADI_euEffect(d.id))
+				return "×" + format(ADI_euEffect(d.id))
+			},
 		}
 	}
 	return out
@@ -12021,6 +12096,15 @@ function ADI_dltUpgrades() {
 			description: function () { return d.desc + "<br><i>价格 " + d.cost.toString() + " dt</i>" },
 			cost: d.cost,
 			currencyDisplayName: "dt",   // 花 dlt 层原生资源 points(=dt)
+			effectDisplay() {
+				if (d.id === 11) return "×" + format(ADI_dltU11Mult())
+				if (d.id === 12) return "+" + format(ADI_dltU12Add())
+				if (d.id === 13) return "×" + format(ADI_dltU13Mult())
+				if (d.id === 21) return "^" + format(ADI_dltU21Exp())
+				if (d.id === 22) return "×" + format(ADI_dltU22Mult())
+				if (d.id === 23) return "×" + format(ADI_dltU23Scale())
+				return ""
+			},
 		}
 	}
 	return out
@@ -13982,7 +14066,7 @@ function loadVue() {
 				<span v-html="tmp[layer].challenges[data].challengeDescription"></span><br>
 				Goal:  <span v-if="tmp[layer].challenges[data].goalDescription" v-html="tmp[layer].challenges[data].goalDescription"></span><span v-else>{{format(tmp[layer].challenges[data].goal)}} {{tmp[layer].challenges[data].currencyDisplayName ? tmp[layer].challenges[data].currencyDisplayName : modInfo.pointsName}}</span><br>
 				Reward: <span v-html="tmp[layer].challenges[data].rewardDescription"></span><br>
-				<span v-if="layers[layer].challenges[data].rewardDisplay!==undefined">Currently: <span v-html="(tmp[layer].challenges[data].rewardDisplay) ? (run(layers[layer].challenges[data].rewardDisplay, layers[layer].challenges[data])) : format(tmp[layer].challenges[data].rewardEffect)"></span></span>
+				<span v-if="layers[layer].challenges[data].rewardDisplay!==undefined">当前： <span v-html="(tmp[layer].challenges[data].rewardDisplay) ? (run(layers[layer].challenges[data].rewardDisplay, layers[layer].challenges[data])) : format(tmp[layer].challenges[data].rewardEffect)"></span></span>
 			</span>
 			<node-mark :layer='layer' :data='tmp[layer].challenges[data].marked' :offset="20" :scale="1.5"></node-mark></span>
 
@@ -14014,7 +14098,7 @@ function loadVue() {
 			<span v-else>
 				<span v-if= "tmp[layer].upgrades[data].title"><h3 v-html="tmp[layer].upgrades[data].title"></h3><br></span>
 				<span v-html="tmp[layer].upgrades[data].description"></span>
-				<span v-if="layers[layer].upgrades[data].effectDisplay"><br>Currently: <span v-html="run(layers[layer].upgrades[data].effectDisplay, layers[layer].upgrades[data])"></span></span>
+				<span v-if="layers[layer].upgrades[data].effectDisplay"><br>当前： <span v-html="run(layers[layer].upgrades[data].effectDisplay, layers[layer].upgrades[data])"></span></span>
 				<br><br>Cost: {{ formatWhole(tmp[layer].upgrades[data].cost) }} {{(tmp[layer].upgrades[data].currencyDisplayName ? tmp[layer].upgrades[data].currencyDisplayName : tmp[layer].resource)}}
 			</span>
 			<tooltip v-if="tmp[layer].upgrades[data].tooltip" :text="tmp[layer].upgrades[data].tooltip"></tooltip>

@@ -370,6 +370,22 @@ if (gameLayers.length === 0) {
         ctnSrc.indexOf('3: "TsMultpP +0.008×effPcs×(log(Square))^0.5"') < 0)
       bad.push("CtnB2.1/3.1 按钮描述应与当前公式一致");
   }
+  // 挑战卡：概括文案（不含具体公式）+ 当前奖励效果（rewardDisplay）；公式只在说明页
+  {
+    const chSrc = read("js/layers/core-challenges.js"), compSrc = read("js/components.js");
+    if (chSrc.indexOf('rewardDisplay: () => ADI_chRewardNow("c", n)') < 0 ||
+        chSrc.indexOf('rewardDisplay: () => ADI_chRewardNow("ic", n)') < 0 ||
+        chSrc.indexOf('rewardDisplay: () => ADI_chRewardNow("cc", n)') < 0 ||
+        chSrc.indexOf('rewardDisplay: () => ADI_chRewardNow("ec", n)') < 0)
+      bad.push("C/IC/CC/EC 挑战卡应挂 rewardDisplay 显示当前奖励效果");
+    if (chSrc.indexOf('function ADI_chRewardNow(') < 0) bad.push("缺少挑战当前奖励效果统一函数");
+    if (compSrc.indexOf("当前： <span v-html=\"(tmp[layer].challenges") < 0 ||
+        compSrc.indexOf("<br>当前： <span v-html=\"run(layers[layer].upgrades") < 0)
+      bad.push("引擎挑战卡/升级卡当前效果标签应为中文「当前：」");
+    // 四张挑战 INFO 表的 desc/reward 不得再含具体公式符号（^、×数字、log10、min 等）
+    const infoBlock = chSrc.slice(chSrc.indexOf("const ADI_IC_INFO"), chSrc.indexOf("function ADI_chId"));
+    if (/desc: "[^"]*[\^]|reward: "[^"]*[\^]/.test(infoBlock)) bad.push("IC 挑战卡文案仍含具体公式（应概括化）");
+  }
 
   // 树分支动态化：NG1 时 AM 直连 I；NG2 达成后走 AM→Ctn→I（a.branches 须为函数）
   const row1Src = read("js/layers/row1.js"), row3Src = read("js/layers/row3.js");

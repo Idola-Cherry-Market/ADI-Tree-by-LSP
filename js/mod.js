@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.74",
+	num: "0.3.75",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.75</h3><br>
+	- 所有挑战卡文本改为概括性描述（「根据 x 增加 y」），具体公式只在说明页；挑战卡与升级卡原生显示中文「当前：」实际效果值（C/IC/CC/EC 挂 rewardDisplay，PU/EU/DltU 补齐 effectDisplay）。<br>
 	<h3>v0.3.74</h3><br>
 	- IU3.3「每秒自动获得本次可获无限次数」的比例 1% → 10%（公式 / 按钮描述 / 规则文档 / sim 断言同步）。<br>
 	<h3>v0.3.73</h3><br>
