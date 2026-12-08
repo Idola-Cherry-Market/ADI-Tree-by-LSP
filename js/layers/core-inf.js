@@ -394,8 +394,10 @@ function ADI_buyIpbOnce(n) {
 	if (!d) return false
 	if (!player.inf || !player.inf.points) return false
 	const cost = d.cost()
-	if (player.inf.points.lt(cost)) return false
-	player.inf.points = player.inf.points.sub(cost)
+	// 无限里程碑2（IP>1e1000，ID 免费）扩展到全部 IPB：只免花费不免门槛
+	const free = ADI_idFreeBuy()
+	if (!free && player.inf.points.lt(cost)) return false
+	if (!free) player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("inf", d.id, ADI_pcs("inf", d.id).add(1))
 	return true
 }

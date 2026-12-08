@@ -752,7 +752,8 @@ function ADI_spendDimAmt(n, cost) {
 function ADI_buyDB() {
 	if (!ADI_canBuyDB()) return
 	const cost = ADI_dbCost()
-	ADI_spendDimAmt(ADI_c(6) ? 6 : 8, cost)
+	// C2B「DB 不重置」：不再重置时也不扣 A8D（仍需买得起，价格照常显示）
+	if (!ADI_autoActive(17)) ADI_spendDimAmt(ADI_c(6) ? 6 : 8, cost)
 	addBuyables("a", ADI_DB_BUYABLE_ID, new Decimal(1))
 	// C13B：追踪本次无限期间 DB 峰值（必须在重置前取；CC2B 下 doDBReset 早退，只有买 DB 这一条路径）
 	{
@@ -872,7 +873,8 @@ function ADI_doGalaxyReset() {
 function ADI_buyG() {
 	if (!ADI_canBuyG()) return
 	const cost = ADI_gCost()
-	ADI_spendDimAmt(ADI_c(6) ? 6 : 8, cost)
+	// C4B「G 不重置」：不再重置时也不扣 A8D（仍需买得起，价格照常显示）
+	if (!ADI_autoActive(19)) ADI_spendDimAmt(ADI_c(6) ? 6 : 8, cost)
 	addBuyables("a", ADI_G_BUYABLE_ID, new Decimal(1))
 	// tmp 刷新交给 ADI_doGalaxyReset → ADI_resetLayerA（避免重复刷全层）
 	ADI_doGalaxyReset()
@@ -984,7 +986,8 @@ function ADI_canBuyTB() {
 // 单次购买（不刷 tmp）：扣 A8D → TB 次数 +1
 function ADI_buyTBOnce() {
 	if (!ADI_canBuyTB()) return false
-	ADI_spendDimAmt(8, ADI_tbCost())
+	// C3B「TB 不重置」：不再重置时也不扣 A8D（仍需买得起，价格照常显示）
+	if (!ADI_autoActive(18)) ADI_spendDimAmt(8, ADI_tbCost())
 	addBuyables("a", ADI_TB_BUYABLE_ID, new Decimal(1))
 	return true
 }

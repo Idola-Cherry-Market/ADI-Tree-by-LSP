@@ -121,8 +121,11 @@ function ADI_repTick(diff) {
 function ADI_buyRepOnce(id) {
 	if (id !== ADI_REP_INTERVAL_ID && id !== ADI_REP_POWER_ID) return false
 	const cost = ADI_repCost(id)
-	if (!player.rep || !player.inf || !player.inf.points || player.inf.points.lt(cost)) return false
-	player.inf.points = player.inf.points.sub(cost)
+	if (!player.rep || !player.inf || !player.inf.points) return false
+	// 无限里程碑2（IP>1e1000，ID 免费）扩展到 RepU1/2：只免花费不免门槛
+	const free = ADI_idFreeBuy()
+	if (!free && player.inf.points.lt(cost)) return false
+	if (!free) player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("rep", id, ADI_pcs("rep", id).add(1))
 	return true
 }

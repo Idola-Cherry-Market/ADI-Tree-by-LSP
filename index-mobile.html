@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.67",
+	num: "0.3.68",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.68</h3><br>
+	CC2/3/4「DB/TB/G 不重置」开启后购买也不扣 A8D（仍需买得起）；无限里程碑2（IP>1e1000 免费）扩展到全部 IPB1.1–1.4 与 RepU1–2。修复 AM 极高时掉帧：根因是「不重置」开启后自动 DB/TB/G 每 0.05s 各跑满 1000 次购买上限，改为每轮最多各买 1 次。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.67</h3><br>
 	PU2.1 星系 effPcs 加值改为 log10(Rep)^0.5 / 16（原 /300）；复制间隔改为 1.2 × (1 + 0.02×lg(Rep)^0.5) × 3^((lg(Rep)÷600)^1.25) × 0.9^effPcs（原 0.01 / 2^(lg/600)）。公式 / 按钮提示 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.66</h3><br>
@@ -7664,7 +7666,8 @@ function ADI_spendDimAmt(n, cost) {
 function ADI_buyDB() {
 	if (!ADI_canBuyDB()) return
 	const cost = ADI_dbCost()
-	ADI_spendDimAmt(ADI_c(6) ? 6 : 8, cost)
+	// C2B「DB 不重置」：不再重置时也不扣 A8D（仍需买得起，价格照常显示）
+	if (!ADI_autoActive(17)) ADI_spendDimAmt(ADI_c(6) ? 6 : 8, cost)
 	addBuyables("a", ADI_DB_BUYABLE_ID, new Decimal(1))
 	// C13B：追踪本次无限期间 DB 峰值（必须在重置前取；CC2B 下 doDBReset 早退，只有买 DB 这一条路径）
 	{
@@ -7784,7 +7787,8 @@ function ADI_doGalaxyReset() {
 function ADI_buyG() {
 	if (!ADI_canBuyG()) return
 	const cost = ADI_gCost()
-	ADI_spendDimAmt(ADI_c(6) ? 6 : 8, cost)
+	// C4B「G 不重置」：不再重置时也不扣 A8D（仍需买得起，价格照常显示）
+	if (!ADI_autoActive(19)) ADI_spendDimAmt(ADI_c(6) ? 6 : 8, cost)
 	addBuyables("a", ADI_G_BUYABLE_ID, new Decimal(1))
 	// tmp 刷新交给 ADI_doGalaxyReset → ADI_resetLayerA（避免重复刷全层）
 	ADI_doGalaxyReset()
@@ -7896,7 +7900,8 @@ function ADI_canBuyTB() {
 // 单次购买（不刷 tmp）：扣 A8D → TB 次数 +1
 function ADI_buyTBOnce() {
 	if (!ADI_canBuyTB()) return false
-	ADI_spendDimAmt(8, ADI_tbCost())
+	// C3B「TB 不重置」：不再重置时也不扣 A8D（仍需买得起，价格照常显示）
+	if (!ADI_autoActive(18)) ADI_spendDimAmt(8, ADI_tbCost())
 	addBuyables("a", ADI_TB_BUYABLE_ID, new Decimal(1))
 	return true
 }
@@ -8416,9 +8421,9 @@ const ADI_AUTO_INFO = {
 	14: { name: "自动维度献祭",   desc: "可献祭时自动执行 DS（IC2 奖励）" },
 	15: { name: "自动 IPB",      desc: "可买时自动购买 IPB1.1–1.4（CC5 奖励）" },
 	16: { name: "自动复制升级",   desc: "可买时自动购买复制品两个升级（CC5 奖励）" },
-	17: { name: "DB 不重置",     desc: "DB 不再重置任何东西（CC2 奖励）" },
-	18: { name: "TB 不重置",     desc: "TB 不再重置任何东西（CC3 奖励）" },
-	19: { name: "G 不重置",      desc: "G 不再重置任何东西（CC4 奖励）" },
+	17: { name: "DB 不重置",     desc: "DB 不再重置任何东西，购买也不扣 A8D（CC2 奖励）" },
+	18: { name: "TB 不重置",     desc: "TB 不再重置任何东西，购买也不扣 A8D（CC3 奖励）" },
+	19: { name: "G 不重置",      desc: "G 不再重置任何东西，购买也不扣 A8D（CC4 奖励）" },
 	20: { name: "自动 CD",       desc: "可买时自动买满 CD1–CD4（永恒里程碑4 奖励）" },
 	21: { name: "自动 CtnB",     desc: "可买时自动买满 CtnB1.1–5.1（永恒里程碑4 奖励）" },
 	101: { name: "自动 I1D", desc: "花 IP 买满 I1D" },
@@ -8566,8 +8571,12 @@ function ADI_autoTick(diff) {
 	]
 	for (const [id, can, buy] of resetAuto) {
 		if (!ADI_autoActive(id)) continue
+		// 「不重置」开启后购买不再扣 A8D，买得起判定不会因为购买而变 false：
+		// 原来每轮跑满 1000 次上限（DB/TB/G 共 3000 次）是高 AM 掉帧主因，改为每轮最多 1 次。
+		const noResetId = id === 11 ? 19 : (id === 12 ? 18 : 17)
+		const limit = ADI_autoActive(noResetId) ? 1 : ADI_AUTO_RESET_LIMIT
 		let guard = 0
-		while (guard++ < ADI_AUTO_RESET_LIMIT && can()) buy()
+		while (guard++ < limit && can()) buy()
 	}
 
 	// IC2B：自动 DS（可献祭时执行一次）
@@ -9009,8 +9018,10 @@ function ADI_buyIpbOnce(n) {
 	if (!d) return false
 	if (!player.inf || !player.inf.points) return false
 	const cost = d.cost()
-	if (player.inf.points.lt(cost)) return false
-	player.inf.points = player.inf.points.sub(cost)
+	// 无限里程碑2（IP>1e1000，ID 免费）扩展到全部 IPB：只免花费不免门槛
+	const free = ADI_idFreeBuy()
+	if (!free && player.inf.points.lt(cost)) return false
+	if (!free) player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("inf", d.id, ADI_pcs("inf", d.id).add(1))
 	return true
 }
@@ -9310,8 +9321,11 @@ function ADI_repTick(diff) {
 function ADI_buyRepOnce(id) {
 	if (id !== ADI_REP_INTERVAL_ID && id !== ADI_REP_POWER_ID) return false
 	const cost = ADI_repCost(id)
-	if (!player.rep || !player.inf || !player.inf.points || player.inf.points.lt(cost)) return false
-	player.inf.points = player.inf.points.sub(cost)
+	if (!player.rep || !player.inf || !player.inf.points) return false
+	// 无限里程碑2（IP>1e1000，ID 免费）扩展到 RepU1/2：只免花费不免门槛
+	const free = ADI_idFreeBuy()
+	if (!free && player.inf.points.lt(cost)) return false
+	if (!free) player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("rep", id, ADI_pcs("rep", id).add(1))
 	return true
 }
@@ -9744,7 +9758,7 @@ function ADI_ui_text_auto() {
 			"",
 			"Continuum：effPcs = max(已购, 当前反物质反解 pcs)",
 			"　价格与购买仍按整数 pcs；A0D 不受影响",
-			"CC2B / CC3B / CC4B / CC5B：DB 不重置 / TB 不重置 / G 不重置 / 自动 IPB",
+			"CC2B / CC3B / CC4B / CC5B：DB 不重置 / TB 不重置 / G 不重置（开启后购买也不扣 A8D）/ 自动 IPB",
 			"永恒里程碑4（永恒次数 7）：自动购买 CD1–CD4 / CtnB1.1–5.1",
 		].join("\n") +
 		'</pre></div>'
@@ -10879,7 +10893,7 @@ addLayer("inf", {
 	milestones: {
 		11: {
 			requirementDescription: "IP > 1e1000",
-			effectDescription: "购买 ID1–ID8 不再消耗 IP",
+			effectDescription: "购买 ID1–ID8、IPB1.1–1.4、RepU1–2 不再消耗 IP",
 			done() { return ADI_idFreeBuy() },
 		},
 		12: {

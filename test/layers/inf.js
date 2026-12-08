@@ -79,6 +79,7 @@
     for (const k in (p.cc.challenges || {})) snapCc[k] = p.cc.challenges[k];
     for (const k in (p.auto.owned || {})) snapOwned[k] = p.auto.owned[k];
     for (const k in (p.auto.enabled || {})) snapEnabled[k] = p.auto.enabled[k];
+    const snapA8 = { prod: p.a.prod8, buy24: p.a.buyables[24], buy32: p.a.buyables[32], buy33: p.a.buyables[33], buy34: p.a.buyables[34] };
 
     // C10B：DB 保留级别 → TB(4)，TB 重置保留 DB 次数但不保留 AM
     p.ch.challenges = {}; p.ch.challenges[sandbox.ADI_chId(10)] = 1;
@@ -104,6 +105,12 @@
     p.points = new Decimal("1e50"); p.a.buyables[11] = new Decimal(5);
     sandbox.ADI_doDBReset();
     if (!p.points.eq("1e50") || !p.a.buyables[11].eq(5)) fails.push("QoL「DB 不重置」开启时 DB 重置应完全跳过");
+    // 「不重置」时购买也不扣 A8D（仍需买得起）
+    p.a.prod8 = new Decimal(0); p.a.buyables[24] = new Decimal("1e6");
+    var dbA8Before = sandbox.ADI_dimAmt(8), dbPcsBefore = p.a.buyables[32];
+    sandbox.ADI_buyDB();
+    if (!sandbox.ADI_dimAmt(8).eq(dbA8Before) || !p.a.buyables[32].eq(dbPcsBefore.add(1)))
+      fails.push("QoL「DB 不重置」开启时买 DB 不该扣 A8D");
     sandbox.ADI_toggleAuto(17);
     sandbox.ADI_doDBReset();
     if (!p.points.eq(0) || !p.a.buyables[11].eq(0)) fails.push("关闭 QoL「DB 不重置」后 DB 重置应照常");
@@ -114,6 +121,11 @@
     p.points = new Decimal("1e50"); p.a.buyables[11] = new Decimal(5);
     sandbox.ADI_doTBReset();
     if (!p.points.eq("1e50") || !p.a.buyables[11].eq(5)) fails.push("QoL「TB 不重置」开启时 TB 重置应完全跳过");
+    p.a.prod8 = new Decimal(0); p.a.buyables[24] = new Decimal("1e6");
+    var tbA8Before = sandbox.ADI_dimAmt(8), tbPcsBefore = p.a.buyables[34];
+    sandbox.ADI_buyTB();
+    if (!sandbox.ADI_dimAmt(8).eq(tbA8Before) || !p.a.buyables[34].eq(tbPcsBefore.add(1)))
+      fails.push("QoL「TB 不重置」开启时买 TB 不该扣 A8D");
 
     p.cc.challenges = {}; p.auto.owned = {}; p.auto.enabled = {};
     p.cc.challenges[21] = 1;
@@ -121,8 +133,25 @@
     p.points = new Decimal("1e50"); p.a.buyables[11] = new Decimal(5);
     sandbox.ADI_doGalaxyReset();
     if (!p.points.eq("1e50") || !p.a.buyables[11].eq(5)) fails.push("QoL「G 不重置」开启时星系重置应完全跳过");
+    p.a.prod8 = new Decimal(0); p.a.buyables[24] = new Decimal("1e6");
+    var gA8Before = sandbox.ADI_dimAmt(8), gPcsBefore = p.a.buyables[33];
+    sandbox.ADI_buyG();
+    if (!sandbox.ADI_dimAmt(8).eq(gA8Before) || !p.a.buyables[33].eq(gPcsBefore.add(1)))
+      fails.push("QoL「G 不重置」开启时买星系不该扣 A8D");
+
+    // 性能回归：「不重置」开启时购买不扣 A8D，自动每轮只能买 1 次（原 1000×3 次/tick 是掉帧主因）
+    p.auto.owned = { db: 1, tb: 1, g: 1, dbNoReset: 1, tbNoReset: 1, gNoReset: 1 };
+    p.auto.enabled = Object.assign({}, p.auto.owned);
+    p.a.prod8 = new Decimal("1e1000000");
+    p.a.buyables[32] = new Decimal(0); p.a.buyables[33] = new Decimal(0); p.a.buyables[34] = new Decimal(0);
+    p.a.autoTimer = 0;
+    sandbox.ADI_autoTick(0.05);
+    if (!p.a.buyables[32].eq(1) || !p.a.buyables[33].eq(1) || !p.a.buyables[34].eq(1))
+      fails.push("「不重置」开启时自动 DB/TB/G 每轮应最多各买 1 次（防止高 AM 掉帧）");
 
     p.ch.challenges = snapCh; p.cc.challenges = snapCc; p.auto.owned = snapOwned; p.auto.enabled = snapEnabled;
+    p.a.prod8 = snapA8.prod; p.a.buyables[24] = snapA8.buy24; p.a.buyables[32] = snapA8.buy32;
+    p.a.buyables[33] = snapA8.buy33; p.a.buyables[34] = snapA8.buy34;
   }
 
   p.ng.points = new Decimal(0);
@@ -207,6 +236,23 @@
   if (!sandbox.ADI_buyId(1)) fails.push("IP 免费模式下应能买 ID1");
   if (!sandbox.ADI_pcs("inf", 21).eq(pcsBeforeFree.add(1))) fails.push("IP 免费模式下买 ID1 应加一级");
   if (!sandbox.ADI_infPoints().eq(ipBeforeFree)) fails.push("IP 免费模式下买 ID1 不该扣 IP");
+  // 无限里程碑2 扩展到所有 IPB 与 RepU：同样只免花费不免门槛
+  {
+    var ipbSnap = [11, 12, 13, 14].map(function (id) { return p.inf.buyables[id] });
+    var repSnap = [11, 12].map(function (id) { return p.rep.buyables[id] });
+    var ipSnapFree = sandbox.ADI_infPoints();
+    for (var ipbN = 1; ipbN <= 4; ipbN++) sandbox.ADI_buyIpb(ipbN);
+    sandbox.ADI_buyRep(11); sandbox.ADI_buyRep(12);
+    if (!sandbox.ADI_infPoints().eq(ipSnapFree)) fails.push("IP 免费模式下买 IPB/RepU 不该扣 IP");
+    for (var ipbN = 1; ipbN <= 4; ipbN++) {
+      if (!p.inf.buyables[10 + ipbN].eq(ipbSnap[ipbN - 1].add(1))) fails.push("IP 免费模式下 IPB" + ipbN + " 应加一级");
+    }
+    for (var repN = 1; repN <= 2; repN++) {
+      if (!p.rep.buyables[10 + repN].eq(repSnap[repN - 1].add(1))) fails.push("IP 免费模式下 RepU" + repN + " 应加一级");
+    }
+    for (var ipbN = 1; ipbN <= 4; ipbN++) p.inf.buyables[10 + ipbN] = ipbSnap[ipbN - 1];
+    for (var repN = 1; repN <= 2; repN++) p.rep.buyables[10 + repN] = repSnap[repN - 1];
+  }
 
   // 里程碑锁存：a 层 / inf 层 done() 读标记，达成一次后数值回落不失效，只在更高层重置时清
   if (sandbox.layers.a.milestones[11].done() !== sandbox.ADI_amFreeBuy()) fails.push("a 层免费里程碑 done 应与 ADI_amFreeBuy 一致");

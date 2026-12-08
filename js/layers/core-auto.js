@@ -20,9 +20,9 @@ const ADI_AUTO_INFO = {
 	14: { name: "自动维度献祭",   desc: "可献祭时自动执行 DS（IC2 奖励）" },
 	15: { name: "自动 IPB",      desc: "可买时自动购买 IPB1.1–1.4（CC5 奖励）" },
 	16: { name: "自动复制升级",   desc: "可买时自动购买复制品两个升级（CC5 奖励）" },
-	17: { name: "DB 不重置",     desc: "DB 不再重置任何东西（CC2 奖励）" },
-	18: { name: "TB 不重置",     desc: "TB 不再重置任何东西（CC3 奖励）" },
-	19: { name: "G 不重置",      desc: "G 不再重置任何东西（CC4 奖励）" },
+	17: { name: "DB 不重置",     desc: "DB 不再重置任何东西，购买也不扣 A8D（CC2 奖励）" },
+	18: { name: "TB 不重置",     desc: "TB 不再重置任何东西，购买也不扣 A8D（CC3 奖励）" },
+	19: { name: "G 不重置",      desc: "G 不再重置任何东西，购买也不扣 A8D（CC4 奖励）" },
 	20: { name: "自动 CD",       desc: "可买时自动买满 CD1–CD4（永恒里程碑4 奖励）" },
 	21: { name: "自动 CtnB",     desc: "可买时自动买满 CtnB1.1–5.1（永恒里程碑4 奖励）" },
 	101: { name: "自动 I1D", desc: "花 IP 买满 I1D" },
@@ -170,8 +170,12 @@ function ADI_autoTick(diff) {
 	]
 	for (const [id, can, buy] of resetAuto) {
 		if (!ADI_autoActive(id)) continue
+		// 「不重置」开启后购买不再扣 A8D，买得起判定不会因为购买而变 false：
+		// 原来每轮跑满 1000 次上限（DB/TB/G 共 3000 次）是高 AM 掉帧主因，改为每轮最多 1 次。
+		const noResetId = id === 11 ? 19 : (id === 12 ? 18 : 17)
+		const limit = ADI_autoActive(noResetId) ? 1 : ADI_AUTO_RESET_LIMIT
 		let guard = 0
-		while (guard++ < ADI_AUTO_RESET_LIMIT && can()) buy()
+		while (guard++ < limit && can()) buy()
 	}
 
 	// IC2B：自动 DS（可献祭时执行一次）

@@ -43,7 +43,7 @@ addLayer("inf", {
 	milestones: {
 		11: {
 			requirementDescription: "IP > 1e1000",
-			effectDescription: "购买 ID1–ID8 不再消耗 IP",
+			effectDescription: "购买 ID1–ID8、IPB1.1–1.4、RepU1–2 不再消耗 IP",
 			done() { return ADI_idFreeBuy() },
 		},
 		12: {

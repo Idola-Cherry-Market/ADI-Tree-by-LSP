@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.67）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.68）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -36,7 +36,7 @@
 - **价格**：`A[n]Dcost = Startcost × Basecost^costPcs × Basescale^((costPcs÷7)^2)`，每维独立常量与函数。
 - **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 3；效果 = `Tkspd_upg_effect^effPcs`，`Tkspd_upg_effect = (1.13 + C9B + Geffect1 + PU1.2加值) × Geffect2`（G=0 且无加成时 1.145）；价格 = `1 × 20^costPcs × 3^((costPcs÷7)^2)`。
 - **Continuum**（QoL 开关 `player.adiContinuumOn`，默认关、跨所有重置保留）：仅 A1D–A8D / Ts。由当前 AM 反解价格曲线 `cost(q)`（log10 空间 `a·q²+b·q+c`，用 `cost(0/1/2)` 现场拟合），`q÷ADI_costPcs(...,1)` 还原真实 pcs；`effPcs = max(已购 pcs, continuum pcs)`。价格/存档仍走整数，A0D 不受影响。实现 `ADI_continuumRealPcs()`（core-a.js）接进 `ADI_effPcs()` 加减段；QoL clickable 200 切换。
-- **免费购买**：AM > 1.79e308 → 买 AD/Ts 不扣费；IP > 1e1000 → 买 ID 不扣 IP。只免花费不免门槛（仍需 `points ≥ cost`，不足按钮灰、买满停）。锁存标记 `adiAmFree`/`adiIdFree`，数值回落不失效；前者在无限/NG 重置清，后者只在 NG 清。
+- **免费购买**：AM > 1.79e308 → 买 AD/Ts 不扣费；IP > 1e1000（无限里程碑2）→ 买 ID1–ID8、**IPB1.1–1.4、RepU1–2** 不扣 IP。只免花费不免门槛（仍需 `points ≥ cost`，不足按钮灰、买满停）。锁存标记 `adiAmFree`/`adiIdFree`，数值回落不失效；前者在无限/NG 重置清，后者只在 NG 清。
 - **DB 保留 G 里程碑**（inf 层 id 12）：DB 购买数达 40 → DB 保留级别提到 G(5)；锁存标记 `adiDbKeepG` 跨 DB/TB/星系/无限保留，只在 NG/E 清。
 - **保底**：A1D 数量 = 0 且反物质 < A1D 单价 → 每 tick 补到正好 1 个 A1D 的价格（只补钱，不代点购买）。
 - **DS 维度献祭**：清 A1D–A7D 生产累积（购买次数保留，A8D 不动）；`DSMult = (log10(献祭前 A1D 数量)÷7)^2`，只乘 A8D；初值 1；条件：有 A8D 且收益严格更高。`dsCount` 只在 IC2C 自动献祭间隔有用：`0.2×max(1,dsCount)` 秒，跨普通重置保留、只在 I/NG/E/挑战进出清 a 层时归零。
@@ -120,9 +120,9 @@
 - **框架**：`cc` 层（`type:"none"`、NG2 显示、Ctn 右侧）含 5 个挑战，id `11/12/13/21/22`，目标 A8D 数量 `2/8/15/70/500`（`ADI_ccGoal(n)`，`canComplete()` 读 `ADI_dimAmt(8)`）。基础保留级别 `ch/ic/cc=6`（=I 层；永恒里程碑可提到 E(7)），进出走 `ADI_ccReset()` → `ADI_gResetContent()` = G(5) 级（DB/TB 按级别清、G 保留，Ctn/InfPWR/Rep 同级不清）。挑战中进行无限重置不获得 IP（`ADI_inAnyChallenge()` 含 CC）。
 - **完成计数**：每个完成的 CC 视为 1 个普通挑战完成数，计入 `ADI_normalDone()`（C1B 的 `Startcost÷4^完成数`、IU2.2 的 `2^完成数`）；普通挑战页显示改为 `已完成 N/18（普通13+CC5）`。
 - **CC1**：挑战中 A1D–A8D 的**效果购买数 ^0.6**（`ADI_effPcs()` 乘方步，Nerf2.1 之后）；价格扣费走原口径，不消耗前一种维度。奖励：解锁 AD/Ts 的 Continuum 开关；AD 按前一种维度数量获得额外 effPcs，用同一价格曲线反解、此方式 `costPcs×5`（`ADI_cc1PrevDimPcs()`）。曲线拟合按 tick 缓存（`ADI_CURVE_CACHE`，`updateTemp()` 每帧清空）。
-- **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：QoL 开关「DB 不重置」（完成后永久解锁，`ADI_doDBReset()` 早退）；每个 DB 基础倍率 +1（3→4）。DB 价格不受影响。
-- **CC3**：挑战中 `Tickspeed 效果数量÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：QoL 开关「TB 不重置」；TB 第二效果指数 `0.75→0.80`。
-- **CC4**：挑战中星系有效数量 `(G×lg(10+CP))^0.25`（`ADI_effPcs("a",33)` 乘除段）。奖励：QoL 开关「G 不重置」；Ctn 保留级别提到 I(6)（`ADI_keepLevel("ctn")`）；连续维度产量 `×Tickspeed效果数量^(1+星系×0.025)`（`ADI_cdProduce()`）。
+- **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：QoL 开关「DB 不重置」（完成后永久解锁，`ADI_doDBReset()` 早退；开启后购买 DB 也不扣 A8D，仍需买得起）；每个 DB 基础倍率 +1（3→4）。DB 价格不受影响。
+- **CC3**：挑战中 `Tickspeed 效果数量÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：QoL 开关「TB 不重置」（开启后购买 TB 也不扣 A8D）；TB 第二效果指数 `0.75→0.80`。
+- **CC4**：挑战中星系有效数量 `(G×lg(10+CP))^0.25`（`ADI_effPcs("a",33)` 乘除段）。奖励：QoL 开关「G 不重置」（开启后购买星系也不扣 A8D）；Ctn 保留级别提到 I(6)（`ADI_keepLevel("ctn")`）；连续维度产量 `×Tickspeed效果数量^(1+星系×0.025)`（`ADI_cdProduce()`）。
 - **CC5**：挑战中「计算加成时」复制品数量 `^0.2`（`ADI_cc5RepAmt()`，用于 `ADI_repMult()` 与 IC8C 的 8 处 ADMult），IPB1.1–1.4 与 ID1–ID8 效果数量 `×0.25`。奖励：QoL 自动购买 IPB 与复制品两升级（id 15/16，clickable 201/202）；ID Basecost `^0.9`（永久）。
 
 ## 3.2 永恒 `e`
@@ -361,7 +361,7 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 | IC7 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ×0.3；DB 有效数 = DB基础×星系有效数（星系已×0.3） | 自动 I7D；Power 指数 +0.5 |
 | IC8 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I8D；复制品的保留级别提升到无限(I6) |
 
-**QoL**（Quality of Life，原自动化）：A1D–A8D/Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属 QoL，无限次数增加才是奖励。CC2B/CC3B/CC4B 完成后分别永久解锁「DB/TB/G 不重置」开关；CC5B 解锁「自动 IPB / 自动复制升级」；永恒里程碑4（永恒次数 7）解锁「自动 CD / 自动 CtnB」（id 20/21，开关 206/207，每 0.05s 买满 CD1–CD4 与 CtnB1.1–5.1）。开关状态存 `player.auto`，不参与任何重置。
+**QoL**（Quality of Life，原自动化）：A1D–A8D/Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属 QoL，无限次数增加才是奖励。CC2B/CC3B/CC4B 完成后分别永久解锁「DB/TB/G 不重置」开关；CC5B 解锁「自动 IPB / 自动复制升级」；永恒里程碑4（永恒次数 7）解锁「自动 CD / 自动 CtnB」（id 20/21，开关 206/207，每 0.05s 买满 CD1–CD4 与 CtnB1.1–5.1）。开关状态存 `player.auto`，不参与任何重置。**性能口径**：「不重置」开启后购买不再扣 A8D，买得起判定不随购买变化，自动 DB/TB/G 每轮限买 **1 次**（原 1000 次/种 ×3 是 AM 极高时掉帧主因）。
 
 ### 7.1 永恒挑战 EC1–EC11
 

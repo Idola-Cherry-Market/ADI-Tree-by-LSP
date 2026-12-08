@@ -26,7 +26,7 @@ function ADI_ui_text_auto() {
 			"",
 			"Continuum：effPcs = max(已购, 当前反物质反解 pcs)",
 			"　价格与购买仍按整数 pcs；A0D 不受影响",
-			"CC2B / CC3B / CC4B / CC5B：DB 不重置 / TB 不重置 / G 不重置 / 自动 IPB",
+			"CC2B / CC3B / CC4B / CC5B：DB 不重置 / TB 不重置 / G 不重置（开启后购买也不扣 A8D）/ 自动 IPB",
 			"永恒里程碑4（永恒次数 7）：自动购买 CD1–CD4 / CtnB1.1–5.1",
 		].join("\n") +
 		'</pre></div>'
