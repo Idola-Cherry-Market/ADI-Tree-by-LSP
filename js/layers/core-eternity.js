@@ -134,7 +134,7 @@ function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdPro
 function ADI_tdMult(i) {
 	if (typeof ADI_ec === "function" && ADI_ec(9) && i >= 6) return new Decimal(0)   // EC9C：T6D–T8D 倍率=0
 	let v = ADI_TD_INFO[i - 1].multpP.pow(ADI_effPcs("e", ADI_tdBuyableId(i))).times(ADI_euEffect(22))   // MultpP^effPcs × EU2.2（effPcs=0 时 ^0=1）
-	if (ADI_erHas(1, 25) && i <= 3) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.01)))   // ER2.5（DS→E）：DSMult^0.01 对 T1D–T3D；EC2C 乘→除、^x→^(1/x)
+	if (ADI_erHas(1, 25) && i <= 3) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.03)))   // ER2.5（DS→E）：DSMult^0.01 对 T1D–T3D；EC2C 乘→除、^x→^(1/x)
 	if (typeof ADI_ec === "function" && ADI_ec(7)) v = v.pow(0.1)   // EC7C：TDMult ^0.1
 	v = v.times(ADI_ec7Reward())   // EC7B：×(lg(挑战内最高Tickspeed))^0.5/100 的 8 次方
 	return ADI_ec11DimOut("e", ADI_tdBuyableId(i), v)   // EC11C 削弱 + EC11B 峰值奖励
@@ -148,7 +148,7 @@ function ADI_tdRawCostAt(i, q) {
 	const costPcs = ADI_costPcs("e", ADI_tdBuyableId(i), q)
 	return ADI_nerf22Start(info.start)
 		.times(ADI_nerf22Base(info.base).pow(costPcs))
-		.times(info.scale.pow(costPcs.div(7).pow(2)))
+		.times(info.scale.pow(costPcs.div(ADI_costScaleDiv()).pow(2)))
 }
 function ADI_tdCost(i) { return ADI_tdRawCostAt(i, ADI_pcs("e", ADI_tdBuyableId(i))) }
 // TD 买满：价格随 pcs 单调上升且余额（EP）不因购买外的因素变化，逐次扣费循环（上限防死循环），末尾统一刷 tmp。
@@ -228,7 +228,7 @@ const ADI_EB_DEFS = [
 	{
 		id: 31, title: "EBuyable1.1", desc: "EP gain ×3^(effPcs^0.9)",
 		effect: function () {
-			const base = ADI_erHas(1, 15) ? new Decimal(3.75) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +0.75
+			const base = ADI_erHas(1, 15) ? new Decimal(4) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +1
 			return base.pow(ADI_ebPcs(31).pow(0.9))
 		},
 		cost: function () { return new Decimal(32).pow(ADI_ebCostPcs(31)) },
@@ -277,10 +277,10 @@ function ADI_eternityGain() {
 	// —— 第二步：乘除 ——
 	let v = new Decimal(9).pow(ip.log10().div(300))
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
-	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(3))   // ER5.1（直接→E）：×(3+ER有效数量)^3
-	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(2))   // ER3.5（DB→E）：×(1+DB)^2
-	if (ADI_erHas(1, 55)) v = v.times(new Decimal(1.25).pow(ADI_gPcs()))   // ER5.5（G→E）：×1.25^星系有效数量
-	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10().pow(1.78))   // ER6.5（Rep→E）：EPgain ×(lg(Rep))^1.78
+	if (ADI_erHas(2, 51)) v = v.times(new Decimal(5).add(ADI_erEffCount()).pow(4))   // ER5.1（直接→E）：×(5+ER有效数量)^4
+	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(3))   // ER3.5（DB→E）：×(1+DB)^3
+	if (ADI_erHas(1, 55)) v = v.times(new Decimal(1.8).pow(ADI_gPcs()))   // ER5.5（G→E）：×1.8^星系有效数量
+	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10().pow(7.8))   // ER6.5（Rep→E）：EPgain ×(lg(Rep))^7.8
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
 

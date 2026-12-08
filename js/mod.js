@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.80",
+	num: "0.3.81",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.81</h3><br>
+	- 按 Excel 布局页回填 ER 两表 41 个节点（48 字段：7 基础价 + 41 效果描述），公式与文本一起改。机制替换：ER1.1 由「T1D effPcs 加成」改为「所有价格超增长 (costPcs/7)→(costPcs/12)」；ER1.33 由「DBMult^0.08」改为「CD/CtnB effPcs +DB effPcs×0.06」；ER2.33 由「DB MultpP ×(3+连续次数)」改为「DB effPcs +连续次数^0.75」。其余为数值/指数放大。<br>
+	- 每张 EC 挑战卡新增「当前记录」显示（challenge 卡 rewardDisplay 追加一行）：EC1=A1D倍率、EC2=A8D数量、EC3=连续点、EC4=DB有效购买数、EC5=IP、EC6=TB有效购买数、EC7=Ts倍率、EC8=G有效购买数；EC9 只显示 A8D、EC10 分别显示 RepU1/RepU2、EC11 只显示 A1D。<br>
 	<h3>v0.3.80</h3><br>
 	- EC 完成奖励数值调整：EC1B MultpP 底数指数 0.2→0.25；EC2B DSMult 指数系数 0.003→0.01；EC4/6/8B 峰值口径由「主动购买数 pcs」改为「有效购买数 effPcs（含全部加成）」且系数 0.1→0.15；EC5B 系数 0.15→0.5；EC9B 系数 0.01→0.025。<br>
 	- EC9C：A/I/T 各第6–8维倍率 1→0（CD 仅4维不参与）。EC11C：削弱上限指数 原倍率^0.05→^0.15。EC3B(0.1)、EC11B(0.2) 保持现值。<br>

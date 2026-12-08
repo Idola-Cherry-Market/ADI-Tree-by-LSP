@@ -424,6 +424,25 @@ function ADI_chRewardNow(kind, n) {
 	return un
 }
 
+// 每张 EC 挑战卡「当前记录」：显示该挑战峰值的代表维度（YG 2026-12-08）。
+// EC9 的峰值是每维 effPcs，只显示 A8D（a_24）；EC10 分别显示两个 RepU（rep_11/rep_12）；EC11 的峰值是每维倍率，只显示 A1D（a_11）。
+function ADI_ecRecordNow(n) {
+	const f = (v) => format(new Decimal(v))
+	const one = (k, d) => (player.ec && player.ec[k] !== undefined) ? new Decimal(player.ec[k]) : new Decimal(d)
+	if (n === 1) return "A1D倍率 " + f(ADI_ec1Peak())
+	if (n === 2) return "A8D数量 " + f(ADI_ec2Peak())
+	if (n === 3) return "连续点 " + f(one("peakCP", 0))
+	if (n === 4) return "DB有效购买数 " + f(one("peakDbPcs", 0))
+	if (n === 5) return "IP " + f(one("peakIP", 0))
+	if (n === 6) return "TB有效购买数 " + f(one("peakTbPcs", 0))
+	if (n === 7) return "Ts倍率 " + f(one("peakTsMult", 1))
+	if (n === 8) return "G有效购买数 " + f(one("peakGPcs", 0))
+	if (n === 9) return "A8D有效购买数 " + f(ADI_ecPeakGet("peakEffPcs", "a_24", 0))
+	if (n === 10) return "RepU1 " + f(ADI_ecPeakGet("peakRepEff", "rep_11", 0)) + " / RepU2 " + f(ADI_ecPeakGet("peakRepEff", "rep_12", 0))
+	if (n === 11) return "A1D倍率 " + f(ADI_ecPeakGet("peakDimMult", "a_11", 1))
+	return ""
+}
+
 // EC / Dlt 进出、ER 重置预设：直接走 E 级重置内容（不给 EP / 永恒次数 / DP，不恢复 ER 预设）。
 // 清 I 及以下（a/ctn/cc/inf/rep/ic/ch）与时间碎片，保留 e/er/ec/dlt 与侧栏。
 function ADI_ecReset() {
@@ -440,7 +459,7 @@ function ADI_ecChallenge(n) {
 		challengeDescription: info.desc,
 		goalDescription: "达到1.79e308 IP",
 		rewardDescription: info.reward,
-		rewardDisplay: () => ADI_chRewardNow("ec", n),
+		rewardDisplay: () => ADI_chRewardNow("ec", n) + "<br>当前记录：" + ADI_ecRecordNow(n),
 		goal: ADI_ecGoal(),
 		currencyInternalName: "points",
 		currencyLayer: "inf",

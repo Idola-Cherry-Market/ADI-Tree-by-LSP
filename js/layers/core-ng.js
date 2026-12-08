@@ -297,7 +297,7 @@ function ADI_infIPGain() {
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const ngCoef = ADI_erHas(1, 14) ? ADI_INF_IPGainNGCoef.sub(10) : ADI_INF_IPGainNGCoef   // ER1.4 追加：NG 点系数 −10
+	const ngCoef = ADI_erHas(1, 14) ? ADI_INF_IPGainNGCoef.sub(12) : ADI_INF_IPGainNGCoef   // ER1.4 追加：NG 点系数 −12
 	const divisor = ADI_INF_IPGainBase.add(ngCoef.times(ADI_ngPoints().pow(2)))
 
 	// —— 第二步：乘除 ——
@@ -305,7 +305,7 @@ function ADI_infIPGain() {
 	v = v.times(new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4)))
 	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×circle^(0.25×effPcs^0.5)
 	v = v.times(ADI_euEffect(11))       // EU1.1：×lg(100+当前EP)^2
-	if (ADI_erHas(1, 34)) v = v.times(new Decimal(9).pow(ADI_effPcs("a", 32)))   // ER3.4（DB→Inf）：×9^DB
+	if (ADI_erHas(1, 34)) v = v.times(new Decimal(18).pow(ADI_effPcs("a", 32)))   // ER3.4（DB→Inf）：×18^DB
 
 	return ADI_dltExp(v).times(ADI_dltU22Mult())   // Dlt：10^x → 10^(x^0.8)；DltU2.2 ×dt^50（Dlt 内 ^200）
 }

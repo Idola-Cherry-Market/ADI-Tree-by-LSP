@@ -6,7 +6,7 @@
 
 // ===== part 1 =====
   // EC1C：ADMultpP 底数 ^0.1（ch4Base）、Tickspeed 每级倍率底数 ^0.1（tsUpgEffect）
-  // EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.2（ch4Base，随后进 ^effPcs）
+  // EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.25（ch4Base，随后进 ^effPcs）
   {
     const ch4Normal = sandbox.ADI_ch4Base(1).toNumber();
     const tsNormal = sandbox.ADI_tsUpgEffect().toNumber();
@@ -283,6 +283,21 @@
     p.ec.peakEffPcs = {}; p.ec.peakRepEff = {}; p.ec.peakDimMult = {};
     p.a.buyables[24] = a8Snap;
     p.inf.points = ipSnap;
+  }
+
+  // EC 挑战卡「当前记录」：11 张卡都应显示，EC9=A8D / EC10=两 RepU / EC11=A1D
+  {
+    for (let n = 1; n <= 11; n++) {
+      const c = sandbox.layers.ec.challenges[sandbox.ADI_ecId(n)];
+      if (!c.rewardDisplay || c.rewardDisplay().indexOf("当前记录：") < 0) fails.push("EC" + n + " 卡应显示当前记录");
+    }
+    p.ec.peakEffPcs = { "a_24": new Decimal(7) };
+    if (sandbox.ADI_ecRecordNow(9).indexOf("A8D") < 0) fails.push("EC9 记录应显示 A8D");
+    p.ec.peakRepEff = { "rep_11": new Decimal(3), "rep_12": new Decimal(4) };
+    if (sandbox.ADI_ecRecordNow(10).indexOf("RepU1") < 0 || sandbox.ADI_ecRecordNow(10).indexOf("RepU2") < 0) fails.push("EC10 记录应分别显示两个 RepU");
+    p.ec.peakDimMult = { "a_11": new Decimal(5) };
+    if (sandbox.ADI_ecRecordNow(11).indexOf("A1D") < 0) fails.push("EC11 记录应显示 A1D");
+    p.ec.peakEffPcs = {}; p.ec.peakRepEff = {}; p.ec.peakDimMult = {};
   }
 
   // EC 目标 = 1.79e308 IP（YG 2026-12-08）：引擎原生 currencyLayer=inf / currencyInternalName=points

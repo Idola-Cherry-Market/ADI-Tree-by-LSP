@@ -65,6 +65,7 @@ const ADI_SEL = {
 	                     (L === "e" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24))) ||
 	                     (L === "ctn" && id >= 11 && id <= 14),
 	repUpg:   (L) => L === "rep",
+	cdCtnb:   (L, id) => L === "ctn" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 25)),   // CD1–CD4 + CtnB1–CtnB5（ER1.33）
 }
 
 // ===================== 有效购买数（effPcs）规则 =====================
@@ -86,30 +87,27 @@ const ADI_EFF_ADDS = [
 	{ name: "iu32.dbTbG", who: "aDbTbG", op: "add", fn: () => ADI_iu32Effect() },
 	// PU2.1：星系的 effPcs + log10(Rep)^0.75/50
 	{ name: "pu31.galaxy", who: "aG", op: "add", fn: () => ADI_pu31GalaxyPcsAdd() },
+	// ER3.3（DB→Ctn）：CD 与 CtnB 的 effPcs + DB effPcs×0.06（YG 2026-12-08；原 DBMult^0.08 已移除）
+	{ name: "er1.33.cdCtnb", who: "cdCtnb", op: "add", when: () => ADI_erHas(1, 33), fn: () => ADI_effPcs("a", 32).times(0.06) },
 	// PU2.2：按 AM 反推 ID1–ID3 / TD1–TD3 的额外 effPcs
 	{ name: "pu32.id", who: "infId123", op: "add", fn: (c) => ADI_pu32IdExtraPcs(c.dim) },
 	{ name: "pu32.td", who: "eTd123", op: "add", fn: (c) => ADI_pu32TdExtraPcs(c.dim) },
-	// ER1.1（直接→直接）：T1D 的 effPcs + (lg(10 + DSMult))^0.25
-	// EC2C：基于 DSMult 的效果反转——加→减（fn 返回负值）、^x→^(1/x)
-	{ name: "er11.td1", who: "eTd1", op: "add", when: () => ADI_erHas(1, 11),
-	  fn: () => {
-		const v = ADI_ec2FlipPow(ADI_dsMult().add(10).log10(), new Decimal(0.25))
-		return ADI_ec2Active() ? v.neg() : v
-	  } },
-	// ER5.3（E→DB）：DB 的有效购买数 + 永恒次数^0.5
-	{ name: "er2.53.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 53), fn: () => ADI_eternityTimes().pow(0.5) },
+	// ER5.3（E→DB）：DB 的有效购买数 + (lg(20+永恒次数))^5
+	{ name: "er2.53.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 53), fn: () => ADI_eternityTimes().add(20).log10().pow(5) },
+	// ER2.33（Ctn→DB）：DB 的有效购买数 + 连续次数^0.75（YG 2026-12-08；原 MultpP ×(3+连续次数) 已移除）
+	{ name: "er2.33.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 33), fn: () => ADI_ctnTimes().pow(0.75) },
 	// ER4.4（Inf→TB）：IU1.3/2.1/3.2 对 TB 再生效一次（IU1.3 在 ADI_tbEff1 里再加一次系数）
 	{ name: "er2.44.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 44), fn: () => ADI_iu21Effect().add(ADI_iu32Effect()) },
 	// ER5.4（E→TB）：TB 有效购买数 +lg(1e10+EP)
 	{ name: "er2.54.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 54), fn: () => ADI_eternityPoints().add("1e10").log10() },
-	// ER5.2（G→AM）：Tickspeed 有效购买数 + 星系有效数量^2
-	{ name: "er5.2.ts", who: "aTs", op: "add", when: () => ADI_erHas(1, 52), fn: () => ADI_gPcs().pow(2) },
+	// ER5.2（G→AM）：Tickspeed 有效购买数 + 2×星系有效数量^2
+	{ name: "er5.2.ts", who: "aTs", op: "add", when: () => ADI_erHas(1, 52), fn: () => new Decimal(2).times(ADI_gPcs().pow(2)) },
 	// ER5.4（G→TB）：复制品升级的有效购买数 + 2×星系有效数量
 	{ name: "er5.4.rep", who: "repUpg", op: "add", when: () => ADI_erHas(1, 54), fn: () => ADI_gPcs().times(2) },
 	// ER2.45（E→G）：G 的有效购买数 +3.5×lg(10+无限次数)（无限次数走效果值口径）
 	{ name: "er2.45.g", who: "aG", op: "add", when: () => ADI_erHas(2, 45), fn: () => ADI_infTimesEff().add(10).log10().times(3.5) },
-	// ER4.3（TB→AM）：所有 AD 的 effPcs + 0.2×TB
-	{ name: "er1.42.ad", who: "aDims", op: "add", when: () => ADI_erHas(1, 42), fn: () => new Decimal(0.2).times(ADI_tbEffPcs()) },
+	// ER4.3（TB→AM）：所有 AD 的 effPcs + 0.5×TB
+	{ name: "er1.42.ad", who: "aDims", op: "add", when: () => ADI_erHas(1, 42), fn: () => new Decimal(0.5).times(ADI_tbEffPcs()) },
 	// EC4B/EC6B/EC8B：有效购买数 + 挑战中最高主动购买数 ×0.1（永久）
 	{ name: "ec4.dbEff", who: "aDb", op: "add", fn: () => ADI_ecBuyableReward(4, "peakDbPcs") },
 	{ name: "ec6.tbEff", who: "aTb", op: "add", fn: () => ADI_ecBuyableReward(6, "peakTbPcs") },
@@ -145,10 +143,10 @@ const ADI_EFF_MULS = [
 	{ name: "ic5b.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_icDone(5), fn: () => new Decimal(1.05) },
 	// CC5C：IPB 四个升级 + ID1–ID8 的效果数量 ×0.25
 	{ name: "cc5c.ipbId", who: "infIpbId", op: "mul", when: () => ADI_cc(5), fn: () => new Decimal(0.25) },
-	// ER1.2（直接→AM）：A8D 的 effPcs ×1.05
-	{ name: "er12.a8d", who: "a8d", op: "mul", when: () => ADI_erHas(1, 12), fn: () => new Decimal(1.05) },
-	// ER2.1（直接→AM）：Tickspeed 的 effPcs ×1.04
-	{ name: "er21.ts", who: "aTs", op: "mul", when: () => ADI_erHas(2, 21), fn: () => new Decimal(1.04) },
+	// ER1.2（直接→AM）：A8D 的 effPcs ×1.2
+	{ name: "er12.a8d", who: "a8d", op: "mul", when: () => ADI_erHas(1, 12), fn: () => new Decimal(1.2) },
+	// ER2.1（直接→AM）：Tickspeed 的 effPcs ×1.4
+	{ name: "er21.ts", who: "aTs", op: "mul", when: () => ADI_erHas(2, 21), fn: () => new Decimal(1.4) },
 	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.025 × NG点)
 	{
 		name: "nerf21.all", who: "all", op: "div", when: () => ADI_ngMilestone2(),
@@ -181,6 +179,9 @@ const ADI_COST_MULS = [
 ]
 
 // ① 购买次数：走 TMT 原生读取（别直接摸 player[layer].buyables）
+// ER1.1（表1 1.1）：所有价格超增长的 (costPcs/7) 改为 (costPcs/12)
+function ADI_costScaleDiv() { return ADI_erHas(1, 11) ? new Decimal(12) : new Decimal(7) }
+
 function ADI_pcs(layer, id) {
 	if (!player[layer] || !player[layer].buyables) return new Decimal(0)
 	const n = getBuyableAmount(layer, id)

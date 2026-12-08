@@ -96,7 +96,7 @@ function ADI_idCostAt(n) {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf22Base(ADI_cc5IdBase(dim.Basecost)).pow(costPcs))
-	v = v.times(dim.Basescale.pow(costPcs.div(7).pow(2)))
+	v = v.times(dim.Basescale.pow(costPcs.div(ADI_costScaleDiv()).pow(2)))
 
 	return v
 }
@@ -111,8 +111,8 @@ function ADI_idMultBase(n) {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(dim.MultpP).pow(effPcs))
-	if (ADI_erHas(2, 41)) v = v.times(16)   // ER4.1（直接→Inf）：IDMultpP ×16
-	if (ADI_erHas(1, 24)) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.03)))   // ER2.4（DS→Inf）：DSMult^0.03；EC2C 乘→除、^x→^(1/x)
+	if (ADI_erHas(2, 41)) v = v.times(64)   // ER4.1（直接→Inf）：IDMultpP ×64
+	if (ADI_erHas(1, 24)) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.07)))   // ER2.4（DS→Inf）：DSMult^0.03；EC2C 乘→除、^x→^(1/x)
 	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.12))   // ER6.4（Rep→Inf）：IDMult ×Rep^0.12
 
 	return v
@@ -166,7 +166,7 @@ function ADI_idRawCostAt(i, q) {
 	const costPcs = ADI_costPcs("inf", dim.id, q)
 	return ADI_nerf22Start(dim.Startcost)
 		.times(ADI_nerf22Base(ADI_cc5IdBase(dim.Basecost)).pow(costPcs))
-		.times(dim.Basescale.pow(costPcs.div(7).pow(2)))
+		.times(dim.Basescale.pow(costPcs.div(ADI_costScaleDiv()).pow(2)))
 }
 
 // 无限维度数量（amt）：生产累积，存 player.inf.idAmt1..8（扁平字段）
@@ -199,7 +199,7 @@ function ADI_powerExp() {
 	let exp = new Decimal(2.5)
 	// —— 第一步：加减 ——
 	if (ADI_icDone(7)) exp = exp.add(0.5)   // IC7B：指数 +0.5
-	if (ADI_erHas(1, 44)) exp = exp.add(new Decimal(0.05).times(ADI_powerTbPcs().pow(0.5)))   // ER4.4（TB→Inf）：指数 +0.05×TB^0.5
+	if (ADI_erHas(1, 44)) exp = exp.add(new Decimal(0.1).times(ADI_powerTbPcs().pow(0.5)))   // ER4.4（TB→Inf）：指数 +0.1×TB^0.5
 	// —— 第二步：乘除 ——
 	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（2.5→0.5）
 	if (ADI_ic(7)) exp = exp.times(0)  // IC7C：指数 ×0（无限力量效果归 1）
