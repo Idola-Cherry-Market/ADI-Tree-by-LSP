@@ -311,7 +311,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(costPcs^1.25)", "125^(costPcs^1.25)", "1e4^costPcs × 64^((costPcs/1.25)^1.5)", "125^costPcs × 36^(costPcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)^0.75 / 50，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1 CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3（1EP）；EU1.2 EPgain×(1+0.5×永恒次数)^3（8EP）", "复制间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 3^((lg(Rep)÷600)^1.25) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
+  for (const s of ["100^(costPcs^1.25)", "125^(costPcs^1.25)", "1e4^costPcs × 64^((costPcs/1.25)^1.5)", "125^costPcs × 36^(costPcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)^0.75 / 50，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1 CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3（1EP）；EU1.2 EPgain×(1+0.5×永恒次数)^3（8EP）", "复制间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 2.5^((lg(Rep)÷1000)^1.1) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   for (const s of [
@@ -385,6 +385,14 @@ if (gameLayers.length === 0) {
     // 四张挑战 INFO 表的 desc/reward 不得再含具体公式符号（^、×数字、log10、min 等）
     const infoBlock = chSrc.slice(chSrc.indexOf("const ADI_IC_INFO"), chSrc.indexOf("function ADI_chId"));
     if (/desc: "[^"]*[\^]|reward: "[^"]*[\^]/.test(infoBlock)) bad.push("IC 挑战卡文案仍含具体公式（应概括化）");
+  }
+  // EC/Dlt 目标 = IP（YG 2026-12-08）；EC4/6/8C 价格×3 已删除
+  {
+    const chSrc2 = read("js/layers/core-challenges.js"), aSrc2 = read("js/layers/core-a.js");
+    if (chSrc2.indexOf('goalDescription: "达到1.79e308 IP"') < 0 ||
+        chSrc2.indexOf('currencyLayer: "inf"') < 0 || chSrc2.indexOf('currencyDisplayName: "IP"') < 0)
+      bad.push("EC/Dlt 目标应为 1.79e308 IP（引擎原生 currencyLayer=inf）");
+    if (/ADI_ec\([468]\)\) v = v\.times\(3\)/.test(aSrc2)) bad.push("EC4/6/8C 价格×3 应已删除");
   }
 
   // 树分支动态化：NG1 时 AM 直连 I；NG2 达成后走 AM→Ctn→I（a.branches 须为函数）

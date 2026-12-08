@@ -105,17 +105,21 @@
     if (Math.abs(sandbox.ADI_cdMult(1).toNumber() - cdNormal * Math.pow(100, 0.1)) > 1e-6) fails.push("EC3B：CD Mult 应 ×峰值CP^0.1");
     p.ec.challenges[13] = 0;
     p.ec.peakCP = new Decimal(0);
-    // EC4/6/8C：价格 = 原线性部分×3 + (Scalebase×倍数×pcs)^2×3，故不是整体 ×3（scale 项被平方放大）
+    // EC4/6/8C：仅 Basescale 放大（×20/×10/×5），价格×3 已删除（YG 2026-12-08）。
+    // pcs>0 时 scale 项才体现，且被平方放大；pcs=0 时价格不变。
+    const dbSnap = p.a.buyables[32], tbSnap = p.a.buyables[34], gSnap = p.a.buyables[33];
+    p.a.buyables[32] = new Decimal(1); p.a.buyables[34] = new Decimal(1); p.a.buyables[33] = new Decimal(1);
     const dbCostN = sandbox.ADI_dbCost().toNumber();
     const tbCostN = sandbox.ADI_tbCost().toNumber();
     const gCostN = sandbox.ADI_gCost().toNumber();
     p.ec.activeChallenge = 21;
-    if (sandbox.ADI_dbCost().lte(dbCostN)) fails.push("EC4C：DB 价格应变贵（Basescale×20 且价格×3）");
+    if (sandbox.ADI_dbCost().lte(dbCostN)) fails.push("EC4C：DB 价格应因 Basescale×20 变贵（价格×3 已删）");
     p.ec.activeChallenge = 23;
-    if (sandbox.ADI_tbCost().lte(tbCostN)) fails.push("EC6C：TB 价格应变贵（Basescale×10 且价格×3）");
+    if (sandbox.ADI_tbCost().lte(tbCostN)) fails.push("EC6C：TB 价格应因 Basescale×10 变贵（价格×3 已删）");
     p.ec.activeChallenge = 32;
-    if (sandbox.ADI_gCost().lte(gCostN)) fails.push("EC8C：G 价格应变贵（Basescale×5 且价格×3）");
+    if (sandbox.ADI_gCost().lte(gCostN)) fails.push("EC8C：G 价格应因 Basescale×5 变贵（价格×3 已删）");
     p.ec.activeChallenge = null;
+    p.a.buyables[32] = dbSnap; p.a.buyables[34] = tbSnap; p.a.buyables[33] = gSnap;
     // EC4/6/8B：effPcs +峰值×0.1
     for (const [ch, key, id, num] of [[21,"peakDbPcs",32,4],[23,"peakTbPcs",34,6],[32,"peakGPcs",33,8]]) {
       p.ec.challenges[ch] = 0;
@@ -279,6 +283,16 @@
     p.ec.peakEffPcs = {}; p.ec.peakRepEff = {}; p.ec.peakDimMult = {};
     p.a.buyables[24] = a8Snap;
     p.inf.points = ipSnap;
+  }
+
+  // EC 目标 = 1.79e308 IP（YG 2026-12-08）：引擎原生 currencyLayer=inf / currencyInternalName=points
+  {
+    const c = sandbox.layers.ec.challenges[11];
+    if (!c.goal.eq("1.79e308")) fails.push("EC 目标应为 1.79e308");
+    if (c.currencyLayer !== "inf" || c.currencyInternalName !== "points" || c.currencyDisplayName !== "IP")
+      fails.push("EC 目标货币应为 IP（currencyLayer=inf / points）");
+    const d = sandbox.layers.dlt.challenges[11];
+    if (!d.goal.eq("1.79e308") || d.currencyLayer !== "inf") fails.push("Dlt 目标应同为 1.79e308 IP");
   }
 
   // EC 进出直接复用 E 级重置内容（不再自带一份手工清单）；只额外重置本次计时

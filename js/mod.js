@@ -39,11 +39,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.75",
+	num: "0.3.76",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.76</h3><br>
+	- 复制间隔 → 1.2×(1+0.02×lg(Rep)^0.5)×2.5^((lg(Rep)÷1000)^1.1)×0.9^effPcs（成长项 3^((lg/600)^1.25) → 2.5^((lg/1000)^1.1)）。<br>
+	- EC4/6/8C 删除价格 ×3（只保留 Basescale ×20/×10/×5）。<br>
+	- 所有 EC 与 Dlt 目标改为 1.79e308 IP（引擎原生 currencyLayer=inf；Dlt 仍是纯开关，canComplete=false 不自动完成）。<br>
 	<h3>v0.3.75</h3><br>
 	- 所有挑战卡文本改为概括性描述（「根据 x 增加 y」），具体公式只在说明页；挑战卡与升级卡原生显示中文「当前：」实际效果值（C/IC/CC/EC 挂 rewardDisplay，PU/EU/DltU 补齐 effectDisplay）。<br>
 	<h3>v0.3.74</h3><br>

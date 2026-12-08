@@ -4769,11 +4769,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.75",
+	num: "0.3.76",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.76</h3><br>
+	- 复制间隔 → 1.2×(1+0.02×lg(Rep)^0.5)×2.5^((lg(Rep)÷1000)^1.1)×0.9^effPcs（成长项 3^((lg/600)^1.25) → 2.5^((lg/1000)^1.1)）。<br>
+	- EC4/6/8C 删除价格 ×3（只保留 Basescale ×20/×10/×5）。<br>
+	- 所有 EC 与 Dlt 目标改为 1.79e308 IP（引擎原生 currencyLayer=inf；Dlt 仍是纯开关，canComplete=false 不自动完成）。<br>
 	<h3>v0.3.75</h3><br>
 	- 所有挑战卡文本改为概括性描述（「根据 x 增加 y」），具体公式只在说明页；挑战卡与升级卡原生显示中文「当前：」实际效果值（C/IC/CC/EC 挂 rewardDisplay，PU/EU/DltU 补齐 effectDisplay）。<br>
 	<h3>v0.3.74</h3><br>
@@ -6272,7 +6276,7 @@ function ADI_ecReset() {
 	ADI_resetInfTimer()
 	if (typeof ADI_eResetContent === "function") ADI_eResetContent()
 }
-// EC 目标：沿用普通挑战目标 1.79e308（YG 2026-12-07：EC 不需要专属目标）
+// EC 目标：1.79e308 IP（YG 2026-12-08：所有 EC 目标改为 IP，引擎原生 currencyLayer 判定）
 function ADI_ecGoal() { return ADI_CH_GOAL }
 function ADI_ecChallenge(n) {
 	const id = ADI_EC_IDS[n - 1]
@@ -6280,10 +6284,13 @@ function ADI_ecChallenge(n) {
 	return {
 		name: info.name,
 		challengeDescription: info.desc,
-		goalDescription: "达到1.79e308反物质",
+		goalDescription: "达到1.79e308 IP",
 		rewardDescription: info.reward,
 		rewardDisplay: () => ADI_chRewardNow("ec", n),
 		goal: ADI_ecGoal(),
+		currencyInternalName: "points",
+		currencyLayer: "inf",
+		currencyDisplayName: "IP",
 		onEnter() { ADI_ecReset() },
 		onExit() { ADI_ecReset() },
 	}
@@ -6517,9 +6524,12 @@ const ADI_DLT_CHALLENGES = {
 	[ADI_DLT_ID]: {
 		name: "时间膨胀",
 		challengeDescription: "所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.8)；DP 不累积，每次永恒重置覆盖",
-		goalDescription: "进入膨胀（可随时退出）",
+		goalDescription: "达到1.79e308 IP",
 		rewardDescription: "根据当前 EP 产量获得 DP",
-		goal: new Decimal(0),
+		goal: ADI_CH_GOAL,
+		currencyInternalName: "points",
+		currencyLayer: "inf",
+		currencyDisplayName: "IP",
 		style: { width: "260px", height: "130px", borderRadius: "8px" },   // 长方形（覆盖默认 200×280 椭圆）
 		// 卡片压矮后默认的挑战描述/Goal/Reward 三行会被裁掉；用 fullDisplay 留空，介绍统一写到主页
 		fullDisplay: () => "",
@@ -7667,7 +7677,6 @@ function ADI_dbCost() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
-	if (ADI_ec(4)) v = v.times(3)   // EC4C：价格 ×3
 
 	return v
 }
@@ -7823,7 +7832,6 @@ function ADI_gCost() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
-	if (ADI_ec(8)) v = v.times(3)   // EC8C：价格 ×3
 
 	return v
 }
@@ -7959,9 +7967,6 @@ function ADI_tbCost() {
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale())   // EC6C ×10；DltU2.3 ×0.9
 	v = v.add(tbScale.times(tbCostPcs).pow(2))
-
-	// —— 第二步：乘除 ——
-	if (ADI_ec(6)) v = v.times(3)   // EC6C：价格 ×3
 
 	return v
 }
@@ -9413,7 +9418,7 @@ function ADI_repCost(id, rawPcs) {
 	return v
 }
 
-// 复制间隔（秒）= 1.2 × (1+0.02×lg(Rep)^0.5) × 3^((lg(Rep)/600)^1.25) × 0.9^effPcs
+// 复制间隔（秒）= 1.2 × (1+0.02×lg(Rep)^0.5) × 2.5^((lg(Rep)/1000)^1.1) × 0.9^effPcs
 function ADI_repInterval() {
 	const lr = ADI_repAmt().log10()
 
@@ -9423,7 +9428,7 @@ function ADI_repInterval() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(new Decimal(1.2).times(base))
-		.times(new Decimal(3).pow(lr.div(600).pow(1.25)))
+		.times(new Decimal(2.5).pow(lr.div(1000).pow(1.1)))
 		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 	if (ADI_erHas(2, 16)) v = v.div(8)   // ER2.6（直接→Rep）：复制速度 ×8（间隔 ÷8）
@@ -10123,7 +10128,7 @@ function ADI_ui_text_er() {
 function ADI_ui_text_ec() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
-			"永恒挑战（EC）：EC1–EC11；编号绑定 ER 表1 内容、不随表2 转置改变",
+			"永恒挑战（EC）：EC1–EC11；目标 1.79e308 IP；编号绑定 ER 表1 内容、不随表2 转置改变",
 			"　AM=EC1、DS=EC2、Ctn=EC3、DB=EC4、Inf=EC5、TB=EC6、E=EC7、G=EC8、直接列=EC9、Rep=EC10、直接行=EC11",
 			"　保留级别 = E（永恒）：E 重置同级保留，只有 NG 清；进出 EC 按 E 级重置 I 及以下",
 			"",
@@ -10136,9 +10141,9 @@ function ADI_ui_text_ec() {
 			"EC2B：DSMult^(1+0.003×挑战内最高 A8D 数量^0.5)（永久；存 player.ec.peakA8D）",
 			"EC3C：连续层 5 种资源（CP + res1–4）计算加成时 ^0.05；连续点 = root^(root×0.75)",
 			"EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1",
-			"EC4C：DB Basescale×20 且价格×3；EC4B：DB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
-			"EC6C：TB Basescale×10 且价格×3；EC6B：TB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
-			"EC8C：G Basescale×5 且价格×3；EC8B：G 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
+		"EC4C：DB Basescale×20；EC4B：DB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
+		"EC6C：TB Basescale×10；EC6B：TB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
+		"EC8C：G Basescale×5；EC8B：G 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
 			"　（EC4/6/8B 的峰值 = 挑战内来源于玩家购买的有效购买数，即购买数 pcs；不含 IU/ER/星系等外部加成）",
 			"EC5C：最终 IDMult^0.25；IPB1.1–1.4 的 effPcs ×0.25",
 			"EC5B：ID 和 IPB effPcs +0.15×(lg(挑战内最高IP))^0.5",
@@ -10389,7 +10394,7 @@ function ADI_ui_text_rep() {
 			"复制品（Rep）：",
 			"复制品数量不低于1；保留级别=星系(G5)：星系重置不清、无限重置清；IC8B 后升到无限(I6)不清",
 			"复制品升级等级保留级别=I(6)：无限重置不清，始终保留",
-			"复制间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 3^((lg(Rep)÷600)^1.25) × 0.9^effpcs",
+			"复制间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 2.5^((lg(Rep)÷1000)^1.1) × 0.9^effpcs",
 			"　× IC6B",
 			"复制能力 = 1 + effpcs×0.04",
 			"每 interval 秒：Rep = Rep × 复制能力",

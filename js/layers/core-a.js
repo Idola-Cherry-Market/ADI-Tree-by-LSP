@@ -654,7 +654,6 @@ function ADI_dbCost() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
-	if (ADI_ec(4)) v = v.times(3)   // EC4C：价格 ×3
 
 	return v
 }
@@ -810,7 +809,6 @@ function ADI_gCost() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
-	if (ADI_ec(8)) v = v.times(3)   // EC8C：价格 ×3
 
 	return v
 }
@@ -946,9 +944,6 @@ function ADI_tbCost() {
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale())   // EC6C ×10；DltU2.3 ×0.9
 	v = v.add(tbScale.times(tbCostPcs).pow(2))
-
-	// —— 第二步：乘除 ——
-	if (ADI_ec(6)) v = v.times(3)   // EC6C：价格 ×3
 
 	return v
 }

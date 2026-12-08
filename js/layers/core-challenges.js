@@ -430,7 +430,7 @@ function ADI_ecReset() {
 	ADI_resetInfTimer()
 	if (typeof ADI_eResetContent === "function") ADI_eResetContent()
 }
-// EC 目标：沿用普通挑战目标 1.79e308（YG 2026-12-07：EC 不需要专属目标）
+// EC 目标：1.79e308 IP（YG 2026-12-08：所有 EC 目标改为 IP，引擎原生 currencyLayer 判定）
 function ADI_ecGoal() { return ADI_CH_GOAL }
 function ADI_ecChallenge(n) {
 	const id = ADI_EC_IDS[n - 1]
@@ -438,10 +438,13 @@ function ADI_ecChallenge(n) {
 	return {
 		name: info.name,
 		challengeDescription: info.desc,
-		goalDescription: "达到1.79e308反物质",
+		goalDescription: "达到1.79e308 IP",
 		rewardDescription: info.reward,
 		rewardDisplay: () => ADI_chRewardNow("ec", n),
 		goal: ADI_ecGoal(),
+		currencyInternalName: "points",
+		currencyLayer: "inf",
+		currencyDisplayName: "IP",
 		onEnter() { ADI_ecReset() },
 		onExit() { ADI_ecReset() },
 	}
@@ -675,9 +678,12 @@ const ADI_DLT_CHALLENGES = {
 	[ADI_DLT_ID]: {
 		name: "时间膨胀",
 		challengeDescription: "所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.8)；DP 不累积，每次永恒重置覆盖",
-		goalDescription: "进入膨胀（可随时退出）",
+		goalDescription: "达到1.79e308 IP",
 		rewardDescription: "根据当前 EP 产量获得 DP",
-		goal: new Decimal(0),
+		goal: ADI_CH_GOAL,
+		currencyInternalName: "points",
+		currencyLayer: "inf",
+		currencyDisplayName: "IP",
 		style: { width: "260px", height: "130px", borderRadius: "8px" },   // 长方形（覆盖默认 200×280 椭圆）
 		// 卡片压矮后默认的挑战描述/Goal/Reward 三行会被裁掉；用 fullDisplay 留空，介绍统一写到主页
 		fullDisplay: () => "",

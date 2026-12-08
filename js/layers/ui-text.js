@@ -190,7 +190,7 @@ function ADI_ui_text_er() {
 function ADI_ui_text_ec() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
-			"永恒挑战（EC）：EC1–EC11；编号绑定 ER 表1 内容、不随表2 转置改变",
+			"永恒挑战（EC）：EC1–EC11；目标 1.79e308 IP；编号绑定 ER 表1 内容、不随表2 转置改变",
 			"　AM=EC1、DS=EC2、Ctn=EC3、DB=EC4、Inf=EC5、TB=EC6、E=EC7、G=EC8、直接列=EC9、Rep=EC10、直接行=EC11",
 			"　保留级别 = E（永恒）：E 重置同级保留，只有 NG 清；进出 EC 按 E 级重置 I 及以下",
 			"",
@@ -203,9 +203,9 @@ function ADI_ui_text_ec() {
 			"EC2B：DSMult^(1+0.003×挑战内最高 A8D 数量^0.5)（永久；存 player.ec.peakA8D）",
 			"EC3C：连续层 5 种资源（CP + res1–4）计算加成时 ^0.05；连续点 = root^(root×0.75)",
 			"EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1",
-			"EC4C：DB Basescale×20 且价格×3；EC4B：DB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
-			"EC6C：TB Basescale×10 且价格×3；EC6B：TB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
-			"EC8C：G Basescale×5 且价格×3；EC8B：G 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
+		"EC4C：DB Basescale×20；EC4B：DB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
+		"EC6C：TB Basescale×10；EC6B：TB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
+		"EC8C：G Basescale×5；EC8B：G 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
 			"　（EC4/6/8B 的峰值 = 挑战内来源于玩家购买的有效购买数，即购买数 pcs；不含 IU/ER/星系等外部加成）",
 			"EC5C：最终 IDMult^0.25；IPB1.1–1.4 的 effPcs ×0.25",
 			"EC5B：ID 和 IPB effPcs +0.15×(lg(挑战内最高IP))^0.5",
@@ -456,7 +456,7 @@ function ADI_ui_text_rep() {
 			"复制品（Rep）：",
 			"复制品数量不低于1；保留级别=星系(G5)：星系重置不清、无限重置清；IC8B 后升到无限(I6)不清",
 			"复制品升级等级保留级别=I(6)：无限重置不清，始终保留",
-			"复制间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 3^((lg(Rep)÷600)^1.25) × 0.9^effpcs",
+			"复制间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 2.5^((lg(Rep)÷1000)^1.1) × 0.9^effpcs",
 			"　× IC6B",
 			"复制能力 = 1 + effpcs×0.04",
 			"每 interval 秒：Rep = Rep × 复制能力",
