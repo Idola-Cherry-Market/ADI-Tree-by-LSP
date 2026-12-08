@@ -677,3 +677,51 @@
     p.ert1.upgrades = ls.t1; p.ert2.upgrades = ls.t2; p.er.points = ls.spent; p.er.buyables[11] = ls.et;
     p.ec.activeChallenge = ls.ec; p.dlt.activeChallenge = ls.dlt; p.er.curScene = ls.cur; p.er.presets = ls.presets;
   }
+
+  // YG 2026-12-08：ER 主页 13 组预设按钮 + 挑战进出自动存档/切场景
+  {
+    var ks = sandbox.ADI_erPresetKeys();
+    if (ks.length !== 13 || ks[0] !== "none" || ks[1] !== "ec1" || ks[11] !== "ec11" || ks[12] !== "dlt")
+      fails.push("ER 预设应有 13 组 key：常规/EC1–EC11/Dlt，实为 " + ks);
+    var html = sandbox.ADI_erPresetButtonsHtml();
+    var saveCount = html.split("保存预设").length - 1, loadCount = html.split("读取预设").length - 1;
+    if (saveCount !== 13 || loadCount !== 13)
+      fails.push("ER 主页应有 13 组保存/读取按钮，实为 " + saveCount + "/" + loadCount);
+    if (html.indexOf("常规") < 0 || html.indexOf("EC11") < 0 || html.indexOf("Dlt") < 0)
+      fails.push("ER 预设按钮缺 常规/EC11/Dlt 标签");
+
+    var s0 = { presets: p.er.presets, cur: p.er.curScene, t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(),
+      spent: p.er.points, et: p.er.buyables[11], ec: p.ec.activeChallenge, dlt: p.dlt.activeChallenge };
+    p.er.presets = { none: { t1: [11], t2: [], spent: new Decimal(1) }, ec2: { t1: [12], t2: [], spent: new Decimal(4) } };
+    p.er.curScene = "none"; p.ert1.upgrades = [11]; p.ert2.upgrades = []; p.er.points = new Decimal(1);
+    p.er.buyables[11] = new Decimal(50);
+    p.ec.activeChallenge = null; p.dlt.activeChallenge = null;
+    // 手动保存/读取按指定 key，不改当前场景
+    sandbox.ADI_erPresetSaveKey("ec2");
+    if (p.er.curScene !== "none") fails.push("手动保存 ER 预设不应改 curScene");
+    if (!p.er.presets.ec2 || p.er.presets.ec2.t1.indexOf(11) < 0) fails.push("手动保存应写入指定 key");
+    sandbox.ADI_erPresetLoadKey("none");
+    if (p.er.curScene !== "none") fails.push("手动读取 ER 预设不应改 curScene");
+    if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 11) fails.push("手动读取应恢复指定 key 的 ER");
+
+    // 进入 EC3：存常规 → 读 EC3；退出 EC3：存 EC3 → 读常规
+    p.er.presets = { none: { t1: [11], t2: [], spent: new Decimal(1) } };
+    p.er.curScene = "none"; p.ert1.upgrades = [11]; p.ert2.upgrades = []; p.er.points = new Decimal(1);
+    p.ec.activeChallenge = sandbox.ADI_ecId(3); p.dlt.activeChallenge = null;
+    sandbox.ADI_erPresetOnEnter();
+    if (!p.er.presets.none || p.er.presets.none.t1.indexOf(11) < 0) fails.push("进入 EC3 前应把当前 ER 存到常规");
+    if (p.er.curScene !== "ec3") fails.push("进入 EC3 后 curScene 应为 ec3");
+    if (p.ert1.upgrades.length !== 0) fails.push("首次进入 EC3 应读空预设，实为 " + p.ert1.upgrades);
+    if (!sandbox.ADI_erBuyResearch("ert2", 11)) fails.push("EC3 内应能买 ER");
+    if (!p.er.presets.ec3 || p.er.presets.ec3.t2.indexOf(11) < 0) fails.push("EC3 内买 ER 应记入 ec3 预设");
+    p.ec.activeChallenge = null;
+    sandbox.ADI_erPresetOnExit();
+    if (!p.er.presets.ec3 || p.er.presets.ec3.t2.indexOf(11) < 0) fails.push("退出 EC3 前应保存自己的预设");
+    if (p.er.curScene !== "none") fails.push("退出 EC3 后 curScene 应为 none");
+    if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 11 || p.ert2.upgrades.length !== 0)
+      fails.push("退出 EC3 后应读回常规预设，实为 " + p.ert1.upgrades + "/" + p.ert2.upgrades);
+
+    p.er.presets = s0.presets; p.er.curScene = s0.cur; p.ert1.upgrades = s0.t1; p.ert2.upgrades = s0.t2;
+    p.er.points = s0.spent; p.er.buyables[11] = s0.et;
+    p.ec.activeChallenge = s0.ec; p.dlt.activeChallenge = s0.dlt;
+  }

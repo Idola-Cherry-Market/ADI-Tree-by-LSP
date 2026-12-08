@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.76）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.77）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -271,8 +271,8 @@
   - **按钮显示**（YG 2026-12-05）：每个已实装研究的按钮上同步显示效果文本与购买价格（标价 + 递增 ET）。
   - 其余 49 节点价格与效果待 YG 下一批，仍 `canAfford:false` 不可购买。
 - **ET 购买项**：ER 主页上方 4 buyable，各消耗 AM/IP/CP/EP 买 1 ET；价格用 `costPcs`：AM `1e((16000+1000×costPcs)×costPcs)`、IP `1e((60+3×costPcs)×costPcs)`、CP `1e((25+costPcs)×costPcs)`、EP `(3+0.25×costPcs)^(costPcs^1.25)`。主页有纵横滚动条，手机端可拖动。
-- **ER 场景预设（后台，不展示给玩家）**：`player.er.presets` 按场景 key 存一套 ER 清单 `{t1, t2, spent}`（`t1`/`t2` = 两表已购 id 数组，`spent` = 该场景已花费 ET）。场景 key 由 `ADI_erSceneKey()` 判定，**Dlt > 当前 EC(ec1..ec11) > none**，优先级固定（Dlt 与 EC 可同时存在时算 Dlt）。`player.er.curScene` 记当前场景 key。
-  - **生命周期**：切场景时 `ADI_erPresetSync()`（ER 层每 tick 调）先存旧场景快照、再载新场景预设（新场景首次为空）；买 ER 时 `ADI_erBuyResearch()` 调 `ADI_erPresetSave()` 即写入当前场景；**只有玩家点重置才清空**该场景预设——引擎的 E / EC / Dlt 自动重置不改预设。首次 sync（含老存档迁移）把当前 ER 状态作为当前场景基线、不清空。NG 会随 `player.er` 一起全清。
+- **ER 场景预设（ER 主页 13 组可见按钮）**：`player.er.presets` 按场景 key 存一套 ER 清单 `{t1, t2, spent}`（`t1`/`t2` = 两表已购 id 数组，`spent` = 该场景已花费 ET）。13 个 key = `none`(常规) / `ec1`–`ec11` / `dlt`，主页每组一行「保存预设 / 读取预设」按钮（`ADI_erPresetButtonsHtml()`；手动存/读只按指定 key，不改 `curScene`）。场景 key 由 `ADI_erSceneKey()` 判定，**Dlt > 当前 EC(ec1..ec11) > none**，优先级固定（Dlt 与 EC 可同时存在时算 Dlt）。`player.er.curScene` 记当前场景 key。
+  - **生命周期**：EC/Dlt 的 `onEnter` 调 `ADI_erPresetOnEnter()`（引擎已设新 `activeChallenge`）：把 `curScene` 对应的旧场景（通常是常规）存快照 → `curScene` 切到新场景 → 读该场景自己的预设；`onExit` 调 `ADI_erPresetOnExit()`（引擎已清空 `activeChallenge`）：存 `curScene` 自己的预设 → `curScene` 回 `none` → 读常规预设。`ADI_erPresetSync()`（ER 层每 tick）作兜底，同场景时买 ER 即写入当前场景（`ADI_erBuyResearch()` 调 `ADI_erPresetSave()`）；**只有玩家点重置才清空**该场景预设。首次 sync（含老存档迁移）把当前 ER 状态作为当前场景基线、不清空。NG 会随 `player.er` 一起全清。
   - **加载时 ET 不足**（YG 2026-12-07）：`ADI_erPresetApply()` 不再直接恢复清单+花费，而是清空当前 ER 后按**节点标价（不含递增项，`ADI_erNodeBase`）从便宜到贵**依次购买；实际扣费仍用 `ADI_erNodeCost()`（标价+随已购数增长的递增项），ET 不够的跳过。因此恢复后 `spent` 可能 ≠ 预设记录的 `spent`（递增项随当前已购数变化）。
   - **E 重置不清 ER**（YG 2026-12-07）：`ADI_onEternityPrestige()` 在重置链后把 ER 恢复到 **none 基础预设**（走 `ADI_erPresetApply()`），并设 `skipPresetSaveOnce` 防止下一 tick 把恢复的 none ER 误写进当前场景预设；其他场景预设不变。时间碎片 `player.e.shards` 在 E 级重置内容 `ADI_eResetContent()` 里清零，永恒 / EC / Dlt / 本按钮都清。
   - **重置按钮**（ER 主页 clickable id=11，「重置永恒研究」）：`ADI_erResetPreset()` 清空当前场景 ER + ET 花费（`player.er.points=0`，即返还 ET）、清空该场景预设，并执行一次 **E 级重置链**（`ADI_ecReset()` → `ADI_eResetContent()`：清 I 及以下 a/ctn/cc/inf/rep/ic/ch 与时间碎片；永恒里程碑达标后 `cc/ch/ic` 按 E 级保留），但**不给 EP、不涨永恒次数、不结算 Dlt DP、不恢复 ER 预设**；其他场景预设不受影响。

@@ -445,8 +445,8 @@ function ADI_ecChallenge(n) {
 		currencyInternalName: "points",
 		currencyLayer: "inf",
 		currencyDisplayName: "IP",
-		onEnter() { ADI_ecReset() },
-		onExit() { ADI_ecReset() },
+		onEnter() { ADI_erPresetOnEnter(); ADI_ecReset() },
+		onExit() { ADI_erPresetOnExit(); ADI_ecReset() },
 	}
 }
 const ADI_EC_CHALLENGES = {}
@@ -458,9 +458,17 @@ for (let n = 1; n <= ADI_EC_IDS.length; n++) ADI_EC_CHALLENGES[ADI_ecId(n)] = AD
 const ADI_DLT_ID = 11
 function ADI_inDlt() { return inChallenge("dlt", ADI_DLT_ID) }
 
-// —— ER 场景预设（后台功能，不展示给玩家）——
-// 场景 key 优先级：Dlt > 当前 EC > none。每个场景各自记录 ER 购买清单（ert1/ert2 两表）与 ET 花费。
-// 生命周期：切换场景自动存旧/载新；买 ER 即写入当前场景；只有玩家点「重置永恒研究」才清空该场景预设。
+// —— ER 场景预设（ER 主页 13 组可见按钮：常规 / EC1–EC11 / Dlt）——
+// 每组各自记录 ER 购买清单（ert1/ert2 两表）与 ET 花费。
+// 生命周期：进入挑战前存常规、进入后读该场景自己的预设；退出前存自己的预设、退出后读常规。
+// 买 ER 即写入当前场景；「重置永恒研究」只清空当前场景预设。
+const ADI_ER_PRESET_KEY_LIST = ["none", "ec1", "ec2", "ec3", "ec4", "ec5", "ec6", "ec7", "ec8", "ec9", "ec10", "ec11", "dlt"]
+function ADI_erPresetKeys() { return ADI_ER_PRESET_KEY_LIST.slice() }
+function ADI_erPresetLabel(key) {
+	if (key === "none") return "常规"
+	if (key === "dlt") return "Dlt"
+	return "EC" + String(key).slice(2)
+}
 function ADI_erSceneKey() {
 	if (ADI_inDlt()) return "dlt"
 	if (player.ec && player.ec.activeChallenge !== null && player.ec.activeChallenge !== undefined) {
@@ -476,10 +484,9 @@ function ADI_erPresetSnapshot() {
 		spent: ADI_etSpent(),
 	}
 }
+// ET 不足时按「节点标价」从便宜到贵依次购买；实际扣费仍用 ADI_erNodeCost（标价+递增项），买不起的跳过
 function ADI_erPresetApply(snap) {
 	if (!snap) return
-	// YG 2026-12-07：ET 不足时按「节点标价（不含递增项）」从便宜到贵依次购买；
-	// 实际扣费仍用 ADI_erNodeCost（标价+递增项，随已购数动态变化），买不起的跳过。
 	player.ert1.upgrades = []
 	player.ert2.upgrades = []
 	const list = []
@@ -504,15 +511,26 @@ function ADI_erPresetApply(snap) {
 	player.er.points = spent
 	needCanvasUpdate = true
 }
+// 按 key 纯存档 / 纯读取：不改 curScene（手动按钮与自动钩子共用）
+function ADI_erPresetSaveKey(key) {
+	if (!player.er || ADI_erPresetKeys().indexOf(key) < 0) return
+	player.er.presets = player.er.presets || {}
+	player.er.presets[key] = ADI_erPresetSnapshot()
+}
+function ADI_erPresetLoadKey(key) {
+	if (!player.er || ADI_erPresetKeys().indexOf(key) < 0) return
+	player.er.presets = player.er.presets || {}
+	if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetBlank()
+	ADI_erPresetApply(player.er.presets[key])
+}
 // 买 ER 后调用：把当前 ER 状态写进当前场景预设
 function ADI_erPresetSave() {
 	if (!player.er) return
-	player.er.presets = player.er.presets || {}
 	const key = ADI_erSceneKey()
 	player.er.curScene = key
-	player.er.presets[key] = ADI_erPresetSnapshot()
+	ADI_erPresetSaveKey(key)
 }
-// 每 tick 调用：检测场景变化并切换 ER 预设
+// 每 tick 调用：检测场景变化并切换 ER 预设（钩子已切的场景走同场景存档分支）
 function ADI_erPresetSync() {
 	if (!player.er) return
 	player.er.presets = player.er.presets || {}
@@ -529,11 +547,52 @@ function ADI_erPresetSync() {
 		if (player.er.skipPresetSaveOnce) { player.er.skipPresetSaveOnce = false; return }
 		ADI_erPresetSave(); return
 	}
-	// 场景切换：存旧场景 → 载新场景（新场景首次为空预设）
-	player.er.presets[prev] = ADI_erPresetSnapshot()
+	// 场景切换兜底：存旧场景 → 载新场景
+	ADI_erPresetSaveKey(prev)
 	player.er.curScene = key
-	if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetBlank()
-	ADI_erPresetApply(player.er.presets[key])
+	ADI_erPresetLoadKey(key)
+}
+// EC / Dlt 进入钩子：引擎已把 activeChallenge 设为新场景，所以旧场景取 curScene
+function ADI_erPresetOnEnter() {
+	if (!player.er) return
+	player.er.presets = player.er.presets || {}
+	const keys = ADI_erPresetKeys()
+	const prev = (player.er.curScene !== undefined && keys.indexOf(player.er.curScene) >= 0) ? player.er.curScene : "none"
+	const next = ADI_erSceneKey()
+	ADI_erPresetSaveKey(prev)
+	player.er.curScene = next
+	ADI_erPresetLoadKey(next)
+}
+// EC / Dlt 退出钩子：引擎已把 activeChallenge 清空，旧场景取 curScene，退出后回常规
+function ADI_erPresetOnExit() {
+	if (!player.er) return
+	player.er.presets = player.er.presets || {}
+	const keys = ADI_erPresetKeys()
+	const prev = (player.er.curScene !== undefined && keys.indexOf(player.er.curScene) >= 0) ? player.er.curScene : "none"
+	ADI_erPresetSaveKey(prev)
+	player.er.curScene = "none"
+	ADI_erPresetLoadKey("none")
+}
+// ER 主页 13 组按钮：每行「保存预设 / 读取预设」，读取时 ET 不足按便宜优先
+function ADI_erPresetButtonsHtml() {
+	const btnStyle = "padding:4px 10px;border-radius:8px;border:1px solid var(--muted-foreground);background:transparent;color:inherit;cursor:pointer;font-size:12px;"
+	let h = '<div style="max-width:660px;margin:0 auto 6px">'
+	h += '<div style="text-align:center;font-size:13px;color:var(--muted-foreground);margin-bottom:4px">'
+	h += 'ER 预设：保存=记录当前 ER；读取=按当前 ET 从便宜到贵买回（挑战进出自动存档/切换）</div>'
+	h += '<table style="border-collapse:collapse;margin:0 auto;font-size:12px">'
+	for (const key of ADI_erPresetKeys()) {
+		const snap = player.er && player.er.presets ? player.er.presets[key] : undefined
+		const count = snap ? ((snap.t1 || []).length + (snap.t2 || []).length) : 0
+		const active = player.er && player.er.curScene === key
+		h += '<tr>'
+		h += '<td style="padding:2px 10px;text-align:right;font-weight:600">' + ADI_erPresetLabel(key) + (active ? ' ✓' : '') + '</td>'
+		h += '<td style="padding:2px 10px;text-align:center;color:var(--muted-foreground)">已存 ' + count + ' 项</td>'
+		h += '<td style="padding:2px"><button style="' + btnStyle + '" onclick="ADI_erPresetSaveKey(\'' + key + '\')">保存预设</button></td>'
+		h += '<td style="padding:2px"><button style="' + btnStyle + '" onclick="ADI_erPresetLoadKey(\'' + key + '\')">读取预设</button></td>'
+		h += '</tr>'
+	}
+	h += '</table></div>'
+	return h
 }
 // ER 主页「重置永恒研究」：清空当前场景 ER + 返还 ET，并执行一次无收益的永恒重置
 function ADI_erResetPreset() {
@@ -542,7 +601,7 @@ function ADI_erResetPreset() {
 	const key = ADI_erSceneKey()
 	player.er.curScene = key
 	player.er.presets[key] = ADI_erPresetBlank()
-	ADI_erPresetApply(player.er.presets[key])
+	ADI_erPresetLoadKey(key)
 	// 相当于一次永恒但无收益：复用 E 级重置链（清 I 及以下、不给 EP / 不涨永恒次数 / 不结算 Dlt）
 	ADI_ecReset()
 }
@@ -689,8 +748,8 @@ const ADI_DLT_CHALLENGES = {
 		fullDisplay: () => "",
 		canComplete: () => false,   // 纯开关：永不自动完成，退出走「Exit Early」按钮触发 onExit
 		// 进入/退出按 E 级重置 I 及以下；每轮只清 dt（peakDt 保留），DP 与 DltB/DltU 保留（保留级别同 E）
-		onEnter() { ADI_ecReset(); ADI_dltResetTimer() },
-		onExit() { ADI_ecReset(); ADI_dltResetTimer() },
+		onEnter() { ADI_erPresetOnEnter(); ADI_ecReset(); ADI_dltResetTimer() },
+		onExit() { ADI_erPresetOnExit(); ADI_ecReset(); ADI_dltResetTimer() },
 	},
 }
 

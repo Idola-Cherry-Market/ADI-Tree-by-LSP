@@ -660,6 +660,8 @@ for (const def of ADI_E_SIDE_LAYERS) {
 					["row", [1, 2, 3, 4].map(function (i) { return ["buyable", 10 + i] })],
 					"blank",
 					["clickable", 11],
+					"blank",
+					["display-text", function () { return ADI_erPresetButtonsHtml() }],
 				],
 			},
 			"永恒研究表1": { embedLayer: "ert1" },
