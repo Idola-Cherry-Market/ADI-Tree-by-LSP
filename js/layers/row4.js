@@ -14,6 +14,7 @@ function ADI_eUpgrades() {
 			cost: d.cost,
 			tooltip() { return d.desc + "；价格 " + format(d.cost) + " EP" },
 			effectDisplay() {
+				if (typeof d.effectDisplay === "function") return d.effectDisplay()   // EU1.3：当前 effPcs 加值
 				if (d.neutral === false) return ADI_euHas(d.id) ? "已激活" : "未激活"
 				if (new Decimal(d.neutral).eq(0)) return "+" + format(ADI_euEffect(d.id))
 				return "×" + format(ADI_euEffect(d.id))

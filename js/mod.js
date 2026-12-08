@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.78",
+	num: "0.3.79",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.79</h3><br>
+	- TD 链式生产累积 tdProd1–8 登记保留级别 I(6)：无限及以下重置不清，永恒(E)重置清零；TD 主动购买数仍随 e 层保留。EC/Dlt 进出与 ER 重置按钮共用同一 E 级内容，同样清 tdProd。<br>
+	- EU1.3 按钮改为显示当前效果（+按当前 IP 反解的 A8D effPcs 加值），不再只显示「已激活/未激活」。<br>
 	<h3>v0.3.78</h3><br>
 	- 按 Excel 布局页的大规模修改回填 ER 两张表：46 个基础价、33 条效果描述更新（清单页已同步为同一份数据）。<br>
 	- 33 条效果的实际公式同步改动（含 ER2.1.1 从「效果次数 ^3」改为「无限次数获取 ×星系数量」）：core.js/core-a/core-ctn/core-inf/core-eternity/core-ng/core-rep + sim 断言 + 说明页 / 规则文档。<br>

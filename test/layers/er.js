@@ -77,6 +77,9 @@
         (q) => sandbox.ADI_dimCost(8, q), sandbox.ADI_costPcs("a", 24, 1)).times(3);
       const got13 = sandbox.ADI_eu13A8EffPcs();
       if (!got13.sub(want13).abs().div(want13.max(1)).lt(1e-9)) fails.push("EU1.3 应为 3×按 IP 反解的 A8D 购买数");
+      // YG 2026-12-08：EU1.3 按钮 effectDisplay 显示当前 effPcs 加值 "+当前值"
+      const disp13 = layers.e.upgrades[13].effectDisplay();
+      if (disp13 !== "+" + format(got13)) fails.push("EU1.3 按钮应显示当前 effPcs 加值 +" + format(got13) + "，实为 " + disp13);
       const effWith = sandbox.ADI_effPcs("a", 24);
       p.e.upgrades = upsSnap.filter(function (x) { return Number(x) !== 13 });
       sandbox.ADI_continuumClearCache();

@@ -162,6 +162,8 @@ const ADI_RESET_LEVELS = {
 	ctnTimes: "ctn", infTimes: "i", eTimes: "e",
 	// 无限层资源（YG 2026-12-07）：InfPWR / IDamt 保留级别 = G(5)，星系重置不清、无限(I=6)及以上才清
 	infPower: "g", idAmt: "g",
+	// TD 链式生产累积 tdProd1–8（YG 2026-12-08）：保留级别 = I(6)，无限重置不清、永恒(E=7)重置清；主动购买数 buyables 仍随 e 层同级保留
+	tdAmt: "i",
 	// 复制品数量/计时保留级别 = G(5)，IC8B 后提升到 I(6)；升级等级(repBuyables)始终 I(6) 保留
 	rep: "g", repBuyables: "i",
 	// 连续升级 CU / 无限升级 IU：基础保留级别 = 所属层，永恒里程碑 4/5 提到 E(7)

@@ -204,6 +204,7 @@ const ADI_EU_DEFS = [
 		id: 13, title: "EU1.3", cost: new Decimal("1e14"), neutral: false,
 		desc: "A8D effPcs += 3×(按当前 IP 用原 A8D 价格公式反解的购买数)",
 		effect: function () { return true },
+		effectDisplay() { return "+" + format(ADI_eu13A8EffPcs()) },   // YG 2026-12-08：按钮显示当前 effPcs 加值
 	},
 	{
 		id: 21, title: "EU2.1", cost: new Decimal(32768), neutral: new Decimal(1),
@@ -325,6 +326,10 @@ function ADI_eResetContent() {
 	updateBuyableTemp("a")
 	// YG 2026-12-07：时间碎片属于 E 级内容，任何 E 级重置都清
 	if (player.e) player.e.shards = new Decimal(0)
+	// YG 2026-12-08：TD 链式生产累积保留级别 = I(6)，E 级重置(7)清；主动购买数 buyables 随 e 层(E)同级保留不清
+	if (player.e && ADI_isResetBy("tdAmt", ADI_E_RESET_LEVEL)) {
+		for (let i = 1; i <= ADI_TD_COUNT; i++) player.e["tdProd" + i] = new Decimal(0)
+	}
 }
 
 // 引擎原生 onPrestige：调 E 级重置内容；EP 入账由引擎 addPoints 负责。

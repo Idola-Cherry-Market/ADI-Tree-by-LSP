@@ -4769,11 +4769,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.78",
+	num: "0.3.79",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.79</h3><br>
+	- TD 链式生产累积 tdProd1–8 登记保留级别 I(6)：无限及以下重置不清，永恒(E)重置清零；TD 主动购买数仍随 e 层保留。EC/Dlt 进出与 ER 重置按钮共用同一 E 级内容，同样清 tdProd。<br>
+	- EU1.3 按钮改为显示当前效果（+按当前 IP 反解的 A8D effPcs 加值），不再只显示「已激活/未激活」。<br>
 	<h3>v0.3.78</h3><br>
 	- 按 Excel 布局页的大规模修改回填 ER 两张表：46 个基础价、33 条效果描述更新（清单页已同步为同一份数据）。<br>
 	- 33 条效果的实际公式同步改动（含 ER2.1.1 从「效果次数 ^3」改为「无限次数获取 ×星系数量」）：core.js/core-a/core-ctn/core-inf/core-eternity/core-ng/core-rep + sim 断言 + 说明页 / 规则文档。<br>
@@ -6938,6 +6941,8 @@ const ADI_RESET_LEVELS = {
 	ctnTimes: "ctn", infTimes: "i", eTimes: "e",
 	// 无限层资源（YG 2026-12-07）：InfPWR / IDamt 保留级别 = G(5)，星系重置不清、无限(I=6)及以上才清
 	infPower: "g", idAmt: "g",
+	// TD 链式生产累积 tdProd1–8（YG 2026-12-08）：保留级别 = I(6)，无限重置不清、永恒(E=7)重置清；主动购买数 buyables 仍随 e 层同级保留
+	tdAmt: "i",
 	// 复制品数量/计时保留级别 = G(5)，IC8B 后提升到 I(6)；升级等级(repBuyables)始终 I(6) 保留
 	rep: "g", repBuyables: "i",
 	// 连续升级 CU / 无限升级 IU：基础保留级别 = 所属层，永恒里程碑 4/5 提到 E(7)
@@ -9802,6 +9807,7 @@ const ADI_EU_DEFS = [
 		id: 13, title: "EU1.3", cost: new Decimal("1e14"), neutral: false,
 		desc: "A8D effPcs += 3×(按当前 IP 用原 A8D 价格公式反解的购买数)",
 		effect: function () { return true },
+		effectDisplay() { return "+" + format(ADI_eu13A8EffPcs()) },   // YG 2026-12-08：按钮显示当前 effPcs 加值
 	},
 	{
 		id: 21, title: "EU2.1", cost: new Decimal(32768), neutral: new Decimal(1),
@@ -9923,6 +9929,10 @@ function ADI_eResetContent() {
 	updateBuyableTemp("a")
 	// YG 2026-12-07：时间碎片属于 E 级内容，任何 E 级重置都清
 	if (player.e) player.e.shards = new Decimal(0)
+	// YG 2026-12-08：TD 链式生产累积保留级别 = I(6)，E 级重置(7)清；主动购买数 buyables 随 e 层(E)同级保留不清
+	if (player.e && ADI_isResetBy("tdAmt", ADI_E_RESET_LEVEL)) {
+		for (let i = 1; i <= ADI_TD_COUNT; i++) player.e["tdProd" + i] = new Decimal(0)
+	}
 }
 
 // 引擎原生 onPrestige：调 E 级重置内容；EP 入账由引擎 addPoints 负责。
@@ -11652,6 +11662,7 @@ function ADI_eUpgrades() {
 			cost: d.cost,
 			tooltip() { return d.desc + "；价格 " + format(d.cost) + " EP" },
 			effectDisplay() {
+				if (typeof d.effectDisplay === "function") return d.effectDisplay()   // EU1.3：当前 effPcs 加值
 				if (d.neutral === false) return ADI_euHas(d.id) ? "已激活" : "未激活"
 				if (new Decimal(d.neutral).eq(0)) return "+" + format(ADI_euEffect(d.id))
 				return "×" + format(ADI_euEffect(d.id))

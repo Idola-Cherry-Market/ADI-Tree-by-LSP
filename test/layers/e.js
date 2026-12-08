@@ -88,8 +88,27 @@
   p.a.buyables[11] = new Decimal(3);
   p.points = new Decimal("1e50");
   p.e.shards = new Decimal(7);
+  // YG 2026-12-08：tdAmt 保留级别 I(6)，E 重置清链式生产累积、保留主动购买数
+  if (sandbox.ADI_keepLevel("tdAmt") !== 6) fails.push("tdAmt 保留级别应为 I(6)，实为 " + sandbox.ADI_keepLevel("tdAmt"));
+  const snapTdBuyE = {}, snapTdProdE = {};
+  for (let i = 1; i <= 8; i++) {
+    const tid = sandbox.ADI_tdBuyableId(i);
+    snapTdBuyE[tid] = new Decimal(p.e.buyables[tid]);
+    snapTdProdE[i] = new Decimal(p.e["tdProd" + i]);
+    p.e.buyables[tid] = new Decimal(3);
+    p.e["tdProd" + i] = new Decimal(7);
+  }
   sandbox.ADI_onEternityPrestige();
   if (!p.e.shards.eq(0)) fails.push("E 级重置内容应清时间碎片，实为 " + p.e.shards.toString());
+  for (let i = 1; i <= 8; i++) {
+    const tid = sandbox.ADI_tdBuyableId(i);
+    if (!p.e["tdProd" + i].eq(0)) fails.push("E 重置应清 TD 链式生产累积 tdProd" + i);
+    if (!p.e.buyables[tid].eq(3)) fails.push("E 重置应保留 TD 主动购买数 buyables " + tid);
+  }
+  for (let i = 1; i <= 8; i++) {
+    const tid = sandbox.ADI_tdBuyableId(i);
+    p.e.buyables[tid] = snapTdBuyE[tid]; p.e["tdProd" + i] = snapTdProdE[i];
+  }
   // Rep 的 startData 初值是 1（复制品数量初值），重置后回到 1 即为清干净
   if (!p.points.eq(0) || !p.ctn.points.eq(0) || !p.ctn.buyables[11].eq(0) ||
       !p.inf.points.eq(0) || !p.inf.times.eq(0) || !p.rep.points.eq(1) || !p.a.buyables[11].eq(0)) {
