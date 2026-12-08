@@ -40,12 +40,13 @@ function ADI_eBuyables() {
 				updateBuyableTemp("e")
 			},
 			buyMax() {
-				let n = 0
-				while (n++ < ADI_BUYMAX_LIMIT && ADI_eternityPoints().gte(d.cost())) {
-					player.e.points = ADI_eternityPoints().sub(d.cost())
-					addBuyables("e", d.id, new Decimal(1))
-				}
-				if (n > 1) updateBuyableTemp("e")
+				// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+				const cur = ADI_pcs("e", d.id).toNumber()
+				const r = ADI_bulkMax((n) => ADI_ebCost(d.id, n), cur, ADI_eternityPoints(), false)
+				if (!r.bought) return
+				player.e.points = ADI_eternityPoints().sub(r.spent)
+				setBuyableAmount("e", d.id, new Decimal(r.target))
+				updateBuyableTemp("e")
 			},
 			display() {
 				return d.desc + "\n等级 " + formatWhole(ADI_ebPcs(d.id)) +

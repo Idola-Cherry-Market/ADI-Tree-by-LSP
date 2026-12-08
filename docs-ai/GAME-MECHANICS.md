@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.83）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.84）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -37,7 +37,9 @@
 - **Tkspd**：MultpP 1.13 / Startcost 1 / Basecost 20 / Basescale 3；效果 = `Tkspd_upg_effect^effPcs`，`Tkspd_upg_effect = (1.13 + C9B + Geffect1) × Geffect2`（G=0 且无加成时 1.145）；价格 = `1 × 20^costPcs × 3^((costPcs÷7)^2)`。
 - **Continuum**（QoL 开关 `player.adiContinuumOn`，默认关、跨所有重置保留）：仅 A1D–A8D / Ts。由当前 AM 反解价格曲线 `cost(q)`（log10 空间 `a·q²+b·q+c`，用 `cost(0/1/2)` 现场拟合），`q÷ADI_costPcs(...,1)` 还原真实 pcs；`effPcs = max(已购 pcs, continuum pcs)`。价格/存档仍走整数，A0D 不受影响。实现 `ADI_continuumRealPcs()`（core-a.js）接进 `ADI_effPcs()` 加减段；QoL clickable 200 切换。
 - **免费购买**：AM > 1.79e308 → 买 AD/Ts 不扣费；IP > 1e1000（无限里程碑2）→ 买 ID1–ID8、**IPB1.1–1.4、RepU1–2** 不扣 IP。只免花费不免门槛（仍需 `points ≥ cost`，不足按钮灰、买满停）；**自动购买与 Shift 买满同样受门槛约束**（v0.3.73 修复：此前 `adiIdFree` 分支跳过门槛导致 ID/IPB/RepU 每 tick 仍 +1）。锁存标记 `adiAmFree`/`adiIdFree`，数值回落不失效；前者在无限/NG 重置清，后者只在 NG 清。
-- **一键买满**（YG 2026-12-08）：**所有 Buyable**（a/inf/rep/ctn/e/er/dlt）都挂 `buyMax`，按钮 **Shift+点击** 触发（`components.js` 的 buyable click 判 `$event.shiftKey` → `buyMaxBuyable`；长按仍是单次购买）；M 键 / a 层「一键买满」按钮买满全部维度 + Tkspd。买满始终可用：免费状态（AM/IP 门槛）走 `ADI_freeMaxPcs()` 二分跳级一次写入（O(log pcs)，不扣费但需买得起；ID 同步 idAmt）；其余走逐次扣费循环（上限 2000 次），末尾统一刷一次 tmp。DB/G/TB 因购买会重置维度（A8D 被清）只能逐次重算价格；「不重置」开关开启时不扣 A8D，每轮限 1 次防掉帧（同 v0.3.68 口径）。
+- **一键买满**（YG 2026-12-08）：**所有 Buyable**（a/inf/rep/ctn/e/er/dlt）都挂 `buyMax`，按钮 **Shift+点击** 触发（`components.js` 的 buyable click 判 `$event.shiftKey` → `buyMaxBuyable`；长按仍是单次购买）；M 键 / a 层「一键买满」按钮买满全部维度 + Tkspd。
+  - **通用二分 `ADI_bulkMax()`（core.js，v0.3.84）**：价格随 pcs 单调的（维度/Ts/ID/IPB/RepU/TD/ET/CD/CtnB/DltB/EB）统一走二分找「余额能买得起的最高 pcs」（判定 = 买最后一格 `costAt(target-1) ≤ 余额`）。**扣费只算最贵的一次（最后一级价格），前面各级累计忽略不计**（YG 2026-12-08 明确口径）；免费状态不扣费但仍要买得起。一次扣费、一次写入、末尾刷一次 tmp，不再受 2000 次上限。ID 同步 idAmt。
+  - **DB/G/TB**：购买会重置维度（A8D 被清）、价格依赖当前 A8D 数量而非单纯 costPcs，无法二分，仍逐次重算价格；上限从 2000 提到 1e6。手动点买满不再被「不重置」开关限成 1 次（v0.3.84 修复；该限 1 只保留在自动购买 `core-auto.js` 里防掉帧）。
 - **DB 保留 G 里程碑**（inf 层 id 12）：DB 购买数达 40 → DB 保留级别提到 G(5)；锁存标记 `adiDbKeepG` 跨 DB/TB/星系/无限保留，只在 NG/E 清。
 - **保底**：A1D 数量 = 0 且反物质 < A1D 单价 → 每 tick 补到正好 1 个 A1D 的价格（只补钱，不代点购买）。
 - **DS 维度献祭**：清 A1D–A7D 生产累积（购买次数保留，A8D 不动）；`DSMult = (log10(献祭前 A1D 数量)÷7)^2`，只乘 A8D；初值 1；条件：有 A8D 且收益严格更高。`dsCount` 只在 IC2C 自动献祭间隔有用：`0.2×max(1,dsCount)` 秒，跨普通重置保留、只在 I/NG/E/挑战进出清 a 层时归零。

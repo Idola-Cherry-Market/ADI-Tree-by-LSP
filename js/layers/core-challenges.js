@@ -703,15 +703,14 @@ function ADI_dltCost(id, rawPcs) {
 }
 // DltB 买满：dt 随购买递减，逐次扣费，末尾统一刷 tmp。
 function ADI_buyMaxDltB(id, refresh = true) {
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_dltDt().gte(ADI_dltCost(id))) {
-		player.dlt.points = ADI_dltDt().sub(ADI_dltCost(id))
-		addBuyables("dlt", id, new Decimal(1))
-		bought = true
-	}
-	if (refresh && bought) updateBuyableTemp("dlt")
-	return bought
+	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_pcs("dlt", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_dltCost(id, n), cur, ADI_dltDt(), false)
+	if (!r.bought) return false
+	player.dlt.points = ADI_dltDt().sub(r.spent)
+	setBuyableAmount("dlt", id, new Decimal(r.target))
+	if (refresh) updateBuyableTemp("dlt")
+	return true
 }
 // B1.1：DP 结算 ×3^effPcs；B1.2：dt 速率 ×2^effPcs
 function ADI_dltDpMult() { return new Decimal(3).pow(ADI_dltEff(11)) }

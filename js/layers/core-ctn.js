@@ -121,9 +121,9 @@ const ADI_CD_INFO = [
 function ADI_cdBuyableId(i) { return ADI_CD_BUYABLE_BASE + i - 1 }
 
 // CD 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
-function ADI_cdCost(i) {
+function ADI_cdCost(i, rawPcs) {
 	const info = ADI_CD_INFO[i - 1]
-	const costPcs = ADI_costPcs("ctn", ADI_cdBuyableId(i))
+	const costPcs = ADI_costPcs("ctn", ADI_cdBuyableId(i), rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(info.start))
@@ -200,27 +200,27 @@ function ADI_buyCd(i) {
 // refresh=false 给自动化用：同层多个 buyable 买完后由 ADI_autoTick 统一刷一次。
 function ADI_buyMaxCd(i, refresh) {
 	const id = ADI_cdBuyableId(i)
-	let n = 0
-	while (n < ADI_CTN_BUYMAX_LIMIT && ADI_canBuyCd(i)) {
-		player.ctn.points = ADI_ctnPoints().sub(ADI_cdCost(i))
-		setBuyableAmount("ctn", id, ADI_pcs("ctn", id).add(1))
-		n++
-	}
-	if (n > 0 && refresh !== false) updateBuyableTemp("ctn")
-	return n > 0
+	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_pcs("ctn", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_cdCost(i, n), cur, ADI_ctnPoints(), false)
+	if (!r.bought) return false
+	player.ctn.points = ADI_ctnPoints().sub(r.spent)
+	setBuyableAmount("ctn", id, new Decimal(r.target))
+	if (refresh !== false) updateBuyableTemp("ctn")
+	return true
 }
 
 // CtnB1.1–5.1 一键买满（永恒里程碑4「自动购买 CD 和 CtnB」用）：各买各的资源，不刷 tmp。
 function ADI_buyMaxCtnB(i, refresh) {
 	const id = ADI_cBuyId(i)
-	let n = 0
-	while (n < ADI_CTN_BUYMAX_LIMIT && ADI_cGroupBal(i).gte(ADI_cbCost(i))) {
-		ADI_cGroupSpend(i, ADI_cbCost(i))
-		setBuyableAmount("ctn", id, ADI_pcs("ctn", id).add(1))
-		n++
-	}
-	if (n > 0 && refresh !== false) updateBuyableTemp("ctn")
-	return n > 0
+	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_pcs("ctn", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_cbCost(i, n), cur, ADI_cGroupBal(i), false)
+	if (!r.bought) return false
+	ADI_cGroupSpend(i, r.spent)
+	setBuyableAmount("ctn", id, new Decimal(r.target))
+	if (refresh !== false) updateBuyableTemp("ctn")
+	return true
 }
 
 // 5 个 CBuyable（buyable 21..25）+ 10 个 CU（upgrade 11..20）。
@@ -313,8 +313,8 @@ function ADI_cb41CdMult() {
 function ADI_cb51IpGainMult() { return ADI_cResBonus(4).pow(ADI_cbEffPcs(5).pow(0.5).times(0.25)) }
 
 // 5 个 CBuyable 的价格（一律用 costPcs = 价格购买数）
-function ADI_cbCost(i) {
-	const cp = ADI_cbCostPcs(i)
+function ADI_cbCost(i, rawPcs) {
+	const cp = rawPcs === undefined ? ADI_cbCostPcs(i) : ADI_costPcs("ctn", ADI_cBuyId(i), rawPcs)
 	switch (i) {
 		case 1: return new Decimal(100).pow(cp.pow(1.25))
 		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))

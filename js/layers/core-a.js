@@ -7,8 +7,10 @@
 
 const ADI_DIM_COUNT = 8
 
-// 「买满」循环的次数上限（防死循环的保险，不是玩法数值；正常每维只买几十次）
-const ADI_BUYMAX_LIMIT = 2000
+// 「买满」循环的次数上限（防死循环的保险，不是玩法数值）。
+// YG 2026-12-08：从 2000 提到 1e6，供 DB/TB/G 这类「购买会重置维度、无法二分」的买满用；
+// 其余价格单调的买满已改走 ADI_bulkMax 二分，不再受此上限约束。
+const ADI_BUYMAX_LIMIT = 1e6
 
 // 维度按钮 id：A1D–A4D = 11–14，A5D–A8D = 21–24（= 行×10 + 列）
 function ADI_dimBuyableId(i) {
@@ -406,11 +408,15 @@ function ADI_buyMaxTs(refresh = true) {
 		if (refresh) updateBuyableTemp("a")
 		return true
 	}
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyTsOnce()) bought = true
-	if (refresh && bought) updateBuyableTemp("a")
-	return bought
+	// 非免费：二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_tsPcs().toNumber()
+	const r = ADI_bulkMax((n) => ADI_tsCost(n), cur, player.points, false)
+	if (!r.bought) return false
+	player.points = player.points.sub(r.spent)
+	setBuyableAmount("a", 31, new Decimal(r.target))
+	if (player.a) player.a.lastBuy = player.timePlayed || 0
+	if (refresh) updateBuyableTemp("a")
+	return true
 }
 
 // 倍率分发：1..8 → ADI_dimMultBase（A0D 走 ADI_a0Mult 专属公式）
@@ -507,12 +513,15 @@ function ADI_buyMaxDim(i, refresh = true) {
 		if (refresh) updateBuyableTemp("a")
 		return true
 	}
-	// 非免费：逐次购买并扣累计价格（二分无法直接算累计扣费）
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyDimOnce(i)) bought = true
-	if (refresh && bought) updateBuyableTemp("a")
-	return bought
+	// 非免费：二分找目标 pcs，扣费只算最贵的一次（YG 2026-12-08；前面各级累计忽略不计）
+	const cur = ADI_pcs("a", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_dimCost(i, n), cur, player.points, false)
+	if (!r.bought) return false
+	player.points = player.points.sub(r.spent)
+	setBuyableAmount("a", id, new Decimal(r.target))
+	if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
+	if (refresh) updateBuyableTemp("a")
+	return true
 }
 
 // 一键买满：各维传 refresh=false，最后统一刷一次 a 层 tmp（长按 M 时避免 9 次全层重算）。
@@ -767,12 +776,12 @@ function ADI_buyDB() {
 	ADI_doDBReset()
 }
 
-// DB 买满：每次购买都会重置维度（A8D 会被清），所以逐次买并每次重算价格；上限防死循环。
-// 「DB 不重置」时 A8D 不扣、也不重置，为避免掉帧每轮只买 1 次（同 ADI_autoTick 的口径）。
+// DB 买满：每次购买都会重置维度（A8D 会被清），所以逐次买并每次重算价格。
+// YG 2026-12-08：去掉「不重置时限 1 次」的误伤——那是自动购买（core-auto.js）防掉帧用的，
+// 手动点买满应买到买不起为止。自动购买每轮限 1 次的逻辑仍在 core-auto.js resetAuto 里。
 function ADI_buyMaxDB() {
 	let n = 0
-	const limit = ADI_autoActive(17) ? 1 : ADI_BUYMAX_LIMIT
-	while (n < limit && ADI_canBuyDB()) { ADI_buyDB(); n++ }
+	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyDB()) { ADI_buyDB(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }
@@ -891,11 +900,11 @@ function ADI_buyG() {
 	ADI_doGalaxyReset()
 }
 
-// G 买满：与 DB 同理（每次重置清 A8D），逐次重算价格；「不重置」时每轮限 1 次防掉帧。
+// G 买满：与 DB 同理（每次重置清 A8D），逐次重算价格。
+// YG 2026-12-08：去掉「不重置时限 1 次」误伤（自动购买限 1 仍在 core-auto.js）。
 function ADI_buyMaxG() {
 	let n = 0
-	const limit = ADI_autoActive(19) ? 1 : ADI_BUYMAX_LIMIT
-	while (n < limit && ADI_canBuyG()) { ADI_buyG(); n++ }
+	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyG()) { ADI_buyG(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }
@@ -1015,11 +1024,11 @@ function ADI_buyTB() {
 	ADI_doTBReset()
 }
 
-// TB 买满：同 DB/G（每次重置清 A8D），逐次重算；「不重置」时每轮限 1 次防掉帧。
+// TB 买满：同 DB/G（每次重置清 A8D），逐次重算。
+// YG 2026-12-08：去掉「不重置时限 1 次」误伤（自动购买限 1 仍在 core-auto.js）。
 function ADI_buyMaxTB() {
 	let n = 0
-	const limit = ADI_autoActive(18) ? 1 : ADI_BUYMAX_LIMIT
-	while (n < limit && ADI_canBuyTB()) { ADI_buyTB(); n++ }
+	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyTB()) { ADI_buyTB(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }

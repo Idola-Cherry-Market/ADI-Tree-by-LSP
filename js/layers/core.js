@@ -182,6 +182,38 @@ const ADI_COST_MULS = [
 // ER1.1（表1 1.1）：所有价格超增长的 (costPcs/7) 改为 (costPcs/10)（YG 2026-12-08：原 /12 → /10）
 function ADI_costScaleDiv() { return ADI_erHas(1, 11) ? new Decimal(10) : new Decimal(7) }
 
+// ── 通用批量买满（YG 2026-12-08）────────────────────────────────────────────
+// 口径：二分找「买满后目标购买数 target」，使买最后一格（第 target 个，pcs=target-1）的价格 ≤ 余额。
+// 扣费只算这最贵的一次（前面各级累计忽略不计）；免费模式不扣费但仍要买得起。
+// costAt(n) = 买第 n+1 个的价格（n = 当前已购数）；balance = 余额（Decimal）；free = 是否免费。
+// 返回 { target, spent, bought }：target=买满后 pcs，spent=实际扣费，bought=是否买到。
+const ADI_BULK_MAX_BOUND = 1e9   // 二分搜索上界（防价格增长极慢时无限扩张）
+function ADI_bulkMax(costAt, curPcs, balance, free) {
+	const cur = Math.floor(typeof curPcs.toNumber === "function" ? curPcs.toNumber() : Number(curPcs))
+	const points = new Decimal(balance)
+	// affordable(n) = 买到第 n 个后，这最后一格（pcs=n-1 时）的价格 ≤ 余额
+	const affordable = (n) => n > cur && new Decimal(costAt(n - 1)).lte(points)
+	// 连第 1 格都买不起 → 不买
+	if (!affordable(cur + 1)) return { target: cur, spent: new Decimal(0), bought: false }
+	// 指数扩张：lo 已知 affordable，找第一个不 affordable 的 hi
+	let lo = cur + 1, step = 1, probe = cur + 2, guard = 0
+	while (probe <= ADI_BULK_MAX_BOUND && affordable(probe) && guard++ < 64) {
+		lo = probe
+		step *= 2
+		probe = cur + 1 + step
+	}
+	let hi = Math.min(probe, ADI_BULK_MAX_BOUND + 1)
+	// 二分最大 affordable 的 target
+	while (lo + 1 < hi) {
+		const mid = Math.floor((lo + hi) / 2)
+		if (affordable(mid)) lo = mid
+		else hi = mid
+	}
+	const target = lo
+	const lastCost = new Decimal(costAt(target - 1))
+	return { target: target, spent: free ? new Decimal(0) : lastCost, bought: true }
+}
+
 function ADI_pcs(layer, id) {
 	if (!player[layer] || !player[layer].buyables) return new Decimal(0)
 	const n = getBuyableAmount(layer, id)

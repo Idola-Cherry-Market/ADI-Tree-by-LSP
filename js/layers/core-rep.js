@@ -151,9 +151,12 @@ function ADI_buyMaxRep(id, refresh = true) {
 		if (refresh) updateBuyableTemp("rep")
 		return true
 	}
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyRepOnce(id)) bought = true
-	if (refresh && bought) updateBuyableTemp("rep")
-	return bought
+	// 非免费：二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_pcs("rep", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_repCost(id, n), cur, ADI_infPoints(), false)
+	if (!r.bought) return false
+	player.inf.points = ADI_infPoints().sub(r.spent)
+	setBuyableAmount("rep", id, new Decimal(r.target))
+	if (refresh) updateBuyableTemp("rep")
+	return true
 }

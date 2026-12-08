@@ -4769,11 +4769,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.83",
+	num: "0.3.84",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.84</h3><br>
+	- 一键买满改为二分跳级：一次买到余额能买得起的最高数量，不再受 2000 次上限（极大数量也能一次买满、不卡顿）。<br>
+	- 买满扣费只算最贵的一次（最后一级价格），前面各级累计忽略不计；免费状态仍不扣费但需买得起。<br>
+	- 修复「不重置」开启时手动买满 DB/TB/G 被误限成 1 次（自动购买限 1 次防掉帧保持不变）。<br>
 	<h3>v0.3.83</h3><br>
 	- ER1.5.2：Tickspeed effPcs +星系有效数量^1.5（原 +2×星系^2）。<br>
 	- ER1.2.1：DS gain ×(A8D effPcs)^(2×DB购买数^1.25)（原指数 1.5）。<br>
@@ -5758,6 +5762,38 @@ const ADI_COST_MULS = [
 // ER1.1（表1 1.1）：所有价格超增长的 (costPcs/7) 改为 (costPcs/10)（YG 2026-12-08：原 /12 → /10）
 function ADI_costScaleDiv() { return ADI_erHas(1, 11) ? new Decimal(10) : new Decimal(7) }
 
+// ── 通用批量买满（YG 2026-12-08）────────────────────────────────────────────
+// 口径：二分找「买满后目标购买数 target」，使买最后一格（第 target 个，pcs=target-1）的价格 ≤ 余额。
+// 扣费只算这最贵的一次（前面各级累计忽略不计）；免费模式不扣费但仍要买得起。
+// costAt(n) = 买第 n+1 个的价格（n = 当前已购数）；balance = 余额（Decimal）；free = 是否免费。
+// 返回 { target, spent, bought }：target=买满后 pcs，spent=实际扣费，bought=是否买到。
+const ADI_BULK_MAX_BOUND = 1e9   // 二分搜索上界（防价格增长极慢时无限扩张）
+function ADI_bulkMax(costAt, curPcs, balance, free) {
+	const cur = Math.floor(typeof curPcs.toNumber === "function" ? curPcs.toNumber() : Number(curPcs))
+	const points = new Decimal(balance)
+	// affordable(n) = 买到第 n 个后，这最后一格（pcs=n-1 时）的价格 ≤ 余额
+	const affordable = (n) => n > cur && new Decimal(costAt(n - 1)).lte(points)
+	// 连第 1 格都买不起 → 不买
+	if (!affordable(cur + 1)) return { target: cur, spent: new Decimal(0), bought: false }
+	// 指数扩张：lo 已知 affordable，找第一个不 affordable 的 hi
+	let lo = cur + 1, step = 1, probe = cur + 2, guard = 0
+	while (probe <= ADI_BULK_MAX_BOUND && affordable(probe) && guard++ < 64) {
+		lo = probe
+		step *= 2
+		probe = cur + 1 + step
+	}
+	let hi = Math.min(probe, ADI_BULK_MAX_BOUND + 1)
+	// 二分最大 affordable 的 target
+	while (lo + 1 < hi) {
+		const mid = Math.floor((lo + hi) / 2)
+		if (affordable(mid)) lo = mid
+		else hi = mid
+	}
+	const target = lo
+	const lastCost = new Decimal(costAt(target - 1))
+	return { target: target, spent: free ? new Decimal(0) : lastCost, bought: true }
+}
+
 function ADI_pcs(layer, id) {
 	if (!player[layer] || !player[layer].buyables) return new Decimal(0)
 	const n = getBuyableAmount(layer, id)
@@ -6571,15 +6607,14 @@ function ADI_dltCost(id, rawPcs) {
 }
 // DltB 买满：dt 随购买递减，逐次扣费，末尾统一刷 tmp。
 function ADI_buyMaxDltB(id, refresh = true) {
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_dltDt().gte(ADI_dltCost(id))) {
-		player.dlt.points = ADI_dltDt().sub(ADI_dltCost(id))
-		addBuyables("dlt", id, new Decimal(1))
-		bought = true
-	}
-	if (refresh && bought) updateBuyableTemp("dlt")
-	return bought
+	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_pcs("dlt", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_dltCost(id, n), cur, ADI_dltDt(), false)
+	if (!r.bought) return false
+	player.dlt.points = ADI_dltDt().sub(r.spent)
+	setBuyableAmount("dlt", id, new Decimal(r.target))
+	if (refresh) updateBuyableTemp("dlt")
+	return true
 }
 // B1.1：DP 结算 ×3^effPcs；B1.2：dt 速率 ×2^effPcs
 function ADI_dltDpMult() { return new Decimal(3).pow(ADI_dltEff(11)) }
@@ -7132,8 +7167,10 @@ function ADI_infIPGain() {
 
 const ADI_DIM_COUNT = 8
 
-// 「买满」循环的次数上限（防死循环的保险，不是玩法数值；正常每维只买几十次）
-const ADI_BUYMAX_LIMIT = 2000
+// 「买满」循环的次数上限（防死循环的保险，不是玩法数值）。
+// YG 2026-12-08：从 2000 提到 1e6，供 DB/TB/G 这类「购买会重置维度、无法二分」的买满用；
+// 其余价格单调的买满已改走 ADI_bulkMax 二分，不再受此上限约束。
+const ADI_BUYMAX_LIMIT = 1e6
 
 // 维度按钮 id：A1D–A4D = 11–14，A5D–A8D = 21–24（= 行×10 + 列）
 function ADI_dimBuyableId(i) {
@@ -7531,11 +7568,15 @@ function ADI_buyMaxTs(refresh = true) {
 		if (refresh) updateBuyableTemp("a")
 		return true
 	}
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyTsOnce()) bought = true
-	if (refresh && bought) updateBuyableTemp("a")
-	return bought
+	// 非免费：二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_tsPcs().toNumber()
+	const r = ADI_bulkMax((n) => ADI_tsCost(n), cur, player.points, false)
+	if (!r.bought) return false
+	player.points = player.points.sub(r.spent)
+	setBuyableAmount("a", 31, new Decimal(r.target))
+	if (player.a) player.a.lastBuy = player.timePlayed || 0
+	if (refresh) updateBuyableTemp("a")
+	return true
 }
 
 // 倍率分发：1..8 → ADI_dimMultBase（A0D 走 ADI_a0Mult 专属公式）
@@ -7632,12 +7673,15 @@ function ADI_buyMaxDim(i, refresh = true) {
 		if (refresh) updateBuyableTemp("a")
 		return true
 	}
-	// 非免费：逐次购买并扣累计价格（二分无法直接算累计扣费）
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyDimOnce(i)) bought = true
-	if (refresh && bought) updateBuyableTemp("a")
-	return bought
+	// 非免费：二分找目标 pcs，扣费只算最贵的一次（YG 2026-12-08；前面各级累计忽略不计）
+	const cur = ADI_pcs("a", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_dimCost(i, n), cur, player.points, false)
+	if (!r.bought) return false
+	player.points = player.points.sub(r.spent)
+	setBuyableAmount("a", id, new Decimal(r.target))
+	if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
+	if (refresh) updateBuyableTemp("a")
+	return true
 }
 
 // 一键买满：各维传 refresh=false，最后统一刷一次 a 层 tmp（长按 M 时避免 9 次全层重算）。
@@ -7892,12 +7936,12 @@ function ADI_buyDB() {
 	ADI_doDBReset()
 }
 
-// DB 买满：每次购买都会重置维度（A8D 会被清），所以逐次买并每次重算价格；上限防死循环。
-// 「DB 不重置」时 A8D 不扣、也不重置，为避免掉帧每轮只买 1 次（同 ADI_autoTick 的口径）。
+// DB 买满：每次购买都会重置维度（A8D 会被清），所以逐次买并每次重算价格。
+// YG 2026-12-08：去掉「不重置时限 1 次」的误伤——那是自动购买（core-auto.js）防掉帧用的，
+// 手动点买满应买到买不起为止。自动购买每轮限 1 次的逻辑仍在 core-auto.js resetAuto 里。
 function ADI_buyMaxDB() {
 	let n = 0
-	const limit = ADI_autoActive(17) ? 1 : ADI_BUYMAX_LIMIT
-	while (n < limit && ADI_canBuyDB()) { ADI_buyDB(); n++ }
+	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyDB()) { ADI_buyDB(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }
@@ -8016,11 +8060,11 @@ function ADI_buyG() {
 	ADI_doGalaxyReset()
 }
 
-// G 买满：与 DB 同理（每次重置清 A8D），逐次重算价格；「不重置」时每轮限 1 次防掉帧。
+// G 买满：与 DB 同理（每次重置清 A8D），逐次重算价格。
+// YG 2026-12-08：去掉「不重置时限 1 次」误伤（自动购买限 1 仍在 core-auto.js）。
 function ADI_buyMaxG() {
 	let n = 0
-	const limit = ADI_autoActive(19) ? 1 : ADI_BUYMAX_LIMIT
-	while (n < limit && ADI_canBuyG()) { ADI_buyG(); n++ }
+	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyG()) { ADI_buyG(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }
@@ -8140,11 +8184,11 @@ function ADI_buyTB() {
 	ADI_doTBReset()
 }
 
-// TB 买满：同 DB/G（每次重置清 A8D），逐次重算；「不重置」时每轮限 1 次防掉帧。
+// TB 买满：同 DB/G（每次重置清 A8D），逐次重算。
+// YG 2026-12-08：去掉「不重置时限 1 次」误伤（自动购买限 1 仍在 core-auto.js）。
 function ADI_buyMaxTB() {
 	let n = 0
-	const limit = ADI_autoActive(18) ? 1 : ADI_BUYMAX_LIMIT
-	while (n < limit && ADI_canBuyTB()) { ADI_buyTB(); n++ }
+	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyTB()) { ADI_buyTB(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }
@@ -8301,9 +8345,9 @@ const ADI_CD_INFO = [
 function ADI_cdBuyableId(i) { return ADI_CD_BUYABLE_BASE + i - 1 }
 
 // CD 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
-function ADI_cdCost(i) {
+function ADI_cdCost(i, rawPcs) {
 	const info = ADI_CD_INFO[i - 1]
-	const costPcs = ADI_costPcs("ctn", ADI_cdBuyableId(i))
+	const costPcs = ADI_costPcs("ctn", ADI_cdBuyableId(i), rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_nerf22Start(info.start))
@@ -8380,27 +8424,27 @@ function ADI_buyCd(i) {
 // refresh=false 给自动化用：同层多个 buyable 买完后由 ADI_autoTick 统一刷一次。
 function ADI_buyMaxCd(i, refresh) {
 	const id = ADI_cdBuyableId(i)
-	let n = 0
-	while (n < ADI_CTN_BUYMAX_LIMIT && ADI_canBuyCd(i)) {
-		player.ctn.points = ADI_ctnPoints().sub(ADI_cdCost(i))
-		setBuyableAmount("ctn", id, ADI_pcs("ctn", id).add(1))
-		n++
-	}
-	if (n > 0 && refresh !== false) updateBuyableTemp("ctn")
-	return n > 0
+	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_pcs("ctn", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_cdCost(i, n), cur, ADI_ctnPoints(), false)
+	if (!r.bought) return false
+	player.ctn.points = ADI_ctnPoints().sub(r.spent)
+	setBuyableAmount("ctn", id, new Decimal(r.target))
+	if (refresh !== false) updateBuyableTemp("ctn")
+	return true
 }
 
 // CtnB1.1–5.1 一键买满（永恒里程碑4「自动购买 CD 和 CtnB」用）：各买各的资源，不刷 tmp。
 function ADI_buyMaxCtnB(i, refresh) {
 	const id = ADI_cBuyId(i)
-	let n = 0
-	while (n < ADI_CTN_BUYMAX_LIMIT && ADI_cGroupBal(i).gte(ADI_cbCost(i))) {
-		ADI_cGroupSpend(i, ADI_cbCost(i))
-		setBuyableAmount("ctn", id, ADI_pcs("ctn", id).add(1))
-		n++
-	}
-	if (n > 0 && refresh !== false) updateBuyableTemp("ctn")
-	return n > 0
+	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_pcs("ctn", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_cbCost(i, n), cur, ADI_cGroupBal(i), false)
+	if (!r.bought) return false
+	ADI_cGroupSpend(i, r.spent)
+	setBuyableAmount("ctn", id, new Decimal(r.target))
+	if (refresh !== false) updateBuyableTemp("ctn")
+	return true
 }
 
 // 5 个 CBuyable（buyable 21..25）+ 10 个 CU（upgrade 11..20）。
@@ -8493,8 +8537,8 @@ function ADI_cb41CdMult() {
 function ADI_cb51IpGainMult() { return ADI_cResBonus(4).pow(ADI_cbEffPcs(5).pow(0.5).times(0.25)) }
 
 // 5 个 CBuyable 的价格（一律用 costPcs = 价格购买数）
-function ADI_cbCost(i) {
-	const cp = ADI_cbCostPcs(i)
+function ADI_cbCost(i, rawPcs) {
+	const cp = rawPcs === undefined ? ADI_cbCostPcs(i) : ADI_costPcs("ctn", ADI_cBuyId(i), rawPcs)
 	switch (i) {
 		case 1: return new Decimal(100).pow(cp.pow(1.25))
 		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))
@@ -9135,11 +9179,15 @@ function ADI_buyMaxId(i, refresh = true) {
 		if (refresh) updateBuyableTemp("inf")
 		return true
 	}
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyIdOnce(i)) bought = true
-	if (refresh && bought) updateBuyableTemp("inf")
-	return bought
+	// 非免费：二分找目标，扣费只算最贵的一次（YG 2026-12-08）；idAmt 同步购买数
+	const cur = ADI_pcs("inf", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_idRawCostAt(i, n), cur, ADI_infPoints(), false)
+	if (!r.bought) return false
+	player.inf.points = ADI_infPoints().sub(r.spent)
+	setBuyableAmount("inf", id, new Decimal(r.target))
+	ADI_idSetAmt(i, ADI_idAmt(i).add(r.target - cur))
+	if (refresh) updateBuyableTemp("inf")
+	return true
 }
 
 // 供 row2.js 生成 ID1–ID8 的 8 个 buyable（id 21–28）：按钮逻辑写一次，文案与以前逐字相同。
@@ -9300,11 +9348,14 @@ function ADI_buyMaxIpb(n, refresh = true) {
 		if (refresh) updateBuyableTemp("inf")
 		return true
 	}
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyIpbOnce(n)) bought = true
-	if (refresh && bought) updateBuyableTemp("inf")
-	return bought
+	// 非免费：二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_pcs("inf", d.id).toNumber()
+	const r = ADI_bulkMax((q) => d.cost(q), cur, ADI_infPoints(), false)
+	if (!r.bought) return false
+	player.inf.points = ADI_infPoints().sub(r.spent)
+	setBuyableAmount("inf", d.id, new Decimal(r.target))
+	if (refresh) updateBuyableTemp("inf")
+	return true
 }
 // IU1.1–3.3：原生 upgrades（player.inf.upgrades）；未购买返回中性值（乘 1 / 加 0）。
 
@@ -9620,11 +9671,14 @@ function ADI_buyMaxRep(id, refresh = true) {
 		if (refresh) updateBuyableTemp("rep")
 		return true
 	}
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyRepOnce(id)) bought = true
-	if (refresh && bought) updateBuyableTemp("rep")
-	return bought
+	// 非免费：二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_pcs("rep", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_repCost(id, n), cur, ADI_infPoints(), false)
+	if (!r.bought) return false
+	player.inf.points = ADI_infPoints().sub(r.spent)
+	setBuyableAmount("rep", id, new Decimal(r.target))
+	if (refresh) updateBuyableTemp("rep")
+	return true
 }
 
 </script>
@@ -9732,21 +9786,21 @@ function ADI_etBuyableId(i) { return 10 + i }
 function ADI_etResourceName(i) { const d = ADI_etDef(i); return d ? d.resName : "" }
 function ADI_etResAmt(i) { const d = ADI_etDef(i); return d ? d.amt() : new Decimal(0) }
 // 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (3+0.25×costPcs)^(costPcs^1.25)
-function ADI_etCost(i) { const d = ADI_etDef(i); return d ? d.cost(ADI_costPcs("er", ADI_etBuyableId(i))) : new Decimal(1) }
+function ADI_etCost(i, rawPcs) { const d = ADI_etDef(i); return d ? d.cost(ADI_costPcs("er", ADI_etBuyableId(i), rawPcs)) : new Decimal(1) }
 function ADI_etCanBuy(i) { return ADI_etResAmt(i).gte(ADI_etCost(i)) }
 // ET 买满：四种资源各买各的（价格函数已经读当前 costPcs），逐次扣费，末尾统一刷 tmp。
 function ADI_buyMaxEt(i, refresh = true) {
 	const d = ADI_etDef(i)
 	if (!d || !player.er) return false
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_etCanBuy(i)) {
-		d.spend(ADI_etCost(i))
-		setBuyableAmount("er", ADI_etBuyableId(i), ADI_pcs("er", ADI_etBuyableId(i)).add(1))
-		bought = true
-	}
-	if (refresh && bought) updateBuyableTemp("er")
-	return bought
+	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const id = ADI_etBuyableId(i)
+	const cur = ADI_pcs("er", id).toNumber()
+	const r = ADI_bulkMax((q) => ADI_etCost(i, q), cur, ADI_etResAmt(i), false)
+	if (!r.bought) return false
+	d.spend(r.spent)
+	setBuyableAmount("er", id, new Decimal(r.target))
+	if (refresh) updateBuyableTemp("er")
+	return true
 }
 function ADI_etBuy(i) {
 	const d = ADI_etDef(i)
@@ -9785,15 +9839,15 @@ function ADI_tdRawCostAt(i, q) {
 function ADI_tdCost(i) { return ADI_tdRawCostAt(i, ADI_pcs("e", ADI_tdBuyableId(i))) }
 // TD 买满：价格随 pcs 单调上升且余额（EP）不因购买外的因素变化，逐次扣费循环（上限防死循环），末尾统一刷 tmp。
 function ADI_buyMaxTd(i, refresh = true) {
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_eternityPoints().gte(ADI_tdCost(i))) {
-		player.e.points = ADI_eternityPoints().sub(ADI_tdCost(i))
-		addBuyables("e", ADI_tdBuyableId(i), new Decimal(1))
-		bought = true
-	}
-	if (refresh && bought) updateBuyableTemp("e")
-	return bought
+	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08；前面各级累计忽略不计）
+	const id = ADI_tdBuyableId(i)
+	const cur = ADI_pcs("e", id).toNumber()
+	const r = ADI_bulkMax((q) => ADI_tdRawCostAt(i, q), cur, ADI_eternityPoints(), false)
+	if (!r.bought) return false
+	player.e.points = ADI_eternityPoints().sub(r.spent)
+	setBuyableAmount("e", id, new Decimal(r.target))
+	if (refresh) updateBuyableTemp("e")
+	return true
 }
 // 链式生产（YG 2026-12-03）：TD8→TD7→…→TD1→时间碎片，仿 AD 维度链
 function ADI_tdProduce(diff) {
@@ -9863,18 +9917,18 @@ const ADI_EB_DEFS = [
 			const base = ADI_erHas(1, 15) ? new Decimal(4) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +1
 			return base.pow(ADI_ebPcs(31).pow(0.9))
 		},
-		cost: function () { return new Decimal(32).pow(ADI_ebCostPcs(31)) },
+		cost: function (rawPcs) { return new Decimal(32).pow(rawPcs === undefined ? ADI_ebCostPcs(31) : ADI_costPcs("e", 31, rawPcs)) },
 	},
 	{
 		id: 32, title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×effPcs^0.5",
 		effect: function () { return new Decimal(0.05).times(ADI_ebPcs(32).pow(0.5)) },
-		cost: function () { return new Decimal(10).pow(ADI_ebCostPcs(32).pow(2)) },
+		cost: function (rawPcs) { return new Decimal(10).pow((rawPcs === undefined ? ADI_ebCostPcs(32) : ADI_costPcs("e", 32, rawPcs)).pow(2)) },
 	},
 	{
 		id: 33, title: "EBuyable1.3", desc: "Time Shards 效果系数 ×(1+0.05×effPcs)",
 		effect: function () { return ADI_ebPcs(33).times(0.05).add(1) },
-		cost: function () {
-			const pcs = ADI_ebCostPcs(33)
+		cost: function (rawPcs) {
+			const pcs = rawPcs === undefined ? ADI_ebCostPcs(33) : ADI_costPcs("e", 33, rawPcs)
 			return new Decimal(10).pow(pcs.times(3).add(new Decimal(2).pow(pcs.div(10))))
 		},
 	},
@@ -9901,7 +9955,7 @@ function ADI_ebPcsSum() {
 }
 function ADI_ebCostPcs(id) { return ADI_costPcs("e", id) }
 function ADI_ebEffect(id) { const d = ADI_ebDef(id); return d ? d.effect() : new Decimal(1) }
-function ADI_ebCost(id) { const d = ADI_ebDef(id); return d ? d.cost() : new Decimal(Infinity) }
+function ADI_ebCost(id, rawPcs) { const d = ADI_ebDef(id); return d ? d.cost(rawPcs) : new Decimal(Infinity) }
 // EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1
 function ADI_eternityGain() {
 	const ip = ADI_infPoints()
@@ -10063,7 +10117,9 @@ function ADI_ui_text_auto() {
 			"QoL（Quality of Life）：",
 			"QoL 解锁后永不重置。",
 			"买满：任意 Buyable 按住 Shift + 点击可一键买满；M 键/按钮买满全部维度+Tkspd",
-			"　免费状态（AM/IP 门槛）下买满走二分跳级，不扣费但仍需买得起",
+			"　买满走二分跳级：一次买到余额能买得起的最高数量，不再受 2000 次上限",
+			"　扣费只算最贵的一次（最后一级价格），前面各级累计忽略不计（YG 2026-12-08）",
+			"　免费状态（AM/IP 门槛）下同样二分，不扣费但仍需买得起",
 			"",
 			"执行频率：",
 			"　维度 / Tkspd：每帧买满",
@@ -11717,12 +11773,13 @@ function ADI_eBuyables() {
 				updateBuyableTemp("e")
 			},
 			buyMax() {
-				let n = 0
-				while (n++ < ADI_BUYMAX_LIMIT && ADI_eternityPoints().gte(d.cost())) {
-					player.e.points = ADI_eternityPoints().sub(d.cost())
-					addBuyables("e", d.id, new Decimal(1))
-				}
-				if (n > 1) updateBuyableTemp("e")
+				// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+				const cur = ADI_pcs("e", d.id).toNumber()
+				const r = ADI_bulkMax((n) => ADI_ebCost(d.id, n), cur, ADI_eternityPoints(), false)
+				if (!r.bought) return
+				player.e.points = ADI_eternityPoints().sub(r.spent)
+				setBuyableAmount("e", d.id, new Decimal(r.target))
+				updateBuyableTemp("e")
 			},
 			display() {
 				return d.desc + "\n等级 " + formatWhole(ADI_ebPcs(d.id)) +

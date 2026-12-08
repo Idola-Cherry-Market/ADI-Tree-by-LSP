@@ -274,11 +274,15 @@ function ADI_buyMaxId(i, refresh = true) {
 		if (refresh) updateBuyableTemp("inf")
 		return true
 	}
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyIdOnce(i)) bought = true
-	if (refresh && bought) updateBuyableTemp("inf")
-	return bought
+	// 非免费：二分找目标，扣费只算最贵的一次（YG 2026-12-08）；idAmt 同步购买数
+	const cur = ADI_pcs("inf", id).toNumber()
+	const r = ADI_bulkMax((n) => ADI_idRawCostAt(i, n), cur, ADI_infPoints(), false)
+	if (!r.bought) return false
+	player.inf.points = ADI_infPoints().sub(r.spent)
+	setBuyableAmount("inf", id, new Decimal(r.target))
+	ADI_idSetAmt(i, ADI_idAmt(i).add(r.target - cur))
+	if (refresh) updateBuyableTemp("inf")
+	return true
 }
 
 // 供 row2.js 生成 ID1–ID8 的 8 个 buyable（id 21–28）：按钮逻辑写一次，文案与以前逐字相同。
@@ -439,11 +443,14 @@ function ADI_buyMaxIpb(n, refresh = true) {
 		if (refresh) updateBuyableTemp("inf")
 		return true
 	}
-	let bought = false
-	let guard = 0
-	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyIpbOnce(n)) bought = true
-	if (refresh && bought) updateBuyableTemp("inf")
-	return bought
+	// 非免费：二分找目标，扣费只算最贵的一次（YG 2026-12-08）
+	const cur = ADI_pcs("inf", d.id).toNumber()
+	const r = ADI_bulkMax((q) => d.cost(q), cur, ADI_infPoints(), false)
+	if (!r.bought) return false
+	player.inf.points = ADI_infPoints().sub(r.spent)
+	setBuyableAmount("inf", d.id, new Decimal(r.target))
+	if (refresh) updateBuyableTemp("inf")
+	return true
 }
 // IU1.1–3.3：原生 upgrades（player.inf.upgrades）；未购买返回中性值（乘 1 / 加 0）。
 

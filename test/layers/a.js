@@ -151,18 +151,19 @@
   if (bought.lte(0)) fails.push("买满应至少买到 1 个 A1D，实为 " + bought.toString());
   if (p.points.gte(sandbox.ADI_A1Dcost())) fails.push("买满后应买不起下一个 A1D，剩余 " + p.points.toString() + " / 价 " + sandbox.ADI_A1Dcost().toString());
 
-  // 同一笔钱：逐次买 vs 一次买满，结果必须一致
+  // YG 2026-12-08 新口径：买满扣费只算最贵一次 → 买满数量 ≥ 逐次、且买后买不起下一个
   resetDims();
   p.points = new Decimal("1e6");
   var guard = 0;
   while (sandbox.ADI_canBuyDim(2) && guard++ < 1000) sandbox.ADI_buyDim(2);
-  var stepPcs = sandbox.ADI_pcs("a", 12).toString();
-  var stepLeft = p.points.toString();
+  var stepPcs = sandbox.ADI_pcs("a", 12);
   resetDims();
   p.points = new Decimal("1e6");
   sandbox.ADI_buyMaxDim(2);
-  if (!p.a.buyables[12].eq(stepPcs)) fails.push("买满与逐次购买的 A2D 次数不一致：" + p.a.buyables[12].toString() + " vs " + stepPcs);
-  if (!p.points.eq(stepLeft)) fails.push("买满与逐次购买的剩余反物质不一致：" + p.points.toString() + " vs " + stepLeft);
+  var bulkPcs = sandbox.ADI_pcs("a", 12);
+  if (bulkPcs.lt(stepPcs)) fails.push("买满数量不应少于逐次：" + bulkPcs.toString() + " vs " + stepPcs.toString());
+  if (p.points.lt(0)) fails.push("买满后反物质不应为负：" + p.points.toString());
+  if (p.points.gte(sandbox.ADI_dimCost(2))) fails.push("买满后应买不起下一个 A2D，剩余 " + p.points.toString() + " / 价 " + sandbox.ADI_dimCost(2).toString());
 
   // 一键买满（所有维度 + Tkspd）：走引擎 buyMaxBuyable
   resetDims();
