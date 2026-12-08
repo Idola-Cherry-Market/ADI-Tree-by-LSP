@@ -68,7 +68,7 @@ addLayer("inf", {
 	// ID 链式生产：ID8→…→ID1→Infinity Power（每 tick；引擎对 normal 层照样调 update）
 	update(diff) {
 		ADI_idProduce(diff)
-		// IU3.3：每秒自动获得「本次无限可获得无限次数」的 1%（当前无限层稳定 = 0.01/s）
+		// IU3.3：每秒自动获得「本次无限可获得无限次数」的 10%（当前无限层稳定 = 0.1/s）
 		// 与其他 IU 统一走 ADI_iuOn（内含 C13C 全失效守卫），不直接调 hasUpgrade
 		if (ADI_iuOn(ADI_IU33_ID)) {
 			player.inf.times = ADI_infTimes().add(ADI_iu33Effect().times(diff))
@@ -143,7 +143,7 @@ addLayer("inf", {
 		},
 		33: {
 			title: "IU3.3 自动无限次数",
-			description: function () { return "每秒自动获得本次无限可获得无限次数的 1%<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
+			description: function () { return "每秒自动获得本次无限可获得无限次数的 10%<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
 			cost: ADI_IU33_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",

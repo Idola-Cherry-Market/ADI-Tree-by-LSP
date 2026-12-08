@@ -596,8 +596,8 @@ function ADI_iu32Effect() {
 	return new Decimal(0.4).times(base.log10().pow(new Decimal(0.4)))
 }
 
-// IU3.3 每秒自动获得的无限次数 = 本次无限可获得的无限次数（ADI_infTimesGain，含 C13B 的 DB 峰值^0.5）× 1%
+// IU3.3 每秒自动获得的无限次数 = 本次无限可获得的无限次数（ADI_infTimesGain，含 C13B 的 DB 峰值^0.5）× 10%
 function ADI_iu33Effect() {
 	if (!ADI_iuOn(ADI_IU33_ID)) return new Decimal(0)
-	return ADI_infTimesGain().times(new Decimal(0.01))
+	return ADI_infTimesGain().times(new Decimal(0.1))
 }

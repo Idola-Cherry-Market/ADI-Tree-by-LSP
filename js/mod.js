@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.73",
+	num: "0.3.74",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.74</h3><br>
+	- IU3.3「每秒自动获得本次可获无限次数」的比例 1% → 10%（公式 / 按钮描述 / 规则文档 / sim 断言同步）。<br>
 	<h3>v0.3.73</h3><br>
 	- 修复 IP 免费（无限里程碑2 / adiIdFree）时 ID、IPB、RepU 价格已高于当前 IP 仍继续自动购买的问题：免费只免扣费，仍需 IP ≥ 价格（与 AD 免费口径一致）。买满二分与单次购买都加门槛；sim 加回归断言。<br>
 	<h3>v0.3.72</h3><br>

@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.73",
+	num: "0.3.74",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.74</h3><br>
+	- IU3.3「每秒自动获得本次可获无限次数」的比例 1% → 10%（公式 / 按钮描述 / 规则文档 / sim 断言同步）。<br>
 	<h3>v0.3.73</h3><br>
 	- 修复 IP 免费（无限里程碑2 / adiIdFree）时 ID、IPB、RepU 价格已高于当前 IP 仍继续自动购买的问题：免费只免扣费，仍需 IP ≥ 价格（与 AD 免费口径一致）。买满二分与单次购买都加门槛；sim 加回归断言。<br>
 	<h3>v0.3.72</h3><br>
@@ -9284,10 +9286,10 @@ function ADI_iu32Effect() {
 	return new Decimal(0.4).times(base.log10().pow(new Decimal(0.4)))
 }
 
-// IU3.3 每秒自动获得的无限次数 = 本次无限可获得的无限次数（ADI_infTimesGain，含 C13B 的 DB 峰值^0.5）× 1%
+// IU3.3 每秒自动获得的无限次数 = 本次无限可获得的无限次数（ADI_infTimesGain，含 C13B 的 DB 峰值^0.5）× 10%
 function ADI_iu33Effect() {
 	if (!ADI_iuOn(ADI_IU33_ID)) return new Decimal(0)
-	return ADI_infTimesGain().times(new Decimal(0.01))
+	return ADI_infTimesGain().times(new Decimal(0.1))
 }
 
 </script>
@@ -11057,7 +11059,7 @@ addLayer("inf", {
 	// ID 链式生产：ID8→…→ID1→Infinity Power（每 tick；引擎对 normal 层照样调 update）
 	update(diff) {
 		ADI_idProduce(diff)
-		// IU3.3：每秒自动获得「本次无限可获得无限次数」的 1%（当前无限层稳定 = 0.01/s）
+		// IU3.3：每秒自动获得「本次无限可获得无限次数」的 10%（当前无限层稳定 = 0.1/s）
 		// 与其他 IU 统一走 ADI_iuOn（内含 C13C 全失效守卫），不直接调 hasUpgrade
 		if (ADI_iuOn(ADI_IU33_ID)) {
 			player.inf.times = ADI_infTimes().add(ADI_iu33Effect().times(diff))
@@ -11132,7 +11134,7 @@ addLayer("inf", {
 		},
 		33: {
 			title: "IU3.3 自动无限次数",
-			description: function () { return "每秒自动获得本次无限可获得无限次数的 1%<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
+			description: function () { return "每秒自动获得本次无限可获得无限次数的 10%<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
 			cost: ADI_IU33_PRICE,
 			currencyInternalName: "points",
 			currencyLayer: "inf",

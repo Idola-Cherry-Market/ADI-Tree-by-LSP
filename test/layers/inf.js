@@ -454,7 +454,7 @@
   if (!sandbox.ADI_iu31Effect().sub(iu31E).abs().lt(1e-9)) fails.push("IU3.1 效果应为 8×星系有效数量，实为 " + sandbox.ADI_iu31Effect().toString());
   var iu32E = new Decimal(0.4).times(new Decimal(10010).log10().pow(0.4));   // IP=1e4 → log10(10+1e4)=log10(10010) → 0.4×^0.4
   if (!sandbox.ADI_iu32Effect().sub(iu32E).abs().lt(1e-9)) fails.push("IU3.2 效果应为 0.4×(log10(10+IP))^0.4，实为 " + sandbox.ADI_iu32Effect().toString());
-  if (!sandbox.ADI_iu33Effect().sub(0.01).abs().lt(1e-9)) fails.push("IU3.3 每秒次数应为 0.01");
+  if (!sandbox.ADI_iu33Effect().sub(0.1).abs().lt(1e-9)) fails.push("IU3.3 每秒次数应为 0.1");
 
   // 九处接入：effPcs / ADcost / ADMult / TB 系数 / Tkspd / Tkspd 价格 / DB·TB·G Startcost
   p.a.buyables[11] = new Decimal(5);
@@ -521,7 +521,7 @@
     fails.push("IU3.2 不该改 DB/TB/G 的价格");
   }
 
-  // 无限次数：重置 +1；IU3.3 每 tick 自动 +0.01
+  // 无限次数：重置 +1；IU3.3 每 tick 自动 +0.1
   p.inf.upgrades = [];
   p.inf.times = new Decimal(5);
   p.points = new Decimal("1.79e308");
@@ -530,7 +530,7 @@
   p.inf.upgrades = [33];
   p.inf.times = new Decimal(10);
   sandbox.layers.inf.update(1);
-  if (!p.inf.times.sub(10.01).abs().lt(1e-9)) fails.push("IU3.3 每秒应自动 +0.01 次，实为 " + p.inf.times.toString());
+  if (!p.inf.times.sub(10.1).abs().lt(1e-9)) fails.push("IU3.3 每秒应自动 +0.1 次，实为 " + p.inf.times.toString());
 
   // 清理夹具
   iuClear();
