@@ -39,11 +39,16 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.69",
+	num: "0.3.70",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.70</h3><br>
+	- 为**所有 Buyable**（a/inf/rep/ctn/e/er/dlt）加上和 AD 同款的一键买满：按钮按住 **Shift + 点击** 即可买满；非免费逐次扣费循环购买，末尾统一刷一次 tmp。<br>
+	- 免费状态（AM/IP 门槛）下买满走 AD 同款**二分跳级**（O(log pcs)，不扣费但仍要买得起）：ID/IPB/RepU 接入通用 ` + "ADI_freeMaxPcs" + `（ID 同步 idAmt）；AD/Ts 沿用原二分。<br>
+	- DB/TB/G 买满因购买会重置维度（A8D 清零）逐次重算价格；「不重置」开关开启时不扣 A8D，每轮限 1 次防掉帧。<br>
+	- 说明页 / 规则文档 / 静态防坑自检（所有 Buyable 必须有 buyMax）+ 免费二分买满断言同步。<br>
 	<h3>v0.3.69</h3><br>
 	修复「所有 AD 倍率变 0」死锁：IU2.3 已购买但 IP=0 时，原式 IP^0.1 把 8 个 AD 与 A0D 倍率全乘成 0；按乘数中性值口径，IP=0 时 IU2.3 返回 1（有 IP 仍按原式加成）。sim 加 IP=0 回归断言。<br>
 	<h3>v0.3.68</h3><br>

@@ -368,6 +368,7 @@ function ADI_cBuyable(i) {
 			setBuyableAmount("ctn", ADI_cBuyId(i), ADI_pcs("ctn", ADI_cBuyId(i)).add(1))
 			updateBuyableTemp("ctn")
 		},
+		buyMax: function () { ADI_buyMaxCtnB(i) },
 		style: { width: "150px", fontSize: "12px", margin: "0 10px" },
 		display: function () {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cBuyId(i))) +

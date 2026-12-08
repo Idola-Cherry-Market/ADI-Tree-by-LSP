@@ -102,6 +102,20 @@ function ADI_etResAmt(i) { const d = ADI_etDef(i); return d ? d.amt() : new Deci
 // 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (3+0.25×costPcs)^(costPcs^1.25)
 function ADI_etCost(i) { const d = ADI_etDef(i); return d ? d.cost(ADI_costPcs("er", ADI_etBuyableId(i))) : new Decimal(1) }
 function ADI_etCanBuy(i) { return ADI_etResAmt(i).gte(ADI_etCost(i)) }
+// ET 买满：四种资源各买各的（价格函数已经读当前 costPcs），逐次扣费，末尾统一刷 tmp。
+function ADI_buyMaxEt(i, refresh = true) {
+	const d = ADI_etDef(i)
+	if (!d || !player.er) return false
+	let bought = false
+	let guard = 0
+	while (guard++ < ADI_BUYMAX_LIMIT && ADI_etCanBuy(i)) {
+		d.spend(ADI_etCost(i))
+		setBuyableAmount("er", ADI_etBuyableId(i), ADI_pcs("er", ADI_etBuyableId(i)).add(1))
+		bought = true
+	}
+	if (refresh && bought) updateBuyableTemp("er")
+	return bought
+}
 function ADI_etBuy(i) {
 	const d = ADI_etDef(i)
 	if (!d || !player.er) return false
@@ -137,6 +151,18 @@ function ADI_tdRawCostAt(i, q) {
 		.times(info.scale.pow(costPcs.div(7).pow(2)))
 }
 function ADI_tdCost(i) { return ADI_tdRawCostAt(i, ADI_pcs("e", ADI_tdBuyableId(i))) }
+// TD 买满：价格随 pcs 单调上升且余额（EP）不因购买外的因素变化，逐次扣费循环（上限防死循环），末尾统一刷 tmp。
+function ADI_buyMaxTd(i, refresh = true) {
+	let bought = false
+	let guard = 0
+	while (guard++ < ADI_BUYMAX_LIMIT && ADI_eternityPoints().gte(ADI_tdCost(i))) {
+		player.e.points = ADI_eternityPoints().sub(ADI_tdCost(i))
+		addBuyables("e", ADI_tdBuyableId(i), new Decimal(1))
+		bought = true
+	}
+	if (refresh && bought) updateBuyableTemp("e")
+	return bought
+}
 // 链式生产（YG 2026-12-03）：TD8→TD7→…→TD1→时间碎片，仿 AD 维度链
 function ADI_tdProduce(diff) {
 	if (!player.e) return

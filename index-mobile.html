@@ -4769,11 +4769,16 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.69",
+	num: "0.3.70",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.70</h3><br>
+	- 为**所有 Buyable**（a/inf/rep/ctn/e/er/dlt）加上和 AD 同款的一键买满：按钮按住 **Shift + 点击** 即可买满；非免费逐次扣费循环购买，末尾统一刷一次 tmp。<br>
+	- 免费状态（AM/IP 门槛）下买满走 AD 同款**二分跳级**（O(log pcs)，不扣费但仍要买得起）：ID/IPB/RepU 接入通用 ` + "ADI_freeMaxPcs" + `（ID 同步 idAmt）；AD/Ts 沿用原二分。<br>
+	- DB/TB/G 买满因购买会重置维度（A8D 清零）逐次重算价格；「不重置」开关开启时不扣 A8D，每轮限 1 次防掉帧。<br>
+	- 说明页 / 规则文档 / 静态防坑自检（所有 Buyable 必须有 buyMax）+ 免费二分买满断言同步。<br>
 	<h3>v0.3.69</h3><br>
 	修复「所有 AD 倍率变 0」死锁：IU2.3 已购买但 IP=0 时，原式 IP^0.1 把 8 个 AD 与 A0D 倍率全乘成 0；按乘数中性值口径，IP=0 时 IU2.3 返回 1（有 IP 仍按原式加成）。sim 加 IP=0 回归断言。<br>
 	<h3>v0.3.68</h3><br>
@@ -6370,12 +6375,24 @@ function ADI_dltPeakDt() {
 // 效果读 effPcs（四类数量口径：效果只认有效购买数）；dlt 目前没有 effPcs 加成规则，数值与 pcs 相同
 function ADI_dltEff(id) { return ADI_effPcs("dlt", id) }
 // 三个 DltB 的 cost：costPcs = ADI_costPcs("dlt", id)
-function ADI_dltCost(id) {
-	const pcs = ADI_costPcs("dlt", id)
+function ADI_dltCost(id, rawPcs) {
+	const pcs = ADI_costPcs("dlt", id, rawPcs)
 	if (id === 11) return new Decimal(25).add(pcs).pow(pcs)          // (25+costPcs)^pcs
 	if (id === 12) return new Decimal(10).add(pcs).pow(pcs)          // (10+costPcs)^pcs
 	if (id === 13) return new Decimal(10).pow(pcs.pow(1.5))          // 10^(costPcs^1.5)
 	return new Decimal(Infinity)
+}
+// DltB 买满：dt 随购买递减，逐次扣费，末尾统一刷 tmp。
+function ADI_buyMaxDltB(id, refresh = true) {
+	let bought = false
+	let guard = 0
+	while (guard++ < ADI_BUYMAX_LIMIT && ADI_dltDt().gte(ADI_dltCost(id))) {
+		player.dlt.points = ADI_dltDt().sub(ADI_dltCost(id))
+		addBuyables("dlt", id, new Decimal(1))
+		bought = true
+	}
+	if (refresh && bought) updateBuyableTemp("dlt")
+	return bought
 }
 // B1.1：DP 结算 ×3^effPcs；B1.2：dt 速率 ×2^effPcs
 function ADI_dltDpMult() { return new Decimal(3).pow(ADI_dltEff(11)) }
@@ -7274,8 +7291,9 @@ function ADI_buyTs() {
 // 免费模式二分跳级：价格随 pcs 单调上升，二分 O(log pcs) 找「AM 买得起的最高 pcs」一次写入。
 // 逐次循环 2000 次在「免费 + 自动 DB 每 0.05s 重置维度」下是掉帧主因。
 const ADI_FREE_MAX_BOUND = 1e6
-function ADI_freeMaxPcs(costAt, curPcs) {
-	const points = player.points
+// costAt(n) = 买第 n+1 个的价格；balance = 可用余额（默认 AM）。供各层免费买满共用。
+function ADI_freeMaxPcs(costAt, curPcs, balance) {
+	const points = balance === undefined ? player.points : balance
 	const affordable = (n) => costAt(n).lte(points)
 	let lo = Math.floor(curPcs)          // 已买 pcs：视为「买得起」的起点
 	let hi = lo + 1
@@ -7681,6 +7699,16 @@ function ADI_buyDB() {
 	ADI_doDBReset()
 }
 
+// DB 买满：每次购买都会重置维度（A8D 会被清），所以逐次买并每次重算价格；上限防死循环。
+// 「DB 不重置」时 A8D 不扣、也不重置，为避免掉帧每轮只买 1 次（同 ADI_autoTick 的口径）。
+function ADI_buyMaxDB() {
+	let n = 0
+	const limit = ADI_autoActive(17) ? 1 : ADI_BUYMAX_LIMIT
+	while (n < limit && ADI_canBuyDB()) { ADI_buyDB(); n++ }
+	if (n > 0) updateBuyableTemp("a")
+	return n > 0
+}
+
 // 星系 G：花 A8D（C6C 吃 A6D），重置所有维度 + Tkspd + DS + DB + 反物质，保留星系次数与 dsCount。
 // 没有 MultpP：效果进 Tkspd 底数，Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2。
 
@@ -7794,6 +7822,15 @@ function ADI_buyG() {
 	addBuyables("a", ADI_G_BUYABLE_ID, new Decimal(1))
 	// tmp 刷新交给 ADI_doGalaxyReset → ADI_resetLayerA（避免重复刷全层）
 	ADI_doGalaxyReset()
+}
+
+// G 买满：与 DB 同理（每次重置清 A8D），逐次重算价格；「不重置」时每轮限 1 次防掉帧。
+function ADI_buyMaxG() {
+	let n = 0
+	const limit = ADI_autoActive(19) ? 1 : ADI_BUYMAX_LIMIT
+	while (n < limit && ADI_canBuyG()) { ADI_buyG(); n++ }
+	if (n > 0) updateBuyableTemp("a")
+	return n > 0
 }
 
 // TB：1 NG 点后解锁，花 A8D，重置 DB 及之前的一切，保留 TB/星系/dsCount。
@@ -7912,6 +7949,15 @@ function ADI_buyTB() {
 	if (!ADI_buyTBOnce()) return
 	// tmp 刷新交给 ADI_doTBReset → ADI_resetLayerA（避免重复刷全层）
 	ADI_doTBReset()
+}
+
+// TB 买满：同 DB/G（每次重置清 A8D），逐次重算；「不重置」时每轮限 1 次防掉帧。
+function ADI_buyMaxTB() {
+	let n = 0
+	const limit = ADI_autoActive(18) ? 1 : ADI_BUYMAX_LIMIT
+	while (n < limit && ADI_canBuyTB()) { ADI_buyTB(); n++ }
+	if (n > 0) updateBuyableTemp("a")
+	return n > 0
 }
 
 // TB 的重置范围：DB 及 DB 之前的一切；保留 TB 自己、星系、献祭次数
@@ -8313,6 +8359,7 @@ function ADI_cBuyable(i) {
 			setBuyableAmount("ctn", ADI_cBuyId(i), ADI_pcs("ctn", ADI_cBuyId(i)).add(1))
 			updateBuyableTemp("ctn")
 		},
+		buyMax: function () { ADI_buyMaxCtnB(i) },
 		style: { width: "150px", fontSize: "12px", margin: "0 10px" },
 		display: function () {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cBuyId(i))) +
@@ -8885,8 +8932,19 @@ function ADI_buyId(i) {
 }
 
 // 买满单维 ID：refresh=false 供自动化批量调用（以前是 while(ADI_buyId) 每买一次刷一次全层 tmp）
+// IP 免费时二分跳级一次写入（不扣 IP，但仍要买得起）；同时同步 idAmt（买一次 +1）。
 function ADI_buyMaxId(i, refresh = true) {
 	if (!ADI_canBuyId(i)) return false
+	const id = 20 + i
+	if (ADI_idFreeBuy()) {
+		const cur = ADI_pcs("inf", id).toNumber()
+		const target = ADI_freeMaxPcs((n) => ADI_idRawCostAt(i, n), cur, ADI_infPoints())
+		if (target <= cur) return false
+		setBuyableAmount("inf", id, new Decimal(target))
+		ADI_idSetAmt(i, ADI_idAmt(i).add(target - cur))
+		if (refresh) updateBuyableTemp("inf")
+		return true
+	}
 	let bought = false
 	let guard = 0
 	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyIdOnce(i)) bought = true
@@ -8906,6 +8964,7 @@ function ADI_idBuyables() {
 			cost: function () { return ADI_idCost(i) },
 			canAfford: function () { return ADI_canBuyId(i) },
 			buy: function () { ADI_buyId(i) },
+			buyMax: function () { ADI_buyMaxId(i) },
 			display: function () {
 				return "数量 " + format(ADI_idAmt(i)) +
 					"\n倍率 ×" + format(ADI_idMult(i)) +
@@ -8928,9 +8987,9 @@ const ADI_IPB_DEFS = [
 			const pcs = ADI_effPcs("inf", 11)
 			return new Decimal(1).add(new Decimal(0.2).times(pcs.pow(0.75)))
 		},
-		// 价格 = 6^(1 + costPcs)
-		cost: function () {
-			return new Decimal(6).pow(new Decimal(1).add(ADI_costPcs("inf", 11)))
+		// 价格 = 6^(1 + costPcs)；rawPcs 供免费二分买满传入指定购买数
+		cost: function (rawPcs) {
+			return new Decimal(6).pow(new Decimal(1).add(ADI_costPcs("inf", 11, rawPcs)))
 		},
 		display: function () {
 			return "DBBase ×" + format(ADI_DB_MultpP.times(ADI_ipbEffect(1))) +
@@ -8945,8 +9004,8 @@ const ADI_IPB_DEFS = [
 			return new Decimal(1).add(new Decimal(0.15).times(pcs))
 		},
 		// 价格 = 10^(costPcs^2)
-		cost: function () {
-			return new Decimal(10).pow(ADI_costPcs("inf", 12).pow(2))
+		cost: function (rawPcs) {
+			return new Decimal(10).pow(ADI_costPcs("inf", 12, rawPcs).pow(2))
 		},
 		display: function () {
 			return "AD MultpP ×" + format(ADI_ipbEffect(2))
@@ -8960,8 +9019,8 @@ const ADI_IPB_DEFS = [
 			return new Decimal(1).times(new Decimal(2).add(ADI_ebEffect(32)).pow(pcs))
 		},
 		// 价格 = 16^(costPcs^1.1)
-		cost: function () {
-			return new Decimal(16).pow(ADI_costPcs("inf", 13).pow(1.1))
+		cost: function (rawPcs) {
+			return new Decimal(16).pow(ADI_costPcs("inf", 13, rawPcs).pow(1.1))
 		},
 		display: function () {
 			return "IP gain ×" + format(ADI_ipbEffect(3))
@@ -8978,8 +9037,8 @@ const ADI_IPB_DEFS = [
 			return new Decimal(100).add(ADI_infPower()).log10().pow(pcs.times(0.5))
 		},
 		// 价格 = 1e110 × (1e4)^costPcs × 4^(costPcs^1.25)
-		cost: function () {
-			const pcs = ADI_costPcs("inf", 14)
+		cost: function (rawPcs) {
+			const pcs = ADI_costPcs("inf", 14, rawPcs)
 			return new Decimal("1e110")
 				.times(new Decimal("1e4").pow(pcs))
 				.times(new Decimal(4).pow(pcs.pow(1.25)))
@@ -9006,6 +9065,7 @@ function ADI_ipbBuyables() {
 			cost: function () { return d.cost() },
 			canAfford: function () { return ADI_infPoints().gte(d.cost()) },
 			buy: function () { ADI_buyIpb(n) },
+			buyMax: function () { ADI_buyMaxIpb(n) },
 			display: function () { return d.display() + "\n价格 " + format(d.cost()) + " IP" },
 		}
 		if (d.unlocked) b.unlocked = function () { return d.unlocked() }
@@ -9036,7 +9096,18 @@ function ADI_buyIpb(n) {
 }
 
 // 买满单个 IPB：refresh=false 供自动化批量调用，本 tick 末尾统一刷一次 inf 层
+// IP 免费时二分跳级一次写入（不扣 IP，但仍要买得起）。
 function ADI_buyMaxIpb(n, refresh = true) {
+	const d = ADI_ipbDef(n)
+	if (!d) return false
+	if (ADI_idFreeBuy()) {
+		const cur = ADI_pcs("inf", d.id).toNumber()
+		const target = ADI_freeMaxPcs((q) => d.cost(q), cur, ADI_infPoints())
+		if (target <= cur) return false
+		setBuyableAmount("inf", d.id, new Decimal(target))
+		if (refresh) updateBuyableTemp("inf")
+		return true
+	}
 	let bought = false
 	let guard = 0
 	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyIpbOnce(n)) bought = true
@@ -9230,9 +9301,9 @@ function ADI_repBonusAmt() {
 	return a
 }
 
-// 价格（花 IP）：指数按三段式构造，有底数的幂全归乘除步
-function ADI_repCost(id) {
-	const repPcs = ADI_costPcs("rep", id)
+// 价格（花 IP）：指数按三段式构造，有底数的幂全归乘除步；rawPcs 供免费二分买满
+function ADI_repCost(id, rawPcs) {
+	const repPcs = ADI_costPcs("rep", id, rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
@@ -9343,7 +9414,16 @@ function ADI_buyRep(id) {
 }
 
 // 买满单个复制品升级：refresh=false 供自动化批量调用
+// IP 免费时二分跳级一次写入（不扣 IP，但仍要买得起）。
 function ADI_buyMaxRep(id, refresh = true) {
+	if (ADI_idFreeBuy()) {
+		const cur = ADI_pcs("rep", id).toNumber()
+		const target = ADI_freeMaxPcs((n) => ADI_repCost(id, n), cur, ADI_infPoints())
+		if (target <= cur) return false
+		setBuyableAmount("rep", id, new Decimal(target))
+		if (refresh) updateBuyableTemp("rep")
+		return true
+	}
 	let bought = false
 	let guard = 0
 	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyRepOnce(id)) bought = true
@@ -9458,6 +9538,20 @@ function ADI_etResAmt(i) { const d = ADI_etDef(i); return d ? d.amt() : new Deci
 // 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (3+0.25×costPcs)^(costPcs^1.25)
 function ADI_etCost(i) { const d = ADI_etDef(i); return d ? d.cost(ADI_costPcs("er", ADI_etBuyableId(i))) : new Decimal(1) }
 function ADI_etCanBuy(i) { return ADI_etResAmt(i).gte(ADI_etCost(i)) }
+// ET 买满：四种资源各买各的（价格函数已经读当前 costPcs），逐次扣费，末尾统一刷 tmp。
+function ADI_buyMaxEt(i, refresh = true) {
+	const d = ADI_etDef(i)
+	if (!d || !player.er) return false
+	let bought = false
+	let guard = 0
+	while (guard++ < ADI_BUYMAX_LIMIT && ADI_etCanBuy(i)) {
+		d.spend(ADI_etCost(i))
+		setBuyableAmount("er", ADI_etBuyableId(i), ADI_pcs("er", ADI_etBuyableId(i)).add(1))
+		bought = true
+	}
+	if (refresh && bought) updateBuyableTemp("er")
+	return bought
+}
 function ADI_etBuy(i) {
 	const d = ADI_etDef(i)
 	if (!d || !player.er) return false
@@ -9493,6 +9587,18 @@ function ADI_tdRawCostAt(i, q) {
 		.times(info.scale.pow(costPcs.div(7).pow(2)))
 }
 function ADI_tdCost(i) { return ADI_tdRawCostAt(i, ADI_pcs("e", ADI_tdBuyableId(i))) }
+// TD 买满：价格随 pcs 单调上升且余额（EP）不因购买外的因素变化，逐次扣费循环（上限防死循环），末尾统一刷 tmp。
+function ADI_buyMaxTd(i, refresh = true) {
+	let bought = false
+	let guard = 0
+	while (guard++ < ADI_BUYMAX_LIMIT && ADI_eternityPoints().gte(ADI_tdCost(i))) {
+		player.e.points = ADI_eternityPoints().sub(ADI_tdCost(i))
+		addBuyables("e", ADI_tdBuyableId(i), new Decimal(1))
+		bought = true
+	}
+	if (refresh && bought) updateBuyableTemp("e")
+	return bought
+}
 // 链式生产（YG 2026-12-03）：TD8→TD7→…→TD1→时间碎片，仿 AD 维度链
 function ADI_tdProduce(diff) {
 	if (!player.e) return
@@ -9755,6 +9861,8 @@ function ADI_ui_text_auto() {
 		[
 			"QoL（Quality of Life）：",
 			"QoL 解锁后永不重置。",
+			"买满：任意 Buyable 按住 Shift + 点击可一键买满；M 键/按钮买满全部维度+Tkspd",
+			"　免费状态（AM/IP 门槛）下买满走二分跳级，不扣费但仍需买得起",
 			"",
 			"执行频率：",
 			"　维度 / Tkspd：每帧买满",
@@ -10701,6 +10809,7 @@ addLayer("a", {
 			cost: function () { return ADI_dbCost() },
 			canAfford: function () { return ADI_canBuyDB() },
 			buy: function () { ADI_buyDB() },
+			buyMax: function () { ADI_buyMaxDB() },
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 32)) +
 					"\n有效购买数 " + format(ADI_effPcs("a", 32)) +
@@ -10717,6 +10826,7 @@ addLayer("a", {
 			cost: function () { return ADI_tbCost() },
 			canAfford: function () { return ADI_canBuyTB() },
 			buy: function () { ADI_buyTB() },
+			buyMax: function () { ADI_buyMaxTB() },
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 34)) +
 					"\n有效购买数 " + format(ADI_effPcs("a", 34)) +
@@ -10731,6 +10841,7 @@ addLayer("a", {
 			cost: function () { return ADI_gCost() },
 			canAfford: function () { return ADI_canBuyG() },
 			buy: function () { ADI_buyG() },
+			buyMax: function () { ADI_buyMaxG() },
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 33)) +
 					"\n有效购买数 " + format(ADI_effPcs("a", 33)) +
@@ -11080,6 +11191,7 @@ addLayer("rep", {
 			cost: function () { return ADI_repCost(ADI_REP_INTERVAL_ID) },
 			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_INTERVAL_ID)) },
 			buy: function () { ADI_buyRep(ADI_REP_INTERVAL_ID) },
+			buyMax: function () { ADI_buyMaxRep(ADI_REP_INTERVAL_ID) },
 			display: function () {
 				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_INTERVAL_ID)) + " 次<br>" +
 					"间隔 ×" + format(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID))) + "<br>" +
@@ -11093,6 +11205,7 @@ addLayer("rep", {
 			cost: function () { return ADI_repCost(ADI_REP_POWER_ID) },
 			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_POWER_ID)) },
 			buy: function () { ADI_buyRep(ADI_REP_POWER_ID) },
+			buyMax: function () { ADI_buyMaxRep(ADI_REP_POWER_ID) },
 			display: function () {
 				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_POWER_ID)) + " 次<br>" +
 					"复制能力 ×" + format(ADI_repPower()) + "<br>" +
@@ -11389,6 +11502,14 @@ function ADI_eBuyables() {
 				addBuyables("e", d.id, new Decimal(1))
 				updateBuyableTemp("e")
 			},
+			buyMax() {
+				let n = 0
+				while (n++ < ADI_BUYMAX_LIMIT && ADI_eternityPoints().gte(d.cost())) {
+					player.e.points = ADI_eternityPoints().sub(d.cost())
+					addBuyables("e", d.id, new Decimal(1))
+				}
+				if (n > 1) updateBuyableTemp("e")
+			},
 			display() {
 				return d.desc + "\n等级 " + formatWhole(ADI_ebPcs(d.id)) +
 					"\n价格 " + format(d.cost()) + " EP"
@@ -11477,10 +11598,7 @@ addLayer("e", {
 					addBuyables("e", ADI_tdBuyableId(i), new Decimal(1))
 					updateBuyableTemp("e")
 				},
-				buyMax: function () {
-					let guard = 0
-					while (this.canAfford() && guard++ < 1000) this.buy()
-				},
+				buyMax: function () { ADI_buyMaxTd(i) },
 				display: function () {
 					return "数量 " + format(ADI_tdAmt(i)) +
 						"\n倍率 ×" + format(ADI_tdMult(i)) +
@@ -11855,6 +11973,7 @@ function ADI_erEtBuyables() {
 			cost() { return ADI_etCost(i) },
 			canAfford() { return ADI_etCanBuy(i) },
 			buy() { ADI_etBuy(i) },
+			buyMax() { ADI_buyMaxEt(i) },
 			display() { return "永恒定理 +1\n消耗 " + res + "\n价格 " + format(ADI_etCost(i)) + " " + res },
 		}
 	}
@@ -11896,6 +12015,7 @@ function ADI_dltBuyables() {
 				addBuyables("dlt", id, new Decimal(1))
 				updateBuyableTemp("dlt")
 			},
+			buyMax() { ADI_buyMaxDltB(id) },
 			// 等级 = 购买次数（整数）；有效购买数 = 真实值（可被 Nerf2.1 等削弱成小数）
 			display() { return desc + "\n等级 " + formatWhole(ADI_pcs("dlt", id)) + "\n有效购买数 " + format(ADI_dltEff(id)) + "\n价格 " + format(ADI_dltCost(id)) + " dt" },
 		}
@@ -12277,7 +12397,8 @@ function setupBuyables(layer) {
 				}
 				const countLines = function () {
 					return "有效购买数：" + format(totalEffPcs()) +
-						"\n价格购买数：" + format(ADI_costPcs(b.layer, b.id))
+						"\n价格购买数：" + format(ADI_costPcs(b.layer, b.id)) +
+						"\nShift+点击：一键买满"
 				}
 				b.tooltip = function () {
 					let base = typeof origTooltip === "function" ? origTooltip.call(this) :
@@ -13958,7 +14079,7 @@ function loadVue() {
 		<div v-if="tmp[layer].buyables && tmp[layer].buyables[data]!== undefined && tmp[layer].buyables[data].unlocked" style="display: grid">
 			<button v-bind:class="{ buyable: true, tooltipBox: true, can: tmp[layer].buyables[data].canBuy, locked: !tmp[layer].buyables[data].canBuy, bought: player[layer].buyables[data].gte(tmp[layer].buyables[data].purchaseLimit)}"
 			v-bind:style="[tmp[layer].buyables[data].canBuy ? {'background-color': tmp[layer].color} : {}, tmp[layer].componentStyles.buyable, tmp[layer].buyables[data].style]"
-			v-on:click="if(!interval) buyBuyable(layer, data)" :id='"buyable-" + layer + "-" + data' @mousedown="start" @mouseleave="stop" @mouseup="stop" @touchstart="start" @touchend="stop" @touchcancel="stop">
+			v-on:click="if(!interval) { if($event.shiftKey && layers[layer].buyables[data].buyMax) buyMaxBuyable(layer, data); else buyBuyable(layer, data) }" :id='"buyable-" + layer + "-" + data' @mousedown="start" @mouseleave="stop" @mouseup="stop" @touchstart="start" @touchend="stop" @touchcancel="stop">
 				<span v-if= "tmp[layer].buyables[data].title"><h2 v-html="tmp[layer].buyables[data].title"></h2><br></span>
 				<span v-bind:style="{'white-space': 'pre-line'}" v-html="run(layers[layer].buyables[data].display, layers[layer].buyables[data])"></span>
 				<node-mark :layer='layer' :data='tmp[layer].buyables[data].marked'></node-mark>

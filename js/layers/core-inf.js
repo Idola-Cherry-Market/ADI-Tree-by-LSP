@@ -259,8 +259,19 @@ function ADI_buyId(i) {
 }
 
 // 买满单维 ID：refresh=false 供自动化批量调用（以前是 while(ADI_buyId) 每买一次刷一次全层 tmp）
+// IP 免费时二分跳级一次写入（不扣 IP，但仍要买得起）；同时同步 idAmt（买一次 +1）。
 function ADI_buyMaxId(i, refresh = true) {
 	if (!ADI_canBuyId(i)) return false
+	const id = 20 + i
+	if (ADI_idFreeBuy()) {
+		const cur = ADI_pcs("inf", id).toNumber()
+		const target = ADI_freeMaxPcs((n) => ADI_idRawCostAt(i, n), cur, ADI_infPoints())
+		if (target <= cur) return false
+		setBuyableAmount("inf", id, new Decimal(target))
+		ADI_idSetAmt(i, ADI_idAmt(i).add(target - cur))
+		if (refresh) updateBuyableTemp("inf")
+		return true
+	}
 	let bought = false
 	let guard = 0
 	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyIdOnce(i)) bought = true
@@ -280,6 +291,7 @@ function ADI_idBuyables() {
 			cost: function () { return ADI_idCost(i) },
 			canAfford: function () { return ADI_canBuyId(i) },
 			buy: function () { ADI_buyId(i) },
+			buyMax: function () { ADI_buyMaxId(i) },
 			display: function () {
 				return "数量 " + format(ADI_idAmt(i)) +
 					"\n倍率 ×" + format(ADI_idMult(i)) +
@@ -302,9 +314,9 @@ const ADI_IPB_DEFS = [
 			const pcs = ADI_effPcs("inf", 11)
 			return new Decimal(1).add(new Decimal(0.2).times(pcs.pow(0.75)))
 		},
-		// 价格 = 6^(1 + costPcs)
-		cost: function () {
-			return new Decimal(6).pow(new Decimal(1).add(ADI_costPcs("inf", 11)))
+		// 价格 = 6^(1 + costPcs)；rawPcs 供免费二分买满传入指定购买数
+		cost: function (rawPcs) {
+			return new Decimal(6).pow(new Decimal(1).add(ADI_costPcs("inf", 11, rawPcs)))
 		},
 		display: function () {
 			return "DBBase ×" + format(ADI_DB_MultpP.times(ADI_ipbEffect(1))) +
@@ -319,8 +331,8 @@ const ADI_IPB_DEFS = [
 			return new Decimal(1).add(new Decimal(0.15).times(pcs))
 		},
 		// 价格 = 10^(costPcs^2)
-		cost: function () {
-			return new Decimal(10).pow(ADI_costPcs("inf", 12).pow(2))
+		cost: function (rawPcs) {
+			return new Decimal(10).pow(ADI_costPcs("inf", 12, rawPcs).pow(2))
 		},
 		display: function () {
 			return "AD MultpP ×" + format(ADI_ipbEffect(2))
@@ -334,8 +346,8 @@ const ADI_IPB_DEFS = [
 			return new Decimal(1).times(new Decimal(2).add(ADI_ebEffect(32)).pow(pcs))
 		},
 		// 价格 = 16^(costPcs^1.1)
-		cost: function () {
-			return new Decimal(16).pow(ADI_costPcs("inf", 13).pow(1.1))
+		cost: function (rawPcs) {
+			return new Decimal(16).pow(ADI_costPcs("inf", 13, rawPcs).pow(1.1))
 		},
 		display: function () {
 			return "IP gain ×" + format(ADI_ipbEffect(3))
@@ -352,8 +364,8 @@ const ADI_IPB_DEFS = [
 			return new Decimal(100).add(ADI_infPower()).log10().pow(pcs.times(0.5))
 		},
 		// 价格 = 1e110 × (1e4)^costPcs × 4^(costPcs^1.25)
-		cost: function () {
-			const pcs = ADI_costPcs("inf", 14)
+		cost: function (rawPcs) {
+			const pcs = ADI_costPcs("inf", 14, rawPcs)
 			return new Decimal("1e110")
 				.times(new Decimal("1e4").pow(pcs))
 				.times(new Decimal(4).pow(pcs.pow(1.25)))
@@ -380,6 +392,7 @@ function ADI_ipbBuyables() {
 			cost: function () { return d.cost() },
 			canAfford: function () { return ADI_infPoints().gte(d.cost()) },
 			buy: function () { ADI_buyIpb(n) },
+			buyMax: function () { ADI_buyMaxIpb(n) },
 			display: function () { return d.display() + "\n价格 " + format(d.cost()) + " IP" },
 		}
 		if (d.unlocked) b.unlocked = function () { return d.unlocked() }
@@ -410,7 +423,18 @@ function ADI_buyIpb(n) {
 }
 
 // 买满单个 IPB：refresh=false 供自动化批量调用，本 tick 末尾统一刷一次 inf 层
+// IP 免费时二分跳级一次写入（不扣 IP，但仍要买得起）。
 function ADI_buyMaxIpb(n, refresh = true) {
+	const d = ADI_ipbDef(n)
+	if (!d) return false
+	if (ADI_idFreeBuy()) {
+		const cur = ADI_pcs("inf", d.id).toNumber()
+		const target = ADI_freeMaxPcs((q) => d.cost(q), cur, ADI_infPoints())
+		if (target <= cur) return false
+		setBuyableAmount("inf", d.id, new Decimal(target))
+		if (refresh) updateBuyableTemp("inf")
+		return true
+	}
 	let bought = false
 	let guard = 0
 	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyIpbOnce(n)) bought = true

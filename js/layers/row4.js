@@ -33,6 +33,14 @@ function ADI_eBuyables() {
 				addBuyables("e", d.id, new Decimal(1))
 				updateBuyableTemp("e")
 			},
+			buyMax() {
+				let n = 0
+				while (n++ < ADI_BUYMAX_LIMIT && ADI_eternityPoints().gte(d.cost())) {
+					player.e.points = ADI_eternityPoints().sub(d.cost())
+					addBuyables("e", d.id, new Decimal(1))
+				}
+				if (n > 1) updateBuyableTemp("e")
+			},
 			display() {
 				return d.desc + "\n等级 " + formatWhole(ADI_ebPcs(d.id)) +
 					"\n价格 " + format(d.cost()) + " EP"
@@ -121,10 +129,7 @@ addLayer("e", {
 					addBuyables("e", ADI_tdBuyableId(i), new Decimal(1))
 					updateBuyableTemp("e")
 				},
-				buyMax: function () {
-					let guard = 0
-					while (this.canAfford() && guard++ < 1000) this.buy()
-				},
+				buyMax: function () { ADI_buyMaxTd(i) },
 				display: function () {
 					return "数量 " + format(ADI_tdAmt(i)) +
 						"\n倍率 ×" + format(ADI_tdMult(i)) +
@@ -499,6 +504,7 @@ function ADI_erEtBuyables() {
 			cost() { return ADI_etCost(i) },
 			canAfford() { return ADI_etCanBuy(i) },
 			buy() { ADI_etBuy(i) },
+			buyMax() { ADI_buyMaxEt(i) },
 			display() { return "永恒定理 +1\n消耗 " + res + "\n价格 " + format(ADI_etCost(i)) + " " + res },
 		}
 	}
@@ -540,6 +546,7 @@ function ADI_dltBuyables() {
 				addBuyables("dlt", id, new Decimal(1))
 				updateBuyableTemp("dlt")
 			},
+			buyMax() { ADI_buyMaxDltB(id) },
 			// 等级 = 购买次数（整数）；有效购买数 = 真实值（可被 Nerf2.1 等削弱成小数）
 			display() { return desc + "\n等级 " + formatWhole(ADI_pcs("dlt", id)) + "\n有效购买数 " + format(ADI_dltEff(id)) + "\n价格 " + format(ADI_dltCost(id)) + " dt" },
 		}

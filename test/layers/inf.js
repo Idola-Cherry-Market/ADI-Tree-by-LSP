@@ -253,6 +253,35 @@
     for (var ipbN = 1; ipbN <= 4; ipbN++) p.inf.buyables[10 + ipbN] = ipbSnap[ipbN - 1];
     for (var repN = 1; repN <= 2; repN++) p.rep.buyables[10 + repN] = repSnap[repN - 1];
   }
+  // 全 Buyable 买满：免费时用二分跳级一次写入（不扣 IP、数量同步）
+  {
+    var ipFree = new Decimal("1e1060");
+    p.inf.points = ipFree;
+    p.adiIdFree = true;
+    // 逐次购买作为基准：用免费单次买，直到买不起
+    p.inf.buyables[21] = new Decimal(0);
+    sandbox.ADI_idSetAmt(1, new Decimal(0));
+    var step = 0;
+    while (step < 500 && sandbox.ADI_canBuyId(1) && ipFree.gte(sandbox.ADI_idRawCostAt(1, step))) step++;
+    // 二分买满：从 0 开始，应一次跳到「买得起的最高一级」
+    p.inf.buyables[21] = new Decimal(0);
+    sandbox.ADI_idSetAmt(1, new Decimal(0));
+    sandbox.ADI_buyMaxId(1);
+    if (!p.inf.buyables[21].eq(step)) fails.push("免费买满 ID1 应到 " + step + "，实为 " + p.inf.buyables[21].toString());
+    if (!sandbox.ADI_idAmt(1).eq(step)) fails.push("免费买满 ID1 的数量应同步到 " + step + "，实为 " + sandbox.ADI_idAmt(1).toString());
+    if (!sandbox.ADI_infPoints().eq(ipFree)) fails.push("免费买满 ID1 不该扣 IP");
+    // IPB / RepU 免费买满：不扣 IP、等级增加
+    var ipBeforeMax = sandbox.ADI_infPoints();
+    var ipbBefore = sandbox.ADI_pcs("inf", 11);
+    sandbox.ADI_buyMaxIpb(1);
+    if (sandbox.ADI_pcs("inf", 11).lte(ipbBefore)) fails.push("免费买满 IPB1.1 应至少加一级");
+    if (!sandbox.ADI_infPoints().eq(ipBeforeMax)) fails.push("免费买满 IPB1.1 不该扣 IP");
+    var repBefore = sandbox.ADI_pcs("rep", 11);
+    sandbox.ADI_buyMaxRep(11);
+    if (sandbox.ADI_pcs("rep", 11).lte(repBefore)) fails.push("免费买满 RepU1 应至少加一级");
+    if (!sandbox.ADI_infPoints().eq(ipBeforeMax)) fails.push("免费买满 RepU1 不该扣 IP");
+    p.adiIdFree = false;
+  }
 
   // 里程碑锁存：a 层 / inf 层 done() 读标记，达成一次后数值回落不失效，只在更高层重置时清
   if (sandbox.layers.a.milestones[11].done() !== sandbox.ADI_amFreeBuy()) fails.push("a 层免费里程碑 done 应与 ADI_amFreeBuy 一致");

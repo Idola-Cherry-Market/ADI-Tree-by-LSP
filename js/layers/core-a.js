@@ -358,8 +358,9 @@ function ADI_buyTs() {
 // 免费模式二分跳级：价格随 pcs 单调上升，二分 O(log pcs) 找「AM 买得起的最高 pcs」一次写入。
 // 逐次循环 2000 次在「免费 + 自动 DB 每 0.05s 重置维度」下是掉帧主因。
 const ADI_FREE_MAX_BOUND = 1e6
-function ADI_freeMaxPcs(costAt, curPcs) {
-	const points = player.points
+// costAt(n) = 买第 n+1 个的价格；balance = 可用余额（默认 AM）。供各层免费买满共用。
+function ADI_freeMaxPcs(costAt, curPcs, balance) {
+	const points = balance === undefined ? player.points : balance
 	const affordable = (n) => costAt(n).lte(points)
 	let lo = Math.floor(curPcs)          // 已买 pcs：视为「买得起」的起点
 	let hi = lo + 1
@@ -765,6 +766,16 @@ function ADI_buyDB() {
 	ADI_doDBReset()
 }
 
+// DB 买满：每次购买都会重置维度（A8D 会被清），所以逐次买并每次重算价格；上限防死循环。
+// 「DB 不重置」时 A8D 不扣、也不重置，为避免掉帧每轮只买 1 次（同 ADI_autoTick 的口径）。
+function ADI_buyMaxDB() {
+	let n = 0
+	const limit = ADI_autoActive(17) ? 1 : ADI_BUYMAX_LIMIT
+	while (n < limit && ADI_canBuyDB()) { ADI_buyDB(); n++ }
+	if (n > 0) updateBuyableTemp("a")
+	return n > 0
+}
+
 // 星系 G：花 A8D（C6C 吃 A6D），重置所有维度 + Tkspd + DS + DB + 反物质，保留星系次数与 dsCount。
 // 没有 MultpP：效果进 Tkspd 底数，Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2。
 
@@ -878,6 +889,15 @@ function ADI_buyG() {
 	addBuyables("a", ADI_G_BUYABLE_ID, new Decimal(1))
 	// tmp 刷新交给 ADI_doGalaxyReset → ADI_resetLayerA（避免重复刷全层）
 	ADI_doGalaxyReset()
+}
+
+// G 买满：与 DB 同理（每次重置清 A8D），逐次重算价格；「不重置」时每轮限 1 次防掉帧。
+function ADI_buyMaxG() {
+	let n = 0
+	const limit = ADI_autoActive(19) ? 1 : ADI_BUYMAX_LIMIT
+	while (n < limit && ADI_canBuyG()) { ADI_buyG(); n++ }
+	if (n > 0) updateBuyableTemp("a")
+	return n > 0
 }
 
 // TB：1 NG 点后解锁，花 A8D，重置 DB 及之前的一切，保留 TB/星系/dsCount。
@@ -996,6 +1016,15 @@ function ADI_buyTB() {
 	if (!ADI_buyTBOnce()) return
 	// tmp 刷新交给 ADI_doTBReset → ADI_resetLayerA（避免重复刷全层）
 	ADI_doTBReset()
+}
+
+// TB 买满：同 DB/G（每次重置清 A8D），逐次重算；「不重置」时每轮限 1 次防掉帧。
+function ADI_buyMaxTB() {
+	let n = 0
+	const limit = ADI_autoActive(18) ? 1 : ADI_BUYMAX_LIMIT
+	while (n < limit && ADI_canBuyTB()) { ADI_buyTB(); n++ }
+	if (n > 0) updateBuyableTemp("a")
+	return n > 0
 }
 
 // TB 的重置范围：DB 及 DB 之前的一切；保留 TB 自己、星系、献祭次数

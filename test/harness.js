@@ -326,9 +326,21 @@ if (gameLayers.length === 0) {
     "ET←CP：1e((25+costPcs)×costPcs)；ET←EP：(3+0.25×costPcs)^(costPcs^1.25)",
     "永恒里程碑：1 次→连续挑战保留级别提升到 E；2 次→挑战保留级别提升到 E；4 次→无限挑战保留级别提升到 E",
     "　7 次→连续升级保留级别提升到 E + 自动购买 CD / CtnB；15 次→无限升级保留级别提升到 E",
-    "永恒里程碑4（永恒次数 7）：自动购买 CD1–CD4 / CtnB1.1–5.1"
+    "永恒里程碑4（永恒次数 7）：自动购买 CD1–CD4 / CtnB1.1–5.1",
+    "买满：任意 Buyable 按住 Shift + 点击可一键买满；M 键/按钮买满全部维度+Tkspd",
+    "　免费状态（AM/IP 门槛）下买满走二分跳级，不扣费但仍需买得起"
   ]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页文本与代码不符，缺：「" + s + "」");
+  }
+  // 所有 buyable 必须挂 buyMax（Shift+点击/自动化共用）；用 vm 里的层定义直接查。
+  for (const layerId of Object.keys(layers)) {
+    const def = layers[layerId];
+    if (!def.buyables) continue;
+    for (const id in def.buyables) {
+      if (!/^\d+$/.test(id)) continue;
+      if (typeof def.buyables[id].buyMax !== "function")
+        bad.push("Buyable " + layerId + "/" + id + " 缺 buyMax（应所有 Buyable 都有买满）");
+    }
   }
   const buyMaxAllBody = (read("js/layers/core-a.js").match(/function ADI_buyMaxAll\(\)\s*\{([\s\S]*?)\n\}/) || [])[1] || "";
   if (/buyMaxBuyable/.test(buyMaxAllBody) || (buyMaxAllBody.match(/updateBuyableTemp/g) || []).length !== 1) {

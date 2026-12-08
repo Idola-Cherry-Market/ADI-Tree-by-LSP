@@ -18,6 +18,8 @@ function ADI_ui_text_auto() {
 		[
 			"QoL（Quality of Life）：",
 			"QoL 解锁后永不重置。",
+			"买满：任意 Buyable 按住 Shift + 点击可一键买满；M 键/按钮买满全部维度+Tkspd",
+			"　免费状态（AM/IP 门槛）下买满走二分跳级，不扣费但仍需买得起",
 			"",
 			"执行频率：",
 			"　维度 / Tkspd：每帧买满",

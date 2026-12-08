@@ -25,9 +25,9 @@ function ADI_repBonusAmt() {
 	return a
 }
 
-// 价格（花 IP）：指数按三段式构造，有底数的幂全归乘除步
-function ADI_repCost(id) {
-	const repPcs = ADI_costPcs("rep", id)
+// 价格（花 IP）：指数按三段式构造，有底数的幂全归乘除步；rawPcs 供免费二分买满
+function ADI_repCost(id, rawPcs) {
+	const repPcs = ADI_costPcs("rep", id, rawPcs)
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
@@ -138,7 +138,16 @@ function ADI_buyRep(id) {
 }
 
 // 买满单个复制品升级：refresh=false 供自动化批量调用
+// IP 免费时二分跳级一次写入（不扣 IP，但仍要买得起）。
 function ADI_buyMaxRep(id, refresh = true) {
+	if (ADI_idFreeBuy()) {
+		const cur = ADI_pcs("rep", id).toNumber()
+		const target = ADI_freeMaxPcs((n) => ADI_repCost(id, n), cur, ADI_infPoints())
+		if (target <= cur) return false
+		setBuyableAmount("rep", id, new Decimal(target))
+		if (refresh) updateBuyableTemp("rep")
+		return true
+	}
 	let bought = false
 	let guard = 0
 	while (guard++ < ADI_BUYMAX_LIMIT && ADI_buyRepOnce(id)) bought = true

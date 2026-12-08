@@ -225,6 +225,7 @@ addLayer("rep", {
 			cost: function () { return ADI_repCost(ADI_REP_INTERVAL_ID) },
 			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_INTERVAL_ID)) },
 			buy: function () { ADI_buyRep(ADI_REP_INTERVAL_ID) },
+			buyMax: function () { ADI_buyMaxRep(ADI_REP_INTERVAL_ID) },
 			display: function () {
 				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_INTERVAL_ID)) + " 次<br>" +
 					"间隔 ×" + format(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID))) + "<br>" +
@@ -238,6 +239,7 @@ addLayer("rep", {
 			cost: function () { return ADI_repCost(ADI_REP_POWER_ID) },
 			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_POWER_ID)) },
 			buy: function () { ADI_buyRep(ADI_REP_POWER_ID) },
+			buyMax: function () { ADI_buyMaxRep(ADI_REP_POWER_ID) },
 			display: function () {
 				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_POWER_ID)) + " 次<br>" +
 					"复制能力 ×" + format(ADI_repPower()) + "<br>" +

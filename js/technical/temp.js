@@ -188,7 +188,8 @@ function setupBuyables(layer) {
 				}
 				const countLines = function () {
 					return "有效购买数：" + format(totalEffPcs()) +
-						"\n价格购买数：" + format(ADI_costPcs(b.layer, b.id))
+						"\n价格购买数：" + format(ADI_costPcs(b.layer, b.id)) +
+						"\nShift+点击：一键买满"
 				}
 				b.tooltip = function () {
 					let base = typeof origTooltip === "function" ? origTooltip.call(this) :

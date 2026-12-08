@@ -549,12 +549,24 @@ function ADI_dltPeakDt() {
 // 效果读 effPcs（四类数量口径：效果只认有效购买数）；dlt 目前没有 effPcs 加成规则，数值与 pcs 相同
 function ADI_dltEff(id) { return ADI_effPcs("dlt", id) }
 // 三个 DltB 的 cost：costPcs = ADI_costPcs("dlt", id)
-function ADI_dltCost(id) {
-	const pcs = ADI_costPcs("dlt", id)
+function ADI_dltCost(id, rawPcs) {
+	const pcs = ADI_costPcs("dlt", id, rawPcs)
 	if (id === 11) return new Decimal(25).add(pcs).pow(pcs)          // (25+costPcs)^pcs
 	if (id === 12) return new Decimal(10).add(pcs).pow(pcs)          // (10+costPcs)^pcs
 	if (id === 13) return new Decimal(10).pow(pcs.pow(1.5))          // 10^(costPcs^1.5)
 	return new Decimal(Infinity)
+}
+// DltB 买满：dt 随购买递减，逐次扣费，末尾统一刷 tmp。
+function ADI_buyMaxDltB(id, refresh = true) {
+	let bought = false
+	let guard = 0
+	while (guard++ < ADI_BUYMAX_LIMIT && ADI_dltDt().gte(ADI_dltCost(id))) {
+		player.dlt.points = ADI_dltDt().sub(ADI_dltCost(id))
+		addBuyables("dlt", id, new Decimal(1))
+		bought = true
+	}
+	if (refresh && bought) updateBuyableTemp("dlt")
+	return bought
 }
 // B1.1：DP 结算 ×3^effPcs；B1.2：dt 速率 ×2^effPcs
 function ADI_dltDpMult() { return new Decimal(3).pow(ADI_dltEff(11)) }

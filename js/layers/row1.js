@@ -113,6 +113,7 @@ addLayer("a", {
 			cost: function () { return ADI_dbCost() },
 			canAfford: function () { return ADI_canBuyDB() },
 			buy: function () { ADI_buyDB() },
+			buyMax: function () { ADI_buyMaxDB() },
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 32)) +
 					"\n有效购买数 " + format(ADI_effPcs("a", 32)) +
@@ -129,6 +130,7 @@ addLayer("a", {
 			cost: function () { return ADI_tbCost() },
 			canAfford: function () { return ADI_canBuyTB() },
 			buy: function () { ADI_buyTB() },
+			buyMax: function () { ADI_buyMaxTB() },
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 34)) +
 					"\n有效购买数 " + format(ADI_effPcs("a", 34)) +
@@ -143,6 +145,7 @@ addLayer("a", {
 			cost: function () { return ADI_gCost() },
 			canAfford: function () { return ADI_canBuyG() },
 			buy: function () { ADI_buyG() },
+			buyMax: function () { ADI_buyMaxG() },
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 33)) +
 					"\n有效购买数 " + format(ADI_effPcs("a", 33)) +
