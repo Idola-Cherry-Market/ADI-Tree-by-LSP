@@ -301,11 +301,11 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
-		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)/300
+		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)^0.5/16
 		31: {
 			title: "PU2.1 复制星系",
 			description: function () {
-				return "星系有效数量 + log10(Replicanti)/300<br>" +
+				return "星系有效数量 + log10(Replicanti)^0.5 / 16<br>" +
 					"当前：+" + format(ADI_pu31GalaxyPcsAdd())
 			},
 			cost: ADI_PU31_Price,

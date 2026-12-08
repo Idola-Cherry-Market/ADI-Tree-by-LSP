@@ -50,17 +50,17 @@ function ADI_repCost(id) {
 	return v
 }
 
-// 复制间隔（秒）= 1.2 × (1+0.01×lg(Rep)^0.5) × 2^(lg(Rep)/600) × 0.9^effPcs
+// 复制间隔（秒）= 1.2 × (1+0.02×lg(Rep)^0.5) × 3^((lg(Rep)/600)^1.25) × 0.9^effPcs
 function ADI_repInterval() {
 	const lr = ADI_repAmt().log10()
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const base = new Decimal(1).add(lr.pow(0.5).times(0.01))
+	const base = new Decimal(1).add(lr.pow(0.5).times(0.02))
 
 	// —— 第二步：乘除 ——
 	v = v.times(new Decimal(1.2).times(base))
-		.times(new Decimal(2).pow(lr.div(600)))
+		.times(new Decimal(3).pow(lr.div(600).pow(1.25)))
 		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 	if (ADI_erHas(2, 16)) v = v.div(8)   // ER2.6（直接→Rep）：复制速度 ×8（间隔 ÷8）

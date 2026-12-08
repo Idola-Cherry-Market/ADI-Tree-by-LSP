@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.66）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.67）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -48,7 +48,7 @@
   - PU0.2（1.79e308 反物质）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
   - PU1.1（**1e85 IP**，花 `player.inf.points`）：解锁 A0D（见上），NG1 后显示。
   - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示；Tickspeed MultpP 加值 = `0.01×已购 PU 数量`（接进 `ADI_tsUpgEffect()`）。
-  - PU2.1（**1.79e308 Replicanti**，花 `player.rep.points`）：NG2 后显示；星系（a buyable 33）effPcs `+log10(当前 Replicanti)/300`。
+  - PU2.1（**1.79e308 Replicanti**，花 `player.rep.points`）：NG2 后显示；星系（a buyable 33）effPcs `+log10(当前 Replicanti)^0.5 / 16`。
   - PU2.2（**1.79e308 EP**，花 `player.e.points`）：NG2 后显示；按当前 AM 反推额外 effPcs **的 2%**：I1D–I3D 用原价格公式 `^20`，T1D–T3D 用 `^5000`（均取消 costPcs 加倍）；ID/TD 本身仍按原货币购买。
   - 挂载顺序（A8D）：DSMult → DBMult → PU0.1 → PU0.2。
 - **永不重置**：`player.timePlayed`、`player.maxPoints`、`player.devSpeed`。
@@ -326,7 +326,7 @@
 
   按钮显示口径：效果一律以「当前：」开头；小于 1 的价格系数（IU1.2）显示倒数（实际除数）；加项类（IU2.1/IU3.1/IU3.2）显示 `+[n]`；IU3.3 显示 `+[n]/s`。
 
-- **复制品 Rep**：资源初值 1（重置后按 1 计），计时按秒累加；两条升级花 IP。**间隔** = `1.2×(1+0.01×lg(Rep)^0.5)×2^(lg(Rep)/600)×0.9^effPcs` 秒；**能力** = `1+0.04×effPcs`；每间隔秒 Rep 数量 × 能力。价格：RepU1 = `10^(60+10×costPcs+(costPcs÷7)^2)`；RepU2 = `10^(60+5×costPcs+0.2×(costPcs÷7)^1.5)`。**Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。无限重置清数量与计时、等级保留（IC8B 后不清）；NG 清。
+- **复制品 Rep**：资源初值 1（重置后按 1 计），计时按秒累加；两条升级花 IP。**间隔** = `1.2×(1+0.02×lg(Rep)^0.5)×3^((lg(Rep)/600)^1.25)×0.9^effPcs` 秒；**能力** = `1+0.04×effPcs`；每间隔秒 Rep 数量 × 能力。价格：RepU1 = `10^(60+10×costPcs+(costPcs÷7)^2)`；RepU2 = `10^(60+5×costPcs+0.2×(costPcs÷7)^1.5)`。**Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。无限重置清数量与计时、等级保留（IC8B 后不清）；NG 清。
 
 ## 7. 挑战
 

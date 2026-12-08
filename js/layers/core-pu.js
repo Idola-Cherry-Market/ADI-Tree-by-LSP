@@ -6,7 +6,7 @@ const ADI_PU_UPG_PU11 = 11
 const ADI_PU_UPG_PU12 = 12
 const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
 const ADI_PU_UPG_PU22 = 22          // PU1.2：Tickspeed MultpP +0.01×PU数量
-const ADI_PU_UPG_PU31 = 31          // PU2.1：星系 effPcs + log10(Rep)/300（花 Replicanti）
+const ADI_PU_UPG_PU31 = 31          // PU2.1：星系 effPcs + log10(Rep)^0.5/16（花 Replicanti）
 const ADI_PU_UPG_PU32 = 32          // PU2.2：按 AM 反推 I1D–I3D / T1D–T3D 额外 effPcs（花 EP）
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
@@ -125,10 +125,10 @@ function ADI_pu22Effect() {
 	return ADI_PU22_Coef.times(ADI_ngPurchasedPUs())
 }
 
-// PU2.1：星系有效购买数加值 = log10(当前 Replicanti 数量)/300
+// PU2.1：星系有效购买数加值 = log10(当前 Replicanti 数量)^0.5 / 16
 function ADI_pu31GalaxyPcsAdd() {
 	if (!ADI_puHas(ADI_PU_UPG_PU31)) return new Decimal(0)
-	return ADI_repAmt().log10().div(300)
+	return ADI_repAmt().log10().pow(0.5).div(16)
 }
 
 // PU2.2：按当前 AM 反推额外效果 pcs（取消 costPcs 加倍，因子为 1）

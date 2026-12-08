@@ -74,7 +74,7 @@ function ADI_ui_text_pu() {
 			"　A0D倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
 			"　　^ IC4B（^1.05）",
 			"PU1.2：Tickspeed MultpP +0.01×PU数量，价格 1e320IP",
-			"PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti",
+			"PU2.1　星系effpcs + log10(Replicanti)^0.5 / 16，价格 1.79e308 Replicanti",
 			"PU2.2　按AM额外获得 I1D–I3D（原价格^20）",
 			"　　　 / T1D–T3D（原价格^5000）的effpcs的2%，价格 1.79e308 EP",
 		].join("\n") +
@@ -452,7 +452,7 @@ function ADI_ui_text_rep() {
 			"复制品（Rep）：",
 			"复制品数量不低于1；保留级别=星系(G5)：星系重置不清、无限重置清；IC8B 后升到无限(I6)不清",
 			"复制品升级等级保留级别=I(6)：无限重置不清，始终保留",
-			"复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 2^(lg(Rep)÷600) × 0.9^effpcs",
+			"复制间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 3^((lg(Rep)÷600)^1.25) × 0.9^effpcs",
 			"　× IC6B",
 			"复制能力 = 1 + effpcs×0.04",
 			"每 interval 秒：Rep = Rep × 复制能力",

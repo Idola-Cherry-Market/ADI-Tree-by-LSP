@@ -272,10 +272,11 @@
   var idRawCost = sandbox.ADI_idCost(1), tdRawCost = sandbox.ADI_tdCost(1);
   p.pu.upgrades = [11, 12, 31];
   var pu31Add = sandbox.ADI_pu31GalaxyPcsAdd();
-  if (!pu31Add.sub(new Decimal(3).div(300)).abs().lt(1e-9)) fails.push("PU2.1 应为 log10(Rep)/300 = 0.01");
+  var pu31Want = new Decimal(3).pow(0.5).div(16);
+  if (!pu31Add.sub(pu31Want).abs().lt(1e-9)) fails.push("PU2.1 应为 log10(Rep)^0.5/16 = " + pu31Want.toString());
   // NG2 的 Nerf2.1 会把 effPcs 整体 ÷1.05，所以实际增量是 pu31Add/1.05
   var pu31EffAdd = pu31Add.div(new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025)));
-  if (!sandbox.ADI_effPcs("a", 33).sub(pu2GalaxyBase.add(pu31EffAdd)).abs().lt(1e-9)) fails.push("PU2.1 应让星系 effPcs +log10(Rep)/300（经 Nerf2.1）");
+  if (!sandbox.ADI_effPcs("a", 33).sub(pu2GalaxyBase.add(pu31EffAdd)).abs().lt(1e-9)) fails.push("PU2.1 应让星系 effPcs +log10(Rep)^0.5/16（经 Nerf2.1）");
   // PU2.2：按 AM 反推额外 effPcs 的 2%（ID 价格^20；TD 价格^5000；无 costPcs 加倍）
   var pu2Nerf = new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025));
   p.points = new Decimal("1e300");

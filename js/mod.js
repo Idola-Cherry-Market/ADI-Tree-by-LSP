@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.66",
+	num: "0.3.67",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.67</h3><br>
+	PU2.1 星系 effPcs 加值改为 log10(Rep)^0.5 / 16（原 /300）；复制间隔改为 1.2 × (1 + 0.02×lg(Rep)^0.5) × 3^((lg(Rep)÷600)^1.25) × 0.9^effPcs（原 0.01 / 2^(lg/600)）。公式 / 按钮提示 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.66</h3><br>
 	新增永恒里程碑4/5：永恒次数 7 → 连续升级 CU 保留级别提到 E，并解锁 QoL 自动购买 CD1–CD4 / CtnB1.1–5.1（开关 206/207）；永恒次数 15 → 无限升级 IU 保留级别提到 E。E 重置内部按保留级别保留 ctn/inf 的 upgrades，DB/TB/G/I 重置也保留 CU。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.65</h3><br>

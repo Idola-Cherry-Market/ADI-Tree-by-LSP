@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.66",
+	num: "0.3.67",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.67</h3><br>
+	PU2.1 星系 effPcs 加值改为 log10(Rep)^0.5 / 16（原 /300）；复制间隔改为 1.2 × (1 + 0.02×lg(Rep)^0.5) × 3^((lg(Rep)÷600)^1.25) × 0.9^effPcs（原 0.01 / 2^(lg/600)）。公式 / 按钮提示 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.66</h3><br>
 	新增永恒里程碑4/5：永恒次数 7 → 连续升级 CU 保留级别提到 E，并解锁 QoL 自动购买 CD1–CD4 / CtnB1.1–5.1（开关 206/207）；永恒次数 15 → 无限升级 IU 保留级别提到 E。E 重置内部按保留级别保留 ctn/inf 的 upgrades，DB/TB/G/I 重置也保留 CU。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.65</h3><br>
@@ -5608,7 +5610,7 @@ const ADI_EFF_ADDS = [
 	{ name: "iu21.dims", who: "aDims", op: "add", when: () => ADI_iuOn(21), fn: () => ADI_iu21Effect() },
 	// IU3.2：DB / TB / G 的 effPcs + 0.4×(log10(10 + IP))^0.4
 	{ name: "iu32.dbTbG", who: "aDbTbG", op: "add", fn: () => ADI_iu32Effect() },
-	// PU2.1：星系的 effPcs + log10(Rep)/300
+	// PU2.1：星系的 effPcs + log10(Rep)^0.5/16
 	{ name: "pu31.galaxy", who: "aG", op: "add", fn: () => ADI_pu31GalaxyPcsAdd() },
 	// PU2.2：按 AM 反推 ID1–ID3 / TD1–TD3 的额外 effPcs
 	{ name: "pu32.id", who: "infId123", op: "add", fn: (c) => ADI_pu32IdExtraPcs(c.dim) },
@@ -6445,7 +6447,7 @@ const ADI_PU_UPG_PU11 = 11
 const ADI_PU_UPG_PU12 = 12
 const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
 const ADI_PU_UPG_PU22 = 22          // PU1.2：Tickspeed MultpP +0.01×PU数量
-const ADI_PU_UPG_PU31 = 31          // PU2.1：星系 effPcs + log10(Rep)/300（花 Replicanti）
+const ADI_PU_UPG_PU31 = 31          // PU2.1：星系 effPcs + log10(Rep)^0.5/16（花 Replicanti）
 const ADI_PU_UPG_PU32 = 32          // PU2.2：按 AM 反推 I1D–I3D / T1D–T3D 额外 effPcs（花 EP）
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
@@ -6564,10 +6566,10 @@ function ADI_pu22Effect() {
 	return ADI_PU22_Coef.times(ADI_ngPurchasedPUs())
 }
 
-// PU2.1：星系有效购买数加值 = log10(当前 Replicanti 数量)/300
+// PU2.1：星系有效购买数加值 = log10(当前 Replicanti 数量)^0.5 / 16
 function ADI_pu31GalaxyPcsAdd() {
 	if (!ADI_puHas(ADI_PU_UPG_PU31)) return new Decimal(0)
-	return ADI_repAmt().log10().div(300)
+	return ADI_repAmt().log10().pow(0.5).div(16)
 }
 
 // PU2.2：按当前 AM 反推额外效果 pcs（取消 costPcs 加倍，因子为 1）
@@ -9237,17 +9239,17 @@ function ADI_repCost(id) {
 	return v
 }
 
-// 复制间隔（秒）= 1.2 × (1+0.01×lg(Rep)^0.5) × 2^(lg(Rep)/600) × 0.9^effPcs
+// 复制间隔（秒）= 1.2 × (1+0.02×lg(Rep)^0.5) × 3^((lg(Rep)/600)^1.25) × 0.9^effPcs
 function ADI_repInterval() {
 	const lr = ADI_repAmt().log10()
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	const base = new Decimal(1).add(lr.pow(0.5).times(0.01))
+	const base = new Decimal(1).add(lr.pow(0.5).times(0.02))
 
 	// —— 第二步：乘除 ——
 	v = v.times(new Decimal(1.2).times(base))
-		.times(new Decimal(2).pow(lr.div(600)))
+		.times(new Decimal(3).pow(lr.div(600).pow(1.25)))
 		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 	if (ADI_erHas(2, 16)) v = v.div(8)   // ER2.6（直接→Rep）：复制速度 ×8（间隔 ÷8）
@@ -9790,7 +9792,7 @@ function ADI_ui_text_pu() {
 			"　A0D倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
 			"　　^ IC4B（^1.05）",
 			"PU1.2：Tickspeed MultpP +0.01×PU数量，价格 1e320IP",
-			"PU2.1　星系effpcs + log10(Replicanti)/300，价格 1.79e308 Replicanti",
+			"PU2.1　星系effpcs + log10(Replicanti)^0.5 / 16，价格 1.79e308 Replicanti",
 			"PU2.2　按AM额外获得 I1D–I3D（原价格^20）",
 			"　　　 / T1D–T3D（原价格^5000）的effpcs的2%，价格 1.79e308 EP",
 		].join("\n") +
@@ -10168,7 +10170,7 @@ function ADI_ui_text_rep() {
 			"复制品（Rep）：",
 			"复制品数量不低于1；保留级别=星系(G5)：星系重置不清、无限重置清；IC8B 后升到无限(I6)不清",
 			"复制品升级等级保留级别=I(6)：无限重置不清，始终保留",
-			"复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 2^(lg(Rep)÷600) × 0.9^effpcs",
+			"复制间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 3^((lg(Rep)÷600)^1.25) × 0.9^effpcs",
 			"　× IC6B",
 			"复制能力 = 1 + effpcs×0.04",
 			"每 interval 秒：Rep = Rep × 复制能力",
@@ -10517,11 +10519,11 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
-		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)/300
+		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)^0.5/16
 		31: {
 			title: "PU2.1 复制星系",
 			description: function () {
-				return "星系有效数量 + log10(Replicanti)/300<br>" +
+				return "星系有效数量 + log10(Replicanti)^0.5 / 16<br>" +
 					"当前：+" + format(ADI_pu31GalaxyPcsAdd())
 			},
 			cost: ADI_PU31_Price,
