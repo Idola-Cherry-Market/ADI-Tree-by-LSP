@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.81",
+	num: "0.3.82",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.82</h3><br>
+	- ER1.1 价格超增长分母由 12 改为 10（所有维度/价格公式的 costPcs/12 → costPcs/10）。<br>
 	<h3>v0.3.81</h3><br>
 	- 按 Excel 布局页回填 ER 两表 41 个节点（48 字段：7 基础价 + 41 效果描述），公式与文本一起改。机制替换：ER1.1 由「T1D effPcs 加成」改为「所有价格超增长 (costPcs/7)→(costPcs/12)」；ER1.33 由「DBMult^0.08」改为「CD/CtnB effPcs +DB effPcs×0.06」；ER2.33 由「DB MultpP ×(3+连续次数)」改为「DB effPcs +连续次数^0.75」。其余为数值/指数放大。<br>
 	- 每张 EC 挑战卡新增「当前记录」显示（challenge 卡 rewardDisplay 追加一行）：EC1=A1D倍率、EC2=A8D数量、EC3=连续点、EC4=DB有效购买数、EC5=IP、EC6=TB有效购买数、EC7=Ts倍率、EC8=G有效购买数；EC9 只显示 A8D、EC10 分别显示 RepU1/RepU2、EC11 只显示 A1D。<br>

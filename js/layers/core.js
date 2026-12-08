@@ -179,8 +179,8 @@ const ADI_COST_MULS = [
 ]
 
 // ① 购买次数：走 TMT 原生读取（别直接摸 player[layer].buyables）
-// ER1.1（表1 1.1）：所有价格超增长的 (costPcs/7) 改为 (costPcs/12)
-function ADI_costScaleDiv() { return ADI_erHas(1, 11) ? new Decimal(12) : new Decimal(7) }
+// ER1.1（表1 1.1）：所有价格超增长的 (costPcs/7) 改为 (costPcs/10)（YG 2026-12-08：原 /12 → /10）
+function ADI_costScaleDiv() { return ADI_erHas(1, 11) ? new Decimal(10) : new Decimal(7) }
 
 function ADI_pcs(layer, id) {
 	if (!player[layer] || !player[layer].buyables) return new Decimal(0)

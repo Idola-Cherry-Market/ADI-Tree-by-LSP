@@ -153,7 +153,7 @@
       const tdBase = sandbox.ADI_effPcs("e", 11);
       p.ert1.upgrades = [11];
       if (sandbox.ADI_effPcs("e", 11).sub(tdBase).abs().gt(1e-9)) fails.push("ER1.1 不应再给 T1D effPcs 加成");
-      if (!sandbox.ADI_costScaleDiv().eq(12)) fails.push("ER1.1 价格超增长分母应为 12");
+      if (!sandbox.ADI_costScaleDiv().eq(10)) fails.push("ER1.1 价格超增长分母应为 10");
       const a8Base = (function(){ p.ert1.upgrades=[]; return sandbox.ADI_effPcs("a", 24) })();
       p.ert1.upgrades = [12];
       if (!sandbox.ADI_effPcs("a", 24).sub(a8Base.times(1.2)).abs().div(a8Base.max(1)).lt(1e-9)) fails.push("ER1.2 应给 A8D effPcs ×1.2");

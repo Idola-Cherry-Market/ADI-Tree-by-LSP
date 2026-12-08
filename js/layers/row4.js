@@ -242,7 +242,7 @@ function ADI_erEcSurcharge() {
 function ADI_erCost(base) { return new Decimal(base).add(ADI_erEcSurcharge()) }
 // 表1 第1行（直接行）5 项：基础价与效果描述；其他节点仍待 YG
 const ADI_ER1_ROW1 = {
-	11: { base: 1,  desc: "所有的价格超增长由(costpcs/7)改为(costpcs/12)" },
+	11: { base: 1,  desc: "所有的价格超增长由(costpcs/7)改为(costpcs/10)" },
 	12: { base: 2,  desc: "A8D effPcs ×1.2" },
 	13: { base: 5,  desc: "连续维度 MultpP ×5" },
 	14: { base: 8,  desc: "IPgain 中 NG 点系数 −12" },
