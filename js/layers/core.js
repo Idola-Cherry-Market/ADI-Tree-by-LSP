@@ -100,8 +100,8 @@ const ADI_EFF_ADDS = [
 	{ name: "er2.44.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 44), fn: () => ADI_iu21Effect().add(ADI_iu32Effect()) },
 	// ER5.4（E→TB）：TB 有效购买数 +lg(1e10+EP)
 	{ name: "er2.54.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 54), fn: () => ADI_eternityPoints().add("1e10").log10() },
-	// ER5.2（G→AM）：Tickspeed 有效购买数 + 2×星系有效数量^2
-	{ name: "er5.2.ts", who: "aTs", op: "add", when: () => ADI_erHas(1, 52), fn: () => new Decimal(2).times(ADI_gPcs().pow(2)) },
+	// ER5.2（G→AM）：Tickspeed 有效购买数 + 星系有效数量^1.5（YG 2026-12-08：原 2×星系^2）
+	{ name: "er5.2.ts", who: "aTs", op: "add", when: () => ADI_erHas(1, 52), fn: () => ADI_gPcs().pow(1.5) },
 	// ER5.4（G→TB）：复制品升级的有效购买数 + 2×星系有效数量
 	{ name: "er5.4.rep", who: "repUpg", op: "add", when: () => ADI_erHas(1, 54), fn: () => ADI_gPcs().times(2) },
 	// ER2.45（E→G）：G 的有效购买数 +3.5×lg(10+无限次数)（无限次数走效果值口径）

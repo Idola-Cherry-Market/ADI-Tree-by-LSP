@@ -275,7 +275,7 @@ const ADI_ER1_ROW4 = {
 }
 // 表1 第5行（G 行）第2~5列（YG 2026-12-06）
 const ADI_ER1_ROW5 = {
-	52: { base: 16,  desc: "Tickspeed effPcs +2*星系有效数量^2" },
+	52: { base: 16,  desc: "Tickspeed effPcs +星系有效数量^1.5" },
 	53: { base: 21,  desc: "2*G 有效数量个 Tickspeed 对 CD 生效" },
 	54: { base: 30, desc: "复制品升级 effPcs +2×星系有效数量" },
 	55: { base: 40,  desc: "EPgain ×1.8^星系有效数量" },
@@ -291,7 +291,7 @@ const ADI_ER1_ROW6 = {
 }
 // 表1 第2~6行第1列：按你 2026-12-05 的编号
 const ADI_ER1_COL1 = {
-	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(2*DB购买数^1.5)" },
+	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(2*DB购买数^1.25)" },
 	31: { base: 4,  desc: "DB Basecost −0.45" },
 	41: { base: 5,  desc: "TB Basecost −1" },
 	51: { base: 10,  desc: "G 第二效果底数 +0.015" },

@@ -368,7 +368,7 @@
         p.rep.buyables[11] = new Decimal(1); p.rep.buyables[12] = new Decimal(1);
         const gEff = sandbox.ADI_gPcs();
         const tsBase5 = sandbox.ADI_effPcs("a", 31);
-        if (!withER1(52, function () { return sandbox.ADI_effPcs("a", 31) }).sub(tsBase5).sub(new Decimal(2).times(gEff.pow(2))).abs().lt(1e-9)) fails.push("ER5.2 应给 Tickspeed effPcs +2×星系有效数量^2");
+        if (!withER1(52, function () { return sandbox.ADI_effPcs("a", 31) }).sub(tsBase5).sub(gEff.pow(1.5)).abs().lt(1e-9)) fails.push("ER5.2 应给 Tickspeed effPcs +星系有效数量^1.5");
         const cdBase5 = sandbox.ADI_cdMult(1);
         const tsU = sandbox.ADI_tsUpgEffect();
         p.ert1.upgrades = [53];
@@ -485,7 +485,7 @@
       }
       p.a.prod1 = new Decimal(1e10);
       const dsGainBase = sandbox.ADI_dsMultGain();
-      if (dsGainBase.gt(0) && !withER1(21, sandbox.ADI_dsMultGain).sub(dsGainBase.times(sandbox.ADI_effPcs("a", 24).pow(new Decimal(2).times(new Decimal(2).pow(1.5))))).abs().div(dsGainBase).lt(1e-8)) fails.push("ER2.1 应给 DS gain ×(A8D effPcs)^(2*DB购买数^1.5)");
+      if (dsGainBase.gt(0) && !withER1(21, sandbox.ADI_dsMultGain).sub(dsGainBase.times(sandbox.ADI_effPcs("a", 24).pow(new Decimal(2).times(new Decimal(2).pow(1.25))))).abs().div(dsGainBase).lt(1e-8)) fails.push("ER2.1 应给 DS gain ×(A8D effPcs)^(2*DB购买数^1.25)");
       p.a.prod1 = new Decimal(0); p.a.buyables[24] = new Decimal(0); p.a.buyables[32] = new Decimal(0);
       p.a.buyables[32] = new Decimal(3);
       if (!withER1(31, sandbox.ADI_dbCost).lt(sandbox.ADI_dbCost())) fails.push("ER3.1 应降低 DB Basecost");

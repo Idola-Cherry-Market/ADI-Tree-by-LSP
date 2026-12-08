@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.82",
+	num: "0.3.83",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.83</h3><br>
+	- ER1.5.2：Tickspeed effPcs +星系有效数量^1.5（原 +2×星系^2）。<br>
+	- ER1.2.1：DS gain ×(A8D effPcs)^(2×DB购买数^1.25)（原指数 1.5）。<br>
 	<h3>v0.3.82</h3><br>
 	- ER1.1 价格超增长分母由 12 改为 10（所有维度/价格公式的 costPcs/12 → costPcs/10）。<br>
 	<h3>v0.3.81</h3><br>

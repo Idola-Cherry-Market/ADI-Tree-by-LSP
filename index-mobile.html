@@ -4769,11 +4769,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.82",
+	num: "0.3.83",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.83</h3><br>
+	- ER1.5.2：Tickspeed effPcs +星系有效数量^1.5（原 +2×星系^2）。<br>
+	- ER1.2.1：DS gain ×(A8D effPcs)^(2×DB购买数^1.25)（原指数 1.5）。<br>
 	<h3>v0.3.82</h3><br>
 	- ER1.1 价格超增长分母由 12 改为 10（所有维度/价格公式的 costPcs/12 → costPcs/10）。<br>
 	<h3>v0.3.81</h3><br>
@@ -5673,8 +5676,8 @@ const ADI_EFF_ADDS = [
 	{ name: "er2.44.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 44), fn: () => ADI_iu21Effect().add(ADI_iu32Effect()) },
 	// ER5.4（E→TB）：TB 有效购买数 +lg(1e10+EP)
 	{ name: "er2.54.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 54), fn: () => ADI_eternityPoints().add("1e10").log10() },
-	// ER5.2（G→AM）：Tickspeed 有效购买数 + 2×星系有效数量^2
-	{ name: "er5.2.ts", who: "aTs", op: "add", when: () => ADI_erHas(1, 52), fn: () => new Decimal(2).times(ADI_gPcs().pow(2)) },
+	// ER5.2（G→AM）：Tickspeed 有效购买数 + 星系有效数量^1.5（YG 2026-12-08：原 2×星系^2）
+	{ name: "er5.2.ts", who: "aTs", op: "add", when: () => ADI_erHas(1, 52), fn: () => ADI_gPcs().pow(1.5) },
 	// ER5.4（G→TB）：复制品升级的有效购买数 + 2×星系有效数量
 	{ name: "er5.4.rep", who: "repUpg", op: "add", when: () => ADI_erHas(1, 54), fn: () => ADI_gPcs().times(2) },
 	// ER2.45（E→G）：G 的有效购买数 +3.5×lg(10+无限次数)（无限次数走效果值口径）
@@ -7709,8 +7712,8 @@ function ADI_dsMultGain() {
 	if (ADI_ic(2)) v = v.times(ADI_dimAmt(1).pow(0.25))     // IC2C：×A1D^0.25
 	if (ADI_icDone(2)) v = v.times(ADI_dimAmt(1).pow(0.02)) // IC2B：×A1D^0.02
 	if (ADI_cc(2)) v = v.times(ADI_dbMult())                // CC2C：DB 只加成 DS
-	// ER2.1（表1 直接→DS）：DS gain ×(A8D effPcs)^(DB购买数)
-	if (ADI_erHas(1, 21)) v = v.times(ADI_effPcs("a", 24).pow(new Decimal(2).times(ADI_pcs("a", ADI_DB_BUYABLE_ID).pow(1.5))))
+	// ER2.1（表1 直接→DS）：DS gain ×(A8D effPcs)^(2*DB购买数^1.25)（YG 2026-12-08：指数 1.5→1.25）
+	if (ADI_erHas(1, 21)) v = v.times(ADI_effPcs("a", 24).pow(new Decimal(2).times(ADI_pcs("a", ADI_DB_BUYABLE_ID).pow(1.25))))
 	// C8B：每次献祭都吃到 ×(1 + 献祭前 A8D 有效数量)^3（放进 gain，canSacrifice 也用同一口径）
 	if (ADI_chDone(8)) v = v.times(ADI_dimAmt(8).add(1).pow(3))
 
@@ -11949,7 +11952,7 @@ const ADI_ER1_ROW4 = {
 }
 // 表1 第5行（G 行）第2~5列（YG 2026-12-06）
 const ADI_ER1_ROW5 = {
-	52: { base: 16,  desc: "Tickspeed effPcs +2*星系有效数量^2" },
+	52: { base: 16,  desc: "Tickspeed effPcs +星系有效数量^1.5" },
 	53: { base: 21,  desc: "2*G 有效数量个 Tickspeed 对 CD 生效" },
 	54: { base: 30, desc: "复制品升级 effPcs +2×星系有效数量" },
 	55: { base: 40,  desc: "EPgain ×1.8^星系有效数量" },
@@ -11965,7 +11968,7 @@ const ADI_ER1_ROW6 = {
 }
 // 表1 第2~6行第1列：按你 2026-12-05 的编号
 const ADI_ER1_COL1 = {
-	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(2*DB购买数^1.5)" },
+	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(2*DB购买数^1.25)" },
 	31: { base: 4,  desc: "DB Basecost −0.45" },
 	41: { base: 5,  desc: "TB Basecost −1" },
 	51: { base: 10,  desc: "G 第二效果底数 +0.015" },
