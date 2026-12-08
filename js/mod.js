@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.72",
+	num: "0.3.73",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.73</h3><br>
+	- 修复 IP 免费（无限里程碑2 / adiIdFree）时 ID、IPB、RepU 价格已高于当前 IP 仍继续自动购买的问题：免费只免扣费，仍需 IP ≥ 价格（与 AD 免费口径一致）。买满二分与单次购买都加门槛；sim 加回归断言。<br>
 	<h3>v0.3.72</h3><br>
 	- EU1.2 效果改为 EP gain ×(1 + 0.5×永恒次数)^3（原 (1+永恒次数)^2）。<br>
 	- 文本自检：CtnB2.1 / CtnB3.1 按钮描述此前漏跟公式（仍写旧 AM/Continum/Square 口径），已改为与代码一致；harness 新增 EU1.2 与 CtnB2.1/3.1 描述的静态防回归断言。<br>

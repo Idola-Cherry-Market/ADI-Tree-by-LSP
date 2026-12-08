@@ -364,6 +364,9 @@ function ADI_freeMaxPcs(costAt, curPcs, balance) {
 	const affordable = (n) => costAt(n).lte(points)
 	let lo = Math.floor(curPcs)          // 已买 pcs：视为「买得起」的起点
 	let hi = lo + 1
+	// 兜底：当前价已高于余额 → 不买。AD 的 canBuyDim 已挡住；ID/IPB/RepU 免费买满
+	// 不经过 canAfford，靠这里保证「免费只免扣费、不免门槛」。
+	if (!affordable(lo)) return curPcs
 	// 前置 ADI_canBuyDim 已保证 affordable(curPcs)（能买下一级）；
 	// 若 affordable(curPcs+1) 为 false → 只能买这一个 → 目标 pcs = curPcs+1
 	if (!affordable(hi)) return lo + 1

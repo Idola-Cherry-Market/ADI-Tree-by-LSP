@@ -253,6 +253,28 @@
     for (var ipbN = 1; ipbN <= 4; ipbN++) p.inf.buyables[10 + ipbN] = ipbSnap[ipbN - 1];
     for (var repN = 1; repN <= 2; repN++) p.rep.buyables[10 + repN] = repSnap[repN - 1];
   }
+  // 回归：免费标记下价格已高于 IP 时仍不可买（v0.3.73；此前免费分支跳过门槛导致每 tick 仍 +1）
+  {
+    var lowSnap = {
+      free: p.adiIdFree, ip: sandbox.ADI_infPoints(),
+      id: p.inf.buyables[21], ipb: p.inf.buyables[11], rep: p.rep.buyables[11], amt: sandbox.ADI_idAmt(1)
+    };
+    p.adiIdFree = true;
+    p.inf.points = new Decimal("1e10");
+    p.inf.buyables[21] = new Decimal(30);
+    p.inf.buyables[11] = new Decimal(30);
+    p.rep.buyables[11] = new Decimal(30);
+    if (sandbox.ADI_canBuyId(1)) fails.push("免费但价格高于 IP 时 ID1 不该可买");
+    if (sandbox.ADI_buyMaxId(1, false)) fails.push("免费但价格高于 IP 时 ID1 不该买满");
+    if (sandbox.ADI_buyMaxIpb(1, false)) fails.push("免费但价格高于 IP 时 IPB1.1 不该买满");
+    if (sandbox.ADI_buyMaxRep(11, false)) fails.push("免费但价格高于 IP 时 RepU1 不该买满");
+    if (sandbox.ADI_buyIdOnce(1) || sandbox.ADI_buyIpbOnce(1) || sandbox.ADI_buyRepOnce(11))
+      fails.push("免费但价格高于 IP 时单次购买也不该成功");
+    if (!p.inf.buyables[21].eq(30) || !p.inf.buyables[11].eq(30) || !p.rep.buyables[11].eq(30) ||
+        !sandbox.ADI_idAmt(1).eq(lowSnap.amt)) fails.push("免费但买不起时等级/数量不该变化");
+    p.inf.points = lowSnap.ip; p.adiIdFree = lowSnap.free;
+    p.inf.buyables[21] = lowSnap.id; p.inf.buyables[11] = lowSnap.ipb; p.rep.buyables[11] = lowSnap.rep;
+  }
   // 全 Buyable 买满：免费时用二分跳级一次写入（不扣 IP、数量同步）
   {
     var ipFree = new Decimal("1e1060");

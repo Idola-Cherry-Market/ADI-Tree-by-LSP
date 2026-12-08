@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.72",
+	num: "0.3.73",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.73</h3><br>
+	- 修复 IP 免费（无限里程碑2 / adiIdFree）时 ID、IPB、RepU 价格已高于当前 IP 仍继续自动购买的问题：免费只免扣费，仍需 IP ≥ 价格（与 AD 免费口径一致）。买满二分与单次购买都加门槛；sim 加回归断言。<br>
 	<h3>v0.3.72</h3><br>
 	- EU1.2 效果改为 EP gain ×(1 + 0.5×永恒次数)^3（原 (1+永恒次数)^2）。<br>
 	- 文本自检：CtnB2.1 / CtnB3.1 按钮描述此前漏跟公式（仍写旧 AM/Continum/Square 口径），已改为与代码一致；harness 新增 EU1.2 与 CtnB2.1/3.1 描述的静态防回归断言。<br>
@@ -7307,6 +7309,9 @@ function ADI_freeMaxPcs(costAt, curPcs, balance) {
 	const affordable = (n) => costAt(n).lte(points)
 	let lo = Math.floor(curPcs)          // 已买 pcs：视为「买得起」的起点
 	let hi = lo + 1
+	// 兜底：当前价已高于余额 → 不买。AD 的 canBuyDim 已挡住；ID/IPB/RepU 免费买满
+	// 不经过 canAfford，靠这里保证「免费只免扣费、不免门槛」。
+	if (!affordable(lo)) return curPcs
 	// 前置 ADI_canBuyDim 已保证 affordable(curPcs)（能买下一级）；
 	// 若 affordable(curPcs+1) 为 false → 只能买这一个 → 目标 pcs = curPcs+1
 	if (!affordable(hi)) return lo + 1
@@ -8917,7 +8922,8 @@ function ADI_idFreeBuy() {
 	return ADI_infPoints().gt(ADI_ID_FREE_THRESHOLD)
 }
 function ADI_canBuyId(i) {
-	return ADI_idFreeBuy() || ADI_infPoints().gte(ADI_idCost(i))
+	// 免费只免扣费，不免门槛：价格高于当前 IP 仍不可买（与 AD 免费口径一致）
+	return ADI_infPoints().gte(ADI_idCost(i))
 }
 
 // 单次购买（不刷 tmp）：供「买满」与自动化批量调用，本 tick 末尾统一刷一次 inf 层
@@ -8926,7 +8932,8 @@ function ADI_buyIdOnce(i) {
 	if (!player.inf || !player.inf.points) return false
 	const free = ADI_idFreeBuy()
 	const cost = ADI_idCost(i)
-	if (!free && player.inf.points.lt(cost)) return false
+	// 免费=不扣费，但仍需买得起：IP ≥ 价格。否则按钮灰、买满停。
+	if (player.inf.points.lt(cost)) return false
 	const id = 20 + i
 	if (!free) player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("inf", id, ADI_pcs("inf", id).add(1))
@@ -9092,7 +9099,7 @@ function ADI_buyIpbOnce(n) {
 	const cost = d.cost()
 	// 无限里程碑2（IP>1e1000，ID 免费）扩展到全部 IPB：只免花费不免门槛
 	const free = ADI_idFreeBuy()
-	if (!free && player.inf.points.lt(cost)) return false
+	if (player.inf.points.lt(cost)) return false
 	if (!free) player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("inf", d.id, ADI_pcs("inf", d.id).add(1))
 	return true
@@ -9111,6 +9118,8 @@ function ADI_buyMaxIpb(n, refresh = true) {
 	const d = ADI_ipbDef(n)
 	if (!d) return false
 	if (ADI_idFreeBuy()) {
+		// 免费只免扣费不免门槛：当前价已高于 IP 时不买（自动购买每 tick 都会进来）
+		if (ADI_infPoints().lt(d.cost())) return false
 		const cur = ADI_pcs("inf", d.id).toNumber()
 		const target = ADI_freeMaxPcs((q) => d.cost(q), cur, ADI_infPoints())
 		if (target <= cur) return false
@@ -9410,7 +9419,8 @@ function ADI_buyRepOnce(id) {
 	if (!player.rep || !player.inf || !player.inf.points) return false
 	// 无限里程碑2（IP>1e1000，ID 免费）扩展到 RepU1/2：只免花费不免门槛
 	const free = ADI_idFreeBuy()
-	if (!free && player.inf.points.lt(cost)) return false
+	// 免费=不扣费，但仍需买得起：IP ≥ 价格。
+	if (player.inf.points.lt(cost)) return false
 	if (!free) player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("rep", id, ADI_pcs("rep", id).add(1))
 	return true
@@ -9427,6 +9437,8 @@ function ADI_buyRep(id) {
 // IP 免费时二分跳级一次写入（不扣 IP，但仍要买得起）。
 function ADI_buyMaxRep(id, refresh = true) {
 	if (ADI_idFreeBuy()) {
+		// 免费只免扣费不免门槛：当前价已高于 IP 时不买（自动购买每 tick 都会进来）
+		if (ADI_infPoints().lt(ADI_repCost(id))) return false
 		const cur = ADI_pcs("rep", id).toNumber()
 		const target = ADI_freeMaxPcs((n) => ADI_repCost(id, n), cur, ADI_infPoints())
 		if (target <= cur) return false

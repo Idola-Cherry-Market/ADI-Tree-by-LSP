@@ -124,7 +124,8 @@ function ADI_buyRepOnce(id) {
 	if (!player.rep || !player.inf || !player.inf.points) return false
 	// 无限里程碑2（IP>1e1000，ID 免费）扩展到 RepU1/2：只免花费不免门槛
 	const free = ADI_idFreeBuy()
-	if (!free && player.inf.points.lt(cost)) return false
+	// 免费=不扣费，但仍需买得起：IP ≥ 价格。
+	if (player.inf.points.lt(cost)) return false
 	if (!free) player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("rep", id, ADI_pcs("rep", id).add(1))
 	return true
@@ -141,6 +142,8 @@ function ADI_buyRep(id) {
 // IP 免费时二分跳级一次写入（不扣 IP，但仍要买得起）。
 function ADI_buyMaxRep(id, refresh = true) {
 	if (ADI_idFreeBuy()) {
+		// 免费只免扣费不免门槛：当前价已高于 IP 时不买（自动购买每 tick 都会进来）
+		if (ADI_infPoints().lt(ADI_repCost(id))) return false
 		const cur = ADI_pcs("rep", id).toNumber()
 		const target = ADI_freeMaxPcs((n) => ADI_repCost(id, n), cur, ADI_infPoints())
 		if (target <= cur) return false
