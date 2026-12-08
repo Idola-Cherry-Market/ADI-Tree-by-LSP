@@ -111,7 +111,7 @@ function ADI_idMultBase(n) {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(dim.MultpP).pow(effPcs))
-	if (ADI_erHas(2, 41)) v = v.times(10)   // ER4.1（直接→Inf）：IDMultpP ×10
+	if (ADI_erHas(2, 41)) v = v.times(16)   // ER4.1（直接→Inf）：IDMultpP ×16
 	if (ADI_erHas(1, 24)) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.03)))   // ER2.4（DS→Inf）：DSMult^0.03；EC2C 乘→除、^x→^(1/x)
 	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.12))   // ER6.4（Rep→Inf）：IDMult ×Rep^0.12
 
@@ -473,12 +473,12 @@ function ADI_infTimes() {
 	return new Decimal(player.inf.times)
 }
 
-// 无限次数在「效果公式」里的取值：ER2.1.1（表2 直接→直接）后统一按 ^3 计（YG 2026-12-06）。
-// 注意：产量/存档/显示仍用 ADI_infTimes()（原始次数），只有效果公式走这里。
+// 无限次数在「效果公式」里的取值（YG 2026-12-08）：ER2.1.1 不再改这里，改为放大每次获得的无限次数（见 ADI_infTimesGain）。
+// 产量/存档/显示与效果公式现在都走 ADI_infTimes()（原始次数）。
 function ADI_infTimesEff() {
 	const t = ADI_infTimes()
 	// 用连乘而非 pow(3)：Decimal.pow 对整数幂会带浮点误差（2^3 → 7.999999999999999）
-	return ADI_erHas(2, 11) ? t.times(t).times(t) : t
+	return t
 }
 
 // 本次无限可获得的无限次数：C13B 完成后 = max(1, 本次无限最高 DB^0.5)，否则 1（IU3.3 的输入）
@@ -493,6 +493,7 @@ function ADI_infTimesGain() {
 		const peak = (player.a && player.a.peakDimBoost) || new Decimal(0)
 		v = peak.pow(0.5).max(1)
 	}
+	if (ADI_erHas(2, 11)) v = v.times(ADI_gPcs())   // ER2.11（直接→直接）：无限次数获取 ×星系数量
 
 	return v
 }

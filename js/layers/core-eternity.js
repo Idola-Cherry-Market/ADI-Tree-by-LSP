@@ -177,7 +177,7 @@ function ADI_tsShardEffPcs() {
 	// 0 碎片时不加成：否则公式在 0 处等于 1，会白送 Tickspeed 一级（基础机制回归会全动）
 	if (ADI_timeShards().lte(0)) return new Decimal(0)
 	// —— 第一步：加减 ——
-	const coef = ADI_erHas(1, 45) ? new Decimal(7).add(new Decimal(0.02).times(ADI_tbEffPcs().pow(0.5))) : new Decimal(7)   // ER4.5（TB→E）：系数 +0.02×TB^0.5
+	const coef = ADI_erHas(1, 45) ? new Decimal(7).add(new Decimal(0.05).times(ADI_tbEffPcs().pow(0.5))) : new Decimal(7)   // ER4.5（TB→E）：系数 +0.02×TB^0.5
 	let v = new Decimal(10).add(ADI_timeShards())
 	// —— 第二步：乘除 ——
 	v = v.log10()
@@ -227,7 +227,7 @@ const ADI_EB_DEFS = [
 	{
 		id: 31, title: "EBuyable1.1", desc: "EP gain ×3^(effPcs^0.9)",
 		effect: function () {
-			const base = ADI_erHas(1, 15) ? new Decimal(3.5) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +0.5
+			const base = ADI_erHas(1, 15) ? new Decimal(3.75) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +0.75
 			return base.pow(ADI_ebPcs(31).pow(0.9))
 		},
 		cost: function () { return new Decimal(32).pow(ADI_ebCostPcs(31)) },
@@ -276,10 +276,10 @@ function ADI_eternityGain() {
 	// —— 第二步：乘除 ——
 	let v = new Decimal(9).pow(ip.log10().div(300))
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
-	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(2))   // ER5.1（直接→E）：×(3+ER有效数量)^2
-	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(1.5))   // ER3.5（DB→E）：×(1+DB)^1.5
-	if (ADI_erHas(1, 55)) v = v.times(new Decimal(2).add(ADI_gPcs()).pow(4))   // ER5.5（G→E）：×(2+星系有效数量)^4
-	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10())   // ER6.5（Rep→E）：EPgain ×lg(Rep)
+	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(3))   // ER5.1（直接→E）：×(3+ER有效数量)^3
+	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(2))   // ER3.5（DB→E）：×(1+DB)^2
+	if (ADI_erHas(1, 55)) v = v.times(new Decimal(1.25).pow(ADI_gPcs()))   // ER5.5（G→E）：×1.25^星系有效数量
+	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10().pow(1.78))   // ER6.5（Rep→E）：EPgain ×(lg(Rep))^1.78
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
 

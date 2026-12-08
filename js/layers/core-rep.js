@@ -20,7 +20,7 @@ function ADI_repBonusAmt() {
 	if (ADI_erHas(2, 36)) {
 		let prod = new Decimal(1)
 		for (let i = 1; i <= 4; i++) prod = prod.times(ADI_cResBonus(i))
-		a = a.times(prod.pow(2))
+		a = a.times(prod.pow(7))
 	}
 	return a
 }
@@ -63,7 +63,7 @@ function ADI_repInterval() {
 		.times(new Decimal(2.5).pow(lr.div(1000).pow(1.1)))
 		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
-	if (ADI_erHas(2, 16)) v = v.div(8)   // ER2.6（直接→Rep）：复制速度 ×8（间隔 ÷8）
+	if (ADI_erHas(2, 16)) v = v.div(7)   // ER2.6（直接→Rep）：复制速度 ×7（间隔 ÷7）
 	if (ADI_erHas(2, 26)) v = v.div(ADI_tsEffPcs().pow(0.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^0.75（间隔取倒数）
 
 	// —— 第三步：乘方 ——

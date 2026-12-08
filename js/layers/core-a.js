@@ -174,7 +174,7 @@ function ADI_dimCostAt(n, rawPcs) {
 	v = v.times(dim.Basescale.pow(costPcs.div(7).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(n))   // C10C：ADcost ÷ DBMult^2
-	if (ADI_erHas(1, 62)) v = v.div(ADI_repAmt())   // ER6.2（Rep→AM）：ADcost ÷ Rep
+	if (ADI_erHas(1, 62)) v = v.div(ADI_repAmt().pow(9))   // ER6.2（Rep→AM）：ADcost ÷ Rep^9
 
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_cu41AdCostPow())   // CU4.1：价格 ^0.98
@@ -555,17 +555,17 @@ function ADI_dsMult() {
 	const v = player.a.dsMult
 	let m = v === undefined ? new Decimal(1) : new Decimal(v)
 	// 以下 ER2.1.2 / 表2第2行都是「对 DSMult 的加强」，EC2C 反转不作用于它们（YG 2026-12-07）
-	if (ADI_erHas(2, 12)) m = m.pow(1.15)   // 表2 1.2（直接→DS）：DSMult^1.15
+	if (ADI_erHas(2, 12)) m = m.pow(1.3)   // 表2 1.2（直接→DS）：DSMult^1.3
 	// —— 表2 第2行（AM→DS）：DSMult × 各因子；因子为 0 时不乘（否则 DSMult 归零、整局卡死）——
 	if (ADI_erHas(2, 22)) {
 		const p = ADI_erA2to7Product()
-		if (p.gt(0)) m = m.times(p.pow(0.001))
+		if (p.gt(0)) m = m.times(p.pow(0.002))
 	}
 	if (ADI_erHas(2, 32)) {
 		const p = ADI_erCtn5Product()
 		if (p.gt(0)) m = m.times(p)
 	}
-	if (ADI_erHas(2, 42)) m = m.times(ADI_powerMult())
+	if (ADI_erHas(2, 42)) m = m.pow(ADI_powerMult())
 	if (ADI_erHas(2, 52)) m = m.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()))
 	if (ADI_ec2Active()) m = m.pow(0.25)                 // EC2C：DSMult^0.25
 	if (typeof ADI_ec2RewardExp === "function") m = m.pow(ADI_ec2RewardExp())   // EC2B：DSMult^(1+0.003×峰值A8D^0.5)
@@ -647,7 +647,7 @@ function ADI_dbCost() {
 	let dbBase = ADI_DB_Basecost
 	if (ADI_erHas(1, 31)) dbBase = dbBase.sub(0.2)   // ER3.1（DS→直接）：DB Basecost −0.2
 	let dbStart = ADI_DB_Startcost
-	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(3).times(ADI_infTimesEff().add(100).log10().pow(2))).max(0)   // ER4.3（Inf→DB）：Startcost −3×(lg(100+无限次数))^2
+	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(4).times(ADI_infTimesEff().add(100).log10().pow(4))).max(0)   // ER4.3（Inf→DB）：Startcost −4×(lg(100+无限次数))^4
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	const dbScale = (ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase).times(ADI_dltU23Scale())   // EC4C ×20；DltU2.3 ×0.9
 	v = v.add(dbScale.times(dbCostPcs).pow(2))
@@ -670,7 +670,7 @@ function ADI_dbMult() {
 	if (ADI_erHas(2, 23)) base = base.times(ADI_tsUpgEffect())                    // ER2.3（AM→DB）：MultpP × Tickspeed 每级效果
 	if (ADI_erHas(2, 33)) base = base.times(new Decimal(3).add(ADI_ctnTimes()))   // ER3.3（Ctn→DB）：MultpP ×(3+连续次数)
 	v = v.times(base.pow(dbEffPcs))
-	if (ADI_erHas(2, 13)) v = v.pow(1.1)   // ER2.3（直接→DB）：DBMult^1.1
+	if (ADI_erHas(2, 13)) v = v.pow(1.5)   // ER2.3（直接→DB）：DBMult^1.5
 
 	return v
 }
@@ -800,7 +800,7 @@ function ADI_gCost() {
 
 	// —— 第一步：加减 ——
 	let gBase = ADI_G_Basecost
-	if (ADI_erHas(2, 15)) gBase = gBase.sub(0.5)   // ER2.5（直接→G）：Basecost −0.5
+	if (ADI_erHas(2, 15)) gBase = gBase.sub(1)   // ER2.5（直接→G）：Basecost −1
 	let gStart = ADI_G_Startcost
 	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum())).max(0)   // ER2.35（E→G）：Startcost −2×所有CD有效购买数总和
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
@@ -911,9 +911,9 @@ const ADI_TB_Scalebase = new Decimal(0.4)
 const ADI_TB_Eff1Coef = new Decimal(4)     // 第一效果系数
 const ADI_TB_Eff2Coef = new Decimal(10)    // 第二效果系数
 const ADI_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数
-// ER2.4（表2 直接→TB）：两系数分别 +0.5 / +1
-function ADI_tbEff1Coef() { return ADI_erHas(2, 14) ? ADI_TB_Eff1Coef.add(0.5) : ADI_TB_Eff1Coef }
-function ADI_tbEff2Coef() { return ADI_erHas(2, 14) ? ADI_TB_Eff2Coef.add(1) : ADI_TB_Eff2Coef }
+// ER2.4（表2 直接→TB）：两系数分别 +1 / +3
+function ADI_tbEff1Coef() { return ADI_erHas(2, 14) ? ADI_TB_Eff1Coef.add(1) : ADI_TB_Eff1Coef }
+function ADI_tbEff2Coef() { return ADI_erHas(2, 14) ? ADI_TB_Eff2Coef.add(3) : ADI_TB_Eff2Coef }
 
 function ADI_tbPcs() {
 	return ADI_pcs("a", ADI_TB_BUYABLE_ID)
@@ -940,7 +940,7 @@ function ADI_tbCost() {
 	let tbBase = ADI_TB_Basecost
 	if (ADI_erHas(1, 41)) tbBase = tbBase.sub(0.5)   // ER4.1（TB→直接）：TB Basecost −0.5
 	let tbStart = ADI_TB_Startcost
-	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.5)).max(0)   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.5
+	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.8)).max(0)   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.8
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale())   // EC6C ×10；DltU2.3 ×0.9
 	v = v.add(tbScale.times(tbCostPcs).pow(2))

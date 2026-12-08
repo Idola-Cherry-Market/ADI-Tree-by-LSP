@@ -147,17 +147,17 @@
         if (p.ng) p.ng.points = snapNG2;
       }
       p.ert1.upgrades = [];
-      const ds = sandbox.ADI_dsMult().add(10).log10().pow(0.1);
+      const ds = sandbox.ADI_dsMult().add(10).log10().pow(0.25);
       const tdBase = sandbox.ADI_effPcs("e", 11);
       p.ert1.upgrades = [11];
-      if (!sandbox.ADI_effPcs("e", 11).sub(tdBase).sub(ds).abs().lt(1e-9)) fails.push("ER1.1 应给 T1D effPcs +(lg(10+DSMult))^0.1");
+      if (!sandbox.ADI_effPcs("e", 11).sub(tdBase).sub(ds).abs().lt(1e-9)) fails.push("ER1.1 应给 T1D effPcs +(lg(10+DSMult))^0.25");
       const a8Base = (function(){ p.ert1.upgrades=[]; return sandbox.ADI_effPcs("a", 24) })();
       p.ert1.upgrades = [12];
-      if (!sandbox.ADI_effPcs("a", 24).sub(a8Base.times(1.02)).abs().div(a8Base.max(1)).lt(1e-9)) fails.push("ER1.2 应给 A8D effPcs ×1.02");
+      if (!sandbox.ADI_effPcs("a", 24).sub(a8Base.times(1.05)).abs().div(a8Base.max(1)).lt(1e-9)) fails.push("ER1.2 应给 A8D effPcs ×1.05");
       p.ert1.upgrades = [13];
       const cdBase = (function(){ p.ert1.upgrades=[]; return sandbox.ADI_cdMult(1) })();
       p.ert1.upgrades = [13];
-      if (!sandbox.ADI_cdMult(1).sub(cdBase.times(2)).abs().div(cdBase).lt(1e-9)) fails.push("ER1.3 应给连续维度 MultpP ×2");
+      if (!sandbox.ADI_cdMult(1).sub(cdBase.times(3)).abs().div(cdBase).lt(1e-9)) fails.push("ER1.3 应给连续维度 MultpP ×3");
       p.ert1.upgrades = [];
       // 表2 第1行六项（逐个购买比对前后）
       const snapERT2 = p.ert2.upgrades.slice();
@@ -167,30 +167,33 @@
       p.ert2.upgrades = [11];
       if (!sandbox.ADI_iu21Effect().eq(0)) fails.push("ER2.1 未买 IU2.1 时应仍为 0");
       p.ert2.upgrades = [];
-      // ER2.1.1：无限次数在所有效果公式中按 ^3（效果取值，原始次数不变）
+      // ER2.1.1：无限次数获取 ×星系数量（效果公式里的次数不再 ^3）
       {
-        const snapT = p.inf.times;
+        const snapT = p.inf.times, snapG = p.a.buyables[33];
         p.inf.times = new Decimal(2);
+        p.a.buyables[33] = new Decimal(3);
         p.ert2.upgrades = [];
         if (!sandbox.ADI_infTimesEff().eq(2)) fails.push("ER2.1.1 未买时效果用无限次数应等于原值");
-        if (!sandbox.ADI_infTimes().eq(2)) fails.push("ER2.1.1 不应改原始无限次数");
+        const gainWithout = sandbox.ADI_infTimesGain();
         p.ert2.upgrades = [11];
-        if (!sandbox.ADI_infTimesEff().eq(8)) fails.push("ER2.1.1 买后无限次数在效果公式中应为 ^3");
+        if (!sandbox.ADI_infTimesEff().eq(2)) fails.push("ER2.1.1 买后效果取值仍为原始次数");
+        if (!sandbox.ADI_infTimesGain().sub(gainWithout.times(3)).abs().lt(1e-9))
+          fails.push("ER2.1.1 买后本次无限次数应 ×星系数量 3");
         p.ert2.upgrades = [];
-        p.inf.times = snapT;
+        p.inf.times = snapT; p.a.buyables[33] = snapG;
       }
       const dsBase = sandbox.ADI_dsMult();
-      if (!withER2(12, sandbox.ADI_dsMult).sub(dsBase.pow(1.15)).abs().lt(1e-9)) fails.push("ER2.2 应给 DSMult^1.15");
+      if (!withER2(12, sandbox.ADI_dsMult).sub(dsBase.pow(1.3)).abs().lt(1e-9)) fails.push("ER2.2 应给 DSMult^1.3");
       const dbBase = sandbox.ADI_dbMult();
-      if (!withER2(13, sandbox.ADI_dbMult).sub(dbBase.pow(1.1)).abs().div(dbBase).lt(1e-9)) fails.push("ER2.3 应给 DBMult^1.1");
-      if (!withER2(14, sandbox.ADI_tbEff1Coef).sub(sandbox.ADI_tbEff1Coef().add(0.5)).abs().lt(1e-9)) fails.push("ER2.4 第一效果系数应 +0.5");
-      if (!withER2(14, sandbox.ADI_tbEff2Coef).sub(sandbox.ADI_tbEff2Coef().add(1)).abs().lt(1e-9)) fails.push("ER2.4 第二效果系数应 +1");
+      if (!withER2(13, sandbox.ADI_dbMult).sub(dbBase.pow(1.5)).abs().div(dbBase).lt(1e-9)) fails.push("ER2.3 应给 DBMult^1.5");
+      if (!withER2(14, sandbox.ADI_tbEff1Coef).sub(sandbox.ADI_tbEff1Coef().add(1)).abs().lt(1e-9)) fails.push("ER2.4 第一效果系数应 +1");
+      if (!withER2(14, sandbox.ADI_tbEff2Coef).sub(sandbox.ADI_tbEff2Coef().add(3)).abs().lt(1e-9)) fails.push("ER2.4 第二效果系数应 +3");
       p.a.buyables[33] = new Decimal(3);   // G costPcs>0 时 Basecost 才进价格
       const gBase = sandbox.ADI_gCost();
       if (!withER2(15, sandbox.ADI_gCost).lt(gBase)) fails.push("ER2.5 应降低 G Basecost");
       p.a.buyables[33] = new Decimal(0);
       const repBase = sandbox.ADI_repInterval();
-      if (!withER2(16, sandbox.ADI_repInterval).sub(repBase.div(8)).abs().div(repBase).lt(1e-9)) fails.push("ER2.6 应给复制速度 ×8（间隔 ÷8）");
+      if (!withER2(16, sandbox.ADI_repInterval).sub(repBase.div(7)).abs().div(repBase).lt(1e-9)) fails.push("ER2.6 应给复制速度 ×7（间隔 ÷7）");
       // 表1 第6行：Rep → （62 / 63 / 64 / 65）
       {
         const snapRep6 = p.rep.points, snapA86 = p.a.buyables[24], snapIP6 = p.inf.points;
@@ -203,13 +206,13 @@
         const idB = sandbox.ADI_ID1mult();
         const epB = sandbox.ADI_eternityGain();
         p.ert1.upgrades = [62];
-        if (!sandbox.ADI_dimCost(1).sub(adCostB.div(100)).abs().div(adCostB.max(1)).lt(1e-9)) fails.push("ER6.2 应让 ADcost ÷ Rep");
+        if (!sandbox.ADI_dimCost(1).sub(adCostB.div(new Decimal(100).pow(9))).abs().div(adCostB.max(1)).lt(1e-9)) fails.push("ER6.2 应让 ADcost ÷ Rep^9");
         p.ert1.upgrades = [63];
-        if (!sandbox.ADI_ctnGain().sub(cpB.times(new Decimal(100).pow(0.33))).abs().div(cpB.max(1)).lt(1e-9)) fails.push("ER6.3 应让 CPgain ×Rep^0.33");
+        if (!sandbox.ADI_ctnGain().sub(cpB.times(new Decimal(100).pow(0.25))).abs().div(cpB.max(1)).lt(1e-9)) fails.push("ER6.3 应让 CPgain ×Rep^0.25");
         p.ert1.upgrades = [64];
         if (!sandbox.ADI_ID1mult().sub(idB.times(new Decimal(100).pow(0.12))).abs().div(idB.max(1)).lt(1e-9)) fails.push("ER6.4 应让 IDMult ×Rep^0.12");
         p.ert1.upgrades = [65];
-        if (!sandbox.ADI_eternityGain().sub(epB.times(2)).abs().div(epB.max(1)).lt(1e-9)) fails.push("ER6.5 应让 EPgain ×lg(Rep)");
+        if (!sandbox.ADI_eternityGain().sub(epB.times(new Decimal(2).pow(1.78))).abs().div(epB.max(1)).lt(1e-9)) fails.push("ER6.5 应让 EPgain ×(lg(Rep))^1.78");
         p.ert1.upgrades = [];
         p.rep.points = snapRep6; p.a.buyables[24] = snapA86; p.inf.points = snapIP6;
       }
@@ -231,7 +234,7 @@
         p.ert2.upgrades = [26];
         if (!sandbox.ADI_repInterval().lt(ivB)) fails.push("ER2.26 应让复制速度 ×Ts有效数量^0.75（间隔变小）");
         p.ert2.upgrades = [36];
-        if (!sandbox.ADI_repMult().gt(rmB)) fails.push("ER2.36 应让加成口径 Rep 数量吃 Ctn4资源连乘^2");
+        if (!sandbox.ADI_repMult().gt(rmB)) fails.push("ER2.36 应让加成口径 Rep 数量吃 Ctn4资源连乘^7");
         p.ert2.upgrades = [46];
         if (!sandbox.ADI_repPower().sub(rpB.pow(sandbox.ADI_powerExp())).abs().div(rpB.max(1)).lt(1e-9)) fails.push("ER2.46 应让复制能力 ^(Inf PWR 的指数)");
         p.ert2.upgrades = [56];
@@ -274,20 +277,20 @@
       }
       // 表2 第2~5行第1列
       const tsBase = sandbox.ADI_effPcs("a", 31);
-      if (!withER2(21, function(){ return sandbox.ADI_effPcs("a", 31) }).sub(tsBase.times(1.02)).abs().div(tsBase.max(1)).lt(1e-8)) fails.push("ER2.1 应给 Tickspeed effPcs ×1.02");
+      if (!withER2(21, function(){ return sandbox.ADI_effPcs("a", 31) }).sub(tsBase.times(1.04)).abs().div(tsBase.max(1)).lt(1e-8)) fails.push("ER2.1 应给 Tickspeed effPcs ×1.04");
       const lgBase = sandbox.ADI_cLog10(new Decimal(100));
-      if (!withER2(31, function(){ return sandbox.ADI_cLog10(new Decimal(100)) }).sub(lgBase.times(1.5)).abs().lt(1e-9)) fails.push("ER2.3 应给连续升级 log10 ×1.5");
+      if (!withER2(31, function(){ return sandbox.ADI_cLog10(new Decimal(100)) }).sub(lgBase.times(2)).abs().lt(1e-9)) fails.push("ER2.3 应给连续升级 log10 ×2");
       const idBase = sandbox.ADI_ID1mult();
-      if (!withER2(41, sandbox.ADI_ID1mult).sub(idBase.times(10)).abs().div(idBase.max(1)).lt(1e-8)) fails.push("ER2.4 应给 IDMultpP ×10");
+      if (!withER2(41, sandbox.ADI_ID1mult).sub(idBase.times(16)).abs().div(idBase.max(1)).lt(1e-8)) fails.push("ER2.4 应给 IDMultpP ×16");
       {
         const snapIP51 = p.inf.points, snapAM51 = p.points;
         p.inf.points = new Decimal("1e400"); p.points = new Decimal("1e400");
         const epBase51 = sandbox.ADI_eternityGain();
         p.ert2.upgrades = [51];
-        const factor = new Decimal(3).add(sandbox.ADI_erEffCount()).pow(2);
+        const factor = new Decimal(3).add(sandbox.ADI_erEffCount()).pow(3);
         const epWith51 = sandbox.ADI_eternityGain();
         p.ert2.upgrades = [];
-        if (!epWith51.sub(epBase51.times(factor)).abs().div(epBase51.max(1)).lt(1e-8)) fails.push("ER2.5 应给 EPgain ×(3+ER购买数)^2");
+        if (!epWith51.sub(epBase51.times(factor)).abs().div(epBase51.max(1)).lt(1e-8)) fails.push("ER2.5 应给 EPgain ×(3+ER购买数)^3");
         p.inf.points = snapIP51; p.points = snapAM51;
       }
       p.ert2.upgrades = snapERT2;
@@ -309,7 +312,7 @@
         p.ert1.upgrades = [23];
         const cdWith = sandbox.ADI_cdMult(1);
         p.ert1.upgrades = [];
-        if (!cdWith.sub(cdBase.times(ds.add("1e10").log10().pow(4))).abs().div(cdBase.max(1)).lt(1e-8)) fails.push("ER2.3 应给连续维度 Mult ×(lg(1e10+DSMult))^4");
+        if (!cdWith.sub(cdBase.times(ds.add("1e10").log10().pow(6))).abs().div(cdBase.max(1)).lt(1e-8)) fails.push("ER2.3 应给连续维度 Mult ×(lg(1e10+DSMult))^6");
         const idBase23 = sandbox.ADI_ID1mult();
         p.ert1.upgrades = [24];
         const idWith24 = sandbox.ADI_ID1mult();
@@ -332,12 +335,12 @@
         p.ert1.upgrades = [42];
         const adWith = sandbox.ADI_effPcs("a", 11);
         p.ert1.upgrades = [];
-        if (!adWith.sub(adBase).sub(new Decimal(0.11).times(tb4)).abs().lt(1e-9)) fails.push("ER4.2 应给所有 AD effPcs +0.11×TB");
+        if (!adWith.sub(adBase).sub(new Decimal(0.2).times(tb4)).abs().lt(1e-9)) fails.push("ER4.2 应给所有 AD effPcs +0.2×TB");
         const cpBase = sandbox.ADI_ctnGain();
         p.ert1.upgrades = [43];
         const cpWith = sandbox.ADI_ctnGain();
         p.ert1.upgrades = [];
-        if (cpBase.gt(0) && !cpWith.sub(cpBase.times(tb4.gt(0) ? new Decimal(6).pow(tb4) : 1)).abs().div(cpBase.max(1)).lt(1e-8)) fails.push("ER4.3 应给 CPgain ×6^TB");
+        if (cpBase.gt(0) && !cpWith.sub(cpBase.times(tb4.gt(0) ? new Decimal(5).pow(tb4) : 1)).abs().div(cpBase.max(1)).lt(1e-8)) fails.push("ER4.3 应给 CPgain ×5^TB");
         const snapPw4 = p.inf.power;
         p.inf.power = new Decimal(1e10);
         const pwBase = sandbox.ADI_powerMult();
@@ -378,7 +381,7 @@
         const epWith5 = sandbox.ADI_eternityGain();
         p.ert1.upgrades = [];
         const gpcs = sandbox.ADI_gPcs();
-        if (!epWith5.sub(epBase5.times(new Decimal(2).add(gpcs).pow(4))).abs().div(epBase5.max(1)).lt(1e-8)) fails.push("ER5.5 应给 EPgain ×(2+星系有效数量)^4");
+        if (!epWith5.sub(epBase5.times(new Decimal(1.25).pow(gpcs))).abs().div(epBase5.max(1)).lt(1e-8)) fails.push("ER5.5 应给 EPgain ×1.25^星系有效数量");
         p.inf.points = snapIP5;
         p.a.buyables[33] = snapG5; p.a.buyables[31] = snapTs5;
         p.rep.buyables[11] = snapRep5[0]; p.rep.buyables[12] = snapRep5[1];
@@ -400,9 +403,9 @@
         const iu21 = sandbox.ADI_iu21Effect(), iu32 = sandbox.ADI_iu32Effect();
         const tbeffB = sandbox.ADI_effPcs("a", 34);
         if (!withER2(44, function () { return sandbox.ADI_effPcs("a", 34) }).sub(tbeffB).sub(iu21.add(iu32)).abs().lt(1e-9)) fails.push("ER4.4 应让 IU2.1/IU3.2 对 TB 再生效一次");
-        const epe = sandbox.ADI_eternityPoints().add("1e10").log10().times(0.5);
+        const epe = sandbox.ADI_eternityPoints().add("1e10").log10();
         const tbeffB2 = sandbox.ADI_effPcs("a", 34);
-        if (!withER2(54, function () { return sandbox.ADI_effPcs("a", 34) }).sub(tbeffB2).sub(epe).abs().lt(1e-9)) fails.push("ER5.4 应给 TB effPcs +0.5×lg(1e10+EP)");
+        if (!withER2(54, function () { return sandbox.ADI_effPcs("a", 34) }).sub(tbeffB2).sub(epe).abs().lt(1e-9)) fails.push("ER5.4 应给 TB effPcs +lg(1e10+EP)");
         p.a.buyables[34] = snapTb4b; p.a.buyables[31] = snapTb31;
         for (let i = 0; i < 5; i++) p.ctn.buyables[21 + i] = snapCB[i];
         p.ert2.upgrades = [];
@@ -437,14 +440,14 @@
         p.ert1.upgrades = [33];
         const cdW = sandbox.ADI_cdMult(1);
         p.ert1.upgrades = [];
-        if (!cdW.sub(cdB.times(dbm.pow(0.07))).abs().div(cdB.max(1)).lt(1e-8)) fails.push("ER3.3 应给 CD ×DBMult^0.07");
+        if (!cdW.sub(cdB.times(dbm.pow(0.08))).abs().div(cdB.max(1)).lt(1e-8)) fails.push("ER3.3 应给 CD ×DBMult^0.08");
         const snapAM3 = p.points, snapEP3 = p.e.points;
         p.points = new Decimal("1e400"); p.e.points = new Decimal(2);
         const ipB = sandbox.ADI_infIPGain();
         p.ert1.upgrades = [34];
         const ipW = sandbox.ADI_infIPGain();
         p.ert1.upgrades = [];
-        if (!ipW.sub(ipB.times(new Decimal(20).pow(5))).abs().div(ipB.max(1)).lt(1e-8)) fails.push("ER3.4 应给 IPgain ×20^DB");
+        if (!ipW.sub(ipB.times(new Decimal(9).pow(5))).abs().div(ipB.max(1)).lt(1e-8)) fails.push("ER3.4 应给 IPgain ×9^DB");
         p.inf.points = p.inf.points || new Decimal(0);
         const snapIP3 = p.inf.points;
         p.inf.points = new Decimal("1e400");
@@ -452,7 +455,7 @@
         p.ert1.upgrades = [35];
         const epW = sandbox.ADI_eternityGain();
         p.ert1.upgrades = [];
-        if (!epW.sub(epB.times(new Decimal(6).pow(1.5))).abs().div(epB.max(1)).lt(1e-8)) fails.push("ER3.5 应给 EPgain ×(1+DB)^1.5");
+        if (!epW.sub(epB.times(new Decimal(6).pow(2))).abs().div(epB.max(1)).lt(1e-8)) fails.push("ER3.5 应给 EPgain ×(1+DB)^2");
         p.inf.points = snapIP3; p.points = snapAM3; p.e.points = snapEP3; p.a.buyables[32] = snapDbUp;
       }
       // 表2 第2行（AM→DS）四项：都乘在 DSMult 上
@@ -466,10 +469,10 @@
         p.inf.power = new Decimal(1e6); p.e.shards = new Decimal(1e6);
         const dsBase = sandbox.ADI_dsMult();
         const prodA = sandbox.ADI_erA2to7Product();
-        if (!withER2(22, sandbox.ADI_dsMult).sub(dsBase.times(prodA.pow(0.001))).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.2 应给 DSMult ×(A2D–A7D 连乘)^0.001");
+        if (!withER2(22, sandbox.ADI_dsMult).sub(dsBase.times(prodA.pow(0.002))).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.2 应给 DSMult ×(A2D–A7D 连乘)^0.002");
         const prodC = sandbox.ADI_erCtn5Product();
         if (!withER2(32, sandbox.ADI_dsMult).sub(dsBase.times(prodC)).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.3 应给 DSMult ×(Ctn 五资源连乘)");
-        if (!withER2(42, sandbox.ADI_dsMult).sub(dsBase.times(sandbox.ADI_powerMult())).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.4 应给 DSMult × 无限力量效果");
+        if (!withER2(42, sandbox.ADI_dsMult).sub(dsBase.pow(sandbox.ADI_powerMult())).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.4 应给 DSMult ^ 无限力量效果");
         const tsF = sandbox.ADI_tsUpgEffect().pow(sandbox.ADI_tsShardEffPcs());
         if (!withER2(52, sandbox.ADI_dsMult).sub(dsBase.times(tsF)).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.5 应给 DSMult × 时间碎片带来的 Tickspeed");
         p.a.dsMult = snapDS2; p.ert2.upgrades = [];
@@ -512,7 +515,7 @@
         if (p.ic) p.ic.activeChallenge = chSnap[1];
         if (p.cc) p.cc.activeChallenge = chSnap[2];
       }
-      // 1.5 替换：EB1.1 底数 +0.5
+      // 1.5 替换：EB1.1 底数 +0.75
       {
         const snapEB = p.e.buyables[31], snapIP = p.inf.points;
         p.e.buyables[31] = new Decimal(2);
@@ -520,7 +523,7 @@
         p.ert1.upgrades = [];
         const epBase = sandbox.ADI_eternityGain();
         p.ert1.upgrades = [15];
-        if (!sandbox.ADI_eternityGain().gt(epBase)) fails.push("ER1.5 应让 EB1.1 底数 +0.5（EPgain 变大）");
+        if (!sandbox.ADI_eternityGain().gt(epBase)) fails.push("ER1.5 应让 EB1.1 底数 +0.75（EPgain 变大）");
         p.ert1.upgrades = [];
         p.e.buyables[31] = snapEB; p.inf.points = snapIP;
       }

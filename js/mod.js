@@ -39,11 +39,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.77",
+	num: "0.3.78",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.78</h3><br>
+	- 按 Excel 布局页的大规模修改回填 ER 两张表：46 个基础价、33 条效果描述更新（清单页已同步为同一份数据）。<br>
+	- 33 条效果的实际公式同步改动（含 ER2.1.1 从「效果次数 ^3」改为「无限次数获取 ×星系数量」）：core.js/core-a/core-ctn/core-inf/core-eternity/core-ng/core-rep + sim 断言 + 说明页 / 规则文档。<br>
 	<h3>v0.3.77</h3><br>
 	- ER 主页新增 13 组可见预设按钮：常规 / EC1–EC11 / Dlt，每组「保存预设」「读取预设」；手动存/读只按指定 key，不改当前场景。<br>
 	- EC/Dlt 进出改为显式切换预设：进入前存常规、进入后读该场景自己的预设；退出前存自己的预设、退出后读常规。每 tick 同步作兜底。<br>
