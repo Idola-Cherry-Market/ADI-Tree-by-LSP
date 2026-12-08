@@ -27,6 +27,7 @@ function ADI_ui_text_auto() {
 			"Continuum：effPcs = max(已购, 当前反物质反解 pcs)",
 			"　价格与购买仍按整数 pcs；A0D 不受影响",
 			"CC2B / CC3B / CC4B / CC5B：DB 不重置 / TB 不重置 / G 不重置 / 自动 IPB",
+			"永恒里程碑4（永恒次数 7）：自动购买 CD1–CD4 / CtnB1.1–5.1",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -146,6 +147,7 @@ function ADI_ui_text_e() {
 			"重置级别 / 保留级别：7（高于 I=6）；NG2 后显示",
 			"永恒次数（初值 0）：每次 E 重置 +1；保留级别 E(7)",
 			"永恒里程碑：1 次→连续挑战保留级别提升到 E；2 次→挑战保留级别提升到 E；4 次→无限挑战保留级别提升到 E",
+			"　7 次→连续升级保留级别提升到 E + 自动购买 CD / CtnB；15 次→无限升级保留级别提升到 E",
 			"时间碎片：Tickspeed 效果 pcs + 7×(lg(10+碎片))^0.85",
 			"时间维度 TD1–TD8：链式生产 TD8→…→TD1→碎片；价格 = Start×Base^pcs×Scale^((pcs/7)^2) EP（NG2 起 Start/Base 吃 Nerf2.2）",
 			"　TD 倍率 = MultpP^effPcs × EU2.2（指数只算主动购买的有效数，链式产出不进指数；0 个时倍率=1）；产量 = 含链式产出的数量×倍率",

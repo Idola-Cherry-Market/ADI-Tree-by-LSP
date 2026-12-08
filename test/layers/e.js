@@ -34,8 +34,13 @@
     p.e.times = new Decimal(0);
     if (sandbox.ADI_keepLevel("cc") !== 6 || sandbox.ADI_keepLevel("ch") !== 6 || sandbox.ADI_keepLevel("ic") !== 6)
       fails.push("永恒次数 0 时三类挑战保留级别应为 I(6)");
-    if (sandbox.layers.e.milestones[11].done() || sandbox.layers.e.milestones[12].done() || sandbox.layers.e.milestones[13].done())
-      fails.push("永恒次数 0 时三个永恒里程碑都不该达成");
+    if (sandbox.ADI_keepLevel("cu") !== 2 || sandbox.ADI_keepLevel("iu") !== 6)
+      fails.push("永恒次数 0 时 CU/IU 保留级别应为基础 2/6");
+    if (sandbox.ADI_eResetKeep("ctn").length || sandbox.ADI_eResetKeep("inf").length)
+      fails.push("永恒次数 0 时 E 重置不该保留 ctn/inf 的 upgrades");
+    if (sandbox.layers.e.milestones[11].done() || sandbox.layers.e.milestones[12].done() ||
+        sandbox.layers.e.milestones[13].done() || sandbox.layers.e.milestones[14].done() || sandbox.layers.e.milestones[15].done())
+      fails.push("永恒次数 0 时五个永恒里程碑都不该达成");
     for (const id of ["cc", "ch", "ic"]) {
       if (sandbox.ADI_eResetLayers().indexOf(id) < 0) fails.push("E 重置默认应清 " + id);
     }
@@ -54,6 +59,15 @@
     for (const id of ["cc", "ch", "ic"]) {
       if (sandbox.ADI_eResetLayers().indexOf(id) >= 0) fails.push("三个里程碑都达成后 E 重置不该清 " + id);
     }
+    p.e.times = new Decimal(7);
+    if (sandbox.ADI_keepLevel("cu") !== 7 || !sandbox.layers.e.milestones[14].done() ||
+        sandbox.ADI_eResetKeep("ctn").indexOf("upgrades") < 0)
+      fails.push("永恒里程碑4：CU 保留级别应提到 E(7) 且 E 重置保留连续升级");
+    if (sandbox.ADI_keepLevel("iu") !== 6) fails.push("永恒里程碑4 不该影响 IU 保留级别");
+    p.e.times = new Decimal(15);
+    if (sandbox.ADI_keepLevel("iu") !== 7 || !sandbox.layers.e.milestones[15].done() ||
+        sandbox.ADI_eResetKeep("inf").indexOf("upgrades") < 0)
+      fails.push("永恒里程碑5：IU 保留级别应提到 E(7) 且 E 重置保留无限升级");
     p.e.times = emSnapTimes;
   }
   // EP gain：IP=1e300 → 9^1=9；IP=1e600 → 9^2=81

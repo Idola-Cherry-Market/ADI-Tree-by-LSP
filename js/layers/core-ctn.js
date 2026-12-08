@@ -61,8 +61,11 @@ function ADI_resetCtnContent(resetLevel) {
 	if (!player.ctn) return
 	if (ADI_isResetBy("ctn", resetLevel)) {
 		// 连续次数的保留级别 = Ctn(2)：Ctn 自己重置时由 onPrestige 写回 old+gain（累加），DB 及以上重置清回初值 1
-		const keepTimes = !ADI_isResetBy("ctnTimes", resetLevel)
-		layerDataReset("ctn", keepTimes ? ["times"] : [])
+		const keep = []
+		if (!ADI_isResetBy("ctnTimes", resetLevel)) keep.push("times")
+		// 永恒里程碑4：CU 保留级别提到 E(7) 后，DB/TB/G/I 及以下重置都不清连续升级
+		if (!ADI_isResetBy("cu", resetLevel)) keep.push("upgrades")
+		layerDataReset("ctn", keep)
 		updateBuyableTemp("ctn")
 	}
 	// CC 与三类挑战同为保留级别 I：Ctn/DB/TB/G/I 都不清，只有 E 与 NG 清（YG 2026-12-03）
@@ -195,7 +198,8 @@ function ADI_buyCd(i) {
 
 // 一键买满：循环数学自己写（buyBuyable / buyMaxBuyable 不扣费，坑表 #5）
 // 循环内不刷 tmp：价格/余额都走 player 与 pcs，不读 tmp；买完统一刷一次（同 AD 的批量购买）。
-function ADI_buyMaxCd(i) {
+// refresh=false 给自动化用：同层多个 buyable 买完后由 ADI_autoTick 统一刷一次。
+function ADI_buyMaxCd(i, refresh) {
 	const id = ADI_cdBuyableId(i)
 	let n = 0
 	while (n < ADI_CTN_BUYMAX_LIMIT && ADI_canBuyCd(i)) {
@@ -203,7 +207,21 @@ function ADI_buyMaxCd(i) {
 		setBuyableAmount("ctn", id, ADI_pcs("ctn", id).add(1))
 		n++
 	}
-	if (n > 0) updateBuyableTemp("ctn")
+	if (n > 0 && refresh !== false) updateBuyableTemp("ctn")
+	return n > 0
+}
+
+// CtnB1.1–5.1 一键买满（永恒里程碑4「自动购买 CD 和 CtnB」用）：各买各的资源，不刷 tmp。
+function ADI_buyMaxCtnB(i, refresh) {
+	const id = ADI_cBuyId(i)
+	let n = 0
+	while (n < ADI_CTN_BUYMAX_LIMIT && ADI_cGroupBal(i).gte(ADI_cbCost(i))) {
+		ADI_cGroupSpend(i, ADI_cbCost(i))
+		setBuyableAmount("ctn", id, ADI_pcs("ctn", id).add(1))
+		n++
+	}
+	if (n > 0 && refresh !== false) updateBuyableTemp("ctn")
+	return n > 0
 }
 
 // 5 个 CBuyable（buyable 21..25）+ 10 个 CU（upgrade 11..20）。

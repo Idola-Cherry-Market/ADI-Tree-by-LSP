@@ -83,7 +83,7 @@ addLayer("stat", {
 // QoL / Quality of Life / 自动化（层 id 与函数仍为 auto）
 // QoL 开关：普通挑战用挑战 id，IC 用独立 id（61 / 62–83），引擎按 3 列排版
 const ADI_AUTO_CLICKABLES = {}
-for (let n = 1; n <= 19; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
+for (let n = 1; n <= 21; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 for (let n = 101; n <= 108; n++) ADI_AUTO_CLICKABLES[ADI_autoClickId(n)] = ADI_autoClickable(n)
 
 // Continuum 开关（id 200，不占挑战 id）：按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数
@@ -138,7 +138,7 @@ addLayer("auto", {
 				["row", [["clickable", 51], ["clickable", 62], ["clickable", 63], ["clickable", 71], ["clickable", 72]]],
 				["row", [["clickable", 73], ["clickable", 81], ["clickable", 82], ["clickable", 83]]],
 				["row", [["clickable", 203], ["clickable", 204], ["clickable", 205], ["clickable", 201]]],
-			["row", [["clickable", 202]]],
+				["row", [["clickable", 202], ["clickable", 206], ["clickable", 207]]],
 			],
 		},
 		"说明": {

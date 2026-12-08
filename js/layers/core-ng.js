@@ -164,6 +164,8 @@ const ADI_RESET_LEVELS = {
 	infPower: "g", idAmt: "g",
 	// 复制品数量/计时保留级别 = G(5)，IC8B 后提升到 I(6)；升级等级(repBuyables)始终 I(6) 保留
 	rep: "g", repBuyables: "i",
+	// 连续升级 CU / 无限升级 IU：基础保留级别 = 所属层，永恒里程碑 4/5 提到 E(7)
+	cu: "ctn", iu: "i",
 	// 侧栏四层：链外（99），任何层级重置都碰不到；NG 点只有 NG 自己改
 	ng: "off", pu: "off", auto: "off", stat: "off",
 	// 三类挑战：保留级别 = I
@@ -195,6 +197,9 @@ const ADI_KEEP_BOOSTS = [
 	{ who: "cc", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(1) },
 	{ who: "ch", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(2) },
 	{ who: "ic", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(4) },
+	// 永恒里程碑 4/5（YG 2026-12-08）：连续升级 / 无限升级的保留级别提升到 E(7)
+	{ who: "cu", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(7) },
+	{ who: "iu", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(15) },
 ]
 
 // 当前保留级别（数字）= 初始值 + 动态提升里的最高值

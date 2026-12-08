@@ -23,6 +23,8 @@ const ADI_AUTO_INFO = {
 	17: { name: "DB 不重置",     desc: "DB 不再重置任何东西（CC2 奖励）" },
 	18: { name: "TB 不重置",     desc: "TB 不再重置任何东西（CC3 奖励）" },
 	19: { name: "G 不重置",      desc: "G 不再重置任何东西（CC4 奖励）" },
+	20: { name: "自动 CD",       desc: "可买时自动买满 CD1–CD4（永恒里程碑4 奖励）" },
+	21: { name: "自动 CtnB",     desc: "可买时自动买满 CtnB1.1–5.1（永恒里程碑4 奖励）" },
 	101: { name: "自动 I1D", desc: "花 IP 买满 I1D" },
 	102: { name: "自动 I2D", desc: "花 IP 买满 I2D" },
 	103: { name: "自动 I3D", desc: "花 IP 买满 I3D" },
@@ -32,7 +34,7 @@ const ADI_AUTO_INFO = {
 	107: { name: "自动 I7D", desc: "花 IP 买满 I7D" },
 	108: { name: "自动 I8D", desc: "花 IP 买满 I8D" },
 }
-const ADI_AUTO_IDS = { 9: "ts", 10: "db", 11: "g", 12: "tb", 13: "ip", 14: "ds", 15: "ipb", 16: "repu", 17: "dbNoReset", 18: "tbNoReset", 19: "gNoReset" }
+const ADI_AUTO_IDS = { 9: "ts", 10: "db", 11: "g", 12: "tb", 13: "ip", 14: "ds", 15: "ipb", 16: "repu", 17: "dbNoReset", 18: "tbNoReset", 19: "gNoReset", 20: "cd", 21: "ctnb" }
 const ADI_AUTO_CLICK_IDS = [0, 62, 63, 71, 72, 73, 81, 82, 83]   // 101–108 的 clickable id
 
 // 挑战序号 → 自动化 key
@@ -50,6 +52,7 @@ function ADI_autoDone(n) {
 	if (n === 17) return ADI_ccDone(2)
 	if (n === 18) return ADI_ccDone(3)
 	if (n === 19) return ADI_ccDone(4)
+	if (n === 20 || n === 21) return typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(7)
 	if (n >= 101 && n <= 108) return ADI_icDone(n - 100)
 	return ADI_chDone(n)
 }
@@ -62,6 +65,8 @@ function ADI_autoClickId(n) {
 	if (n === 17) return 203
 	if (n === 18) return 204
 	if (n === 19) return 205
+	if (n === 20) return 206
+	if (n === 21) return 207
 	if (n >= 101 && n <= 108) return ADI_AUTO_CLICK_IDS[n - 100]
 	return ADI_chId(n)
 }
@@ -113,7 +118,7 @@ function ADI_toggleAuto(n) {
 // 自动化开关：id 用对应挑战 id，让引擎按 3 列排版（11–13 / 21–23 / 31–33 / 41–43 / 51）
 function ADI_autoClickable(n) {
 	const info = ADI_AUTO_INFO[n]
-	const src = n === 14 ? "IC2" : (n >= 17 && n <= 19 ? "CC" + (n - 15) : (n === 15 || n === 16 ? "CC5" : (n >= 101 ? "IC" + (n - 100) : "c" + n)))
+	const src = n === 14 ? "IC2" : (n === 20 || n === 21 ? "永恒里程碑4" : (n >= 17 && n <= 19 ? "CC" + (n - 15) : (n === 15 || n === 16 ? "CC5" : (n >= 101 ? "IC" + (n - 100) : "c" + n))))
 	return {
 		title: info.name,
 		unlocked() { return ADI_autoOwned(n) },
@@ -184,6 +189,20 @@ function ADI_autoTick(diff) {
 		}
 	}
 	if (infBought) updateBuyableTemp("inf")
+
+	// 永恒里程碑4：自动买满 CD1–CD4 与 CtnB1.1–5.1（单次购买不刷 tmp，末尾统一刷一次）
+	let ctnBought = false
+	if (ADI_autoActive(20)) {
+		for (let i = 1; i <= ADI_CD_COUNT; i++) {
+			if (ADI_buyMaxCd(i, false)) ctnBought = true
+		}
+	}
+	if (ADI_autoActive(21)) {
+		for (let i = 1; i <= 5; i++) {
+			if (ADI_buyMaxCtnB(i, false)) ctnBought = true
+		}
+	}
+	if (ctnBought) updateBuyableTemp("ctn")
 
 	// CC5B：自动买满复制品两个升级（同样单次不刷，末尾刷一次 rep 层）
 	if (ADI_autoActive(16)) {

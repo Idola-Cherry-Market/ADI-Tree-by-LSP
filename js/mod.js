@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.65",
+	num: "0.3.66",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.66</h3><br>
+	新增永恒里程碑4/5：永恒次数 7 → 连续升级 CU 保留级别提到 E，并解锁 QoL 自动购买 CD1–CD4 / CtnB1.1–5.1（开关 206/207）；永恒次数 15 → 无限升级 IU 保留级别提到 E。E 重置内部按保留级别保留 ctn/inf 的 upgrades，DB/TB/G/I 重置也保留 CU。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.65</h3><br>
 	新增三条永恒里程碑（E 主页）：永恒次数 1 → 连续挑战 CC 保留级别提升到 E；2 → 挑战 C 保留级别提升到 E；4 → 无限挑战 IC 保留级别提升到 E。经 ADI_KEEP_BOOSTS 实时判定，E 重置同级不再清对应挑战；NG 清次数后自动回退。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.64</h3><br>

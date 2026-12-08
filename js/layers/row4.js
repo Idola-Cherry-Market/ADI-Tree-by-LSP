@@ -92,6 +92,16 @@ addLayer("e", {
 			effectDescription: "无限挑战的保留级别提升到 E（永恒重置不清 IC 挑战）",
 			done() { return ADI_eternityTimes().gte(4) },
 		},
+		14: {
+			requirementDescription: "永恒次数达到 7",
+			effectDescription: "连续升级的保留级别提升到 E；自动购买 CD 和 CtnB",
+			done() { return ADI_eternityTimes().gte(7) },
+		},
+		15: {
+			requirementDescription: "永恒次数达到 15",
+			effectDescription: "无限升级的保留级别提升到 E",
+			done() { return ADI_eternityTimes().gte(15) },
+		},
 	},
 
 	upgrades: ADI_eUpgrades(),

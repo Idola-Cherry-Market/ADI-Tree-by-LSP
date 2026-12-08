@@ -272,12 +272,21 @@ function ADI_eResetLayers() {
 	return out
 }
 
+// E 级重置时同层内部要保留的字段：永恒里程碑 4/5 把 CU/IU 保留级别提到 E(7)，
+// 于是 E 重置虽然清 ctn/inf 层，却保留它们的 upgrades（其余字段照常清）。
+function ADI_eResetKeep(id) {
+	const keep = []
+	if (id === "ctn" && !ADI_isResetBy("cu", ADI_E_RESET_LEVEL)) keep.push("upgrades")
+	if (id === "inf" && !ADI_isResetBy("iu", ADI_E_RESET_LEVEL)) keep.push("upgrades")
+	return keep
+}
+
 // E 级重置内容（永恒重置 / EC、Dlt 挑战进出 / ER 重置预设共用）：
 // 清 I 及以下全部层，清锁存标记与时间碎片；不含 EP 入账、永恒次数、DP 结算与 ER 预设恢复。
 function ADI_eResetContent() {
 	const ids = ADI_eResetLayers()
 	for (let i = 0; i < ids.length; i++) {
-		layerDataReset(ids[i])
+		layerDataReset(ids[i], ADI_eResetKeep(ids[i]))
 		if (player[ids[i]] && player[ids[i]].activeChallenge !== undefined) {
 			player[ids[i]].activeChallenge = null
 		}

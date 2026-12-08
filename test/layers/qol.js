@@ -36,6 +36,32 @@
   sandbox.ADI_autoTick(0.05);
   if (!p.a.buyables[32].eq(1)) fails.push("只剩 DB 可用时应买 DB");
 
+  // 永恒里程碑4（永恒次数 7）：解锁自动 CD / CtnB，并在 tick 里买满
+  {
+    var emQolSnapTimes = p.e.times;
+    p.e.times = new Decimal(0);
+    if (sandbox.ADI_autoOwned(20) || sandbox.ADI_autoOwned(21)) fails.push("永恒次数 0 不该解锁自动 CD / CtnB");
+    p.e.times = new Decimal(7);
+    if (!sandbox.ADI_autoOwned(20) || !sandbox.ADI_autoOwned(21)) fails.push("永恒次数 7 应解锁自动 CD / CtnB");
+    if (sandbox.ADI_autoClickId(20) !== 206 || sandbox.ADI_autoClickId(21) !== 207)
+      fails.push("自动 CD / CtnB 开关 id 应为 206/207");
+    var snapOwned = Object.assign({}, p.auto.owned), snapEnabled = Object.assign({}, p.auto.enabled);
+    var snapCtnPoints = p.ctn.points, snapCtnRes = [], snapCtnBuy = [];
+    for (var qi = 1; qi <= 4; qi++) { snapCtnRes.push(p.ctn["res" + qi]); snapCtnBuy.push(p.ctn.buyables[10 + qi]); }
+    var snapCtnB = p.ctn.buyables[21];
+    p.auto.owned = { cd: 1, ctnb: 1 }; p.auto.enabled = { cd: 1, ctnb: 1 };
+    p.ctn.points = new Decimal("1e12");
+    for (var qi = 1; qi <= 4; qi++) { p.ctn["res" + qi] = new Decimal("1e12"); p.ctn.buyables[10 + qi] = new Decimal(0); }
+    p.ctn.buyables[21] = new Decimal(0);
+    p.a.autoTimer = 0;
+    sandbox.ADI_autoTick(0.05);
+    if (p.ctn.buyables[11].lte(0) || p.ctn.buyables[21].lte(0)) fails.push("自动 CD / CtnB 应在 tick 内买满");
+    p.auto.owned = snapOwned; p.auto.enabled = snapEnabled; p.e.times = emQolSnapTimes;
+    p.ctn.points = snapCtnPoints;
+    for (var qi = 1; qi <= 4; qi++) { p.ctn["res" + qi] = snapCtnRes[qi - 1]; p.ctn.buyables[10 + qi] = snapCtnBuy[qi - 1]; }
+    p.ctn.buyables[21] = snapCtnB;
+  }
+
   // 免费购买：反物质 > 1.79e308 后 AD / Tkspd 不扣费（等于门槛仍照常扣）
   p.adiAmFree = false; p.adiIdFree = false;
   p.a.buyables[11] = new Decimal(0);
