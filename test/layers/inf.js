@@ -394,6 +394,11 @@
   if (!sandbox.ADI_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 2×log10(3)，实为 " + sandbox.ADI_iu21Effect().toString());
   if (!sandbox.ADI_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADI_iu22Effect().toString());
   if (!sandbox.ADI_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
+  // 回归：IP=0（无限/永恒重置后）时 IU2.3 必须中性 1，否则 0^0.1 会把 8 个 AD 倍率全乘成 0
+  var iu23IpSnap = p.inf.points;
+  p.inf.points = new Decimal(0);
+  if (!sandbox.ADI_iu23Effect().eq(1)) fails.push("IU2.3 在 IP=0 时应为中性 1（实为 " + sandbox.ADI_iu23Effect().toString() + "）");
+  p.inf.points = iu23IpSnap;
   var iu31E = new Decimal(8).times(sandbox.ADI_effPcs("a", 33));   // 8 × 星系有效数量
   if (!sandbox.ADI_iu31Effect().sub(iu31E).abs().lt(1e-9)) fails.push("IU3.1 效果应为 8×星系有效数量，实为 " + sandbox.ADI_iu31Effect().toString());
   var iu32E = new Decimal(0.4).times(new Decimal(10010).log10().pow(0.4));   // IP=1e4 → log10(10+1e4)=log10(10010) → 0.4×^0.4

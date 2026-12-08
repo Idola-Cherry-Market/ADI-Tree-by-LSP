@@ -539,9 +539,12 @@ function ADI_iu22Effect() {
 }
 
 // IU2.3 效果（乘进 ADMult）= IP^0.1 × (log10(100 + IP))^2
+// IP=0 时 0^0.1=0 会把所有 AD / A0D 倍率乘成 0（永恒/无限重置后 IP 归零即死锁），
+// 故按「乘数中性值」口径取 1：有 IP 才按公式加成。
 function ADI_iu23Effect() {
 	if (!ADI_iuOn(ADI_IU23_ID)) return new Decimal(1)
 	const ip = ADI_infPoints()
+	if (ip.lte(0)) return new Decimal(1)
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const base = new Decimal(100).add(ip)

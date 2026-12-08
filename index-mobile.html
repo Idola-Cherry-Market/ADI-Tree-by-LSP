@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.68",
+	num: "0.3.69",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.69</h3><br>
+	修复「所有 AD 倍率变 0」死锁：IU2.3 已购买但 IP=0 时，原式 IP^0.1 把 8 个 AD 与 A0D 倍率全乘成 0；按乘数中性值口径，IP=0 时 IU2.3 返回 1（有 IP 仍按原式加成）。sim 加 IP=0 回归断言。<br>
 	<h3>v0.3.68</h3><br>
 	CC2/3/4「DB/TB/G 不重置」开启后购买也不扣 A8D（仍需买得起）；无限里程碑2（IP>1e1000 免费）扩展到全部 IPB1.1–1.4 与 RepU1–2。修复 AM 极高时掉帧：根因是「不重置」开启后自动 DB/TB/G 每 0.05s 各跑满 1000 次购买上限，改为每轮最多各买 1 次。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.67</h3><br>
@@ -9163,9 +9165,12 @@ function ADI_iu22Effect() {
 }
 
 // IU2.3 效果（乘进 ADMult）= IP^0.1 × (log10(100 + IP))^2
+// IP=0 时 0^0.1=0 会把所有 AD / A0D 倍率乘成 0（永恒/无限重置后 IP 归零即死锁），
+// 故按「乘数中性值」口径取 1：有 IP 才按公式加成。
 function ADI_iu23Effect() {
 	if (!ADI_iuOn(ADI_IU23_ID)) return new Decimal(1)
 	const ip = ADI_infPoints()
+	if (ip.lte(0)) return new Decimal(1)
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const base = new Decimal(100).add(ip)
