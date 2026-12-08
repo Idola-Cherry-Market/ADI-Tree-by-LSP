@@ -311,7 +311,7 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^(costPcs^1.25)", "125^(costPcs^1.25)", "1e4^costPcs × 64^((costPcs/1.25)^1.5)", "125^costPcs × 36^(costPcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)^0.75 / 50，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1 CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3（1EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）", "复制间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 3^((lg(Rep)÷600)^1.25) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
+  for (const s of ["100^(costPcs^1.25)", "125^(costPcs^1.25)", "1e4^costPcs × 64^((costPcs/1.25)^1.5)", "125^costPcs × 36^(costPcs^1.5)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)^0.75 / 50，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1 CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3（1EP）；EU1.2 EPgain×(1+0.5×永恒次数)^3（8EP）", "复制间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 3^((lg(Rep)÷600)^1.25) × 0.9^effpcs", "IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   for (const s of [
@@ -359,6 +359,16 @@ if (gameLayers.length === 0) {
   }
   if (row4Src.indexOf("EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308") < 0) {
     bad.push("E 页 EP gain 文本应含 EU1.2 × EB1.1");
+  }
+  // 描述/按钮文本须与代码公式同步：EU1.2 与 CtnB2.1/3.1 曾因改公式漏改文本
+  {
+    const eSrc = read("js/layers/core-eternity.js"), ctnSrc = read("js/layers/core-ctn.js");
+    if (eSrc.indexOf('desc: "EP gain ×(1+0.5×永恒次数)^3"') < 0 ||
+        eSrc.indexOf("ADI_eternityTimes().times(0.5).add(1).pow(3)") < 0)
+      bad.push("EU1.2 描述/公式应为 (1+0.5×永恒次数)^3");
+    if (ctnSrc.indexOf('2: "ADMult ×(log10(20+AM)^0.5 ×lg(20+Continum))^effPcs"') < 0 ||
+        ctnSrc.indexOf('3: "TsMultpP +0.008×effPcs×(log(Square))^0.5"') < 0)
+      bad.push("CtnB2.1/3.1 按钮描述应与当前公式一致");
   }
 
   // 树分支动态化：NG1 时 AM 直连 I；NG2 达成后走 AM→Ctn→I（a.branches 须为函数）

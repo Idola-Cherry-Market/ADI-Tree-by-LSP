@@ -67,7 +67,7 @@
     if (!sandbox.ADI_infIPGain().sub(ipNoEu11.times(eu11Want)).abs().div(ipNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 IP gain");
     if (!sandbox.ADI_ctnGain().sub(cpNoEu11.times(eu11Want)).abs().div(cpNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 CP gain");
     if (!sandbox.ADI_cdMult(1).sub(cdNoEu11.times(eu11Want)).abs().div(cdNoEu11.times(eu11Want)).lt(1e-9)) fails.push("EU1.1 也应乘进 CD 倍率");
-    if (!sandbox.ADI_euEffect(12).eq(9)) fails.push("EU1.2 应 ×(1+永恒次数)^2=9");
+    if (!sandbox.ADI_euEffect(12).sub(8).abs().lt(1e-9)) fails.push("EU1.2 应 ×(1+0.5×永恒次数)^3 = (1+0.5×2)^3 = 8，实为 " + sandbox.ADI_euEffect(12).toString());
     // EU1.3：按当前 IP 反解 A8D 原价格购买数 ×3，作为 A8D effPcs 加值（不再用 IP 直接买 A8D）
     {
       const ipSnap = p.inf.points, upsSnap = p.e.upgrades.slice();

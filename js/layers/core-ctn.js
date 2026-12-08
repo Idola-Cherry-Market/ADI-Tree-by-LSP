@@ -329,8 +329,8 @@ function ADI_cbCost(i) {
 // CBuyable 按钮上简略显示的效果（YG 2026-12-02：在按钮上显示效果）
 const ADI_CB_SHORT_DESC = {
 	1: "所有CD MultpP +0.25×等级^0.5",
-	2: "ADMult ×lg(20+Continum)^等级",
-	3: "Tickspeed MultpP +0.008×等级",
+	2: "ADMult ×(log10(20+AM)^0.5 ×lg(20+Continum))^effPcs",
+	3: "TsMultpP +0.008×effPcs×(log(Square))^0.5",
 	4: "所有CD倍率 ×[lg(100+CP)×∏lg(100+res)]^(0.5×等级)",
 	5: "IP gain ×circle^(0.25×等级^0.5)",
 }

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.71）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.72）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -132,7 +132,7 @@
 - **树链**：`…→I→E`（`inf.branches` 加 `"e"`）；E 在 `displayRow 3`/position 0，是层级链顶；`e.branches=["er","ec","dlt"]`（纯视觉）。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
 - **E 右侧三层**：`displayRow 3` 的 position 1/2/3 依次 `er`(ER)/`ec`(EC)/`dlt`(Dlt)，均 `type:"none"`、NG2 显示；ER 已实装 6×6 研究表与 4 种 ET 购买项，EC 已实装 11 张挑战卡（内容见 §7），Dlt 已实装挑战式开关与指数削弱（见 §7.2）。
 - **资源**：EP `player.e.points`；时间碎片 TS `player.e.shards`；永恒定理 ET `player.er.points`（ER 主页 4 种购买项获得）。
-- **EP gain** = `9^(lg(IP)/300) × EU1.2(1+永恒次数)^2 × EB1.1(3^(effPcs^0.9))`；门槛 `IP≥1e308`。实现在 `core-eternity.js`/`row4.js`。
+- **EP gain** = `9^(lg(IP)/300) × EU1.2(1+0.5×永恒次数)^3 × EB1.1(3^(effPcs^0.9))`；门槛 `IP≥1e308`。实现在 `core-eternity.js`/`row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
 - **永恒里程碑**（e 层 `milestones` 11–15，YG 2026-12-08）：按当前永恒次数实时判定（NG 清次数后自动回退），经 `ADI_KEEP_BOOSTS` 改变动态保留级别；里程碑4 另解锁 QoL 自动 CD / CtnB：
   | 里程碑 | 要求 | 内容 |
@@ -276,7 +276,7 @@
   - **加载时 ET 不足**（YG 2026-12-07）：`ADI_erPresetApply()` 不再直接恢复清单+花费，而是清空当前 ER 后按**节点标价（不含递增项，`ADI_erNodeBase`）从便宜到贵**依次购买；实际扣费仍用 `ADI_erNodeCost()`（标价+随已购数增长的递增项），ET 不够的跳过。因此恢复后 `spent` 可能 ≠ 预设记录的 `spent`（递增项随当前已购数变化）。
   - **E 重置不清 ER**（YG 2026-12-07）：`ADI_onEternityPrestige()` 在重置链后把 ER 恢复到 **none 基础预设**（走 `ADI_erPresetApply()`），并设 `skipPresetSaveOnce` 防止下一 tick 把恢复的 none ER 误写进当前场景预设；其他场景预设不变。时间碎片 `player.e.shards` 在 E 级重置内容 `ADI_eResetContent()` 里清零，永恒 / EC / Dlt / 本按钮都清。
   - **重置按钮**（ER 主页 clickable id=11，「重置永恒研究」）：`ADI_erResetPreset()` 清空当前场景 ER + ET 花费（`player.er.points=0`，即返还 ET）、清空该场景预设，并执行一次 **E 级重置链**（`ADI_ecReset()` → `ADI_eResetContent()`：清 I 及以下 a/ctn/cc/inf/rep/ic/ch 与时间碎片；永恒里程碑达标后 `cc/ch/ic` 按 E 级保留），但**不给 EP、不涨永恒次数、不结算 Dlt DP、不恢复 ER 预设**；其他场景预设不受影响。
-- **永恒升级 EU**（E 主页，单位 EP）：EU1.1 `CD/ID/CP/IP 倍率 ×lg(50+当前EP)^3`（1）；EU1.2 `EPgain×(1+永恒次数)^2`（8）；EU1.3 `A8D effPcs += 3×按当前 IP 用原 A8D 价格公式反解的购买数`（1e14）；EU2.1 `永恒次数获取×lg(100+无限次数)`（32768）；EU2.2 `TD倍率×游玩时间(h)×永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
+- **永恒升级 EU**（E 主页，单位 EP）：EU1.1 `CD/ID/CP/IP 倍率 ×lg(50+当前EP)^3`（1）；EU1.2 `EPgain×(1+0.5×永恒次数)^3`（8）；EU1.3 `A8D effPcs += 3×按当前 IP 用原 A8D 价格公式反解的购买数`（1e14）；EU2.1 `永恒次数获取×lg(100+无限次数)`（32768）；EU2.2 `TD倍率×游玩时间(h)×永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
 - **永恒购买项 EB**（E 主页花 EP，效果用 effPcs、价格用 costPcs）：EB1.1 `EPgain×3^(effPcs^0.9)`，价格 `32^costPcs`；EB1.2 `IPB1.3底数+0.05×effPcs^0.5`，价格 `10^(costPcs²)`；EB1.3 `Time Shards 效果系数×(1+0.05×effPcs)`，价格 `10^(3×costPcs+2^(costPcs/10))`。
 
 ## 4. 无限 `inf`

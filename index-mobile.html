@@ -4769,11 +4769,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.71",
+	num: "0.3.72",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.72</h3><br>
+	- EU1.2 效果改为 EP gain ×(1 + 0.5×永恒次数)^3（原 (1+永恒次数)^2）。<br>
+	- 文本自检：CtnB2.1 / CtnB3.1 按钮描述此前漏跟公式（仍写旧 AM/Continum/Square 口径），已改为与代码一致；harness 新增 EU1.2 与 CtnB2.1/3.1 描述的静态防回归断言。<br>
+	- 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.71</h3><br>
 	- PU1.2 效果从「Tickspeed MultpP +0.01×PU数量」改为「星系第二效果底数 +0.003×PU数量」（接进 Geffect2 底数）。<br>
 	- PU2.1 星系 effPcs 加值改为 log10(Replicanti)^0.75 / 50（原 ^0.5 / 16）。<br>
@@ -8326,8 +8330,8 @@ function ADI_cbCost(i) {
 // CBuyable 按钮上简略显示的效果（YG 2026-12-02：在按钮上显示效果）
 const ADI_CB_SHORT_DESC = {
 	1: "所有CD MultpP +0.25×等级^0.5",
-	2: "ADMult ×lg(20+Continum)^等级",
-	3: "Tickspeed MultpP +0.008×等级",
+	2: "ADMult ×(log10(20+AM)^0.5 ×lg(20+Continum))^effPcs",
+	3: "TsMultpP +0.008×effPcs×(log(Square))^0.5",
 	4: "所有CD倍率 ×[lg(100+CP)×∏lg(100+res)]^(0.5×等级)",
 	5: "IP gain ×circle^(0.25×等级^0.5)",
 }
@@ -9639,8 +9643,8 @@ const ADI_EU_DEFS = [
 	},
 	{
 		id: 12, title: "EU1.2", cost: new Decimal(8), neutral: new Decimal(1),
-		desc: "EP gain ×(1+永恒次数)^2",
-		effect: function () { return ADI_eternityTimes().add(1).pow(2) },
+		desc: "EP gain ×(1+0.5×永恒次数)^3",
+		effect: function () { return ADI_eternityTimes().times(0.5).add(1).pow(3) },
 	},
 	{
 		id: 13, title: "EU1.3", cost: new Decimal("1e14"), neutral: false,
@@ -10004,7 +10008,7 @@ function ADI_ui_text_e() {
 			"　TD 倍率 = MultpP^effPcs × EU2.2（指数只算主动购买的有效数，链式产出不进指数；0 个时倍率=1）；产量 = 含链式产出的数量×倍率",
 			"　T1D 10/5/2/M3　T2D 32/16/5/M4　T3D 500/125/20/M5　T4D 1e4/2.7e3/128/M6",
 			"　T5D 1e7/1e4/1000/M7　T6D 1e12/1e10/1e5/M8　T7D 1e25/1e15/1e7/M9　T8D 1e50/1e20/1e10/M10",
-			"EU1.1 CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3（1EP）；EU1.2 EPgain×(1+永恒次数)^2（8EP）",
+			"EU1.1 CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3（1EP）；EU1.2 EPgain×(1+0.5×永恒次数)^3（8EP）",
 			"EU1.3 A8D effPcs +=3×按当前IP反解的原价格购买数（1e14EP）；EU2.1 次数获取×lg(100+无限次数)（32768EP）",
 			"EU2.2 TD倍率×游玩时间(h)×永恒次数（1e8EP）；EU2.3 Inf Buyable pcs+(lg(100+EP))^0.75（1e25EP）",
 			"EBuyable1.1 EPgain×3^(effPcs^0.9)，花EP 32^costPcs",

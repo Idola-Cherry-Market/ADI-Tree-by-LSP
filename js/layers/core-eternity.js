@@ -197,8 +197,8 @@ const ADI_EU_DEFS = [
 	},
 	{
 		id: 12, title: "EU1.2", cost: new Decimal(8), neutral: new Decimal(1),
-		desc: "EP gain ×(1+永恒次数)^2",
-		effect: function () { return ADI_eternityTimes().add(1).pow(2) },
+		desc: "EP gain ×(1+0.5×永恒次数)^3",
+		effect: function () { return ADI_eternityTimes().times(0.5).add(1).pow(3) },
 	},
 	{
 		id: 13, title: "EU1.3", cost: new Decimal("1e14"), neutral: false,
