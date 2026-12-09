@@ -45,7 +45,7 @@ function ADI_repCost(id, rawPcs) {
 	return v
 }
 
-// 复制速度（相对倍率）：所有速度效果直接作用于速度；指数效果（ER2.46 / EC10C）直接对速度取幂。
+// 复制速度（相对倍率）：所有速度效果直接作用于速度；ER2.46 乘 49^力量指数，EC10C 再对速度 ^0.75。
 // 升级 11 从「复制间隔升级」改为「复制速度升级」：每 effPcs ×(10/9)（等价于原间隔 ×0.9^effPcs）。
 function ADI_repSpeed() {
 	// —— 第一步：加减 ——
@@ -56,9 +56,9 @@ function ADI_repSpeed() {
 	if (ADI_icDone(6)) v = v.times(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25
 	if (ADI_erHas(2, 16)) v = v.times(28)   // ER2.6（直接→Rep）：复制速度 ×28
 	if (ADI_erHas(2, 26)) v = v.times(ADI_tsEffPcs().pow(1.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^1.75
+	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制速度 ×49^(Inf PWR 指数)
 
-	// —— 第三步：乘方 —— 指数效果直接影响速度（YG 2026-12-09）
-	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerExp().times(0.4))   // ER2.46（Inf→Rep）：复制速度 ^(0.4×Inf PWR 指数)
+	// —— 第三步：乘方 ——
 	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制速度 ^0.75
 
 	return v
@@ -82,7 +82,7 @@ function ADI_repPower() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
 	if (ADI_erHas(1, 61)) v = v.times(3).pow(3)   // ER6.1（Rep→直接）：复制能力 ×3 后 ^3
-	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerExp().times(0.4))   // ER2.46（Inf→Rep）：复制能力 ^(0.4×Inf PWR 的指数)
+	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×49^(Inf PWR 的指数)
 	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制能力 ^0.75
 	return v
 }

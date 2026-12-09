@@ -345,7 +345,7 @@ const ADI_ER2_COL5 = {
 const ADI_ER2_COL6 = {
 	26: { base: 21,  desc: "复制速度 ×Tickspeed有效数量^1.75" },
 	36: { base: 30,  desc: "RepU价格/(Ctn5种资源乘积)^2" },
-	46: { base: 49,  desc: "复制能力和复制速度 ^(0.4*Inf PWR 的指数)" },
+	46: { base: 49,  desc: "复制能力和复制速度 *49^(Inf PWR 的指数)" },
 	56: { base: 69, desc: "RepU 价格 ÷ EP^25" },
 }
 // 表2 第2~5行第1列（YG 2026-12-05）

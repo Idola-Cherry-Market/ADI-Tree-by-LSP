@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.90",
+	num: "0.3.91",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.91</h3><br>
+	- ER2.46（表2 4.6）由「复制能力和复制速度 ^(0.4×力量指数)」改为「×49^(力量指数)」：\`ADI_repSpeed()\` 与 \`ADI_repPower()\` 都改为乘 \`49^ADI_powerExp()\`，节点描述、说明页、规则文档、sim 断言同步。<br>
 	<h3>v0.3.90</h3><br>
 	- PU2.1 星系 effPcs 加值由 \`log10(Rep)^0.75/50\` 改为 \`log10(Rep)^0.5/10\`。<br>
 	- 复制间隔升级改为复制速度升级：新增 \`ADI_repSpeed()\`，所有速度效果直接乘进速度；ER2.46 的 \`^(0.4×力量指数)\` 与 EC10C 的 \`^0.75\` 直接作用于速度（不再对间隔取倒数幂）；间隔 = 基础间隔 ÷ 复制速度。按钮 / 说明页 / 规则文档 / sim 断言同步。<br>
@@ -9583,7 +9585,7 @@ function ADI_repCost(id, rawPcs) {
 	return v
 }
 
-// 复制速度（相对倍率）：所有速度效果直接作用于速度；指数效果（ER2.46 / EC10C）直接对速度取幂。
+// 复制速度（相对倍率）：所有速度效果直接作用于速度；ER2.46 乘 49^力量指数，EC10C 再对速度 ^0.75。
 // 升级 11 从「复制间隔升级」改为「复制速度升级」：每 effPcs ×(10/9)（等价于原间隔 ×0.9^effPcs）。
 function ADI_repSpeed() {
 	// —— 第一步：加减 ——
@@ -9594,9 +9596,9 @@ function ADI_repSpeed() {
 	if (ADI_icDone(6)) v = v.times(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25
 	if (ADI_erHas(2, 16)) v = v.times(28)   // ER2.6（直接→Rep）：复制速度 ×28
 	if (ADI_erHas(2, 26)) v = v.times(ADI_tsEffPcs().pow(1.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^1.75
+	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制速度 ×49^(Inf PWR 指数)
 
-	// —— 第三步：乘方 —— 指数效果直接影响速度（YG 2026-12-09）
-	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerExp().times(0.4))   // ER2.46（Inf→Rep）：复制速度 ^(0.4×Inf PWR 指数)
+	// —— 第三步：乘方 ——
 	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制速度 ^0.75
 
 	return v
@@ -9620,7 +9622,7 @@ function ADI_repPower() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
 	if (ADI_erHas(1, 61)) v = v.times(3).pow(3)   // ER6.1（Rep→直接）：复制能力 ×3 后 ^3
-	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerExp().times(0.4))   // ER2.46（Inf→Rep）：复制能力 ^(0.4×Inf PWR 的指数)
+	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×49^(Inf PWR 的指数)
 	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制能力 ^0.75
 	return v
 }
@@ -10581,9 +10583,9 @@ function ADI_ui_text_rep() {
 			"复制品数量不低于1；保留级别=星系(G5)：星系重置不清、无限重置清；IC8B 后升到无限(I6)不清",
 			"复制品升级等级保留级别=I(6)：无限重置不清，始终保留",
 			"基础间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 2.5^((lg(Rep)÷1000)^1.1)",
-			"复制速度 = (10/9)^effpcs × IC6B × ER2.1.6(×28) × ER2.2.6(Ts^1.75)；指数效果（ER2.4.6 / EC10C）直接作用于速度",
+			"复制速度 = (10/9)^effpcs × IC6B × ER2.1.6(×28) × ER2.2.6(Ts^1.75) × ER2.4.6(49^力量指数)；EC10C 再 ^0.75 直接作用于速度",
 			"复制间隔 = 基础间隔 ÷ 复制速度",
-			"复制能力 = 1 + effpcs×0.04",
+			"复制能力 = (1 + effpcs×0.04) ×ER2.4.6(49^力量指数)",
 			"每 interval 秒：Rep = Rep × 复制能力",
 			"Rep倍率 = (lg(10+Rep))^3",
 			"",
@@ -12101,7 +12103,7 @@ const ADI_ER2_COL5 = {
 const ADI_ER2_COL6 = {
 	26: { base: 21,  desc: "复制速度 ×Tickspeed有效数量^1.75" },
 	36: { base: 30,  desc: "RepU价格/(Ctn5种资源乘积)^2" },
-	46: { base: 49,  desc: "复制能力和复制速度 ^(0.4*Inf PWR 的指数)" },
+	46: { base: 49,  desc: "复制能力和复制速度 *49^(Inf PWR 的指数)" },
 	56: { base: 69, desc: "RepU 价格 ÷ EP^25" },
 }
 // 表2 第2~5行第1列（YG 2026-12-05）

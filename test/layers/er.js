@@ -244,8 +244,9 @@
         p.ert2.upgrades = [36];
         if (!sandbox.ADI_repCost(11).lt(rcB)) fails.push("ER2.36 应让 RepU 价格 ÷(Ctn5资源乘积)^2");
         p.ert2.upgrades = [46];
-        if (!sandbox.ADI_repPower().sub(rpB.pow(sandbox.ADI_powerExp().times(0.4))).abs().div(rpB.max(1)).lt(1e-9)) fails.push("ER2.46 应让复制能力 ^(0.4×Inf PWR 的指数)");
-        if (!sandbox.ADI_repSpeed().sub(spB.pow(sandbox.ADI_powerExp().times(0.4))).abs().div(spB.max(1)).lt(1e-9)) fails.push("ER2.46 应让复制速度 ^(0.4×Inf PWR 的指数)（直接作用于速度）");
+        const er246Mul = new Decimal(49).pow(sandbox.ADI_powerExp());
+        if (!sandbox.ADI_repPower().sub(rpB.times(er246Mul)).abs().div(rpB.max(1)).lt(1e-9)) fails.push("ER2.46 应让复制能力 ×49^(Inf PWR 的指数)");
+        if (!sandbox.ADI_repSpeed().sub(spB.times(er246Mul)).abs().div(spB.max(1)).lt(1e-9)) fails.push("ER2.46 应让复制速度 ×49^(Inf PWR 的指数)");
         p.ert2.upgrades = [56];
         if (!sandbox.ADI_repCost(11).sub(rcB.div(new Decimal("1e30").pow(25))).abs().div(rcB.max(1)).lt(1e-6)) fails.push("ER2.56 应让 RepU 价格 ÷ EP^25");
         p.ert2.upgrades = [];
