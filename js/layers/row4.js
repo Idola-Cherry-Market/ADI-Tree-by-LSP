@@ -313,7 +313,7 @@ const ADI_ER2_ROW1 = {
 const ADI_ER2_ROW2 = {
 	22: { base: 6,  desc: "DSMult ×(A2D–A7D 数量连乘)^0.006" },
 	32: { base: 7,  desc: "DSMult ×(Ctn 五资源连乘)^2.1" },
-	42: { base: 13,  desc: "DSMult ^ (1.3*无限力量效果)" },
+	42: { base: 13,  desc: "DSMult ^ (1.3*无限力量指数)" },
 	52: { base: 18,  desc: "DSMult × 时间碎片带来的 Tickspeed" },
 
 }

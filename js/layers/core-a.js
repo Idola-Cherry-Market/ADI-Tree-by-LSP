@@ -574,7 +574,7 @@ function ADI_dsMult() {
 		const p = ADI_erCtn5Product()
 		if (p.gt(0)) m = m.times(p.pow(2.1))
 	}
-	if (ADI_erHas(2, 42)) m = m.pow(ADI_powerMult().times(1.3))
+	if (ADI_erHas(2, 42)) m = m.pow(ADI_powerExp().times(1.3))
 	if (ADI_erHas(2, 52)) m = m.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()))
 	if (ADI_ec2Active()) m = m.pow(0.25)                 // EC2C：DSMult^0.25
 	if (typeof ADI_ec2RewardExp === "function") m = m.pow(ADI_ec2RewardExp())   // EC2B：DSMult^(1+0.003×峰值A8D^0.5)

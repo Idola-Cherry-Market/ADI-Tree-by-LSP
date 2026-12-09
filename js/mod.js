@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.85",
+	num: "0.3.86",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.86</h3><br>
+	- 修复 ER2.42：DSMult 指数由「1.3×无限力量效果(powerMult)」改为「1.3×无限力量指数(powerExp)」，避免高力量档因幂指数天文爆炸而失效；节点描述同步。<br>
 	<h3>v0.3.85</h3><br>
 	- 修复 DB/G/TB 的 Startcost 减价 ER（2.43/2.35/2.24）：Startcost 允许为负，改为对最终价格取 max(0)。此前减项被截断成 0，导致这 3 个 ER 完全失效；修复后负 Startcost 把前若干级价格压到 0，正常贡献 effPcs。<br>
 	<h3>v0.3.84</h3><br>

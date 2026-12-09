@@ -4769,11 +4769,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.84",
+	num: "0.3.86",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.86</h3><br>
+	- 修复 ER2.42：DSMult 指数由「1.3×无限力量效果(powerMult)」改为「1.3×无限力量指数(powerExp)」，避免高力量档因幂指数天文爆炸而失效；节点描述同步。<br>
+	<h3>v0.3.85</h3><br>
+	- 修复 DB/G/TB 的 Startcost 减价 ER（2.43/2.35/2.24）：Startcost 允许为负，改为对最终价格取 max(0)。此前减项被截断成 0，导致这 3 个 ER 完全失效；修复后负 Startcost 把前若干级价格压到 0，正常贡献 effPcs。<br>
 	<h3>v0.3.84</h3><br>
 	- 一键买满改为二分跳级：一次买到余额能买得起的最高数量，不再受 2000 次上限（极大数量也能一次买满、不卡顿）。<br>
 	- 买满扣费只算最贵的一次（最后一级价格），前面各级累计忽略不计；免费状态仍不扣费但需买得起。<br>
@@ -7734,7 +7738,7 @@ function ADI_dsMult() {
 		const p = ADI_erCtn5Product()
 		if (p.gt(0)) m = m.times(p.pow(2.1))
 	}
-	if (ADI_erHas(2, 42)) m = m.pow(ADI_powerMult().times(1.3))
+	if (ADI_erHas(2, 42)) m = m.pow(ADI_powerExp().times(1.3))
 	if (ADI_erHas(2, 52)) m = m.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()))
 	if (ADI_ec2Active()) m = m.pow(0.25)                 // EC2C：DSMult^0.25
 	if (typeof ADI_ec2RewardExp === "function") m = m.pow(ADI_ec2RewardExp())   // EC2B：DSMult^(1+0.003×峰值A8D^0.5)
@@ -7816,7 +7820,7 @@ function ADI_dbCost() {
 	let dbBase = ADI_DB_Basecost
 	if (ADI_erHas(1, 31)) dbBase = dbBase.sub(0.45)   // ER3.1（DS→直接）：DB Basecost −0.45
 	let dbStart = ADI_DB_Startcost
-	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(4).times(ADI_infTimesEff().add(100).log10().pow(4))).max(0)   // ER4.3（Inf→DB）：Startcost −4×(lg(100+无限次数))^4
+	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(4).times(ADI_infTimesEff().add(100).log10().pow(4)))   // ER4.3（Inf→DB）：Startcost −4×(lg(100+无限次数))^4；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	const dbScale = (ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase).times(ADI_dltU23Scale())   // EC4C ×20；DltU2.3 ×0.9
 	v = v.add(dbScale.times(dbCostPcs).pow(2))
@@ -7824,7 +7828,7 @@ function ADI_dbCost() {
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
 
-	return v
+	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }
 
 // DBMult = MultpP^effpcs（乘在所有维度倍率上）
@@ -7970,7 +7974,7 @@ function ADI_gCost() {
 	let gBase = ADI_G_Basecost
 	if (ADI_erHas(2, 15)) gBase = gBase.sub(2)   // ER2.5（直接→G）：Basecost −2
 	let gStart = ADI_G_Startcost
-	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum())).max(0)   // ER2.35（E→G）：Startcost −2×所有CD有效购买数总和
+	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum()))   // ER2.35（E→G）：Startcost −2×所有CD有效购买数总和；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
 	const gScale = (ADI_ec(8) ? ADI_G_Scalebase.times(5) : ADI_G_Scalebase).times(ADI_dltU23Scale())   // EC8C ×5；DltU2.3 ×0.9
 	v = v.add(gScale.times(gCostPcs).pow(2))
@@ -7978,7 +7982,7 @@ function ADI_gCost() {
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
 
-	return v
+	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }
 
 // Geffect1 = 0.015 × (1 + G)^1.5
@@ -8108,12 +8112,12 @@ function ADI_tbCost() {
 	let tbBase = ADI_TB_Basecost
 	if (ADI_erHas(1, 41)) tbBase = tbBase.sub(1)   // ER4.1（TB→直接）：TB Basecost −1
 	let tbStart = ADI_TB_Startcost
-	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.8)).max(0)   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.8
+	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.8))   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.8；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale())   // EC6C ×10；DltU2.3 ×0.9
 	v = v.add(tbScale.times(tbCostPcs).pow(2))
 
-	return v
+	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }
 
 // 第一效果 = 4 × TB 有效购买数
@@ -10119,7 +10123,7 @@ function ADI_ui_text_auto() {
 			"买满：任意 Buyable 按住 Shift + 点击可一键买满；M 键/按钮买满全部维度+Tkspd",
 			"　买满走二分跳级：一次买到余额能买得起的最高数量，不再受 2000 次上限",
 			"　扣费只算最贵的一次（最后一级价格），前面各级累计忽略不计（YG 2026-12-08）",
-			"　免费状态（AM/IP 门槛）下同样二分，不扣费但仍需买得起",
+			"　免费状态（AM/IP 门槛）下买满走二分跳级，不扣费但仍需买得起",
 			"",
 			"执行频率：",
 			"　维度 / Tkspd：每帧买满",
@@ -12046,7 +12050,7 @@ const ADI_ER2_ROW1 = {
 const ADI_ER2_ROW2 = {
 	22: { base: 6,  desc: "DSMult ×(A2D–A7D 数量连乘)^0.006" },
 	32: { base: 7,  desc: "DSMult ×(Ctn 五资源连乘)^2.1" },
-	42: { base: 13,  desc: "DSMult ^ (1.3*无限力量效果)" },
+	42: { base: 13,  desc: "DSMult ^ (1.3*无限力量指数)" },
 	52: { base: 18,  desc: "DSMult × 时间碎片带来的 Tickspeed" },
 
 }
