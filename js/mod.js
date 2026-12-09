@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.88",
+	num: "0.3.89",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.89</h3><br>
+	- 修复献祭后 DSMult 突然塌陷、无法再献祭：表2 对 DSMult 的 5 项强化（2.12/2.22/2.32/2.42/2.52）原先在 \`ADI_dsMult()\` 出口实时读资源，献祭清掉 A1D–A7D 生产累积后连乘因子归零、倍率骤降。现改为在献祭时一并算进 gain 并写入 \`player.a.dsMult\` 锁定；出口只留 EC2C/EC2B 挑战动态项。献祭后倍率不再随 prod 清零而下降（重新累积 A1D 才能再次献祭仍是原设计）。sim 断言 5 项改测 gain。<br>
 	<h3>v0.3.88</h3><br>
 	- 修复 ER1.3（表1 1.1.3）：「连续维度 MultpP ×14」由「算完 ^effPcs 后整体 ×原系数」改为「底数 MultpP ×14 再 ^effPcs」，倍率提升从固定倍数变为 ×14^effPcs（effPcs=5 时 ×53.8 万）；系数按最新指定改为 14。sim 断言同步。<br>
 	<h3>v0.3.87</h3><br>

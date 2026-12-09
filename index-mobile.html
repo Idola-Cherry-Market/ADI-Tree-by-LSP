@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.88",
+	num: "0.3.89",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.89</h3><br>
+	- 修复献祭后 DSMult 突然塌陷、无法再献祭：表2 对 DSMult 的 5 项强化（2.12/2.22/2.32/2.42/2.52）原先在 \`ADI_dsMult()\` 出口实时读资源，献祭清掉 A1D–A7D 生产累积后连乘因子归零、倍率骤降。现改为在献祭时一并算进 gain 并写入 \`player.a.dsMult\` 锁定；出口只留 EC2C/EC2B 挑战动态项。献祭后倍率不再随 prod 清零而下降（重新累积 A1D 才能再次献祭仍是原设计）。sim 断言 5 项改测 gain。<br>
 	<h3>v0.3.88</h3><br>
 	- 修复 ER1.3（表1 1.1.3）：「连续维度 MultpP ×14」由「算完 ^effPcs 后整体 ×原系数」改为「底数 MultpP ×14 再 ^effPcs」，倍率提升从固定倍数变为 ×14^effPcs（effPcs=5 时 ×53.8 万）；系数按最新指定改为 14。sim 断言同步。<br>
 	<h3>v0.3.87</h3><br>
@@ -7732,19 +7734,9 @@ function ADI_dsMult() {
 	if (!player.a) return new Decimal(1)
 	const v = player.a.dsMult
 	let m = v === undefined ? new Decimal(1) : new Decimal(v)
-	// 以下 ER2.1.2 / 表2第2行都是「对 DSMult 的加强」，EC2C 反转不作用于它们（YG 2026-12-07）
-	if (ADI_erHas(2, 12)) m = m.pow(1.6)   // 表2 1.2（直接→DS）：DSMult^1.6
-	// —— 表2 第2行（AM→DS）：DSMult × 各因子；因子为 0 时不乘（否则 DSMult 归零、整局卡死）——
-	if (ADI_erHas(2, 22)) {
-		const p = ADI_erA2to7Product()
-		if (p.gt(0)) m = m.times(p.pow(0.006))
-	}
-	if (ADI_erHas(2, 32)) {
-		const p = ADI_erCtn5Product()
-		if (p.gt(0)) m = m.times(p.pow(2.1))
-	}
-	if (ADI_erHas(2, 42)) m = m.pow(ADI_powerExp().times(1.3))
-	if (ADI_erHas(2, 52)) m = m.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()).pow(3))
+	// 表2 5 项对 DSMult 的强化（2.12/2.22/2.32/2.42/2.52）已在献祭时算进 player.a.dsMult 并锁定，
+	// 不再在这里实时读资源乘——否则献祭清掉 A1D–A7D prod 后倍率会突然塌陷。
+	// 这里只保留挑战态的动态项（进出挑战实时生效）。
 	if (ADI_ec2Active()) m = m.pow(0.25)                 // EC2C：DSMult^0.25
 	if (typeof ADI_ec2RewardExp === "function") m = m.pow(ADI_ec2RewardExp())   // EC2B：DSMult^(1+0.003×峰值A8D^0.5)
 	return m
@@ -7769,6 +7761,20 @@ function ADI_dsMultGain() {
 	if (ADI_erHas(1, 21)) v = v.times(ADI_effPcs("a", 24).pow(new Decimal(2).times(ADI_pcs("a", ADI_DB_BUYABLE_ID).pow(1.25))))
 	// C8B：每次献祭都吃到 ×(1 + 献祭前 A8D 有效数量)^3（放进 gain，canSacrifice 也用同一口径）
 	if (ADI_chDone(8)) v = v.times(ADI_dimAmt(8).add(1).pow(3))
+
+	// 表2「对 DSMult 的强化」5 项：在献祭时一并算进 gain 并写进 player.a.dsMult 锁定。
+	// 这样献祭后清掉 A1D–A7D prod 也不会让倍率塌陷（YG 2026-12-09：DS 倍率算上所有直接影响它的东西）。
+	if (ADI_erHas(2, 12)) v = v.pow(1.6)   // 表2 1.2（直接→DS）：DSMult^1.6
+	if (ADI_erHas(2, 22)) {
+		const p = ADI_erA2to7Product()
+		if (p.gt(0)) v = v.times(p.pow(0.006))
+	}
+	if (ADI_erHas(2, 32)) {
+		const p = ADI_erCtn5Product()
+		if (p.gt(0)) v = v.times(p.pow(2.1))
+	}
+	if (ADI_erHas(2, 42)) v = v.pow(ADI_powerExp().times(1.3))
+	if (ADI_erHas(2, 52)) v = v.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()).pow(3))
 
 	return v
 }

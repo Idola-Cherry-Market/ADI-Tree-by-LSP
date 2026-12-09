@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.88）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.89）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -42,7 +42,7 @@
   - **DB/G/TB**：购买会重置维度（A8D 被清）、价格依赖当前 A8D 数量而非单纯 costPcs，无法二分，仍逐次重算价格；上限从 2000 提到 1e6。手动点买满不再被「不重置」开关限成 1 次（v0.3.84 修复；该限 1 只保留在自动购买 `core-auto.js` 里防掉帧）。
 - **DB 保留 G 里程碑**（inf 层 id 12）：DB 购买数达 40 → DB 保留级别提到 G(5)；锁存标记 `adiDbKeepG` 跨 DB/TB/星系/无限保留，只在 NG/E 清。
 - **保底**：A1D 数量 = 0 且反物质 < A1D 单价 → 每 tick 补到正好 1 个 A1D 的价格（只补钱，不代点购买）。
-- **DS 维度献祭**：清 A1D–A7D 生产累积（购买次数保留，A8D 不动）；`DSMult = (log10(献祭前 A1D 数量)÷7)^2`，只乘 A8D；初值 1；条件：有 A8D 且收益严格更高。`dsCount` 只在 IC2C 自动献祭间隔有用：`0.2×max(1,dsCount)` 秒，跨普通重置保留、只在 I/NG/E/挑战进出清 a 层时归零。
+- **DS 维度献祭**：清 A1D–A7D 生产累积（购买次数保留，A8D 不动）；`DSMult = (log10(献祭前 A1D 数量)÷7)^2`，只乘 A8D；初值 1；条件：有 A8D 且收益严格更高。**表2 对 DSMult 的 5 项强化（2.12 ^1.6 / 2.22 ×A2D–A7D连乘^0.006 / 2.32 ×Ctn5连乘^2.1 / 2.42 ^(1.3×力量指数) / 2.52 ×(碎片Ts)^3）在献祭时算进 gain 并写入 `player.a.dsMult` 锁定**（YG 2026-12-09：DS 倍率算上所有直接影响它的东西），因此献祭后清掉 A1D–A7D prod 不再导致倍率塌陷；`ADI_dsMult()` 出口只保留 EC2C/EC2B 挑战动态项。`dsCount` 只在 IC2C 自动献祭间隔有用：`0.2×max(1,dsCount)` 秒，跨普通重置保留、只在 I/NG/E/挑战进出清 a 层时归零。
 - **DB 维度提升**：花 A8D；重置所有维度+Tkspd+DS+反物质，保留 DB/TB/G 次数。`DBMult = 3^effPcs` 乘所有维度；价格 = `2+1.25×costPcs+(0.2×costPcs)^2`。
 - **TB 计数频率强化**：花 A8D，需 1 NG 点。重置 DB 及之前一切（维度/Tkspd/DS/DB/反物质），保留 TB/星系/献祭次数；C12B 后保留级别提到 G(5)，可跨星系保留。无 MultpP，效果加在 Tkspd 有效购买数：第一效果 `4×TB`，第二 `10×TB^0.75`（C12C 系数 −6）；即 `Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效数 + 4×TB + 10×TB^0.75)`。价格 = `3+2×costPcs+(0.4×costPcs)^2`。
 - **G 星系**：花 A8D；重置所有维度+Tkspd+DS+DB+TB+反物质，保留星系次数。`Geffect1 = 0.015×(1+G)^1.5`、`Geffect2 = (1.01 + IC3B + CU5.2 + ER1.5.1(+0.01) + PU1.2(+0.003×PU数量))^G`，只改 Tkspd 底数；价格 = `4.1+4.5×costPcs+(0.8×costPcs)^2`。
@@ -380,7 +380,7 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
 | EC1 | ADMultpP **底数** `^0.1`（接在 `ADI_ch4Base`，与 C4C 同位置）；每个 Tickspeed 每级倍率**底数** `^0.1`（接在 `ADI_tsUpgEffect` 第三步） | 所有 AD 的 MultpP **底数** ×`(lg(挑战内最高 A1D 倍率))^0.25`（`ADI_ec1Reward()` 乘在 `ADI_ch4Base`，与 EC1C 同位置，随后进 `^effPcs`；A0D 无 MultpP 不参与） |
-| EC2 | **强制每 tick 献祭 DS**（`ADI_ec2ForceSacrifice()`，可献祭就献祭，无视 IC2C 间隔）；`DSMult^0.25`（接在 `ADI_dsMult()` 出口）；**所有来源于 DSMult 的效果反转**（不含对 DSMult 自身的加强）：乘→除、加→减、`^x`→`^(1/x)`——作用点含 A8D 自身倍率（`×DSMult`→`÷DSMult`）、`ADI_er22AdBoost`（DSMult^0.1）、ER2.3（DS→Ctn）、ER2.4（DS→Inf）、ER2.5（DS→E）、ER1.1（T1D effPcs，加→减）；不反转 `ADI_dsMult()` 内的 ER2.1.2（^1.15）与表2第2行（×各因子） | `DSMult^(1+0.01×挑战内最高A8D数量^0.5)`（`ADI_ec2RewardExp()`，乘在 `ADI_dsMult()` 出口的指数上） |
+| EC2 | **强制每 tick 献祭 DS**（`ADI_ec2ForceSacrifice()`，可献祭就献祭，无视 IC2C 间隔）；`DSMult^0.25`（接在 `ADI_dsMult()` 出口）；**所有来源于 DSMult 的效果反转**（不含对 DSMult 自身的加强）：乘→除、加→减、`^x`→`^(1/x)`——作用点含 A8D 自身倍率（`×DSMult`→`÷DSMult`）、`ADI_er22AdBoost`（DSMult^0.1）、ER2.3（DS→Ctn）、ER2.4（DS→Inf）、ER2.5（DS→E）、ER1.1（T1D effPcs，加→减）；不反转献祭 gain 内的表2第2行 ER 强化（2.12/2.22/2.32/2.42/2.52，已在写入 dsMult 时锁定） | `DSMult^(1+0.01×挑战内最高A8D数量^0.5)`（`ADI_ec2RewardExp()`，乘在 `ADI_dsMult()` 出口的指数上） |
 | EC3 | 连续层 5 种资源（CP + res1–4）在**计算加成时** `^0.05`（`ADI_cResBonus(i)`，只用于加成公式、不改价格/门槛/扣费）；连续点 gain 的 `root=(A8DeffPcs^e)`，CP 改为 `root^(root×0.75)` | 连续维度 Mult ×(挑战中最高连续点)`^0.1`（`ADI_ec3Reward()`，峰值 `player.ec.peakCP`） |
 | EC4 | DB Basescale `×20`（YG 2026-12-08 删除原价 `×3`） | DB 有效购买数 +**挑战内最高有效购买数 effPcs** `×0.15`（峰值 `player.ec.peakDbPcs`，取 `ADI_effPcs("a",DB)`，含 IU3.2/ER5.4/IC7C 星系等全部加成） |
 | EC6 | TB Basescale `×10`（同上删除原价 `×3`） | TB 有效购买数 +**挑战内最高有效购买数 effPcs** `×0.15`（峰值 `player.ec.peakTbPcs`，同上口径） |

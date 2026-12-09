@@ -563,19 +563,9 @@ function ADI_dsMult() {
 	if (!player.a) return new Decimal(1)
 	const v = player.a.dsMult
 	let m = v === undefined ? new Decimal(1) : new Decimal(v)
-	// 以下 ER2.1.2 / 表2第2行都是「对 DSMult 的加强」，EC2C 反转不作用于它们（YG 2026-12-07）
-	if (ADI_erHas(2, 12)) m = m.pow(1.6)   // 表2 1.2（直接→DS）：DSMult^1.6
-	// —— 表2 第2行（AM→DS）：DSMult × 各因子；因子为 0 时不乘（否则 DSMult 归零、整局卡死）——
-	if (ADI_erHas(2, 22)) {
-		const p = ADI_erA2to7Product()
-		if (p.gt(0)) m = m.times(p.pow(0.006))
-	}
-	if (ADI_erHas(2, 32)) {
-		const p = ADI_erCtn5Product()
-		if (p.gt(0)) m = m.times(p.pow(2.1))
-	}
-	if (ADI_erHas(2, 42)) m = m.pow(ADI_powerExp().times(1.3))
-	if (ADI_erHas(2, 52)) m = m.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()).pow(3))
+	// 表2 5 项对 DSMult 的强化（2.12/2.22/2.32/2.42/2.52）已在献祭时算进 player.a.dsMult 并锁定，
+	// 不再在这里实时读资源乘——否则献祭清掉 A1D–A7D prod 后倍率会突然塌陷。
+	// 这里只保留挑战态的动态项（进出挑战实时生效）。
 	if (ADI_ec2Active()) m = m.pow(0.25)                 // EC2C：DSMult^0.25
 	if (typeof ADI_ec2RewardExp === "function") m = m.pow(ADI_ec2RewardExp())   // EC2B：DSMult^(1+0.003×峰值A8D^0.5)
 	return m
@@ -600,6 +590,20 @@ function ADI_dsMultGain() {
 	if (ADI_erHas(1, 21)) v = v.times(ADI_effPcs("a", 24).pow(new Decimal(2).times(ADI_pcs("a", ADI_DB_BUYABLE_ID).pow(1.25))))
 	// C8B：每次献祭都吃到 ×(1 + 献祭前 A8D 有效数量)^3（放进 gain，canSacrifice 也用同一口径）
 	if (ADI_chDone(8)) v = v.times(ADI_dimAmt(8).add(1).pow(3))
+
+	// 表2「对 DSMult 的强化」5 项：在献祭时一并算进 gain 并写进 player.a.dsMult 锁定。
+	// 这样献祭后清掉 A1D–A7D prod 也不会让倍率塌陷（YG 2026-12-09：DS 倍率算上所有直接影响它的东西）。
+	if (ADI_erHas(2, 12)) v = v.pow(1.6)   // 表2 1.2（直接→DS）：DSMult^1.6
+	if (ADI_erHas(2, 22)) {
+		const p = ADI_erA2to7Product()
+		if (p.gt(0)) v = v.times(p.pow(0.006))
+	}
+	if (ADI_erHas(2, 32)) {
+		const p = ADI_erCtn5Product()
+		if (p.gt(0)) v = v.times(p.pow(2.1))
+	}
+	if (ADI_erHas(2, 42)) v = v.pow(ADI_powerExp().times(1.3))
+	if (ADI_erHas(2, 52)) v = v.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()).pow(3))
 
 	return v
 }

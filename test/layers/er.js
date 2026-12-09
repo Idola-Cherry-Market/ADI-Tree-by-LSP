@@ -186,7 +186,8 @@
         p.inf.times = snapT; p.a.buyables[33] = snapG;
       }
       const dsBase = sandbox.ADI_dsMult();
-      if (!withER2(12, sandbox.ADI_dsMult).sub(dsBase.pow(1.6)).abs().lt(1e-9)) fails.push("ER2.2 应给 DSMult^1.6");
+      const dsGainBase12 = sandbox.ADI_dsMultGain();
+      if (!withER2(12, sandbox.ADI_dsMultGain).sub(dsGainBase12.pow(1.6)).abs().div(dsGainBase12.max(1)).lt(1e-8)) fails.push("ER2.2 应给 DSMult^1.6");
       const dbBase = sandbox.ADI_dbMult();
       if (!withER2(13, sandbox.ADI_dbMult).sub(dbBase.pow(2.5)).abs().div(dbBase).lt(1e-9)) fails.push("ER2.3 应给 DBMult^2.5");
       if (!withER2(14, sandbox.ADI_tbEff1Coef).sub(sandbox.ADI_tbEff1Coef().add(3)).abs().lt(1e-9)) fails.push("ER2.4 第一效果系数应 +3");
@@ -473,13 +474,14 @@
         p.ctn.points = new Decimal(100); p.ctn.res1 = p.ctn.res2 = p.ctn.res3 = p.ctn.res4 = new Decimal(10);
         p.inf.power = new Decimal(1e6); p.e.shards = new Decimal(1e6);
         const dsBase = sandbox.ADI_dsMult();
+        const dsGainBase = sandbox.ADI_dsMultGain();
         const prodA = sandbox.ADI_erA2to7Product();
-        if (!withER2(22, sandbox.ADI_dsMult).sub(dsBase.times(prodA.pow(0.006))).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.2 应给 DSMult ×(A2D–A7D 连乘)^0.006");
+        if (!withER2(22, sandbox.ADI_dsMultGain).sub(dsGainBase.times(prodA.pow(0.006))).abs().div(dsGainBase.max(1)).lt(1e-8)) fails.push("ER2.2 应给 DSMult ×(A2D–A7D 连乘)^0.006");
         const prodC = sandbox.ADI_erCtn5Product();
-        if (!withER2(32, sandbox.ADI_dsMult).sub(dsBase.times(prodC.pow(2.1))).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.3 应给 DSMult ×(Ctn 五资源连乘)^2.1");
-        if (!withER2(42, sandbox.ADI_dsMult).sub(dsBase.pow(sandbox.ADI_powerMult().times(1.3))).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.4 应给 DSMult ^(1.3×无限力量效果)");
+        if (!withER2(32, sandbox.ADI_dsMultGain).sub(dsGainBase.times(prodC.pow(2.1))).abs().div(dsGainBase.max(1)).lt(1e-8)) fails.push("ER2.3 应给 DSMult ×(Ctn 五资源连乘)^2.1");
+        if (!withER2(42, sandbox.ADI_dsMultGain).sub(dsGainBase.pow(sandbox.ADI_powerExp().times(1.3))).abs().div(dsGainBase.max(1)).lt(1e-8)) fails.push("ER2.4 应给 DSMult ^(1.3×无限力量指数)");
         const tsF = sandbox.ADI_tsUpgEffect().pow(sandbox.ADI_tsShardEffPcs());
-        if (!withER2(52, sandbox.ADI_dsMult).sub(dsBase.times(tsF.pow(3))).abs().div(dsBase.max(1)).lt(1e-8)) fails.push("ER2.5 应给 DSMult ×（时间碎片带来的 Tickspeed）^3");
+        if (!withER2(52, sandbox.ADI_dsMultGain).sub(dsGainBase.times(tsF.pow(3))).abs().div(dsGainBase.max(1)).lt(1e-8)) fails.push("ER2.5 应给 DSMult ×（时间碎片带来的 Tickspeed）^3");
         p.a.dsMult = snapDS2; p.ert2.upgrades = [];
         for (let k = 0; k < 5; k++) p.ctn[["points", "res1", "res2", "res3", "res4"][k]] = snapCtn[k];
         [12, 13, 14, 21, 22, 23].forEach(function (id, i) { p.a.buyables[id] = snapDim[i] });
