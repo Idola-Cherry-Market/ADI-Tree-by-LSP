@@ -13,16 +13,10 @@ function ADI_repAmt() {
 }
 // CC5C：计算加成时的复制品数量 ^0.2（只影响加成，不影响复制间隔/成长）
 function ADI_cc5RepAmt() { return ADI_cc(5) ? ADI_repAmt().pow(0.2) : ADI_repAmt() }
-// 计算「加成」时用的复制品数量：在 CC5C 口径之上，ER2.36（Ctn→Rep）再 × (Ctn 4 种资源连乘)^2。
+// 计算「加成」时用的复制品数量：CC5C 口径。ER2.36 已改为 RepU 价格效果（见 ADI_repCost）。
 // 只用于加成公式（Rep 倍率 / IC8C / ER6.3-6.5），不用于复制间隔与成长。
 function ADI_repBonusAmt() {
-	let a = ADI_cc5RepAmt()
-	if (ADI_erHas(2, 36)) {
-		let prod = new Decimal(1)
-		for (let i = 1; i <= 4; i++) prod = prod.times(ADI_cResBonus(i))
-		a = a.times(prod.pow(7))
-	}
-	return a
+	return ADI_cc5RepAmt()
 }
 
 // 价格（花 IP）：指数按三段式构造，有底数的幂全归乘除步；rawPcs 供免费二分买满
@@ -42,7 +36,8 @@ function ADI_repCost(id, rawPcs) {
 		: new Decimal(0.2).times(divPart.pow(1.5))
 	const exp = expBase.add(tail)
 	v = v.times(new Decimal(10).pow(exp))
-	if (ADI_erHas(2, 56)) v = v.div(ADI_eternityPoints().pow(9))   // ER2.56（E→Rep）：RepU 价格 ÷ EP^9
+	if (ADI_erHas(2, 56)) v = v.div(ADI_eternityPoints().pow(25))   // ER2.56（E→Rep）：RepU 价格 ÷ EP^25
+	if (ADI_erHas(2, 36)) v = v.div(ADI_erCtn5Product().pow(2))   // ER2.36（Ctn→Rep）：RepU 价格 ÷(Ctn5 资源乘积)^2
 
 	// —— 第三步：乘方 ——
 	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(2)   // EC10C：价格整体 ^2（pcs×3 已在 costPcs 规则表）
@@ -65,6 +60,7 @@ function ADI_repInterval() {
 	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
 	if (ADI_erHas(2, 16)) v = v.div(28)   // ER2.6（直接→Rep）：复制速度 ×28（间隔 ÷28）
 	if (ADI_erHas(2, 26)) v = v.div(ADI_tsEffPcs().pow(1.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^1.75（间隔取倒数）
+	if (ADI_erHas(2, 46)) v = v.pow(new Decimal(1).div(ADI_powerExp().times(0.4)))   // ER2.46（Inf→Rep）：复制速度 ^(0.4×Inf PWR 指数)（间隔 ^(1/(0.4×指数))）
 
 	// —— 第三步：乘方 ——
 	// EC10C：复制速度 ^0.75 → 间隔 ^(1/0.75)=^(4/3)（速度=1/间隔）
@@ -77,8 +73,8 @@ function ADI_repInterval() {
 function ADI_repPower() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
-	if (ADI_erHas(1, 61)) v = v.pow(3)   // ER6.1（Rep→直接）：复制能力 ^3
-	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerExp())   // ER2.46（Inf→Rep）：复制能力 ^(Inf PWR 的指数)
+	if (ADI_erHas(1, 61)) v = v.times(3).pow(3)   // ER6.1（Rep→直接）：复制能力 ×3 后 ^3
+	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerExp().times(0.4))   // ER2.46（Inf→Rep）：复制能力 ^(0.4×Inf PWR 的指数)
 	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制能力 ^0.75
 	return v
 }

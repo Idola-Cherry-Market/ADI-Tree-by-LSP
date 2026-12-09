@@ -134,7 +134,7 @@ function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdPro
 function ADI_tdMult(i) {
 	if (typeof ADI_ec === "function" && ADI_ec(9) && i >= 6) return new Decimal(0)   // EC9C：T6D–T8D 倍率=0
 	let v = ADI_TD_INFO[i - 1].multpP.pow(ADI_effPcs("e", ADI_tdBuyableId(i))).times(ADI_euEffect(22))   // MultpP^effPcs × EU2.2（effPcs=0 时 ^0=1）
-	if (ADI_erHas(1, 25) && i <= 3) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.03)))   // ER2.5（DS→E）：DSMult^0.01 对 T1D–T3D；EC2C 乘→除、^x→^(1/x)
+	if (ADI_erHas(1, 25) && i === 1) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.005)))   // ER2.5（DS→E）：DSMult^0.005 对 T1D；EC2C 乘→除、^x→^(1/x)
 	if (typeof ADI_ec === "function" && ADI_ec(7)) v = v.pow(0.1)   // EC7C：TDMult ^0.1
 	v = v.times(ADI_ec7Reward())   // EC7B：×(lg(挑战内最高Tickspeed))^0.5/100 的 8 次方
 	return ADI_ec11DimOut("e", ADI_tdBuyableId(i), v)   // EC11C 削弱 + EC11B 峰值奖励
@@ -177,7 +177,7 @@ function ADI_tsShardEffPcs() {
 	// 0 碎片时不加成：否则公式在 0 处等于 1，会白送 Tickspeed 一级（基础机制回归会全动）
 	if (ADI_timeShards().lte(0)) return new Decimal(0)
 	// —— 第一步：加减 ——
-	const coef = ADI_erHas(1, 45) ? new Decimal(7).add(new Decimal(0.05).times(ADI_tbEffPcs().pow(0.5))) : new Decimal(7)   // ER4.5（TB→E）：系数 +0.02×TB^0.5
+	const coef = ADI_erHas(1, 45) ? new Decimal(7).times(new Decimal(1).add(new Decimal(0.1).times(ADI_tbEffPcs().pow(0.5)))) : new Decimal(7)   // ER4.5（TB→E）：系数 ×(1+0.1×TB^0.5)
 	let v = new Decimal(10).add(ADI_timeShards())
 	// —— 第二步：乘除 ——
 	v = v.log10()
@@ -279,7 +279,7 @@ function ADI_eternityGain() {
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
 	if (ADI_erHas(2, 51)) v = v.times(new Decimal(5).add(ADI_erEffCount()).pow(4))   // ER5.1（直接→E）：×(5+ER有效数量)^4
 	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(3))   // ER3.5（DB→E）：×(1+DB)^3
-	if (ADI_erHas(1, 55)) v = v.times(new Decimal(1.8).pow(ADI_gPcs()))   // ER5.5（G→E）：×1.8^星系有效数量
+	if (ADI_erHas(1, 55)) v = v.times(new Decimal(1.4).pow(ADI_gPcs()))   // ER5.5（G→E）：×1.4^星系有效数量
 	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10().pow(7.8))   // ER6.5（Rep→E）：EPgain ×(lg(Rep))^7.8
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }

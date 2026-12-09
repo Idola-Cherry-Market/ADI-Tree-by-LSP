@@ -176,7 +176,7 @@ function ADI_dimCostAt(n, rawPcs) {
 	v = v.times(dim.Basescale.pow(costPcs.div(ADI_costScaleDiv()).pow(2)))
 	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
 	v = v.div(ADI_ch10CostDiv(n))   // C10C：ADcost ÷ DBMult^2
-	if (ADI_erHas(1, 62)) v = v.div(ADI_repAmt().pow(18))   // ER6.2（Rep→AM）：ADcost ÷ Rep^18
+	if (ADI_erHas(1, 62)) v = v.div(ADI_repAmt().pow(14))   // ER6.2（Rep→AM）：ADcost ÷ Rep^14
 
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_cu41AdCostPow())   // CU4.1：价格 ^0.98
@@ -575,7 +575,7 @@ function ADI_dsMult() {
 		if (p.gt(0)) m = m.times(p.pow(2.1))
 	}
 	if (ADI_erHas(2, 42)) m = m.pow(ADI_powerExp().times(1.3))
-	if (ADI_erHas(2, 52)) m = m.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()))
+	if (ADI_erHas(2, 52)) m = m.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()).pow(3))
 	if (ADI_ec2Active()) m = m.pow(0.25)                 // EC2C：DSMult^0.25
 	if (typeof ADI_ec2RewardExp === "function") m = m.pow(ADI_ec2RewardExp())   // EC2B：DSMult^(1+0.003×峰值A8D^0.5)
 	return m
@@ -654,11 +654,11 @@ function ADI_dbCost() {
 
 	// —— 第一步：加减 ——
 	let dbBase = ADI_DB_Basecost
-	if (ADI_erHas(1, 31)) dbBase = dbBase.sub(0.45)   // ER3.1（DS→直接）：DB Basecost −0.45
+	// ER3.1（DS→直接）：DB Basescale×0.8，在下方 scale 项实现（原 Basecost −0.45 已移除）
 	let dbStart = ADI_DB_Startcost
 	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(4).times(ADI_infTimesEff().add(100).log10().pow(4)))   // ER4.3（Inf→DB）：Startcost −4×(lg(100+无限次数))^4；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
-	const dbScale = (ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase).times(ADI_dltU23Scale())   // EC4C ×20；DltU2.3 ×0.9
+	const dbScale = (ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 31) ? 0.8 : 1)   // EC4C ×20；DltU2.3 ×0.9；ER3.1 ×0.8
 	v = v.add(dbScale.times(dbCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -808,11 +808,11 @@ function ADI_gCost() {
 
 	// —— 第一步：加减 ——
 	let gBase = ADI_G_Basecost
-	if (ADI_erHas(2, 15)) gBase = gBase.sub(2)   // ER2.5（直接→G）：Basecost −2
+	// ER2.5（直接→G）：G Basescale×0.8，在下方 scale 项实现（原 Basecost −2 已移除）
 	let gStart = ADI_G_Startcost
-	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum()))   // ER2.35（E→G）：Startcost −2×所有CD有效购买数总和；Startcost 允许为负，max(0) 作用在最终价格
+	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2.5).times(ADI_cdOnlySum()))   // ER2.35（E→G）：Startcost −2.5×所有CD有效购买数总和；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
-	const gScale = (ADI_ec(8) ? ADI_G_Scalebase.times(5) : ADI_G_Scalebase).times(ADI_dltU23Scale())   // EC8C ×5；DltU2.3 ×0.9
+	const gScale = (ADI_ec(8) ? ADI_G_Scalebase.times(5) : ADI_G_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(2, 15) ? 0.8 : 1)   // EC8C ×5；DltU2.3 ×0.9；ER2.5 ×0.8
 	v = v.add(gScale.times(gCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -831,7 +831,7 @@ function ADI_geffect1() {
 	let coef = ADI_G_Eff1Coef.add(ADI_chDone(11) ? 0.005 : 0)   // C11B：系数 +0.005
 	let base = new Decimal(1).add(G)
 	let exp = ADI_G_Eff1Exp
-	if (ADI_erHas(2, 25)) exp = exp.add(new Decimal(0.1).times(new Decimal(1e10).add(player.points || 0).log10().log10()))   // ER2.25（E→G）：第一效果指数 +0.1×lg(lg(1e10+AM))
+	if (ADI_erHas(2, 25)) exp = exp.add(new Decimal(0.05).times(new Decimal(1e10).add(player.points || 0).log10().log10()))   // ER2.25（E→G）：第一效果指数 +0.05×lg(lg(1e10+AM))
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(base.pow(exp)))
@@ -848,7 +848,7 @@ function ADI_geffect2() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	let g2base = ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).add(ADI_erHas(1, 51) ? 0.015 : 0).add(ADI_pu22Effect())   // ER5.1（G→直接）：底数 +0.015；PU1.2：+0.003×PU数量
+	let g2base = ADI_G_Eff2Base.add(ADI_icDone(3) ? 0.005 : 0).add(ADI_cu52GBaseAdd()).add(ADI_erHas(1, 51) ? 0.01 : 0).add(ADI_pu22Effect())   // ER5.1（G→直接）：底数 +0.01；PU1.2：+0.003×PU数量
 	if (ADI_erHas(2, 55)) g2base = g2base.add(new Decimal(0.001).times(ADI_ebPcsSum().pow(0.5)))   // ER2.55（E→G）：第二效果底数 +0.001×EB有效数量总和^0.5
 	v = v.times(g2base.pow(G))
 
@@ -946,11 +946,11 @@ function ADI_tbCost() {
 
 	// —— 第一步：加减 ——
 	let tbBase = ADI_TB_Basecost
-	if (ADI_erHas(1, 41)) tbBase = tbBase.sub(1)   // ER4.1（TB→直接）：TB Basecost −1
+	// ER4.1（TB→直接）：TB Basescale×0.8，在下方 scale 项实现（原 Basecost −1 已移除）
 	let tbStart = ADI_TB_Startcost
 	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.8))   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.8；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
-	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale())   // EC6C ×10；DltU2.3 ×0.9
+	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 41) ? 0.8 : 1)   // EC6C ×10；DltU2.3 ×0.9；ER4.1 ×0.8
 	v = v.add(tbScale.times(tbCostPcs).pow(2))
 
 	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
@@ -964,8 +964,8 @@ function ADI_tbEff1() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	let coef = ADI_tbEff1Coef().add(ADI_iu13TBExtra())   // IU1.3：系数 +2；ER2.4：+0.5
-	if (ADI_erHas(2, 44)) coef = coef.add(ADI_iu13TBExtra())   // ER4.4（Inf→TB）：IU1.3 再对 TB 生效一次
-	if (ADI_erHas(2, 34)) coef = coef.add(new Decimal(0.1).times(ADI_cbOnlySum().pow(0.5)))   // ER3.4（Ctn→TB）：+0.1×CtnB 总有效购买数^0.5
+	if (ADI_erHas(2, 44)) coef = coef.add(ADI_iu13TBExtra()).add(ADI_iu13TBExtra())   // ER4.4（Inf→TB）：IU1.3 再对 TB 生效两次
+	// ER3.4（Ctn→TB）已移到第二效果系数（见 ADI_tbEff2）
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb))
@@ -980,6 +980,7 @@ function ADI_tbEff2() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	let coef = ADI_tbEff2Coef().sub(ADI_c(12) ? 6 : 0).add(ADI_cu22TBCoefAdd())   // C12C：−6；CU2.2：+3；ER2.4：+1
+	if (ADI_erHas(2, 34)) coef = coef.add(ADI_cbOnlySum().pow(0.5))   // ER3.4（Ctn→TB）：第二效果系数 +CtnB 总有效购买数^0.5
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb.pow(ADI_TB_Eff2Exp.add(ADI_ccDone(3) ? 0.05 : 0))))

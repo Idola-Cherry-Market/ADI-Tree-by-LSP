@@ -111,9 +111,9 @@ function ADI_idMultBase(n) {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_nerf24IdMultpP(dim.MultpP).pow(effPcs))
-	if (ADI_erHas(2, 41)) v = v.times(64)   // ER4.1（直接→Inf）：IDMultpP ×64
-	if (ADI_erHas(1, 24)) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.07)))   // ER2.4（DS→Inf）：DSMult^0.03；EC2C 乘→除、^x→^(1/x)
-	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.12))   // ER6.4（Rep→Inf）：IDMult ×Rep^0.12
+	if (ADI_erHas(2, 41)) v = v.times(1e5)   // ER4.1（直接→Inf）：IDMultpP ×1e5
+	if (ADI_erHas(1, 24)) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.05)))   // ER2.4（DS→Inf）：DSMult^0.05；EC2C 乘→除、^x→^(1/x)
+	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.05))   // ER6.4（Rep→Inf）：IDMult ×Rep^0.05
 
 	return v
 }
