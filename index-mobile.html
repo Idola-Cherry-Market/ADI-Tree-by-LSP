@@ -4769,11 +4769,14 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.89",
+	num: "0.3.90",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.90</h3><br>
+	- PU2.1 星系 effPcs 加值由 \`log10(Rep)^0.75/50\` 改为 \`log10(Rep)^0.5/10\`。<br>
+	- 复制间隔升级改为复制速度升级：新增 \`ADI_repSpeed()\`，所有速度效果直接乘进速度；ER2.46 的 \`^(0.4×力量指数)\` 与 EC10C 的 \`^0.75\` 直接作用于速度（不再对间隔取倒数幂）；间隔 = 基础间隔 ÷ 复制速度。按钮 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.89</h3><br>
 	- 修复献祭后 DSMult 突然塌陷、无法再献祭：表2 对 DSMult 的 5 项强化（2.12/2.22/2.32/2.42/2.52）原先在 \`ADI_dsMult()\` 出口实时读资源，献祭清掉 A1D–A7D 生产累积后连乘因子归零、倍率骤降。现改为在献祭时一并算进 gain 并写入 \`player.a.dsMult\` 锁定；出口只留 EC2C/EC2B 挑战动态项。献祭后倍率不再随 prod 清零而下降（重新累积 A1D 才能再次献祭仍是原设计）。sim 断言 5 项改测 gain。<br>
 	<h3>v0.3.88</h3><br>
@@ -5676,7 +5679,7 @@ const ADI_EFF_ADDS = [
 	{ name: "iu21.dims", who: "aDims", op: "add", when: () => ADI_iuOn(21), fn: () => ADI_iu21Effect() },
 	// IU3.2：DB / TB / G 的 effPcs + 0.4×(log10(10 + IP))^0.4
 	{ name: "iu32.dbTbG", who: "aDbTbG", op: "add", fn: () => ADI_iu32Effect() },
-	// PU2.1：星系的 effPcs + log10(Rep)^0.75/50
+	// PU2.1：星系的 effPcs + log10(Rep)^0.5/10
 	{ name: "pu31.galaxy", who: "aG", op: "add", fn: () => ADI_pu31GalaxyPcsAdd() },
 	// ER3.3（DB→Ctn）：CD 与 CtnB 的 effPcs + DB effPcs×0.06（YG 2026-12-08；原 DBMult^0.08 已移除）
 	{ name: "er1.33.cdCtnb", who: "cdCtnb", op: "add", when: () => ADI_erHas(1, 33), fn: () => ADI_effPcs("a", 32).times(0.03) },
@@ -6704,7 +6707,7 @@ const ADI_PU_UPG_PU11 = 11
 const ADI_PU_UPG_PU12 = 12
 const ADI_PU_UPG_PU21 = 21          // PU1.1：解锁第 0 反物质维度 A0D
 const ADI_PU_UPG_PU22 = 22          // PU1.2：星系第二效果底数 +0.003×PU数量
-const ADI_PU_UPG_PU31 = 31          // PU2.1：星系 effPcs + log10(Rep)^0.75/50（花 Replicanti）
+const ADI_PU_UPG_PU31 = 31          // PU2.1：星系 effPcs + log10(Rep)^0.5/10（花 Replicanti）
 const ADI_PU_UPG_PU32 = 32          // PU2.2：按 AM 反推 I1D–I3D / T1D–T3D 额外 effPcs（花 EP）
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
@@ -6823,10 +6826,10 @@ function ADI_pu22Effect() {
 	return ADI_PU22_Coef.times(ADI_ngPurchasedPUs())
 }
 
-// PU2.1：星系有效购买数加值 = log10(当前 Replicanti 数量)^0.75 / 50
+// PU2.1：星系有效购买数加值 = log10(当前 Replicanti 数量)^0.5 / 10
 function ADI_pu31GalaxyPcsAdd() {
 	if (!ADI_puHas(ADI_PU_UPG_PU31)) return new Decimal(0)
-	return ADI_repAmt().log10().pow(0.75).div(50)
+	return ADI_repAmt().log10().pow(0.5).div(10)
 }
 
 // PU2.2：按当前 AM 反推额外效果 pcs（取消 costPcs 加倍，因子为 1）
@@ -9580,28 +9583,36 @@ function ADI_repCost(id, rawPcs) {
 	return v
 }
 
-// 复制间隔（秒）= 1.2 × (1+0.02×lg(Rep)^0.5) × 2.5^((lg(Rep)/1000)^1.1) × 0.9^effPcs
+// 复制速度（相对倍率）：所有速度效果直接作用于速度；指数效果（ER2.46 / EC10C）直接对速度取幂。
+// 升级 11 从「复制间隔升级」改为「复制速度升级」：每 effPcs ×(10/9)（等价于原间隔 ×0.9^effPcs）。
+function ADI_repSpeed() {
+	// —— 第一步：加减 ——
+	let v = new Decimal(1)
+
+	// —— 第二步：乘除 ——
+	v = v.times(new Decimal(10).div(9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
+	if (ADI_icDone(6)) v = v.times(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25
+	if (ADI_erHas(2, 16)) v = v.times(28)   // ER2.6（直接→Rep）：复制速度 ×28
+	if (ADI_erHas(2, 26)) v = v.times(ADI_tsEffPcs().pow(1.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^1.75
+
+	// —— 第三步：乘方 —— 指数效果直接影响速度（YG 2026-12-09）
+	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerExp().times(0.4))   // ER2.46（Inf→Rep）：复制速度 ^(0.4×Inf PWR 指数)
+	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制速度 ^0.75
+
+	return v
+}
+
+// 复制间隔（秒）= 基础间隔 ÷ 复制速度（间隔另算，不再对间隔取指数）
 function ADI_repInterval() {
 	const lr = ADI_repAmt().log10()
 
 	// —— 第一步：加减 ——
-	let v = new Decimal(1)
 	const base = new Decimal(1).add(lr.pow(0.5).times(0.02))
 
 	// —— 第二步：乘除 ——
-	v = v.times(new Decimal(1.2).times(base))
+	return new Decimal(1.2).times(base)
 		.times(new Decimal(2.5).pow(lr.div(1000).pow(1.1)))
-		.times(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
-	if (ADI_icDone(6)) v = v.div(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25（间隔取倒数）
-	if (ADI_erHas(2, 16)) v = v.div(28)   // ER2.6（直接→Rep）：复制速度 ×28（间隔 ÷28）
-	if (ADI_erHas(2, 26)) v = v.div(ADI_tsEffPcs().pow(1.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^1.75（间隔取倒数）
-	if (ADI_erHas(2, 46)) v = v.pow(new Decimal(1).div(ADI_powerExp().times(0.4)))   // ER2.46（Inf→Rep）：复制速度 ^(0.4×Inf PWR 指数)（间隔 ^(1/(0.4×指数))）
-
-	// —— 第三步：乘方 ——
-	// EC10C：复制速度 ^0.75 → 间隔 ^(1/0.75)=^(4/3)（速度=1/间隔）
-	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(new Decimal(4).div(3))
-
-	return v
+		.div(ADI_repSpeed())
 }
 
 // 复制能力 = 1 + 0.04×effPcs
@@ -10187,7 +10198,7 @@ function ADI_ui_text_pu() {
 			"　A0D倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
 			"　　^ IC4B（^1.05）",
 			"PU1.2：星系第二效果底数 +0.003×PU数量，价格 1e320IP",
-			"PU2.1　星系effpcs + log10(Replicanti)^0.75 / 50，价格 1.79e308 Replicanti",
+			"PU2.1　星系effpcs + log10(Replicanti)^0.5 / 10，价格 1.79e308 Replicanti",
 			"PU2.2　按AM额外获得 I1D–I3D（原价格^20）",
 			"　　　 / T1D–T3D（原价格^5000）的effpcs的2%，价格 1.79e308 EP",
 		].join("\n") +
@@ -10326,7 +10337,7 @@ function ADI_ui_text_ec() {
 			"EC7B：TDMult ×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/100)",
 			"EC9C：A/I/T 各第6–8维倍率=0（CD 仅4维不参与）",
 			"EC9B：四类维度每维 effPcs + 该维挑战内最高 effPcs×0.025",
-			"EC10C：RepU 价格 pcs×3 且价格^2；复制速度^0.75（间隔^(4/3)）、复制能力^0.75",
+			"EC10C：RepU 价格 pcs×3 且价格^2；复制速度^0.75（指数直接作用于速度，间隔另算）、复制能力^0.75",
 			"EC10B：RepU 每维 effPcs + 该维挑战内最高 effPcs×0.1",
 			"EC11C：所有维度倍率 = min(原倍率, (lg原倍率)^5 × 原倍率^0.15)",
 			"EC11B：每维倍率 ×(该维挑战内最高倍率)^0.2（削弱后实际值）",
@@ -10569,8 +10580,9 @@ function ADI_ui_text_rep() {
 			"复制品（Rep）：",
 			"复制品数量不低于1；保留级别=星系(G5)：星系重置不清、无限重置清；IC8B 后升到无限(I6)不清",
 			"复制品升级等级保留级别=I(6)：无限重置不清，始终保留",
-			"复制间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 2.5^((lg(Rep)÷1000)^1.1) × 0.9^effpcs",
-			"　× IC6B",
+			"基础间隔 = 1.2 × (1 + 0.02×lg(Rep)^0.5) × 2.5^((lg(Rep)÷1000)^1.1)",
+			"复制速度 = (10/9)^effpcs × IC6B × ER2.1.6(×28) × ER2.2.6(Ts^1.75)；指数效果（ER2.4.6 / EC10C）直接作用于速度",
+			"复制间隔 = 基础间隔 ÷ 复制速度",
 			"复制能力 = 1 + effpcs×0.04",
 			"每 interval 秒：Rep = Rep × 复制能力",
 			"Rep倍率 = (lg(10+Rep))^3",
@@ -10602,7 +10614,7 @@ function ADI_ui_text_ic() {
 			"IC5C：DB/TB/G costPcs ×1.5",
 			"IC5B：自动 I5D；DB/TB/G effpcs ×1.05",
 			"IC6C：Rep 升级 effpcs = 50、Rep 倍率改除数、进入时 Rep 数量回到 1",
-			"IC6B：自动 I6D；复制间隔 ÷ max(1,Ts有效数^0.25)",
+			"IC6B：自动 I6D；复制速度 ×max(1,Ts有效数^0.25)",
 			"IC7C：Power 指数 ×0、星系 effpcs ×0.3",
 			"　　　DB effpcs ×星系effpcs",
 			"IC7B：自动 I7D；Power 指数 +0.5",
@@ -10921,11 +10933,11 @@ addLayer("pu", {
 			currencyDisplayName: "IP",
 			unlocked: function () { return ADI_ngMilestone1() },
 		},
-		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)^0.75/50
+		// PU2.1：1.79e308 Replicanti；星系有效数量 + log10(Rep)^0.5/10
 		31: {
 			title: "PU2.1 复制星系",
 			description: function () {
-				return "星系有效数量 + log10(Replicanti)^0.75 / 50<br>" +
+				return "星系有效数量 + log10(Replicanti)^0.5 / 10<br>" +
 					"当前：+" + format(ADI_pu31GalaxyPcsAdd())
 			},
 			cost: ADI_PU31_Price,
@@ -11458,19 +11470,19 @@ addLayer("rep", {
 		return { unlocked: true, points: new Decimal(1), timer: 0 }
 	},
 
-	// 两条升级花 IP：11 = 复制间隔（间隔 ×0.9^effPcs，越买越快），12 = 复制能力（能力 = 1 + 1.5%×effPcs）
+	// 两条升级花 IP：11 = 复制速度（速度 ×(10/9)^effPcs，越买越快），12 = 复制能力（能力 = 1 + 1.5%×effPcs）
 	buyables: {
 		11: {
-			title: "复制间隔升级",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)) },
+			title: "复制速度升级",
+			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)) + "<br>当前复制速度 ×" + format(ADI_repSpeed()) },
 			cost: function () { return ADI_repCost(ADI_REP_INTERVAL_ID) },
 			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_INTERVAL_ID)) },
 			buy: function () { ADI_buyRep(ADI_REP_INTERVAL_ID) },
 			buyMax: function () { ADI_buyMaxRep(ADI_REP_INTERVAL_ID) },
 			display: function () {
 				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_INTERVAL_ID)) + " 次<br>" +
-					"间隔 ×" + format(new Decimal(0.9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID))) + "<br>" +
-					"当前间隔 " + format(ADI_repInterval()) + " 秒<br>" +
+					"速度 ×" + format(new Decimal(10).div(9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID))) + "<br>" +
+					"当前速度 ×" + format(ADI_repSpeed()) + "<br>当前间隔 " + format(ADI_repInterval()) + " 秒<br>" +
 					"价格 " + format(ADI_repCost(ADI_REP_INTERVAL_ID)) + " IP"
 			},
 		},

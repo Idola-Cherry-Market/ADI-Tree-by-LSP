@@ -222,7 +222,7 @@
       }
       // 表2 第6列：Rep 列（26 / 36 / 46 / 56）
       {
-        const snapTs6 = p.a.buyables[31], snapEP6 = p.e.points, snapRepU6 = p.rep.buyables[12], snapPwr6 = p.inf.power;
+        const snapTs6 = p.a.buyables[31], snapEP6 = p.e.points, snapRepU6 = p.rep.buyables[12], snapRepU1 = p.rep.buyables[11], snapPwr6 = p.inf.power;
         const snapCD6 = [p.ctn.res1, p.ctn.res2, p.ctn.res3, p.ctn.res4];
         const snapCP6 = p.ctn.points;
         p.a.buyables[31] = new Decimal(16);
@@ -232,21 +232,24 @@
         p.ctn.res1 = new Decimal(4); p.ctn.res2 = new Decimal(4);
         p.ctn.res3 = new Decimal(4); p.ctn.res4 = new Decimal(4);
         p.ctn.points = new Decimal(10);   // ER2.36 的 Ctn5 乘积含 CP，须非零
+        p.rep.buyables[11] = new Decimal(5);   // 让复制速度非 1，ER2.46 幂断言才有效
         p.ert2.upgrades = [];
         const ivB = sandbox.ADI_repInterval();
+        const spB = sandbox.ADI_repSpeed();
         const rmB = sandbox.ADI_repMult();
         const rpB = sandbox.ADI_repPower();
         const rcB = sandbox.ADI_repCost(11);
         p.ert2.upgrades = [26];
-        if (!sandbox.ADI_repInterval().lt(ivB)) fails.push("ER2.26 应让复制速度 ×Ts有效数量^0.75（间隔变小）");
+        if (!sandbox.ADI_repInterval().lt(ivB)) fails.push("ER2.26 应让复制速度 ×Ts有效数量^1.75（间隔变小）");
         p.ert2.upgrades = [36];
         if (!sandbox.ADI_repCost(11).lt(rcB)) fails.push("ER2.36 应让 RepU 价格 ÷(Ctn5资源乘积)^2");
         p.ert2.upgrades = [46];
         if (!sandbox.ADI_repPower().sub(rpB.pow(sandbox.ADI_powerExp().times(0.4))).abs().div(rpB.max(1)).lt(1e-9)) fails.push("ER2.46 应让复制能力 ^(0.4×Inf PWR 的指数)");
+        if (!sandbox.ADI_repSpeed().sub(spB.pow(sandbox.ADI_powerExp().times(0.4))).abs().div(spB.max(1)).lt(1e-9)) fails.push("ER2.46 应让复制速度 ^(0.4×Inf PWR 的指数)（直接作用于速度）");
         p.ert2.upgrades = [56];
         if (!sandbox.ADI_repCost(11).sub(rcB.div(new Decimal("1e30").pow(25))).abs().div(rcB.max(1)).lt(1e-6)) fails.push("ER2.56 应让 RepU 价格 ÷ EP^25");
         p.ert2.upgrades = [];
-        p.a.buyables[31] = snapTs6; p.e.points = snapEP6; p.rep.buyables[12] = snapRepU6; p.inf.power = snapPwr6;
+        p.a.buyables[31] = snapTs6; p.e.points = snapEP6; p.rep.buyables[12] = snapRepU6; p.rep.buyables[11] = snapRepU1; p.inf.power = snapPwr6;
         p.ctn.res1 = snapCD6[0]; p.ctn.res2 = snapCD6[1];
         p.ctn.res3 = snapCD6[2]; p.ctn.res4 = snapCD6[3]; p.ctn.points = snapCP6;
       }

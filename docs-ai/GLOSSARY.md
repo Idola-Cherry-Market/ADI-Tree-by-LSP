@@ -59,7 +59,7 @@ DS/DB/TB/G/保底/NG/I 的中文名、简称、清理范围见 `GAME-MECHANICS.m
 | PU0.2 | 历史之力 | 1.79e308 反物质 | 所有反物质维度倍率 ×`(log10(历史最高反物质))^0.75` |
 | PU1.1 | 第零维度 | 1e85 IP | 解锁 A0D；NG1 后显示 |
 | PU1.2 | Tickspeed MultpP | 1e320 IP | NG1 后显示；加值 = `0.01×已购 PU 数` |
-| PU2.1 | （待定，NG2） | 1.79e308 Replicanti | 星系 effPcs 加值；NG2 后显示 |
+| PU2.1 | （待定，NG2） | 1.79e308 Replicanti | 星系 effPcs 加值 `+log10(Rep)^0.5/10`；NG2 后显示 |
 | PU2.2 | （待定，NG2） | 1.79e308 EP | 按 AM 反推 ID/TD 额外 effPcs；NG2 后显示 |
 
 - 显示名重编号（YG 2026-11-27）：PU0.1/0.2/1.1/1.2（原称 PU1.1/1.2/2.1/2.2）。**存档 id 与函数名不改**：id `11`=PU0.1、`12`=PU0.2、`21`=PU1.1、`22`=PU1.2；`ADI_pu11Mult` 仍是 PU0.1、`ADI_pu12Effect`/`ADI_pu12Mult` 仍是 PU0.2。

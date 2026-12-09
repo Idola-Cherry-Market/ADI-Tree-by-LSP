@@ -212,18 +212,25 @@
     p.a.buyables[24] = new Decimal(0); p.inf.buyables[26] = new Decimal(0); p.e.buyables[24] = new Decimal(0);
   }
 
-  // EC10C：RepU 价格 pcs×3 且整体^2；间隔^(4/3)；能力^0.75
+  // EC10C：RepU 价格 pcs×3 且整体^2；复制速度^0.75（指数直接作用于速度）；能力^0.75
   {
     p.ec.activeChallenge = null;
+    const repPcsSnap = p.rep.buyables[11];
+    p.rep.buyables[11] = new Decimal(5);   // 让速度非 1，断言才有效
     const costN = sandbox.ADI_repCost(11).toNumber();
     const intervalN = sandbox.ADI_repInterval().toNumber();
+    const speedN = sandbox.ADI_repSpeed().toNumber();
+    const baseN = intervalN * speedN;      // 基础间隔 = 间隔 × 速度
     const powerN = sandbox.ADI_repPower().toNumber();
     p.ec.activeChallenge = 41;   // EC10
     const costEc = sandbox.ADI_repCost(11).toNumber();
     if (!(costEc > costN)) fails.push("EC10C：RepU 价格应变贵（pcs×3 且^2）");
-    if (Math.abs(sandbox.ADI_repInterval().toNumber() - Math.pow(intervalN, 4 / 3)) > 1e-6) fails.push("EC10C：间隔应 ^(4/3)（速度^0.75）");
+    const speedEc = sandbox.ADI_repSpeed().toNumber();
+    if (Math.abs(speedEc - Math.pow(speedN, 0.75)) > 1e-6) fails.push("EC10C：复制速度应 ^0.75（指数直接影响速度）");
+    if (Math.abs(sandbox.ADI_repInterval().toNumber() - baseN / speedEc) > 1e-6) fails.push("EC10C：间隔应 = 基础间隔 ÷ 复制速度");
     if (Math.abs(sandbox.ADI_repPower().toNumber() - Math.pow(powerN, 0.75)) > 1e-6) fails.push("EC10C：复制能力应 ^0.75");
     p.ec.activeChallenge = null;
+    p.rep.buyables[11] = repPcsSnap;
     // EC10B：每维 effPcs + 峰值×0.1
     p.ec.challenges[41] = 0;
     const repEffN = sandbox.ADI_effPcs("rep", 11).toNumber();

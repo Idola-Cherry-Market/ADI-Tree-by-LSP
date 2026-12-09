@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.89）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.90）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -51,7 +51,7 @@
   - PU0.2（1.79e308 反物质）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
   - PU1.1（**1e85 IP**，花 `player.inf.points`）：解锁 A0D（见上），NG1 后显示。
   - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示；星系第二效果底数加值 = `0.003×已购 PU 数量`（接进 `ADI_geffect2()` 的 `g2base`，YG 2026-12-08 从原 Tickspeed MultpP 加值挪来）。
-  - PU2.1（**1.79e308 Replicanti**，花 `player.rep.points`）：NG2 后显示；星系（a buyable 33）effPcs `+log10(当前 Replicanti)^0.75 / 50`。
+  - PU2.1（**1.79e308 Replicanti**，花 `player.rep.points`）：NG2 后显示；星系（a buyable 33）effPcs `+log10(当前 Replicanti)^0.5 / 10`。
   - PU2.2（**1.79e308 EP**，花 `player.e.points`）：NG2 后显示；按当前 AM 反推额外 effPcs **的 2%**：I1D–I3D 用原价格公式 `^20`，T1D–T3D 用 `^5000`（均取消 costPcs 加倍）；ID/TD 本身仍按原货币购买。
   - 挂载顺序（A8D）：DSMult → DBMult → PU0.1 → PU0.2。
 - **永不重置**：`player.timePlayed`、`player.maxPoints`、`player.devSpeed`。
@@ -330,7 +330,7 @@
 
   按钮显示口径：效果一律以「当前：」开头；小于 1 的价格系数（IU1.2）显示倒数（实际除数）；加项类（IU2.1/IU3.1/IU3.2）显示 `+[n]`；IU3.3 显示 `+[n]/s`。
 
-- **复制品 Rep**：资源初值 1（重置后按 1 计），计时按秒累加；两条升级花 IP。**间隔** = `1.2×(1+0.02×lg(Rep)^0.5)×3^((lg(Rep)/600)^1.25)×0.9^effPcs` 秒；**能力** = `1+0.04×effPcs`；每间隔秒 Rep 数量 × 能力。价格：RepU1 = `10^(60+10×costPcs+(costPcs÷7)^2)`；RepU2 = `10^(60+5×costPcs+0.2×(costPcs÷7)^1.5)`。**Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。无限重置清数量与计时、等级保留（IC8B 后不清）；NG 清。
+- **复制品 Rep**：资源初值 1（重置后按 1 计），计时按秒累加；两条升级花 IP。**复制速度** = `(10/9)^effPcs`（RepU1 已由间隔升级改为速度升级）× IC6B(Ts^0.25) × ER2.1.6(28) × ER2.2.6(Ts^1.75)；指数效果（ER2.4.6 `^(0.4×力量指数)`、EC10C `^0.75`）**直接作用于速度**。**间隔** = 基础间隔 `1.2×(1+0.02×lg(Rep)^0.5)×2.5^((lg(Rep)÷1000)^1.1)` ÷ 复制速度 秒；**能力** = `1+0.04×effPcs`；每间隔秒 Rep 数量 × 能力。价格：RepU1 = `10^(60+10×costPcs+(costPcs÷7)^2)`；RepU2 = `10^(60+5×costPcs+0.2×(costPcs÷7)^1.5)`。**Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。无限重置清数量与计时、等级保留（IC8B 后不清）；NG 清。
 
 ## 7. 挑战
 
@@ -388,7 +388,7 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 | EC5 | 最终 IDMult `^0.25`（接在 `ADI_idMult()` 返回值）；IPB1.1–1.4 的 effPcs `×0.25`（EFF_MULS 规则） | ID 与 IPB（1.1–1.4）的 effPcs `+0.5×(lg(挑战内最高IP))^0.5`（`ADI_ec5EffAdd()`，峰值 `player.ec.peakIP`） |
 | EC7 | TDMult `^0.1`（接在 `ADI_tdMult()` 最终） | TDMult `×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/100)`（`ADI_ec7Reward()`，峰值 `player.ec.peakTsMult`） |
 | EC9 | A1D–A8D / ID1–ID8 / TD1–TD8 各第 **6–8** 维倍率 `=0`（CD 仅 4 维不参与，A0D 无 buyable 不参与） | 四类维度**每维各自**：effPcs `+该维挑战内最高effPcs×0.025`（`ADI_ec9EffAdd()`，峰值 `peakEffPcs[layer_id]`） |
-| EC10 | RepU 价格 `pcs×3`（COST_MULS）且价格整体 `^2`；复制速度 `^0.75`（间隔 `^(4/3)`）、复制能力 `^0.75`（`core-rep.js`） | RepU 每维各自：effPcs `+该维挑战内最高effPcs×0.1`（`ADI_ec10EffAdd()`，峰值 `peakRepEff[rep_id]`，id 11/12） |
+| EC10 | RepU 价格 `pcs×3`（COST_MULS）且价格整体 `^2`；复制速度 `^0.75`（指数直接作用于速度，间隔另算）、复制能力 `^0.75`（`core-rep.js`） | RepU 每维各自：effPcs `+该维挑战内最高effPcs×0.1`（`ADI_ec10EffAdd()`，峰值 `peakRepEff[rep_id]`，id 11/12） |
 | EC11 | 所有维度倍率降低到 `min(原倍率, (lg(原倍率))^5 × 原倍率^0.15)`（`ADI_ec11DimOut()`，接在 A/ID/TD/CD 四倍率出口；原倍率 ≤1 时不削，避免负数倍率） | 每维各自：倍率 `×(该维挑战内最高倍率)^0.2`（削弱后实际值，`ADI_ec11MultReward()`，峰值 `peakDimMult[layer_id]`） |
 
 **EC 卡「当前记录」显示**（YG 2026-12-08）：每张 EC 挑战卡 `rewardDisplay` 在「当前奖励」下追加一行「当前记录：X」（`ADI_ecRecordNow(n)`）。EC1=A1D 倍率、EC2=A8D 数量、EC3=连续点、EC4=DB effPcs、EC5=IP、EC6=TB effPcs、EC7=Ts 倍率、EC8=G effPcs；**EC9 只显示 A8D**（`peakEffPcs["a_24"]`）、**EC10 分别显示 RepU1/RepU2**（`peakRepEff["rep_11/12"]`）、**EC11 只显示 A1D**（`peakDimMult["a_11"]`）。读的是历史最高峰值，与奖励是否完成无关。
