@@ -160,7 +160,7 @@
       p.ert1.upgrades = [13];
       const cdBase = (function(){ p.ert1.upgrades=[]; return sandbox.ADI_cdMult(1) })();
       p.ert1.upgrades = [13];
-      if (!sandbox.ADI_cdMult(1).sub(cdBase.times(24)).abs().div(cdBase).lt(1e-9)) fails.push("ER1.3 应给连续维度 MultpP ×24");
+      if (!sandbox.ADI_cdMult(1).sub(cdBase.times(new Decimal(14).pow(sandbox.ADI_cdEffPcs(1)))).abs().div(cdBase).lt(1e-9)) fails.push("ER1.3 应给连续维度 MultpP 底数 ×14");
       p.ert1.upgrades = [];
       // 表2 第1行六项（逐个购买比对前后）
       const snapERT2 = p.ert2.upgrades.slice();

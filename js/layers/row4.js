@@ -245,7 +245,7 @@ function ADI_erCost(base) { return new Decimal(base).add(ADI_erEcSurcharge()) }
 const ADI_ER1_ROW1 = {
 	11: { base: 1,  desc: "所有的价格超增长由(costpcs/7)改为(costpcs/10)" },
 	12: { base: 2,  desc: "A8D effPcs ×1.1" },
-	13: { base: 5,  desc: "连续维度 MultpP ×24" },
+	13: { base: 5,  desc: "连续维度 MultpP ×14" },
 	14: { base: 8,  desc: "IPgain 中 NG 点系数 −12" },
 	15: { base: 12,  desc: "EB1.1 效果底数 +1" },
 
