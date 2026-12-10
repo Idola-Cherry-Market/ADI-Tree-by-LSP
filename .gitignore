@@ -19,3 +19,8 @@ node_modules/
 # ±à¼­Æ÷ / ËÑË÷¹¤¾ßµÄ×Ô¶¯±¸·İÄ¿Â¼£¨²»Òª½ø°æ±¾¿â£©
 *_backup/
 *.bak
+
+# ä¸´æ—¶æµ‹è¯•æ²™ç›’ï¼ˆç”± tools/build_e10_sandbox.py é‡å»ºï¼Œä¸å…¥åº“ï¼‰
+.er_sandbox_e10/
+.cur_table.xlsx
+.old_table.xlsx
