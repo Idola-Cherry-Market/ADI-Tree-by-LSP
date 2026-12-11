@@ -32,8 +32,8 @@ function ADI_repCost(id, rawPcs) {
 	// —— 第二步：乘除 ——
 	const divPart = repPcs.div(ADI_costScaleDiv())
 	const tail = id === ADI_REP_INTERVAL_ID
-		? divPart.pow(2)
-		: new Decimal(0.2).times(divPart.pow(1.5))
+		? divPart.pow(3)
+		: new Decimal(0.1).times(divPart.pow(2))
 	const exp = expBase.add(tail)
 	v = v.times(new Decimal(10).pow(exp))
 	if (ADI_erHas(2, 56)) v = v.div(ADI_eternityPoints().pow(169))   // ER2.56（E→Rep）：RepU 价格 ÷ EP^25
