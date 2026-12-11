@@ -56,12 +56,16 @@ function ADI_tdEffTotal() {
 }
 
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
-function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i)) }
+function ADI_tdAmt(i) {
+	let v = ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i))
+	if (ADI_erHas(1, 35)) v = v.add(new Decimal(0.25).times(ADI_effPcs("a", ADI_DB_BUYABLE_ID)))   // ER3.5（DB→TD）：DB 以 25% 数量对 TD 生效
+	return v
+}
 // TD 倍率 = MultpP^effPcs × EU2.2 / 产量 = 数量 × 倍率（数量 0 时倍率=1）
 function ADI_tdMult(i) {
 	if (ADI_ec(9) && i >= 6) return new Decimal(0)
 	let mp = ADI_TD_INFO[i - 1].multpP
-	if (ADI_erHas(1, 25)) mp = mp.times(new Decimal("1e100").add(ADI_dsMult()).log10().log10().pow(1.5))
+	if (ADI_erHas(1, 25)) mp = mp.times(new Decimal("1e100").add(ADI_dsMult()).log10().log10().times(2).pow(1.5))
 	let v = mp.pow(ADI_effPcs("e", ADI_tdBuyableId(i))).times(ADI_euEffect(22))
 	if (ADI_ec(7)) v = v.pow(0.1)
 	v = v.times(ADI_ec7Reward())
@@ -110,7 +114,7 @@ function ADI_tsShardEffPcs() {
 	// 0 碎片时不加成：否则公式在 0 处等于 1，会白送 Tickspeed 一级（基础机制回归会全动）
 	if (ADI_timeShards().lte(0)) return new Decimal(0)
 	// —— 第一步：加减 ——
-	const coef = ADI_erHas(1, 45) ? new Decimal(7).times(new Decimal(1).add(new Decimal(0.1).times(ADI_tbEffPcs().pow(0.5)))) : new Decimal(7)   // ER4.5（TB→E）：系数 ×(1+0.1×TB^0.5)
+	const coef = ADI_erHas(1, 45) ? new Decimal(7).times(new Decimal(1).add(new Decimal(0.25).times(ADI_tbEffPcs().pow(0.25)))) : new Decimal(7)   // ER4.5（TB→E）：系数 ×(1+0.1×TB^0.5)
 	let v = new Decimal(10).add(ADI_timeShards())
 	// —— 第二步：乘除 ——
 	v = v.log10()
@@ -225,7 +229,6 @@ function ADI_eternityGain() {
 	let v = new Decimal(9).pow(ip.log10().div(300))
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
 	if (ADI_erHas(2, 51)) v = v.times(new Decimal(5).add(ADI_erEffCount()).pow(4))   // ER5.1（直接→E）：×(5+ER有效数量)^4
-	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(3))   // ER3.5（DB→E）：×(1+DB)^3
 	if (ADI_erHas(1, 55)) v = v.times(new Decimal(1.4).pow(ADI_gPcs()))   // ER5.5（G→E）：×1.4^星系有效数量
 	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10().pow(7.8))   // ER6.5（Rep→E）：EPgain ×(lg(Rep))^7.8
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)

@@ -35,7 +35,7 @@ function ADI_ctnGain() {
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
 	if (ADI_erHas(1, 43)) v = v.times(new Decimal(13).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×7.5^TB
-	if (ADI_erHas(1, 63)) v = v.times(ADI_repBonusAmt().pow(0.125))   // ER6.3（Rep→Ctn）：CPgain ×Rep^0.15
+	if (ADI_erHas(1, 63)) v = v.times(ADI_repBonusAmt().pow(0.1))   // ER6.3（Rep→Ctn）：CPgain ×Rep^0.15
 
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
