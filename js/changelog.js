@@ -1,6 +1,6 @@
 let changelog = `<h1>更新日志</h1><br>
-	<h3>v0.3.94</h3><br>
-	- 代码架构重构（玩法/数值/公式/存档零改动）：拆出 js/changelog.js、core-er.js、core-dlt.js；通用二分买满与曲线反解收拢进 core.js，ui-text.js、side.js、row2.js、row4.js 与各 core-*.js 表驱动精简。<br>
+	<h3>v2.0.0</h3><br>
+	架构重整版（合并社区 PR #1，玩法 / 数值 / 公式 / 存档结构零改动）：拆出 js/changelog.js、core-er.js、core-dlt.js；通用二分买满（ADI_bulkBuy / ADI_freeMaxPcs）与曲线反解收拢进 core.js；PU/IU/QoL/EC 峰值改表驱动；修 3 处层序倒挂；TD 买满不再重复刷新整层 tmp。版本号从 0.3.94 定为 <b>2.0.0</b>（架构重整后的新起点）。<br>
 	<br>
 	<h3>v0.3.93</h3><br>
 	仓库清理：把与游戏本体无关的分析产物（38 个 json、4 个 xlsx、8 个 .ref 目录、17 个一次性 ER 脚本、saves/ 个人存档、推送脚本）移出仓库，并从**全部历史**中剔除；.gitignore 重写（顺带修掉之前的乱码注释），以后这些路径不再入库。游戏代码与数值零改动。<br>
