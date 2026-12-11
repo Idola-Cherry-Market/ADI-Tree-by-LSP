@@ -5,16 +5,20 @@
  */
 const ADI_NOTE_PRE_STYLE = "white-space:pre-wrap;overflow-wrap:break-word;text-align:left;font-family:Consolas,Monaco,monospace;font-size:15px;line-height:1.45;margin:0;padding:0;";
 
+function ADI_noteBox(lines, preStyle) {
+	return '<div class="side-note"><pre' + (preStyle ? ' style="' + ADI_NOTE_PRE_STYLE + '"' : '') + '>' +
+		lines.join("\n") + '</pre></div>'
+}
+
 function ADI_ui_text_stat() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"只有和PU相关的量永远不会重置",
-		].join("\n") +
-		'</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_auto() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"QoL（Quality of Life）：",
 			"QoL 解锁后永不重置。",
@@ -32,12 +36,11 @@ function ADI_ui_text_auto() {
 			"　价格与购买仍按整数 pcs；A0D 不受影响",
 			"CC2B / CC3B / CC4B / CC5B：DB 不重置 / TB 不重置 / G 不重置（开启后购买也不扣 A8D）/ 自动 IPB",
 			"永恒里程碑4（永恒次数 7）：自动购买 CD1–CD4 / CtnB1.1–5.1",
-		].join("\n") +
-		'</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_ng() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"新游戏（NG）：",
 			"重置要求：购买当前所有PU",
@@ -62,12 +65,11 @@ function ADI_ui_text_ng() {
 			"　Basecost' = (Basecost × 49)^1.1",
 			"Nerf2.3（2 NG 点解锁）：AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.04×NG点))",
 			"Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5",
-		].join("\n") +
-		'</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_pu() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"永久升级（PU）：",
 			"PU0.1 维度自强：效果 = (1 + 0.25 × 自己的effpcs)^2 × (1 + 0.1 × 同种维度effpcs总和)",
@@ -81,12 +83,11 @@ function ADI_ui_text_pu() {
 			"PU2.1　星系effpcs + log10(Replicanti)^0.5 / 10，价格 1.79e308 Replicanti",
 			"PU2.2　按AM额外获得 I1D–I3D（原价格^20）",
 			"　　　 / T1D–T3D（原价格^5000）的effpcs的2%，价格 1.79e308 EP",
-		].join("\n") +
-		'</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_ctn() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"连续（Ctn）：",
 			"连续点数 CP = (A8D effPcs^[CU5.1后0.65]) ^ (A8D effPcs^[CU5.1后0.65])",
@@ -117,12 +118,11 @@ function ADI_ui_text_ctn() {
 			"CD4 圆周率 π：MultpP π / Start 2e5 / Base 2e5 / Scale 100 → circle",
 			"CDcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)",
 			"CD效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率 × EU1.1倍率；产量 = amt × 效果（amt = effPcs）",
-		].join("\n") +
-		'</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_cc() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"连续挑战（CC）：保留级别 = 无限层级(6)；进出重置级别 = 星系(5)",
 			"目标均为 A8D 数量；挑战中进行无限重置不获得 IP",
@@ -138,12 +138,11 @@ function ADI_ui_text_cc() {
 			"　连续维度产量 ×Tickspeed效果数量^(1+星系×0.025)",
 			"CC5：计算加成时的复制品数量 ^0.2；IPB 与 ID 效果数量 ×0.25；目标 500 个 A8D",
 			"　奖励：自动购买 IPB 和复制品升级；ID Basecost^0.9",
-		].join("\n") +
-		'</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_e() {
-	return '<div class="side-note"><pre>' +
+	return ADI_noteBox(
 		[
 			"永恒（Eternity / E）：",
 			"资源：永恒点 EP；时间碎片（TD 产出）",
@@ -164,11 +163,11 @@ function ADI_ui_text_e() {
 			"EBuyable1.2 IPB1.3底数+0.05×effPcs^0.5，花EP 10^(costPcs²)",
 			"EBuyable1.3 Time Shards效果系数×(1+0.05×effPcs)，花EP 10^(3×costPcs+2^(costPcs/10))",
 			"ER 主页 ET 四种购买项；两张永恒研究表在子页面（表2 为表1 转置）",
-		].join("\n") + '</pre></div>'
+		], false)
 }
 
 function ADI_ui_text_er() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"永恒研究（ER）：两张表在子页面；每个研究 = 所在行内容增强所在列内容",
 			"表1 行：直接/DS/DB/TB/G/Rep，列：直接/AM/Ctn/Inf/E；表2 为表1 转置",
@@ -188,11 +187,11 @@ function ADI_ui_text_er() {
 			"永恒定理（ET）：在主页通过下方 4 种购买项获得",
 			"ET←AM：1e((16000+1000×costPcs)×costPcs)；ET←IP：1e((60+3×costPcs)×costPcs)",
 			"ET←CP：1e((25+costPcs)×costPcs)；ET←EP：(3+0.25×costPcs)^(costPcs^1.25)",
-		].join("\n") + '</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_ec() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"永恒挑战（EC）：EC1–EC11；目标 1.79e308 IP；编号绑定 ER 表1 内容、不随表2 转置改变",
 			"　AM=EC1、DS=EC2、Ctn=EC3、DB=EC4、Inf=EC5、TB=EC6、E=EC7、G=EC8、直接列=EC9、Rep=EC10、直接行=EC11",
@@ -223,7 +222,7 @@ function ADI_ui_text_ec() {
 			"EC11B：每维倍率 ×(该维挑战内最高倍率)^0.2（削弱后实际值）",
 			"",
 			"—— 峰值（所有 EC 均须在挑战内达到永恒要求 IP≥1e308 后才开始记录；历史最高，进出挑战 / 重开一轮都不清零）——",
-		].concat(ADI_ecPeakLines()).join("\n") + '</pre></div>'
+		].concat(ADI_ecPeakLines()), true)
 }
 
 // EC 说明页的峰值清单：EC1–EC8 是单个数字；EC9/10/11 是「每维各自」，这里只报记录条数与最大的一条。
@@ -259,7 +258,7 @@ function ADI_ecPeakLines() {
 }
 
 function ADI_ui_text_dlt() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"时间膨胀（Dlt）：挑战式开关（主页点卡片进入/退出；NG2 显示）",
 			"进入/退出均按 E 级重置 I 及以下（与 EC 同级）",
@@ -278,11 +277,11 @@ function ADI_ui_text_dlt() {
 			"DltU2.1：Dlt 内 AD(含A0D)与 Tickspeed ^1.1，1e13dt",
 			"DltU2.2：IPgain ×dt^50（Dlt 内 dt^200），1e19dt",
 			"DltU2.3：DB/TB/G Basescale ×0.9，1e28dt",
-		].join("\n") + '</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_a() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 		"反物质（AM）：",
 		"ADMult = A0D~A8D 倍率；A1D–A8D = MultpP^effPcs；A0D = 专属 ^0.5 公式",
@@ -374,12 +373,11 @@ function ADI_ui_text_a() {
 		"A0D倍率 = (DBMult × C2B × C3B × C7B × Inf Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
 		"　^ IC4B",
 		"保底：没有 A1D 且买不起 A1D 时，补到 1 个 A1D 的价格",
-		].join("\n") +
-		'</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_ch() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"普通挑战（C） ：",
 			"进入和退出挑战重置AM层",
@@ -414,12 +412,11 @@ function ADI_ui_text_ch() {
 			"C13C：偶数 AD Mult → 0；奇数维链式 A[n]D → A[n−2]D；IU 全失效",
 			"C13B：被动 IP 获取，产量为可获得IP的0.0001/(lg(1e10+可获IP))^2倍",
 			"　　　　无限次数获取 × max(1, 本次最高DB^0.5)",
-		].join("\n") +
-		'</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_inf() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"无限（I）：",
 			"当前反物质 ≥ 1.79e308可重置",
@@ -450,12 +447,11 @@ function ADI_ui_text_inf() {
 			"Power 指数 =（2.5 + IC7B）× IC7C × IC8C",
 			"",
 			"无限次数获取 = 1 ×C13B",
-		].join("\n") +
-		'</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_rep() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"复制品（Rep）：",
 			"复制品数量不低于1；保留级别=星系(G5)：星系重置不清、无限重置清；IC8B 后升到无限(I6)不清",
@@ -471,12 +467,11 @@ function ADI_ui_text_rep() {
 			"RepU1 间隔：cost = 10^(60 + 10×pcs + (pcs÷7)^2)",
 			"RepU2 能力：cost = 10^(60 + 5×pcs + 0.2×(pcs÷7)^1.5)",
 			"IC6C： effpcs 固定 = 50；进入时复制品数量回到 1",
-		].join("\n") +
-		'</pre></div>'
+		], true)
 }
 
 function ADI_ui_text_ic() {
-	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
+	return ADI_noteBox(
 		[
 			"无限挑战（IC）：",
 			"每个 IC 完成 = 2 个额外普通挑战完成数；每个 CC 完成 = 1 个普通挑战完成数",
@@ -500,6 +495,5 @@ function ADI_ui_text_ic() {
 			"IC7B：自动 I7D；Power 指数 +0.5",
 			"IC8C：Power 指数 ÷5、ADMult × Rep^0.5",
 			"IC8B：自动 I8D；复制品的保留级别提升到无限(I6)",
-		].join("\n") +
-		'</pre></div>'
+		], true)
 }

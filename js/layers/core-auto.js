@@ -2,73 +2,33 @@
  * 层 id / 函数名 / 存档字段仍为 auto，只改显示名；级别 99（core-ng.js 的 ADI_RESET_LEVELS）。
  */
 
-// QoL 开关：解锁状态存 player.auto.owned、开关存 enabled（auto 层不参与 NG 重置）。
-const ADI_AUTO_INFO = {
-	1:  { name: "自动购买 A1D",  desc: "每轮买满 A1D" },
-	2:  { name: "自动购买 A2D",  desc: "每轮买满 A2D" },
-	3:  { name: "自动购买 A3D",  desc: "每轮买满 A3D" },
-	4:  { name: "自动购买 A4D",  desc: "每轮买满 A4D" },
-	5:  { name: "自动购买 A5D",  desc: "每轮买满 A5D" },
-	6:  { name: "自动购买 A6D",  desc: "每轮买满 A6D" },
-	7:  { name: "自动购买 A7D",  desc: "每轮买满 A7D" },
-	8:  { name: "自动购买 A8D",  desc: "每轮买满 A8D" },
-	9:  { name: "自动购买 Tickspeed", desc: "每轮买满 Tickspeed" },
-	10: { name: "自动维度提升",   desc: "可买时自动执行 DB" },
-	11: { name: "自动星系",       desc: "可买时自动执行 G" },
-	12: { name: "自动时间膨胀",   desc: "可买时自动执行 TB（优先于 G）" },
-	13: { name: "被动 IP 生成",   desc: "每秒自动获得 IP（自动化，跨 NG 保留）" },
-	14: { name: "自动维度献祭",   desc: "可献祭时自动执行 DS（IC2 奖励）" },
-	15: { name: "自动 IPB",      desc: "可买时自动购买 IPB1.1–1.4（CC5 奖励）" },
-	16: { name: "自动复制升级",   desc: "可买时自动购买复制品两个升级（CC5 奖励）" },
-	17: { name: "DB 不重置",     desc: "DB 不再重置任何东西，购买也不扣 A8D（CC2 奖励）" },
-	18: { name: "TB 不重置",     desc: "TB 不再重置任何东西，购买也不扣 A8D（CC3 奖励）" },
-	19: { name: "G 不重置",      desc: "G 不再重置任何东西，购买也不扣 A8D（CC4 奖励）" },
-	20: { name: "自动 CD",       desc: "可买时自动买满 CD1–CD4（永恒里程碑4 奖励）" },
-	21: { name: "自动 CtnB",     desc: "可买时自动买满 CtnB1.1–5.1（永恒里程碑4 奖励）" },
-	101: { name: "自动 I1D", desc: "花 IP 买满 I1D" },
-	102: { name: "自动 I2D", desc: "花 IP 买满 I2D" },
-	103: { name: "自动 I3D", desc: "花 IP 买满 I3D" },
-	104: { name: "自动 I4D", desc: "花 IP 买满 I4D" },
-	105: { name: "自动 I5D", desc: "花 IP 买满 I5D" },
-	106: { name: "自动 I6D", desc: "花 IP 买满 I6D" },
-	107: { name: "自动 I7D", desc: "花 IP 买满 I7D" },
-	108: { name: "自动 I8D", desc: "花 IP 买满 I8D" },
+// QoL 开关单表：key(存 auto.owned/enabled) / name / desc / clickId / done / src
+const ADI_AUTO_EXTRA = {
+	9:  { key: "ts",        name: "自动购买 Tickspeed", desc: "每轮买满 Tickspeed",                             done: () => ADI_chDone(9),  src: () => "c9" },
+	10: { key: "db",        name: "自动维度提升",       desc: "可买时自动执行 DB",                              done: () => ADI_chDone(10), src: () => "c10" },
+	11: { key: "g",         name: "自动星系",           desc: "可买时自动执行 G",                               done: () => ADI_chDone(11), src: () => "c11" },
+	12: { key: "tb",        name: "自动时间膨胀",       desc: "可买时自动执行 TB（优先于 G）",                  done: () => ADI_chDone(12), src: () => "c12" },
+	13: { key: "ip",        name: "被动 IP 生成",       desc: "每秒自动获得 IP（自动化，跨 NG 保留）",          done: () => ADI_chDone(13), src: () => "c13" },
+	14: { key: "ds",        name: "自动维度献祭",       desc: "可献祭时自动执行 DS（IC2 奖励）",                clickId: 61,  done: () => ADI_icDone(2),  src: () => "IC2" },
+	15: { key: "ipb",       name: "自动 IPB",           desc: "可买时自动购买 IPB1.1–1.4（CC5 奖励）",          clickId: 201, done: () => ADI_ccDone(5),  src: () => "CC5" },
+	16: { key: "repu",      name: "自动复制升级",       desc: "可买时自动购买复制品两个升级（CC5 奖励）",       clickId: 202, done: () => ADI_ccDone(5),  src: () => "CC5" },
+	17: { key: "dbNoReset", name: "DB 不重置",          desc: "DB 不再重置任何东西，购买也不扣 A8D（CC2 奖励）", clickId: 203, done: () => ADI_ccDone(2),  src: () => "CC2" },
+	18: { key: "tbNoReset", name: "TB 不重置",          desc: "TB 不再重置任何东西，购买也不扣 A8D（CC3 奖励）", clickId: 204, done: () => ADI_ccDone(3),  src: () => "CC3" },
+	19: { key: "gNoReset",  name: "G 不重置",           desc: "G 不再重置任何东西，购买也不扣 A8D（CC4 奖励）",  clickId: 205, done: () => ADI_ccDone(4),  src: () => "CC4" },
+	20: { key: "cd",        name: "自动 CD",            desc: "可买时自动买满 CD1–CD4（永恒里程碑4 奖励）",     clickId: 206, done: () => ADI_eternityTimes().gte(7), src: () => "永恒里程碑4" },
+	21: { key: "ctnb",      name: "自动 CtnB",          desc: "可买时自动买满 CtnB1.1–5.1（永恒里程碑4 奖励）", clickId: 207, done: () => ADI_eternityTimes().gte(7), src: () => "永恒里程碑4" },
 }
-const ADI_AUTO_IDS = { 9: "ts", 10: "db", 11: "g", 12: "tb", 13: "ip", 14: "ds", 15: "ipb", 16: "repu", 17: "dbNoReset", 18: "tbNoReset", 19: "gNoReset", 20: "cd", 21: "ctnb" }
-const ADI_AUTO_CLICK_IDS = [0, 62, 63, 71, 72, 73, 81, 82, 83]   // 101–108 的 clickable id
-
-// 挑战序号 → 自动化 key
-function ADI_autoId(n) {
-	if (n >= 1 && n <= 8) return "a" + n
-	if (n >= 101 && n <= 108) return "i" + (n - 100)
-	return ADI_AUTO_IDS[n] || ""
+const ADI_AUTO_DEFS = Object.assign({}, ADI_AUTO_EXTRA)
+for (let i = 1; i <= 8; i++) {
+	ADI_AUTO_DEFS[i] = { key: "a" + i, name: "自动购买 A" + i + "D", desc: "每轮买满 A" + i + "D", done: () => ADI_chDone(i), src: () => "c" + i }
+	ADI_AUTO_DEFS[100 + i] = { key: "i" + i, name: "自动 I" + i + "D", desc: "花 IP 买满 I" + i + "D", clickId: ADI_IC_IDS[i - 1] + 51, done: () => ADI_icDone(i), src: () => "IC" + i }
 }
 
-// 解锁来源：1–13 = 普通挑战；14 = IC2（自动 DS）；101–108 = IC1–IC8
-// 自动 ID 序号与挑战序号相同（IC7→自动 I7D，IC8→自动 I8D）
-function ADI_autoDone(n) {
-	if (n === 14) return ADI_icDone(2)
-	if (n === 15 || n === 16) return ADI_ccDone(5)
-	if (n === 17) return ADI_ccDone(2)
-	if (n === 18) return ADI_ccDone(3)
-	if (n === 19) return ADI_ccDone(4)
-	if (n === 20 || n === 21) return typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(7)
-	if (n >= 101 && n <= 108) return ADI_icDone(n - 100)
-	return ADI_chDone(n)
-}
-
-// 自动化开关在 auto 层的 clickable id
+function ADI_autoId(n) { return ADI_AUTO_DEFS[n] ? ADI_AUTO_DEFS[n].key : "" }
+function ADI_autoDone(n) { return ADI_AUTO_DEFS[n] ? ADI_AUTO_DEFS[n].done() : false }
 function ADI_autoClickId(n) {
-	if (n === 14) return 61
-	if (n === 15) return 201
-	if (n === 16) return 202
-	if (n === 17) return 203
-	if (n === 18) return 204
-	if (n === 19) return 205
-	if (n === 20) return 206
-	if (n === 21) return 207
-	if (n >= 101 && n <= 108) return ADI_AUTO_CLICK_IDS[n - 100]
-	return ADI_chId(n)
+	const d = ADI_AUTO_DEFS[n]
+	return (d && d.clickId !== undefined) ? d.clickId : ADI_chId(n)
 }
 
 // 完成挑战时调用：永久登记解锁（NG 清 ch 层也不会掉）
@@ -95,7 +55,7 @@ function ADI_autoOwned(n) {
 // 每 tick 一次：把「挑战已完成但还没登记」的开关补进 player.auto.owned（旧存档 / 首次达成）
 function ADI_checkAutoUnlocks() {
 	if (!player.auto) return
-	for (const key in ADI_AUTO_INFO) {
+	for (const key in ADI_AUTO_DEFS) {
 		const n = Number(key)
 		const id = ADI_autoId(n)
 		if (!id) continue
@@ -117,15 +77,14 @@ function ADI_toggleAuto(n) {
 
 // 自动化开关：id 用对应挑战 id，让引擎按 3 列排版（11–13 / 21–23 / 31–33 / 41–43 / 51）
 function ADI_autoClickable(n) {
-	const info = ADI_AUTO_INFO[n]
-	const src = n === 14 ? "IC2" : (n === 20 || n === 21 ? "永恒里程碑4" : (n >= 17 && n <= 19 ? "CC" + (n - 15) : (n === 15 || n === 16 ? "CC5" : (n >= 101 ? "IC" + (n - 100) : "c" + n))))
+	const info = ADI_AUTO_DEFS[n]
 	return {
 		title: info.name,
 		unlocked() { return ADI_autoOwned(n) },
 		canClick() { return ADI_autoOwned(n) },
 		display() { return ADI_autoActive(n) ? "已开启" : "已关闭" },
 		tooltip() {
-			return info.desc + "<br>来源：完成 " + src +
+			return info.desc + "<br>来源：完成 " + info.src() +
 				"<br>解锁永久保留（NG 不清）；挑战倍率奖励 NG 后失效。"
 		},
 		onClick() { ADI_toggleAuto(n) },

@@ -75,81 +75,8 @@ addLayer("inf", {
 		}
 	},
 
-	// 无限升级 IU1.1–3.3（原生 upgrades，固定 IP 价格，一次性买断）
-	upgrades: {
-		11: {
-			title: "IU1.1 游玩加成",
-			description: function () { return "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前：" + format(ADI_iu11Effect()) + "</i>" },
-			cost: ADI_IU11_PRICE,
-			currencyInternalName: "points",
-			currencyLayer: "inf",
-			currencyDisplayName: "IP",
-		},
-		12: {
-			title: "IU1.2 无限减速",
-			description: function () { return "AD 价格 ÷ (1 + IP)<br><i>当前：" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
-			cost: ADI_IU12_PRICE,
-			currencyInternalName: "points",
-			currencyLayer: "inf",
-			currencyDisplayName: "IP",
-		},
-		13: {
-			title: "IU1.3 TB 强化",
-			description: function () { return "TB 第一效果系数 +2（4 → 6）<br><i>当前：" + format(ADI_iu13TBExtra()) + "</i>" },
-			cost: ADI_IU13_PRICE,
-			currencyInternalName: "points",
-			currencyLayer: "inf",
-			currencyDisplayName: "IP",
-		},
-		21: {
-			title: "IU2.1 效果加成",
-			description: function () { return "所有反物质维度 effPcs + 2×log10(1 + 无限次数)<br><i>当前：" + format(ADI_iu21Effect()) + "</i>" },
-			cost: ADI_IU21_PRICE,
-			currencyInternalName: "points",
-			currencyLayer: "inf",
-			currencyDisplayName: "IP",
-		},
-		22: {
-			title: "IU2.2 挑战加成",
-			description: function () { return "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADI_iu22Effect()) + "</i>" },
-			cost: ADI_IU22_PRICE,
-			currencyInternalName: "points",
-			currencyLayer: "inf",
-			currencyDisplayName: "IP",
-		},
-		23: {
-			title: "IU2.3 IP 加成",
-			description: function () { return "所有反物质维度倍率 × IP^0.1 × (log10(100 + IP))^2<br><i>当前：" + format(ADI_iu23Effect()) + "</i>" },
-			cost: ADI_IU23_PRICE,
-			currencyInternalName: "points",
-			currencyLayer: "inf",
-			currencyDisplayName: "IP",
-		},
-		31: {
-			title: "IU3.1 Ts 有效数量强化",
-			description: function () { return "Tickspeed 有效数量 + 8×星系有效数量<br><i>当前：+" + format(ADI_iu31Effect()) + "</i>" },
-			cost: ADI_IU31_PRICE,
-			currencyInternalName: "points",
-			currencyLayer: "inf",
-			currencyDisplayName: "IP",
-		},
-		32: {
-			title: "IU3.2 有效数量强化",
-			description: function () { return "DB / TB / G 的有效数量 + 0.4×(log10(10 + IP))^0.4<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
-			cost: ADI_IU32_PRICE,
-			currencyInternalName: "points",
-			currencyLayer: "inf",
-			currencyDisplayName: "IP",
-		},
-		33: {
-			title: "IU3.3 自动无限次数",
-			description: function () { return "每秒自动获得本次无限可获得无限次数的 10%<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
-			cost: ADI_IU33_PRICE,
-			currencyInternalName: "points",
-			currencyLayer: "inf",
-			currencyDisplayName: "IP",
-		},
-	},
+	// 无限升级 IU1.1–3.3（定义在 core-inf.js ADI_IU_DEFS）
+	upgrades: ADI_iuUpgrades(),
 
 	// 无限购买：IPB1.1–1.4（花 IP）+ 无限维度 ID1–ID8（花 IP），两者都由 core-inf 按表生成
 	buyables: Object.assign(ADI_ipbBuyables(), ADI_idBuyables()),

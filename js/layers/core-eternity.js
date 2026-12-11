@@ -48,122 +48,53 @@ function ADI_timeShards() {
 	if (!player.e || player.e.shards === undefined) return new Decimal(0)
 	return new Decimal(player.e.shards)
 }
-// ET 总量（YG 2026-12-06）：= 4 个 ET Buyable 的有效数量总和（实时导出，不再是 player.er.points）
-function ADI_eternityTheorems() {
-	let v = new Decimal(0)
-	for (let i = 11; i <= 14; i++) v = v.add(ADI_effPcs("er", i))
-	if (typeof ADI_dltU12Add === "function") v = v.add(ADI_dltU12Add())   // DltU1.2：ET 总数 +lg(峰值dt)
-	return v
+// TD 总有效购买数（DltU1.3 用）
+function ADI_tdEffTotal() {
+	let s = new Decimal(0)
+	for (let i = 1; i <= ADI_TD_COUNT; i++) s = s.add(ADI_effPcs("e", ADI_tdBuyableId(i)))
+	return s
 }
-// 已花费 ET 存在 player.er.points；可用 ET = 总量 − 已花费
-function ADI_etSpent() {
-	if (!player.er || player.er.points === undefined) return new Decimal(0)
-	return new Decimal(player.er.points)
-}
-function ADI_etAvailable() { return ADI_eternityTheorems().sub(ADI_etSpent()) }
 
-// ET 四种购买项（er 层 buyable 11–14）：资源、价格、扣费都在这一张表里（改哪一种只改一条）
-const ADI_ET_DEFS = [
-	{
-		id: 11, resName: "AM",
-		amt: function () { return (player && player.points) ? new Decimal(player.points) : new Decimal(0) },
-		spend: function (cost) { player.points = ADI_etResAmt(1).sub(cost) },
-		// 价格 = 1e((16000 + 1000×costPcs) × costPcs)
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(16000).add(pcs.times(1000)).times(pcs)) },
-	},
-	{
-		id: 12, resName: "IP",
-		amt: function () { return ADI_infPoints() },
-		spend: function (cost) { player.inf.points = ADI_infPoints().sub(cost) },
-		// 价格 = 1e((60 + 3×costPcs) × costPcs)
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(60).add(pcs.times(3)).times(pcs)) },
-	},
-	{
-		id: 13, resName: "CP",
-		amt: function () { return ADI_ctnPoints() },
-		spend: function (cost) { player.ctn.points = ADI_ctnPoints().sub(cost) },
-		// 价格 = 1e((25 + costPcs) × costPcs)
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25).add(pcs).times(pcs)) },
-	},
-	{
-		id: 14, resName: "EP",
-		amt: function () { return ADI_eternityPoints() },
-		spend: function (cost) { player.e.points = ADI_eternityPoints().sub(cost) },
-		// 价格 = (3 + 0.25×costPcs)^(costPcs^1.25)
-		cost: function (pcs) { return new Decimal(3).add(pcs.times(0.25)).pow(pcs.pow(1.25)) },
-	},
-]
-const ADI_ET_RESOURCES = ADI_ET_DEFS.map(function (d) { return d.resName })
-
-function ADI_etDef(i) { return ADI_ET_DEFS[i - 1] }
-function ADI_etBuyableId(i) { return 10 + i }
-function ADI_etResourceName(i) { const d = ADI_etDef(i); return d ? d.resName : "" }
-function ADI_etResAmt(i) { const d = ADI_etDef(i); return d ? d.amt() : new Decimal(0) }
-// 价格用 costPcs；AM/IP/CP = 1e((常数+系数×costPcs)×costPcs)，EP = (3+0.25×costPcs)^(costPcs^1.25)
-function ADI_etCost(i, rawPcs) { const d = ADI_etDef(i); return d ? d.cost(ADI_costPcs("er", ADI_etBuyableId(i), rawPcs)) : new Decimal(1) }
-function ADI_etCanBuy(i) { return ADI_etResAmt(i).gte(ADI_etCost(i)) }
-// ET 买满：四种资源各买各的（价格函数已经读当前 costPcs），逐次扣费，末尾统一刷 tmp。
-function ADI_buyMaxEt(i, refresh = true) {
-	const d = ADI_etDef(i)
-	if (!d || !player.er) return false
-	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
-	const id = ADI_etBuyableId(i)
-	const cur = ADI_pcs("er", id).toNumber()
-	const r = ADI_bulkMax((q) => ADI_etCost(i, q), cur, ADI_etResAmt(i), false)
-	if (!r.bought) return false
-	d.spend(r.spent)
-	setBuyableAmount("er", id, new Decimal(r.target))
-	if (refresh) updateBuyableTemp("er")
-	return true
-}
-function ADI_etBuy(i) {
-	const d = ADI_etDef(i)
-	if (!d || !player.er) return false
-	const cost = ADI_etCost(i)
-	if (ADI_etResAmt(i).lt(cost)) return false
-	d.spend(cost)
-	const id = ADI_etBuyableId(i)
-	setBuyableAmount("er", id, ADI_pcs("er", id).add(1))
-	updateBuyableTemp("er")
-	return true
-}
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
 function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i)) }
-// TD 倍率 = MultpP^effPcs × EU2.2 / 产量 = 数量 × 倍率（YG 2026-12-07：数量 0 时倍率=1）
-// 指数只取主动购买的有效购买数 effPcs，不含链式产出 tdProdAmt（与 TD 数量口径分开）
+// TD 倍率 = MultpP^effPcs × EU2.2 / 产量 = 数量 × 倍率（数量 0 时倍率=1）
 function ADI_tdMult(i) {
-	if (typeof ADI_ec === "function" && ADI_ec(9) && i >= 6) return new Decimal(0)   // EC9C：T6D–T8D 倍率=0
+	if (ADI_ec(9) && i >= 6) return new Decimal(0)
 	let mp = ADI_TD_INFO[i - 1].multpP
 	if (ADI_erHas(1, 25)) mp = mp.times(new Decimal("1e100").add(ADI_dsMult()).log10().log10().pow(1.5))
-	let v = mp.pow(ADI_effPcs("e", ADI_tdBuyableId(i))).times(ADI_euEffect(22))   // MultpP^effPcs × EU2.2（effPcs=0 时 ^0=1）
-		// ER2.5 已改为 TD MultpP ×(lg(lg(1e100+DSMult)))^1.5（见上方 multpP 底数）
-	if (typeof ADI_ec === "function" && ADI_ec(7)) v = v.pow(0.1)   // EC7C：TDMult ^0.1
-	v = v.times(ADI_ec7Reward())   // EC7B：×(lg(挑战内最高Tickspeed))^0.5/100 的 8 次方
-	return ADI_ec11DimOut("e", ADI_tdBuyableId(i), v)   // EC11C 削弱 + EC11B 峰值奖励
+	let v = mp.pow(ADI_effPcs("e", ADI_tdBuyableId(i))).times(ADI_euEffect(22))
+	if (ADI_ec(7)) v = v.pow(0.1)
+	v = v.times(ADI_ec7Reward())
+	return ADI_ec11DimOut("e", ADI_tdBuyableId(i), v)
 }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
-// TD 价格 = Start × Base^costPcs × Scale^((costPcs/7)^2)，花 EP（YG 2026-12-03）
-// NG2 起 Start/Base 吃 Nerf2.2（与 A/ID/CD/Ts 同口径；costPcs 的 Nerf2.1 在 ADI_costPcs 里已生效）
-// PU2.2 用：TD 原价格公式在给定 q 处的值（q 走 ADI_costPcs 的同一套变换）
+
+// TD 价格 = Start × Base^costPcs × Scale^((costPcs/costScaleDiv)^2)，花 EP
 function ADI_tdRawCostAt(i, q) {
 	const info = ADI_TD_INFO[i - 1]
 	const costPcs = ADI_costPcs("e", ADI_tdBuyableId(i), q)
-	return ADI_nerf22Start(info.start)
-		.times(ADI_nerf22Base(info.base).pow(costPcs))
-		.times(info.scale.pow(costPcs.div(ADI_costScaleDiv()).pow(2)))
+	return ADI_dimStdCost(ADI_nerf22Start(info.start), ADI_nerf22Base(info.base), info.scale, costPcs)
 }
 function ADI_tdCost(i) { return ADI_tdRawCostAt(i, ADI_pcs("e", ADI_tdBuyableId(i))) }
-// TD 买满：价格随 pcs 单调上升且余额（EP）不因购买外的因素变化，逐次扣费循环（上限防死循环），末尾统一刷 tmp。
-function ADI_buyMaxTd(i, refresh = true) {
-	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08；前面各级累计忽略不计）
-	const id = ADI_tdBuyableId(i)
-	const cur = ADI_pcs("e", id).toNumber()
-	const r = ADI_bulkMax((q) => ADI_tdRawCostAt(i, q), cur, ADI_eternityPoints(), false)
-	if (!r.bought) return false
-	player.e.points = ADI_eternityPoints().sub(r.spent)
-	setBuyableAmount("e", id, new Decimal(r.target))
-	if (refresh) updateBuyableTemp("e")
+function ADI_canBuyTd(i) { return ADI_eternityPoints().gte(ADI_tdCost(i)) }
+function ADI_buyTdOnce(i) {
+	const cost = ADI_tdCost(i)
+	if (ADI_eternityPoints().lt(cost)) return false
+	player.e.points = ADI_eternityPoints().sub(cost)
+	addBuyables("e", ADI_tdBuyableId(i), new Decimal(1))
 	return true
+}
+function ADI_buyTd(i) {
+	if (!ADI_buyTdOnce(i)) return
+	updateBuyableTemp("e")
+}
+function ADI_buyMaxTd(i, refresh = true) {
+	const id = ADI_tdBuyableId(i)
+	return ADI_bulkBuy(
+		"e", id, ADI_pcs("e", id), ADI_eternityPoints(), (q) => ADI_tdRawCostAt(i, q),
+		(spent) => { player.e.points = ADI_eternityPoints().sub(spent) },
+		false, refresh
+	)
 }
 // 链式生产（YG 2026-12-03）：TD8→TD7→…→TD1→时间碎片，仿 AD 维度链
 function ADI_tdProduce(diff) {
@@ -272,6 +203,20 @@ function ADI_ebPcsSum() {
 function ADI_ebCostPcs(id) { return ADI_costPcs("e", id) }
 function ADI_ebEffect(id) { const d = ADI_ebDef(id); return d ? d.effect() : new Decimal(1) }
 function ADI_ebCost(id, rawPcs) { const d = ADI_ebDef(id); return d ? d.cost(rawPcs) : new Decimal(Infinity) }
+function ADI_buyEb(id) {
+	const cost = ADI_ebCost(id)
+	if (ADI_eternityPoints().lt(cost)) return
+	player.e.points = ADI_eternityPoints().sub(cost)
+	addBuyables("e", id, new Decimal(1))
+	updateBuyableTemp("e")
+}
+function ADI_buyMaxEb(id, refresh = true) {
+	return ADI_bulkBuy(
+		"e", id, ADI_pcs("e", id), ADI_eternityPoints(), (n) => ADI_ebCost(id, n),
+		(spent) => { player.e.points = ADI_eternityPoints().sub(spent) },
+		false, refresh
+	)
+}
 // EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1
 function ADI_eternityGain() {
 	const ip = ADI_infPoints()
@@ -334,19 +279,76 @@ function ADI_eResetContent() {
 	}
 }
 
+function ADI_eUpgrades() {
+	const out = {}
+	for (const d of ADI_EU_DEFS) {
+		out[d.id] = {
+			title: d.title,
+			description: d.desc,
+			cost: d.cost,
+			tooltip() { return d.desc + "；价格 " + format(d.cost) + " EP" },
+			effectDisplay() {
+				if (typeof d.effectDisplay === "function") return d.effectDisplay()
+				if (d.neutral === false) return ADI_euHas(d.id) ? "已激活" : "未激活"
+				if (new Decimal(d.neutral).eq(0)) return "+" + format(ADI_euEffect(d.id))
+				return "×" + format(ADI_euEffect(d.id))
+			},
+		}
+	}
+	return out
+}
+
+function ADI_eBuyables() {
+	const out = {}
+	for (const d of ADI_EB_DEFS) {
+		out[d.id] = {
+			title: d.title,
+			tooltip() { return d.desc + "；价格 " + format(d.cost()) + " EP" },
+			cost() { return d.cost() },
+			canAfford() { return ADI_eternityPoints().gte(d.cost()) },
+			buy() { ADI_buyEb(d.id) },
+			buyMax() { ADI_buyMaxEb(d.id) },
+			display() {
+				return d.desc + "\n等级 " + formatWhole(ADI_ebPcs(d.id)) +
+					"\n价格 " + format(d.cost()) + " EP"
+			},
+		}
+	}
+	return out
+}
+
+function ADI_tdBuyables() {
+	const out = {}
+	for (let i = 1; i <= ADI_TD_COUNT; i++) {
+		const id = ADI_tdBuyableId(i)
+		out[id] = {
+			title: "第" + i + "时间维度",
+			tooltip() { return "有效购买数：" + format(ADI_effPcs("e", id)) },
+			cost() { return ADI_tdCost(i) },
+			canAfford() { return ADI_canBuyTd(i) },
+			buy() { ADI_buyTd(i) },
+			buyMax() { ADI_buyMaxTd(i) },
+			display() {
+				return "数量 " + format(ADI_tdAmt(i)) +
+					"\n倍率 ×" + format(ADI_tdMult(i)) +
+					"\n产量 " + format(ADI_tdProd(i)) + "/s" +
+					"\n价格 " + format(ADI_tdCost(i)) + " EP"
+			},
+		}
+	}
+	return out
+}
+
 // 引擎原生 onPrestige：调 E 级重置内容；EP 入账由引擎 addPoints 负责。
 function ADI_onEternityPrestige() {
-	// Dlt 结算：必须在重置前用当前 IP 读 EPgain，覆盖写 DP（不累积）
-	if (typeof ADI_dltSettle === "function") ADI_dltSettle()
-	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 0）
+	ADI_dltSettle()
 	const oldTimes = ADI_eternityTimes()
 	const timesGain = ADI_eternityTimesGain()
 
 	ADI_eResetContent()
 
 	player.e.times = oldTimes.add(timesGain)
-	// YG 2026-12-07：ER 不随 E 重置清空——恢复到 none 基础预设（清单+花费按当前 ET 重买）
-	if (player.er && typeof ADI_erPresetApply === "function") {
+	if (player.er) {
 		const base = (player.er.presets && player.er.presets["none"]) ? player.er.presets["none"] : { t1: [], t2: [], spent: new Decimal(0) }
 		ADI_erPresetApply(base)
 		player.er.skipPresetSaveOnce = true
