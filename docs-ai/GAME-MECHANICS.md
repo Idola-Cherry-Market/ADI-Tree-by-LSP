@@ -1,8 +1,7 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.4）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.5）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
-> **NaN 兜底**（`js/utils/save.js` 的 `NaNcheck`，YG 2026-12-11）：每 tick 扫描 `player`，任何 NaN/Infinity 的 Decimal 就地修复为 0（不再弹窗卡死游戏），只在 console 提示一次并建议导出存档备份。极后期极端数值（如 ER1.42 `+1×TB` 在 TB 达 10 万级时让 `MultpP^effPcs` 爆到 10^34万）在链式计算中可能产生 NaN，此兜底保证游戏继续运行；被清零的字段需重新积累。
 
 ## 1. 四类数量口径
 
