@@ -199,6 +199,9 @@ const ADI_KEEP_BOOSTS = [
 	{ who: "ic", to: "e", when: () => ADI_eternityTimes().gte(4) },
 	{ who: "cu", to: "e", when: () => ADI_eternityTimes().gte(7) },
 	{ who: "iu", to: "e", when: () => ADI_eternityTimes().gte(15) },
+	// 永恒里程碑6/7（YG 2026-12-11）：25 次→连续次数保留级别 E；50 次→无限次数保留级别 E
+	{ who: "ctnTimes", to: "e", when: () => ADI_eternityTimes().gte(25) },
+	{ who: "infTimes", to: "e", when: () => ADI_eternityTimes().gte(50) },
 ]
 
 // 当前保留级别（数字）= 初始值 + 动态提升里的最高值

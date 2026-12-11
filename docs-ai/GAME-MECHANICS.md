@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.2）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.3）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -137,7 +137,7 @@
 - **资源**：EP `player.e.points`；时间碎片 TS `player.e.shards`；永恒定理 ET `player.er.points`（ER 主页 4 种购买项获得）。
 - **EP gain** = `9^(lg(IP)/300) × EU1.2(1+0.5×永恒次数)^3 × EB1.1(3^(effPcs^0.9))`；门槛 `IP≥1e308`。实现在 `core-eternity.js`/`row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
-- **永恒里程碑**（e 层 `milestones` 11–15，YG 2026-12-08）：按当前永恒次数实时判定（NG 清次数后自动回退），经 `ADI_KEEP_BOOSTS` 改变动态保留级别；里程碑4 另解锁 QoL 自动 CD / CtnB：
+- **永恒里程碑**（e 层 `milestones` 11–17，YG 2026-12-11）：按当前永恒次数实时判定（NG 清次数后自动回退），经 `ADI_KEEP_BOOSTS` 改变动态保留级别；里程碑4 另解锁 QoL 自动 CD / CtnB：
   | 里程碑 | 要求 | 内容 |
   |---|---|---|
   | 1 | 永恒次数 ≥1 | 连续挑战 `cc` 保留级别提升到 E(7) |
@@ -145,7 +145,9 @@
   | 3 | 永恒次数 ≥4 | 无限挑战 `ic` 保留级别提升到 E(7) |
   | 4 | 永恒次数 ≥7 | 连续升级 `cu` 保留级别提升到 E(7)；自动购买 CD1–CD4 与 CtnB1.1–5.1（QoL id 20/21，开关 206/207） |
   | 5 | 永恒次数 ≥15 | 无限升级 `iu` 保留级别提升到 E(7) |
-  - CU/IU 基础保留级别登记 `cu:"ctn"`(2)/`iu:"i"`(6)（`ADI_RESET_LEVELS`）；达标后 E 重置内部由 `ADI_eResetKeep()` 保留 `ctn`/`inf` 的 `upgrades`，其余字段照常清；DB/TB/G/I 重置经 `ADI_resetCtnContent()` 也保留 CU。
+  | 6 | 永恒次数 ≥25 | 连续次数 `ctnTimes` 保留级别提升到 E(7)（永恒重置不清连续次数） |
+  | 7 | 永恒次数 ≥50 | 无限次数 `infTimes` 保留级别提升到 E(7)（永恒重置不清无限次数） |
+  - CU/IU 基础保留级别登记 `cu:"ctn"`(2)/`iu:"i"`(6)（`ADI_RESET_LEVELS`）；达标后 E 重置内部由 `ADI_eResetKeep()` 保留 `ctn`/`inf` 的 `upgrades`（里程碑4/5）与 `times`（里程碑6/7），其余字段照常清；DB/TB/G/I 重置经 `ADI_resetCtnContent()` 也保留 CU/连续次数。
 - **时间维度 TD1–TD8**（E 主页，8 个 buyable id 11–14/21–24，2 行×4 列文本仿 AD）：**链式生产** `TD8→…→TD1→时间碎片`。价格 = `Start×Base^costPcs×Scale^((costPcs/7)^2)` **EP**（NG2 起 Start/Base 吃 Nerf2.2）；倍率 = `MultpP^effPcs × EU2.2`（指数只取主动购买的有效购买数 `ADI_effPcs("e",buyableId)`，**不含链式产出 tdProdAmt**；effPcs=0 时 `MultpP^0=1`，EU2.2 未买中性值 1 → 倍率 1；YG 2026-12-07）；产量 = `ADI_tdAmt(i)`（数量含链式产出）×倍率。
 
   | 维度 | Start | Base | Scale | MultpP |

@@ -57,6 +57,16 @@ addLayer("e", {
 			effectDescription: "无限升级的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(15) },
 		},
+		16: {
+			requirementDescription: "永恒次数达到 25",
+			effectDescription: "连续次数的保留级别提升到 E（永恒重置不清连续次数）",
+			done() { return ADI_eternityTimes().gte(25) },
+		},
+		17: {
+			requirementDescription: "永恒次数达到 50",
+			effectDescription: "无限次数的保留级别提升到 E（永恒重置不清无限次数）",
+			done() { return ADI_eternityTimes().gte(50) },
+		},
 	},
 
 	upgrades: ADI_eUpgrades(),
