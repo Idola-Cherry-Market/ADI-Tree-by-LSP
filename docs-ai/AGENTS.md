@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.3.93）
+# AGENTS.md · 常驻速览（v0.3.94）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话读它即可。
 > AI 文档 6 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 场景读对应文件，不要整批塞进上下文**。
@@ -32,22 +32,24 @@
 
 ## 2. 架构
 
-`js/mod.js` 的 `modFiles` 写死顺序：**core → core-challenges → core-pu → core-ng → core-a → core-ctn → core-auto → core-inf → core-rep → core-eternity → core-stat → ui-text → side → row1 → row2 → row3 → row4 → tree**（tree 必须最后；sim 的 `LAYER_FILES` 同序但不载 tree.js）。核心计算按层拆分（2026-12-01），函数/常量/数值不变只改物理位置；Ctrl+F `@@ [NN]` 跨文件定位，段号映射见 `core.js` 文件头。改公式先找对应 `core-*.js`，改完仍三处同步。
+`js/mod.js` 的 `modFiles` 写死顺序：**core → core-challenges → core-pu → core-ng → core-a → core-ctn → core-auto → core-inf → core-rep → core-eternity → core-er → core-dlt → core-stat → ui-text → side → row1 → row2 → row3 → row4 → tree**（tree 必须最后；sim 的 `LAYER_FILES` 同序但不载 tree.js）。核心计算按层拆分（2026-12-01），函数/常量/数值不变只改物理位置；Ctrl+F `@@ [NN]` 跨文件定位，段号映射见 `core.js` 文件头。改公式先找对应 `core-*.js`，改完仍三处同步。
 
 下表文件均在 `js/layers/`：
 
 | 文件 | 作用 |
 |---|---|
-| `core.js` [01] | 四类数量口径 `ADI_pcs/effPcs/costPcs`，最先加载 |
-| `core-challenges.js` [02] | C1–C13/IC1–IC8 元数据、判定、`ADI_fullReset` |
-| `core-pu.js` [09] | PU0.1/0.2/1.1/1.2 |
+| `core.js` [01] | 四类数量口径 `ADI_pcs/effPcs/costPcs`、通用二分买满、曲线反解，最先加载 |
+| `core-challenges.js` [02] | C1–C13/IC1–IC8/CC1–CC5/EC1–EC11 元数据、峰值追踪与 `ADI_fullReset` |
+| `core-pu.js` [09] | PU0.1/0.2/1.1/1.2/2.1/2.2 |
 | `core-ng.js` [11] | NG/里程碑/Nerf/重置级别-保留级别框架（`ADI_RESET_CHAIN`/`ADI_RESET_LEVELS`/`ADI_KEEP_BOOSTS`/`ADI_keepLevel`/`ADI_isResetBy`） |
 | `core-a.js` [03][04][06][07][08][10] | AM 层：A1D–A8D/Tkspd/DS/DB/G/TB/保底 |
 | `core-ctn.js` [18][19][20] | Ctn：CP gain/门槛/4 CD/5 CBuyable+10 CU（`ADI_cbNN*`/`ADI_cuNN*`）/连续次数/`ADI_resetCtnContent(level)` |
 | `core-auto.js` [05] | QoL（原自动化；层 id/函数/存档字段仍 `auto`） |
-| `core-inf.js` [12][13][15][16] | 无限/ID/IPB/IU |
+| `core-inf.js` [12][13][15][16] | 无限/IP gain/ID/IPB/IU |
 | `core-rep.js` [14] | 复制品 |
-| `core-eternity.js` [20] | 永恒 E：EP gain `9^(lg(IP)/300)×EU1.2×EB1.1`/门槛 IP≥1e308/永恒次数/重置范围 |
+| `core-eternity.js` [20] | 永恒 E：EP gain `9^(lg(IP)/300)×EU1.2×EB1.1`/门槛 IP≥1e308/TD/EU/EB/重置范围 |
+| `core-er.js` | 永恒定理 ET / 永恒研究表 ER / 13 组场景预设 |
+| `core-dlt.js` | 时间膨胀 Dlt / dt / DP / DltU / DltB |
 | `core-stat.js` [17] | 调试倍速 |
 | `ui-text.js` | 各层「说明」页公式文字 |
 | `side.js` | 侧边栏：`stat`/`auto`(显示名 QoL)/`ng`/`pu` |

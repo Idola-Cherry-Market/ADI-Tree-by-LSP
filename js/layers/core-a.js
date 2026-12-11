@@ -7,23 +7,10 @@
 
 const ADI_DIM_COUNT = 8
 
-// 「买满」循环的次数上限（防死循环的保险，不是玩法数值）。
-// YG 2026-12-08：从 2000 提到 1e6，供 DB/TB/G 这类「购买会重置维度、无法二分」的买满用；
-// 其余价格单调的买满已改走 ADI_bulkMax 二分，不再受此上限约束。
-const ADI_BUYMAX_LIMIT = 1e6
-
 // 维度按钮 id：A1D–A4D = 11–14，A5D–A8D = 21–24（= 行×10 + 列）
 function ADI_dimBuyableId(i) {
 	return i <= 4 ? 10 + i : 20 + (i - 4)
 }
-
-// EC2C：所有基于 DSMult 的效果反转（乘→除、加→减、^x→^(1/x)）的辅助函数。
-// 用 ADI_ec2FlipMul(base, x) 取代 base.times(x)：EC2 内改为 base.div(x)。
-function ADI_ec2FlipMul(base, x) { return ADI_ec2Active() ? base.div(x) : base.times(x) }
-// 用 ADI_ec2FlipAdd(base, x) 取代 base.add(x)：EC2 内改为 base.sub(x)。
-function ADI_ec2FlipAdd(base, x) { return ADI_ec2Active() ? base.sub(x) : base.add(x) }
-// 用 ADI_ec2FlipPow(base, x) 取代 base.pow(x)：EC2 内改为 base.pow(1/x)。
-function ADI_ec2FlipPow(base, x) { return ADI_ec2Active() ? base.pow(new Decimal(1).div(x)) : base.pow(x) }
 
 // C1–C13 的效果量：每个函数返回一个乘数/加数，由各计算函数按「加减→乘除→乘方」顺序取用
 function ADI_dimMultpP(n) {
@@ -74,53 +61,8 @@ function ADI_ch10CostDiv(n) {
 	return ADI_dbDimMult().pow(2)
 }
 
-// Continuum（QoL 开关）：只改 A1D–A8D / Tkspd 的「效果购买数」，价格与真实 pcs 不动。
 function ADI_continuumOn() {
 	return player && player.adiContinuumOn === true
-}
-
-// 反解不复制价格常量：用 cost(0/1/2) 在 log10 空间拟合二次曲线再解 q。
-// 按 tick 缓存（temp.js 每帧入口清），解锁 Continuum / CC1 后每帧会调上千次。
-let ADI_CURVE_CACHE = {}
-function ADI_continuumClearCache() { ADI_CURVE_CACHE = {} }
-function ADI_decimalKey(d) { return d ? d.sign + ":" + d.mag + ":" + d.layer : "0" }
-
-function ADI_curveFit(costAt, priceFactor) {
-	if (!priceFactor || !priceFactor.isFinite() || priceFactor.lte(0)) return null
-	const c0 = costAt(0), c1 = costAt(1), c2 = costAt(2)
-	if (!c0 || !c1 || !c2 || !c0.isFinite() || !c1.isFinite() || !c2.isFinite()) return null
-	const l0 = c0.log10(), l1 = c1.log10(), l2 = c2.log10()
-	const a = l2.minus(l1.times(2)).plus(l0).div(2)
-	const b = l1.minus(l0).minus(a)
-	return { a: a, b: b, c: l0, priceFactor: priceFactor }
-}
-function ADI_curveSolve(currency, curve) {
-	if (!currency || currency.lte(0) || !curve) return new Decimal(0)
-	const M = currency.log10()
-	let q
-	if (curve.a.eq(0)) {
-		if (curve.b.lte(0)) return new Decimal(0)
-		q = M.minus(curve.c).div(curve.b)
-	} else {
-		const disc = curve.b.times(curve.b).minus(curve.a.times(4).times(curve.c.minus(M)))
-		if (disc.lt(0)) return new Decimal(0)
-		q = curve.b.neg().plus(disc.sqrt()).div(curve.a.times(2))
-	}
-	if (!q.isFinite() || q.lt(0)) return new Decimal(0)
-	return q.div(curve.priceFactor).max(0)
-}
-function ADI_curveRealPcs(currency, costAt, priceFactor) {
-	return ADI_curveSolve(currency, ADI_curveFit(costAt, priceFactor))
-}
-// 带缓存的调用：同一 tick 内曲线只拟合一次，同一货币值只解一次。
-function ADI_curveCached(key, currency, costAt, priceFactor) {
-	const valueKey = key + "|" + ADI_decimalKey(currency)
-	if (ADI_CURVE_CACHE[valueKey] !== undefined) return ADI_CURVE_CACHE[valueKey]
-	const curveKey = key + "|curve"
-	if (ADI_CURVE_CACHE[curveKey] === undefined) ADI_CURVE_CACHE[curveKey] = ADI_curveFit(costAt, priceFactor)
-	const value = ADI_curveSolve(currency, ADI_CURVE_CACHE[curveKey])
-	ADI_CURVE_CACHE[valueKey] = value
-	return value
 }
 
 function ADI_continuumRealPcs(layer, id) {
@@ -133,8 +75,6 @@ function ADI_continuumRealPcs(layer, id) {
 	return ADI_curveCached("cont:" + layer + ":" + id, player.points, costAt, ADI_costPcs(layer, id, 1))
 }
 
-// CC1 奖励：用「前一种维度数量」按 AM 同一套价格公式反解额外 effPcs；
-// 此方式 costPcs×5（价格曲线入参 q 乘 5，等效更贵）。A1D 的前一种取 A0D。
 function ADI_cc1PrevDimPcs(i) {
 	if (!ADI_ccDone(1)) return new Decimal(0)
 	const currency = i === 1 ? ADI_a0Amt() : ADI_dimAmt(i - 1)
@@ -142,7 +82,6 @@ function ADI_cc1PrevDimPcs(i) {
 	return ADI_curveCached("cc1:" + i, currency, (q) => ADI_dimCost(i, new Decimal(q).times(5)), ADI_costPcs("a", id, 1))
 }
 
-// EU1.3：按当前 IP 用 A8D 原价格公式反解购买数，×3 作为 A8D 额外 effPcs（不扣 IP、不改真实 pcs）
 function ADI_eu13A8EffPcs() {
 	if (!ADI_euEffect(13)) return new Decimal(0)
 	const pcs = ADI_curveCached("eu13:a8", ADI_infPoints(), (q) => ADI_dimCost(8, q), ADI_costPcs("a", 24, 1))
@@ -167,21 +106,13 @@ function ADI_dimCostAt(n, rawPcs) {
 	const dim = ADI_AD_DIMS[n - 1]
 	if (!dim) return null
 	const costPcs = ADI_costPcs("a", dim.id, rawPcs)
-
-	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_nerf22Start(dim.Startcost).div(ADI_ch1StartDiv()))   // C1B：Startcost ÷4^完成数
-
-	// —— 第二步：乘除 ——
-	v = v.times(ADI_nerf22Base(dim.Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(n))).pow(costPcs))   // C5B ×0.95 / Nerf1.1 / Nerf2.2
-	v = v.times(dim.Basescale.pow(costPcs.div(ADI_costScaleDiv()).pow(2)))
-	v = v.times(ADI_iu12Effect())   // IU1.2：价格 ÷(1+IP)
-	v = v.div(ADI_ch10CostDiv(n))   // C10C：ADcost ÷ DBMult^2
-	if (ADI_erHas(1, 62)) v = v.div(ADI_repAmt().pow(14))   // ER6.2（Rep→AM）：ADcost ÷ Rep^14
-
-	// —— 第三步：乘方 ——
-	v = v.pow(ADI_cu41AdCostPow())   // CU4.1：价格 ^0.98
-
-	return v
+	const start = ADI_nerf22Start(dim.Startcost).div(ADI_ch1StartDiv())
+	const base = ADI_nerf22Base(dim.Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(n)))
+	let v = ADI_dimStdCost(start, base, dim.Basescale, costPcs)
+		.times(ADI_iu12Effect())
+		.div(ADI_ch10CostDiv(n))
+	if (ADI_erHas(1, 62)) v = v.div(ADI_repAmt().pow(14))
+	return v.pow(ADI_cu41AdCostPow())
 }
 
 // 倍率：MultpP^effPcs × 全部加成；A8D 在 DBMult 之前多乘 DSMult
@@ -357,66 +288,18 @@ function ADI_buyTs() {
 	updateBuyableTemp("a")
 }
 
-// 免费模式二分跳级：价格随 pcs 单调上升，二分 O(log pcs) 找「AM 买得起的最高 pcs」一次写入。
-// 逐次循环 2000 次在「免费 + 自动 DB 每 0.05s 重置维度」下是掉帧主因。
-const ADI_FREE_MAX_BOUND = 1e6
-// costAt(n) = 买第 n+1 个的价格；balance = 可用余额（默认 AM）。供各层免费买满共用。
-function ADI_freeMaxPcs(costAt, curPcs, balance) {
-	const points = balance === undefined ? player.points : balance
-	const affordable = (n) => costAt(n).lte(points)
-	let lo = Math.floor(curPcs)          // 已买 pcs：视为「买得起」的起点
-	let hi = lo + 1
-	// 兜底：当前价已高于余额 → 不买。AD 的 canBuyDim 已挡住；ID/IPB/RepU 免费买满
-	// 不经过 canAfford，靠这里保证「免费只免扣费、不免门槛」。
-	if (!affordable(lo)) return curPcs
-	// 前置 ADI_canBuyDim 已保证 affordable(curPcs)（能买下一级）；
-	// 若 affordable(curPcs+1) 为 false → 只能买这一个 → 目标 pcs = curPcs+1
-	if (!affordable(hi)) return lo + 1
-	let guard = 0
-	while (affordable(hi) && guard++ < 64 && hi < ADI_FREE_MAX_BOUND) {
-		lo = hi
-		hi = Math.min(hi * 2, ADI_FREE_MAX_BOUND + 1)
-	}
-	while (lo + 1 < hi) {
-		const mid = Math.floor((lo + hi) / 2)
-		if (affordable(mid)) lo = mid
-		else hi = mid
-	}
-	return lo + 1                        // 目标 pcs = 最大可买的「第 n+1 个」
-}
+function ADI_displayDimCost(i) { return ADI_dimCost(i) }
+function ADI_displayTsCost() { return ADI_tsCost() }
 
-// 按钮「价格」一行：免费与非免费都与实际购买同源 —— ADI_dimCost(i) / ADI_tsCost() 本身
-// 就是「买下一级」的价格（costPcs = 当前 pcs，buyOnce 用同一个值扣费/判定）。
-// 注意不要再 +1：曾按「当前 pcs + 1」显示，比实际购买价格贵一级，造成显示与实际不符。免费模式不扣费，价格仅作参考。
-function ADI_displayDimCost(i) {
-	return ADI_dimCost(i)
-}
-function ADI_displayTsCost() {
-	return ADI_tsCost()
-}
+function ADI_markABuy() { if (player.a) player.a.lastBuy = player.timePlayed || 0 }
 
-// refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
 function ADI_buyMaxTs(refresh = true) {
 	if (!ADI_canBuyTs()) return false
-	// 免费模式：二分跳级一次设置到位（O(log pcs)），避免逐次循环（见 ADI_buyMaxDim 注释）
-	if (ADI_amFreeBuy()) {
-		const cur = ADI_tsPcs().toNumber()
-		const target = ADI_freeMaxPcs((n) => ADI_tsCost(n), cur)
-		if (target <= cur) return false
-		setBuyableAmount("a", 31, new Decimal(target))
-		if (player.a) player.a.lastBuy = player.timePlayed || 0
-		if (refresh) updateBuyableTemp("a")
-		return true
-	}
-	// 非免费：二分找目标，扣费只算最贵的一次（YG 2026-12-08）
-	const cur = ADI_tsPcs().toNumber()
-	const r = ADI_bulkMax((n) => ADI_tsCost(n), cur, player.points, false)
-	if (!r.bought) return false
-	player.points = player.points.sub(r.spent)
-	setBuyableAmount("a", 31, new Decimal(r.target))
-	if (player.a) player.a.lastBuy = player.timePlayed || 0
-	if (refresh) updateBuyableTemp("a")
-	return true
+	return ADI_bulkBuy(
+		"a", 31, ADI_tsPcs(), player.points, (n) => ADI_tsCost(n),
+		(spent) => { player.points = player.points.sub(spent) },
+		ADI_amFreeBuy(), refresh, ADI_markABuy
+	)
 }
 
 // 倍率分发：1..8 → ADI_dimMultBase（A0D 走 ADI_a0Mult 专属公式）
@@ -498,30 +381,14 @@ function ADI_buyDim(i) {
 	updateBuyableTemp("a")
 }
 
-// refresh=false 供自动化批量调用：本 tick 末尾统一刷一次 tmp，避免每维各刷全层
 function ADI_buyMaxDim(i, refresh = true) {
 	if (!ADI_canBuyDim(i)) return false
 	const id = ADI_dimBuyableId(i)
-	// 免费模式（AM > 门槛，不扣钱）：二分找目标 pcs 一次写入，O(log pcs) 替代逐次循环。
-	// C10B 下 DB 重置不清 AM → 免费 + 自动 DB 每 0.05s 买一次 → 维度反复从 0 买满，是掉帧主因。
-	if (ADI_amFreeBuy()) {
-		const cur = ADI_pcs("a", id).toNumber()
-		const target = ADI_freeMaxPcs((n) => ADI_dimCost(i, n), cur)
-		if (target <= cur) return false
-		setBuyableAmount("a", id, new Decimal(target))
-		if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
-		if (refresh) updateBuyableTemp("a")
-		return true
-	}
-	// 非免费：二分找目标 pcs，扣费只算最贵的一次（YG 2026-12-08；前面各级累计忽略不计）
-	const cur = ADI_pcs("a", id).toNumber()
-	const r = ADI_bulkMax((n) => ADI_dimCost(i, n), cur, player.points, false)
-	if (!r.bought) return false
-	player.points = player.points.sub(r.spent)
-	setBuyableAmount("a", id, new Decimal(r.target))
-	if (player.a) player.a.lastBuy = player.timePlayed || 0   // C3C
-	if (refresh) updateBuyableTemp("a")
-	return true
+	return ADI_bulkBuy(
+		"a", id, ADI_pcs("a", id), player.points, (n) => ADI_dimCost(i, n),
+		(spent) => { player.points = player.points.sub(spent) },
+		ADI_amFreeBuy(), refresh, ADI_markABuy
+	)
 }
 
 // 一键买满：各维传 refresh=false，最后统一刷一次 a 层 tmp（长按 M 时避免 9 次全层重算）。
@@ -547,13 +414,6 @@ function ADI_buyMaxAll() {
 
 const ADI_DS_LogDivisor = new Decimal(7)   // 公式里的 ÷7
 const ADI_DS_Exponent = new Decimal(2)      // 公式里的 ^2
-
-// 表2 第2行（AM→DS）因子 1：A2D~A7D 数量连乘（都为 0 时返回 0，由调用方跳过）
-function ADI_erA2to7Product() {
-	let v = new Decimal(1)
-	for (let i = 2; i <= 7; i++) v = v.times(ADI_dimAmt(i))
-	return v
-}
 
 // ER4.5 用：TB 的有效购买数（与 ADI_tbEffPcs 同源，放在 core-a 以便 core-inf 运行时调用）
 function ADI_powerTbPcs() { return ADI_effPcs("a", ADI_TB_BUYABLE_ID) }

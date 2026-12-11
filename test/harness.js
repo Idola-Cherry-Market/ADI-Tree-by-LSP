@@ -22,7 +22,8 @@ const Decimal = require(path.join(root, "js", "technical", "break_eternity.js"))
 // 与 js/mod.js 的 modFiles 同序（core-* 全部在 ui-text/side/row*/tree 之前）
 const LAYER_FILES = [
   "core.js", "core-challenges.js", "core-pu.js", "core-ng.js",
-  "core-a.js", "core-ctn.js", "core-auto.js", "core-inf.js", "core-rep.js", "core-eternity.js", "core-stat.js",
+  "core-a.js", "core-ctn.js", "core-auto.js", "core-inf.js", "core-rep.js",
+  "core-eternity.js", "core-er.js", "core-dlt.js", "core-stat.js",
   "ui-text.js", "side.js", "row1.js", "row2.js", "row3.js", "row4.js",
 ];
 // 源码级自检要扫全部 core 文件（原来只有一个 core.js），这里拼成一份
@@ -354,7 +355,8 @@ if (gameLayers.length === 0) {
     bad.push("IC7/IC8 目标描述文本应与 ADI_icGoal 一致（7=1e19712、8=1e15092）");
   }
   const row4Src = read("js/layers/row4.js");
-  if (row4Src.indexOf("ADI_eternityPoints().gte(ADI_tdCost(i))") < 0 || row4Src.indexOf("player.e.points = ADI_eternityPoints().sub(cost)") < 0) {
+  const coreESrc = read("js/layers/core-eternity.js");
+  if (coreESrc.indexOf("ADI_eternityPoints().gte(ADI_tdCost(i))") < 0 || coreESrc.indexOf("player.e.points = ADI_eternityPoints().sub(cost)") < 0) {
     bad.push("TD 购买应花 EP（canAfford / buy 都要读 ADI_eternityPoints）");
   }
   if (row4Src.indexOf("EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308") < 0) {

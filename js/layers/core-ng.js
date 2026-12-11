@@ -187,21 +187,18 @@ function ADI_baseKeepLevel(id) {
 // 保留级别的动态提升：每条 = 一个奖励 / 里程碑，达成条件就把该实体的保留级别提到某层。
 // 多条同时成立取最高；加一条只加一行（与 effPcs 的规则表同一套思路）。
 const ADI_KEEP_BOOSTS = [
-	{ who: "ctn", to: "i", when: () => typeof ADI_ccDone === "function" && ADI_ccDone(4) },
-	{ who: "ctn", to: "g", when: () => typeof ADI_ctnPoints === "function" && ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_2) },
-	{ who: "ctn", to: "tb", when: () => typeof ADI_ctnPoints === "function" && ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_1) },
-	{ who: "db", to: "g", when: () => typeof ADI_dbKeepGMilestone === "function" && ADI_dbKeepGMilestone() },
-	{ who: "db", to: "tb", when: () => typeof ADI_chDone === "function" && ADI_chDone(10) },
-	{ who: "tb", to: "g", when: () => typeof ADI_chDone === "function" && ADI_chDone(12) },
-	// 复制品数量/计时：IC8B 后保留级别从 G(5) 提到 I(6)（无限重置不清）
-	{ who: "rep", to: "i", when: () => typeof ADI_icDone === "function" && ADI_icDone(8) },
-	// 永恒里程碑（YG 2026-12-08）：永恒次数达到门槛后，三类挑战的保留级别从 I(6) 提到 E(7)，E 重置同级不再清
-	{ who: "cc", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(1) },
-	{ who: "ch", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(2) },
-	{ who: "ic", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(4) },
-	// 永恒里程碑 4/5（YG 2026-12-08）：连续升级 / 无限升级的保留级别提升到 E(7)
-	{ who: "cu", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(7) },
-	{ who: "iu", to: "e", when: () => typeof ADI_eternityTimes === "function" && ADI_eternityTimes().gte(15) },
+	{ who: "ctn", to: "i", when: () => ADI_ccDone(4) },
+	{ who: "ctn", to: "g", when: () => ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_2) },
+	{ who: "ctn", to: "tb", when: () => ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_1) },
+	{ who: "db", to: "g", when: () => ADI_dbKeepGMilestone() },
+	{ who: "db", to: "tb", when: () => ADI_chDone(10) },
+	{ who: "tb", to: "g", when: () => ADI_chDone(12) },
+	{ who: "rep", to: "i", when: () => ADI_icDone(8) },
+	{ who: "cc", to: "e", when: () => ADI_eternityTimes().gte(1) },
+	{ who: "ch", to: "e", when: () => ADI_eternityTimes().gte(2) },
+	{ who: "ic", to: "e", when: () => ADI_eternityTimes().gte(4) },
+	{ who: "cu", to: "e", when: () => ADI_eternityTimes().gte(7) },
+	{ who: "iu", to: "e", when: () => ADI_eternityTimes().gte(15) },
 ]
 
 // 当前保留级别（数字）= 初始值 + 动态提升里的最高值
@@ -281,31 +278,6 @@ function ADI_nerf23Exp() {
 	return new Decimal(1).div(new Decimal(1).add(new Decimal(0.04).times(ADI_ngPoints())))
 }
 
-// Nerf2.4（YG 2026-12-03）：所有 ID 的 MultpP ÷2.5（NG2 里程碑解锁）；未解锁返回原值
 function ADI_nerf24IdMultpP(multpP) {
 	return ADI_ngMilestone2() ? new Decimal(multpP).div(2.5) : new Decimal(multpP)
-}
-
-const ADI_INF_IPGainBase = new Decimal(300)      // 分母底数
-const ADI_INF_IPGainNGCoef = new Decimal(20)     // 每个 NG 点加多少分母
-
-function ADI_infIPGain() {
-	const am = (player && player.points) ? player.points : new Decimal(0)
-	if (am.lte(0)) return new Decimal(0)
-	// 任何挑战中（普通 / 无限）进行无限重置都不获得 IP；重置本身照常执行。
-	if (ADI_inAnyChallenge()) return new Decimal(0)
-
-	// —— 第一步：加减 ——
-	let v = new Decimal(1)
-	const ngCoef = ADI_erHas(1, 14) ? ADI_INF_IPGainNGCoef.sub(12) : ADI_INF_IPGainNGCoef   // ER1.4 追加：NG 点系数 −12
-	const divisor = ADI_INF_IPGainBase.add(ngCoef.times(ADI_ngPoints().pow(2)))
-
-	// —— 第二步：乘除 ——
-	const exp = am.log10().div(divisor)
-	v = v.times(new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4)))
-	v = v.times(ADI_cb51IpGainMult())   // CtnB5.1：×circle^(0.25×effPcs^0.5)
-	v = v.times(ADI_euEffect(11))       // EU1.1：×lg(100+当前EP)^2
-	if (ADI_erHas(1, 34)) v = v.times(new Decimal(18).pow(ADI_effPcs("a", 32)))   // ER3.4（DB→Inf）：×18^DB
-
-	return ADI_dltExp(v).times(ADI_dltU22Mult())   // Dlt：10^x → 10^(x^0.8)；DltU2.2 ×dt^50（Dlt 内 ^200）
 }

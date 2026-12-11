@@ -40,7 +40,7 @@ function ADI_repCost(id, rawPcs) {
 	if (ADI_erHas(2, 36)) v = v.div(ADI_erCtn5Product().pow(7))   // ER2.36（Ctn→Rep）：RepU 价格 ÷(Ctn5 资源乘积)^7
 
 	// —— 第三步：乘方 ——
-	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(2)   // EC10C：价格整体 ^2（pcs×3 已在 costPcs 规则表）
+	if (ADI_ec(10)) v = v.pow(2)   // EC10C：价格整体 ^2（pcs×3 已在 costPcs 规则表）
 
 	return v
 }
@@ -59,7 +59,7 @@ function ADI_repSpeed() {
 	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp().times(2)))   // ER2.46（Inf→Rep）：复制速度 ×49^(Inf PWR 指数)
 
 	// —— 第三步：乘方 ——
-	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制速度 ^0.75
+	if (ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制速度 ^0.75
 
 	return v
 }
@@ -83,7 +83,7 @@ function ADI_repPower() {
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
 	if (ADI_erHas(1, 61)) v = v.times(3).pow(3)   // ER6.1（Rep→直接）：复制能力 ×3 后 ^3
 	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp().times(2)))   // ER2.46（Inf→Rep）：复制能力 ×49^(Inf PWR 的指数)
-	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制能力 ^0.75
+	if (ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制能力 ^0.75
 	return v
 }
 
@@ -145,22 +145,10 @@ function ADI_buyRep(id) {
 // 买满单个复制品升级：refresh=false 供自动化批量调用
 // IP 免费时二分跳级一次写入（不扣 IP，但仍要买得起）。
 function ADI_buyMaxRep(id, refresh = true) {
-	if (ADI_idFreeBuy()) {
-		// 免费只免扣费不免门槛：当前价已高于 IP 时不买（自动购买每 tick 都会进来）
-		if (ADI_infPoints().lt(ADI_repCost(id))) return false
-		const cur = ADI_pcs("rep", id).toNumber()
-		const target = ADI_freeMaxPcs((n) => ADI_repCost(id, n), cur, ADI_infPoints())
-		if (target <= cur) return false
-		setBuyableAmount("rep", id, new Decimal(target))
-		if (refresh) updateBuyableTemp("rep")
-		return true
-	}
-	// 非免费：二分找目标，扣费只算最贵的一次（YG 2026-12-08）
-	const cur = ADI_pcs("rep", id).toNumber()
-	const r = ADI_bulkMax((n) => ADI_repCost(id, n), cur, ADI_infPoints(), false)
-	if (!r.bought) return false
-	player.inf.points = ADI_infPoints().sub(r.spent)
-	setBuyableAmount("rep", id, new Decimal(r.target))
-	if (refresh) updateBuyableTemp("rep")
-	return true
+	if (ADI_infPoints().lt(ADI_repCost(id))) return false
+	return ADI_bulkBuy(
+		"rep", id, ADI_pcs("rep", id), ADI_infPoints(), (n) => ADI_repCost(id, n),
+		(spent) => { player.inf.points = ADI_infPoints().sub(spent) },
+		ADI_idFreeBuy(), refresh
+	)
 }

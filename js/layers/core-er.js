@@ -1,0 +1,486 @@
+/* core-er.js —— 永恒定理 ET / 永恒研究表 ER / 场景预设 */
+
+// ET 总量（YG 2026-12-06）：4 个 ET Buyable 的有效数量总和 + DltU1.2（实时导出）
+function ADI_eternityTheorems() {
+	let v = new Decimal(0)
+	for (let i = 11; i <= 14; i++) v = v.add(ADI_effPcs("er", i))
+	v = v.add(ADI_dltU12Add())   // DltU1.2：ET 总数 +lg(峰值dt)
+	return v
+}
+// 已花费 ET 存在 player.er.points；可用 ET = 总量 − 已花费
+function ADI_etSpent() {
+	if (!player.er || player.er.points === undefined) return new Decimal(0)
+	return new Decimal(player.er.points)
+}
+function ADI_etAvailable() { return ADI_eternityTheorems().sub(ADI_etSpent()) }
+
+// ET 四种购买项（er 层 buyable 11–14）：资源、价格、扣费同表管理
+const ADI_ET_DEFS = [
+	{
+		id: 11, resName: "AM",
+		amt: function () { return (player && player.points) ? new Decimal(player.points) : new Decimal(0) },
+		spend: function (cost) { player.points = ADI_etResAmt(1).sub(cost) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(16000).add(pcs.times(1000)).times(pcs)) },
+	},
+	{
+		id: 12, resName: "IP",
+		amt: function () { return ADI_infPoints() },
+		spend: function (cost) { player.inf.points = ADI_infPoints().sub(cost) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(60).add(pcs.times(3)).times(pcs)) },
+	},
+	{
+		id: 13, resName: "CP",
+		amt: function () { return ADI_ctnPoints() },
+		spend: function (cost) { player.ctn.points = ADI_ctnPoints().sub(cost) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25).add(pcs).times(pcs)) },
+	},
+	{
+		id: 14, resName: "EP",
+		amt: function () { return ADI_eternityPoints() },
+		spend: function (cost) { player.e.points = ADI_eternityPoints().sub(cost) },
+		cost: function (pcs) { return new Decimal(3).add(pcs.times(0.25)).pow(pcs.pow(1.25)) },
+	},
+]
+const ADI_ET_RESOURCES = ADI_ET_DEFS.map(function (d) { return d.resName })
+
+function ADI_etDef(i) { return ADI_ET_DEFS[i - 1] }
+function ADI_etBuyableId(i) { return 10 + i }
+function ADI_etResourceName(i) { const d = ADI_etDef(i); return d ? d.resName : "" }
+function ADI_etResAmt(i) { const d = ADI_etDef(i); return d ? d.amt() : new Decimal(0) }
+function ADI_etCost(i, rawPcs) { const d = ADI_etDef(i); return d ? d.cost(ADI_costPcs("er", ADI_etBuyableId(i), rawPcs)) : new Decimal(1) }
+function ADI_etCanBuy(i) { return ADI_etResAmt(i).gte(ADI_etCost(i)) }
+
+function ADI_buyMaxEt(i, refresh = true) {
+	const d = ADI_etDef(i)
+	if (!d || !player.er) return false
+	const id = ADI_etBuyableId(i)
+	return ADI_bulkBuy("er", id, ADI_pcs("er", id), ADI_etResAmt(i), (q) => ADI_etCost(i, q), d.spend, false, refresh)
+}
+
+function ADI_etBuy(i) {
+	const d = ADI_etDef(i)
+	if (!d || !player.er) return false
+	const cost = ADI_etCost(i)
+	if (ADI_etResAmt(i).lt(cost)) return false
+	d.spend(cost)
+	const id = ADI_etBuyableId(i)
+	setBuyableAmount("er", id, ADI_pcs("er", id).add(1))
+	updateBuyableTemp("er")
+	return true
+}
+
+function ADI_erEtBuyables() {
+	const out = {}
+	for (let i = 1; i <= ADI_ET_DEFS.length; i++) {
+		const res = ADI_etResourceName(i)
+		out[ADI_etBuyableId(i)] = {
+			title: "ET ← " + res,
+			tooltip() { return "消耗 " + res + " 购买 1 永恒定理；价格 " + format(ADI_etCost(i)) },
+			cost() { return ADI_etCost(i) },
+			canAfford() { return ADI_etCanBuy(i) },
+			buy() { ADI_etBuy(i) },
+			buyMax() { ADI_buyMaxEt(i) },
+			display() { return "永恒定理 +1\n消耗 " + res + "\n价格 " + format(ADI_etCost(i)) + " " + res },
+		}
+	}
+	return out
+}
+
+// 跨层连乘因子（表2 2.2 / 3.2 与 RepU ER2.36 共用）
+function ADI_erA2to7Product() {
+	let v = new Decimal(1)
+	for (let i = 2; i <= 7; i++) v = v.times(ADI_dimAmt(i))
+	return v
+}
+function ADI_erCtn5Product() {
+	let v = ADI_cResBonus(0)
+	for (let i = 1; i <= 4; i++) v = v.times(ADI_cResBonus(i))
+	return v
+}
+
+// 永恒研究 ER 两页表（表2 为表1 的转置）
+const ADI_ER_TABLES = {
+	ert1: {
+		title: "永恒研究表1",
+		rows: ["直接", "DS", "DB", "TB", "G", "Rep"],
+		cols: ["直接", "AM", "Ctn", "Inf", "E"],
+	},
+	ert2: {
+		title: "永恒研究表2",
+		rows: ["直接", "AM", "Ctn", "Inf", "E"],
+		cols: ["直接", "DS", "DB", "TB", "G", "Rep"],
+	},
+}
+
+const ADI_ER_NODES = {
+	ert1: {
+		// 第1行（直接行）
+		11: { base: 1,  desc: "所有的价格超增长由(costpcs/7)改为(costpcs/10)" },
+		12: { base: 2,  desc: "A8D effPcs ×1.1" },
+		13: { base: 5,  desc: "连续维度 MultpP ×14" },
+		14: { base: 8,  desc: "IPgain 中 NG 点系数 −12" },
+		15: { base: 12, desc: "EB1.1 效果底数 +1" },
+		// 第1列（直接列）第2~6行
+		21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(3*DB购买数^1.25)" },
+		31: { base: 4,  desc: "DB Basescale*0.75" },
+		41: { base: 5,  desc: "TB Basescale*0.75" },
+		51: { base: 10, desc: "G 第二效果底数 +0.012" },
+		61: { base: 15, desc: "复制能力*3后 ^3" },
+		// 第2行（DS 行）
+		22: { base: 6,  desc: "A1D–A7D 倍率 ×DSMult^0.12" },
+		23: { base: 8,  desc: "连续维度 Mult ×(lg(1e100+DSMult))^8" },
+		24: { base: 14, desc: "ID 倍率 ×DSMult^0.025" },
+		25: { base: 20, desc: "TD MultpP*(log10(log10(1e100+DSMult)))^1.5" },
+		// 第3行（DB 行）
+		32: { base: 7,  desc: "DBMult 以^2的效果对 Tickspeed 生效" },
+		33: { base: 12, desc: "CD和CtnB effpcs +DB effpcs *0.02" },
+		34: { base: 18, desc: "IPgain ×18^DB" },
+		35: { base: 24, desc: "EPgain ×(1+*DB)^3" },
+		// 第4行（TB 行）
+		42: { base: 10, desc: "所有 AD effPcs +1×TB" },
+		43: { base: 15, desc: "CPgain ×13^TB" },
+		44: { base: 27, desc: "Inf PWR 指数 +0.1×TB^0.5" },
+		45: { base: 38, desc: "Time Shards 系数 *(1+0.1×TB^0.5)" },
+		// 第5行（G 行）
+		52: { base: 16, desc: "Tickspeed effPcs +星系有效数量^1.5" },
+		53: { base: 21, desc: "G 有效数量个 Tickspeed 对 CD 生效" },
+		54: { base: 30, desc: "复制品升级 effPcs +1.5×星系有效数量" },
+		55: { base: 40, desc: "EPgain ×1.4^星系有效数量" },
+		// 第6行（Rep 行）
+		62: { base: 18, desc: "ADcost ÷ Rep^14" },
+		63: { base: 25, desc: "CPgain ×Rep^0.125" },
+		64: { base: 60, desc: "IDMult ×Rep^0.05" },
+		65: { base: 78, desc: "EPgain ×(lg(Rep))^7.8" },
+	},
+	ert2: {
+		// 第1行（直接行）
+		11: { base: 2,  desc: "无限次数获取*星系数量" },
+		12: { base: 3,  desc: "DSMult ^1.6" },
+		13: { base: 5,  desc: "DBMult ^2.5" },
+		14: { base: 10, desc: "TB 第一/第二效果系数 +3/+7" },
+		15: { base: 12, desc: "G Basescale*0.75" },
+		16: { base: 14, desc: "复制速度 ×28" },
+		// 第1列（直接列）第2~5行
+		21: { base: 4,  desc: "Tickspeed effPcs ×1.25" },
+		31: { base: 6,  desc: "连续升级所有 log10() ×6" },
+		41: { base: 8,  desc: "IDMultpP ×1e8" },
+		51: { base: 9,  desc: "EPgain ×(5+ER购买数)^4" },
+		// 第2列（AM）第2~5行
+		22: { base: 6,  desc: "DSMult ×(A2D–A7D 数量连乘)^0.005" },
+		32: { base: 7,  desc: "DSMult ×(Ctn 五资源连乘)^3.5" },
+		42: { base: 13, desc: "Inf PWR的倍率^16对DS生效" },
+		52: { base: 18, desc: "DSMult × T1Damt^(0.1*log(10+Time Shards转换的Tickspeed effpcs))" },
+		// 第3列（DB）第2~5行
+		23: { base: 8,  desc: "DB MultpP × (Tickspeed 每级效果)^1.5" },
+		33: { base: 11, desc: "DB 有效购买数+0.25*log(100+CP)" },
+		43: { base: 16, desc: "DB Startcost −4×(lg(100+无限次数))^4" },
+		53: { base: 25, desc: "DB 有效购买数 +log10(20+永恒次数) ^5" },
+		// 第4列（TB）第2~5行
+		24: { base: 16, desc: "TB Startcost − 2*Tickspeed effPcs^0.8" },
+		34: { base: 18, desc: "TB 第二效果系数 +CtnB总有效购买数^0.5" },
+		44: { base: 20, desc: "IU1.3/2.1/3.2 对 TB 再生效两次" },
+		54: { base: 33, desc: "TB effPcs +4*lg(1e10+EP)" },
+		// 第5列（E）第2~5行
+		25: { base: 17, desc: "G 第一效果指数 +0.03×lg(lg(1e10+AM))" },
+		35: { base: 22, desc: "G Startcost −3×所有CD有效购买数总和" },
+		45: { base: 35, desc: "G 有效数量 +3.5*lg(10+无限次数)" },
+		55: { base: 50, desc: "G 第二效果底数 +0.006×EB有效数量总和^0.25" },
+		// 第6列（Rep）第2~5行
+		26: { base: 21, desc: "复制速度 ×Tickspeed有效数量^4.75" },
+		36: { base: 30, desc: "RepU价格/(Ctn5种资源乘积)^7" },
+		46: { base: 49, desc: "复制能力和复制速度 *49^(2*Inf PWR 指数)" },
+		56: { base: 69, desc: "RepU 价格 ÷ EP^69" },
+	},
+}
+
+function ADI_erData(tableId, id) {
+	const map = ADI_ER_NODES[tableId]
+	return map ? map[id] : undefined
+}
+function ADI_erHas(table, id) {
+	if (typeof hasUpgrade !== "function") return false
+	return hasUpgrade(table === 1 ? "ert1" : "ert2", id)
+}
+function ADI_erForEachId(fn) {
+	for (const tableId of ["ert1", "ert2"]) {
+		const def = ADI_ER_TABLES[tableId]
+		const tableNum = tableId === "ert1" ? 1 : 2
+		for (let i = 1; i <= def.rows.length; i++) {
+			for (let j = 1; j <= def.cols.length; j++) fn(tableNum, i * 10 + j)
+		}
+	}
+}
+function ADI_erBoughtCount() {
+	if (typeof hasUpgrade !== "function") return 0
+	let n = 0
+	ADI_erForEachId((t, id) => { if (ADI_erHas(t, id)) n++ })
+	return n
+}
+function ADI_erEffPcs(table, id) { return ADI_erHas(table, id) ? new Decimal(1) : new Decimal(0) }
+function ADI_erEffCount() {
+	let n = new Decimal(0)
+	ADI_erForEachId((t, id) => { n = n.add(ADI_erEffPcs(t, id)) })
+	return n
+}
+
+// ER 递增项 = (已购ER数 × (1 + 0.025×NG点)) × (0.25 + 0.01×...)
+function ADI_erExtraCost() {
+	const n = new Decimal(ADI_erBoughtCount())
+		.times(new Decimal(1).add(new Decimal(0.025).times(ADI_ngPoints())))
+	return n.times(new Decimal(0.25).add(n.times(0.01)))
+}
+// EC 加价：在 EC 中时每个 ER + (2 + 0.5×EC序号)
+function ADI_erEcSurcharge() {
+	if (!player.ec || player.ec.activeChallenge === null || player.ec.activeChallenge === undefined) return new Decimal(0)
+	const n = ADI_ecNum(player.ec.activeChallenge)
+	if (!(n >= 1)) return new Decimal(0)
+	return new Decimal(2).add(new Decimal(0.5).times(n))
+}
+function ADI_erCost(base) { return new Decimal(base).add(ADI_erEcSurcharge()) }
+function ADI_erNodeName(tableId, i, j) { return (tableId === "ert1" ? "1." : "2.") + i + "." + j }
+
+function ADI_erGrid(layerId) {
+	const def = ADI_ER_TABLES[layerId]
+	const out = { rows: def.rows.length, cols: def.cols.length }
+	for (let i = 1; i <= def.rows.length; i++) {
+		for (let j = 1; j <= def.cols.length; j++) {
+			const who = def.rows[i - 1], what = def.cols[j - 1]
+			const id = i * 10 + j
+			const r1 = ADI_erData(layerId, id)
+			if (r1) {
+				out[id] = {
+					title: ADI_erNodeName(layerId, i, j),
+					description: r1.desc,
+					cost() { return ADI_erCost(r1.base).add(ADI_erExtraCost()) },
+					currencyInternalName: "points",
+					currencyLayer: "er",
+					currencyDisplayName: "ET",
+					unlocked() { return true },
+					tooltip() { return "效果：" + r1.desc + "；标价 " + format(r1.base) + " ET + 递增 " + format(ADI_erExtraCost()) + " ET" },
+				}
+			} else {
+				out[id] = {
+					title: ADI_erNodeName(layerId, i, j),
+					description: who + " 增强 " + what,
+					cost: new Decimal("1e999"),
+					canAfford: false,
+					unlocked() { return true },
+					tooltip() { return "效果：" + who + " 增强 " + what + "；价格与效果数值待 YG 给定" },
+				}
+			}
+		}
+	}
+	return out
+}
+
+const ADI_ER_EC_BY_NAME = {
+	"AM": 1, "DS": 2, "Ctn": 3, "DB": 4, "Inf": 5, "TB": 6, "E": 7, "G": 8,
+	"直接列": 9, "Rep": 10, "直接行": 11,
+}
+function ADI_erEcName(name, kind) {
+	const key = (name === "直接") ? ("直接" + (kind === "row" ? "行" : "列")) : name
+	const n = ADI_ER_EC_BY_NAME[key]
+	return n === undefined ? "EC?" : "EC" + n
+}
+
+function ADI_erNodeBase(tableId, id) {
+	const d = ADI_erData(tableId, id)
+	return d ? d.base : undefined
+}
+function ADI_erNodeCost(tableId, id) {
+	const base = ADI_erNodeBase(tableId, id)
+	if (base === undefined) return null
+	return ADI_erCost(base).add(ADI_erExtraCost())
+}
+function ADI_erBuyResearch(tableId, id) {
+	if (typeof hasUpgrade === "function" && hasUpgrade(tableId, id)) return false
+	if (!player[tableId] || !player.er) return false
+	const cost = ADI_erNodeCost(tableId, id)
+	if (cost === null || ADI_etAvailable().lt(cost)) return false
+	player.er.points = ADI_etSpent().add(cost)
+	player[tableId].upgrades.push(Number(id))
+	needCanvasUpdate = true
+	ADI_erPresetSave()
+	return true
+}
+
+const ADI_ER_CLICKABLES = {
+	11: {
+		title: "重置永恒研究",
+		display: "清空当前场景的 ER 并返还 ET<br>（相当于一次无收益永恒）",
+		tooltip: "清空当前场景已购 ER 并全额返还 ET；同时执行一次 E 级重置（清 I 及以下、不给 EP、不涨永恒次数、不结算 Dlt）。其他场景的 ER 预设不受影响。",
+		unlocked() { return true },
+		canClick() { return true },
+		onClick() { ADI_erResetPreset() },
+	},
+}
+
+function ADI_erEtBanner() {
+	return '<div style="text-align:center;font-size:18px;margin-bottom:8px">你当前拥有 ' +
+		'<b style="color:#d59ac4;font-size:26px">' + format(ADI_etAvailable()) + '</b> 个 ET</div>'
+}
+
+function ADI_erTableHtml(tableId) {
+	const def = ADI_ER_TABLES[tableId]
+	const cellW = 180, gap = 4
+	const style = "border-collapse:separate;border-spacing:" + gap + "px;margin:0 auto;"
+	const corner = 'border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;'
+	const lab = 'border:0;text-align:center;font-size:12px;font-weight:500;'
+	let h = ADI_erEtBanner()
+	h += '<table style="' + style + '">'
+	h += '<tr><td style="' + corner + '"></td>'
+	for (const c of def.cols) h += '<td style="' + lab + '">' + c + '</td>'
+	h += '<td style="' + corner + '"></td></tr>'
+	for (let i = 1; i <= def.rows.length; i++) {
+		const r = def.rows[i - 1]
+		h += '<tr><td style="' + lab + '">' + r + '</td>'
+		for (let j = 1; j <= def.cols.length; j++) {
+			const id = i * 10 + j
+			const bought = typeof hasUpgrade === "function" && hasUpgrade(tableId, id)
+			const upgDef = ADI_ER_TABLES[tableId].rows && layers[tableId].upgrades[id]
+			const nodeCost = ADI_erNodeCost(tableId, id)
+			const afford = !bought && nodeCost !== null && ADI_etAvailable().gte(nodeCost)
+			const cls = "upg " + tableId + (bought ? " bought" : (afford ? " can" : " locked"))
+			const detail = upgDef && upgDef.description ? upgDef.description : ""
+			const nameLine = '<span style="font-size:12px;color:var(--muted-foreground);display:block;margin-bottom:2px">' +
+				ADI_erNodeName(tableId, i, j) + '</span>'
+			const price = nodeCost !== null
+				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">标价 " + format(ADI_erCost(ADI_erNodeBase(tableId, id))) +
+					" + 递增 " + format(ADI_erExtraCost()) + " ET</span>") : ""
+			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
+				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:13px;line-height:1.35;padding:6px;overflow:visible;" onclick="ADI_erBuyResearch(\'' + tableId + '\',' + id + ')">' +
+				nameLine + detail + price + '</button></td>'
+		}
+		h += '<td style="' + lab + '">' + ADI_erEcName(r, "row") + '</td></tr>'
+	}
+	h += '<tr><td style="' + corner + '"></td>'
+	for (const c of def.cols) h += '<td style="' + lab + '">' + ADI_erEcName(c, "col") + '</td>'
+	h += '<td style="' + corner + '"></td></tr>'
+	return h
+}
+
+// —— ER 场景预设（常规 / EC1–EC11 / Dlt）——
+const ADI_ER_PRESET_KEY_LIST = ["none", "ec1", "ec2", "ec3", "ec4", "ec5", "ec6", "ec7", "ec8", "ec9", "ec10", "ec11", "dlt"]
+function ADI_erPresetKeys() { return ADI_ER_PRESET_KEY_LIST.slice() }
+function ADI_erPresetLabel(key) {
+	if (key === "none") return "常规"
+	if (key === "dlt") return "Dlt"
+	return "EC" + String(key).slice(2)
+}
+function ADI_erSceneKey() {
+	if (ADI_inDlt()) return "dlt"
+	if (player.ec && player.ec.activeChallenge !== null && player.ec.activeChallenge !== undefined) {
+		return "ec" + ADI_ecNum(player.ec.activeChallenge)
+	}
+	return "none"
+}
+function ADI_erPresetBlank() { return { t1: [], t2: [], spent: new Decimal(0) } }
+function ADI_erPresetSnapshot() {
+	return {
+		t1: (player.ert1 && player.ert1.upgrades) ? player.ert1.upgrades.slice() : [],
+		t2: (player.ert2 && player.ert2.upgrades) ? player.ert2.upgrades.slice() : [],
+		spent: ADI_etSpent(),
+	}
+}
+function ADI_erPresetApply(snap) {
+	if (!snap) return
+	player.ert1.upgrades = []
+	player.ert2.upgrades = []
+	const list = []
+	for (const t of ["ert1", "ert2"]) {
+		const ids = snap[t === "ert1" ? "t1" : "t2"] || []
+		for (const id of ids) {
+			const base = ADI_erNodeBase(t, Number(id))
+			if (base !== undefined) list.push({ t, id: Number(id), base: new Decimal(base) })
+		}
+	}
+	list.sort(function (a, b) { return a.base.cmp(b.base) })
+	const total = ADI_eternityTheorems()
+	let spent = new Decimal(0)
+	for (const it of list) {
+		const cost = ADI_erNodeCost(it.t, it.id)
+		if (cost === null) continue
+		if (total.sub(spent).lt(cost)) continue
+		player[it.t].upgrades.push(it.id)
+		spent = spent.add(cost)
+	}
+	player.er.points = spent
+	needCanvasUpdate = true
+}
+function ADI_erPresetSaveKey(key) {
+	if (!player.er || ADI_erPresetKeys().indexOf(key) < 0) return
+	player.er.presets = player.er.presets || {}
+	player.er.presets[key] = ADI_erPresetSnapshot()
+}
+function ADI_erPresetLoadKey(key) {
+	if (!player.er || ADI_erPresetKeys().indexOf(key) < 0) return
+	player.er.presets = player.er.presets || {}
+	if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetBlank()
+	ADI_erPresetApply(player.er.presets[key])
+}
+function ADI_erPresetSave() {
+	if (!player.er) return
+	const key = ADI_erSceneKey()
+	player.er.curScene = key
+	ADI_erPresetSaveKey(key)
+}
+function ADI_erPresetSync() {
+	if (!player.er) return
+	player.er.presets = player.er.presets || {}
+	const key = ADI_erSceneKey()
+	const prev = player.er.curScene
+	if (prev === undefined) {
+		player.er.curScene = key
+		if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetSnapshot()
+		return
+	}
+	if (prev === key) {
+		if (player.er.skipPresetSaveOnce) { player.er.skipPresetSaveOnce = false; return }
+		ADI_erPresetSave(); return
+	}
+	ADI_erPresetSaveKey(prev)
+	player.er.curScene = key
+	ADI_erPresetLoadKey(key)
+}
+function ADI_erPresetTransition(entering) {
+	if (!player.er) return
+	player.er.presets = player.er.presets || {}
+	const keys = ADI_erPresetKeys()
+	const prev = (player.er.curScene !== undefined && keys.indexOf(player.er.curScene) >= 0) ? player.er.curScene : "none"
+	const next = entering ? ADI_erSceneKey() : "none"
+	ADI_erPresetSaveKey(prev)
+	player.er.curScene = next
+	ADI_erPresetLoadKey(next)
+}
+function ADI_erPresetOnEnter() { ADI_erPresetTransition(true) }
+function ADI_erPresetOnExit() { ADI_erPresetTransition(false) }
+
+function ADI_erPresetButtonsHtml() {
+	const btnStyle = "padding:4px 10px;border-radius:8px;border:1px solid var(--muted-foreground);background:transparent;color:inherit;cursor:pointer;font-size:12px;"
+	let h = '<div style="max-width:660px;margin:0 auto 6px">'
+	h += '<div style="text-align:center;font-size:13px;color:var(--muted-foreground);margin-bottom:4px">'
+	h += 'ER 预设：保存=记录当前 ER；读取=按当前 ET 从便宜到贵买回（挑战进出自动存档/切换）</div>'
+	h += '<table style="border-collapse:collapse;margin:0 auto;font-size:12px">'
+	for (const key of ADI_erPresetKeys()) {
+		const snap = player.er && player.er.presets ? player.er.presets[key] : undefined
+		const count = snap ? ((snap.t1 || []).length + (snap.t2 || []).length) : 0
+		const active = player.er && player.er.curScene === key
+		h += '<tr>'
+		h += '<td style="padding:2px 10px;text-align:right;font-weight:600">' + ADI_erPresetLabel(key) + (active ? ' ✓' : '') + '</td>'
+		h += '<td style="padding:2px 10px;text-align:center;color:var(--muted-foreground)">已存 ' + count + ' 项</td>'
+		h += '<td style="padding:2px"><button style="' + btnStyle + '" onclick="ADI_erPresetSaveKey(\'' + key + '\')">保存预设</button></td>'
+		h += '<td style="padding:2px"><button style="' + btnStyle + '" onclick="ADI_erPresetLoadKey(\'' + key + '\')">读取预设</button></td>'
+		h += '</tr>'
+	}
+	h += '</table></div>'
+	return h
+}
+function ADI_erResetPreset() {
+	if (!player.er) return
+	player.er.presets = player.er.presets || {}
+	const key = ADI_erSceneKey()
+	player.er.curScene = key
+	player.er.presets[key] = ADI_erPresetBlank()
+	ADI_erPresetLoadKey(key)
+	ADI_ecReset()
+}

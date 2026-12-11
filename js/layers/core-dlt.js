@@ -1,0 +1,164 @@
+/* core-dlt.js —— 时间膨胀 Dlt / dt / DP / DltU1.1–2.3 / DltB1.1–1.3 */
+
+const ADI_DLT_ID = 11
+function ADI_inDlt() { return inChallenge("dlt", ADI_DLT_ID) }
+
+// DP（膨胀点数）：层资源 points 存 dt，DP 存 player.dlt.dp
+function ADI_dltPoints() {
+	return (player.dlt && player.dlt.dp !== undefined) ? new Decimal(player.dlt.dp) : new Decimal(0)
+}
+function ADI_dltDt() {
+	return (player.dlt && player.dlt.points !== undefined) ? new Decimal(player.dlt.points) : new Decimal(0)
+}
+function ADI_dltPeakDt() {
+	return (player.dlt && player.dlt.peakDt !== undefined) ? new Decimal(player.dlt.peakDt) : new Decimal(0)
+}
+function ADI_dltEff(id) { return ADI_effPcs("dlt", id) }
+
+// —— Dlt 升级 U1.1–U2.3 ——
+const ADI_DLTU_DEFS = [
+	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "ADMult ×dt^600（Dlt 内 ×dt^4000）",  effectStr: () => "×" + format(ADI_dltU11Mult()) },
+	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "ET 总数 +lg(峰值dt)",                effectStr: () => "+" + format(ADI_dltU12Add()) },
+	{ id: 13, title: "DltU1.3", cost: new Decimal("1e8"),  desc: "dt 生产 ×TD 总有效购买数",           effectStr: () => "×" + format(ADI_dltU13Mult()) },
+	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD(含 A0D) 与 Tickspeed ^1.1", effectStr: () => "^" + format(ADI_dltU21Exp()) },
+	{ id: 22, title: "DltU2.2", cost: new Decimal("1e19"), desc: "IPgain ×dt^50（Dlt 内 ×dt^200）",    effectStr: () => "×" + format(ADI_dltU22Mult()) },
+	{ id: 23, title: "DltU2.3", cost: new Decimal("1e28"), desc: "DB/TB/G Basescale ×0.9",             effectStr: () => "×" + format(ADI_dltU23Scale()) },
+]
+function ADI_dltuHas(id) { return hasUpgrade("dlt", id) }
+function ADI_dltUEffect(id) {
+	const d = ADI_DLTU_DEFS.find(function (x) { return x.id === Number(id) })
+	return d && ADI_dltuHas(d.id)
+}
+function ADI_dltU() {
+	return (player && player.dlt && player.dlt.upgrades) ? player.dlt.upgrades : []
+}
+function ADI_dltU11Mult() {
+	if (!ADI_dltUEffect(11)) return new Decimal(1)
+	const dt = ADI_dltDt()
+	if (dt.lte(0)) return new Decimal(1)
+	return dt.pow(ADI_inDlt() ? 4000 : 600)
+}
+function ADI_dltU12Add() {
+	if (!ADI_dltUEffect(12)) return new Decimal(0)
+	const peak = ADI_dltPeakDt()
+	return peak.lte(1) ? new Decimal(0) : peak.log10()
+}
+function ADI_dltU13Mult() { return ADI_dltUEffect(13) ? ADI_tdEffTotal() : new Decimal(1) }
+function ADI_dltU21Exp() { return (ADI_inDlt() && ADI_dltUEffect(21)) ? new Decimal(1.1) : new Decimal(1) }
+function ADI_dltU22Mult() {
+	if (!ADI_dltUEffect(22)) return new Decimal(1)
+	const dt = ADI_dltDt()
+	if (dt.lte(0)) return new Decimal(1)
+	return dt.pow(ADI_inDlt() ? 200 : 50)
+}
+function ADI_dltU23Scale() { return ADI_dltUEffect(23) ? new Decimal(0.9) : new Decimal(1) }
+
+function ADI_dltUpgrades() {
+	const out = {}
+	for (const d of ADI_DLTU_DEFS) {
+		out[d.id] = {
+			title: d.title,
+			description: function () { return d.desc + "<br><i>价格 " + d.cost.toString() + " dt</i>" },
+			cost: d.cost,
+			currencyDisplayName: "dt",
+			effectDisplay: d.effectStr,
+		}
+	}
+	return out
+}
+
+// —— Dlt 购买项 B1.1–B1.3 ——
+const ADI_DLTB_DEFS = [
+	{ id: 11, title: "DltB1.1", desc: "DPgain ×3^effPcs",                                   cost: (p) => new Decimal(25).add(p).pow(p) },
+	{ id: 12, title: "DltB1.2", desc: "dt 生产速率 ×2^effPcs",                              cost: (p) => new Decimal(10).add(p).pow(p) },
+	{ id: 13, title: "DltB1.3", desc: "星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85",   cost: (p) => new Decimal(10).pow(p.pow(1.5)) },
+]
+function ADI_dltCost(id, rawPcs) {
+	const d = ADI_DLTB_DEFS.find(function (x) { return x.id === Number(id) })
+	if (!d) return new Decimal(Infinity)
+	return d.cost(ADI_costPcs("dlt", id, rawPcs))
+}
+function ADI_dltBuy(id) {
+	const cost = ADI_dltCost(id)
+	if (ADI_dltDt().lt(cost)) return
+	player.dlt.points = ADI_dltDt().sub(cost)
+	addBuyables("dlt", id, new Decimal(1))
+	updateBuyableTemp("dlt")
+}
+function ADI_buyMaxDltB(id, refresh = true) {
+	return ADI_bulkBuy(
+		"dlt", id, ADI_pcs("dlt", id), ADI_dltDt(),
+		(n) => ADI_dltCost(id, n),
+		(spent) => { player.dlt.points = ADI_dltDt().sub(spent) },
+		false, refresh
+	)
+}
+function ADI_dltBuyables() {
+	const out = {}
+	for (const d of ADI_DLTB_DEFS) {
+		out[d.id] = {
+			title: d.title,
+			tooltip() { return d.desc + "；价格 " + format(ADI_dltCost(d.id)) + " dt" },
+			cost() { return ADI_dltCost(d.id) },
+			canAfford() { return ADI_dltDt().gte(ADI_dltCost(d.id)) },
+			buy() { ADI_dltBuy(d.id) },
+			buyMax() { ADI_buyMaxDltB(d.id) },
+			display() { return d.desc + "\n等级 " + formatWhole(ADI_pcs("dlt", d.id)) + "\n有效购买数 " + format(ADI_dltEff(d.id)) + "\n价格 " + format(ADI_dltCost(d.id)) + " dt" },
+		}
+	}
+	return out
+}
+
+// —— dt 速率 / DP 结算 / Dlt 挑战 ——
+function ADI_dltDpMult() { return new Decimal(3).pow(ADI_dltEff(11)) }
+function ADI_dltDtRate() {
+	if (!ADI_inDlt()) return new Decimal(0)
+	return ADI_dltPoints().times(new Decimal(2).pow(ADI_dltEff(12))).times(ADI_dltU13Mult())
+}
+function ADI_dltGalaxyPcsAdd() {
+	const peak = ADI_dltPeakDt()
+	if (peak.lte(1)) return new Decimal(0)
+	return new Decimal(1).add(ADI_dltEff(13).times(0.05)).times(peak.log10().pow(0.85))
+}
+function ADI_dltTick(diff) {
+	if (!ADI_inDlt() || !player.dlt) return
+	const rate = ADI_dltDtRate()
+	if (rate.lte(0)) return
+	player.dlt.points = ADI_dltDt().add(rate.times(diff))
+	if (player.dlt.points.gt(ADI_dltPeakDt())) player.dlt.peakDt = player.dlt.points
+}
+function ADI_dltExp(v) {
+	if (!ADI_inDlt() || v.lte(0)) return v
+	return new Decimal(10).pow(v.log10().pow(0.8))
+}
+function ADI_dltDpFrom(epGain) {
+	const g = new Decimal(epGain)
+	if (g.lte(0)) return new Decimal(0)
+	return new Decimal(5).pow(g.log10().div(20))
+}
+function ADI_dltSettle() {
+	if (!ADI_inDlt()) return
+	const gain = ADI_eternityGain()
+	player.dlt.dp = ADI_dltDpFrom(gain).times(ADI_dltDpMult())
+}
+const ADI_DLT_CHALLENGES = {
+	[ADI_DLT_ID]: {
+		name: "时间膨胀",
+		challengeDescription: "所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.8)；DP 不累积，每次永恒重置覆盖",
+		goalDescription: "达到1.79e308 IP",
+		rewardDescription: "根据当前 EP 产量获得 DP",
+		goal: ADI_CH_GOAL,
+		currencyInternalName: "points",
+		currencyLayer: "inf",
+		currencyDisplayName: "IP",
+		style: { width: "260px", height: "130px", borderRadius: "8px" },
+		fullDisplay: () => "",
+		canComplete: () => false,
+		onEnter() { ADI_erPresetOnEnter(); ADI_ecReset(); ADI_dltResetTimer() },
+		onExit() { ADI_erPresetOnExit(); ADI_ecReset(); ADI_dltResetTimer() },
+	},
+}
+function ADI_dltResetTimer() {
+	if (!player.dlt) return
+	player.dlt.points = new Decimal(0)
+}

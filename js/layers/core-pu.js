@@ -152,3 +152,62 @@ function ADI_pu32TdExtraPcs(i) {
 	return ADI_curveCached("pu32:td" + i, am,
 		(q) => ADI_tdRawCostAt(i, q).pow(ADI_PU32_TD_COST_POW), ADI_PU32_TD_PCS_FACTOR).times(ADI_PU32_RATE)
 }
+
+const ADI_PU_DEFS = [
+	{
+		id: 11, title: "PU0.1 维度自强", cost: ADI_PU11_Price, currencyDisplayName: "反物质",
+		description: "所有维度的倍率 ×(1 + 0.25 × 自己的有效购买数)<sup>2</sup><br>×(1 + 0.1 × 同种维度的总有效购买数)",
+		effectDisplay: () => "×" + format(ADI_pu11Mult(1)),
+	},
+	{
+		id: 12, title: "PU0.2 历史之力", cost: ADI_PU12_Price, currencyDisplayName: "反物质",
+		description: () => "所有反物质维度的倍率 × (log10(历史最高反物质))<sup>0.75</sup>" +
+			"<br><b>倍率 ×" + format(ADI_pu12Effect()) + "</b>" +
+			(ADI_puHas(ADI_PU_UPG_PU12) ? "（生效中）" : ""),
+		effectDisplay: () => "×" + format(ADI_pu12Effect()),
+	},
+	{
+		id: 21, title: "PU1.1 第零维度", cost: ADI_PU21_Price, currencyLayer: "inf", currencyDisplayName: "IP",
+		unlocked: () => ADI_ngMilestone1(),
+		description: () => "解锁第 0 反物质维度 A0D<br>" +
+			"A0D 数量 = 自身数量^0.5 × 全体倍率^0.5 自产（不吃 Tickspeed）<br>" +
+			"Tickspeed 倍率 × A0D 数量；初始数量 1<br>" +
+			(ADI_a0Unlocked() ? "<b>当前 A0D 数量：" + format(ADI_a0Amt()) + "</b>" : ""),
+		effectDisplay: () => ADI_a0Unlocked() ? "A0D " + format(ADI_a0Amt()) : "未解锁",
+	},
+	{
+		id: 22, title: "PU1.2", cost: ADI_PU22_Price, currencyLayer: "inf", currencyDisplayName: "IP",
+		unlocked: () => ADI_ngMilestone1(),
+		description: () => "星系第二效果底数 +0.003×PU数量<br>当前：+" + format(ADI_pu22Effect()) + "<br>价格 1e320 IP",
+	},
+	{
+		id: 31, title: "PU2.1 复制星系", cost: ADI_PU31_Price, currencyLayer: "rep", currencyDisplayName: "Replicanti",
+		unlocked: () => ADI_ngMilestone2(),
+		description: () => "星系有效数量 + log10(Replicanti)^0.5 / 10<br>当前：+" + format(ADI_pu31GalaxyPcsAdd()),
+	},
+	{
+		id: 32, title: "PU2.2 反物质映射", cost: ADI_PU32_Price, currencyLayer: "e", currencyDisplayName: "EP",
+		unlocked: () => ADI_ngMilestone2(),
+		description: () => "按当前 AM 额外获得 I1D–I3D / T1D–T3D 效果 pcs<br>" +
+			"ID：原价格 ^20；TD：原价格 ^5000；额外 effPcs ×2%<br>" +
+			"当前 I1D +" + format(ADI_pu32IdExtraPcs(1)) + "　T1D +" + format(ADI_pu32TdExtraPcs(1)),
+	},
+]
+
+function ADI_puUpgrades() {
+	const out = {}
+	for (const d of ADI_PU_DEFS) {
+		const u = {
+			title: d.title,
+			description: d.description,
+			cost: d.cost,
+			currencyInternalName: "points",
+			currencyDisplayName: d.currencyDisplayName,
+		}
+		if (d.currencyLayer) u.currencyLayer = d.currencyLayer
+		if (d.unlocked) u.unlocked = d.unlocked
+		if (d.effectDisplay) u.effectDisplay = d.effectDisplay
+		out[d.id] = u
+	}
+	return out
+}

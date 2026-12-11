@@ -104,7 +104,6 @@ function ADI_doCtnReset() {
 
 const ADI_CD_COUNT = 4
 const ADI_CD_BUYABLE_BASE = 11       // CD1..CD4 的 buyable id = 11..14
-const ADI_CTN_BUYMAX_LIMIT = 2000
 
 // 四组常量（顺序 CD1..CD4）；资源名：Continum / Square / exponent / circle
 const ADI_CD_INFO = [
@@ -120,19 +119,11 @@ const ADI_CD_INFO = [
 
 function ADI_cdBuyableId(i) { return ADI_CD_BUYABLE_BASE + i - 1 }
 
-// CD 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
+// CD 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/costScaleDiv)^2)
 function ADI_cdCost(i, rawPcs) {
 	const info = ADI_CD_INFO[i - 1]
 	const costPcs = ADI_costPcs("ctn", ADI_cdBuyableId(i), rawPcs)
-
-	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_nerf22Start(info.start))
-
-	// —— 第二步：乘除 ——
-	v = v.times(ADI_nerf22Base(info.base).pow(costPcs))
-	v = v.times(info.scale.pow(costPcs.div(ADI_costScaleDiv()).pow(2)))
-
-	return v
+	return ADI_dimStdCost(ADI_nerf22Start(info.start), ADI_nerf22Base(info.base), info.scale, costPcs)
 }
 
 // CD 效果数量 = 自己的 effPcs
@@ -156,13 +147,6 @@ function ADI_cdAmt(i) {
 	return ADI_cdEffPcs(i)
 }
 
-// 表2 3.2 因子：Ctn 层 5 种资源（CP + 4 个 CD 资源）连乘
-function ADI_erCtn5Product() {
-	let v = ADI_cResBonus(0)
-	for (let i = 1; i <= 4; i++) v = v.times(ADI_cResBonus(i))
-	return v
-}
-
 // 已产出的资源数量（Continum / Square / exponent / circle）
 function ADI_cdRes(i) {
 	if (!player.ctn || player.ctn["res" + i] === undefined) return new Decimal(0)
@@ -184,42 +168,36 @@ function ADI_canBuyCd(i) {
 	return ADI_ctnPoints().gte(ADI_cdCost(i))
 }
 
-// 手改 pcs 后必须 updateBuyableTemp("ctn")（坑表 #5）
-function ADI_buyCd(i) {
+function ADI_buyCdOnce(i) {
 	const id = ADI_cdBuyableId(i)
 	const cost = ADI_cdCost(i)
-	if (ADI_ctnPoints().lt(cost)) return
+	if (ADI_ctnPoints().lt(cost)) return false
 	player.ctn.points = ADI_ctnPoints().sub(cost)
 	setBuyableAmount("ctn", id, ADI_pcs("ctn", id).add(1))
+	return true
+}
+
+function ADI_buyCd(i) {
+	if (!ADI_buyCdOnce(i)) return
 	updateBuyableTemp("ctn")
 }
 
-// 一键买满：循环数学自己写（buyBuyable / buyMaxBuyable 不扣费，坑表 #5）
-// 循环内不刷 tmp：价格/余额都走 player 与 pcs，不读 tmp；买完统一刷一次（同 AD 的批量购买）。
-// refresh=false 给自动化用：同层多个 buyable 买完后由 ADI_autoTick 统一刷一次。
 function ADI_buyMaxCd(i, refresh) {
 	const id = ADI_cdBuyableId(i)
-	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
-	const cur = ADI_pcs("ctn", id).toNumber()
-	const r = ADI_bulkMax((n) => ADI_cdCost(i, n), cur, ADI_ctnPoints(), false)
-	if (!r.bought) return false
-	player.ctn.points = ADI_ctnPoints().sub(r.spent)
-	setBuyableAmount("ctn", id, new Decimal(r.target))
-	if (refresh !== false) updateBuyableTemp("ctn")
-	return true
+	return ADI_bulkBuy(
+		"ctn", id, ADI_pcs("ctn", id), ADI_ctnPoints(), (n) => ADI_cdCost(i, n),
+		(spent) => { player.ctn.points = ADI_ctnPoints().sub(spent) },
+		false, refresh !== false
+	)
 }
 
-// CtnB1.1–5.1 一键买满（永恒里程碑4「自动购买 CD 和 CtnB」用）：各买各的资源，不刷 tmp。
 function ADI_buyMaxCtnB(i, refresh) {
 	const id = ADI_cBuyId(i)
-	// 二分找目标，扣费只算最贵的一次（YG 2026-12-08）
-	const cur = ADI_pcs("ctn", id).toNumber()
-	const r = ADI_bulkMax((n) => ADI_cbCost(i, n), cur, ADI_cGroupBal(i), false)
-	if (!r.bought) return false
-	ADI_cGroupSpend(i, r.spent)
-	setBuyableAmount("ctn", id, new Decimal(r.target))
-	if (refresh !== false) updateBuyableTemp("ctn")
-	return true
+	return ADI_bulkBuy(
+		"ctn", id, ADI_pcs("ctn", id), ADI_cGroupBal(i), (n) => ADI_cbCost(i, n),
+		(spent) => ADI_cGroupSpend(i, spent),
+		false, refresh !== false
+	)
 }
 
 // 5 个 CBuyable（buyable 21..25）+ 10 个 CU（upgrade 11..20）。

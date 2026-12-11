@@ -1,16 +1,18 @@
-/* core.js —— 通用基础：四类数量口径（ADI_pcs / ADI_effPcs / ADI_costPcs）
+/* core.js —— 通用基础：四类数量口径 / 规则表引擎 / 通用二分买满 / 曲线反解
  *
  *   文件                 原 @@ 段
- *   core.js              [01] 四类数量口径（通用基础，最先加载）
- *   core-challenges.js   [02] 挑战 / IC 元数据与判定
+ *   core.js              [01] 四类数量口径、规则引擎、通用 buyMax、曲线反解（最先加载）
+ *   core-challenges.js   [02] C / IC / CC / EC 元数据、判定与挑战状态
  *   core-pu.js           [09] PU 永久升级
- *   core-ng.js           [11] NG / 里程碑 / Nerf
+ *   core-ng.js           [11] NG / 里程碑 / Nerf / 重置与保留框架
  *   core-a.js            [03][04][06][07][08][10] 反物质层 / DS / DB / G / TB / 保底
- *   core-ctn.js          [18][19] 连续层 / CP gain / 4 个独立 CD
+ *   core-ctn.js          [18][19] 连续层 / CP gain / CD / CtnB / CU
  *   core-auto.js         [05] QoL（Quality of Life，原自动化；层 id 仍 auto）
- *   core-inf.js          [12][13][15][16] 无限 / ID / IPB / IU
+ *   core-inf.js          [12][13][15][16] 无限 / IP / ID / IPB / IU
  *   core-rep.js          [14] 复制品
- *   core-eternity.js     [20] 永恒 E / TD / ET
+ *   core-eternity.js     [20] 永恒 E / EP / TD / EU / EB
+ *   core-er.js           永恒定理 ET / 永恒研究表 ER / 场景预设
+ *   core-dlt.js          时间膨胀 Dlt / dt / DP / DltU / DltB
  *   core-stat.js         [17] 调试倍速
  *
  * 铁律：
@@ -135,7 +137,7 @@ const ADI_EFF_MULS = [
 	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25（有底数的幂归乘除，所以拆成两步、都留在本段）
 	{
 		name: "cc4c.galaxy", who: "aG", op: "mul", when: () => ADI_cc(4),
-		fn: () => (typeof ADI_cResBonus === "function" ? ADI_cResBonus(0) : new Decimal(0)).add(10).log10(),
+		fn: () => ADI_cResBonus(0).add(10).log10(),
 	},
 	{ name: "cc4c.galaxyPow", who: "aG", op: "pow", when: () => ADI_cc(4), fn: () => new Decimal(0.25) },
 	{ name: "ic7c.dbByGalaxy", who: "aDb", op: "mul", when: () => ADI_ic(7), fn: () => ADI_effPcs("a", 33) },
@@ -143,9 +145,9 @@ const ADI_EFF_MULS = [
 	{ name: "ic5b.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_icDone(5), fn: () => new Decimal(1.05) },
 	// CC5C：IPB 四个升级 + ID1–ID8 的效果数量 ×0.25
 	{ name: "cc5c.ipbId", who: "infIpbId", op: "mul", when: () => ADI_cc(5), fn: () => new Decimal(0.25) },
-	// ER1.2（直接→AM）：A8D 的 effPcs ×1.2
+	// ER1.2（直接→AM）：A8D 的 effPcs ×1.1
 	{ name: "er12.a8d", who: "a8d", op: "mul", when: () => ADI_erHas(1, 12), fn: () => new Decimal(1.1) },
-	// ER2.1（直接→AM）：Tickspeed 的 effPcs ×1.4
+	// ER2.1（直接→AM）：Tickspeed 的 effPcs ×1.25
 	{ name: "er21.ts", who: "aTs", op: "mul", when: () => ADI_erHas(2, 21), fn: () => new Decimal(1.25) },
 	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.025 × NG点)
 	{
@@ -153,7 +155,7 @@ const ADI_EFF_MULS = [
 		fn: () => new Decimal(1).add(ADI_ngPoints().times(0.025)),
 	},
 	// EC5C：IPB（1.1–1.4）的 effPcs ×0.25（挑战内）
-	{ name: "ec5c.ipbEff", who: "infIpb", op: "mul", when: () => typeof ADI_ec === "function" && ADI_ec(5), fn: () => new Decimal(0.25) },
+	{ name: "ec5c.ipbEff", who: "infIpb", op: "mul", when: () => ADI_ec(5), fn: () => new Decimal(0.25) },
 ]
 
 const ADI_EFF_POWS = [
@@ -175,7 +177,7 @@ const ADI_COST_MULS = [
 		fn: () => new Decimal(1).add(ADI_ngPoints().times(0.025)),
 	},
 	// EC10C：RepU 价格 pcs ×3（挑战内）
-	{ name: "ec10.repCostPcs", who: "repUpg", op: "mul", when: () => typeof ADI_ec === "function" && ADI_ec(10), fn: () => new Decimal(3) },
+	{ name: "ec10.repCostPcs", who: "repUpg", op: "mul", when: () => ADI_ec(10), fn: () => new Decimal(3) },
 ]
 
 // ① 购买次数：走 TMT 原生读取（别直接摸 player[layer].buyables）
@@ -187,6 +189,8 @@ function ADI_costScaleDiv() { return ADI_erHas(1, 11) ? new Decimal(10) : new De
 // 扣费只算这最贵的一次（前面各级累计忽略不计）；免费模式不扣费但仍要买得起。
 // costAt(n) = 买第 n+1 个的价格（n = 当前已购数）；balance = 余额（Decimal）；free = 是否免费。
 // 返回 { target, spent, bought }：target=买满后 pcs，spent=实际扣费，bought=是否买到。
+const ADI_BUYMAX_LIMIT = 1e6     // DB/TB/G 逐次买满与免费上限（防死循环）
+const ADI_FREE_MAX_BOUND = 1e6
 const ADI_BULK_MAX_BOUND = 1e9   // 二分搜索上界（防价格增长极慢时无限扩张）
 function ADI_bulkMax(costAt, curPcs, balance, free) {
 	const cur = Math.floor(typeof curPcs.toNumber === "function" ? curPcs.toNumber() : Number(curPcs))
@@ -212,6 +216,94 @@ function ADI_bulkMax(costAt, curPcs, balance, free) {
 	const target = lo
 	const lastCost = new Decimal(costAt(target - 1))
 	return { target: target, spent: free ? new Decimal(0) : lastCost, bought: true }
+}
+
+// 免费模式二分跳级：costAt(n) = 买第 n+1 个的价格；balance = 可用余额（默认 AM）。
+function ADI_freeMaxPcs(costAt, curPcs, balance) {
+	const points = balance === undefined ? player.points : balance
+	const affordable = (n) => costAt(n).lte(points)
+	let lo = Math.floor(curPcs)
+	let hi = lo + 1
+	if (!affordable(lo)) return curPcs
+	if (!affordable(hi)) return lo + 1
+	let guard = 0
+	while (affordable(hi) && guard++ < 64 && hi < ADI_FREE_MAX_BOUND) {
+		lo = hi
+		hi = Math.min(hi * 2, ADI_FREE_MAX_BOUND + 1)
+	}
+	while (lo + 1 < hi) {
+		const mid = Math.floor((lo + hi) / 2)
+		if (affordable(mid)) lo = mid
+		else hi = mid
+	}
+	return lo + 1
+}
+
+// 通用单调 buyMax 写入：free 走 ADI_freeMaxPcs，否则走 ADI_bulkMax（只扣最贵一次）
+function ADI_bulkBuy(layer, id, curPcs, balance, costAt, spendFn, free, refresh = true, onBought = null) {
+	const cur = typeof curPcs.toNumber === "function" ? curPcs.toNumber() : Number(curPcs)
+	if (free) {
+		const target = ADI_freeMaxPcs(costAt, cur, balance)
+		if (target <= cur) return false
+		setBuyableAmount(layer, id, new Decimal(target))
+	} else {
+		const r = ADI_bulkMax(costAt, cur, balance, false)
+		if (!r.bought) return false
+		spendFn(r.spent)
+		setBuyableAmount(layer, id, new Decimal(r.target))
+	}
+	if (onBought) onBought()
+	if (refresh) updateBuyableTemp(layer)
+	return true
+}
+
+// 通用二次超增长价格骨架：Startcost × Basecost^costPcs × Basescale^((costPcs ÷ costScaleDiv)^2)
+function ADI_dimStdCost(startCost, baseCost, baseScale, costPcs) {
+	return new Decimal(startCost)
+		.times(new Decimal(baseCost).pow(costPcs))
+		.times(new Decimal(baseScale).pow(costPcs.div(ADI_costScaleDiv()).pow(2)))
+}
+
+// ── 通用 log10 空间二次曲线反解（Continuum / CC1 / EU1.3 共用）──────────────
+let ADI_CURVE_CACHE = {}
+function ADI_continuumClearCache() { ADI_CURVE_CACHE = {} }
+function ADI_decimalKey(d) { return d ? d.sign + ":" + d.mag + ":" + d.layer : "0" }
+
+function ADI_curveFit(costAt, priceFactor) {
+	if (!priceFactor || !priceFactor.isFinite() || priceFactor.lte(0)) return null
+	const c0 = costAt(0), c1 = costAt(1), c2 = costAt(2)
+	if (!c0 || !c1 || !c2 || !c0.isFinite() || !c1.isFinite() || !c2.isFinite()) return null
+	const l0 = c0.log10(), l1 = c1.log10(), l2 = c2.log10()
+	const a = l2.minus(l1.times(2)).plus(l0).div(2)
+	const b = l1.minus(l0).minus(a)
+	return { a: a, b: b, c: l0, priceFactor: priceFactor }
+}
+function ADI_curveSolve(currency, curve) {
+	if (!currency || currency.lte(0) || !curve) return new Decimal(0)
+	const M = currency.log10()
+	let q
+	if (curve.a.eq(0)) {
+		if (curve.b.lte(0)) return new Decimal(0)
+		q = M.minus(curve.c).div(curve.b)
+	} else {
+		const disc = curve.b.times(curve.b).minus(curve.a.times(4).times(curve.c.minus(M)))
+		if (disc.lt(0)) return new Decimal(0)
+		q = curve.b.neg().plus(disc.sqrt()).div(curve.a.times(2))
+	}
+	if (!q.isFinite() || q.lt(0)) return new Decimal(0)
+	return q.div(curve.priceFactor).max(0)
+}
+function ADI_curveRealPcs(currency, costAt, priceFactor) {
+	return ADI_curveSolve(currency, ADI_curveFit(costAt, priceFactor))
+}
+function ADI_curveCached(key, currency, costAt, priceFactor) {
+	const valueKey = key + "|" + ADI_decimalKey(currency)
+	if (ADI_CURVE_CACHE[valueKey] !== undefined) return ADI_CURVE_CACHE[valueKey]
+	const curveKey = key + "|curve"
+	if (ADI_CURVE_CACHE[curveKey] === undefined) ADI_CURVE_CACHE[curveKey] = ADI_curveFit(costAt, priceFactor)
+	const value = ADI_curveSolve(currency, ADI_CURVE_CACHE[curveKey])
+	ADI_CURVE_CACHE[valueKey] = value
+	return value
 }
 
 function ADI_pcs(layer, id) {
