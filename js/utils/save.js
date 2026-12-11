@@ -259,25 +259,36 @@ function setupModInfo() {
 function fixNaNs() {
 	NaNcheck(player);
 }
-function NaNcheck(data) {
+// NaN 兜底保护（YG 2026-12-11）：高进度下极端数值可能让某些字段变 NaN（如 10^34万 级倍率
+// 在链式计算里产生 Infinity-Infinity）。不再弹窗卡死游戏，而是就地修复为 0 并继续，
+// 只提示一次。原值可导出存档备份后再回退。
+var ADI_nanFixed = {};
+function ADI_nanSafe(v) {
+	if (v instanceof Decimal) return new Decimal(0)
+	if (typeof v === "number") return 0
+	return v
+}
+function NaNcheck(data, path) {
+	path = path || "player";
 	for (item in data) {
+		const key = path + "." + item;
 		if (data[item] == null) {
 		}
 		else if (Array.isArray(data[item])) {
-			NaNcheck(data[item]);
+			NaNcheck(data[item], key);
 		}
-		else if (data[item] !== data[item] || checkDecimalNaN(data[item])) {
-			if (!NaNalert) {
-				clearInterval(interval);
-				NaNalert = true;
-				alert("Invalid value found in player, named '" + item + "'. Please let the creator of this mod know! You can refresh the page, and you will be un-NaNed.")
-				return
+		else if (data[item] !== data[item] || checkDecimalNaN(data[item]) ||
+			(data[item] instanceof Decimal && data[item].toString() === "Infinity")) {
+			data[item] = ADI_nanSafe(data[item]);
+			if (!ADI_nanFixed[key]) {
+				ADI_nanFixed[key] = true;
+				console.warn("[ADI NaN 兜底] 已修复 " + key + " → 0（游戏继续，无需刷新；强烈建议导出存档备份）");
 			}
 		}
 		else if (data[item] instanceof Decimal) {
 		}
 		else if ((!!data[item]) && (data[item].constructor === Object)) {
-			NaNcheck(data[item]);
+			NaNcheck(data[item], key);
 		}
 	}
 }
