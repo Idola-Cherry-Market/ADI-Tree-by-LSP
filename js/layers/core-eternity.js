@@ -58,7 +58,7 @@ function ADI_tdEffTotal() {
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
 function ADI_tdAmt(i) {
 	let v = ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i))
-	if (ADI_erHas(1, 35)) v = v.add(new Decimal(0.25).times(ADI_effPcs("a", ADI_DB_BUYABLE_ID)))   // ER3.5（DB→TD）：DB 以 25% 数量对 TD 生效
+	if (ADI_erHas(1, 35)) v = v.times(ADI_DB_MultpP.pow(new Decimal(0.25).times(ADI_effPcs("a", ADI_DB_BUYABLE_ID))))   // ER3.5（DB→TD）：DB 以 25% 有效数量对应的倍率（MultpP^(0.25×DB effPcs)）对 TD 生效
 	return v
 }
 // TD 倍率 = MultpP^effPcs × EU2.2 / 产量 = 数量 × 倍率（数量 0 时倍率=1）

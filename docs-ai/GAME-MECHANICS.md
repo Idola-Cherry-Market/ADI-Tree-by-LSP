@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.1）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.2）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -204,7 +204,7 @@
     | 3.2 (32) | DBMult 以^2的效果对 Tickspeed 生效 | 7 |
     | 3.3 (33) |  CD和CtnB effpcs +0.1*DB effpcs^0.5 | 12 |
     | 3.4 (34) | IPgain ×18^DB | 18 |
-    | 3.5 (35) |  DB以25%的数量对TD生效 | 24 |
+    | 3.5 (35) |  DB以25%的有效数量对应的倍率对TD生效 | 24 |
   - **表1 第4行 TB（第2~5列，已实装）**：
     | 节点 | 效果 | 基础价 |
     |---|---|---:|

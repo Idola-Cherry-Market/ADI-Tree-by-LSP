@@ -135,7 +135,7 @@ const ADI_ER_NODES = {
 		32: { base: 7,  desc: "DBMult 以^2的效果对 Tickspeed 生效" },
 		33: { base: 12, desc: "CD和CtnB effpcs +0.1*DB effpcs^0.5" },
 		34: { base: 18, desc: "IPgain ×18^DB" },
-		35: { base: 24, desc: "DB以25%的数量对TD生效" },
+		35: { base: 24, desc: "DB以25%的有效数量对应的倍率对TD生效" },
 		// 第4行（TB 行）
 		42: { base: 10, desc: "所有 AD effPcs +1×TB" },
 		43: { base: 15, desc: "CPgain ×13^TB" },
