@@ -88,7 +88,7 @@ const ADI_EFF_ADDS = [
 	// PU2.1：星系的 effPcs + log10(Rep)^0.5/10
 	{ name: "pu31.galaxy", who: "aG", op: "add", fn: () => ADI_pu31GalaxyPcsAdd() },
 	// ER3.3（DB→Ctn）：CD 与 CtnB 的 effPcs + DB effPcs×0.06（YG 2026-12-08；原 DBMult^0.08 已移除）
-	{ name: "er1.33.cdCtnb", who: "cdCtnb", op: "add", when: () => ADI_erHas(1, 33), fn: () => ADI_effPcs("a", 32).times(0.03) },
+	{ name: "er1.33.cdCtnb", who: "cdCtnb", op: "add", when: () => ADI_erHas(1, 33), fn: () => ADI_effPcs("a", 32).times(0.02) },
 	// PU2.2：按 AM 反推 ID1–ID3 / TD1–TD3 的额外 effPcs
 	{ name: "pu32.id", who: "infId123", op: "add", fn: (c) => ADI_pu32IdExtraPcs(c.dim) },
 	{ name: "pu32.td", who: "eTd123", op: "add", fn: (c) => ADI_pu32TdExtraPcs(c.dim) },
@@ -99,15 +99,15 @@ const ADI_EFF_ADDS = [
 	// ER4.4（Inf→TB）：IU1.3/2.1/3.2 对 TB 再生效一次（IU1.3 在 ADI_tbEff1 里再加一次系数）
 	{ name: "er2.44.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 44), fn: () => ADI_iu21Effect().add(ADI_iu32Effect()).times(2) },
 	// ER5.4（E→TB）：TB 有效购买数 +lg(1e10+EP)
-	{ name: "er2.54.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 54), fn: () => ADI_eternityPoints().add("1e10").log10() },
+	{ name: "er2.54.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 54), fn: () => ADI_eternityPoints().add("1e10").log10().times(4) },
 	// ER5.2（G→AM）：Tickspeed 有效购买数 + 星系有效数量^1.5（YG 2026-12-08：原 2×星系^2）
 	{ name: "er5.2.ts", who: "aTs", op: "add", when: () => ADI_erHas(1, 52), fn: () => ADI_gPcs().pow(1.5) },
 	// ER5.4（G→TB）：复制品升级的有效购买数 + 2×星系有效数量
-	{ name: "er5.4.rep", who: "repUpg", op: "add", when: () => ADI_erHas(1, 54), fn: () => ADI_gPcs().times(2) },
+	{ name: "er5.4.rep", who: "repUpg", op: "add", when: () => ADI_erHas(1, 54), fn: () => ADI_gPcs().times(1.5) },
 	// ER2.45（E→G）：G 的有效购买数 +3.5×lg(10+无限次数)（无限次数走效果值口径）
 	{ name: "er2.45.g", who: "aG", op: "add", when: () => ADI_erHas(2, 45), fn: () => ADI_infTimesEff().add(10).log10().times(3.5) },
 	// ER4.3（TB→AM）：所有 AD 的 effPcs + 0.5×TB
-	{ name: "er1.42.ad", who: "aDims", op: "add", when: () => ADI_erHas(1, 42), fn: () => new Decimal(0.5).times(ADI_tbEffPcs()) },
+	{ name: "er1.42.ad", who: "aDims", op: "add", when: () => ADI_erHas(1, 42), fn: () => new Decimal(1).times(ADI_tbEffPcs()) },
 	// EC4B/EC6B/EC8B：有效购买数 + 挑战中最高主动购买数 ×0.1（永久）
 	{ name: "ec4.dbEff", who: "aDb", op: "add", fn: () => ADI_ecBuyableReward(4, "peakDbPcs") },
 	{ name: "ec6.tbEff", who: "aTb", op: "add", fn: () => ADI_ecBuyableReward(6, "peakTbPcs") },

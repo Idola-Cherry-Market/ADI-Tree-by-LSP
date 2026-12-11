@@ -254,22 +254,22 @@ const ADI_ER1_ROW1 = {
 const ADI_ER1_ROW2 = {
 	22: { base: 6,  desc: "A1D–A7D 倍率 ×DSMult^0.12" },
 	23: { base: 8,  desc: "连续维度 Mult ×(lg(1e100+DSMult))^8" },
-	24: { base: 14,  desc: "ID 倍率 ×DSMult^0.05" },
-	25: { base: 20,  desc: "T1D 倍率 ×DSMult^0.005" },
+	24: { base: 14,  desc: "ID 倍率 ×DSMult^0.025" },
+	25: { base: 20,  desc: "TD MultpP*(log10(log10(1e100+DSMult)))^1.5" },
 
 }
 // 表1 第3行（DB 行）第2~5列（YG 2026-12-06）
 const ADI_ER1_ROW3 = {
 	32: { base: 7,  desc: "DBMult 以^2的效果对 Tickspeed 生效" },
-	33: { base: 12,  desc: "CD和CtnB effpcs +DB effpcs *0.03" },
+	33: { base: 12,  desc: "CD和CtnB effpcs +DB effpcs *0.02" },
 	34: { base: 18,  desc: "IPgain ×18^DB" },
 	35: { base: 24,  desc: "EPgain ×(1+*DB)^3" },
 
 }
 // 表1 第4行（TB 行）第2~5列（YG 2026-12-06）
 const ADI_ER1_ROW4 = {
-	42: { base: 10,  desc: "所有 AD effPcs +0.5×TB" },
-	43: { base: 15,  desc: "CPgain ×7.5^TB" },
+	42: { base: 10,  desc: "所有 AD effPcs +1×TB" },
+	43: { base: 15,  desc: "CPgain ×13^TB" },
 	44: { base: 27,  desc: "Inf PWR 指数 +0.1×TB^0.5" },
 	45: { base: 38,  desc: "Time Shards 系数 *(1+0.1×TB^0.5)" },
 
@@ -278,24 +278,24 @@ const ADI_ER1_ROW4 = {
 const ADI_ER1_ROW5 = {
 	52: { base: 16,  desc: "Tickspeed effPcs +星系有效数量^1.5" },
 	53: { base: 21,  desc: "G 有效数量个 Tickspeed 对 CD 生效" },
-	54: { base: 30, desc: "复制品升级 effPcs +2×星系有效数量" },
+	54: { base: 30, desc: "复制品升级 effPcs +1.5×星系有效数量" },
 	55: { base: 40,  desc: "EPgain ×1.4^星系有效数量" },
 
 }
 // 表1 第6行（Rep 行）第2~5列（YG 2026-12-06）
 const ADI_ER1_ROW6 = {
 	62: { base: 18,  desc: "ADcost ÷ Rep^14" },
-	63: { base: 25,  desc: "CPgain ×Rep^0.15" },
+	63: { base: 25,  desc: "CPgain ×Rep^0.125" },
 	64: { base: 60, desc: "IDMult ×Rep^0.05" },
 	65: { base: 78,  desc: "EPgain ×(lg(Rep))^7.8" },
 
 }
 // 表1 第2~6行第1列：按你 2026-12-05 的编号
 const ADI_ER1_COL1 = {
-	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(2*DB购买数^1.25)" },
-	31: { base: 4,  desc: "DB Basescale*0.8" },
-	41: { base: 5,  desc: "TB Basescale*0.8" },
-	51: { base: 10,  desc: "G 第二效果底数 +0.01" },
+	21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(3*DB购买数^1.25)" },
+	31: { base: 4,  desc: "DB Basescale*0.75" },
+	41: { base: 5,  desc: "TB Basescale*0.75" },
+	51: { base: 10,  desc: "G 第二效果底数 +0.012" },
 	61: { base: 15,  desc: "复制能力*3后 ^3" },
 
 }
@@ -305,21 +305,21 @@ const ADI_ER2_ROW1 = {
 	12: { base: 3,  desc: "DSMult ^1.6" },
 	13: { base: 5,  desc: "DBMult ^2.5" },
 	14: { base: 10,  desc: "TB 第一/第二效果系数 +3/+7" },
-	15: { base: 12,  desc: "G Basescale*0.8" },
+	15: { base: 12,  desc: "G Basescale*0.75" },
 	16: { base: 14,  desc: "复制速度 ×28" },
 
 }
 // 表2 第2行（AM 行）第2~5列（YG 2026-12-06）
 const ADI_ER2_ROW2 = {
-	22: { base: 6,  desc: "DSMult ×(A2D–A7D 数量连乘)^0.006" },
-	32: { base: 7,  desc: "DSMult ×(Ctn 五资源连乘)^2.1" },
-	42: { base: 13,  desc: "DSMult ^ (1.3*无限力量指数)" },
-	52: { base: 18,  desc: "DSMult × （时间碎片带来的 Tickspeed）^3" },
+	22: { base: 6,  desc: "DSMult ×(A2D–A7D 数量连乘)^0.005" },
+	32: { base: 7,  desc: "DSMult ×(Ctn 五资源连乘)^3.5" },
+	42: { base: 13,  desc: "Inf PWR的倍率^16对DS生效" },
+	52: { base: 18,  desc: "DSMult × T1Damt^(0.1*log(10+Time Shards转换的Tickspeed effpcs))" },
 
 }
 // 表2 第3列 DB（第2~5行，YG 2026-12-06）
 const ADI_ER2_COL3 = {
-	23: { base: 8,  desc: "DB MultpP × Tickspeed 每级效果" },
+	23: { base: 8,  desc: "DB MultpP × (Tickspeed 每级效果)^1.5" },
 	33: { base: 11,  desc: "DB 有效购买数+0.25*log(100+CP)" },
 	43: { base: 16,  desc: "DB Startcost −4×(lg(100+无限次数))^4" },
 	53: { base: 25,  desc: "DB 有效购买数 +log10(20+永恒次数) ^5" },
@@ -327,32 +327,32 @@ const ADI_ER2_COL3 = {
 }
 // 表2 第4列 TB（第2~5行，YG 2026-12-06）
 const ADI_ER2_COL4 = {
-	24: { base: 16,  desc: "TB Startcost − Tickspeed effPcs^0.8" },
+	24: { base: 16,  desc: "TB Startcost − 2*Tickspeed effPcs^0.8" },
 	34: { base: 18,  desc: "TB 第二效果系数 +CtnB总有效购买数^0.5" },
 	44: { base: 20,  desc: "IU1.3/2.1/3.2 对 TB 再生效两次" },
-	54: { base: 33,  desc: "TB effPcs +lg(1e10+EP)" },
+	54: { base: 33,  desc: "TB effPcs +4*lg(1e10+EP)" },
 
 }
 // 表2 第5列 E（第2~5行，YG 2026-12-06）
 const ADI_ER2_COL5 = {
-	25: { base: 17,  desc: "G 第一效果指数 +0.05×lg(lg(1e10+AM))" },
-	35: { base: 22,  desc: "G Startcost −2.5×所有CD有效购买数总和" },
+	25: { base: 17,  desc: "G 第一效果指数 +0.03×lg(lg(1e10+AM))" },
+	35: { base: 22,  desc: "G Startcost −3×所有CD有效购买数总和" },
 	45: { base: 35,  desc: "G 有效数量 +3.5*lg(10+无限次数)" },
-	55: { base: 50,  desc: "G 第二效果底数 +0.001×EB有效数量总和^0.5" },
+	55: { base: 50,  desc: "G 第二效果底数 +0.006×EB有效数量总和^0.25" },
 
 }
 // 表2 第6列 Rep（第2~5行，YG 2026-12-06）
 const ADI_ER2_COL6 = {
-	26: { base: 21,  desc: "复制速度 ×Tickspeed有效数量^1.75" },
-	36: { base: 30,  desc: "RepU价格/(Ctn5种资源乘积)^2" },
-	46: { base: 49,  desc: "复制能力和复制速度 *49^(Inf PWR 的指数)" },
-	56: { base: 69, desc: "RepU 价格 ÷ EP^25" },
+	26: { base: 21,  desc: "复制速度 ×Tickspeed有效数量^4.75" },
+	36: { base: 30,  desc: "RepU价格/(Ctn5种资源乘积)^7" },
+	46: { base: 49,  desc: "复制能力和复制速度 *49^(2*Inf PWR 指数)" },
+	56: { base: 69, desc: "RepU 价格 ÷ EP^69" },
 }
 // 表2 第2~5行第1列（YG 2026-12-05）
 const ADI_ER2_COL1 = {
 	21: { base: 4,  desc: "Tickspeed effPcs ×1.25" },
 	31: { base: 6,  desc: "连续升级所有 log10() ×6" },
-	41: { base: 8,  desc: "IDMultpP ×1e5" },
+	41: { base: 8,  desc: "IDMultpP ×1e8" },
 	51: { base: 9,  desc: "EPgain ×(5+ER购买数)^4" },
 
 }
