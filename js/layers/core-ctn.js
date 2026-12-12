@@ -21,14 +21,15 @@ function ADI_cResBonus(i) {
 // 本次连续重置可得 CP = (A8DeffPcs^e)^(A8DeffPcs^e)，e = 0.5 + CU5.1(0.15)
 // 未满足门槛（A8DeffPcs ≤ 1）返回 0，引擎按钮据此灰显。
 function ADI_ctnGain() {
-	const a8 = ADI_effPcs("a", 24)
-	if (a8.lte(1)) return new Decimal(0)
+	const rawA8 = ADI_effPcs("a", 24)
+	if (rawA8.lte(1)) return new Decimal(0)
 
 	// —— 第一步：加减 ——
+	let a8 = rawA8
+	if (typeof ADI_erHas === "function" && ADI_erHas(1, 63)) a8 = a8.add(new Decimal(0.5).times(ADI_repAmt().log10().pow(0.5)))   // ER6.3：公式中的 A8D +0.5×(lg复制品)^0.5
 	let root = a8.pow(ADI_cu51A8Exp())
 	const ec3On = (typeof ADI_ec === "function" && ADI_ec(3))
-	let cpExp = ec3On ? root.times(0.75) : root   // EC3C：CP = root^(root×0.75)
-	if (typeof ADI_erHas === "function" && ADI_erHas(1, 63)) cpExp = cpExp.add(new Decimal(0.5).times(ADI_repAmt().log10().pow(0.5)))   // ER6.3：CPgain 指数 +0.5×(lg(复制品))^0.5
+	const cpExp = ec3On ? root.times(0.75) : root   // EC3C：CP = root^(root×0.75)
 
 	// —— 第二步：乘除 ——
 	let v = new Decimal(1).times(root.pow(cpExp))

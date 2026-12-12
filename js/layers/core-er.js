@@ -148,7 +148,7 @@ const ADI_ER_NODES = {
 		55: { base: 40, desc: "EPgain ×1.4^星系有效数量" },
 		// 第6行（Rep 行）
 		62: { base: 18, desc: "ADcost ÷ Rep^18" },
-		63: { base: 25, desc: "CPgain公式的指数+0.5*(log10(复制品))^0.5" },
+		63: { base: 25, desc: "CPgain公式中的A8D+0.5×(lg复制品)^0.5" },
 		64: { base: 60, desc: "复制品提供的ID倍率 * 复制品 ^0.012" },
 		65: { base: 78, desc: "EPgain ×(lg(Rep))^7.8" },
 	},
