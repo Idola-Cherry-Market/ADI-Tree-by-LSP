@@ -19,8 +19,8 @@ function ADI_dimMultpP(n) {
 }
 // C1B：Startcost ÷ 10^已完成普通挑战数
 function ADI_ch1StartDiv() { return ADI_chDone(1) ? new Decimal(10).pow(ADI_normalDone()) : new Decimal(1) }
-// C2C：该维倍率 ÷ 3^序号（序号 1..8）
-function ADI_ch2Curse(n) { return ADI_c(2) ? new Decimal(3).pow(n) : new Decimal(1) }
+// C2C：该维倍率 ÷ 7^序号（序号 1..8）
+function ADI_ch2Curse(n) { return ADI_c(2) ? new Decimal(7).pow(n) : new Decimal(1) }
 // C2B：×(1 + DB×0.1 + TB×0.25 + G×0.5)^2
 function ADI_ch2Reward() {
 	if (!ADI_chDone(2)) return new Decimal(1)
@@ -32,18 +32,18 @@ function ADI_ch2Reward() {
 }
 // C3B：×(1 + 0.1×本次无限秒数)
 function ADI_ch3Reward() { return ADI_chDone(3) ? new Decimal(1).add(new Decimal(ADI_infElapsed()).times(0.1)) : new Decimal(1) }
-// C4B：MultpP +0.1；C4C：MultpP^0.75（都作用在底数上）
+// C4B：MultpP +0.1；C4C：MultpP^0.25（都作用在底数上）
 // EC1C：MultpP^0.1（挑战内，与 C4C 同位置、同为底数乘方）
 // EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.2（与 EC1C 同位置，随后进 ^effPcs）
 function ADI_ch4Base(n) {
 	let b = ADI_dimMultpP(n)
 	if (ADI_chDone(4)) b = new Decimal(3)   // C4B：所有 AD MultpP 固定=3（由与序号相关改为3）
-	if (ADI_c(4)) b = b.pow(0.75)
+	if (ADI_c(4)) b = b.pow(0.25)
 	if (ADI_ec(1)) b = b.pow(0.1)
 	b = b.times(ADI_ec1Reward())   // EC1B
 	return b
 }
-// C7B：A0D–A8D 各取 log10(100 + 该维数量)，9 项叠乘后再 ^0.5
+// C7B：A0D–A8D 各取 log10(100 + 该维数量)，9 项叠乘后再 ^0.25
 function ADI_ch7Reward() {
 	if (!ADI_chDone(7)) return new Decimal(1)
 	let v = new Decimal(1)
@@ -51,14 +51,14 @@ function ADI_ch7Reward() {
 		const amt = i === 0 ? ADI_a0Amt() : ADI_dimAmt(i)
 		v = v.times(amt.add(100).log10())
 	}
-	return v.pow(0.5)
+	return v.pow(0.25)
 }
 // C13C：偶数反物质维度倍率 ×0
 function ADI_ch13Curse(n) { return (ADI_c(13) && n % 2 === 0) ? new Decimal(0) : new Decimal(1) }
-// C10C：DB 效果失效，改为 ADcost ÷ DBMult^2（n 保留兼容调用点，不参与计算）
+// C10C：DB 效果失效，改为 ADcost ÷ DBMult（n 保留兼容调用点，不参与计算）
 function ADI_ch10CostDiv(n) {
 	if (!ADI_c(10)) return new Decimal(1)
-	return ADI_dbDimMult().pow(2)
+	return ADI_dbDimMult()
 }
 
 function ADI_continuumOn() {
@@ -125,7 +125,7 @@ function ADI_dimMultBase(n) {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_ch4Base(n).times(ADI_ipbEffect(2)).pow(effPcs))   // MultpP（C4B +0.1 / C4C ^0.75）× IPB1.2
+	v = v.times(ADI_ch4Base(n).times(ADI_ipbEffect(2)).pow(effPcs))   // MultpP（C4B +0.1 / C4C ^0.25）× IPB1.2
 		.times(dim.extraMult ? dim.extraMult() : new Decimal(1))       // A8D：DSMult
 		.times(ADI_dbDimMult())      // DBMult（CC2C 下为 1）
 		.times(ADI_pu11Mult(n))      // PU0.1 自己那一项
@@ -479,8 +479,8 @@ function ADI_doSacrifice() {
 	if (!ADI_canSacrifice()) return
 
 	let gain = ADI_dsMultGain()   // C8B 已包含在 gain 里（见 ADI_dsMultGain）
-	// C8C：本次倍率 × 当前倍率^0.8（否则替换为本次获得倍率）
-	if (ADI_c(8)) gain = gain.times(ADI_dsMult().pow(0.8))
+	// C8C：本次倍率 × 当前倍率^0.9（否则替换为本次获得倍率）
+	if (ADI_c(8)) gain = gain.times(ADI_dsMult().pow(0.9))
 
 	if (ADI_c(8)) {
 		// C8C：献祭重置所有维度 —— A1D–A8D 的购买次数 + 生产累积全清（A8D 也清）
@@ -816,6 +816,9 @@ function ADI_tbCost() {
 	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 41) ? 0.8 : 1)   // EC6C ×10；DltU2.3 ×0.9；ER4.1 ×0.8
 	v = v.add(tbScale.times(tbCostPcs.div(ADI_costScaleDiv())).pow(2))
 
+	// —— 第二步：乘除 ——
+	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
+
 	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }
 
@@ -870,14 +873,16 @@ function ADI_tsEffPcs() {
 
 function ADI_canBuyTB() {
 	if (!ADI_ngMilestone1()) return false
-	return ADI_dimAmt(8).gte(ADI_tbCost())
+	if (ADI_c(8)) return false   // C8C：TB 失效
+	const need = ADI_c(6) ? 6 : 8   // C6C：改吃 A6D
+	return ADI_dimAmt(need).gte(ADI_tbCost())
 }
 
 // 单次购买（不刷 tmp）：扣 A8D → TB 次数 +1
 function ADI_buyTBOnce() {
 	if (!ADI_canBuyTB()) return false
 	// C3B「TB 不重置」：不再重置时也不扣 A8D（仍需买得起，价格照常显示）
-	if (!ADI_autoActive(18)) ADI_spendDimAmt(8, ADI_tbCost())
+	if (!ADI_autoActive(18)) ADI_spendDimAmt(ADI_c(6) ? 6 : 8, ADI_tbCost())
 	addBuyables("a", ADI_TB_BUYABLE_ID, new Decimal(1))
 	return true
 }

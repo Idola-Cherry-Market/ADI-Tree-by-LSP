@@ -285,10 +285,10 @@ function ADI_idBuyables() {
 const ADI_IPB_DEFS = [
 	{
 		id: 11, title: "IPB1.1",
-		// 效果 = 1 + 0.15 × effPcs（DBMult 底数的倍率）
+		// 效果 = 1 + 0.1 × effPcs（DBMult 底数的倍率）
 		effect: function () {
 			const pcs = ADI_effPcs("inf", 11)
-			return new Decimal(1).add(new Decimal(0.15).times(pcs))
+			return new Decimal(1).add(new Decimal(0.1).times(pcs))
 		},
 		// 价格 = 6^(costPcs^1.5)；rawPcs 供免费二分买满传入指定购买数
 		cost: function (rawPcs) {
@@ -301,15 +301,15 @@ const ADI_IPB_DEFS = [
 	},
 	{
 		id: 12, title: "IPB1.2",
-		// 效果 = 1 + 0.1 × effPcs（ADMult 底数的倍率）
+		// 效果 = 1 + 0.04 × effPcs（ADMult 底数的倍率）
 		effect: function () {
 			const pcs = ADI_effPcs("inf", 12)
-			return new Decimal(1).add(new Decimal(0.1).times(pcs))
+			return new Decimal(1).add(new Decimal(0.04).times(pcs))
 		},
 		// 价格 = 10^(costPcs^2)
 		cost: function (rawPcs) {
 			const pcs = ADI_costPcs("inf", 12, rawPcs)
-			return new Decimal(125).pow(pcs).times(new Decimal("1e8").pow(pcs.div(ADI_costScaleDiv()).pow(2)))
+			return new Decimal(100).pow(pcs).times(new Decimal("1e7").pow(pcs.div(ADI_costScaleDiv()).pow(2)))
 		},
 		display: function () {
 			return "AD MultpP ×" + format(ADI_ipbEffect(2))
@@ -494,14 +494,14 @@ function ADI_iu11Effect() {
 	return v
 }
 
-// IU1.2 效果（乘进 AD 价格）= 1 / (1 + IP)
+// IU1.2 效果（乘进 AD 价格）= 1 / (1 + IP)^0.8
 function ADI_iu12Effect() {
 	if (!ADI_iuOn(ADI_IU12_ID)) return new Decimal(1)
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const base = new Decimal(1).add(ADI_infPoints())
 	// —— 第二步：乘除 ——
-	v = v.div(base)
+	v = v.div(base.pow(0.8))
 	return v
 }
 
@@ -588,7 +588,7 @@ function ADI_infIPGain() {
 // —— IU1.1–3.3 升级定义表（供 row2.js 构造 inf.upgrades）——
 const ADI_IU_DEFS = [
 	{ id: 11, title: "IU1.1 游玩加成",       cost: ADI_IU11_PRICE, desc: () => "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前：" + format(ADI_iu11Effect()) + "</i>" },
-	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "AD 价格 ÷ (1 + IP)<br><i>当前：" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
+	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "AD 价格 ÷ (1 + IP)^0.8<br><i>当前：" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
 	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "TB 第一效果系数 +2（4 → 6）<br><i>当前：" + format(ADI_iu13TBExtra()) + "</i>" },
 	{ id: 21, title: "IU2.1 效果加成",       cost: ADI_IU21_PRICE, desc: () => "所有反物质维度 effPcs + 2×log10(1 + 无限次数)<br><i>当前：" + format(ADI_iu21Effect()) + "</i>" },
 	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADI_iu22Effect()) + "</i>" },

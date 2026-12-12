@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.17）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.18）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -311,8 +311,8 @@
 
 | 编号 | 效果 | 价格 | 接入点 |
 |---|---|---|---|
-| IPB1.1 | DBMult 底数 ×`(1+0.15×effPcs)` | `5^costPcs×32^((costPcs/7)^1.5)` | `ADI_dbMult()` |
-| IPB1.2 | ADMult 底数 ×`(1+0.1×effPcs)` | `125^costPcs×1e8^((costPcs/7)^2)` | 8 个 `ADI_A<n>Dmult()` |
+| IPB1.1 | DBMult 底数 ×`(1+0.1×effPcs)` | `5^costPcs×32^((costPcs/7)^1.5)` | `ADI_dbMult()` |
+| IPB1.2 | ADMult 底数 ×`(1+0.04×effPcs)` | `100^costPcs×1e7^((costPcs/7)^2)` | 8 个 `ADI_A<n>Dmult()` |
 | IPB1.3 | IP gain ×`2^effPcs` | `25^costPcs×7^((costPcs/7)^1.5)` | `ADI_infIPGain()` |
 | IPB1.4（NG2） | IP gain ×`lg(100+Inf Power)^(0.5×effPcs)`（未买 ×1） | `1e110×(3e4)^costPcs×9^((costPcs/7)^1.5)` | `ADI_infIPGain()` |
 
@@ -321,7 +321,7 @@
 | 编号 | 效果 | 价格 | 接入点 |
 |---|---|---|---|
 | IU1.1 | AD 倍率 ×`(log10(10+4×游玩分钟))^2` | 100 | 8 个 ADMult |
-| IU1.2 | AD 价格 ÷`(1+IP)` | 3250 | 8 个 ADcost |
+| IU1.2 | AD 价格 ÷`(1+IP)^0.8` | 3250 | 8 个 ADcost |
 | IU1.3 | TB 第一效果系数 4→6 | 2e5 | `ADI_tbEff1()` |
 | IU2.1 | AD 的 effPcs +`2×log10(1+无限次数)` | 1919810 | `ADI_effPcs("a",11–24)` |
 | IU2.2 | Tkspd ×`2^(完成挑战数)`；完成数 = 普通数+2×IC 数+CC 数 | 55555 | `ADI_tsMult()` |
@@ -343,7 +343,7 @@
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
 | C1 | A1D 数量^(0.5/效果数) ×0.5 | Startcost ÷10^完成数 + 自动 A1D |
-| C2 | ADMult ÷3^序号 | ×(1+DB×0.1+TB×0.25+G×0.5)^2 + 自动 A2D |
+| C2 | ADMult ÷7^序号 | ×(1+DB×0.1+TB×0.25+G×0.5)^2 + 自动 A2D |
 | C3 | 买维度/Ts 后倍率降至 0.1%，每秒 +0.1% | ×(1+0.1×本次无限秒数) + 自动 A3D |
 | C4 | MultpP^0.75 | 初始 AD MultpP 固定=3 + 自动 A4D |
 | C5 | costPcs ×1.25 | Basecost ×0.8 + 自动 A5D |
@@ -351,7 +351,7 @@
 | C7 | 奇数维度数量^(0.75/效果数) ×0.5 | ×`(Π(n=0..8) log10(100+AnD数量))^0.5` + 自动 A7D；A0D 倍率照旧调用该因子（整体再 ^0.5 → 实际 ^0.25） |
 | C8 | DB/星系失效；献祭倍率 = 本次倍率×当前倍率^0.8，且重置所有维度（A1D–A8D 购买次数+生产累积全清，Tkspd/DB/G 不动） | 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D（C8B 在 `ADI_dsMultGain()` 内，**每次献祭都生效**） |
 | C9 | Ts 有效数 ×0.5（不取整） | Ts MultpP +0.01 + 自动 Ts |
-| C10 | DB 效果失效；AD 价格 ÷ DBMult^2 | DB 保留级别提到 TB(4) + 自动 DB |
+| C10 | DB 效果失效；AD 价格 ÷ DBMult | DB 保留级别提到 TB(4) + 自动 DB |
 | C11 | 星系效果 ×0.2 | 星系第一效果系数 +0.005 + 自动星系 |
 | C12 | TB 第一效果 ×0；第二效果系数 −6 | TB 保留级别提到 G(5) + 自动 TB |
 | C13 | 偶数 AD 倍率 ×0；奇数维度链式生成；IU 全失效 | 被动 IP = 可获IP×0.01%/(lg(1e10+可获IP))^2；无限次数 = 最高 DB^0.5（保底 1；峰值买 DB 时记录，CC2B 下照常，跨普通重置保留，I/NG 清零） |

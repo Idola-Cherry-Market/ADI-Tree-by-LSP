@@ -127,9 +127,9 @@ const ADI_EFF_ADDS = [
 ]
 
 const ADI_EFF_MULS = [
-	// C1C：A1D 效果数量 ×0.5 / C7C：奇数维度（A1D/A3D/A5D/A7D）×0.5
+	// C1C：A1D 效果数量 ×0.5 / C7C：奇数维度（A1D/A3D/A5D/A7D）×0.75
 	{ name: "c1c.a1D", who: "a1D", op: "mul", when: () => ADI_c(1), fn: () => new Decimal(0.5) },
-	{ name: "c7c.oddDims", who: "aOddDims", op: "mul", when: () => ADI_c(7), fn: () => new Decimal(0.5) },
+	{ name: "c7c.oddDims", who: "aOddDims", op: "mul", when: () => ADI_c(7), fn: () => new Decimal(0.75) },
 	// IC2C：DB/G/TB 有效数量 ×0.25
 	{ name: "ic2c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(2), fn: () => new Decimal(0.25) },
 	// IC7C：星系效果数量 ×0.3；DB 的 effPcs × 星系 effPcs
@@ -165,8 +165,8 @@ const ADI_EFF_POWS = [
 
 // ===================== 价格购买数（costPcs）规则 =====================
 const ADI_COST_MULS = [
-	// C5C：所有反物质维度的价格购买数 ×1.25（作用于 costPcs，不是把价格整体 ^1.25）
-	{ name: "c5c.dims", who: "aDims", op: "mul", when: () => ADI_c(5), fn: () => new Decimal(1.25) },
+	// C5C：所有反物质维度的价格购买数 ×1.4（作用于 costPcs，不是把价格整体 ^1.4）
+	{ name: "c5c.dims", who: "aDims", op: "mul", when: () => ADI_c(5), fn: () => new Decimal(1.4) },
 	// IC5C：DB / TB / G 的价格购买数 ×1.5
 	{ name: "ic5c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(5), fn: () => new Decimal(1.5) },
 	// Nerf1.3：星系价格购买数 ×1.11（仅 NG1；NG2 起被 Nerf2.1 取代）

@@ -352,27 +352,27 @@
   p.inf.buyables[11] = new Decimal(1);
   p.inf.buyables[12] = new Decimal(1);
   p.inf.buyables[13] = new Decimal(1);
-  if (!sandbox.ADI_ipbEffect(1).sub(1.15).abs().lt(1e-9)) fails.push("IPB1.1 一级效果应为 1+0.15=1.15，实为 " + sandbox.ADI_ipbEffect(1).toString());
-  if (!sandbox.ADI_ipbEffect(2).sub(1.1).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.1=1.1，实为 " + sandbox.ADI_ipbEffect(2).toString());
+  if (!sandbox.ADI_ipbEffect(1).sub(1.1).abs().lt(1e-9)) fails.push("IPB1.1 一级效果应为 1+0.1=1.1，实为 " + sandbox.ADI_ipbEffect(1).toString());
+  if (!sandbox.ADI_ipbEffect(2).sub(1.04).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.04=1.04，实为 " + sandbox.ADI_ipbEffect(2).toString());
   if (!sandbox.ADI_ipbEffect(3).eq(2)) fails.push("IPB1.3 一级效果应为 2，实为 " + sandbox.ADI_ipbEffect(3).toString());
   var ipb1C = new Decimal(5).times(new Decimal(32).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(1.5)));
   if (!sandbox.ADI_ipbCost(1).sub(ipb1C).abs().div(ipb1C).lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 5×32^((1/7)^1.5)");
-  var ipb2C = new Decimal(125).times(new Decimal("1e8").pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(2)));
-  if (!sandbox.ADI_ipbCost(2).sub(ipb2C).abs().div(ipb2C).lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 125×1e8^((1/7)^2)");
+  var ipb2C = new Decimal(100).times(new Decimal("1e7").pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(2)));
+  if (!sandbox.ADI_ipbCost(2).sub(ipb2C).abs().div(ipb2C).lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 100×1e7^((1/7)^2)");
   var ipb3C = new Decimal(25).times(new Decimal(7).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(1.5)));
   if (!sandbox.ADI_ipbCost(3).sub(ipb3C).abs().div(ipb3C).lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 25×7^((1/7)^1.5)");
 
-  // 接入：IPB1.1 抬 DBMult 底数（DB 次数 1 → 3×1.15=3.45）
+  // 接入：IPB1.1 抬 DBMult 底数（DB 次数 1 → 3×1.1=3.3）
   p.pu.upgrades = [];
   p.inf.power = new Decimal(0);
   p.a.buyables[32] = new Decimal(1);
-  if (!sandbox.ADI_dbMult().sub(3.45).abs().lt(1e-9)) {
-    fails.push("IPB1.1 接入后 DBMult 应为 3×1.15=3.45，实为 " + sandbox.ADI_dbMult().toString());
+  if (!sandbox.ADI_dbMult().sub(3.3).abs().lt(1e-9)) {
+    fails.push("IPB1.1 接入后 DBMult 应为 3×1.1=3.3，实为 " + sandbox.ADI_dbMult().toString());
   }
-  // 接入：IPB1.2 抬 ADMult 底数（A1D 次数 1、DB=0、PU 空、power=0 → 2.125×1.1）
+  // 接入：IPB1.2 抬 ADMult 底数（A1D 次数 1、DB=0、PU 空、power=0 → 2.125×1.04）
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[11] = new Decimal(1);
-  var ipb12Expect = new Decimal("2.125").times(1.1);
+  var ipb12Expect = new Decimal("2.125").times(1.04);
   if (!sandbox.ADI_A1Dmult().sub(ipb12Expect).abs().lt(1e-9)) {
     fails.push("IPB1.2 接入后 A1Dmult 应为 " + ipb12Expect.toString() + "，实为 " + sandbox.ADI_A1Dmult().toString());
   }
@@ -439,11 +439,11 @@
   p.ch.challenges = { 11: 1 };
   p.inf.upgrades = [11, 12, 13, 21, 22, 23, 31, 32, 33];
   var iu11E = new Decimal(50).log10().pow(2);   // 10 分钟 → (log10(10+4×10))^2
-  var iu12E = new Decimal(1).div(new Decimal(1).add(p.inf.points));  // 1/(1+IP)
+  var iu12E = new Decimal(1).div(new Decimal(1).add(p.inf.points).pow(0.8));  // 1/(1+IP)^0.8
   var iu21E = new Decimal(3).log10().times(2);
   var iu23E = new Decimal("1e4").pow(0.1).times(new Decimal(10100).log10().pow(2));
   if (!sandbox.ADI_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 (log10 50)^2，实为 " + sandbox.ADI_iu11Effect().toString());
-  if (!sandbox.ADI_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/(1+IP)，实为 " + sandbox.ADI_iu12Effect().toString());
+  if (!sandbox.ADI_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/(1+IP)^0.8，实为 " + sandbox.ADI_iu12Effect().toString());
   if (!sandbox.ADI_iu13TBExtra().eq(2)) fails.push("IU1.3 加成应为 +2");
   if (!sandbox.ADI_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 2×log10(3)，实为 " + sandbox.ADI_iu21Effect().toString());
   if (!sandbox.ADI_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADI_iu22Effect().toString());
@@ -472,7 +472,7 @@
   iuClear();
   var ad1NoIu = sandbox.ADI_A1Dcost();
   if (!ad1WithIu.sub(ad1NoIu.times(iu12E)).abs().lt(ad1NoIu.times(1e-12))) {
-    fails.push("IU1.2 应让 A1D 价格 × 1/(1+IP)");
+    fails.push("IU1.2 应让 A1D 价格 × 1/(1+IP)^0.8");
   }
   // 只买 IU1.1 / IU2.3：排除 IU2.1 对 effPcs 的改变（上面已单独验证），使 A1Dmult 的比值恰好等于这两个效果
   p.inf.upgrades = [11, 23];

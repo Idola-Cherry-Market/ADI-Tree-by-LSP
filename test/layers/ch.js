@@ -40,34 +40,34 @@
   if (Math.abs(sandbox.ADI_effPcs("a", 11).toNumber() - 2) > 1e-9) fails.push("C1C：A1D 效果数应 4×0.5=2");
   p.ch.activeChallenge = null;
 
-  // C5C：价格 costPcs ×1.25（A1D pcs=4 → 5）
+  // C5C：价格 costPcs ×1.4（A1D pcs=4 → 5.6）
   p.ch.activeChallenge = 22;
-  if (Math.abs(sandbox.ADI_costPcs("a", 11).toNumber() - 5) > 1e-9) fails.push("C5C：costPcs 应 4×1.25=5");
+  if (Math.abs(sandbox.ADI_costPcs("a", 11).toNumber() - 5.6) > 1e-9) fails.push("C5C：costPcs 应 4×1.4=5.6");
   p.ch.activeChallenge = null;
 
   // C10C：DB 效果失效，AD 价格 ÷ DBMult^2
   var dbSavedC10 = p.a.buyables[32];
   p.a.buyables[32] = new Decimal(2);
   p.ch.activeChallenge = 41;
-  var c10Div = sandbox.ADI_dbMult().pow(2);
-  if (!sandbox.ADI_ch10CostDiv(1).sub(c10Div).abs().lt(1e-9)) fails.push("C10C：除子应为 DBMult²");
+  var c10Div = sandbox.ADI_dbMult();
+  if (!sandbox.ADI_ch10CostDiv(1).sub(c10Div).abs().lt(1e-9)) fails.push("C10C：除子应为 DBMult");
   var c10Cost = sandbox.ADI_A1Dcost();
   p.ch.activeChallenge = null;
   var normalCost10 = sandbox.ADI_A1Dcost();
-  if (!c10Cost.times(c10Div).sub(normalCost10).abs().lt(normalCost10.times(1e-9))) fails.push("C10C：AD 价格应 ÷ DBMult²");
+  if (!c10Cost.times(c10Div).sub(normalCost10).abs().lt(normalCost10.times(1e-9))) fails.push("C10C：AD 价格应 ÷ DBMult");
   p.a.buyables[32] = dbSavedC10;
 
-  // C7C：奇数维度数量 ^0.75、效果数量 ×0.5（数量也读 effPcs：A3D pcs=4 → amt (4×0.5)^0.75、eff 2）
+  // C7C：奇数维度数量 ^0.75、效果数量 ×0.75（数量也读 effPcs：A3D pcs=4 → amt (4×0.75)^0.75、eff 3）
   p.a.buyables[13] = new Decimal(4);
   p.ch.activeChallenge = 31;
-  if (Math.abs(sandbox.ADI_effPcs("a", 13).toNumber() - 2) > 1e-9) fails.push("C7C：A3D 效果数应 4×0.5=2");
-  if (Math.abs(sandbox.ADI_dimAmt(3).toNumber() - Math.pow(2, 0.75)) > 1e-9) fails.push("C7C：A3D 数量应 (4×0.5)^0.75");
+  if (Math.abs(sandbox.ADI_effPcs("a", 13).toNumber() - 3) > 1e-9) fails.push("C7C：A3D 效果数应 4×0.75=3");
+  if (Math.abs(sandbox.ADI_dimAmt(3).toNumber() - Math.pow(3, 0.75)) > 1e-9) fails.push("C7C：A3D 数量应 (4×0.75)^0.75");
   p.ch.activeChallenge = null;
   p.a.buyables[13] = new Decimal(0);
 
-  // C2C：AD 倍率 ÷3^序号（用 ADI_ch2Curse 直接验乘数）
+  // C2C：AD 倍率 ÷7^序号（用 ADI_ch2Curse 直接验乘数）
   p.ch.activeChallenge = 12;
-  if (!sandbox.ADI_ch2Curse(3).sub(27).abs().lt(1e-9)) fails.push("C2C：序号 3 应 ÷3^3=27");
+  if (!sandbox.ADI_ch2Curse(3).sub(343).abs().lt(1e-9)) fails.push("C2C：序号 3 应 ÷7^3=343");
   p.ch.activeChallenge = null;
 
   // C12C：TB 第一效果 ×0、第二效果系数 −6
@@ -122,7 +122,7 @@
   p.ch.challenges[13] = 0;
   p.a.infTimer = 0;
 
-  // C7B：A0D–A8D 各 log10(100+该维数量)，9 项叠乘后再 ^0.5
+  // C7B：A0D–A8D 各 log10(100+该维数量)，9 项叠乘后再 ^0.25
   p.pu.upgrades = [21];                 // 解锁 A0D
   p.a.prod0 = new Decimal(4);
   for (let i = 1; i <= 8; i++) {
@@ -132,8 +132,8 @@
   p.ch.challenges[31] = 1;              // C7 完成的 id
   var c7Prod = new Decimal(1);
   for (let i = 0; i <= 8; i++) c7Prod = c7Prod.times(new Decimal(i === 0 ? 4 : i).add(100).log10());
-  if (!sandbox.ADI_ch7Reward().sub(c7Prod.pow(0.5)).abs().lt(1e-9)) {
-    fails.push("C7B：应为 A0D–A8D log10(100+数量) 叠乘 ^0.5，实为 " + sandbox.ADI_ch7Reward().toString());
+  if (!sandbox.ADI_ch7Reward().sub(c7Prod.pow(0.25)).abs().lt(1e-9)) {
+    fails.push("C7B：应为 A0D–A8D log10(100+数量) 叠乘 ^0.25，实为 " + sandbox.ADI_ch7Reward().toString());
   }
   p.ch.challenges[31] = 0;
   p.pu.upgrades = [];
@@ -251,7 +251,7 @@
 // ===== part 2 =====
   // === YG 2026-11-29 三条新机制（放末尾，避免污染前面测试）===
 
-  // ① C8C：献祭重置所有维度（A1D–A8D 购买次数 + 生产累积全清），Tkspd/DB/G 不动；倍率 = 本次 × 当前^0.8
+  // ① C8C：献祭重置所有维度（A1D–A8D 购买次数 + 生产累积全清），Tkspd/DB/G 不动；倍率 = 本次 × 当前^0.9
   resetDims();
   for (let i = 1; i <= 8; i++) { p.a.buyables[sandbox.ADI_dimBuyableId(i)] = new Decimal("1e8"); p.a["prod" + i] = new Decimal(2); }
   p.a.buyables[31] = new Decimal(5);   // Tkspd
@@ -262,14 +262,14 @@
   if (!sandbox.ADI_c(8)) fails.push("应处于 C8 挑战中");
   var dsGainBefore = sandbox.ADI_dsMultGain();
   if (!dsGainBefore.gt(1)) fails.push("C8C 断言前需保证本次献祭倍率 >1");
-  var expectedDs = dsGainBefore.times(new Decimal(7).pow(0.8));
+  var expectedDs = dsGainBefore.times(new Decimal(7).pow(0.9));
   sandbox.ADI_doSacrifice();
   for (let i = 1; i <= 8; i++) {
     if (!p.a.buyables[sandbox.ADI_dimBuyableId(i)].eq(0)) fails.push("C8C：献祭后 A" + i + "D 购买次数应清零");
     if (!p.a["prod" + i].eq(0)) fails.push("C8C：献祭后 prod" + i + " 应清零");
   }
   if (!p.a.buyables[31].eq(5) || !p.a.buyables[32].eq(4) || !p.a.buyables[33].eq(2)) fails.push("C8C：献祭不该动 Tkspd / DB / G");
-  if (!p.a.dsMult.sub(expectedDs).abs().lt(1e-9)) fails.push("C8C：献祭倍率应为本次×当前^0.8 = " + expectedDs.toString() + "，实为 " + p.a.dsMult.toString());
+  if (!p.a.dsMult.sub(expectedDs).abs().lt(1e-9)) fails.push("C8C：献祭倍率应为本次×当前^0.9 = " + expectedDs.toString() + "，实为 " + p.a.dsMult.toString());
   p.ch.activeChallenge = null;
 
   // C8B：完成后每次献祭的 gain 都吃到 ×(1+A8D amt)^3（canSacrifice 同口径）
