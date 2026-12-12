@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.13",
+	num: "2.0.14",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -8837,10 +8837,10 @@ function ADI_idBuyables() {
 const ADI_IPB_DEFS = [
 	{
 		id: 11, title: "IPB1.1",
-		// 效果 = 1 + 0.2 × effPcs（DBMult 底数的倍率）
+		// 效果 = 1 + 0.15 × effPcs（DBMult 底数的倍率）
 		effect: function () {
 			const pcs = ADI_effPcs("inf", 11)
-			return new Decimal(1).add(new Decimal(0.2).times(pcs))
+			return new Decimal(1).add(new Decimal(0.15).times(pcs))
 		},
 		// 价格 = 6^(costPcs^1.5)；rawPcs 供免费二分买满传入指定购买数
 		cost: function (rawPcs) {
@@ -8848,16 +8848,15 @@ const ADI_IPB_DEFS = [
 			return new Decimal(5).pow(pcs).times(new Decimal(32).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
-			return "DBBase ×" + format(ADI_DB_MultpP.times(ADI_ipbEffect(1))) +
-				"\n当前 DBMult ×" + format(ADI_dbDimMult())
+			return "DB Base ×" + format(ADI_DB_MultpP.times(ADI_ipbEffect(1)))
 		},
 	},
 	{
 		id: 12, title: "IPB1.2",
-		// 效果 = 1 + 0.15 × effPcs（ADMult 底数的倍率）
+		// 效果 = 1 + 0.1 × effPcs（ADMult 底数的倍率）
 		effect: function () {
 			const pcs = ADI_effPcs("inf", 12)
-			return new Decimal(1).add(new Decimal(0.15).times(pcs))
+			return new Decimal(1).add(new Decimal(0.1).times(pcs))
 		},
 		// 价格 = 10^(costPcs^2)
 		cost: function (rawPcs) {
@@ -10841,8 +10840,8 @@ function ADI_ui_text_inf() {
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
 			"　× IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1",
 			"",
-			"IPB1.1 效果 = 1 + 0.2×effPcs；价格 = 5^costPcs × 32^((costPcs/7)^1.5)",
-			"IPB1.2 效果 = 1 + 0.15×effPcs；价格 = 125^costPcs × 1e8^((costPcs/7)^2)",
+			"IPB1.1 效果 = 1 + 0.15×effPcs；价格 = 5^costPcs × 32^((costPcs/7)^1.5)",
+			"IPB1.2 效果 = 1 + 0.1×effPcs；价格 = 125^costPcs × 1e8^((costPcs/7)^2)",
 			"IPB1.3 效果 = 2^effPcs（乘 IP gain）；价格 = 25^costPcs × 7^((costPcs/7)^1.5)",
 			"IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）",
 			"　　　价格 = 1e110×(3e4)^costPcs×9^((costPcs/7)^1.5)",

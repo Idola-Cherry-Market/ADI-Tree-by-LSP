@@ -285,10 +285,10 @@ function ADI_idBuyables() {
 const ADI_IPB_DEFS = [
 	{
 		id: 11, title: "IPB1.1",
-		// 效果 = 1 + 0.2 × effPcs（DBMult 底数的倍率）
+		// 效果 = 1 + 0.15 × effPcs（DBMult 底数的倍率）
 		effect: function () {
 			const pcs = ADI_effPcs("inf", 11)
-			return new Decimal(1).add(new Decimal(0.2).times(pcs))
+			return new Decimal(1).add(new Decimal(0.15).times(pcs))
 		},
 		// 价格 = 6^(costPcs^1.5)；rawPcs 供免费二分买满传入指定购买数
 		cost: function (rawPcs) {
@@ -296,16 +296,15 @@ const ADI_IPB_DEFS = [
 			return new Decimal(5).pow(pcs).times(new Decimal(32).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
-			return "DBBase ×" + format(ADI_DB_MultpP.times(ADI_ipbEffect(1))) +
-				"\n当前 DBMult ×" + format(ADI_dbDimMult())
+			return "DB Base ×" + format(ADI_DB_MultpP.times(ADI_ipbEffect(1)))
 		},
 	},
 	{
 		id: 12, title: "IPB1.2",
-		// 效果 = 1 + 0.15 × effPcs（ADMult 底数的倍率）
+		// 效果 = 1 + 0.1 × effPcs（ADMult 底数的倍率）
 		effect: function () {
 			const pcs = ADI_effPcs("inf", 12)
-			return new Decimal(1).add(new Decimal(0.15).times(pcs))
+			return new Decimal(1).add(new Decimal(0.1).times(pcs))
 		},
 		// 价格 = 10^(costPcs^2)
 		cost: function (rawPcs) {
