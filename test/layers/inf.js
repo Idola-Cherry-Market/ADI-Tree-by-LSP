@@ -355,7 +355,7 @@
   if (!sandbox.ADI_ipbEffect(1).sub(1.2).abs().lt(1e-9)) fails.push("IPB1.1 一级效果应为 1+0.2=1.2，实为 " + sandbox.ADI_ipbEffect(1).toString());
   if (!sandbox.ADI_ipbEffect(2).sub(1.15).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.15=1.15，实为 " + sandbox.ADI_ipbEffect(2).toString());
   if (!sandbox.ADI_ipbEffect(3).eq(2)) fails.push("IPB1.3 一级效果应为 2，实为 " + sandbox.ADI_ipbEffect(3).toString());
-  if (!sandbox.ADI_ipbCost(1).sub(36).abs().lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 6^2=36");
+  if (!sandbox.ADI_ipbCost(1).sub(6).abs().lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 6^1=6");
   if (!sandbox.ADI_ipbCost(2).sub(10).abs().lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 10^1=10");
   if (!sandbox.ADI_ipbCost(3).sub(16).abs().lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 16^1=16");
 

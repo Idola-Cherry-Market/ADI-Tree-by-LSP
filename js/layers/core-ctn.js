@@ -27,15 +27,15 @@ function ADI_ctnGain() {
 	// —— 第一步：加减 ——
 	let root = a8.pow(ADI_cu51A8Exp())
 	const ec3On = (typeof ADI_ec === "function" && ADI_ec(3))
-	const cpExp = ec3On ? root.times(0.75) : root   // EC3C：CP = root^(root×0.75)
+	let cpExp = ec3On ? root.times(0.75) : root   // EC3C：CP = root^(root×0.75)
+	if (typeof ADI_erHas === "function" && ADI_erHas(1, 63)) cpExp = cpExp.add(new Decimal(0.5).times(ADI_repAmt().log10().pow(0.5)))   // ER6.3：CPgain 指数 +0.5×(lg(复制品))^0.5
 
 	// —— 第二步：乘除 ——
 	let v = new Decimal(1).times(root.pow(cpExp))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
-	if (ADI_erHas(1, 43)) v = v.times(new Decimal(13).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×7.5^TB
-	if (ADI_erHas(1, 63)) v = v.times(ADI_repBonusAmt().pow(0.1))   // ER6.3（Rep→Ctn）：CPgain ×Rep^0.15
+	if (ADI_erHas(1, 43)) v = v.times(new Decimal(15).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×7.5^TB
 
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
@@ -134,10 +134,10 @@ function ADI_cdEffPcs(i) {
 // CD 效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率 × EU1.1倍率
 function ADI_cdMult(i) {
 	// —— 第二步：乘除 ——
-	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd()).times(ADI_erHas(1, 13) ? 14 : 1)   // CtnB1.1：MultpP + 0.25×effPcs；ER1.3：底数 MultpP ×14（在 ^effPcs 之前）
+	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd()).times(ADI_erHas(1, 13) ? 5 : 1)   // CtnB1.1：MultpP + 0.25×effPcs；ER1.3：底数 MultpP ×14（在 ^effPcs 之前）
 	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11))   // CtnB4.1 + EU1.1
 	if (ADI_erHas(1, 23)) m = ADI_ec2FlipMul(m, ADI_ec2FlipPow(ADI_dsMult().add("1e100").log10(), new Decimal(8)))   // ER2.3（DS→Ctn）；EC2C 乘→除、^x→^(1/x)
-	if (ADI_erHas(1, 53)) m = m.times(ADI_tsUpgEffect().pow(ADI_gPcs()))   // ER5.3（G→Ctn）：G 有效数量个 Tickspeed
+	if (ADI_erHas(1, 53)) m = m.times(ADI_tsUpgEffect().pow(new Decimal(0.21).times(ADI_gPcs())))   // ER5.3（G→Ctn）：G 有效数量个 Tickspeed
 	m = m.times(ADI_ec3Reward())   // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
 	return ADI_ec11DimOut("ctn", ADI_cdBuyableId(i), m)   // EC11C 削弱 + EC11B 峰值奖励
 }
@@ -242,7 +242,7 @@ function ADI_cbEffPcsSum() {
 // ER2.3（直接→Ctn）：连续层升级效果里所有 log10() 改为 6×log10()（CU + CBuyable 全部，YG 2026-12-08）
 function ADI_cLog10(x) {
 	const v = x.log10()
-	return ADI_erHas(2, 31) ? v.times(6) : v
+	return ADI_erHas(2, 31) ? v.times(3) : v
 }
 
 // 10 个 CU 的效果量（未买则中性值）
