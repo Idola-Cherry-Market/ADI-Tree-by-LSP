@@ -296,7 +296,7 @@ const ADI_IPB_DEFS = [
 			return new Decimal(5).pow(pcs).times(new Decimal(32).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
-			return "DB Base ×" + format(ADI_DB_MultpP.times(ADI_ipbEffect(1)))
+			return "DB Base ×" + format(ADI_ipbEffect(1))
 		},
 	},
 	{
