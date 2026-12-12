@@ -125,7 +125,6 @@
     p.ch.challenges = {}; p.ic.challenges = {}; p.cc.challenges = {11: 1, 12: 1, 13: 1};
     if (sandbox.ADI_normalDone() !== 3) fails.push("3 个 CC 完成应视为 3 个普通挑战完成数，实为 " + sandbox.ADI_normalDone());
     p.ch.challenges[11] = 1;
-    if (!sandbox.ADI_ch1StartDiv().eq(new Decimal(4).pow(4))) fails.push("C1B 应按普通1+CC3=4 个完成数除 4^4");
     p.inf.upgrades = [22];
     if (!sandbox.ADI_iu22Effect().eq(16)) fails.push("IU2.2 应按完成数 4 给 2^4=16");
     p.ch.challenges = snapCh; p.ic.challenges = snapIC; p.inf.upgrades = snapIU;

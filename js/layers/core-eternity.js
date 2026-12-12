@@ -36,13 +36,13 @@ function ADI_tdBuyableId(i) { return i <= 4 ? 10 + i : 20 + (i - 4) }
 // YG 2026-12-03 给定：T1D–T8D 的 Start / Base / Scale / MultpP
 const ADI_TD_INFO = [
 	{ start: new Decimal(10),   base: new Decimal(5),     scale: new Decimal(2),    multpP: new Decimal(3) },
-	{ start: new Decimal(32),   base: new Decimal(16),    scale: new Decimal(5),    multpP: new Decimal(4) },
-	{ start: new Decimal(500),  base: new Decimal(125),   scale: new Decimal(20),   multpP: new Decimal(5) },
-	{ start: new Decimal(1e4),  base: new Decimal(2.7e3), scale: new Decimal(128),  multpP: new Decimal(6) },
-	{ start: new Decimal(1e7),  base: new Decimal(1e4),   scale: new Decimal(1000), multpP: new Decimal(7) },
-	{ start: new Decimal(1e12), base: new Decimal(1e10),  scale: new Decimal(1e5),  multpP: new Decimal(8) },
-	{ start: new Decimal(1e25), base: new Decimal(1e15),  scale: new Decimal(1e7),  multpP: new Decimal(9) },
-	{ start: new Decimal(1e50), base: new Decimal(1e20),  scale: new Decimal(1e10), multpP: new Decimal(10) },
+	{ start: new Decimal(32),   base: new Decimal(16),    scale: new Decimal(4),    multpP: new Decimal(4) },
+	{ start: new Decimal(500),  base: new Decimal(125),   scale: new Decimal(10),   multpP: new Decimal(5) },
+	{ start: new Decimal(1e4),  base: new Decimal(2.7e3), scale: new Decimal(32),   multpP: new Decimal(6) },
+	{ start: new Decimal(1e7),  base: new Decimal(1e4),   scale: new Decimal(100),  multpP: new Decimal(7) },
+	{ start: new Decimal(1e12), base: new Decimal(1e10),  scale: new Decimal(625),  multpP: new Decimal(8) },
+	{ start: new Decimal(1e25), base: new Decimal(1e15),  scale: new Decimal(5000), multpP: new Decimal(9) },
+	{ start: new Decimal(1e50), base: new Decimal(1e20),  scale: new Decimal(1e5),  multpP: new Decimal(10) },
 ]
 function ADI_timeShards() {
 	if (!player.e || player.e.shards === undefined) return new Decimal(0)

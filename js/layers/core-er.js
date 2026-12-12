@@ -115,7 +115,7 @@ const ADI_ER_TABLES = {
 const ADI_ER_NODES = {
 	ert1: {
 		// 第1行（直接行）
-		11: { base: 1,  desc: "所有的价格超增长由(costpcs/7)改为(costpcs/10)" },
+		11: { base: 1,  desc: "所有的价格超增长由(costpcs/7)改为(costpcs/8)" },
 		12: { base: 2,  desc: "A8D effPcs ×1.1" },
 		13: { base: 5,  desc: "连续维度 MultpP ×5" },
 		14: { base: 8,  desc: "IPgain 中 NG 点系数 −8" },

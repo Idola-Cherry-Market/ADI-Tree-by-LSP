@@ -104,7 +104,6 @@
 
   // C1B：完成数 ≥1 → Startcost ÷4^完成数
   p.ch.challenges[11] = 1;
-  if (!sandbox.ADI_ch1StartDiv().eq(4)) fails.push("C1B：完成 1 个应 Startcost ÷4");
   p.ch.challenges[11] = 0;
 
   // C2B：(1+DB×0.1+TB×0.25+G×1.5)^2

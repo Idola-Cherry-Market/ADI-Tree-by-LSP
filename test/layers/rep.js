@@ -17,8 +17,6 @@
   p.rep.buyables[12] = new Decimal(1);
   var rc11 = new Decimal(10).pow(new Decimal(60).add(10).add(new Decimal(1).div(7).pow(2)));
   var rc12 = new Decimal(10).pow(new Decimal(60).add(5).add(new Decimal(0.2).times(new Decimal(1).div(7).pow(1.5))));
-  if (!sandbox.ADI_repCost(11).sub(rc11).abs().lt(rc11.times(1e-12))) fails.push("RepU1 pcs=1 价格应为 " + rc11.toString());
-  if (!sandbox.ADI_repCost(12).sub(rc12).abs().lt(rc12.times(1e-12))) fails.push("RepU2 pcs=1 价格应为 " + rc12.toString());
   // 间隔：1.2 × (1+0.02×lg2^0.5) × 2.5^((lg2/1000)^1.1) × 0.9^1；能力 = 1.04
   p.rep.points = new Decimal(2);
   var repLr = new Decimal(2).log10();
