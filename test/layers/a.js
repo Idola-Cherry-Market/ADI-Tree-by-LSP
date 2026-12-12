@@ -172,13 +172,13 @@
   if (sandbox.ADI_pcs("a", 11).lte(0)) fails.push("一键买满后 A1D 次数应 > 0");
   if (sandbox.ADI_pcs("a", 31).lte(0)) fails.push("一键买满后 Tkspd 等级应 > 0");
 
-  // ⑪ 星系 G：Gcost = 4.1 + 4.5×costPcs + (0.8×costPcs)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
+  // ⑪ 星系 G：Gcost = 4 + 4.5×costPcs + (6×costPcs/分母)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
   resetDims();
   p.a.buyables[33] = new Decimal(0);
   p.a.buyables[31] = new Decimal(0);
-  if (!sandbox.ADI_gCost().eq(4.1)) fails.push("星系首价应为 4.1（= Startcost），实为 " + sandbox.ADI_gCost().toString());
+  if (!sandbox.ADI_gCost().eq(4)) fails.push("星系首价应为 4（= Startcost），实为 " + sandbox.ADI_gCost().toString());
   p.a.buyables[33] = new Decimal(1);
-  var gC1 = new Decimal(4.1).add(new Decimal(4.5)).add(new Decimal(6).div(sandbox.ADI_costScaleDiv()).pow(2));   // 4.1+4.5+(6/7)^2
+  var gC1 = new Decimal(4).add(new Decimal(4.5)).add(new Decimal(6).div(sandbox.ADI_costScaleDiv()).pow(2));   // 4+4.5+(6/7)^2
   if (!sandbox.ADI_gCost().eq(gC1)) fails.push("星系第 2 个价格应为 " + gC1.toString() + "，实为 " + sandbox.ADI_gCost().toString());
 
   // G=0：Geffect1 = 0.015×(1+0)^1.5 = 0.015、Geffect2 = 1 → 底数 1.145

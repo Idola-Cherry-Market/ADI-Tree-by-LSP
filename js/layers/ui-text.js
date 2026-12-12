@@ -360,7 +360,7 @@ function ADI_ui_text_a() {
 		"",
 		"DB/TB/G Costformula =（Startcost + Basecost × costPcs + (Basescale × costPcs/7)^2）",
 		"　× C6B × C6C",
-		"Startcost / Basecost / Basescale：DB 2 / 1.25 / 1.5　TB 3 / 2 / 3　G 4.1 / 4.5 / 6",
+		"Startcost / Basecost / Basescale：DB 2 / 1.25 / 1.5　TB 3 / 2 / 3　G 4 / 4.5 / 6",
 		"",
 		"Tkspd_upg_effect =（1.13 + C9B + Geffect1）× Geffect2",
 		"　× IC3C",

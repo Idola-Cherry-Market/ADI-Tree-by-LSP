@@ -653,7 +653,7 @@ function ADI_buyMaxDB() {
 // 没有 MultpP：效果进 Tkspd 底数，Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2。
 
 const ADI_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32 DB / 33 星系）
-const ADI_G_Startcost = new Decimal(4.1)
+const ADI_G_Startcost = new Decimal(4)
 const ADI_G_Basecost = new Decimal(4.5)
 const ADI_G_Scalebase = new Decimal(6)
 const ADI_G_Eff1Coef = new Decimal(0.015)  // Geffect1 的系数
