@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.8）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.9）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -67,7 +67,7 @@
   - Nerf1.2：`IP gain = 10^(log10(当前反物质)÷(300+20×NG点^2))`。
   - Nerf1.3：**仅 NG1**——星系**价格购买数 ×1.11**（`ADI_costPcs("a",33)`，作用于 costPcs）；NG2 因 Nerf2.1 失效，不叠加。
   - Nerf2.1（NG2）：**所有 buyable** `effPcs÷(1+0.025×NG点)`、`costPcs×(1+0.025×NG点)`；实现在 `ADI_effPcs`/`ADI_costPcs` 乘除段，全层通用。
-  - Nerf2.2（NG2）：**29 项**（AD A1D–A8D / ID ID1–ID8 / CD CD1–CD4 / Tickspeed / TD T1D–T8D）的 `Startcost'=(Startcost×5)^1.25`、`Basecost'=(Basecost×49)^1.1`；DB/TB/G 不受影响。**挑战因子/Nerf1.1 先进乘方**：C1B `÷4^完成数`、C5B `×0.95`、Nerf1.1 的 `(5×2^序号)^NG点`/`3^NG点` 都算在变换前的 Startcost/Basecost 里。实现 `ADI_nerf22Start()`/`ADI_nerf22Base()`：加减段用 Startcost、乘除段底数用 Basecost。
+  - Nerf2.2（NG2）：**29 项**（AD A1D–A8D / ID ID1–ID8 / CD CD1–CD4 / Tickspeed / TD T1D–T8D）的 `Startcost'=(Startcost×5)^1.25`、`Basecost'=(Basecost×49)^1.1`；DB/TB/G 不受影响。**挑战因子/Nerf1.1 先进乘方**：C1B `÷10^完成数`、C5B `×0.8`、Nerf1.1 的 `(5×2^序号)^NG点`/`3^NG点` 都算在变换前的 Startcost/Basecost 里。实现 `ADI_nerf22Start()`/`ADI_nerf22Base()`：加减段用 Startcost、乘除段底数用 Basecost。
   - Nerf2.3（NG2）：**AD/Tickspeed/A0D 最终倍率 `^(1/(1+0.04×NG点数))`**（NG2 `^1/1.08`，NG3 `^1/1.12`…）。实现 `ADI_nerf23Exp()`；AD 在 `ADI_dimMult(i)` 分发层（IC4C/IC4B 后）统一乘方、Ts 在 `ADI_tsMult()` 乘方步、A0D 在 `ADI_a0Mult()` 末尾（^0.5 / IC4B ^1.05 后）。
   - Nerf2.4（NG2）：**所有 ID 的 MultpP `÷2.5`**（15→6、20→8…50→20）；`ADI_nerf24IdMultpP()`，8 个 `ADI_IDnmult()` 底数统一走它。
 
@@ -122,7 +122,7 @@
 ## 3.1.1 连续挑战 CC1–CC5
 
 - **框架**：`cc` 层（`type:"none"`、NG2 显示、Ctn 右侧）含 5 个挑战，id `11/12/13/21/22`，目标 A8D 数量 `2/8/15/70/500`（`ADI_ccGoal(n)`，`canComplete()` 读 `ADI_dimAmt(8)`）。基础保留级别 `ch/ic/cc=6`（=I 层；永恒里程碑可提到 E(7)），进出走 `ADI_ccReset()` → `ADI_gResetContent()` = G(5) 级（DB/TB 按级别清、G 保留，Ctn/InfPWR/Rep 同级不清）。挑战中进行无限重置不获得 IP（`ADI_inAnyChallenge()` 含 CC）。
-- **完成计数**：每个完成的 CC 视为 1 个普通挑战完成数，计入 `ADI_normalDone()`（C1B 的 `Startcost÷4^完成数`、IU2.2 的 `2^完成数`）；普通挑战页显示改为 `已完成 N/18（普通13+CC5）`。
+- **完成计数**：每个完成的 CC 视为 1 个普通挑战完成数，计入 `ADI_normalDone()`（C1B 的 `Startcost÷10^完成数`、IU2.2 的 `2^完成数`）；普通挑战页显示改为 `已完成 N/18（普通13+CC5）`。
 - **CC1**：挑战中 A1D–A8D 的**效果购买数 ^0.6**（`ADI_effPcs()` 乘方步，Nerf2.1 之后）；价格扣费走原口径，不消耗前一种维度。奖励：解锁 AD/Ts 的 Continuum 开关；AD 按前一种维度数量获得额外 effPcs，用同一价格曲线反解、此方式 `costPcs×5`（`ADI_cc1PrevDimPcs()`）。曲线拟合按 tick 缓存（`ADI_CURVE_CACHE`，`updateTemp()` 每帧清空）。
 - **CC2**：挑战中 DBMult 完全退出维度/UI/价格（统一 `ADI_dbDimMult()` 返回 1），只乘进 DS 增益。奖励：QoL 开关「DB 不重置」（完成后永久解锁，`ADI_doDBReset()` 早退；开启后购买 DB 也不扣 A8D，仍需买得起）；每个 DB 基础倍率 +1（3→4）。DB 价格不受影响。
 - **CC3**：挑战中 `Tickspeed 效果数量÷5`（`ADI_tsEffPcs()` 乘除段）。奖励：QoL 开关「TB 不重置」（开启后购买 TB 也不扣 A8D）；TB 第二效果指数 `0.75→0.80`。
@@ -342,11 +342,11 @@
 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
-| C1 | A1D 数量^(0.5/效果数) ×0.5 | Startcost ÷4^完成数 + 自动 A1D |
+| C1 | A1D 数量^(0.5/效果数) ×0.5 | Startcost ÷10^完成数 + 自动 A1D |
 | C2 | ADMult ÷3^序号 | ×(1+DB×0.1+TB×0.25+G×0.5)^2 + 自动 A2D |
 | C3 | 买维度/Ts 后倍率降至 0.1%，每秒 +0.1% | ×(1+0.1×本次无限秒数) + 自动 A3D |
-| C4 | MultpP^0.75 | MultpP +0.1 + 自动 A4D |
-| C5 | costPcs ×1.25 | Basecost ×0.95 + 自动 A5D |
+| C4 | MultpP^0.75 | 初始 AD MultpP 固定=3 + 自动 A4D |
+| C5 | costPcs ×1.25 | Basecost ×0.8 + 自动 A5D |
 | C6 | A7D/A8D 倍率 ×0；DB/星系改吃 A6D 且价格 ×2 | DB/TB/G Basecost ×0.95 + 自动 A6D |
 | C7 | 奇数维度数量^(0.75/效果数) ×0.5 | ×`(Π(n=0..8) log10(100+AnD数量))^0.5` + 自动 A7D；A0D 倍率照旧调用该因子（整体再 ^0.5 → 实际 ^0.25） |
 | C8 | DB/星系失效；献祭倍率 = 本次倍率×当前倍率^0.8，且重置所有维度（A1D–A8D 购买次数+生产累积全清，Tkspd/DB/G 不动） | 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D（C8B 在 `ADI_dsMultGain()` 内，**每次献祭都生效**） |
@@ -366,7 +366,7 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 | IC4 | ADMult ^0.75 | 自动 I4D；ADMult ^1.05 |
 | IC5 | DB/TB/G 价格 pcs ×1.5 | 自动 I5D；DB/TB/G 效果 pcs ×1.05 |
 | IC6 | 复制品升级效果 pcs = 50；Rep 因子改除数；进入时复制品数量回到 1 | 自动 I6D；复制速度 ×`(Ts有效数量^0.25)` |
-| IC7 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ×0.3；DB 有效数 = DB基础×星系有效数（星系已×0.3） | 自动 I7D；Power 指数 +0.5 |
+| IC7 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ^0.75；DB 有效数 = DB基础×星系有效数（星系已^0.75） | 自动 I7D；Power 指数 +0.5 |
 | IC8 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I8D；复制品的保留级别提升到无限(I6) |
 
 **QoL**（Quality of Life，原自动化）：A1D–A8D/Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属 QoL，无限次数增加才是奖励。CC2B/CC3B/CC4B 完成后分别永久解锁「DB/TB/G 不重置」开关；CC5B 解锁「自动 IPB / 自动复制升级」；永恒里程碑4（永恒次数 7）解锁「自动 CD / 自动 CtnB」（id 20/21，开关 206/207，每 0.05s 买满 CD1–CD4 与 CtnB1.1–5.1）。开关状态存 `player.auto`，不参与任何重置。**性能口径**：「不重置」开启后购买不再扣 A8D，买得起判定不随购买变化，自动 DB/TB/G 每轮限买 **1 次**（原 1000 次/种 ×3 是 AM 极高时掉帧主因）。
@@ -381,17 +381,17 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
-| EC1 | ADMultpP **底数** `^0.1`（接在 `ADI_ch4Base`，与 C4C 同位置）；每个 Tickspeed 每级倍率**底数** `^0.1`（接在 `ADI_tsUpgEffect` 第三步） | 所有 AD 的 MultpP **底数** ×`(lg(挑战内最高 A1D 倍率))^0.25`（`ADI_ec1Reward()` 乘在 `ADI_ch4Base`，与 EC1C 同位置，随后进 `^effPcs`；A0D 无 MultpP 不参与） |
-| EC2 | **强制每 tick 献祭 DS**（`ADI_ec2ForceSacrifice()`，可献祭就献祭，无视 IC2C 间隔）；`DSMult^0.25`（接在 `ADI_dsMult()` 出口）；**所有来源于 DSMult 的效果反转**（不含对 DSMult 自身的加强）：乘→除、加→减、`^x`→`^(1/x)`——作用点含 A8D 自身倍率（`×DSMult`→`÷DSMult`）、`ADI_er22AdBoost`（DSMult^0.1）、ER2.3（DS→Ctn）、ER2.4（DS→Inf）、ER2.5（DS→E）、ER1.1（T1D effPcs，加→减）；不反转献祭 gain 内的表2第2行 ER 强化（2.12/2.22/2.32/2.42/2.52，已在写入 dsMult 时锁定） | `DSMult^(1+0.01×挑战内最高A8D数量^0.5)`（`ADI_ec2RewardExp()`，乘在 `ADI_dsMult()` 出口的指数上） |
-| EC3 | 连续层 5 种资源（CP + res1–4）在**计算加成时** `^0.05`（`ADI_cResBonus(i)`，只用于加成公式、不改价格/门槛/扣费）；连续点 gain 的 `root=(A8DeffPcs^e)`，CP 改为 `root^(root×0.75)` | 连续维度 Mult ×(挑战中最高连续点)`^0.1`（`ADI_ec3Reward()`，峰值 `player.ec.peakCP`） |
-| EC4 | DB Basescale `×20`（YG 2026-12-08 删除原价 `×3`） | DB 有效购买数 +**挑战内最高有效购买数 effPcs** `×0.15`（峰值 `player.ec.peakDbPcs`，取 `ADI_effPcs("a",DB)`，含 IU3.2/ER5.4/IC7C 星系等全部加成） |
-| EC6 | TB Basescale `×10`（同上删除原价 `×3`） | TB 有效购买数 +**挑战内最高有效购买数 effPcs** `×0.15`（峰值 `player.ec.peakTbPcs`，同上口径） |
-| EC8 | G Basescale `×5`（同上删除原价 `×3`） | G 有效购买数 +**挑战内最高有效购买数 effPcs** `×0.15`（峰值 `player.ec.peakGPcs`，同上口径） |
-| EC5 | 最终 IDMult `^0.25`（接在 `ADI_idMult()` 返回值）；IPB1.1–1.4 的 effPcs `×0.25`（EFF_MULS 规则） | ID 与 IPB（1.1–1.4）的 effPcs `+0.5×(lg(挑战内最高IP))^0.5`（`ADI_ec5EffAdd()`，峰值 `player.ec.peakIP`） |
-| EC7 | TDMult `^0.1`（接在 `ADI_tdMult()` 最终） | TDMult `×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/100)`（`ADI_ec7Reward()`，峰值 `player.ec.peakTsMult`） |
-| EC9 | A1D–A8D / ID1–ID8 / TD1–TD8 各第 **6–8** 维倍率 `=0`（CD 仅 4 维不参与，A0D 无 buyable 不参与） | 四类维度**每维各自**：effPcs `+该维挑战内最高effPcs×0.025`（`ADI_ec9EffAdd()`，峰值 `peakEffPcs[layer_id]`） |
-| EC10 | RepU 价格 `pcs×3`（COST_MULS）且价格整体 `^2`；复制速度 `^0.75`（指数直接作用于速度，间隔另算）、复制能力 `^0.75`（`core-rep.js`） | RepU 每维各自：effPcs `+该维挑战内最高effPcs×0.1`（`ADI_ec10EffAdd()`，峰值 `peakRepEff[rep_id]`，id 11/12） |
-| EC11 | 所有维度倍率降低到 `min(原倍率, (lg(原倍率))^5 × 原倍率^0.15)`（`ADI_ec11DimOut()`，接在 A/ID/TD/CD 四倍率出口；原倍率 ≤1 时不削，避免负数倍率） | 每维各自：倍率 `×(该维挑战内最高倍率)^0.2`（削弱后实际值，`ADI_ec11MultReward()`，峰值 `peakDimMult[layer_id]`） |
+| EC1 | ADMultpP **底数** `^0.1`（接在 `ADI_ch4Base`，与 C4C 同位置）；每个 Tickspeed 每级倍率**底数** `^0.1`（接在 `ADI_tsUpgEffect` 第三步） | 所有 AD 的 MultpP **底数** ×`(lg(挑战内最高 A1D 倍率))^0.5`（`ADI_ec1Reward()` 乘在 `ADI_ch4Base`，与 EC1C 同位置，随后进 `^effPcs`；A0D 无 MultpP 不参与） |
+| EC2 | **强制每 tick 献祭 DS**（`ADI_ec2ForceSacrifice()`，可献祭就献祭，无视 IC2C 间隔）；**所有来源于 DSMult 的效果反转**（不含对 DSMult 自身的加强）：乘→除、加→减、`^x`→`^(1/x)`——作用点含 A8D 自身倍率（`×DSMult`→`÷DSMult`）、`ADI_er22AdBoost`（DSMult^0.1）、ER2.3（DS→Ctn）、ER2.4（DS→Inf）、ER2.5（DS→E）、ER1.1（T1D effPcs，加→减）；不反转献祭 gain 内的表2第2行 ER 强化（2.12/2.22/2.32/2.42/2.52，已在写入 dsMult 时锁定） | `DSMult×(1.25×挑战内最高A8D有效数量)^(1.25×A8D)`（`ADI_ec2RewardExp()`，乘在 `ADI_dsMult()` 出口） |
+| EC3 | 连续层 5 种资源（CP + res1–4）在**计算加成时** `^0.05`（`ADI_cResBonus(i)`，只用于加成公式、不改价格/门槛/扣费）；连续点 gain 的 `root=(A8DeffPcs^e)`，CP 改为 `root^(root×0.6)` | 连续维度 Mult ×(挑战中最高连续点)`^0.25`（`ADI_ec3Reward()`，峰值 `player.ec.peakCP`） |
+| EC4 | DB Basescale `×20`（YG 2026-12-08 删除原价 `×3`） | DB 有效购买数 +**挑战内最高有效购买数 effPcs** `×1.5`（峰值 `player.ec.peakDbPcs`，取 `ADI_effPcs("a",DB)`，含 IU3.2/ER5.4/IC7C 星系等全部加成） |
+| EC6 | TB Basescale `×10`（同上删除原价 `×3`） | TB 有效购买数 +**挑战内最高有效购买数 effPcs** `×1.5`（峰值 `player.ec.peakTbPcs`，同上口径） |
+| EC8 | G Basescale `×5`（同上删除原价 `×3`） | G 有效购买数 +**挑战内最高有效购买数 effPcs** `×1.5`（峰值 `player.ec.peakGPcs`，同上口径） |
+| EC5 | 最终 IDMult `^0.1`（接在 `ADI_idMult()` 返回值）；IPB1.1–1.4 的 effPcs `×0.1`（EFF_MULS 规则） | ID 与 IPB（1.1–1.4）的 effPcs `+3×(lg(挑战内最高IP))^0.5`（`ADI_ec5EffAdd()`，峰值 `player.ec.peakIP`） |
+| EC7 | TDMult `^0.05`（接在 `ADI_tdMult()` 最终） | TDMult `×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/50)`（`ADI_ec7Reward()`，峰值 `player.ec.peakTsMult`） |
+| EC9 | 所有维度倍率统一 `^0.5`（`ADI_ec11DimOut()`，与下条叠加）；A1D–A8D / ID1–ID8 / TD1–TD8 各第 **6–8** 维倍率 `=0`（CD 仅 4 维不参与，A0D 无 buyable 不参与） | 四类维度**每维各自**：effPcs `+该维挑战内最高effPcs×0.1`（`ADI_ec9EffAdd()`，峰值 `peakEffPcs[layer_id]`） |
+| EC10 | RepU 价格 `pcs×2`（COST_MULS）且价格整体 `^3`；复制速度 `^0.5`（指数直接作用于速度，间隔另算）、复制能力 `^0.5`（`core-rep.js`） | RepU 每维各自：effPcs `+该维挑战内最高effPcs×0.25`（`ADI_ec10EffAdd()`，峰值 `peakRepEff[rep_id]`，id 11/12） |
+| EC11 | 所有维度倍率降低到 `min(原倍率, (lg(原倍率))^5 × 原倍率^0.2)`（`ADI_ec11DimOut()`，接在 A/ID/TD/CD 四倍率出口；原倍率 ≤1 时不削，避免负数倍率） | 每维各自：倍率 `×(该维挑战内最高倍率)^0.25`（削弱后实际值，`ADI_ec11MultReward()`，峰值 `peakDimMult[layer_id]`） |
 
 **EC 卡「当前记录」显示**（YG 2026-12-08）：每张 EC 挑战卡 `rewardDisplay` 在「当前奖励」下追加一行「当前记录：X」（`ADI_ecRecordNow(n)`）。EC1=A1D 倍率、EC2=A8D 数量、EC3=连续点、EC4=DB effPcs、EC5=IP、EC6=TB effPcs、EC7=Ts 倍率、EC8=G effPcs；**EC9 只显示 A8D**（`peakEffPcs["a_24"]`）、**EC10 分别显示 RepU1/RepU2**（`peakRepEff["rep_11/12"]`）、**EC11 只显示 A1D**（`peakDimMult["a_11"]`）。读的是历史最高峰值，与奖励是否完成无关。
 

@@ -40,7 +40,7 @@ function ADI_repCost(id, rawPcs) {
 	if (ADI_erHas(2, 36)) v = v.div(ADI_erCtn5Product().pow(3))   // ER2.36（Ctn→Rep）：RepU 价格 ÷(Ctn5 资源乘积)^7
 
 	// —— 第三步：乘方 ——
-	if (ADI_ec(10)) v = v.pow(2)   // EC10C：价格整体 ^2（pcs×3 已在 costPcs 规则表）
+	if (ADI_ec(10)) v = v.pow(3)   // EC10C：价格整体 ^3（pcs×3 已在 costPcs 规则表）
 
 	return v
 }
@@ -59,7 +59,7 @@ function ADI_repSpeed() {
 	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制速度 ×49^(Inf PWR 指数)
 
 	// —— 第三步：乘方 ——
-	if (ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制速度 ^0.75
+	if (ADI_ec(10)) v = v.pow(0.5)   // EC10C：复制速度 ^0.5
 
 	return v
 }
@@ -83,7 +83,7 @@ function ADI_repPower() {
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
 	if (ADI_erHas(1, 61)) v = v.times(7.5).pow(2)   // ER6.1（Rep→直接）：复制能力 ×3 后 ^3
 	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×49^(Inf PWR 的指数)
-	if (ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制能力 ^0.75
+	if (ADI_ec(10)) v = v.pow(0.5)   // EC10C：复制能力 ^0.5
 	return v
 }
 

@@ -29,7 +29,7 @@ function ADI_ctnGain() {
 	if (typeof ADI_erHas === "function" && ADI_erHas(1, 63)) a8 = a8.add(new Decimal(0.5).times(ADI_repAmt().log10().pow(0.5)))   // ER6.3：公式中的 A8D +0.5×(lg复制品)^0.5
 	let root = a8.pow(ADI_cu51A8Exp())
 	const ec3On = (typeof ADI_ec === "function" && ADI_ec(3))
-	const cpExp = ec3On ? root.times(0.75) : root   // EC3C：CP = root^(root×0.75)
+	const cpExp = ec3On ? root.times(0.6) : root   // EC3C：CP = root^(root×0.6)
 
 	// —— 第二步：乘除 ——
 	let v = new Decimal(1).times(root.pow(cpExp))

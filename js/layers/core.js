@@ -133,7 +133,7 @@ const ADI_EFF_MULS = [
 	// IC2C：DB/G/TB 有效数量 ×0.25
 	{ name: "ic2c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(2), fn: () => new Decimal(0.25) },
 	// IC7C：星系效果数量 ×0.3；DB 的 effPcs × 星系 effPcs
-	{ name: "ic7c.galaxy", who: "aG", op: "mul", when: () => ADI_ic(7), fn: () => new Decimal(0.3) },
+	{ name: "ic7c.galaxy", who: "aG", op: "pow", when: () => ADI_ic(7), fn: () => new Decimal(0.75) },
 	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25（有底数的幂归乘除，所以拆成两步、都留在本段）
 	{
 		name: "cc4c.galaxy", who: "aG", op: "mul", when: () => ADI_cc(4),
@@ -155,7 +155,7 @@ const ADI_EFF_MULS = [
 		fn: () => new Decimal(1).add(ADI_ngPoints().times(0.025)),
 	},
 	// EC5C：IPB（1.1–1.4）的 effPcs ×0.25（挑战内）
-	{ name: "ec5c.ipbEff", who: "infIpb", op: "mul", when: () => ADI_ec(5), fn: () => new Decimal(0.25) },
+	{ name: "ec5c.ipbEff", who: "infIpb", op: "mul", when: () => ADI_ec(5), fn: () => new Decimal(0.1) },
 ]
 
 const ADI_EFF_POWS = [
@@ -177,7 +177,7 @@ const ADI_COST_MULS = [
 		fn: () => new Decimal(1).add(ADI_ngPoints().times(0.025)),
 	},
 	// EC10C：RepU 价格 pcs ×3（挑战内）
-	{ name: "ec10.repCostPcs", who: "repUpg", op: "mul", when: () => ADI_ec(10), fn: () => new Decimal(3) },
+	{ name: "ec10.repCostPcs", who: "repUpg", op: "mul", when: () => ADI_ec(10), fn: () => new Decimal(2) },
 ]
 
 // ① 购买次数：走 TMT 原生读取（别直接摸 player[layer].buyables）

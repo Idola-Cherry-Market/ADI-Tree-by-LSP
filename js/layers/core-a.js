@@ -18,7 +18,7 @@ function ADI_dimMultpP(n) {
 	return dim ? dim.MultpP : new Decimal(1)
 }
 // C1B：Startcost ÷ 4^已完成普通挑战数
-function ADI_ch1StartDiv() { return ADI_chDone(1) ? new Decimal(4).pow(ADI_normalDone()) : new Decimal(1) }
+function ADI_ch1StartDiv() { return ADI_chDone(1) ? new Decimal(10).pow(ADI_normalDone()) : new Decimal(1) }
 // C2C：该维倍率 ÷ 3^序号（序号 1..8）
 function ADI_ch2Curse(n) { return ADI_c(2) ? new Decimal(3).pow(n) : new Decimal(1) }
 // C2B：×(1 + DB×0.1 + TB×0.25 + G×0.5)^2
@@ -37,7 +37,7 @@ function ADI_ch3Reward() { return ADI_chDone(3) ? new Decimal(1).add(new Decimal
 // EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.2（与 EC1C 同位置，随后进 ^effPcs）
 function ADI_ch4Base(n) {
 	let b = ADI_dimMultpP(n)
-	if (ADI_chDone(4)) b = b.add(0.1)
+	if (ADI_chDone(4)) b = new Decimal(3)   // C4B：所有 AD MultpP 固定=3（由与序号相关改为3）
 	if (ADI_c(4)) b = b.pow(0.75)
 	if (ADI_ec(1)) b = b.pow(0.1)
 	b = b.times(ADI_ec1Reward())   // EC1B
@@ -107,7 +107,7 @@ function ADI_dimCostAt(n, rawPcs) {
 	if (!dim) return null
 	const costPcs = ADI_costPcs("a", dim.id, rawPcs)
 	const start = ADI_nerf22Start(dim.Startcost).div(ADI_ch1StartDiv())
-	const base = ADI_nerf22Base(dim.Basecost.times(ADI_chDone(5) ? 0.95 : 1).times(ADI_nerf11Mult(n)))
+	const base = ADI_nerf22Base(dim.Basecost.times(ADI_chDone(5) ? 0.8 : 1).times(ADI_nerf11Mult(n)))
 	let v = ADI_dimStdCost(start, base, dim.Basescale, costPcs)
 		.times(ADI_iu12Effect())
 		.div(ADI_ch10CostDiv(n))
@@ -426,8 +426,7 @@ function ADI_dsMult() {
 	// 表2 5 项对 DSMult 的强化（2.12/2.22/2.32/2.42/2.52）已在献祭时算进 player.a.dsMult 并锁定，
 	// 不再在这里实时读资源乘——否则献祭清掉 A1D–A7D prod 后倍率会突然塌陷。
 	// 这里只保留挑战态的动态项（进出挑战实时生效）。
-	if (ADI_ec2Active()) m = m.pow(0.25)                 // EC2C：DSMult^0.25
-	if (typeof ADI_ec2RewardExp === "function") m = m.pow(ADI_ec2RewardExp())   // EC2B：DSMult^(1+0.003×峰值A8D^0.5)
+	if (typeof ADI_ec2RewardExp === "function") m = m.times(ADI_ec2RewardExp())   // EC2B：DSMult×(1.25×peakA8D)^(1.25×peakA8D)
 	return m
 }
 

@@ -41,7 +41,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.8",
+	num: "2.0.9",
 	name: "ADI-Tree-by-LSP",
 }
 

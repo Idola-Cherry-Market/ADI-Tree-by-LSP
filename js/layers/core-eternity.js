@@ -67,7 +67,7 @@ function ADI_tdMult(i) {
 	let mp = ADI_TD_INFO[i - 1].multpP
 	if (ADI_erHas(1, 25)) mp = mp.times(new Decimal("1e100").add(ADI_dsMult()).log10().log10().times(2))
 	let v = mp.pow(ADI_effPcs("e", ADI_tdBuyableId(i))).times(ADI_euEffect(22))
-	if (ADI_ec(7)) v = v.pow(0.1)
+	if (ADI_ec(7)) v = v.pow(0.05)
 	v = v.times(ADI_ec7Reward())
 	return ADI_ec11DimOut("e", ADI_tdBuyableId(i), v)
 }
