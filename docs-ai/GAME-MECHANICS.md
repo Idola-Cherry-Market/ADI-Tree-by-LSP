@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.9）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.10）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -43,7 +43,7 @@
 - **DB 保留 G 里程碑**（inf 层 id 12）：DB 购买数达 40 → DB 保留级别提到 G(5)；锁存标记 `adiDbKeepG` 跨 DB/TB/星系/无限保留，只在 NG/E 清。
 - **保底**：A1D 数量 = 0 且反物质 < A1D 单价 → 每 tick 补到正好 1 个 A1D 的价格（只补钱，不代点购买）。
 - **DS 维度献祭**：清 A1D–A7D 生产累积（购买次数保留，A8D 不动）；`DSMult = (log10(献祭前 A1D 数量)÷7)^2`，只乘 A8D；初值 1；条件：有 A8D 且收益严格更高。**表2 对 DSMult 的 5 项强化（2.12 ^1.6 / 2.22 ×A2D–A7D连乘^0.005 / 2.32 ×Ctn5连乘^5 / 2.42 ×powerMult^12 / 2.52 ×T1Damt^(0.25×lg(10+碎片Ts有效数))）在献祭时算进 gain 并写入 `player.a.dsMult` 锁定**（YG 2026-12-09：DS 倍率算上所有直接影响它的东西），因此献祭后清掉 A1D–A7D prod 不再导致倍率塌陷；`ADI_dsMult()` 出口只保留 EC2C/EC2B 挑战动态项。`dsCount` 只在 IC2C 自动献祭间隔有用：`0.2×max(1,dsCount)` 秒，跨普通重置保留、只在 I/NG/E/挑战进出清 a 层时归零。
-- **DB 维度提升**：花 A8D；重置所有维度+Tkspd+DS+反物质，保留 DB/TB/G 次数。`DBMult = 3^effPcs` 乘所有维度；价格 = `2+1.25×costPcs+(0.2×costPcs)^2`。
+- **DB 维度提升**：花 A8D；重置所有维度+Tkspd+DS+反物质，保留 DB/TB/G 次数。`DBMult = 3^effPcs` 乘所有维度；价格 = `2+1.25×costPcs+(1.5×costPcs/7)^2`（分母走 costScaleDiv，ER1.1 时 /10）。
 - **TB 计数频率强化**：花 A8D，需 1 NG 点。重置 DB 及之前一切（维度/Tkspd/DS/DB/反物质），保留 TB/星系/献祭次数；C12B 后保留级别提到 G(5)，可跨星系保留。无 MultpP，效果加在 Tkspd 有效购买数：第一效果 `4×TB`，第二 `10×TB^0.75`（C12C 系数 −6）；即 `Tkspd 效果 = Tkspd_upg_effect^(Tkspd有效数 + 4×TB + 10×TB^0.75)`。价格 = `3+2×costPcs+(0.4×costPcs)^2`。
 - **G 星系**：花 A8D；重置所有维度+Tkspd+DS+DB+TB+反物质，保留星系次数。`Geffect1 = 0.015×(1+G)^1.5`、`Geffect2 = (1.01 + IC3B + CU5.2 + ER1.5.1(+0.01) + PU1.2(+0.003×PU数量))^G`，只改 Tkspd 底数；价格 = `4.1+4.5×costPcs+(0.8×costPcs)^2`。
 - **PU 永久升级**（买断，任何重置都不清）：
@@ -90,19 +90,19 @@
 
   | 项 | 效果 | 价格（costPcs = 价格购买数） |
   |---|---|---|
-  | CtnB1.1 | 所有 CD 的 MultpP `+0.25×effPcs^0.5` | `100^(costPcs^1.25)` |
+  | CtnB1.1 | 所有 CD 的 MultpP `+0.25×effPcs^0.5` | `100^costPcs×49^((costPcs/7)^1.5)` |
   | CU1.1 | 连续点获取 `×(1+0.2×连续次数)^4` | 100 CP |
   | CU1.2 | 连续点获取 `×1.2^(5个CBuyable的effPcs总和+4个CD的effPcs总和)` | 1e6 CP |
-  | CtnB2.1 | ADMult `×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs`（AM 因子用普通 log10，Continuum 走 `ADI_cLog10`） | `10^costPcs × 5^((costPcs/4)²)` |
+  | CtnB2.1 | ADMult `×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs`（AM 因子用普通 log10，Continuum 走 `ADI_cLog10`） | `20^costPcs × 5^((costPcs/7)²)` |
   | CU2.1 | 连续次数获取 `×A8DeffPcs^0.75` | 100 Continum |
   | CU2.2 | TB 第二效果系数 `+3` | 1e24 Continum |
-  | CtnB3.1 | Tickspeed MultpP `+0.008×effPcs×(log(Square))^0.5`（log = `ADI_cLog10` 即 log10、受 ER2.3 ×1.5；Square = CD2 资源 `res3`，≤1 时按 `log(1)=0` → 因子 0） | `125^(costPcs^1.25)` |
+  | CtnB3.1 | Tickspeed MultpP `+0.008×effPcs×(log(Square))^0.5`（log = `ADI_cLog10` 即 log10、受 ER2.3 ×1.5；Square = CD2 资源 `res3`，≤1 时按 `log(1)=0` → 因子 0） | `125^costPcs × 640^((costPcs/7)^1.5)` |
   | CU3.1 | Tickspeed Basecost `÷9` | 141 Square |
   | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.02×星系)` | 1.414e21 Square |
-  | CtnB4.1 | 所有 CD 倍率 `=[lg(100+CP)×∏lg(100+resᵢ)]^(0.5×effPcs)`（与 5.1 交换） | `1e4^costPcs × 64^((costPcs/1.25)^1.5)` |
+  | CtnB4.1 | 所有 CD 倍率 `=[lg(100+CP)×∏lg(100+resᵢ)]^(0.5×effPcs)`（与 5.1 交换） | `1e5^costPcs × 400^((costPcs/7)^1.5)` |
   | CU4.1 | ADcost 最终值 `^0.98` | 271 exponent |
   | CU4.2 | 复制能力 `+0.03×(lg(100+Exponent))^0.75` | 2.718e28 exponent |
-  | CtnB5.1 | IP gain `×circle^(0.25×effPcs^0.5)`（circle = CD4） | `125^costPcs × 36^(costPcs^1.5)` |
+  | CtnB5.1 | IP gain `×circle^(0.25×effPcs^0.5)`（circle = CD4） | `625^costPcs × 128^((costPcs/7)²)` |
   | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.65`（底数与指数都加） | 314 circle |
   | CU5.2 | 星系第二效果底数 `+0.005` | 3.14e31 circle |
 
@@ -275,7 +275,7 @@
   - **涨价 NG 修正（YG 2026-12-06）**：涨价公式里的 ER 购买数量先乘 `(1 + 0.025×NG点)`，再代入 `n×(0.25+0.01n)`。主页与两张研究表上方显示「你当前拥有 x 个 ET」（可用 ET）。
   - **按钮显示**（YG 2026-12-05）：每个已实装研究的按钮上同步显示效果文本与购买价格（标价 + 递增 ET）。
   - 其余 49 节点价格与效果待 YG 下一批，仍 `canAfford:false` 不可购买。
-- **ET 购买项**：ER 主页上方 4 buyable，各消耗 AM/IP/CP/EP 买 1 ET；价格用 `costPcs`：AM `1e((16000+1000×costPcs)×costPcs)`、IP `1e((60+3×costPcs)×costPcs)`、CP `1e((25+costPcs)×costPcs)`、EP `(3+0.25×costPcs)^(costPcs^1.25)`。主页有纵横滚动条，手机端可拖动。
+- **ET 购买项**：ER 主页上方 4 buyable，各消耗 AM/IP/CP/EP 买 1 ET；价格用 `costPcs`：AM `1e((16000+8000×costPcs/7)×costPcs)`、IP `1e((60+20×costPcs/7)×costPcs)`、CP `1e((25+8×costPcs/7)×costPcs)`、EP `3^(2×(costPcs/7)^1.5)`。主页有纵横滚动条，手机端可拖动。
 - **ER 场景预设（ER 主页 13 组可见按钮）**：`player.er.presets` 按场景 key 存一套 ER 清单 `{t1, t2, spent}`（`t1`/`t2` = 两表已购 id 数组，`spent` = 该场景已花费 ET）。13 个 key = `none`(常规) / `ec1`–`ec11` / `dlt`，主页每组一行「保存预设 / 读取预设」按钮（`ADI_erPresetButtonsHtml()`；手动存/读只按指定 key，不改 `curScene`）。场景 key 由 `ADI_erSceneKey()` 判定，**Dlt > 当前 EC(ec1..ec11) > none**，优先级固定（Dlt 与 EC 可同时存在时算 Dlt）。`player.er.curScene` 记当前场景 key。
   - **生命周期**：EC/Dlt 的 `onEnter` 调 `ADI_erPresetOnEnter()`（引擎已设新 `activeChallenge`）：把 `curScene` 对应的旧场景（通常是常规）存快照 → `curScene` 切到新场景 → 读该场景自己的预设；`onExit` 调 `ADI_erPresetOnExit()`（引擎已清空 `activeChallenge`）：存 `curScene` 自己的预设 → `curScene` 回 `none` → 读常规预设。`ADI_erPresetSync()`（ER 层每 tick）作兜底，同场景时买 ER 即写入当前场景（`ADI_erBuyResearch()` 调 `ADI_erPresetSave()`）；**只有玩家点重置才清空**该场景预设。首次 sync（含老存档迁移）把当前 ER 状态作为当前场景基线、不清空。NG 会随 `player.er` 一起全清。
   - **加载时 ET 不足**（YG 2026-12-07）：`ADI_erPresetApply()` 不再直接恢复清单+花费，而是清空当前 ER 后按**节点标价（不含递增项，`ADI_erNodeBase`）从便宜到贵**依次购买；实际扣费仍用 `ADI_erNodeCost()`（标价+随已购数增长的递增项），ET 不够的跳过。因此恢复后 `spent` 可能 ≠ 预设记录的 `spent`（递增项随当前已购数变化）。
@@ -299,22 +299,22 @@
 |---|---|---|---|---|
 | ID1 | 15 | 1e8 | 1e3 | 4 |
 | ID2 | 20 | 1e11 | 2e4 | 10 |
-| ID3 | 25 | 1e16 | 1e6 | 30 |
-| ID4 | 30 | 1e25 | 1e8 | 100 |
-| ID5 | 35 | 1e40 | 3e12 | 400 |
-| ID6 | 40 | 1e90 | 1e16 | 2.5e3 |
-| ID7 | 45 | 1e120 | 1e24 | 4e4 |
-| ID8 | 50 | 1e180 | 1e30 | 1e6 |
+| ID3 | 25 | 1e16 | 1e6 | 25 |
+| ID4 | 30 | 1e25 | 1e8 | 80 |
+| ID5 | 35 | 1e40 | 3e12 | 300 |
+| ID6 | 40 | 1e90 | 1e16 | 1280 |
+| ID7 | 45 | 1e120 | 1e24 | 6000 |
+| ID8 | 50 | 1e180 | 1e30 | 40000 |
 
 - **ID**：价格 = `Startcost×Basecost^costPcs×Basescale^((costPcs÷7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3 × PU0.1倍率 × CU3.2倍率 × EU1.1倍率`（PU0.1 对 ID 的两项需买 PU0.1；**MultpP 为上表原值，NG2 起按 Nerf2.4 ÷2.5**）；产量 = `amt×IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对开启对应自动化的 ID 生效、跨 NG 保留）；IC6C：Rep 因子改除数；IC7C：ID 倍率不再 ×0。Infinity Power 效果：`ADMult×max(1,power)^2.5`（IC8C 指数 ÷5 → ^0.5；IC7C 指数 ×0 → 效果 1；IC7B +0.5）。
 - **IPB**（花 IP，价格用 `costPcs`）：
 
 | 编号 | 效果 | 价格 | 接入点 |
 |---|---|---|---|
-| IPB1.1 | DBMult 底数 ×`(1+0.2×effPcs)` | `6^(costPcs^1.5)` | `ADI_dbMult()` |
-| IPB1.2 | ADMult 底数 ×`(1+0.15×effPcs)` | `10^(costPcs²)` | 8 个 `ADI_A<n>Dmult()` |
-| IPB1.3 | IP gain ×`2^effPcs` | `16^(costPcs^1.1)` | `ADI_infIPGain()` |
-| IPB1.4（NG2） | IP gain ×`lg(100+Inf Power)^(0.5×effPcs)`（未买 ×1） | `1e110×(1e4)^costPcs×4^(costPcs^1.25)` | `ADI_infIPGain()` |
+| IPB1.1 | DBMult 底数 ×`(1+0.2×effPcs)` | `5^costPcs×32^((costPcs/7)^1.5)` | `ADI_dbMult()` |
+| IPB1.2 | ADMult 底数 ×`(1+0.15×effPcs)` | `125^costPcs×1e8^((costPcs/7)^2)` | 8 个 `ADI_A<n>Dmult()` |
+| IPB1.3 | IP gain ×`2^effPcs` | `25^costPcs×7^((costPcs/7)^1.5)` | `ADI_infIPGain()` |
+| IPB1.4（NG2） | IP gain ×`lg(100+Inf Power)^(0.5×effPcs)`（未买 ×1） | `1e110×(3e4)^costPcs×9^((costPcs/7)^1.5)` | `ADI_infIPGain()` |
 
 - **IU**（固定价一次性买断，3×3，花 IP）：
 
@@ -411,8 +411,8 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 
 | 购买项 | 效果 | 价格 |
 |---|---|---|
-| DltB1.1 | DPgain `×3^effPcs`（接在 `ADI_dltSettle()` 的 DP 覆盖值上） | `(25+costPcs)^pcs` |
-| DltB1.2 | dt 生产速率 `×2^effPcs`（接在 `ADI_dltDtRate()`） | `(10+costPcs)^pcs` |
+| DltB1.1 | DPgain `×3^effPcs`（接在 `ADI_dltSettle()` 的 DP 覆盖值上） | `25^pcs×3^((costPcs/7)^2)` |
+| DltB1.2 | dt 生产速率 `×2^effPcs`（接在 `ADI_dltDtRate()`） | `10^pcs×2^((costPcs/7)^2)` |
 | DltB1.3 | 星系有效 pcs `+(1+0.05×effPcs)×(lg(峰值dt))^0.85`（`ADI_dltGalaxyPcsAdd()`，接 core.js EFF_ADDS 的 `aG`） | `10^(costPcs^1.5)` |
 
 **DltU 升级**（id 11/12/13/21/22/23，引擎原生 upgrade，`currencyLayer:"dlt"`/`currencyInternalName:"dt"` 花 dt；固定价买一次永久生效）：

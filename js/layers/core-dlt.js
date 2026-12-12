@@ -69,9 +69,9 @@ function ADI_dltUpgrades() {
 
 // —— Dlt 购买项 B1.1–B1.3 ——
 const ADI_DLTB_DEFS = [
-	{ id: 11, title: "DltB1.1", desc: "DPgain ×3^effPcs",                                   cost: (p) => new Decimal(25).add(p).pow(p) },
-	{ id: 12, title: "DltB1.2", desc: "dt 生产速率 ×2^effPcs",                              cost: (p) => new Decimal(10).add(p).pow(p) },
-	{ id: 13, title: "DltB1.3", desc: "星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85",   cost: (p) => new Decimal(10).pow(p.pow(1.5)) },
+	{ id: 11, title: "DltB1.1", desc: "DPgain ×3^effPcs",                                   cost: (p) => new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(2))) },
+	{ id: 12, title: "DltB1.2", desc: "dt 生产速率 ×2^effPcs",                              cost: (p) => new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(2))) },
+	{ id: 13, title: "DltB1.3", desc: "星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85",   cost: (p) => new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(1.5)) },
 ]
 function ADI_dltCost(id, rawPcs) {
 	const d = ADI_DLTB_DEFS.find(function (x) { return x.id === Number(id) })

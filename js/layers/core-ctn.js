@@ -294,11 +294,11 @@ function ADI_cb51IpGainMult() { return ADI_cResBonus(4).pow(ADI_cbEffPcs(5).pow(
 function ADI_cbCost(i, rawPcs) {
 	const cp = rawPcs === undefined ? ADI_cbCostPcs(i) : ADI_costPcs("ctn", ADI_cBuyId(i), rawPcs)
 	switch (i) {
-		case 1: return new Decimal(100).pow(cp.pow(1.25))
-		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))
-		case 3: return new Decimal(125).pow(cp.pow(1.25))
-		case 4: return new Decimal(1e4).pow(cp).times(new Decimal(64).pow(cp.div(1.25).pow(1.5)))
-		case 5: return new Decimal(125).pow(cp).times(new Decimal(36).pow(cp.pow(1.5)))
+		case 1: return new Decimal(100).pow(cp).times(new Decimal(49).pow(cp.div(ADI_costScaleDiv()).pow(1.5)))
+		case 2: return new Decimal(20).pow(cp).times(new Decimal(5).pow(cp.div(ADI_costScaleDiv()).pow(2)))
+		case 3: return new Decimal(125).pow(cp).times(new Decimal(640).pow(cp.div(ADI_costScaleDiv()).pow(1.5)))
+		case 4: return new Decimal(1e5).pow(cp).times(new Decimal(400).pow(cp.div(ADI_costScaleDiv()).pow(1.5)))
+		case 5: return new Decimal(625).pow(cp).times(new Decimal(128).pow(cp.div(ADI_costScaleDiv()).pow(2)))
 	}
 	return new Decimal("1e999")
 }

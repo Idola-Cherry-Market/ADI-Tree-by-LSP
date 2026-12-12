@@ -17,7 +17,7 @@ function ADI_dimMultpP(n) {
 	const dim = ADI_AD_DIMS[n - 1]   // 表在下方定义；调用都发生在运行时，无 TDZ 问题
 	return dim ? dim.MultpP : new Decimal(1)
 }
-// C1B：Startcost ÷ 4^已完成普通挑战数
+// C1B：Startcost ÷ 10^已完成普通挑战数
 function ADI_ch1StartDiv() { return ADI_chDone(1) ? new Decimal(10).pow(ADI_normalDone()) : new Decimal(1) }
 // C2C：该维倍率 ÷ 3^序号（序号 1..8）
 function ADI_ch2Curse(n) { return ADI_c(2) ? new Decimal(3).pow(n) : new Decimal(1) }
@@ -509,7 +509,7 @@ const ADI_DB_BUYABLE_ID = 32          // 购买项 id（与 Tkspd 的 31 同一�
 const ADI_DB_MultpP = new Decimal(3)
 const ADI_DB_Startcost = new Decimal(2)
 const ADI_DB_Basecost = new Decimal(1.25)
-const ADI_DB_Scalebase = new Decimal(0.2)
+const ADI_DB_Scalebase = new Decimal(1.5)
 
 // DBcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
 function ADI_dbCost() {
@@ -522,7 +522,7 @@ function ADI_dbCost() {
 	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(2).times(ADI_infPoints().add(10).log10().pow(0.8)))   // ER4.3（Inf→DB）：Startcost −4×(lg(100+无限次数))^4；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	const dbScale = (ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 31) ? 0.8 : 1)   // EC4C ×20；DltU2.3 ×0.9；ER3.1 ×0.8
-	v = v.add(dbScale.times(dbCostPcs).pow(2))
+	v = v.add(dbScale.times(dbCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
@@ -655,7 +655,7 @@ function ADI_buyMaxDB() {
 const ADI_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32 DB / 33 星系）
 const ADI_G_Startcost = new Decimal(4.1)
 const ADI_G_Basecost = new Decimal(4.5)
-const ADI_G_Scalebase = new Decimal(0.8)
+const ADI_G_Scalebase = new Decimal(6)
 const ADI_G_Eff1Coef = new Decimal(0.015)  // Geffect1 的系数
 const ADI_G_Eff1Exp = new Decimal(1.5)   // Geffect1 的指数 (1+G)^1.5
 const ADI_G_Eff2Base = new Decimal(1.01)   // Geffect2 的底数
@@ -676,7 +676,7 @@ function ADI_gCost() {
 	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum()))   // ER2.35（E→G）：Startcost −2.5×所有CD有效购买数总和；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
 	const gScale = (ADI_ec(8) ? ADI_G_Scalebase.times(5) : ADI_G_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(2, 15) ? 0.8 : 1)   // EC8C ×5；DltU2.3 ×0.9；ER2.5 ×0.8
-	v = v.add(gScale.times(gCostPcs).pow(2))
+	v = v.add(gScale.times(gCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
@@ -778,7 +778,7 @@ function ADI_buyMaxG() {
 const ADI_TB_BUYABLE_ID = 34          // 购买项 id（页面排在 DB 32 与星系 33 之间）
 const ADI_TB_Startcost = new Decimal(3)
 const ADI_TB_Basecost = new Decimal(2)
-const ADI_TB_Scalebase = new Decimal(0.4)
+const ADI_TB_Scalebase = new Decimal(3)
 const ADI_TB_Eff1Coef = new Decimal(4)     // 第一效果系数
 const ADI_TB_Eff2Coef = new Decimal(10)    // 第二效果系数
 const ADI_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数
@@ -814,7 +814,7 @@ function ADI_tbCost() {
 	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(new Decimal(1.6).times(ADI_tsEffPcs().pow(0.75)))   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.8；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 41) ? 0.8 : 1)   // EC6C ×10；DltU2.3 ×0.9；ER4.1 ×0.8
-	v = v.add(tbScale.times(tbCostPcs).pow(2))
+	v = v.add(tbScale.times(tbCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }

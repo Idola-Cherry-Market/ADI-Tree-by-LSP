@@ -177,12 +177,12 @@
   var ID_TABLE = [
     { mult: 15, start: "1e8",   base: "1e3",  scale: 4 },
     { mult: 20, start: "1e11",  base: "2e4",  scale: 10 },
-    { mult: 25, start: "1e16",  base: "1e6",  scale: 30 },
-    { mult: 30, start: "1e25",  base: "1e8",  scale: 100 },
-    { mult: 35, start: "1e40",  base: "3e12", scale: 400 },
-    { mult: 40, start: "1e90",  base: "1e16", scale: "2.5e3" },
-    { mult: 45, start: "1e120", base: "1e24", scale: "4e4" },
-    { mult: 50, start: "1e180", base: "1e30", scale: "1e6" },
+    { mult: 25, start: "1e16",  base: "1e6",  scale: 25 },
+    { mult: 30, start: "1e25",  base: "1e8",  scale: 80 },
+    { mult: 35, start: "1e40",  base: "3e12", scale: 300 },
+    { mult: 40, start: "1e90",  base: "1e16", scale: 1280 },
+    { mult: 45, start: "1e120", base: "1e24", scale: 6000 },
+    { mult: 50, start: "1e180", base: "1e30", scale: 40000 },
   ];
   for (let i = 1; i <= 8; i++) {
     const t = ID_TABLE[i - 1];
@@ -346,8 +346,8 @@
   if (!sandbox.ADI_ipbEffect(1).eq(1) || !sandbox.ADI_ipbEffect(2).eq(1) || !sandbox.ADI_ipbEffect(3).eq(1)) {
     fails.push("IPB 零级效果都应为 1");
   }
-  if (!sandbox.ADI_ipbCost(1).eq(6) || !sandbox.ADI_ipbCost(2).eq(1) || !sandbox.ADI_ipbCost(3).eq(1)) {
-    fails.push("IPB 首价应为 6 / 1 / 1（IPB1.1 = 6^(1+0) = 6），实为 " + sandbox.ADI_ipbCost(1).toString());
+  if (!sandbox.ADI_ipbCost(1).eq(1) || !sandbox.ADI_ipbCost(2).eq(1) || !sandbox.ADI_ipbCost(3).eq(1)) {
+    fails.push("IPB 首价应都为 1（新公式 底^pcs×惩罚底数^((pcs/7)^e)，pcs=0 → 1），实为 " + sandbox.ADI_ipbCost(1).toString());
   }
   p.inf.buyables[11] = new Decimal(1);
   p.inf.buyables[12] = new Decimal(1);
@@ -355,9 +355,12 @@
   if (!sandbox.ADI_ipbEffect(1).sub(1.2).abs().lt(1e-9)) fails.push("IPB1.1 一级效果应为 1+0.2=1.2，实为 " + sandbox.ADI_ipbEffect(1).toString());
   if (!sandbox.ADI_ipbEffect(2).sub(1.15).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.15=1.15，实为 " + sandbox.ADI_ipbEffect(2).toString());
   if (!sandbox.ADI_ipbEffect(3).eq(2)) fails.push("IPB1.3 一级效果应为 2，实为 " + sandbox.ADI_ipbEffect(3).toString());
-  if (!sandbox.ADI_ipbCost(1).sub(6).abs().lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 6^1=6");
-  if (!sandbox.ADI_ipbCost(2).sub(10).abs().lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 10^1=10");
-  if (!sandbox.ADI_ipbCost(3).sub(16).abs().lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 16^1=16");
+  var ipb1C = new Decimal(5).times(new Decimal(32).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(1.5)));
+  if (!sandbox.ADI_ipbCost(1).sub(ipb1C).abs().div(ipb1C).lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 5×32^((1/7)^1.5)");
+  var ipb2C = new Decimal(125).times(new Decimal("1e8").pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(2)));
+  if (!sandbox.ADI_ipbCost(2).sub(ipb2C).abs().div(ipb2C).lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 125×1e8^((1/7)^2)");
+  var ipb3C = new Decimal(25).times(new Decimal(7).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(1.5)));
+  if (!sandbox.ADI_ipbCost(3).sub(ipb3C).abs().div(ipb3C).lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 25×7^((1/7)^1.5)");
 
   // 接入：IPB1.1 抬 DBMult 底数（DB 次数 1 → 3×1.2=3.6）
   p.pu.upgrades = [];
@@ -394,8 +397,8 @@
   var ipb14CostPcs = new Decimal(1).times(ipb14Nerf);   // Nerf2.1：costPcs ×1.05
   var ipb14Want = new Decimal(3).pow(new Decimal(0.5).div(ipb14Nerf));
   if (!sandbox.ADI_ipbEffect(4).sub(ipb14Want).abs().div(ipb14Want).lt(1e-9)) fails.push("IPB1.4 一级效果应为 lg(1000)^(0.5×effPcs)");
-  var ipb14CostWant = new Decimal("1e110").times(new Decimal("1e4").pow(ipb14CostPcs))
-    .times(new Decimal(4).pow(ipb14CostPcs.pow(1.25)));
+  var ipb14CostWant = new Decimal("1e110").times(new Decimal("3e4").pow(ipb14CostPcs))
+    .times(new Decimal(9).pow(ipb14CostPcs.div(sandbox.ADI_costScaleDiv()).pow(1.5)));
   if (!sandbox.ADI_ipbCost(4).sub(ipb14CostWant).abs().div(ipb14CostWant).lt(1e-9)) fails.push("IPB1.4 pcs=1 价格不符");
   if (!sandbox.ADI_infGain().sub(ipWith14_0.times(sandbox.ADI_ipbEffect(4).div(ipb14Eff0))).abs().div(ipWith14_0).lt(1e-9)) fails.push("IPB1.4 应乘进 IP gain");
   p.cc.activeChallenge = 22;
@@ -410,7 +413,7 @@
   var ipBeforeIpb = sandbox.ADI_infPoints();
   if (!sandbox.ADI_buyIpb(1)) fails.push("IP 充足时应能买 IPB1.1");
   if (!p.inf.buyables[11].eq(1)) fails.push("买 IPB1.1 后次数应为 1");
-  if (!p.inf.points.eq(ipBeforeIpb.sub(6))) fails.push("买 IPB1.1（首价 6）应扣 6 IP");
+  if (!p.inf.points.eq(ipBeforeIpb.sub(1))) fails.push("买 IPB1.1（首价 1）应扣 1 IP");
   for (let id = 11; id <= 13; id++) p.inf.buyables[id] = new Decimal(0);
   p.inf.points = new Decimal(0);
   p.a.buyables[11] = new Decimal(0);

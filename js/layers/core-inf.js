@@ -78,12 +78,12 @@ function ADI_doInfReset() {
 const ADI_ID_DIMS = [
 	{ n: 1, id: 21, MultpP: new Decimal(15), Startcost: new Decimal("1e8"),   Basecost: new Decimal("1e3"),   Basescale: new Decimal(4) },
 	{ n: 2, id: 22, MultpP: new Decimal(20), Startcost: new Decimal("1e11"),  Basecost: new Decimal("2e4"),   Basescale: new Decimal(10) },
-	{ n: 3, id: 23, MultpP: new Decimal(25), Startcost: new Decimal("1e16"),  Basecost: new Decimal("1e6"),   Basescale: new Decimal(30) },
-	{ n: 4, id: 24, MultpP: new Decimal(30), Startcost: new Decimal("1e25"),  Basecost: new Decimal("1e8"),   Basescale: new Decimal(100) },
-	{ n: 5, id: 25, MultpP: new Decimal(35), Startcost: new Decimal("1e40"),  Basecost: new Decimal("3e12"),  Basescale: new Decimal(400) },
-	{ n: 6, id: 26, MultpP: new Decimal(40), Startcost: new Decimal("1e90"),  Basecost: new Decimal("1e16"),  Basescale: new Decimal("2.5e3") },
-	{ n: 7, id: 27, MultpP: new Decimal(45), Startcost: new Decimal("1e120"), Basecost: new Decimal("1e24"),  Basescale: new Decimal("4e4") },
-	{ n: 8, id: 28, MultpP: new Decimal(50), Startcost: new Decimal("1e180"), Basecost: new Decimal("1e30"),  Basescale: new Decimal("1e6") },
+	{ n: 3, id: 23, MultpP: new Decimal(25), Startcost: new Decimal("1e16"),  Basecost: new Decimal("1e6"),   Basescale: new Decimal(25) },
+	{ n: 4, id: 24, MultpP: new Decimal(30), Startcost: new Decimal("1e25"),  Basecost: new Decimal("1e8"),   Basescale: new Decimal(80) },
+	{ n: 5, id: 25, MultpP: new Decimal(35), Startcost: new Decimal("1e40"),  Basecost: new Decimal("3e12"),  Basescale: new Decimal(300) },
+	{ n: 6, id: 26, MultpP: new Decimal(40), Startcost: new Decimal("1e90"),  Basecost: new Decimal("1e16"),  Basescale: new Decimal(1280) },
+	{ n: 7, id: 27, MultpP: new Decimal(45), Startcost: new Decimal("1e120"), Basecost: new Decimal("1e24"),  Basescale: new Decimal(6000) },
+	{ n: 8, id: 28, MultpP: new Decimal(50), Startcost: new Decimal("1e180"), Basecost: new Decimal("1e30"),  Basescale: new Decimal(40000) },
 ]
 
 function ADI_idCostAt(n) { return ADI_idRawCostAt(n) }
@@ -292,7 +292,8 @@ const ADI_IPB_DEFS = [
 		},
 		// 价格 = 6^(costPcs^1.5)；rawPcs 供免费二分买满传入指定购买数
 		cost: function (rawPcs) {
-			return new Decimal(6).pow(ADI_costPcs("inf", 11, rawPcs).pow(1.5))
+			const pcs = ADI_costPcs("inf", 11, rawPcs)
+			return new Decimal(5).pow(pcs).times(new Decimal(32).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
 			return "DBBase ×" + format(ADI_DB_MultpP.times(ADI_ipbEffect(1))) +
@@ -308,7 +309,8 @@ const ADI_IPB_DEFS = [
 		},
 		// 价格 = 10^(costPcs^2)
 		cost: function (rawPcs) {
-			return new Decimal(10).pow(ADI_costPcs("inf", 12, rawPcs).pow(2))
+			const pcs = ADI_costPcs("inf", 12, rawPcs)
+			return new Decimal(125).pow(pcs).times(new Decimal("1e8").pow(pcs.div(ADI_costScaleDiv()).pow(2)))
 		},
 		display: function () {
 			return "AD MultpP ×" + format(ADI_ipbEffect(2))
@@ -323,7 +325,8 @@ const ADI_IPB_DEFS = [
 		},
 		// 价格 = 16^(costPcs^1.1)
 		cost: function (rawPcs) {
-			return new Decimal(16).pow(ADI_costPcs("inf", 13, rawPcs).pow(1.1))
+			const pcs = ADI_costPcs("inf", 13, rawPcs)
+			return new Decimal(25).pow(pcs).times(new Decimal(7).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
 			return "IP gain ×" + format(ADI_ipbEffect(3))
@@ -343,8 +346,8 @@ const ADI_IPB_DEFS = [
 		cost: function (rawPcs) {
 			const pcs = ADI_costPcs("inf", 14, rawPcs)
 			return new Decimal("1e110")
-				.times(new Decimal("1e4").pow(pcs))
-				.times(new Decimal(4).pow(pcs.pow(1.25)))
+				.times(new Decimal("3e4").pow(pcs))
+				.times(new Decimal(9).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
 			return "IP gain ×" + format(ADI_ipbEffect(4))

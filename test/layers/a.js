@@ -96,11 +96,11 @@
   p.a.buyables[32] = new Decimal(0);
   if (!sandbox.ADI_dbCost().eq(2)) fails.push("DB 首次价格应为 2（首价 = Startcost），实为 " + sandbox.ADI_dbCost().toString());
   p.a.buyables[32] = new Decimal(1);
-  var dbC1 = new Decimal(2).add(new Decimal(1.25)).add(new Decimal(0.2).pow(2));   // 3.29
+  var dbC1 = new Decimal(2).add(new Decimal(1.25)).add(new Decimal(1.5).div(sandbox.ADI_costScaleDiv()).pow(2));   // 2+1.25+(1.5/7)^2
   if (!sandbox.ADI_dbCost().eq(dbC1)) fails.push("DB 第 2 次价格应为 " + dbC1.toString() + "，实为 " + sandbox.ADI_dbCost().toString());
   p.a.buyables[32] = new Decimal(10);
-  var dbC10 = new Decimal(2).add(new Decimal(12.5)).add(new Decimal(2).pow(2));    // 18.5
-  if (!sandbox.ADI_dbCost().eq(dbC10)) fails.push("DB 第 11 次价格应为 " + dbC10.toString() + "，实为 " + sandbox.ADI_dbCost().toString());
+  var dbC10 = new Decimal(2).add(new Decimal(12.5)).add(new Decimal(1.5).times(10).div(sandbox.ADI_costScaleDiv()).pow(2));    // 2+12.5+(15/7)^2
+  if (!sandbox.ADI_dbCost().sub(dbC10).abs().div(dbC10).lt(1e-12)) fails.push("DB 第 11 次价格应为 " + dbC10.toString() + "，实为 " + sandbox.ADI_dbCost().toString());
   p.a.buyables[32] = new Decimal(1);
   if (!sandbox.ADI_dbMult().eq(new Decimal(3))) fails.push("DB 1 级倍率应为 3，实为 " + sandbox.ADI_dbMult().toString());
 
@@ -178,7 +178,7 @@
   p.a.buyables[31] = new Decimal(0);
   if (!sandbox.ADI_gCost().eq(4.1)) fails.push("星系首价应为 4.1（= Startcost），实为 " + sandbox.ADI_gCost().toString());
   p.a.buyables[33] = new Decimal(1);
-  var gC1 = new Decimal(4.1).add(new Decimal(4.5)).add(new Decimal(0.8).pow(2));   // 9.24
+  var gC1 = new Decimal(4.1).add(new Decimal(4.5)).add(new Decimal(6).div(sandbox.ADI_costScaleDiv()).pow(2));   // 4.1+4.5+(6/7)^2
   if (!sandbox.ADI_gCost().eq(gC1)) fails.push("星系第 2 个价格应为 " + gC1.toString() + "，实为 " + sandbox.ADI_gCost().toString());
 
   // G=0：Geffect1 = 0.015×(1+0)^1.5 = 0.015、Geffect2 = 1 → 底数 1.145
@@ -230,8 +230,8 @@
   p.a.buyables[34] = new Decimal(0);
   if (!sandbox.ADI_tbCost().eq(3)) fails.push("TB 首价应为 3（= Startcost），实为 " + sandbox.ADI_tbCost().toString());
   p.a.buyables[34] = new Decimal(1);
-  var tbCost1 = new Decimal(3).add(new Decimal(2)).add(new Decimal(0.4).pow(2));   // 5.16
-  if (!sandbox.ADI_tbCost().sub(tbCost1).abs().lt(1e-9)) fails.push("TB 第 2 个价格应为 5.44，实为 " + sandbox.ADI_tbCost().toString());
+  var tbCost1 = new Decimal(3).add(new Decimal(2)).add(new Decimal(3).div(sandbox.ADI_costScaleDiv()).pow(2));   // 3+2+(3/7)^2
+  if (!sandbox.ADI_tbCost().sub(tbCost1).abs().lt(1e-9)) fails.push("TB 第 2 个价格应为 " + tbCost1.toString() + "，实为 " + sandbox.ADI_tbCost().toString());
   p.a.buyables[34] = new Decimal(0);
 
   p.a.buyables[24] = new Decimal(100);            // A8D 给够

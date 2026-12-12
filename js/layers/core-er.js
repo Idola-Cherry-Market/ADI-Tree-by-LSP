@@ -20,25 +20,25 @@ const ADI_ET_DEFS = [
 		id: 11, resName: "AM",
 		amt: function () { return (player && player.points) ? new Decimal(player.points) : new Decimal(0) },
 		spend: function (cost) { player.points = ADI_etResAmt(1).sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(16000).add(pcs.times(1000)).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(16000).add(pcs.times(8000).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 12, resName: "IP",
 		amt: function () { return ADI_infPoints() },
 		spend: function (cost) { player.inf.points = ADI_infPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(60).add(pcs.times(3)).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(60).add(pcs.times(20).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 13, resName: "CP",
 		amt: function () { return ADI_ctnPoints() },
 		spend: function (cost) { player.ctn.points = ADI_ctnPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25).add(pcs).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25).add(pcs.times(8).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 14, resName: "EP",
 		amt: function () { return ADI_eternityPoints() },
 		spend: function (cost) { player.e.points = ADI_eternityPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(3).add(pcs.times(0.25)).pow(pcs.pow(1.25)) },
+		cost: function (pcs) { return new Decimal(3).pow(new Decimal(2).times(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
 	},
 ]
 const ADI_ET_RESOURCES = ADI_ET_DEFS.map(function (d) { return d.resName })

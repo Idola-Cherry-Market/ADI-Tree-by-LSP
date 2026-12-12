@@ -168,19 +168,19 @@ const ADI_EB_DEFS = [
 			const base = ADI_erHas(1, 15) ? new Decimal(3.6) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +1
 			return base.pow(ADI_ebPcs(31).pow(0.9))
 		},
-		cost: function (rawPcs) { return new Decimal(32).pow(rawPcs === undefined ? ADI_ebCostPcs(31) : ADI_costPcs("e", 31, rawPcs)) },
+		cost: function (rawPcs) { const pcs = rawPcs === undefined ? ADI_ebCostPcs(31) : ADI_costPcs("e", 31, rawPcs); return new Decimal(25).pow(pcs).times(new Decimal(13).pow(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
 	},
 	{
 		id: 32, title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×effPcs^0.5",
 		effect: function () { return new Decimal(0.05).times(ADI_ebPcs(32).pow(0.5)) },
-		cost: function (rawPcs) { return new Decimal(10).pow((rawPcs === undefined ? ADI_ebCostPcs(32) : ADI_costPcs("e", 32, rawPcs)).pow(2)) },
+		cost: function (rawPcs) { const pcs = rawPcs === undefined ? ADI_ebCostPcs(32) : ADI_costPcs("e", 32, rawPcs); return new Decimal(50).pow(pcs).times(new Decimal("1e4").pow(pcs.div(ADI_costScaleDiv()).pow(2))) },
 	},
 	{
 		id: 33, title: "EBuyable1.3", desc: "Time Shards 效果系数 ×(1+0.05×effPcs)",
 		effect: function () { return ADI_ebPcs(33).times(0.05).add(1) },
 		cost: function (rawPcs) {
 			const pcs = rawPcs === undefined ? ADI_ebCostPcs(33) : ADI_costPcs("e", 33, rawPcs)
-			return new Decimal(10).pow(pcs.times(3).add(new Decimal(2).pow(pcs.div(10))))
+			return new Decimal(10).pow(pcs.times(2.5).add(new Decimal(2).pow(pcs.div(ADI_costScaleDiv()))))
 		},
 	},
 ]

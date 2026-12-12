@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.9",
+	num: "2.0.10",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -7023,7 +7023,7 @@ function ADI_dimMultpP(n) {
 	const dim = ADI_AD_DIMS[n - 1]   // 表在下方定义；调用都发生在运行时，无 TDZ 问题
 	return dim ? dim.MultpP : new Decimal(1)
 }
-// C1B：Startcost ÷ 4^已完成普通挑战数
+// C1B：Startcost ÷ 10^已完成普通挑战数
 function ADI_ch1StartDiv() { return ADI_chDone(1) ? new Decimal(10).pow(ADI_normalDone()) : new Decimal(1) }
 // C2C：该维倍率 ÷ 3^序号（序号 1..8）
 function ADI_ch2Curse(n) { return ADI_c(2) ? new Decimal(3).pow(n) : new Decimal(1) }
@@ -7515,7 +7515,7 @@ const ADI_DB_BUYABLE_ID = 32          // 购买项 id（与 Tkspd 的 31 同一�
 const ADI_DB_MultpP = new Decimal(3)
 const ADI_DB_Startcost = new Decimal(2)
 const ADI_DB_Basecost = new Decimal(1.25)
-const ADI_DB_Scalebase = new Decimal(0.2)
+const ADI_DB_Scalebase = new Decimal(1.5)
 
 // DBcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
 function ADI_dbCost() {
@@ -7528,7 +7528,7 @@ function ADI_dbCost() {
 	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(2).times(ADI_infPoints().add(10).log10().pow(0.8)))   // ER4.3（Inf→DB）：Startcost −4×(lg(100+无限次数))^4；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	const dbScale = (ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 31) ? 0.8 : 1)   // EC4C ×20；DltU2.3 ×0.9；ER3.1 ×0.8
-	v = v.add(dbScale.times(dbCostPcs).pow(2))
+	v = v.add(dbScale.times(dbCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
@@ -7661,7 +7661,7 @@ function ADI_buyMaxDB() {
 const ADI_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32 DB / 33 星系）
 const ADI_G_Startcost = new Decimal(4.1)
 const ADI_G_Basecost = new Decimal(4.5)
-const ADI_G_Scalebase = new Decimal(0.8)
+const ADI_G_Scalebase = new Decimal(6)
 const ADI_G_Eff1Coef = new Decimal(0.015)  // Geffect1 的系数
 const ADI_G_Eff1Exp = new Decimal(1.5)   // Geffect1 的指数 (1+G)^1.5
 const ADI_G_Eff2Base = new Decimal(1.01)   // Geffect2 的底数
@@ -7682,7 +7682,7 @@ function ADI_gCost() {
 	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum()))   // ER2.35（E→G）：Startcost −2.5×所有CD有效购买数总和；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
 	const gScale = (ADI_ec(8) ? ADI_G_Scalebase.times(5) : ADI_G_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(2, 15) ? 0.8 : 1)   // EC8C ×5；DltU2.3 ×0.9；ER2.5 ×0.8
-	v = v.add(gScale.times(gCostPcs).pow(2))
+	v = v.add(gScale.times(gCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
@@ -7784,7 +7784,7 @@ function ADI_buyMaxG() {
 const ADI_TB_BUYABLE_ID = 34          // 购买项 id（页面排在 DB 32 与星系 33 之间）
 const ADI_TB_Startcost = new Decimal(3)
 const ADI_TB_Basecost = new Decimal(2)
-const ADI_TB_Scalebase = new Decimal(0.4)
+const ADI_TB_Scalebase = new Decimal(3)
 const ADI_TB_Eff1Coef = new Decimal(4)     // 第一效果系数
 const ADI_TB_Eff2Coef = new Decimal(10)    // 第二效果系数
 const ADI_TB_Eff2Exp = new Decimal(0.75)    // 第二效果的指数
@@ -7820,7 +7820,7 @@ function ADI_tbCost() {
 	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(new Decimal(1.6).times(ADI_tsEffPcs().pow(0.75)))   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.8；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 41) ? 0.8 : 1)   // EC6C ×10；DltU2.3 ×0.9；ER4.1 ×0.8
-	v = v.add(tbScale.times(tbCostPcs).pow(2))
+	v = v.add(tbScale.times(tbCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }
@@ -8228,11 +8228,11 @@ function ADI_cb51IpGainMult() { return ADI_cResBonus(4).pow(ADI_cbEffPcs(5).pow(
 function ADI_cbCost(i, rawPcs) {
 	const cp = rawPcs === undefined ? ADI_cbCostPcs(i) : ADI_costPcs("ctn", ADI_cBuyId(i), rawPcs)
 	switch (i) {
-		case 1: return new Decimal(100).pow(cp.pow(1.25))
-		case 2: return new Decimal(10).pow(cp).times(new Decimal(5).pow(cp.div(4).pow(2)))
-		case 3: return new Decimal(125).pow(cp.pow(1.25))
-		case 4: return new Decimal(1e4).pow(cp).times(new Decimal(64).pow(cp.div(1.25).pow(1.5)))
-		case 5: return new Decimal(125).pow(cp).times(new Decimal(36).pow(cp.pow(1.5)))
+		case 1: return new Decimal(100).pow(cp).times(new Decimal(49).pow(cp.div(ADI_costScaleDiv()).pow(1.5)))
+		case 2: return new Decimal(20).pow(cp).times(new Decimal(5).pow(cp.div(ADI_costScaleDiv()).pow(2)))
+		case 3: return new Decimal(125).pow(cp).times(new Decimal(640).pow(cp.div(ADI_costScaleDiv()).pow(1.5)))
+		case 4: return new Decimal(1e5).pow(cp).times(new Decimal(400).pow(cp.div(ADI_costScaleDiv()).pow(1.5)))
+		case 5: return new Decimal(625).pow(cp).times(new Decimal(128).pow(cp.div(ADI_costScaleDiv()).pow(2)))
 	}
 	return new Decimal("1e999")
 }
@@ -8630,12 +8630,12 @@ function ADI_doInfReset() {
 const ADI_ID_DIMS = [
 	{ n: 1, id: 21, MultpP: new Decimal(15), Startcost: new Decimal("1e8"),   Basecost: new Decimal("1e3"),   Basescale: new Decimal(4) },
 	{ n: 2, id: 22, MultpP: new Decimal(20), Startcost: new Decimal("1e11"),  Basecost: new Decimal("2e4"),   Basescale: new Decimal(10) },
-	{ n: 3, id: 23, MultpP: new Decimal(25), Startcost: new Decimal("1e16"),  Basecost: new Decimal("1e6"),   Basescale: new Decimal(30) },
-	{ n: 4, id: 24, MultpP: new Decimal(30), Startcost: new Decimal("1e25"),  Basecost: new Decimal("1e8"),   Basescale: new Decimal(100) },
-	{ n: 5, id: 25, MultpP: new Decimal(35), Startcost: new Decimal("1e40"),  Basecost: new Decimal("3e12"),  Basescale: new Decimal(400) },
-	{ n: 6, id: 26, MultpP: new Decimal(40), Startcost: new Decimal("1e90"),  Basecost: new Decimal("1e16"),  Basescale: new Decimal("2.5e3") },
-	{ n: 7, id: 27, MultpP: new Decimal(45), Startcost: new Decimal("1e120"), Basecost: new Decimal("1e24"),  Basescale: new Decimal("4e4") },
-	{ n: 8, id: 28, MultpP: new Decimal(50), Startcost: new Decimal("1e180"), Basecost: new Decimal("1e30"),  Basescale: new Decimal("1e6") },
+	{ n: 3, id: 23, MultpP: new Decimal(25), Startcost: new Decimal("1e16"),  Basecost: new Decimal("1e6"),   Basescale: new Decimal(25) },
+	{ n: 4, id: 24, MultpP: new Decimal(30), Startcost: new Decimal("1e25"),  Basecost: new Decimal("1e8"),   Basescale: new Decimal(80) },
+	{ n: 5, id: 25, MultpP: new Decimal(35), Startcost: new Decimal("1e40"),  Basecost: new Decimal("3e12"),  Basescale: new Decimal(300) },
+	{ n: 6, id: 26, MultpP: new Decimal(40), Startcost: new Decimal("1e90"),  Basecost: new Decimal("1e16"),  Basescale: new Decimal(1280) },
+	{ n: 7, id: 27, MultpP: new Decimal(45), Startcost: new Decimal("1e120"), Basecost: new Decimal("1e24"),  Basescale: new Decimal(6000) },
+	{ n: 8, id: 28, MultpP: new Decimal(50), Startcost: new Decimal("1e180"), Basecost: new Decimal("1e30"),  Basescale: new Decimal(40000) },
 ]
 
 function ADI_idCostAt(n) { return ADI_idRawCostAt(n) }
@@ -8844,7 +8844,8 @@ const ADI_IPB_DEFS = [
 		},
 		// 价格 = 6^(costPcs^1.5)；rawPcs 供免费二分买满传入指定购买数
 		cost: function (rawPcs) {
-			return new Decimal(6).pow(ADI_costPcs("inf", 11, rawPcs).pow(1.5))
+			const pcs = ADI_costPcs("inf", 11, rawPcs)
+			return new Decimal(5).pow(pcs).times(new Decimal(32).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
 			return "DBBase ×" + format(ADI_DB_MultpP.times(ADI_ipbEffect(1))) +
@@ -8860,7 +8861,8 @@ const ADI_IPB_DEFS = [
 		},
 		// 价格 = 10^(costPcs^2)
 		cost: function (rawPcs) {
-			return new Decimal(10).pow(ADI_costPcs("inf", 12, rawPcs).pow(2))
+			const pcs = ADI_costPcs("inf", 12, rawPcs)
+			return new Decimal(125).pow(pcs).times(new Decimal("1e8").pow(pcs.div(ADI_costScaleDiv()).pow(2)))
 		},
 		display: function () {
 			return "AD MultpP ×" + format(ADI_ipbEffect(2))
@@ -8875,7 +8877,8 @@ const ADI_IPB_DEFS = [
 		},
 		// 价格 = 16^(costPcs^1.1)
 		cost: function (rawPcs) {
-			return new Decimal(16).pow(ADI_costPcs("inf", 13, rawPcs).pow(1.1))
+			const pcs = ADI_costPcs("inf", 13, rawPcs)
+			return new Decimal(25).pow(pcs).times(new Decimal(7).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
 			return "IP gain ×" + format(ADI_ipbEffect(3))
@@ -8895,8 +8898,8 @@ const ADI_IPB_DEFS = [
 		cost: function (rawPcs) {
 			const pcs = ADI_costPcs("inf", 14, rawPcs)
 			return new Decimal("1e110")
-				.times(new Decimal("1e4").pow(pcs))
-				.times(new Decimal(4).pow(pcs.pow(1.25)))
+				.times(new Decimal("3e4").pow(pcs))
+				.times(new Decimal(9).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
 			return "IP gain ×" + format(ADI_ipbEffect(4))
@@ -9494,19 +9497,19 @@ const ADI_EB_DEFS = [
 			const base = ADI_erHas(1, 15) ? new Decimal(3.6) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +1
 			return base.pow(ADI_ebPcs(31).pow(0.9))
 		},
-		cost: function (rawPcs) { return new Decimal(32).pow(rawPcs === undefined ? ADI_ebCostPcs(31) : ADI_costPcs("e", 31, rawPcs)) },
+		cost: function (rawPcs) { const pcs = rawPcs === undefined ? ADI_ebCostPcs(31) : ADI_costPcs("e", 31, rawPcs); return new Decimal(25).pow(pcs).times(new Decimal(13).pow(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
 	},
 	{
 		id: 32, title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×effPcs^0.5",
 		effect: function () { return new Decimal(0.05).times(ADI_ebPcs(32).pow(0.5)) },
-		cost: function (rawPcs) { return new Decimal(10).pow((rawPcs === undefined ? ADI_ebCostPcs(32) : ADI_costPcs("e", 32, rawPcs)).pow(2)) },
+		cost: function (rawPcs) { const pcs = rawPcs === undefined ? ADI_ebCostPcs(32) : ADI_costPcs("e", 32, rawPcs); return new Decimal(50).pow(pcs).times(new Decimal("1e4").pow(pcs.div(ADI_costScaleDiv()).pow(2))) },
 	},
 	{
 		id: 33, title: "EBuyable1.3", desc: "Time Shards 效果系数 ×(1+0.05×effPcs)",
 		effect: function () { return ADI_ebPcs(33).times(0.05).add(1) },
 		cost: function (rawPcs) {
 			const pcs = rawPcs === undefined ? ADI_ebCostPcs(33) : ADI_costPcs("e", 33, rawPcs)
-			return new Decimal(10).pow(pcs.times(3).add(new Decimal(2).pow(pcs.div(10))))
+			return new Decimal(10).pow(pcs.times(2.5).add(new Decimal(2).pow(pcs.div(ADI_costScaleDiv()))))
 		},
 	},
 ]
@@ -9716,25 +9719,25 @@ const ADI_ET_DEFS = [
 		id: 11, resName: "AM",
 		amt: function () { return (player && player.points) ? new Decimal(player.points) : new Decimal(0) },
 		spend: function (cost) { player.points = ADI_etResAmt(1).sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(16000).add(pcs.times(1000)).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(16000).add(pcs.times(8000).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 12, resName: "IP",
 		amt: function () { return ADI_infPoints() },
 		spend: function (cost) { player.inf.points = ADI_infPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(60).add(pcs.times(3)).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(60).add(pcs.times(20).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 13, resName: "CP",
 		amt: function () { return ADI_ctnPoints() },
 		spend: function (cost) { player.ctn.points = ADI_ctnPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25).add(pcs).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25).add(pcs.times(8).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 14, resName: "EP",
 		amt: function () { return ADI_eternityPoints() },
 		spend: function (cost) { player.e.points = ADI_eternityPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(3).add(pcs.times(0.25)).pow(pcs.pow(1.25)) },
+		cost: function (pcs) { return new Decimal(3).pow(new Decimal(2).times(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
 	},
 ]
 const ADI_ET_RESOURCES = ADI_ET_DEFS.map(function (d) { return d.resName })
@@ -10255,9 +10258,9 @@ function ADI_dltUpgrades() {
 
 // —— Dlt 购买项 B1.1–B1.3 ——
 const ADI_DLTB_DEFS = [
-	{ id: 11, title: "DltB1.1", desc: "DPgain ×3^effPcs",                                   cost: (p) => new Decimal(25).add(p).pow(p) },
-	{ id: 12, title: "DltB1.2", desc: "dt 生产速率 ×2^effPcs",                              cost: (p) => new Decimal(10).add(p).pow(p) },
-	{ id: 13, title: "DltB1.3", desc: "星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85",   cost: (p) => new Decimal(10).pow(p.pow(1.5)) },
+	{ id: 11, title: "DltB1.1", desc: "DPgain ×3^effPcs",                                   cost: (p) => new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(2))) },
+	{ id: 12, title: "DltB1.2", desc: "dt 生产速率 ×2^effPcs",                              cost: (p) => new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(2))) },
+	{ id: 13, title: "DltB1.3", desc: "星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85",   cost: (p) => new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(1.5)) },
 ]
 function ADI_dltCost(id, rawPcs) {
 	const d = ADI_DLTB_DEFS.find(function (x) { return x.id === Number(id) })
@@ -10510,11 +10513,11 @@ function ADI_ui_text_ctn() {
 			"",
 			"连续次数（初值 1）：连续重置获得 1×[CU2.1: A8D effPcs^0.75]；保留级别 Ctn(2)",
 			"Ctn 购买项 / 升级（组1 消耗 CP / 组2 Continum / 组3 Square / 组4 exponent / 组5 circle）：",
-			"　CtnB1.1 效果：所有CD MultpP +0.25×effPcs^0.5；价格：100^(costPcs^1.25) CP",
-			"　CtnB2.1 效果：ADMult×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs；价格：10^costPcs × 5^((costPcs/4)²) Continum",
-			"　CtnB3.1 效果：TsMultpP +0.008×effPcs×(log(Square))^0.5（Square≤1 时因子 0）；价格：125^(costPcs^1.25) Square",
-			"　CtnB4.1 效果：所有CD倍率=[lg(100+CP)×∏lg(100+resi)]^(0.5effPcs)；价格：1e4^costPcs × 64^((costPcs/1.25)^1.5) exponent",
-			"　CtnB5.1 效果：IPgain×circle^(0.25×effPcs^0.5)；价格：125^costPcs × 36^(costPcs^1.5) circle",
+			"　CtnB1.1 效果：所有CD MultpP +0.25×effPcs^0.5；价格：100^costPcs × 49^((costPcs/7)^1.5) CP",
+			"　CtnB2.1 效果：ADMult×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs；价格：20^costPcs × 5^((costPcs/7)²) Continum",
+			"　CtnB3.1 效果：TsMultpP +0.008×effPcs×(log(Square))^0.5（Square≤1 时因子 0）；价格：125^costPcs × 640^((costPcs/7)^1.5) Square",
+			"　CtnB4.1 效果：所有CD倍率=[lg(100+CP)×∏lg(100+resi)]^(0.5effPcs)；价格：1e5^costPcs × 400^((costPcs/7)^1.5) exponent",
+			"　CtnB5.1 效果：IPgain×circle^(0.25×effPcs^0.5)；价格：625^costPcs × 128^((costPcs/7)²) circle",
 			"　CU1.1 CP×(1+0.2×次数)^4（100 CP）；CU1.2 CP×1.2^(ΣCBuyable effPcs + ΣCD effPcs)（1e6 CP）",
 			"　CU2.1 次数×A8D effPcs^0.75（100 Continum）；CU2.2 TB效果2系数+3（1e24 Continum）",
 			"　CU3.1 TsBase÷9（141 Square）；CU3.2 IDMult×TsEffPcs^(0.5+0.02星系)（1.414e21 Square）",
@@ -10596,8 +10599,8 @@ function ADI_ui_text_er() {
 			"主页「重置永恒研究」按钮：清空当前场景 ER 并返还 ET，同时执行一次无收益永恒（清 I 及以下，不给 EP / 不涨次数）",
 			"永恒时：ER 恢复到基础预设（不随永恒清空），时间碎片清零",
 			"永恒定理（ET）：在主页通过下方 4 种购买项获得",
-			"ET←AM：1e((16000+1000×costPcs)×costPcs)；ET←IP：1e((60+3×costPcs)×costPcs)",
-			"ET←CP：1e((25+costPcs)×costPcs)；ET←EP：(3+0.25×costPcs)^(costPcs^1.25)",
+			"ET←AM：1e((16000+8000×costPcs/7)×costPcs)；ET←IP：1e((60+20×costPcs/7)×costPcs)",
+			"ET←CP：1e((25+8×costPcs/7)×costPcs)；ET←EP：3^(2×(costPcs/7)^1.5)",
 		], true)
 }
 
@@ -10678,9 +10681,9 @@ function ADI_ui_text_dlt() {
 			"DP = 5^((lg EPgain)/20)；不累积——在 Dlt 内每次永恒重置覆盖 player.dlt.dp",
 			"　退出 Dlt 后 DP 保留；指数削弱只在进行中生效",
 			"dt（dilated time）：Dlt 内每秒 += DP×2^(B1.2 effPcs)×U1.3；dt 为 player.dlt.points，峰值存 player.dlt.peakDt",
-			"DltB1.1：DPgain ×3^effPcs，cost=(25+costPcs)^pcs",
-			"DltB1.2：dt 生产 ×2^effPcs，cost=(10+costPcs)^pcs",
-			"DltB1.3：星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85，cost=10^(costPcs^1.5)",
+			"DltB1.1：DPgain ×3^effPcs，cost=25^pcs×3^((costPcs/7)²)",
+			"DltB1.2：dt 生产 ×2^effPcs，cost=10^pcs×2^((costPcs/7)²)",
+			"DltB1.3：星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85，cost=1024^((costPcs/7)^1.5)",
 			"Dlt 重置/保留级别同 E；进出 Dlt 只清 dt，峰值 dt 保留（历史最高）→ B1.3 与 U1.2 永久生效；DP/DltB/DltU 保留",
 			"DltU1.1：ADMult ×dt^600（Dlt 内 dt^4000），1000dt",
 			"DltU1.2：ET（ER 永恒定理）总数 +lg(峰值dt)，1e6dt",
@@ -10768,9 +10771,9 @@ function ADI_ui_text_a() {
 		"Geffect1 =（0.015 + C11B）× (1 + effpcs)^1.5　× C11C",
 		"Geffect2 =（1.01 + IC3B + CU5.2 + ER1.5.1(+0.01) + PU1.2(+0.003×PU数量)）^ effpcs　× C11C",
 		"",
-		"DB/TB/G Costformula =（Startcost + Basecost × costPcs + (Basescale × costPcs)^2）",
+		"DB/TB/G Costformula =（Startcost + Basecost × costPcs + (Basescale × costPcs/7)^2）",
 		"　× C6B × C6C",
-		"Startcost / Basecost / Basescale：DB 2 / 1.25 / 0.2　TB 3 / 2 / 0.4　G 4.1 / 4.5 / 0.8",
+		"Startcost / Basecost / Basescale：DB 2 / 1.25 / 1.5　TB 3 / 2 / 3　G 4.1 / 4.5 / 6",
 		"",
 		"Tkspd_upg_effect =（1.13 + C9B + Geffect1）× Geffect2",
 		"　× IC3C",
@@ -10838,18 +10841,18 @@ function ADI_ui_text_inf() {
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
 			"　× IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1",
 			"",
-			"IPB1.1 效果 = 1 + 0.2×effPcs；价格 = 6^(costPcs^1.5)",
-			"IPB1.2 效果 = 1 + 0.15×effPcs；价格 = 10^(costPcs^2)",
-			"IPB1.3 效果 = 2^effPcs（乘 IP gain）；价格 = 16^(costPcs^1.1)",
+			"IPB1.1 效果 = 1 + 0.2×effPcs；价格 = 5^costPcs × 32^((costPcs/7)^1.5)",
+			"IPB1.2 效果 = 1 + 0.15×effPcs；价格 = 125^costPcs × 1e8^((costPcs/7)^2)",
+			"IPB1.3 效果 = 2^effPcs（乘 IP gain）；价格 = 25^costPcs × 7^((costPcs/7)^1.5)",
 			"IPB1.4（NG2）效果 = lg(100+Inf Power)^(0.5×effPcs)（乘 IP gain）",
-			"　　　价格 = 1e110×(1e5)^costPcs×4^(costPcs^1.25)",
+			"　　　价格 = 1e110×(3e4)^costPcs×9^((costPcs/7)^1.5)",
 			"",
 			"无限维度 ID1–ID8：",
 			"各 ID Startcost / Basecost / Basescale：",
 			"ID1 1e8 / 1e3 / 4　　ID2 1e11 / 2e4 / 10",
-			"ID3 1e16 / 1e6 / 30　ID4 1e25 / 1e8 / 100",
-			"ID5 1e40 / 3e12 / 400　ID6 1e90 / 1e16 / 2.5e3",
-			"ID7 1e120 / 1e24 / 4e4　ID8 1e180 / 1e30 / 1e6",
+			"ID3 1e16 / 1e6 / 25　ID4 1e25 / 1e8 / 80",
+			"ID5 1e40 / 3e12 / 300　ID6 1e90 / 1e16 / 1280",
+			"ID7 1e120 / 1e24 / 6000　ID8 1e180 / 1e30 / 40000",
 			"各 ID 原本 MultpP（Nerf2.4 前）：15 / 20 / 25 / 30 / 35 / 40 / 45 / 50（NG2 后 ÷2.5）",
 			"IDcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)",
 			"IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",

@@ -248,8 +248,12 @@
   // CtnB 价格增长：pcs=1 时各价格
   p.ctn.buyables[21] = new Decimal(1); p.ctn.buyables[22] = new Decimal(1);
   p.ctn.buyables[23] = new Decimal(1); p.ctn.buyables[24] = new Decimal(1); p.ctn.buyables[25] = new Decimal(1);
-  var cbWant = [new Decimal(100), new Decimal(10).times(new Decimal(5).pow(new Decimal(0.25).pow(2))),
-    new Decimal(125), new Decimal(1e4).times(new Decimal(64).pow(new Decimal(1).div(1.25).pow(1.5))), new Decimal(125).times(36)];
+  var csd = sandbox.ADI_costScaleDiv();
+  var cbWant = [new Decimal(100).times(new Decimal(49).pow(new Decimal(1).div(csd).pow(1.5))),
+    new Decimal(20).times(new Decimal(5).pow(new Decimal(1).div(csd).pow(2))),
+    new Decimal(125).times(new Decimal(640).pow(new Decimal(1).div(csd).pow(1.5))),
+    new Decimal(1e5).times(new Decimal(400).pow(new Decimal(1).div(csd).pow(1.5))),
+    new Decimal(625).times(new Decimal(128).pow(new Decimal(1).div(csd).pow(2)))];
   for (let i = 1; i <= 5; i++) {
     if (!sandbox.ADI_cbCost(i).sub(cbWant[i - 1]).abs().div(cbWant[i - 1]).lt(1e-9)) {
       fails.push("CtnB" + i + ".1 二级价格不符：期望 " + cbWant[i - 1].toString() + " 实为 " + sandbox.ADI_cbCost(i).toString());
