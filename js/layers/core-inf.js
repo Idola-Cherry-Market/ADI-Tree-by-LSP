@@ -510,7 +510,7 @@ function ADI_iu13TBExtra() {
 	return ADI_iuOn(ADI_IU13_ID) ? new Decimal(1) : new Decimal(0)
 }
 
-// IU2.1 效果（加到 AD 的 effPcs）= 2 × log10(1 + 无限次数)
+// IU2.1 效果（加到 AD 的 effPcs）= 1.5 × (log10(1 + 无限次数))^1.5
 // ER2.1.1（表2 直接→直接）：无限次数在所有效果公式中按 ^3 计
 function ADI_iu21Effect() {
 	if (!ADI_iuOn(ADI_IU21_ID)) return new Decimal(0)
@@ -519,7 +519,7 @@ function ADI_iu21Effect() {
 	const itBase = ADI_infTimesEff()   // ER2.1.1：无限次数按 ^3 计
 	const base = new Decimal(1).add(itBase)
 	// —— 第二步：乘除 ——
-	v = v.times(base.log10()).times(2)
+	v = v.times(base.log10().pow(1.5)).times(1.5)
 	return v
 }
 
@@ -590,7 +590,7 @@ const ADI_IU_DEFS = [
 	{ id: 11, title: "IU1.1 游玩加成",       cost: ADI_IU11_PRICE, desc: () => "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前：" + format(ADI_iu11Effect()) + "</i>" },
 	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "AD 价格 ÷ (1 + IP)^1<br><i>当前：" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
 	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "TB 第一效果系数 +1（4 → 5）<br><i>当前：" + format(ADI_iu13TBExtra()) + "</i>" },
-	{ id: 21, title: "IU2.1 效果加成",       cost: ADI_IU21_PRICE, desc: () => "所有反物质维度 effPcs + 2×log10(1 + 无限次数)<br><i>当前：" + format(ADI_iu21Effect()) + "</i>" },
+	{ id: 21, title: "IU2.1 效果加成",       cost: ADI_IU21_PRICE, desc: () => "所有反物质维度 effPcs + 1.5×(log10(1 + 无限次数))^1.5<br><i>当前：" + format(ADI_iu21Effect()) + "</i>" },
 	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADI_iu22Effect()) + "</i>" },
 	{ id: 23, title: "IU2.3 IP 加成",        cost: ADI_IU23_PRICE, desc: () => "所有反物质维度倍率 × IP^0.15 × (log10(100 + IP))^2<br><i>当前：" + format(ADI_iu23Effect()) + "</i>" },
 	{ id: 31, title: "IU3.1 Ts 有效数量强化", cost: ADI_IU31_PRICE, desc: () => "Tickspeed 有效数量 + 8×星系有效数量<br><i>当前：+" + format(ADI_iu31Effect()) + "</i>" },

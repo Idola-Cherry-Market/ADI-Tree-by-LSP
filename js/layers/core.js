@@ -83,7 +83,7 @@ const ADI_EFF_ADDS = [
 	{ name: "eu23.ipb", who: "infIpb123", op: "add", fn: () => ADI_euEffect(23) },
 	// CC1 奖励：AD 按「前一种维度数量」反解额外 effPcs（价格公式同 AM，此方式 costPcs×5）
 	{ name: "cc1.prevDim", who: "aDims", op: "add", when: () => ADI_ccDone(1), fn: (c) => ADI_cc1PrevDimPcs(c.dim) },
-	// IU2.1：所有反物质维度的 effPcs + 2×log10(1 + 无限次数)
+	// IU2.1：所有反物质维度的 effPcs + 1.5×(log10(1 + 无限次数))^1.5
 	{ name: "iu21.dims", who: "aDims", op: "add", when: () => ADI_iuOn(21), fn: () => ADI_iu21Effect() },
 	// IU3.2：DB / TB / G 的 effPcs + 0.4×(log10(10 + IP))^0.4
 	{ name: "iu32.dbTbG", who: "aDbTbG", op: "add", fn: () => ADI_iu32Effect() },
