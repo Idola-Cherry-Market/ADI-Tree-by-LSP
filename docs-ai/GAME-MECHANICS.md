@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.28）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.29）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -312,7 +312,7 @@
 | 编号 | 效果 | 价格 | 接入点 |
 |---|---|---|---|
 | IPB1.1 | DBMult 底数 ×`(1+0.1×effPcs)` | `5^costPcs×32^((costPcs/7)^1.5)` | `ADI_dbMult()` |
-| IPB1.2 | ADMult 底数 ×`(1+0.05×effPcs)` | `100^costPcs×1e6^((costPcs/7)^2)` | 8 个 `ADI_A<n>Dmult()` |
+| IPB1.2 | ADMult 底数 ×`(1+0.06×effPcs)` | `75^costPcs×1e5^((costPcs/7)^2)` | 8 个 `ADI_A<n>Dmult()` |
 | IPB1.3 | IP gain ×`2^effPcs` | `16^costPcs×3^((costPcs/7)^1.5)` | `ADI_infIPGain()` |
 | IPB1.4（NG2） | IP gain ×`lg(100+Inf Power)^(0.5×effPcs)`（未买 ×1） | `1e110×(3e4)^costPcs×9^((costPcs/7)^1.5)` | `ADI_infIPGain()` |
 

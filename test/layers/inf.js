@@ -353,12 +353,12 @@
   p.inf.buyables[12] = new Decimal(1);
   p.inf.buyables[13] = new Decimal(1);
   if (!sandbox.ADI_ipbEffect(1).sub(1.1).abs().lt(1e-9)) fails.push("IPB1.1 一级效果应为 1+0.1=1.1，实为 " + sandbox.ADI_ipbEffect(1).toString());
-  if (!sandbox.ADI_ipbEffect(2).sub(1.05).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.05=1.05，实为 " + sandbox.ADI_ipbEffect(2).toString());
+  if (!sandbox.ADI_ipbEffect(2).sub(1.06).abs().lt(1e-9)) fails.push("IPB1.2 一级效果应为 1+0.06=1.06，实为 " + sandbox.ADI_ipbEffect(2).toString());
   if (!sandbox.ADI_ipbEffect(3).eq(2)) fails.push("IPB1.3 一级效果应为 2，实为 " + sandbox.ADI_ipbEffect(3).toString());
   var ipb1C = new Decimal(5).times(new Decimal(32).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(1.5)));
   if (!sandbox.ADI_ipbCost(1).sub(ipb1C).abs().div(ipb1C).lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 5×32^((1/7)^1.5)");
-  var ipb2C = new Decimal(100).times(new Decimal("1e6").pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(2)));
-  if (!sandbox.ADI_ipbCost(2).sub(ipb2C).abs().div(ipb2C).lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 100×1e6^((1/7)^2)");
+  var ipb2C = new Decimal(75).times(new Decimal("1e5").pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(2)));
+  if (!sandbox.ADI_ipbCost(2).sub(ipb2C).abs().div(ipb2C).lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 75×1e5^((1/7)^2)");
   var ipb3C = new Decimal(16).times(new Decimal(3).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(1.5)));
   if (!sandbox.ADI_ipbCost(3).sub(ipb3C).abs().div(ipb3C).lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 16×3^((1/7)^1.5)");
 
@@ -369,10 +369,10 @@
   if (!sandbox.ADI_dbMult().sub(3.3).abs().lt(1e-9)) {
     fails.push("IPB1.1 接入后 DBMult 应为 3×1.1=3.3，实为 " + sandbox.ADI_dbMult().toString());
   }
-  // 接入：IPB1.2 抬 ADMult 底数（A1D 次数 1、DB=0、PU 空、power=0 → 2.125×1.05）
+  // 接入：IPB1.2 抬 ADMult 底数（A1D 次数 1、DB=0、PU 空、power=0 → 2.125×1.06）
   p.a.buyables[32] = new Decimal(0);
   p.a.buyables[11] = new Decimal(1);
-  var ipb12Expect = new Decimal("2.125").times(1.05);
+  var ipb12Expect = new Decimal("2.125").times(1.06);
   if (!sandbox.ADI_A1Dmult().sub(ipb12Expect).abs().lt(1e-9)) {
     fails.push("IPB1.2 接入后 A1Dmult 应为 " + ipb12Expect.toString() + "，实为 " + sandbox.ADI_A1Dmult().toString());
   }

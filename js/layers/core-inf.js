@@ -301,15 +301,15 @@ const ADI_IPB_DEFS = [
 	},
 	{
 		id: 12, title: "IPB1.2",
-		// 效果 = 1 + 0.05 × effPcs（ADMult 底数的倍率）
+		// 效果 = 1 + 0.06 × effPcs（ADMult 底数的倍率）
 		effect: function () {
 			const pcs = ADI_effPcs("inf", 12)
-			return new Decimal(1).add(new Decimal(0.05).times(pcs))
+			return new Decimal(1).add(new Decimal(0.06).times(pcs))
 		},
-		// 价格 = 100^costPcs × 1e6^((costPcs/7)^2)
+		// 价格 = 75^costPcs × 1e5^((costPcs/7)^2)
 		cost: function (rawPcs) {
 			const pcs = ADI_costPcs("inf", 12, rawPcs)
-			return new Decimal(100).pow(pcs).times(new Decimal("1e6").pow(pcs.div(ADI_costScaleDiv()).pow(2)))
+			return new Decimal(75).pow(pcs).times(new Decimal("1e5").pow(pcs.div(ADI_costScaleDiv()).pow(2)))
 		},
 		display: function () {
 			return "AD MultpP ×" + format(ADI_ipbEffect(2))
