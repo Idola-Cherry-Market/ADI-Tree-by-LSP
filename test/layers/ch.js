@@ -33,11 +33,11 @@
   var baseEff1 = sandbox.ADI_effPcs("a", 11).toNumber();
   if (Math.abs(baseAmt1 - 4) > 1e-9 || Math.abs(baseEff1 - 4) > 1e-9) fails.push("挑战基准：A1D 数量/效果数应为 4");
 
-  // C1C：A1D 数量 ^0.5、效果数量 ×0.5（数量也读 effPcs：4×0.5=2 → 2^0.5）
+  // C1C：A1D 数量 ^0.66、效果数量 ×0.66（数量也读 effPcs：4×0.66=2.64 → 2.64^0.66）
   p.ch.activeChallenge = 11;
   if (!sandbox.ADI_c(1)) fails.push("ADI_c(1) 应识别当前 c1");
-  if (Math.abs(sandbox.ADI_dimAmt(1).toNumber() - Math.pow(2, 0.5)) > 1e-9) fails.push("C1C：A1D 数量应 (4×0.5)^0.5");
-  if (Math.abs(sandbox.ADI_effPcs("a", 11).toNumber() - 2) > 1e-9) fails.push("C1C：A1D 效果数应 4×0.5=2");
+  if (Math.abs(sandbox.ADI_dimAmt(1).toNumber() - Math.pow(2.64, 0.66)) > 1e-9) fails.push("C1C：A1D 数量应 (4×0.66)^0.66");
+  if (Math.abs(sandbox.ADI_effPcs("a", 11).toNumber() - 2.64) > 1e-9) fails.push("C1C：A1D 效果数应 4×0.66=2.64");
   p.ch.activeChallenge = null;
 
   // C5C：价格 costPcs ×1.4（A1D pcs=4 → 5.6）

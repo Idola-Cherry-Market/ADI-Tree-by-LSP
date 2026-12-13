@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.35",
+	num: "2.0.36",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5735,8 +5735,8 @@ const ADI_EFF_ADDS = [
 ]
 
 const ADI_EFF_MULS = [
-	// C1C：A1D 效果数量 ×0.5 / C7C：奇数维度（A1D/A3D/A5D/A7D）×0.75
-	{ name: "c1c.a1D", who: "a1D", op: "mul", when: () => ADI_c(1), fn: () => new Decimal(0.5) },
+	// C1C：A1D 效果数量 ×0.66 / C7C：奇数维度（A1D/A3D/A5D/A7D）×0.75
+	{ name: "c1c.a1D", who: "a1D", op: "mul", when: () => ADI_c(1), fn: () => new Decimal(0.66) },
 	{ name: "c7c.oddDims", who: "aOddDims", op: "mul", when: () => ADI_c(7), fn: () => new Decimal(0.75) },
 	// IC2C：DB/G/TB 有效数量 ×0.2
 	{ name: "ic2c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(2), fn: () => new Decimal(0.2) },
@@ -7194,8 +7194,8 @@ function ADI_dimAmt(i) {
 	if (i < 1 || i > ADI_DIM_COUNT) return new Decimal(0)
 	// 数量读效果 pcs：C1C/C7C 的数量与效果数量都走 effPcs 口径
 	let v = ADI_effPcs("a", ADI_dimBuyableId(i)).add(ADI_dimProdAmt(i))
-	// C1C：A1D 数量 ^0.5；C7C：奇数维度数量 ^0.75
-	if (i === 1 && ADI_c(1)) v = v.pow(0.5)
+	// C1C：A1D 数量 ^0.66；C7C：奇数维度数量 ^0.75
+	if (i === 1 && ADI_c(1)) v = v.pow(0.66)
 	if (i % 2 === 1 && ADI_c(7)) v = v.pow(0.75)
 	return v
 }
@@ -10805,7 +10805,7 @@ function ADI_ui_text_ch() {
 			"CnC = 进行中限制；CnB = 完成奖励",
 			"挑战卡只写概括效果并列出「当前：」实际数值；具体公式一律见本说明页",
 			"",
-			"C1C：A1D amt ^0.5、effpcs ×0.5",
+			"C1C：A1D amt ^0.66、effpcs ×0.66",
 			"C1B：自动 A1D；AD Startcost ÷ 10^完成数",
 			"C2C：AD Mult ÷ 7^序号",
 			"C2B：自动 A2D；AD Mult × (1+DB×0.2)×(1+TB×0.5)×(1+G)",

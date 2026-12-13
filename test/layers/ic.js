@@ -20,9 +20,9 @@
   p.a.buyables[33] = new Decimal(2);
   p.inf.power = new Decimal(16);
 
-  // IC1C：IC1 内 C1 限制同时生效（A1D 4 pcs → 数量 (4×0.5)^0.5）
+  // IC1C：IC1 内 C1 限制同时生效（A1D 4 pcs → 数量 (4×0.66)^0.66）
   p.ic.activeChallenge = 11;
-  if (Math.abs(sandbox.ADI_dimAmt(1).toNumber() - Math.pow(2, 0.5)) > 1e-9) fails.push("IC1C 应让 C1C 同时生效");
+  if (Math.abs(sandbox.ADI_dimAmt(1).toNumber() - Math.pow(2.64, 0.66)) > 1e-9) fails.push("IC1C 应让 C1C 同时生效");
   p.ic.activeChallenge = null;
 
   // IC1B：条件 = IC1 已完成 且 该 ID 自动化开启（IC1 完成状态用 auto 层 i1 解锁标记，跨 NG 保留）

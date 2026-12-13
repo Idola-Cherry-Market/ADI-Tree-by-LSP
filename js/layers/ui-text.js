@@ -386,7 +386,7 @@ function ADI_ui_text_ch() {
 			"CnC = 进行中限制；CnB = 完成奖励",
 			"挑战卡只写概括效果并列出「当前：」实际数值；具体公式一律见本说明页",
 			"",
-			"C1C：A1D amt ^0.5、effpcs ×0.5",
+			"C1C：A1D amt ^0.66、effpcs ×0.66",
 			"C1B：自动 A1D；AD Startcost ÷ 10^完成数",
 			"C2C：AD Mult ÷ 7^序号",
 			"C2B：自动 A2D；AD Mult × (1+DB×0.2)×(1+TB×0.5)×(1+G)",

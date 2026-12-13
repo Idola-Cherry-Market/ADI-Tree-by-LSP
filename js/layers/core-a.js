@@ -185,8 +185,8 @@ function ADI_dimAmt(i) {
 	if (i < 1 || i > ADI_DIM_COUNT) return new Decimal(0)
 	// 数量读效果 pcs：C1C/C7C 的数量与效果数量都走 effPcs 口径
 	let v = ADI_effPcs("a", ADI_dimBuyableId(i)).add(ADI_dimProdAmt(i))
-	// C1C：A1D 数量 ^0.5；C7C：奇数维度数量 ^0.75
-	if (i === 1 && ADI_c(1)) v = v.pow(0.5)
+	// C1C：A1D 数量 ^0.66；C7C：奇数维度数量 ^0.75
+	if (i === 1 && ADI_c(1)) v = v.pow(0.66)
 	if (i % 2 === 1 && ADI_c(7)) v = v.pow(0.75)
 	return v
 }
