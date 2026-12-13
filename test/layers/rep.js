@@ -16,7 +16,7 @@
   p.rep.buyables[11] = new Decimal(1);
   p.rep.buyables[12] = new Decimal(1);
   var rc11 = new Decimal(10).pow(new Decimal(60).add(12).add(new Decimal(3).times(new Decimal(1).div(7).pow(2))));
-  var rc12 = new Decimal(10).pow(new Decimal(60).add(56).add(new Decimal(0.2).times(new Decimal(1).div(7).pow(1.5))));
+  var rc12 = new Decimal(10).pow(new Decimal(60).add(6).add(new Decimal(0.2).times(new Decimal(1).div(7).pow(1.5))));
   // 间隔：1.2 × (1+0.001×lg2) × 2.5^((lg2/5000)^1.5) ÷ 1.09^1；能力 = 1.04
   p.rep.points = new Decimal(2);
   var repLr = new Decimal(2).log10();

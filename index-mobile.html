@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.47",
+	num: "2.0.48",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -9204,7 +9204,7 @@ function ADI_repCost(id, rawPcs) {
 	let v = new Decimal(1)
 	const expBase = id === ADI_REP_INTERVAL_ID
 		? new Decimal(60).add(repPcs.times(12))
-		: new Decimal(60).add(repPcs.times(56))
+		: new Decimal(60).add(repPcs.times(6))
 
 	// —— 第二步：乘除 ——
 	const divPart = repPcs.div(ADI_costScaleDiv())
@@ -10885,7 +10885,7 @@ function ADI_ui_text_rep() {
 			"",
 			"复制品升级：",
 			"RepU1 间隔：cost = 10^(60 + 12×pcs + 3*(pcs÷7)^2)",
-			"RepU2 能力：cost = 10^(60 + 56×pcs + 0.2×(pcs÷7)^1.5)",
+			"RepU2 能力：cost = 10^(60 + 6×pcs + 0.2×(pcs÷7)^1.5)",
 			"IC6C： effpcs = 现等级+35；进入时复制品数量回到 1",
 		], true)
 }

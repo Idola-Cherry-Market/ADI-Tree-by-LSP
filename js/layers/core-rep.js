@@ -27,7 +27,7 @@ function ADI_repCost(id, rawPcs) {
 	let v = new Decimal(1)
 	const expBase = id === ADI_REP_INTERVAL_ID
 		? new Decimal(60).add(repPcs.times(12))
-		: new Decimal(60).add(repPcs.times(56))
+		: new Decimal(60).add(repPcs.times(6))
 
 	// —— 第二步：乘除 ——
 	const divPart = repPcs.div(ADI_costScaleDiv())

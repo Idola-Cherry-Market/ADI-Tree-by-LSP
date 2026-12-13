@@ -322,7 +322,7 @@ if (gameLayers.length === 0) {
     "　× IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1",
     "IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
     "RepU1 间隔：cost = 10^(60 + 12×pcs + 3*(pcs÷7)^2)",
-    "RepU2 能力：cost = 10^(60 + 56×pcs + 0.2×(pcs÷7)^1.5)",
+    "RepU2 能力：cost = 10^(60 + 6×pcs + 0.2×(pcs÷7)^1.5)",
     "ET←AM：1e((16000+8000×costPcs/7)×costPcs)；ET←IP：1e((60+20×costPcs/7)×costPcs)",
     "ET←CP：1e((25+8×costPcs/7)×costPcs)；ET←EP：3^(2×(costPcs/7)^1.5)",
     "永恒里程碑：1 次→连续挑战保留级别提升到 E；2 次→挑战保留级别提升到 E；4 次→无限挑战保留级别提升到 E",

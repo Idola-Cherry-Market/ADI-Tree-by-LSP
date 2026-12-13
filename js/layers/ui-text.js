@@ -466,7 +466,7 @@ function ADI_ui_text_rep() {
 			"",
 			"复制品升级：",
 			"RepU1 间隔：cost = 10^(60 + 12×pcs + 3*(pcs÷7)^2)",
-			"RepU2 能力：cost = 10^(60 + 56×pcs + 0.2×(pcs÷7)^1.5)",
+			"RepU2 能力：cost = 10^(60 + 6×pcs + 0.2×(pcs÷7)^1.5)",
 			"IC6C： effpcs = 现等级+35；进入时复制品数量回到 1",
 		], true)
 }
