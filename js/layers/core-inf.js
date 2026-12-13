@@ -447,7 +447,7 @@ function ADI_infTimesEff() {
 	return t
 }
 
-// 本次无限可获得的无限次数：C13B 完成后 = max(1, 本次无限最高 DB^0.5)，否则 1（IU3.3 的输入）
+// 本次无限可获得的无限次数：C13B 完成后 = max(1, 本次无限最高 DB^0.75)，否则 1（IU3.3 的输入）
 function ADI_infTimesGain() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
@@ -457,7 +457,7 @@ function ADI_infTimesGain() {
 	v = v.times(base)
 	if (ADI_chDone(13)) {
 		const peak = (player.a && player.a.peakDimBoost) || new Decimal(0)
-		v = peak.pow(0.5).max(1)
+		v = peak.pow(0.75).max(1)
 	}
 	if (ADI_erHas(2, 11)) v = v.times(ADI_gPcs())   // ER2.11（直接→直接）：无限次数获取 ×星系数量
 
@@ -465,14 +465,14 @@ function ADI_infTimesGain() {
 }
 
 // C13B 的被动 IP 属于自动化（开关开启即生效，跨 NG 保留）
-// 每秒 IP = 可获得IP × 0.01% / (log10(1e10 + 可获得IP))^2；
+// 每秒 IP = 可获得IP × 0.01 / log10(1e10 + 可获得IP)；
 // 本函数返回「系数」，由引擎 passiveGeneration 按 resetGain(=ADI_infGain()) × 系数 × diff 入账。
 function ADI_ch13PassiveIPRate() {
 	if (!ADI_autoActive(13)) return new Decimal(0)
 	const gain = ADI_infGain()
 	// —— 第一步：加减 ——
 	const base = new Decimal("1e10").add(gain)
-	return new Decimal(0.0001).div(base.log10().pow(2))
+	return new Decimal(0.01).div(base.log10())
 }
 
 // 已完成的挑战数（IU2.2 的输入）= 普通挑战完成数 + 2 × 无限挑战完成数。
@@ -563,7 +563,7 @@ function ADI_iu32Effect() {
 	return new Decimal(0.4).times(base.log10().pow(new Decimal(0.4)))
 }
 
-// IU3.3 每秒自动获得的无限次数 = 本次无限可获得的无限次数（ADI_infTimesGain，含 C13B 的 DB 峰值^0.5）× 10%
+// IU3.3 每秒自动获得的无限次数 = 本次无限可获得的无限次数（ADI_infTimesGain，含 C13B 的 DB 峰值^0.75）× 10%
 function ADI_iu33Effect() {
 	if (!ADI_iuOn(ADI_IU33_ID)) return new Decimal(0)
 	return ADI_infTimesGain().times(new Decimal(0.1))

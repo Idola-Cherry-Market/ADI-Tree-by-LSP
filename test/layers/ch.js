@@ -160,10 +160,10 @@
   if (Math.abs(c11On / c11Off - 0.025 / 0.02) > 1e-9) fails.push("C11B：星系第一效果系数应 +0.005");
   p.ch.challenges[33] = 0;
 
-  // C13B：无限次数 = max(1, 最高DB^0.5)；被动 IP 系数 = 0.0001/(lg(1e10+gain))^2
+  // C13B：无限次数 = max(1, 最高DB^0.75)；被动 IP 系数 = 0.01/lg(1e10+gain)
   p.ch.challenges[51] = 1;
   p.a.peakDimBoost = new Decimal(16);
-  if (!sandbox.ADI_infTimesGain().sub(4).abs().lt(1e-9)) fails.push("C13B：最高 DB 16 应给 4 次无限次数（16^0.5）");
+  if (!sandbox.ADI_infTimesGain().sub(8).abs().lt(1e-9)) fails.push("C13B：最高 DB 16 应给 8 次无限次数（16^0.75）");
   p.a.peakDimBoost = new Decimal(0);
   if (!sandbox.ADI_infTimesGain().eq(1)) fails.push("C13B：峰值为 0 应保底 1 次");
   // 峰值须跨 DB/G/TB 等 a 层普通重置保留（否则 C13B 永远读到 0）
@@ -172,7 +172,7 @@
   sandbox.ADI_doDBReset();
   if (!p.a.peakDimBoost.eq(16)) fails.push("C13B：DB 重置不该清 DB 峰值，实为 " + (p.a.peakDimBoost || 0).toString());
   if (p.a.infTimer !== 7) fails.push("C3B：DB 重置不该清本次无限计时，实为 " + p.a.infTimer);
-  if (!sandbox.ADI_infTimesGain().sub(4).abs().lt(1e-9)) fails.push("C13B：DB 重置后峰值仍应给 4 次");
+  if (!sandbox.ADI_infTimesGain().sub(8).abs().lt(1e-9)) fails.push("C13B：DB 重置后峰值仍应给 8 次");
   // CC2B 下 doDBReset 早退：峰值必须在买 DB 时记录，否则 C13B 放大失效
   p.cc.challenges[12] = 1;
   p.a.peakDimBoost = new Decimal(0);
@@ -185,7 +185,7 @@
   p.a.infTimer = 0;
   p.points = new Decimal("1.79e308");
   var ipGain = sandbox.ADI_infGain();
-  var passiveExpect = new Decimal(0.0001).div(ipGain.add("1e10").log10().pow(2));
+  var passiveExpect = new Decimal(0.01).div(ipGain.add("1e10").log10());
   if (!sandbox.ADI_ch13PassiveIPRate().sub(passiveExpect).abs().lt(passiveExpect.times(1e-9))) fails.push("C13B：被动 IP 系数不符");
   p.ch.challenges[51] = 0;
 
@@ -241,11 +241,11 @@
   sandbox.ADI_toggleAuto(13);
   if (!sandbox.ADI_ch13PassiveIPRate().eq(0)) fails.push("被动 IP 开关关闭后应归 0");
   sandbox.ADI_toggleAuto(13);
-  // 无限次数增加才是奖励：未完成 c13 时恒 1，完成后按最高 DB ^0.5
+  // 无限次数增加才是奖励：未完成 c13 时恒 1，完成后按最高 DB ^0.75
   p.a.peakDimBoost = new Decimal(16);
   if (!sandbox.ADI_infTimesGain().eq(1)) fails.push("未完成 c13 时无限次数应恒 1");
   p.ch.challenges[51] = 1;
-  if (!sandbox.ADI_infTimesGain().sub(4).abs().lt(1e-9)) fails.push("完成 c13 后无限次数应按最高 DB^0.5");
+  if (!sandbox.ADI_infTimesGain().sub(8).abs().lt(1e-9)) fails.push("完成 c13 后无限次数应按最高 DB^0.75");
   p.ch.challenges[51] = 0;
 
 // ===== part 2 =====

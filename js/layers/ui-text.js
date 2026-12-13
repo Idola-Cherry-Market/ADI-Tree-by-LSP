@@ -411,8 +411,8 @@ function ADI_ui_text_ch() {
 			"C12C：TBeffect1 → 0、TBeffect2 系数 −6",
 			"C12B：自动 TB；TB 保留级别提高到 G(5)",
 			"C13C：偶数 AD Mult → 0；奇数维链式 A[n]D → A[n−2]D；IU 全失效",
-			"C13B：被动 IP 获取，产量为可获得IP的0.0001/(lg(1e10+可获IP))^2倍",
-			"　　　　无限次数获取 × max(1, 本次最高DB^0.5)",
+			"C13B：被动 IP 获取，产量为可获得IP的0.01/(lg(1e10+可获IP))倍",
+			"　　　　无限次数获取 × max(1, 本次最高DB^0.75)",
 		], true)
 }
 
