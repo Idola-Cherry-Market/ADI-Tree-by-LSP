@@ -31,9 +31,9 @@ function ADI_ch2Reward() {
 }
 // C3B：×(1 + 0.1×本次无限秒数)
 function ADI_ch3Reward() { return ADI_chDone(3) ? new Decimal(1).add(new Decimal(ADI_infElapsed()).times(0.1)) : new Decimal(1) }
-// C4B：MultpP +0.1；C4C：MultpP^0.25（都作用在底数上）
+// C4B：MultpP 固定=3；C4C：MultpP^0.25（都作用在底数上）
 // EC1C：MultpP^0.1（挑战内，与 C4C 同位置、同为底数乘方）
-// EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.2（与 EC1C 同位置，随后进 ^effPcs）
+// EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.5（与 EC1C 同位置，随后进 ^effPcs）
 function ADI_ch4Base(n) {
 	let b = ADI_dimMultpP(n)
 	if (ADI_chDone(4)) b = new Decimal(3)   // C4B：所有 AD MultpP 固定=3（由与序号相关改为3）
@@ -124,7 +124,7 @@ function ADI_dimMultBase(n) {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_ch4Base(n).times(ADI_ipbEffect(2)).pow(effPcs))   // MultpP（C4B +0.1 / C4C ^0.25）× IPB1.2
+	v = v.times(ADI_ch4Base(n).times(ADI_ipbEffect(2)).pow(effPcs))   // MultpP（C4B =3 / C4C ^0.25）× IPB1.2
 		.times(dim.extraMult ? dim.extraMult() : new Decimal(1))       // A8D：DSMult
 		.times(ADI_dbDimMult())      // DBMult（CC2C 下为 1）
 		.times(ADI_pu11Mult(n))      // PU0.1 自己那一项

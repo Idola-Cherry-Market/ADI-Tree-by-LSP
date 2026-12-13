@@ -101,7 +101,7 @@
   if (Math.abs(sandbox.ADI_effPcs("a", 34).toNumber() / sandbox.ADI_pcs("a", 34).toNumber() - 1.05) > 1e-9) fails.push("IC5B：TB 效果 pcs 应 ×1.05");
   p.ic.challenges[22] = 0;
 
-  // IC7C：Power 指数 ×0（效果=1）、星系 effPcs ×0.3、DB effPcs ×星系effPcs；IC7B：Power 指数 +0.8（自动 I7D）
+  // IC7C：Power 指数 ×0（效果=1）、星系 effPcs ^0.75、DB effPcs ×星系effPcs；IC7B：Power 指数 +0.8（自动 I7D）
   var ic7GBase = sandbox.ADI_effPcs("a", 33).toNumber();
   var ic7DbBase = sandbox.ADI_effPcs("a", 32).toNumber();
   var ic7IdBase = sandbox.ADI_idMult(1).toString();

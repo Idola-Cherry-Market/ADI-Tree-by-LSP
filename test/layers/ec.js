@@ -6,7 +6,7 @@
 
 // ===== part 1 =====
   // EC1C：ADMultpP 底数 ^0.1（ch4Base）、Tickspeed 每级倍率底数 ^0.1（tsUpgEffect）
-  // EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.25（ch4Base，随后进 ^effPcs）
+  // EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.5（ch4Base，随后进 ^effPcs）
   {
     const ch4Normal = sandbox.ADI_ch4Base(1).toNumber();
     const tsNormal = sandbox.ADI_tsUpgEffect().toNumber();
@@ -91,7 +91,7 @@
       const rootV = new Decimal(5).pow(sandbox.ADI_cu51A8Exp());
       const wantRatio = rootV.pow(rootV.times(0.75)).div(rootV.pow(rootV));
     }
-    // EC3B：连续维度 Mult ×(峰值CP)^0.1
+    // EC3B：连续维度 Mult ×(峰值CP)^0.25
     p.ec.challenges[13] = 0;
     const cdNormal = sandbox.ADI_cdMult(1).toNumber();
     if (!sandbox.ADI_ec3Reward().eq(1)) fails.push("EC3B：未完成时奖励应为 1");
@@ -114,7 +114,7 @@
     if (sandbox.ADI_gCost().lte(gCostN)) fails.push("EC8C：G 价格应因 Basescale×5 变贵（价格×3 已删）");
     p.ec.activeChallenge = null;
     p.a.buyables[32] = dbSnap; p.a.buyables[34] = tbSnap; p.a.buyables[33] = gSnap;
-    // EC4/6/8B：effPcs +峰值×0.15
+    // EC4/6/8B：effPcs +峰值×1.5
     for (const [ch, key, id, num] of [[21,"peakDbPcs",32,4],[23,"peakTbPcs",34,6],[32,"peakGPcs",33,8]]) {
       p.ec.challenges[ch] = 0;
       p.ec[key] = new Decimal(10);
@@ -128,14 +128,14 @@
     p.ctn.res1 = new Decimal(0);
   }
 
-  // EC5/EC7：IDMult^0.25、IPB effPcs×0.25、峰值 IP/TsMult 奖励、TDMult^0.1
+  // EC5/EC7：IDMult^0.1、IPB effPcs×0.1、峰值 IP/TsMult 奖励、TDMult^0.05
   {
-    // EC5C：IDMult 最终 ^0.25（挑战内）
+    // EC5C：IDMult 最终 ^0.1（挑战内）
     p.inf.buyables[21] = new Decimal(1);   // ID1 买 1 级
     p.ec.activeChallenge = null;
     const idN = sandbox.ADI_idMult(1).toNumber();
     p.ec.activeChallenge = 22;             // EC5
-    // EC5C：IPB effPcs ×0.25（IPB1.1–1.4）
+    // EC5C：IPB effPcs ×0.1（IPB1.1–1.4）
     p.inf.buyables[11] = new Decimal(4);
     p.ec.activeChallenge = null;   // 先退出 EC5 再读基准
     const ipbEffN = sandbox.ADI_effPcs("inf", 11).toNumber();
@@ -154,11 +154,11 @@
     p.ec.challenges[22] = 1;
     p.ec.challenges[22] = 0;
     p.ec.peakIP = new Decimal(0);
-    // EC7C：TDMult ^0.1（挑战内）
+    // EC7C：TDMult ^0.05（挑战内）
     p.ec.activeChallenge = null;
     const tdN = sandbox.ADI_tdMult(1).toNumber();
     p.ec.activeChallenge = 31;   // EC7
-    if (Math.abs(sandbox.ADI_tdMult(1).toNumber() - Math.pow(tdN, 0.1)) > 1e-6) fails.push("EC7C：TDMult 应 ^0.1");
+    if (Math.abs(sandbox.ADI_tdMult(1).toNumber() - Math.pow(tdN, 0.05)) > 1e-6) fails.push("EC7C：TDMult 应 ^0.05");
     p.ec.activeChallenge = null;
     // EC7B：峰值 TsMult 奖励
     p.ec.challenges[31] = 0;
@@ -185,7 +185,7 @@
       .some((v) => Math.abs(v - 0) > 1e-12)) fails.push("EC9C：AD/ID/TD 第8维倍率应为 0");
     p.ec.activeChallenge = null;
     if (!(n6[0] > 1 || n8[0] > 1)) fails.push("EC9C：前提失效——非挑战时第6/8维倍率应 >1");
-    // EC9B：每维 effPcs + 峰值×0.025
+    // EC9B：每维 effPcs + 峰值×0.1
     p.ec.challenges[33] = 0;
     const effN = sandbox.ADI_effPcs("a", 11).toNumber();
     p.ec.challenges[33] = 1;
@@ -215,7 +215,7 @@
     if (Math.abs(sandbox.ADI_repPower().toNumber() - Math.pow(powerN, 0.75)) > 1e-6) fails.push("EC10C：复制能力应 ^0.75");
     p.ec.activeChallenge = null;
     p.rep.buyables[11] = repPcsSnap;
-    // EC10B：每维 effPcs + 峰值×0.1
+    // EC10B：每维 effPcs + 峰值×0.25
     p.ec.challenges[41] = 0;
     const repEffN = sandbox.ADI_effPcs("rep", 11).toNumber();
     p.ec.challenges[41] = 1;
@@ -223,7 +223,7 @@
     p.ec.challenges[41] = 0; p.ec.peakRepEff = {};
   }
 
-  // EC11C：维度倍率 min(原, (lg原)^5 × 原^0.15)；EC11B：×峰值^0.2
+  // EC11C：维度倍率 min(原, (lg原)^5 × 原^0.2)；EC11B：×峰值^0.25
   {
     p.ec.activeChallenge = null;
     p.a.buyables[11] = new Decimal(5);
@@ -231,7 +231,7 @@
     const wantCap = Math.min(raw, Math.pow(Math.log10(raw), 5) * Math.pow(raw, 0.15));
     p.ec.activeChallenge = 42;   // EC11
     p.ec.activeChallenge = null;
-    // EC11B：完成后 ×峰值^0.2（用非 EC11 的基准 × 奖励）
+    // EC11B：完成后 ×峰值^0.25（用非 EC11 的基准 × 奖励）
     p.ec.challenges[42] = 0;
     const base = sandbox.ADI_dimMult(1).toNumber();
     p.ec.challenges[42] = 1;

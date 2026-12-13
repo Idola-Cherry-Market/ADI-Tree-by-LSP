@@ -291,7 +291,7 @@ function ADI_ecTrackPeak() {
 }
 function ADI_ec1Peak() { return (player.ec && player.ec.peakA1D) ? new Decimal(player.ec.peakA1D) : new Decimal(1) }
 function ADI_ec2Peak() { return (player.ec && player.ec.peakA8D) ? new Decimal(player.ec.peakA8D) : new Decimal(0) }
-// EC1B 完成奖励：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.25
+// EC1B 完成奖励：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.5
 function ADI_ec1Reward() {
 	if (!ADI_ecDone(1)) return new Decimal(1)
 	return ADI_ec1Peak().log10().pow(0.5)
@@ -304,51 +304,51 @@ function ADI_ec2FlipPow(base, x) { return ADI_ec2Active() ? base.pow(new Decimal
 function ADI_ec2ForceSacrifice() {
 	if (ADI_ec2Active() && ADI_canSacrifice()) ADI_doSacrifice()
 }
-// EC2B 完成奖励：DSMult^(1 + 0.01×挑战内最高A8D数量^0.5)
+// EC2B 完成奖励：×(1.25×挑战内最高A8D数量)^(1.25×挑战内最高A8D数量)
 // 乘在 DSMult 的最终出口 ADI_dsMult()（所有用到 DSMult 的效果都会吃到）。
 function ADI_ec2RewardExp() {
 	if (!ADI_ecDone(2)) return new Decimal(1)
 	const x = new Decimal(1.25).times(ADI_ec2Peak())
 	return x.pow(x)   // EC2B：×(1.25×peakA8D)^(1.25×peakA8D)
 }
-// EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
+// EC3B：连续维度 Mult ×(挑战中最高连续点)^0.25
 function ADI_ec3Reward() {
 	if (!ADI_ecDone(3)) return new Decimal(1)
 	const peak = (player.ec && player.ec.peakCP) ? new Decimal(player.ec.peakCP) : new Decimal(0)
 	return peak.pow(0.25)
 }
-// EC4B/EC6B/EC8B：有效购买数 + 挑战内最高有效购买数 ×0.15
+// EC4B/EC6B/EC8B：有效购买数 + 挑战内最高有效购买数 ×1.5
 function ADI_ecBuyableReward(id, peakKey) {
 	if (!ADI_ecDone(id)) return new Decimal(0)
 	const peak = (player.ec && player.ec[peakKey]) ? new Decimal(player.ec[peakKey]) : new Decimal(0)
 	return peak.times(1.5)
 }
-// EC5B：ID 与 IPB 的 effPcs +0.5×(lg(挑战内最高IP))^0.5
+// EC5B：ID 与 IPB 的 effPcs +3×(lg(挑战内最高IP))^0.5
 function ADI_ec5EffAdd() {
 	if (!ADI_ecDone(5)) return new Decimal(0)
 	const peak = (player.ec && player.ec.peakIP) ? new Decimal(player.ec.peakIP) : new Decimal(0)
 	if (peak.lte(0)) return new Decimal(0)
 	return new Decimal(3).times(peak.log10().pow(0.5))
 }
-// EC7B：TDMult ×8^((lg(挑战内最高Tickspeed))^0.5/100)
+// EC7B：TDMult ×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/50)
 function ADI_ec7Reward() {
 	if (!ADI_ecDone(7)) return new Decimal(1)
 	const peak = (player.ec && player.ec.peakTsMult) ? new Decimal(player.ec.peakTsMult) : new Decimal(1)
 	if (peak.lte(0)) return new Decimal(1)
 	return new Decimal(8).pow(peak.log10().pow(0.5).div(50))
 }
-// EC9B：每维「挑战内最高 effPcs ×0.025」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
+// EC9B：每维「挑战内最高 effPcs ×0.1」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
 function ADI_ec9EffAdd(L, id) {
 	if (!ADI_ecDone(9)) return new Decimal(0)
 	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.1)
 }
-// EC10B：RepU 每维「挑战内最高 effPcs ×0.1」保留到挑战外，加进该 RepU effPcs
+// EC10B：RepU 每维「挑战内最高 effPcs ×0.25」保留到挑战外，加进该 RepU effPcs
 function ADI_ec10EffAdd(id) {
 	if (!ADI_ecDone(10)) return new Decimal(0)
 	return ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).times(0.25)
 }
-// EC11C：所有维度倍率降低到 min(原倍率, (lg(原倍率))^5 × 原倍率^0.15)；原倍率 ≤1 时 log≤0，cap 退化为原倍率
-// EC11B：再乘该维「挑战内最高倍率（削弱后实际值）^0.2」（永久）
+// EC11C：所有维度倍率降低到 min(原倍率, (lg(原倍率))^5 × 原倍率^0.2)；原倍率 ≤1 时 log≤0，cap 退化为原倍率
+// EC11B：再乘该维「挑战内最高倍率（削弱后实际值）^0.25」（永久）
 function ADI_ec11DimOut(L, id, v) {
 	if (ADI_ec(9) && v.gt(0)) v = v.pow(0.5)   // EC9C：所有维度倍率 ^0.5（与第6–8维=0叠加）
 	if (ADI_ec(11)) {
@@ -359,7 +359,7 @@ function ADI_ec11DimOut(L, id, v) {
 	}
 	return ADI_dltExp(v.times(ADI_ec11MultReward(L, id)))   // Dlt：10^x → 10^(x^0.8)
 }
-// EC11B：每维「挑战内最高倍率（削弱后实际值）^0.2」保留到挑战外，乘进该维倍率
+// EC11B：每维「挑战内最高倍率（削弱后实际值）^0.25」保留到挑战外，乘进该维倍率
 function ADI_ec11MultReward(L, id) {
 	if (!ADI_ecDone(11)) return new Decimal(1)
 	const peak = ADI_ecPeakGet("peakDimMult", L + "_" + id, 1)
@@ -374,8 +374,9 @@ function ADI_chRewardNow(kind, n) {
 		if (n === 1) return "÷" + f(ADI_ch1StartDiv())
 		if (n === 2) return "×" + f(ADI_ch2Reward())
 		if (n === 3) return "×" + f(ADI_ch3Reward())
-		if (n === 4) return "+" + f(ADI_chDone(4) ? 0.1 : 0)
-		if (n === 5 || n === 6) return "×" + f(ADI_chDone(n) ? 0.95 : 1)
+		if (n === 4) return ADI_chDone(4) ? "MultpP=3" : un
+		if (n === 5) return "×" + f(ADI_chDone(5) ? 0.8 : 1)
+		if (n === 6) return "×" + f(ADI_chDone(6) ? 0.95 : 1)
 		if (n === 7) return "×" + f(ADI_ch7Reward())
 		if (n === 8) return "×" + f(ADI_chDone(8) ? ADI_dimAmt(8).add(1).pow(3) : 1)
 		if (n === 9) return "+" + f(ADI_chDone(9) ? 0.01 : 0)
@@ -391,7 +392,7 @@ function ADI_chRewardNow(kind, n) {
 		if (n === 4) return "^" + f(ADI_icDone(4) ? 1.05 : 1)
 		if (n === 5) return "×" + f(ADI_icDone(5) ? 1.05 : 1)
 		if (n === 6) return "×" + f(ADI_tsEffPcs().pow(0.25).max(1))
-		if (n === 7) return "+" + f(ADI_icDone(7) ? 0.5 : 0)
+		if (n === 7) return "+" + f(ADI_icDone(7) ? 0.8 : 0)
 		if (n === 8) return ADI_icDone(8) ? "保留级别 I(6)" : un
 	}
 	if (kind === "cc") {

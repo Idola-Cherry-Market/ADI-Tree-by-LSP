@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.50）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.51）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -345,11 +345,11 @@
 | C1 | A1D 数量^(0.66/效果数) ×0.66 | Startcost ÷10^完成数 + 自动 A1D |
 | C2 | ADMult ÷7^序号 | ×(1+DB×0.2)×(1+TB×0.5)×(1+G) + 自动 A2D |
 | C3 | 买维度/Ts 后倍率降至 0.1%，每秒 +0.1% | ×(1+0.1×本次无限秒数) + 自动 A3D |
-| C4 | MultpP^0.75 | 初始 AD MultpP 固定=3 + 自动 A4D |
-| C5 | costPcs ×1.25 | Basecost ×0.8 + 自动 A5D |
+| C4 | MultpP^0.25 | 初始 AD MultpP 固定=3 + 自动 A4D |
+| C5 | costPcs ×1.4 | Basecost ×0.8 + 自动 A5D |
 | C6 | A7D/A8D 倍率 ×0；DB/TB/G 改吃 A6D 且价格 ×1.5 | DB/TB/G Basecost ×0.95 + 自动 A6D |
-| C7 | 奇数维度数量^(0.75/效果数) ×0.5 | ×`(Π(n=0..8) log10(100+AnD数量))^0.25` + 自动 A7D；A0D 倍率照旧调用该因子（整体再 ^0.3 → 实际 ^0.075） |
-| C8 | DB/星系失效；献祭倍率 = 本次倍率×当前倍率^0.8，且重置所有维度（A1D–A8D 购买次数+生产累积全清，Tkspd/DB/G 不动） | 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D（C8B 在 `ADI_dsMultGain()` 内，**每次献祭都生效**） |
+| C7 | 奇数维度数量^0.75、effpcs ×0.75 | ×`(Π(n=0..8) log10(100+AnD数量))^0.25` + 自动 A7D；A0D 倍率照旧调用该因子（整体再 ^0.3 → 实际 ^0.075） |
+| C8 | DB/星系失效；献祭倍率 = 本次倍率×当前倍率^0.9，且重置所有维度（A1D–A8D 购买次数+生产累积全清，Tkspd/DB/G 不动） | 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D（C8B 在 `ADI_dsMultGain()` 内，**每次献祭都生效**） |
 | C9 | Ts 有效数 ×0.5（不取整） | Ts MultpP +0.01 + 自动 Ts |
 | C10 | DB 效果失效；AD 价格 ÷ DBMult | DB 保留级别提到 TB(4) + 自动 DB |
 | C11 | 星系效果 ×0.2 | 星系第一效果系数 +0.005 + 自动星系 |
@@ -413,7 +413,7 @@ IC1–IC8（目标默认 `1e(308×n²)`；IC2 特例 `1e2000`、IC3 特例 `1e32
 |---|---|---|
 | DltB1.1 | DPgain `×3^effPcs`（接在 `ADI_dltSettle()` 的 DP 覆盖值上） | `25^pcs×3^((costPcs/7)^2)` |
 | DltB1.2 | dt 生产速率 `×2^effPcs`（接在 `ADI_dltDtRate()`） | `10^pcs×2^((costPcs/7)^2)` |
-| DltB1.3 | 星系有效 pcs `+(1+0.05×effPcs)×(lg(峰值dt))^0.85`（`ADI_dltGalaxyPcsAdd()`，接 core.js EFF_ADDS 的 `aG`） | `10^(costPcs^1.5)` |
+| DltB1.3 | 星系有效 pcs `+(1+0.05×effPcs)×(lg(峰值dt))^0.85`（`ADI_dltGalaxyPcsAdd()`，接 core.js EFF_ADDS 的 `aG`） | `1024^((costPcs÷7)^1.5)` |
 
 **DltU 升级**（id 11/12/13/21/22/23，引擎原生 upgrade，`currencyLayer:"dlt"`/`currencyInternalName:"dt"` 花 dt；固定价买一次永久生效）：
 
