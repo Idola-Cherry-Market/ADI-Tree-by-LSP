@@ -2,15 +2,14 @@
  * 用法：node tools/_probe.mjs "表达式"
  */
 import { spawn } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makeProfile, cleanupProfile } from './browser-tmp.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const PORT = 9370;
-const profile = mkdtempSync(join(tmpdir(), 'adi-probe-'));
+const profile = makeProfile('adi-probe-');
 const expr = process.argv[2] || '1';
 
 const proc = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run',
@@ -47,3 +46,4 @@ const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true
 console.log(JSON.stringify(r.result && r.result.result ? r.result.result.value : r.result, null, 2));
 try { ws.close(); } catch (e) { /* ignore */ }
 proc.kill('SIGKILL');
+await cleanupProfile(profile);

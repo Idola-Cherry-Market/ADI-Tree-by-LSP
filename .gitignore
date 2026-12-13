@@ -25,6 +25,7 @@ tools/*.py
 !tools/probe.mjs
 !tools/shot.mjs
 !tools/verify.mjs
+!tools/browser-tmp.mjs
 !tools/build_mobile.py
 
 # —— 临时沙盒（由 tools/build_e10_sandbox.py 重建，不入库）——

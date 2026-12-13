@@ -7,10 +7,10 @@
  *   默认：index.html → shot.png → 不切页（停在树上）
  */
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makeProfile, cleanupProfile } from './browser-tmp.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EDGE = process.env.EDGE_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
@@ -24,7 +24,7 @@ const out = resolve(process.argv[3] || 'shot.png');
 const tab = process.argv[4] || '';
 const subtab = process.argv[5] || '';
 const preEval = process.argv[6] || '';
-const profile = mkdtempSync(join(tmpdir(), 'adi-shot-'));
+const profile = makeProfile('adi-shot-');
 
 const proc = spawn(EDGE, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
@@ -89,3 +89,4 @@ console.log('已截图：' + out + (tab ? '（层 ' + tab + '）' : ''));
 
 try { ws.close(); } catch (e) { /* ignore */ }
 proc.kill('SIGKILL');
+await cleanupProfile(profile);

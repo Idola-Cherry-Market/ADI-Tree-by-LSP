@@ -10,10 +10,10 @@
  * 改动涉及布局时再额外看树位置（本脚本只做冒烟检查）。
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makeProfile, cleanupProfile } from './browser-tmp.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EDGE = process.env.EDGE_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
@@ -25,7 +25,7 @@ const EXPECT_VERSION = (modSrc.match(/num:\s*"([\d.]+)"/) || [])[1];
 if (!EXPECT_VERSION) throw new Error('读不到 js/mod.js 的 VERSION.num');
 
 const PAGES = ['index.html', 'index-mobile.html'].filter((p) => existsSync(join(ROOT, p)));
-const profile = mkdtempSync(join(tmpdir(), 'adi-verify-'));
+const profile = makeProfile('adi-verify-');
 
 const proc = spawn(EDGE, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
@@ -119,4 +119,5 @@ for (const page of PAGES) {
 console.log('=== 总计：JS 异常 ' + errors.length + ' 个 / 未通过项 ' + failures + ' 个 / 期望版本 ' + EXPECT_VERSION + ' ===');
 try { ws.close(); } catch (e) { /* ignore */ }
 proc.kill('SIGKILL');
+await cleanupProfile(profile);
 process.exit(errors.length || failures ? 1 : 0);
