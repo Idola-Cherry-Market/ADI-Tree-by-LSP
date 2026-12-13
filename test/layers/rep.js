@@ -56,13 +56,13 @@
   p.rep.buyables[12] = new Decimal(0);
   p.rep.points = new Decimal(0);
 
-  // powerMult = max(1,power)^2.5，且乘进 AD 倍率
+  // powerMult = max(1,power)^3.2，且乘进 AD 倍率
   p.inf.power = new Decimal(0);
   if (!sandbox.ADI_powerMult().eq(1)) fails.push("power=0 时 powerMult 应为 1");
   var multNoPower = sandbox.ADI_A1Dmult();
   p.inf.power = new Decimal(10);
-  var pm10 = new Decimal(10).pow(2.5);
-  if (!sandbox.ADI_powerMult().sub(pm10).abs().lt(pm10.times(1e-12))) fails.push("power=10 时 powerMult 应为 10^2.5，实为 " + sandbox.ADI_powerMult().toString());
+  var pm10 = new Decimal(10).pow(3.2);
+  if (!sandbox.ADI_powerMult().sub(pm10).abs().lt(pm10.times(1e-12))) fails.push("power=10 时 powerMult 应为 10^3.2，实为 " + sandbox.ADI_powerMult().toString());
   var multWithPower = sandbox.ADI_A1Dmult();
   if (!multWithPower.sub(multNoPower.times(pm10)).abs().lt(multNoPower.times(pm10).times(1e-12))) {
     fails.push("A1Dmult 应乘上 powerMult（×" + pm10.toString() + "）");

@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.25",
+	num: "2.0.26",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -8730,15 +8730,15 @@ function ADI_infPower() {
 	return new Decimal(player.inf.power)
 }
 
-// powerMult = max(1, Infinity Power)^2.5（IC8C 指数 ÷5 → 0.5；IC7C 指数 ×0；IC7B 指数 +0.5）
-// 无限力量的「指数」（2.5 起，受 IC7B / ER4.4 / IC8C / IC7C 影响）；效果 = max(1, PWR)^该指数
+// powerMult = max(1, Infinity Power)^3.2（IC8C 指数 ÷5 → 0.64；IC7C 指数 ×0；IC7B 指数 +0.8）
+// 无限力量的「指数」（3.2 起，受 IC7B / ER4.4 / IC8C / IC7C 影响）；效果 = max(1, PWR)^该指数
 function ADI_powerExp() {
-	let exp = new Decimal(2.5)
+	let exp = new Decimal(3.2)
 	// —— 第一步：加减 ——
-	if (ADI_icDone(7)) exp = exp.add(0.5)   // IC7B：指数 +0.5
+	if (ADI_icDone(7)) exp = exp.add(0.8)   // IC7B：指数 +0.8
 	if (ADI_erHas(1, 44)) exp = exp.add(new Decimal(0.1).times(ADI_powerTbPcs().pow(0.33)))   // ER4.4（TB→Inf）：指数 +0.1×TB^0.5
 	// —— 第二步：乘除 ——
-	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（2.5→0.5）
+	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（3.2→0.64）
 	if (ADI_ic(7)) exp = exp.times(0)  // IC7C：指数 ×0（无限力量效果归 1）
 	return exp
 }
@@ -10860,8 +10860,8 @@ function ADI_ui_text_inf() {
 			"IDcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)",
 			"IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
 			"产量 = amt × IDmult；ID8 → … → ID1 → Infinity Power",
-			"ADMult ×= max(1, Power)^2.5",
-			"Power 指数 =（2.5 + IC7B）× IC7C × IC8C",
+			"ADMult ×= max(1, Power)^3.2",
+			"Power 指数 =（3.2 + IC7B）× IC7C × IC8C",
 			"",
 			"无限次数获取 = 1 ×C13B",
 		], true)
@@ -10909,7 +10909,7 @@ function ADI_ui_text_ic() {
 			"IC6B：自动 I6D；复制速度 ×max(1,Ts有效数^0.25)",
 			"IC7C：Power 指数 ×0、星系 effpcs^0.75",
 			"　　　DB effpcs ×星系effpcs",
-			"IC7B：自动 I7D；Power 指数 +0.5",
+			"IC7B：自动 I7D；Power 指数 +0.8",
 			"IC8C：Power 指数 ÷5、ADMult × Rep^0.5",
 			"IC8B：自动 I8D；复制品的保留级别提升到无限(I6)",
 		], true)

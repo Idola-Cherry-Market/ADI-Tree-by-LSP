@@ -444,8 +444,8 @@ function ADI_ui_text_inf() {
 			"IDcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)",
 			"IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
 			"产量 = amt × IDmult；ID8 → … → ID1 → Infinity Power",
-			"ADMult ×= max(1, Power)^2.5",
-			"Power 指数 =（2.5 + IC7B）× IC7C × IC8C",
+			"ADMult ×= max(1, Power)^3.2",
+			"Power 指数 =（3.2 + IC7B）× IC7C × IC8C",
 			"",
 			"无限次数获取 = 1 ×C13B",
 		], true)
@@ -493,7 +493,7 @@ function ADI_ui_text_ic() {
 			"IC6B：自动 I6D；复制速度 ×max(1,Ts有效数^0.25)",
 			"IC7C：Power 指数 ×0、星系 effpcs^0.75",
 			"　　　DB effpcs ×星系effpcs",
-			"IC7B：自动 I7D；Power 指数 +0.5",
+			"IC7B：自动 I7D；Power 指数 +0.8",
 			"IC8C：Power 指数 ÷5、ADMult × Rep^0.5",
 			"IC8B：自动 I8D；复制品的保留级别提升到无限(I6)",
 		], true)

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.25）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.26）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -306,7 +306,7 @@
 | ID7 | 45 | 1e120 | 1e24 | 700 |
 | ID8 | 50 | 1e180 | 1e30 | 3600 |
 
-- **ID**：价格 = `Startcost×Basecost^costPcs×Basescale^((costPcs÷7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3 × PU0.1倍率 × CU3.2倍率 × EU1.1倍率`（PU0.1 对 ID 的两项需买 PU0.1；**MultpP 为上表原值，NG2 起按 Nerf2.4 ÷2.5**）；产量 = `amt×IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对开启对应自动化的 ID 生效、跨 NG 保留）；IC6C：Rep 因子改除数；IC7C：ID 倍率不再 ×0。Infinity Power 效果：`ADMult×max(1,power)^2.5`（IC8C 指数 ÷5 → ^0.5；IC7C 指数 ×0 → 效果 1；IC7B +0.5）。
+- **ID**：价格 = `Startcost×Basecost^costPcs×Basescale^((costPcs÷7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3 × PU0.1倍率 × CU3.2倍率 × EU1.1倍率`（PU0.1 对 ID 的两项需买 PU0.1；**MultpP 为上表原值，NG2 起按 Nerf2.4 ÷2.5**）；产量 = `amt×IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对开启对应自动化的 ID 生效、跨 NG 保留）；IC6C：Rep 因子改除数；IC7C：ID 倍率不再 ×0。Infinity Power 效果：`ADMult×max(1,power)^3.2`（IC8C 指数 ÷5 → ^0.64；IC7C 指数 ×0 → 效果 1；IC7B +0.8）。
 - **IPB**（花 IP，价格用 `costPcs`）：
 
 | 编号 | 效果 | 价格 | 接入点 |
@@ -366,8 +366,8 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 | IC4 | ADMult ^0.75 | 自动 I4D；ADMult ^1.05 |
 | IC5 | DB/TB/G 价格 pcs ×1.5 | 自动 I5D；DB/TB/G 效果 pcs ×1.05 |
 | IC6 | 复制品升级效果 pcs = 50；Rep 因子改除数；进入时复制品数量回到 1 | 自动 I6D；复制速度 ×`(Ts有效数量^0.25)` |
-| IC7 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ^0.75；DB 有效数 = DB基础×星系有效数（星系已^0.75） | 自动 I7D；Power 指数 +0.5 |
-| IC8 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I8D；复制品的保留级别提升到无限(I6) |
+| IC7 | 无限力量效果指数 ×0（效果归 1）；星系有效数 ^0.75；DB 有效数 = DB基础×星系有效数（星系已^0.75） | 自动 I7D；Power 指数 +0.8 |
+| IC8 | Power 指数 ÷5（3.2→0.64）；ADMult ×`Rep^0.5` | 自动 I8D；复制品的保留级别提升到无限(I6) |
 
 **QoL**（Quality of Life，原自动化）：A1D–A8D/Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属 QoL，无限次数增加才是奖励。CC2B/CC3B/CC4B 完成后分别永久解锁「DB/TB/G 不重置」开关；CC5B 解锁「自动 IPB / 自动复制升级」；永恒里程碑4（永恒次数 7）解锁「自动 CD / 自动 CtnB」（id 20/21，开关 206/207，每 0.05s 买满 CD1–CD4 与 CtnB1.1–5.1）。开关状态存 `player.auto`，不参与任何重置。**性能口径**：「不重置」开启后购买不再扣 A8D，买得起判定不随购买变化，自动 DB/TB/G 每轮限买 **1 次**（原 1000 次/种 ×3 是 AM 极高时掉帧主因）。
 

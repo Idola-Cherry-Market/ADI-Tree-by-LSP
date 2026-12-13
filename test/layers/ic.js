@@ -97,7 +97,7 @@
   if (Math.abs(sandbox.ADI_effPcs("a", 34).toNumber() / sandbox.ADI_pcs("a", 34).toNumber() - 1.05) > 1e-9) fails.push("IC5B：TB 效果 pcs 应 ×1.05");
   p.ic.challenges[22] = 0;
 
-  // IC7C：Power 指数 ×0（效果=1）、星系 effPcs ×0.3、DB effPcs ×星系effPcs；IC7B：Power 指数 +0.5（自动 I7D）
+  // IC7C：Power 指数 ×0（效果=1）、星系 effPcs ×0.3、DB effPcs ×星系effPcs；IC7B：Power 指数 +0.8（自动 I7D）
   var ic7GBase = sandbox.ADI_effPcs("a", 33).toNumber();
   var ic7DbBase = sandbox.ADI_effPcs("a", 32).toNumber();
   var ic7IdBase = sandbox.ADI_idMult(1).toString();
@@ -110,7 +110,7 @@
   p.ic.activeChallenge = null;
   var ic7PowerBase = sandbox.ADI_powerMult().toNumber();
   p.ic.challenges[31] = 1;
-  if (Math.abs(sandbox.ADI_powerMult().toNumber() / ic7PowerBase - Math.pow(16, 0.5)) > 1e-6) fails.push("IC7B：Power 指数应 +0.5");
+  if (Math.abs(sandbox.ADI_powerMult().toNumber() / ic7PowerBase - Math.pow(16, 0.8)) > 1e-6) fails.push("IC7B：Power 指数应 +0.8");
   p.ic.challenges[31] = 0;
 
   // 交换后 IC6C：复制品升级效果 pcs 固定 50 + Rep 因子改除数；IC6B：复制速度 ×Ts有效数量^0.25
@@ -135,13 +135,13 @@
   p.a.buyables[32] = new Decimal(2); p.a.buyables[33] = new Decimal(2);
   p.inf.power = new Decimal(16);
 
-  // IC8C：Power 指数 ÷5（2.5→0.5）、ADMult ×Rep^0.5；IC8B：无限重置保留 Rep（自动 I8D）
+  // IC8C：Power 指数 ÷5（3.2→0.64）、ADMult ×Rep^0.5；IC8B：无限重置保留 Rep（自动 I8D）
   var ic8PowerBase = sandbox.ADI_powerMult().toNumber();
   var a1NoIc8 = sandbox.ADI_A1Dmult().toNumber();
   var rep8Add = sandbox.ADI_cc5RepAmt().max(1).pow(0.5).toNumber();
   p.ic.activeChallenge = 32;
-  var ic8Expect = new Decimal(16).pow(0.5).toNumber();
-  if (Math.abs(sandbox.ADI_powerMult().toNumber() - ic8Expect) > 1e-6) fails.push("IC8C：Power 指数应 ÷5（^0.5），实为 " + sandbox.ADI_powerMult().toString());
+  var ic8Expect = new Decimal(16).pow(0.64).toNumber();
+  if (Math.abs(sandbox.ADI_powerMult().toNumber() - ic8Expect) > 1e-6) fails.push("IC8C：Power 指数应 ÷5（^0.64），实为 " + sandbox.ADI_powerMult().toString());
   // ADMult ×Rep^0.5：以 A1D 倍率为代表；同时扣掉 IC8C 对 Power 指数的 ÷5 影响
   var a1InIc8 = sandbox.ADI_A1Dmult().toNumber();
   var powerInIc8 = sandbox.ADI_powerMult().toNumber();

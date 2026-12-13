@@ -174,15 +174,15 @@ function ADI_infPower() {
 	return new Decimal(player.inf.power)
 }
 
-// powerMult = max(1, Infinity Power)^2.5（IC8C 指数 ÷5 → 0.5；IC7C 指数 ×0；IC7B 指数 +0.5）
-// 无限力量的「指数」（2.5 起，受 IC7B / ER4.4 / IC8C / IC7C 影响）；效果 = max(1, PWR)^该指数
+// powerMult = max(1, Infinity Power)^3.2（IC8C 指数 ÷5 → 0.64；IC7C 指数 ×0；IC7B 指数 +0.8）
+// 无限力量的「指数」（3.2 起，受 IC7B / ER4.4 / IC8C / IC7C 影响）；效果 = max(1, PWR)^该指数
 function ADI_powerExp() {
-	let exp = new Decimal(2.5)
+	let exp = new Decimal(3.2)
 	// —— 第一步：加减 ——
-	if (ADI_icDone(7)) exp = exp.add(0.5)   // IC7B：指数 +0.5
+	if (ADI_icDone(7)) exp = exp.add(0.8)   // IC7B：指数 +0.8
 	if (ADI_erHas(1, 44)) exp = exp.add(new Decimal(0.1).times(ADI_powerTbPcs().pow(0.33)))   // ER4.4（TB→Inf）：指数 +0.1×TB^0.5
 	// —— 第二步：乘除 ——
-	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（2.5→0.5）
+	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（3.2→0.64）
 	if (ADI_ic(7)) exp = exp.times(0)  // IC7C：指数 ×0（无限力量效果归 1）
 	return exp
 }
