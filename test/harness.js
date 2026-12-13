@@ -357,9 +357,15 @@ if (gameLayers.length === 0) {
   if (row2Src.indexOf('ADI_icChallenge(2, "1e2000")') < 0) {
     bad.push("IC2 目标描述文本应与 ADI_icGoal 一致（2=1e2000）");
   }
+  if (row2Src.indexOf('ADI_icChallenge(5, "1e7250")') < 0) {
+    bad.push("IC5 目标描述文本应与 ADI_icGoal 一致（5=1e7250）");
+  }
   const coreChSrc = read("js/layers/core-challenges.js");
   if (coreChSrc.indexOf("if (n === 2) return new Decimal(10).pow(2000)") < 0) {
     bad.push("ADI_icGoal 应有 IC2 特例 1e2000");
+  }
+  if (coreChSrc.indexOf("if (n === 5) return new Decimal(10).pow(7250)") < 0) {
+    bad.push("ADI_icGoal 应有 IC5 特例 1e7250");
   }
   const row4Src = read("js/layers/row4.js");
   const coreESrc = read("js/layers/core-eternity.js");
