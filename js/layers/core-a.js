@@ -525,7 +525,7 @@ function ADI_dbCost() {
 	v = v.add(dbScale.times(dbCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
+	v = v.times(ADI_c(6) ? 1.5 : 1)   // C6C：价格 ×1.5（界面/门槛/扣款统一读这里）
 
 	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }
@@ -679,7 +679,7 @@ function ADI_gCost() {
 	v = v.add(gScale.times(gCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
+	v = v.times(ADI_c(6) ? 1.5 : 1)   // C6C：价格 ×1.5
 
 	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }
@@ -817,7 +817,7 @@ function ADI_tbCost() {
 	v = v.add(tbScale.times(tbCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
+	v = v.times(ADI_c(6) ? 1.5 : 1)   // C6C：价格 ×1.5
 
 	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }

@@ -396,7 +396,7 @@ function ADI_ui_text_ch() {
 			"C4B：自动 A4D；初始的AD MultpP变为3（由与序号相关改为3）",
 			"C5C：AD costPcs ×1.4",
 			"C5B：自动 A5D；AD Basecost ×0.8",
-			"C6C：A7D/A8D Mult → 0；DB/TB/G 改吃 A6D 且价格 ×2",
+			"C6C：A7D/A8D Mult → 0；DB/TB/G 改吃 A6D 且价格 ×1.5",
 			"C6B：自动 A6D；DB/TB/G Basecost ×0.95",
 			"C7C：奇数维 amt ^0.75、effpcs ×0.75",
 			"C7B：自动 A7D；AD Mult × (Π(n=0..8) log10(100+AnD数量))^0.25",

@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.19",
+	num: "2.0.20",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -7531,7 +7531,7 @@ function ADI_dbCost() {
 	v = v.add(dbScale.times(dbCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
+	v = v.times(ADI_c(6) ? 1.5 : 1)   // C6C：价格 ×1.5（界面/门槛/扣款统一读这里）
 
 	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }
@@ -7685,7 +7685,7 @@ function ADI_gCost() {
 	v = v.add(gScale.times(gCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
+	v = v.times(ADI_c(6) ? 1.5 : 1)   // C6C：价格 ×1.5
 
 	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }
@@ -7823,7 +7823,7 @@ function ADI_tbCost() {
 	v = v.add(tbScale.times(tbCostPcs.div(ADI_costScaleDiv())).pow(2))
 
 	// —— 第二步：乘除 ——
-	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
+	v = v.times(ADI_c(6) ? 1.5 : 1)   // C6C：价格 ×1.5
 
 	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }
@@ -10813,7 +10813,7 @@ function ADI_ui_text_ch() {
 			"C4B：自动 A4D；初始的AD MultpP变为3（由与序号相关改为3）",
 			"C5C：AD costPcs ×1.4",
 			"C5B：自动 A5D；AD Basecost ×0.8",
-			"C6C：A7D/A8D Mult → 0；DB/TB/G 改吃 A6D 且价格 ×2",
+			"C6C：A7D/A8D Mult → 0；DB/TB/G 改吃 A6D 且价格 ×1.5",
 			"C6B：自动 A6D；DB/TB/G Basecost ×0.95",
 			"C7C：奇数维 amt ^0.75、effpcs ×0.75",
 			"C7B：自动 A7D；AD Mult × (Π(n=0..8) log10(100+AnD数量))^0.25",
