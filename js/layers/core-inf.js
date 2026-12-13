@@ -136,7 +136,7 @@ function ADI_idMult(i) {
 	v = v.times(ADI_pu11IdMult(i))
 	v = v.times(ADI_cu32IdMult())
 	v = v.times(ADI_euEffect(11))
-	if (ADI_autoOwned(101) && ADI_autoActive(100 + i)) v = v.times(ADI_tsMult().log10())
+	if (ADI_autoOwned(101) && ADI_autoActive(100 + i)) v = v.times(ADI_tsMult().log10().pow(1.5))   // IC1B：×(lg TsMult)^1.5
 	if (ADI_ec(5)) v = v.pow(0.1)
 	return ADI_ec11DimOut("inf", 20 + i, v)
 }

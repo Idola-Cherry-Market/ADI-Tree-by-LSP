@@ -41,10 +41,11 @@ function ADI_inAnyChallenge() {
 	for (let n = 1; n <= 5; n++) if (ADI_cc(n)) return true
 	return false
 }
-// 目标：1e(308×n²) 反物质；IC2 特例 1e2000、IC5 特例 1e7250；IC7/IC8 目标随内容/奖励一起对调
+// 目标：1e(308×n²) 反物质；IC2 特例 1e2000、IC3 特例 1e3200、IC5 特例 1e7500；IC7/IC8 目标随内容/奖励一起对调
 function ADI_icGoal(n) {
 	if (n === 2) return new Decimal(10).pow(2000)   // IC2C：目标改为 e2000 AM
-	if (n === 5) return new Decimal(10).pow(7250)   // IC5：目标改为 e7250 AM
+	if (n === 3) return new Decimal(10).pow(3200)   // IC3：目标改为 e3200 AM
+	if (n === 5) return new Decimal(10).pow(7500)   // IC5：目标改为 e7500 AM
 	if (n === 7) n = 8
 	else if (n === 8) n = 7
 	return new Decimal(10).pow(308 * n * n)
@@ -384,7 +385,7 @@ function ADI_chRewardNow(kind, n) {
 		if (n === 13) return ADI_chDone(13) ? "已激活" : un
 	}
 	if (kind === "ic") {
-		if (n === 1) return "×" + f(ADI_tsMult().log10().max(1))
+		if (n === 1) return "×" + f(ADI_tsMult().log10().max(1).pow(1.5))
 		if (n === 2) return "×" + f(ADI_dimAmt(1).pow(0.02))
 		if (n === 3) return "+" + f(ADI_icDone(3) ? 0.005 : 0)
 		if (n === 4) return "^" + f(ADI_icDone(4) ? 1.05 : 1)

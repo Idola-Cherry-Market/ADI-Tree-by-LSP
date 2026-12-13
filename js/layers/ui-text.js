@@ -479,7 +479,7 @@ function ADI_ui_text_ic() {
 			"ICnC = 进行中限制；ICnB = 完成奖励（自动 I n D + 倍率）",
 			"",
 			"IC1C：同时进行 C1/C2/C3/C4/C5/C9/C11/C12",
-			"IC1B：自动 I1D；IDmult × log10 (TsMult)",
+			"IC1B：自动 I1D；IDmult × (log10 TsMult)^1.5",
 			"IC2C：无法主动，只能自动献祭（间隔 0.2×DS次数 秒）",
 			"\t    DS倍率 ×A1D^0.1、DB/TB/G effpcs ×0.2",
 			"IC2B：自动 I2D 和 DS；DS倍率 ×A1D^0.02；DS 不重置任何东西",

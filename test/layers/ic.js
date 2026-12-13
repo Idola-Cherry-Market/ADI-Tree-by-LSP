@@ -6,10 +6,10 @@
 
 // ===== part 1 =====
   // 无限挑战 IC1–IC8（YG 给定数值）
-  var icGoalWant = [new Decimal("1e308"), new Decimal("1e2000"), new Decimal("1e7250"), new Decimal("1e19712"), new Decimal("1e15092")];
-  var icGoalGot = [sandbox.ADI_icGoal(1), sandbox.ADI_icGoal(2), sandbox.ADI_icGoal(5), sandbox.ADI_icGoal(7), sandbox.ADI_icGoal(8)];
+  var icGoalWant = [new Decimal("1e308"), new Decimal("1e2000"), new Decimal("1e3200"), new Decimal("1e7500"), new Decimal("1e19712"), new Decimal("1e15092")];
+  var icGoalGot = [sandbox.ADI_icGoal(1), sandbox.ADI_icGoal(2), sandbox.ADI_icGoal(3), sandbox.ADI_icGoal(5), sandbox.ADI_icGoal(7), sandbox.ADI_icGoal(8)];
   for (let k = 0; k < icGoalWant.length; k++) {
-    if (!icGoalGot[k].sub(icGoalWant[k]).abs().div(icGoalWant[k]).lt(1e-9)) fails.push("IC 目标应为 1e(308n²)（IC2 特例 1e2000、IC5 特例 1e7250、IC7/IC8 对调）（第 " + k + " 项实为 " + icGoalGot[k].toString() + "）");
+    if (!icGoalGot[k].sub(icGoalWant[k]).abs().div(icGoalWant[k]).lt(1e-9)) fails.push("IC 目标应为 1e(308n²)（IC2 特例 1e2000、IC3 特例 1e3200、IC5 特例 1e7500、IC7/IC8 对调）（第 " + k + " 项实为 " + icGoalGot[k].toString() + "）");
   }
   p.ic.challenges = {};
   p.ic.activeChallenge = null;
@@ -28,7 +28,7 @@
   // IC1B：条件 = IC1 已完成 且 该 ID 自动化开启（IC1 完成状态用 auto 层 i1 解锁标记，跨 NG 保留）
   var savedOwned = Object.assign({}, p.auto.owned);
   var savedEnabled = Object.assign({}, p.auto.enabled);
-  var ic1Expect = sandbox.ADI_tsMult().log10().toNumber();
+  var ic1Expect = Math.pow(sandbox.ADI_tsMult().log10().toNumber(), 1.5);
   // IC1 未完成（i1 未解锁）：即使自动化开着也不生效
   p.auto.owned = {}; p.auto.enabled = {};
   for (let i = 1; i <= 8; i++) { p.auto.owned["i" + i] = 1; p.auto.enabled["i" + i] = 1; }
@@ -41,7 +41,7 @@
     p.auto.enabled["i" + i] = 0;
     const off = sandbox.ADI_idMult(i).toNumber();
     p.auto.enabled["i" + i] = 1;
-    if (Math.abs(on / off - ic1Expect) > 1e-6) fails.push("IC1B：ID" + i + " 开启自动化后倍率应 ×log10(Tickspeed 效果)");
+    if (Math.abs(on / off - ic1Expect) > 1e-6) fails.push("IC1B：ID" + i + " 开启自动化后倍率应 ×(lg Tickspeed 效果)^1.5");
   }
   p.auto.owned = savedOwned; p.auto.enabled = savedEnabled;
 
