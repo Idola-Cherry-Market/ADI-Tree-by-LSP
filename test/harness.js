@@ -318,16 +318,16 @@ if (gameLayers.length === 0) {
   for (const s of [
     "× 1.2^(5个CBuyable的effPcs和) [CU1.2] × EU1.1",
     "EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308",
-    "CD效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率 × EU1.1倍率",
-    "　× IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1",
+    "CD效果 = (MultpP + CPB1.1加值)^effPcs × CPB4.1倍率 × EU1.1倍率",
+    "　× IPB1.3 × IPB1.4 × CPB5.1 × EU1.1",
     "IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
     "RepU1 间隔：cost = 10^(60 + 12×pcs + 3*(pcs÷7)^2)",
     "RepU2 能力：cost = 10^(60 + 6×pcs + 0.2×(pcs÷7)^1.5)",
     "ET←AM：1e((16000+8000×costPcs/7)×costPcs)；ET←IP：1e((60+20×costPcs/7)×costPcs)",
     "ET←CP：1e((25+8×costPcs/7)×costPcs)；ET←EP：3^(2×(costPcs/7)^1.5)",
     "永恒里程碑：1 次→连续挑战保留级别提升到 E；2 次→挑战保留级别提升到 E；4 次→无限挑战保留级别提升到 E",
-    "　7 次→连续升级保留级别提升到 E + 自动购买 CD / CtnB；15 次→无限升级保留级别提升到 E",
-    "永恒里程碑4（永恒次数 7）：自动购买 CD1–CD4 / CtnB1.1–5.1",
+    "　7 次→连续升级保留级别提升到 E + 自动购买 CD / CPB；15 次→无限升级保留级别提升到 E",
+    "永恒里程碑4（永恒次数 7）：自动购买 CD1–CD4 / CPB1.1–5.1",
     "买满：任意 Buyable 按住 Shift + 点击可一键买满；M 键/按钮买满全部维度+Tkspd",
     "　免费状态（AM/IP 门槛）下买满走二分跳级，不扣费但仍需买得起"
   ]) {
@@ -381,7 +381,7 @@ if (gameLayers.length === 0) {
   if (row4Src.indexOf("EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308") < 0) {
     bad.push("E 页 EP gain 文本应含 EU1.2 × EB1.1");
   }
-  // 描述/按钮文本须与代码公式同步：EU1.2 与 CtnB2.1/3.1 曾因改公式漏改文本
+  // 描述/按钮文本须与代码公式同步：EU1.2 与 CPB2.1/3.1 曾因改公式漏改文本
   {
     const eSrc = read("js/layers/core-eternity.js"), ctnSrc = read("js/layers/core-ctn.js");
     if (eSrc.indexOf('desc: "EP gain ×(1+0.5×永恒次数)^3"') < 0 ||
@@ -389,7 +389,7 @@ if (gameLayers.length === 0) {
       bad.push("EU1.2 描述/公式应为 (1+0.5×永恒次数)^3");
     if (ctnSrc.indexOf('2: "ADMult ×(log10(20+AM)^0.5 ×lg(20+Continum))^effPcs"') < 0 ||
         ctnSrc.indexOf('3: "TsMultpP +0.008×effPcs×(log(Square))^0.5"') < 0)
-      bad.push("CtnB2.1/3.1 按钮描述应与当前公式一致");
+      bad.push("CPB2.1/3.1 按钮描述应与当前公式一致");
   }
   // 挑战卡：概括文案（不含具体公式）+ 当前奖励效果（rewardDisplay）；公式只在说明页
   {

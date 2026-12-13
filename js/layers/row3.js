@@ -47,12 +47,12 @@ addLayer("ctn", {
 	milestones: {
 		11: {
 			requirementDescription: "拥有 100 CP",
-			effectDescription: "Ctn 保留级别提高到 TB（Ctn / DB / TB 重置不清连续层）",
+			effectDescription: "Ctn 保留级别提高到 TB",
 			done() { return ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_1) },
 		},
 		12: {
 			requirementDescription: "拥有 1e10 CP",
-			effectDescription: "Ctn 保留级别提高到 G（Ctn / DB / TB / G 重置都不清连续层）",
+			effectDescription: "Ctn 保留级别提高到 G",
 			done() { return ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_2) },
 		},
 	},

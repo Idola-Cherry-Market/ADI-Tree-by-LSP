@@ -569,7 +569,7 @@ function ADI_iu33Effect() {
 	return ADI_infTimesGain().times(new Decimal(0.1))
 }
 
-// —— IP gain（无限重置可得 IP = 10^(log10(AM)÷(300+coef×NG²)) × IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1 × ER）——
+// —— IP gain（无限重置可得 IP = 10^(log10(AM)÷(300+coef×NG²)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER）——
 const ADI_INF_IPGainBase = new Decimal(300)
 const ADI_INF_IPGainNGCoef = new Decimal(20)
 

@@ -6,7 +6,7 @@
  *   core-pu.js           [09] PU 永久升级
  *   core-ng.js           [11] NG / 里程碑 / Nerf / 重置与保留框架
  *   core-a.js            [03][04][06][07][08][10] 反物质层 / DS / DB / G / TB / 保底
- *   core-ctn.js          [18][19] 连续层 / CP gain / CD / CtnB / CU
+ *   core-ctn.js          [18][19] 连续层 / CP gain / CD / CPB / CU
  *   core-auto.js         [05] QoL（Quality of Life，原自动化；层 id 仍 auto）
  *   core-inf.js          [12][13][15][16] 无限 / IP / ID / IPB / IU
  *   core-rep.js          [14] 复制品
@@ -67,7 +67,7 @@ const ADI_SEL = {
 	                     (L === "e" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24))) ||
 	                     (L === "ctn" && id >= 11 && id <= 14),
 	repUpg:   (L) => L === "rep",
-	cdCtnb:   (L, id) => L === "ctn" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 25)),   // CD1–CD4 + CtnB1–CtnB5（ER1.33）
+	cdCtnb:   (L, id) => L === "ctn" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 25)),   // CD1–CD4 + CPB1–CPB5（ER1.33）
 }
 
 // ===================== 有效购买数（effPcs）规则 =====================
@@ -89,7 +89,7 @@ const ADI_EFF_ADDS = [
 	{ name: "iu32.dbTbG", who: "aDbTbG", op: "add", fn: () => ADI_iu32Effect() },
 	// PU2.1：星系的 effPcs + log10(Rep)^0.5/10
 	{ name: "pu31.galaxy", who: "aG", op: "add", fn: () => ADI_pu31GalaxyPcsAdd() },
-	// ER3.3（DB→Ctn）：CD 与 CtnB 的 effPcs + DB effPcs×0.06（YG 2026-12-08；原 DBMult^0.08 已移除）
+	// ER3.3（DB→Ctn）：CD 与 CPB 的 effPcs + DB effPcs×0.06（YG 2026-12-08；原 DBMult^0.08 已移除）
 	{ name: "er1.33.cdCtnb", who: "cdCtnb", op: "add", when: () => ADI_erHas(1, 33), fn: () => new Decimal(0.12).times(ADI_effPcs("a", 32).pow(0.5)) },
 	// PU2.2：按 AM 反推 ID1–ID3 / TD1–TD3 的额外 effPcs
 	{ name: "pu32.id", who: "infId123", op: "add", fn: (c) => ADI_pu32IdExtraPcs(c.dim) },

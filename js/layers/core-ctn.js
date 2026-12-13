@@ -132,11 +132,11 @@ function ADI_cdEffPcs(i) {
 	return ADI_effPcs("ctn", ADI_cdBuyableId(i))
 }
 
-// CD 效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率 × EU1.1倍率
+// CD 效果 = (MultpP + CPB1.1加值)^effPcs × CPB4.1倍率 × EU1.1倍率
 function ADI_cdMult(i) {
 	// —— 第二步：乘除 ——
-	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd()).times(ADI_erHas(1, 13) ? 5 : 1)   // CtnB1.1：MultpP + 0.25×effPcs；ER1.3：底数 MultpP ×14（在 ^effPcs 之前）
-	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11))   // CtnB4.1 + EU1.1
+	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd()).times(ADI_erHas(1, 13) ? 5 : 1)   // CPB1.1：MultpP + 0.25×effPcs；ER1.3：底数 MultpP ×14（在 ^effPcs 之前）
+	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11))   // CPB4.1 + EU1.1
 	if (ADI_erHas(1, 23)) m = ADI_ec2FlipMul(m, ADI_ec2FlipPow(ADI_dsMult().add("1e100").log10(), new Decimal(8)))   // ER2.3（DS→Ctn）；EC2C 乘→除、^x→^(1/x)
 	if (ADI_erHas(1, 53)) m = m.times(ADI_tsUpgEffect().pow(new Decimal(0.21).times(ADI_gPcs())))   // ER5.3（G→Ctn）：G 有效数量个 Tickspeed
 	m = m.times(ADI_ec3Reward())   // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
@@ -192,7 +192,7 @@ function ADI_buyMaxCd(i, refresh) {
 	)
 }
 
-function ADI_buyMaxCtnB(i, refresh) {
+function ADI_buyMaxCPB(i, refresh) {
 	const id = ADI_cBuyId(i)
 	return ADI_bulkBuy(
 		"ctn", id, ADI_pcs("ctn", id), ADI_cGroupBal(i), (n) => ADI_cbCost(i, n),
@@ -221,7 +221,7 @@ function ADI_cuHas(i, j) { return hasUpgrade("ctn", ADI_cuId(i, j)) }
 function ADI_cbEffPcs(i) { return ADI_effPcs("ctn", ADI_cBuyId(i)) }
 function ADI_cbCostPcs(i) { return ADI_costPcs("ctn", ADI_cBuyId(i)) }
 // CU1.2 口径的有效购买数总和 = 5 个 CBuyable effPcs + 4 个 CD effPcs
-// 仅 5 个 CtnB 的有效购买数之和（3.4 的「CtnB 总有效购买数」，不含 CD）
+// 仅 5 个 CPB 的有效购买数之和（3.4 的「CPB 总有效购买数」，不含 CD）
 function ADI_cbOnlySum() {
 	let sum = new Decimal(0)
 	for (let i = 1; i <= 5; i++) sum = sum.add(ADI_cbEffPcs(i))
@@ -266,28 +266,28 @@ function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.65) : new Deci
 function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new Decimal(0) }
 
 // 5 个 CBuyable 的效果量（乘除段接入各既有公式）
-// CtnB1.1：所有 CD 的 MultpP + 0.25×effPcs^0.5
+// CPB1.1：所有 CD 的 MultpP + 0.25×effPcs^0.5
 function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1).pow(0.5)) }
-// CtnB2.1：ADMult ×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs
+// CPB2.1：ADMult ×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs
 // AM 因子按字面用普通 log10；Continum 仍走 ADI_cLog10（受 ER2.3 ×1.5）。
 function ADI_cb21AdMult() {
 	const am = (player && player.points) ? new Decimal(player.points) : new Decimal(0)
 	const base = am.add(20).log10().pow(0.5).times(ADI_cLog10(ADI_cResBonus(1).add(20)))
 	return base.pow(ADI_cbEffPcs(2))
 }
-// CtnB3.1：Tickspeed MultpP + 0.008×effPcs×(log(Square))^0.5
+// CPB3.1：Tickspeed MultpP + 0.008×effPcs×(log(Square))^0.5
 // log = ADI_cLog10（log10，受 ER2.3 ×1.5）；Square = CD2 资源 res3，≤1 时按 log(1)=0 → 因子 0，避免负数/负无穷。
 function ADI_cb31TsMultpPAdd() {
 	const square = ADI_cResBonus(2).max(1)
 	return new Decimal(0.008).times(ADI_cbEffPcs(3)).times(ADI_cLog10(square).pow(0.5))
 }
-// CtnB4.1：所有 CD 产物的 lg(100+res) 再连乘 lg(100+CP)，整体 ^(0.5×effPcs)
+// CPB4.1：所有 CD 产物的 lg(100+res) 再连乘 lg(100+CP)，整体 ^(0.5×effPcs)
 function ADI_cb41CdMult() {
 	let prod = ADI_cLog10(ADI_cResBonus(0).add(100))
 	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cLog10(ADI_cResBonus(i).add(100)))
 	return prod.pow(ADI_cbEffPcs(4).times(0.5))
 }
-// CtnB5.1：IP gain ×circle^(0.25×effPcs^0.5)（circle = CD4）
+// CPB5.1：IP gain ×circle^(0.25×effPcs^0.5)（circle = CD4）
 function ADI_cb51IpGainMult() { return ADI_cResBonus(4).pow(ADI_cbEffPcs(5).pow(0.5).times(0.25)) }
 
 // 5 个 CBuyable 的价格（一律用 costPcs = 价格购买数）
@@ -312,7 +312,7 @@ const ADI_CB_SHORT_DESC = {
 	5: "IP gain ×circle^(0.25×等级^0.5)",
 }
 
-// YG 2026-12-02：Ctn 升级 / buyable 显示当前效果。下表返回各 CtnB 效果量的当前值（与接入公式同源）。
+// YG 2026-12-02：Ctn 升级 / buyable 显示当前效果。下表返回各 CPB 效果量的当前值（与接入公式同源）。
 function ADI_cbEffectNow(i) {
 	switch (i) {
 		case 1: return "+" + format(ADI_cb11MultpPAdd()) + " MultpP"
@@ -334,7 +334,7 @@ function ADI_cGroupSpend(i, cost) {
 // CBuyable 定义（buyable id = 20+i）
 function ADI_cBuyable(i) {
 	return {
-		title: "CtnB" + i + ".1",
+		title: "CPB" + i + ".1",
 		tooltip: function () { return "消耗 " + ADI_cGroupResource(i) + "；价格随购买数增长" },
 		cost: function () { return ADI_cbCost(i) },
 		canAfford: function () { return ADI_cGroupBal(i).gte(ADI_cbCost(i)) },
@@ -345,7 +345,7 @@ function ADI_cBuyable(i) {
 			setBuyableAmount("ctn", ADI_cBuyId(i), ADI_pcs("ctn", ADI_cBuyId(i)).add(1))
 			updateBuyableTemp("ctn")
 		},
-		buyMax: function () { ADI_buyMaxCtnB(i) },
+		buyMax: function () { ADI_buyMaxCPB(i) },
 		style: { width: "150px", fontSize: "12px", margin: "0 10px" },
 		display: function () {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cBuyId(i))) +

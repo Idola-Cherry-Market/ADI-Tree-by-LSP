@@ -133,7 +133,7 @@ const ADI_ER_NODES = {
 		25: { base: 20, desc: "TD MultpP*(2*log10(log10(1e100+DSMult)))" },
 		// 第3行（DB 行）
 		32: { base: 7,  desc: "DBMult 以^2的效果对 Tickspeed 生效" },
-		33: { base: 12, desc: "CD和CtnB effpcs +0.12*DB effpcs^0.5" },
+		33: { base: 12, desc: "CD和CPB effpcs +0.12*DB effpcs^0.5" },
 		34: { base: 18, desc: "IPgain ×18^DB" },
 		35: { base: 24, desc: "DB有效数量^0.5对应的倍率对TD生效" },
 		// 第4行（TB 行）
@@ -177,7 +177,7 @@ const ADI_ER_NODES = {
 		53: { base: 25, desc: "DB 有效购买数 +lg(1e16+EP)^0.75" },
 		// 第4列（TB）第2~5行
 		24: { base: 16, desc: "TB Startcost − 1.6*Tickspeed effPcs^0.75" },
-		34: { base: 18, desc: "TB 第二效果系数 +CtnB总有效购买数^0.5" },
+		34: { base: 18, desc: "TB 第二效果系数 +CPB总有效购买数^0.5" },
 		44: { base: 20, desc: "IU1.3/2.1/3.2 对 TB 再生效一次" },
 		54: { base: 33, desc: "TB effPcs +lg(1e10+EP)" },
 		// 第5列（E）第2~5行

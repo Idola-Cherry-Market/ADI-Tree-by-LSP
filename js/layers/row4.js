@@ -34,22 +34,22 @@ addLayer("e", {
 	milestones: {
 		11: {
 			requirementDescription: "永恒次数达到 1",
-			effectDescription: "连续挑战的保留级别提升到 E（永恒重置不清 CC 挑战）",
+			effectDescription: "连续挑战的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(1) },
 		},
 		12: {
 			requirementDescription: "永恒次数达到 2",
-			effectDescription: "挑战的保留级别提升到 E（永恒重置不清 C 挑战）",
+			effectDescription: "挑战的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(2) },
 		},
 		13: {
 			requirementDescription: "永恒次数达到 4",
-			effectDescription: "无限挑战的保留级别提升到 E（永恒重置不清 IC 挑战）",
+			effectDescription: "无限挑战的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(4) },
 		},
 		14: {
 			requirementDescription: "永恒次数达到 7",
-			effectDescription: "连续升级的保留级别提升到 E；自动购买 CD 和 CtnB",
+			effectDescription: "连续升级的保留级别提升到 E；自动购买 CD 和 CPB",
 			done() { return ADI_eternityTimes().gte(7) },
 		},
 		15: {
@@ -59,12 +59,12 @@ addLayer("e", {
 		},
 		16: {
 			requirementDescription: "永恒次数达到 25",
-			effectDescription: "连续次数的保留级别提升到 E（永恒重置不清连续次数）",
+			effectDescription: "连续次数的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(25) },
 		},
 		17: {
 			requirementDescription: "永恒次数达到 50",
-			effectDescription: "无限次数的保留级别提升到 E（永恒重置不清无限次数）",
+			effectDescription: "无限次数的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(50) },
 		},
 	},

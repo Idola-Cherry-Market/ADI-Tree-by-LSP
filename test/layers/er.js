@@ -396,7 +396,7 @@
         const coefB = sandbox.ADI_tbEff1Coef();
         const eff1B = sandbox.ADI_tbEff1();
         const cbSum = sandbox.ADI_cbOnlySum();
-        if (!withER2(34, sandbox.ADI_tbEff2).gt(sandbox.ADI_tbEff2())) fails.push("ER3.4 应提高 TB 第二效果系数（+CtnB总和^0.5）");
+        if (!withER2(34, sandbox.ADI_tbEff2).gt(sandbox.ADI_tbEff2())) fails.push("ER3.4 应提高 TB 第二效果系数（+CPB总和^0.5）");
         const iu21 = sandbox.ADI_iu21Effect(), iu32 = sandbox.ADI_iu32Effect();
         const tbeffB = sandbox.ADI_effPcs("a", 34);
         if (!withER2(44, function () { return sandbox.ADI_effPcs("a", 34) }).sub(tbeffB).sub(iu21.add(iu32).times(2)).abs().lt(1e-9)) fails.push("ER4.4 应让 IU2.1/IU3.2 对 TB 再生效两次");

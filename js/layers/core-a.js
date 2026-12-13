@@ -309,7 +309,7 @@ function ADI_dimMult(i) {
 	if (!ADI_AD_DIMS[i - 1]) return new Decimal(1)       // 越界与旧行为一致
 	let v = ADI_dimMultBase(i)
 	v = v.pow(ADI_nerf23Exp())
-	v = v.times(ADI_cb21AdMult())   // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
+	v = v.times(ADI_cb21AdMult())   // CPB2.1：ADMult ×(lg(20+Continum))^effPcs
 	v = ADI_ec11DimOut("a", ADI_dimBuyableId(i), v)   // EC11C 削弱 + EC11B 峰值奖励
 	v = v.times(ADI_dltU11Mult())   // DltU1.1：×dt^600（Dlt 内 dt^4000）
 	return v.pow(ADI_dltU21Exp())   // DltU2.1：Dlt 内 AD ^1.1
@@ -720,7 +720,7 @@ function ADI_geffect2() {
 // Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2
 function ADI_tsUpgEffect() {
 	// —— 第一步：加减 ——
-	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_cb31TsMultpPAdd()))   // C9B：+0.01；CtnB3.1：+0.003×effPcs；PU1.2 已移到 Geffect2 底数
+	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_cb31TsMultpPAdd()))   // C9B：+0.01；CPB3.1：+0.003×effPcs；PU1.2 已移到 Geffect2 底数
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_geffect2())
@@ -845,7 +845,7 @@ function ADI_tbEff2() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	let coef = ADI_tbEff2Coef().sub(ADI_c(12) ? 6 : 0).add(ADI_cu22TBCoefAdd())   // C12C：−6；CU2.2：+3；ER2.4：+1
-	if (ADI_erHas(2, 34)) coef = coef.add(ADI_cbOnlySum().pow(0.5))   // ER3.4（Ctn→TB）：第二效果系数 +CtnB 总有效购买数^0.5
+	if (ADI_erHas(2, 34)) coef = coef.add(ADI_cbOnlySum().pow(0.5))   // ER3.4（Ctn→TB）：第二效果系数 +CPB 总有效购买数^0.5
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(tb.pow(ADI_TB_Eff2Exp.add(ADI_ccDone(3) ? 0.05 : 0))))

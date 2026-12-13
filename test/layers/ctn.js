@@ -190,14 +190,14 @@
   var cUpgIds = Object.keys(cUpgrades).map(Number).sort((a, b) => a - b);
   if (cBuyIds.length !== 5) fails.push("CBuyable 应有 5 个，实为 " + cBuyIds.length);
   if (cUpgIds.length !== 10) fails.push("CU 应有 10 个，实为 " + cUpgIds.length);
-  // 价格公式：pcs=0 时各 CtnB 首价均为 1（底数^0 = 1）
+  // 价格公式：pcs=0 时各 CPB 首价均为 1（底数^0 = 1）
   for (let i = 1; i <= 5; i++) {
     const b = cBuyables[cBuyIds[i - 1]];
-    if (b.title !== "CtnB" + i + ".1") fails.push("CtnB" + i + ".1 标题不符");
-    if (!sandbox.ADI_cbCost(i).eq(1)) fails.push("CtnB" + i + ".1 首价应为 1，实为 " + sandbox.ADI_cbCost(i).toString());
+    if (b.title !== "CPB" + i + ".1") fails.push("CPB" + i + ".1 标题不符");
+    if (!sandbox.ADI_cbCost(i).eq(1)) fails.push("CPB" + i + ".1 首价应为 1，实为 " + sandbox.ADI_cbCost(i).toString());
     // canAfford 读当前资源余额：临时给 1 验证够钱时可买
     if (i === 1) p.ctn.points = new Decimal(1); else p.ctn["res" + (i - 1)] = new Decimal(1);
-    if (!b.canAfford()) fails.push("CtnB" + i + ".1 余额 1 时首价应买得起");
+    if (!b.canAfford()) fails.push("CPB" + i + ".1 余额 1 时首价应买得起");
     if (i === 1) p.ctn.points = new Decimal(0); else p.ctn["res" + (i - 1)] = new Decimal(0);
     for (let j = 1; j <= 2; j++) {
       const u = cUpgrades[cUpgIds[2 * (i - 1) + j - 1]];
@@ -214,7 +214,7 @@
   }
   for (let i = 1; i <= 5; i++) {
     const txt = sandbox.layers.ctn.buyables[sandbox.ADI_cBuyId(i)].display();
-    if (txt.indexOf("当前：") < 0) fails.push("CtnB" + i + ".1 按钮应显示当前效果");
+    if (txt.indexOf("当前：") < 0) fails.push("CPB" + i + ".1 按钮应显示当前效果");
   }
   for (const uId of cUpgIds) {
     const u = sandbox.layers.ctn.upgrades[uId];
@@ -245,7 +245,7 @@
   if (!layers.ctn.upgrades[13].cost.eq(100) || !layers.ctn.upgrades[19].cost.eq(314)) {
     fails.push("CU2.1/CU5.1 价格应为 100/314");
   }
-  // CtnB 价格增长：pcs=1 时各价格
+  // CPB 价格增长：pcs=1 时各价格
   p.ctn.buyables[21] = new Decimal(1); p.ctn.buyables[22] = new Decimal(1);
   p.ctn.buyables[23] = new Decimal(1); p.ctn.buyables[24] = new Decimal(1); p.ctn.buyables[25] = new Decimal(1);
   var csd = sandbox.ADI_costScaleDiv();
@@ -256,10 +256,10 @@
     new Decimal(625).times(new Decimal(128).pow(new Decimal(1).div(csd).pow(2)))];
   for (let i = 1; i <= 5; i++) {
     if (!sandbox.ADI_cbCost(i).sub(cbWant[i - 1]).abs().div(cbWant[i - 1]).lt(1e-9)) {
-      fails.push("CtnB" + i + ".1 二级价格不符：期望 " + cbWant[i - 1].toString() + " 实为 " + sandbox.ADI_cbCost(i).toString());
+      fails.push("CPB" + i + ".1 二级价格不符：期望 " + cbWant[i - 1].toString() + " 实为 " + sandbox.ADI_cbCost(i).toString());
     }
   }
-  // 剩余效果函数：CtnB1.1/2.1/3.1/4.1/5.1 与 CU1.2/2.1/3.2/4.2/5.2（给资源后应为非中性）
+  // 剩余效果函数：CPB1.1/2.1/3.1/4.1/5.1 与 CU1.2/2.1/3.2/4.2/5.2（给资源后应为非中性）
   p.ctn["res1"] = new Decimal(100); p.ctn["res2"] = new Decimal(10); p.ctn["res3"] = new Decimal(1000); p.ctn["res4"] = new Decimal(5);
   p.ctn.buyables[21] = new Decimal(2); p.ctn.buyables[22] = new Decimal(2);
   p.ctn.buyables[23] = new Decimal(2); p.ctn.buyables[24] = new Decimal(2); p.ctn.buyables[25] = new Decimal(2);
@@ -268,32 +268,32 @@
   p.a.buyables[31] = new Decimal(3);   // Tkspd：供 CU3.2
   {
     const cb11Want = new Decimal(0.25).times(sandbox.ADI_cbEffPcs(1).pow(0.5));
-    if (!sandbox.ADI_cb11MultpPAdd().sub(cb11Want).abs().div(cb11Want).lt(1e-9)) fails.push("CtnB1.1 应为 0.25×effPcs^0.5");
+    if (!sandbox.ADI_cb11MultpPAdd().sub(cb11Want).abs().div(cb11Want).lt(1e-9)) fails.push("CPB1.1 应为 0.25×effPcs^0.5");
   }
   {
     const amFactor = new Decimal(p.points).add(20).log10().pow(0.5);
     const cb21Want = amFactor.times(sandbox.ADI_cLog10(sandbox.ADI_cResBonus(1).add(20))).pow(sandbox.ADI_cbEffPcs(2));
     if (!sandbox.ADI_cb21AdMult().sub(cb21Want).abs().div(cb21Want.max(1)).lt(1e-9))
-      fails.push("CtnB2.1 应为 (log10(20+AM)^0.5 × lg(20+Continum))^effPcs");
+      fails.push("CPB2.1 应为 (log10(20+AM)^0.5 × lg(20+Continum))^effPcs");
   }
   {
     const want31 = new Decimal(0.008).times(sandbox.ADI_cbEffPcs(3)).times(sandbox.ADI_cLog10(sandbox.ADI_cdRes(2)).pow(0.5));
     if (!sandbox.ADI_cb31TsMultpPAdd().sub(want31).abs().div(want31.max(1)).lt(1e-9))
-      fails.push("CtnB3.1 效果应为 0.008×effPcs×(log(Square))^0.5");
+      fails.push("CPB3.1 效果应为 0.008×effPcs×(log(Square))^0.5");
     const res2Snap = p.ctn.res2;   // Square = CD2 资源 = res2
     p.ctn.res2 = new Decimal(0);
-    if (!sandbox.ADI_cb31TsMultpPAdd().eq(0)) fails.push("CtnB3.1：Square≤1 时 log 因子应为 0");
+    if (!sandbox.ADI_cb31TsMultpPAdd().eq(0)) fails.push("CPB3.1：Square≤1 时 log 因子应为 0");
     p.ctn.res2 = res2Snap;
   }
   {
     let prod = sandbox.ADI_ctnPoints().add(100).log10();
     for (let i = 1; i <= 4; i++) prod = prod.times(sandbox.ADI_cdRes(i).add(100).log10());
     const want41 = prod.pow(sandbox.ADI_cbEffPcs(4).times(0.5));
-    if (!sandbox.ADI_cb41CdMult().sub(want41).abs().div(want41).lt(1e-9)) fails.push("CtnB4.1 应为 [lg(100+CP)×∏lg(100+res)]^(0.5×effPcs)");
+    if (!sandbox.ADI_cb41CdMult().sub(want41).abs().div(want41).lt(1e-9)) fails.push("CPB4.1 应为 [lg(100+CP)×∏lg(100+res)]^(0.5×effPcs)");
   }
   {
     const cb51Want = sandbox.ADI_cdRes(4).pow(sandbox.ADI_cbEffPcs(5).pow(0.5).times(0.25));
-    if (!sandbox.ADI_cb51IpGainMult().sub(cb51Want).abs().div(cb51Want).lt(1e-9)) fails.push("CtnB5.1 应为 circle^(0.25×effPcs^0.5)");
+    if (!sandbox.ADI_cb51IpGainMult().sub(cb51Want).abs().div(cb51Want).lt(1e-9)) fails.push("CPB5.1 应为 circle^(0.25×effPcs^0.5)");
   }
   var cbEffSum = new Decimal(0);
   for (let i = 1; i <= 5; i++) cbEffSum = cbEffSum.add(sandbox.ADI_cbEffPcs(i));

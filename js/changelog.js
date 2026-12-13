@@ -19,7 +19,7 @@ let changelog = `<h1>更新日志</h1><br>
 	- 修复 ER1.3（表1 1.1.3）：「连续维度 MultpP ×14」由「算完 ^effPcs 后整体 ×原系数」改为「底数 MultpP ×14 再 ^effPcs」，倍率提升从固定倍数变为 ×14^effPcs（effPcs=5 时 ×53.8 万）；系数按最新指定改为 14。sim 断言同步。<br>
 	<h3>v0.3.87</h3><br>
 	- 按 Excel 布局表回填 27 个 ER 效果（公式与节点描述一起改）。数值调整：1.12 ×1.1、1.13 ×24、1.24/1.64 DS/Rep 指数、1.25 T1D^0.005、1.33/1.63 effPcs 系数、1.55 ×1.4、1.62 Rep^14、2.21 ×1.25、2.25 指数 +0.05、2.35 −2.5、2.41 ×1e5、2.56 EP^25 等。<br>
-	- 机制替换：1.31/1.41/2.15 由 Basecost 减法改为对应 Basescale×0.8（只缩小二次项）；1.45 系数改 ×(1+0.1×TB^0.5)；1.53 去掉 2×G；1.61 复制能力 ×3 后 ^3；2.33 DB 加 0.25×log(100+CP)；2.34 移到 TB 第二效果系数 +CtnB总和^0.5；2.36 改为 RepU 价格 ÷(Ctn5资源乘积)^2（移除原 Rep 数量加成）；2.44 IU1.3/2.1/3.2 对 TB 再生效两次；2.46 复制能力与复制速度同吃 ^(0.4×力量指数)；2.52 DSMult 的碎片 Ts 因子再 ^3。<br>
+	- 机制替换：1.31/1.41/2.15 由 Basecost 减法改为对应 Basescale×0.8（只缩小二次项）；1.45 系数改 ×(1+0.1×TB^0.5)；1.53 去掉 2×G；1.61 复制能力 ×3 后 ^3；2.33 DB 加 0.25×log(100+CP)；2.34 移到 TB 第二效果系数 +CPB总和^0.5；2.36 改为 RepU 价格 ÷(Ctn5资源乘积)^2（移除原 Rep 数量加成）；2.44 IU1.3/2.1/3.2 对 TB 再生效两次；2.46 复制能力与复制速度同吃 ^(0.4×力量指数)；2.52 DSMult 的碎片 Ts 因子再 ^3。<br>
 	<h3>v0.3.86</h3><br>
 	- 修复 ER2.42：DSMult 指数由「1.3×无限力量效果(powerMult)」改为「1.3×无限力量指数(powerExp)」，避免高力量档因幂指数天文爆炸而失效；节点描述同步。<br>
 	<h3>v0.3.85</h3><br>
@@ -34,7 +34,7 @@ let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.3.82</h3><br>
 	- ER1.1 价格超增长分母由 12 改为 10（所有维度/价格公式的 costPcs/12 → costPcs/10）。<br>
 	<h3>v0.3.81</h3><br>
-	- 按 Excel 布局页回填 ER 两表 41 个节点（48 字段：7 基础价 + 41 效果描述），公式与文本一起改。机制替换：ER1.1 由「T1D effPcs 加成」改为「所有价格超增长 (costPcs/7)→(costPcs/12)」；ER1.33 由「DBMult^0.08」改为「CD/CtnB effPcs +DB effPcs×0.06」；ER2.33 由「DB MultpP ×(3+连续次数)」改为「DB effPcs +连续次数^0.75」。其余为数值/指数放大。<br>
+	- 按 Excel 布局页回填 ER 两表 41 个节点（48 字段：7 基础价 + 41 效果描述），公式与文本一起改。机制替换：ER1.1 由「T1D effPcs 加成」改为「所有价格超增长 (costPcs/7)→(costPcs/12)」；ER1.33 由「DBMult^0.08」改为「CD/CPB effPcs +DB effPcs×0.06」；ER2.33 由「DB MultpP ×(3+连续次数)」改为「DB effPcs +连续次数^0.75」。其余为数值/指数放大。<br>
 	- 每张 EC 挑战卡新增「当前记录」显示（challenge 卡 rewardDisplay 追加一行）：EC1=A1D倍率、EC2=A8D数量、EC3=连续点、EC4=DB有效购买数、EC5=IP、EC6=TB有效购买数、EC7=Ts倍率、EC8=G有效购买数；EC9 只显示 A8D、EC10 分别显示 RepU1/RepU2、EC11 只显示 A1D。<br>
 	<h3>v0.3.80</h3><br>
 	- EC 完成奖励数值调整：EC1B MultpP 底数指数 0.2→0.25；EC2B DSMult 指数系数 0.003→0.01；EC4/6/8B 峰值口径由「主动购买数 pcs」改为「有效购买数 effPcs（含全部加成）」且系数 0.1→0.15；EC5B 系数 0.15→0.5；EC9B 系数 0.01→0.025。<br>
@@ -61,7 +61,7 @@ let changelog = `<h1>更新日志</h1><br>
 	- 修复 IP 免费（无限里程碑2 / adiIdFree）时 ID、IPB、RepU 价格已高于当前 IP 仍继续自动购买的问题：免费只免扣费，仍需 IP ≥ 价格（与 AD 免费口径一致）。买满二分与单次购买都加门槛；sim 加回归断言。<br>
 	<h3>v0.3.72</h3><br>
 	- EU1.2 效果改为 EP gain ×(1 + 0.5×永恒次数)^3（原 (1+永恒次数)^2）。<br>
-	- 文本自检：CtnB2.1 / CtnB3.1 按钮描述此前漏跟公式（仍写旧 AM/Continum/Square 口径），已改为与代码一致；harness 新增 EU1.2 与 CtnB2.1/3.1 描述的静态防回归断言。<br>
+	- 文本自检：CPB2.1 / CPB3.1 按钮描述此前漏跟公式（仍写旧 AM/Continum/Square 口径），已改为与代码一致；harness 新增 EU1.2 与 CPB2.1/3.1 描述的静态防回归断言。<br>
 	- 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.71</h3><br>
 	- PU1.2 效果从「Tickspeed MultpP +0.01×PU数量」改为「星系第二效果底数 +0.003×PU数量」（接进 Geffect2 底数）。<br>
@@ -81,25 +81,25 @@ let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.3.67</h3><br>
 	PU2.1 星系 effPcs 加值改为 log10(Rep)^0.5 / 16（原 /300）；复制间隔改为 1.2 × (1 + 0.02×lg(Rep)^0.5) × 3^((lg(Rep)÷600)^1.25) × 0.9^effPcs（原 0.01 / 2^(lg/600)）。公式 / 按钮提示 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.66</h3><br>
-	新增永恒里程碑4/5：永恒次数 7 → 连续升级 CU 保留级别提到 E，并解锁 QoL 自动购买 CD1–CD4 / CtnB1.1–5.1（开关 206/207）；永恒次数 15 → 无限升级 IU 保留级别提到 E。E 重置内部按保留级别保留 ctn/inf 的 upgrades，DB/TB/G/I 重置也保留 CU。说明页 / 规则文档 / sim 断言同步。<br>
+	新增永恒里程碑4/5：永恒次数 7 → 连续升级 CU 保留级别提到 E，并解锁 QoL 自动购买 CD1–CD4 / CPB1.1–5.1（开关 206/207）；永恒次数 15 → 无限升级 IU 保留级别提到 E。E 重置内部按保留级别保留 ctn/inf 的 upgrades，DB/TB/G/I 重置也保留 CU。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.65</h3><br>
 	新增三条永恒里程碑（E 主页）：永恒次数 1 → 连续挑战 CC 保留级别提升到 E；2 → 挑战 C 保留级别提升到 E；4 → 无限挑战 IC 保留级别提升到 E。经 ADI_KEEP_BOOSTS 实时判定，E 重置同级不再清对应挑战；NG 清次数后自动回退。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.64</h3><br>
-	CtnB2.1 效果改为 ADMult×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs；CtnB3.1 的 log(Square) 指数 0.25 → 0.5；ER 价格递增项改为 已购ER数×(0.25+0.01×已购ER数)（NG 修正保留）。公式 / 说明页 / 规则文档 / sim 断言同步。<br>
+	CPB2.1 效果改为 ADMult×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs；CPB3.1 的 log(Square) 指数 0.25 → 0.5；ER 价格递增项改为 已购ER数×(0.25+0.01×已购ER数)（NG 修正保留）。公式 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.63</h3><br>
 	ET 四种购买价格改为 AM 1e((16000+1000×costPcs)×costPcs)、IP 1e((60+3×costPcs)×costPcs)、CP 1e((25+costPcs)×costPcs)、EP (3+0.25×costPcs)^(costPcs^1.25)。公式 / 说明页 / 规则文档 / sim 二级价格断言同步。<br>
 	<h3>v0.3.62</h3><br>
 	EU1.1 改为 CD/ID/CP/IP ×lg(50+当前EP)^3，价格 1 EP；EU1.3 改为按当前 IP 用原 A8D 价格公式反解购买数 ×3 作为 A8D 额外 effPcs（不再用 IP 直接买 A8D），价格仍 1e14 EP。公式 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.61</h3><br>
-	CtnB3.1 效果改为 TsMultpP +0.008×effPcs×(log(Square))^0.25（Square=CD2 资源，log 走项目 log10 口径并受 ER2.3 影响；Square≤1 时因子按 0 处理）。公式 / 说明页 / 规则文档 / sim 断言同步。<br>
+	CPB3.1 效果改为 TsMultpP +0.008×effPcs×(log(Square))^0.25（Square=CD2 资源，log 走项目 log10 口径并受 ER2.3 影响；Square≤1 时因子按 0 处理）。公式 / 说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.60</h3><br>
 	所有 EC 的加成峰值改为「挑战内先达到永恒要求（IP≥1e308）后才开始记录」：ADI_ecTrackPeak() 统一门槛 ADI_ecPeakUnlocked()=ADI_canEternity()（EC1–EC11 全部生效，未达标不写入 peak*）。说明页 / 规则文档 / sim 断言同步。<br>
 	<h3>v0.3.59</h3><br>
-	CtnB4.1 价格按 YG 定为 1e4^costPcs × 64^((costPcs/1.25)^1.5)（最终口径；公式 / 说明页 / 规则文档 / sim 断言同步）。<br>
+	CPB4.1 价格按 YG 定为 1e4^costPcs × 64^((costPcs/1.25)^1.5)（最终口径；公式 / 说明页 / 规则文档 / sim 断言同步）。<br>
 	<h3>v0.3.58</h3><br>
-	CtnB4.1 价格按 YG 更正为 1e4^costPcs × 64^(costPcs^1.5)（去掉上一版误加的 /1.5；公式 / 说明页 / 规则文档 / sim 断言同步）。<br>
+	CPB4.1 价格按 YG 更正为 1e4^costPcs × 64^(costPcs^1.5)（去掉上一版误加的 /1.5；公式 / 说明页 / 规则文档 / sim 断言同步）。<br>
 	<h3>v0.3.57</h3><br>
-	CtnB4.1 价格改为 1e4^costPcs × 64^((costPcs/1.5)^1.5)（原 343^(costPcs^1.5)；公式 / 说明页 / 规则文档 / sim 二级价格断言同步）。<br>
+	CPB4.1 价格改为 1e4^costPcs × 64^((costPcs/1.5)^1.5)（原 343^(costPcs^1.5)；公式 / 说明页 / 规则文档 / sim 二级价格断言同步）。<br>
 	<h3>v0.3.56</h3><br>
 	QQ: 226885014 移到顶端反物质/每秒产量下方（走引擎原生 displayThings，反物质层主页不再重复显示）；IC8B 奖励文案改为「复制品的保留级别提升到无限(I6)」（挑战卡/说明页/规则文档同步，机制不变）。<br>
 	<h3>v0.3.55</h3><br>
@@ -109,7 +109,7 @@ let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.3.53</h3><br>
 	主界面反物质数量下方加上「QQ: 226885014」。<br>
 	<h3>v0.3.52</h3><br>
-	CtnB3.1 系数 0.003 → 0.008（Tickspeed MultpP +0.008×effPcs；公式 / 描述表 / UI / 文档 / sim 断言同步，EC2B 的 0.003 不动）。<br>
+	CPB3.1 系数 0.003 → 0.008（Tickspeed MultpP +0.008×effPcs；公式 / 描述表 / UI / 文档 / sim 断言同步，EC2B 的 0.003 不动）。<br>
 	<h3>v0.3.51</h3><br>
 	级别登记：InfPWR/IDamt 保留级别=G(5)（星系不清、无限清）；复制品数量/计时=G(5)、IC8B 后 I(6)，RepU 等级恒 I(6)；C/IC 重置+保留级别=无限、CC 重置=星系/保留=无限（固化断言）。<br>
 	<h3>v0.3.50</h3><br>
@@ -326,7 +326,7 @@ let changelog = `<h1>更新日志</h1><br>
 	Nerf2.2 扩展到 TD：T1D–T8D 的 Start/Base 与 A/ID/CD/Ts 同口径变换
 	<br>
 	<h3>v0.2.52</h3><br>
-	时间碎片加成×7；CP公式改(A8D^e)^(A8D^e)；CtnB5.1改circle^0.25；CU2.2+3/CU3.1÷9/CU3.2系数0.02/CU5.1指数+0.15；CC4B系数0.025
+	时间碎片加成×7；CP公式改(A8D^e)^(A8D^e)；CPB5.1改circle^0.25；CU2.2+3/CU3.1÷9/CU3.2系数0.02/CU5.1指数+0.15；CC4B系数0.025
 	<br>
 	<h3>v0.2.51</h3><br>
 	修复 C13B 无限次数放大：DB 峰值改在买 DB 时记录，CC2B 下不再丢失
@@ -335,7 +335,7 @@ let changelog = `<h1>更新日志</h1><br>
 	CU4.2 效果 ×0.01；TD 购买改花 EP；新增 Nerf2.4（ID MultpP÷2.5）；无限层说明列出各 ID 原 MultpP
 	<br>
 	<h3>v0.2.49</h3><br>
-	CC3B +0.15→+0.05；CU2.2–5.2 价格指数×1.5；CtnB1.1/5.1 效果与价格调整；CU1.2 底数 1.25→1.2
+	CC3B +0.15→+0.05；CU2.2–5.2 价格指数×1.5；CPB1.1/5.1 效果与价格调整；CU1.2 底数 1.25→1.2
 	<br>
 	<h3>v0.2.48</h3><br>
 	CC4C 星系有效数量变换指数 0.5→0.25
@@ -359,7 +359,7 @@ let changelog = `<h1>更新日志</h1><br>
 	补 CC2B 回归断言：DB 不重置 AM/DSMult/维度购买数与生产累积
 	<br>
 	<h3>v0.2.41</h3><br>
-	CtnB4.1 价格改 1e4^costPcs×343^(costPcs^1.5)；CtnB5.1 价格第二项指数 2→1.5
+	CPB4.1 价格改 1e4^costPcs×343^(costPcs^1.5)；CPB5.1 价格第二项指数 2→1.5
 	<br>
 	<h3>v0.2.38</h3><br>
 	C8B 改为每次献祭都生效（倍数并入 ADI_dsMultGain，canSacrifice 同口径）
@@ -383,10 +383,10 @@ let changelog = `<h1>更新日志</h1><br>
 	ER 主页加横向滚动条；TD1–TD8 填 Start/Base/Scale/MultpP；新增 EU1.1–2.3 与 EBuyable1.1–1.3
 	<br>
 	<h3>v0.2.31</h3><br>
-	CtnB3.1 改 0.003/125^(costPcs^1.25)；TD 扩至 8 个并链式生产；TR 更名 ER 严格 6×6 + 滚动条；时间定理更名永恒定理 ET；ER 主页加 4 个 ET 购买项（AM/IP/CP/EP）
+	CPB3.1 改 0.003/125^(costPcs^1.25)；TD 扩至 8 个并链式生产；TR 更名 ER 严格 6×6 + 滚动条；时间定理更名永恒定理 ET；ER 主页加 4 个 ET 购买项（AM/IP/CP/EP）
 	<br>
 	<h3>v0.2.30</h3><br>
-	连续层说明页补全 CtnB1.1–5.1 / CD1–CD4 / CU 的效果与价格
+	连续层说明页补全 CPB1.1–5.1 / CD1–CD4 / CU 的效果与价格
 	<br>
 	<h3>v0.2.29</h3><br>
 	手机端侧边栏移到右上角版本号下方
@@ -401,7 +401,7 @@ let changelog = `<h1>更新日志</h1><br>
 	CD1/2/3 Basecost 改 25/300/2560；CD4 Startcost/Basecost 改 2e5；CU4.1 价格 271；CC1C 改 ^0.6；Continuum/CC1 反解按 tick 缓存，缓解解锁后卡顿
 	<br>
 	<h3>v0.2.25</h3><br>
-	连续层主页显示连续次数；永恒次数初值改 0；CU1.1 改 ×(1+0.2×连续次数)^4；CtnB4.1/5.1 效果与价格公式互换（消耗资源不变）
+	连续层主页显示连续次数；永恒次数初值改 0；CU1.1 改 ×(1+0.2×连续次数)^4；CPB4.1/5.1 效果与价格公式互换（消耗资源不变）
 	<br>
 	<h3>v0.2.24</h3><br>
 	修复存档导出/导入：改用与 save() 一致的 UTF-8 安全 base64（中文 tab 名曾导致导出抛 InvalidCharacterError）
@@ -422,7 +422,7 @@ let changelog = `<h1>更新日志</h1><br>
 	文案：明确 dsCount 只在 IC2C 自动献祭间隔有用（无其它玩法用途）；审计 A0D 倍率缺口并登记文档
 	<br>
 	<h3>v0.2.17</h3><br>
-	重置一致性：E 重置按同级保留判定（不清 ER/EC/Dlt），CC 随 Ctn 层级连带清；ADMult 口径统一为 A0D~A8D；Ctn 的 CU / CtnB 显示当前效果、CD 显示产量
+	重置一致性：E 重置按同级保留判定（不清 ER/EC/Dlt），CC 随 Ctn 层级连带清；ADMult 口径统一为 A0D~A8D；Ctn 的 CU / CPB 显示当前效果、CD 显示产量
 	<br>
 	<h3>v0.2.16</h3><br>
 	同级保留：重置级别不再清相同保留级别的内容（Ctn 重置保留 CP/CD/资源/升级）；Ctn 右侧新增连续挑战（CC）占位层；E 右侧新增永恒研究（ER）/ 永恒挑战（EC）/ 时间膨胀（Dlt）占位层
@@ -431,7 +431,7 @@ let changelog = `<h1>更新日志</h1><br>
 	NG / PU / QoL（原自动化）/ 统计四层的重置级别与保留级别均视为 99；「自动化」显示名改为 QoL（Quality of Life），层 id 与存档字段不变
 	<br>
 	<h3>v0.2.14</h3><br>
-	三种次数保留级别对齐层级；IC6C 进入时 Rep 数量回到 1；永恒层实装（NG2 显示、永恒次数、EP gain=9^(lg(IP)/300)）；CtnB 按钮显示效果
+	三种次数保留级别对齐层级；IC6C 进入时 Rep 数量回到 1；永恒层实装（NG2 显示、永恒次数、EP gain=9^(lg(IP)/300)）；CPB 按钮显示效果
 	<br>
 	<h3>v0.2.13</h3><br>
 	Ctn 5 个 CBuyable + 10 个 CU 全部实装（价格/效果按 YG 给定）；新增连续次数；CU1.1/1.2 改在 CBuyable1.1 右侧横排
