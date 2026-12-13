@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.42）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.43）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -17,10 +17,10 @@
 ## 2. 反物质层 `a`
 
 链：A1D 产反物质；A(n)D 产 A(n−1)D（n=2…8）。
-**ADMult 口径**：一律指 A0D~A8D（9 维）倍率统称；A1D–A8D 各自 `ADMult = MultpP^effPcs × …`，A0D 走专属 `ADI_a0Mult()`（^0.25），公式不同但都叫 ADMult。
+**ADMult 口径**：一律指 A0D~A8D（9 维）倍率统称；A1D–A8D 各自 `ADMult = MultpP^effPcs × …`，A0D 走专属 `ADI_a0Mult()`（^0.3），公式不同但都叫 ADMult。
 **产量 = 数量 × ADMult × Tkspd**（A1D–A8D；A0D 自产不吃 Tkspd）；**数量 = effPcs + 上一维度本 tick 生产累积**（存 `player.a.prod1…8`）；同 tick 先算完全部增量再统一累加。
 
-**A0D（第 0 维度，PU1.1 解锁）**：数量存 `player.a.prod0`（初值 1，解锁后 ≥1）；**自产 = 数量^0.4 × 全体倍率^0.25 × diff**，不吃 Tickspeed；数量乘进 Tickspeed 倍率。倍率 = `(DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.25`；IC4B 后再整体 `^1.05`。PU0.1 全体项 = `1+0.1×8维总有效数`（需买 PU0.1）。**不吃** C3C / IC4C / 专属倍率（`MultpP^effPcs`、PU0.1 自己那项、DSMult、IC8C Rep）。
+**A0D（第 0 维度，PU1.1 解锁）**：数量存 `player.a.prod0`（初值 1，解锁后 ≥1）；**自产 = 数量^0.5 × 全体倍率^0.3 × diff**，不吃 Tickspeed；数量乘进 Tickspeed 倍率。倍率 = `(DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.3`；IC4B 后再整体 `^1.05`。PU0.1 全体项 = `1+0.1×8维总有效数`（需买 PU0.1）。**不吃** C3C / IC4C / 专属倍率（`MultpP^effPcs`、PU0.1 自己那项、DSMult、IC8C Rep）。
 
 | 维度 | MultpP | Startcost | Basecost | Basescale |
 |---|---|---|---|---|
@@ -68,7 +68,7 @@
   - Nerf1.3：**仅 NG1**——星系**价格购买数 ×1.08**（`ADI_costPcs("a",33)`，作用于 costPcs）；NG2 因 Nerf2.1 失效，不叠加。
   - Nerf2.1（NG2）：**所有 buyable** `effPcs÷(1+0.025×NG点)`、`costPcs×(1+0.025×NG点)`；实现在 `ADI_effPcs`/`ADI_costPcs` 乘除段，全层通用。
   - Nerf2.2（NG2）：**29 项**（AD A1D–A8D / ID ID1–ID8 / CD CD1–CD4 / Tickspeed / TD T1D–T8D）的 `Startcost'=(Startcost×5)^1.25`、`Basecost'=(Basecost×49)^1.1`；DB/TB/G 不受影响。**挑战因子/Nerf1.1 先进乘方**：C1B `÷10^完成数`、C5B `×0.8`、Nerf1.1 的 `(5×2^序号)^NG点`/`3^NG点` 都算在变换前的 Startcost/Basecost 里。实现 `ADI_nerf22Start()`/`ADI_nerf22Base()`：加减段用 Startcost、乘除段底数用 Basecost。
-  - Nerf2.3（NG2）：**AD/Tickspeed/A0D 最终倍率 `^(1/(1+0.04×NG点数))`**（NG2 `^1/1.08`，NG3 `^1/1.12`…）。实现 `ADI_nerf23Exp()`；AD 在 `ADI_dimMult(i)` 分发层（IC4C/IC4B 后）统一乘方、Ts 在 `ADI_tsMult()` 乘方步、A0D 在 `ADI_a0Mult()` 末尾（^0.25 / IC4B ^1.05 后）。
+  - Nerf2.3（NG2）：**AD/Tickspeed/A0D 最终倍率 `^(1/(1+0.04×NG点数))`**（NG2 `^1/1.08`，NG3 `^1/1.12`…）。实现 `ADI_nerf23Exp()`；AD 在 `ADI_dimMult(i)` 分发层（IC4C/IC4B 后）统一乘方、Ts 在 `ADI_tsMult()` 乘方步、A0D 在 `ADI_a0Mult()` 末尾（^0.3 / IC4B ^1.05 后）。
   - Nerf2.4（NG2）：**所有 ID 的 MultpP `÷2.5`**（15→6、20→8…50→20）；`ADI_nerf24IdMultpP()`，8 个 `ADI_IDnmult()` 底数统一走它。
 
 ## 3.1 连续 `ctn`（重置链 AD/Tkspd — DS — Ctn — DB — TB — G — I）
@@ -348,7 +348,7 @@
 | C4 | MultpP^0.75 | 初始 AD MultpP 固定=3 + 自动 A4D |
 | C5 | costPcs ×1.25 | Basecost ×0.8 + 自动 A5D |
 | C6 | A7D/A8D 倍率 ×0；DB/TB/G 改吃 A6D 且价格 ×1.5 | DB/TB/G Basecost ×0.95 + 自动 A6D |
-| C7 | 奇数维度数量^(0.75/效果数) ×0.5 | ×`(Π(n=0..8) log10(100+AnD数量))^0.25` + 自动 A7D；A0D 倍率照旧调用该因子（整体再 ^0.25 → 实际 ^0.0625） |
+| C7 | 奇数维度数量^(0.75/效果数) ×0.5 | ×`(Π(n=0..8) log10(100+AnD数量))^0.25` + 自动 A7D；A0D 倍率照旧调用该因子（整体再 ^0.3 → 实际 ^0.075） |
 | C8 | DB/星系失效；献祭倍率 = 本次倍率×当前倍率^0.8，且重置所有维度（A1D–A8D 购买次数+生产累积全清，Tkspd/DB/G 不动） | 献祭倍率 ×(1+献祭前 A8D 有效数量)^3 + 自动 A8D（C8B 在 `ADI_dsMultGain()` 内，**每次献祭都生效**） |
 | C9 | Ts 有效数 ×0.5（不取整） | Ts MultpP +0.01 + 自动 Ts |
 | C10 | DB 效果失效；AD 价格 ÷ DBMult | DB 保留级别提到 TB(4) + 自动 DB |

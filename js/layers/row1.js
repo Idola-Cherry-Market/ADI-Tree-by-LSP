@@ -79,7 +79,7 @@ addLayer("a", {
 		ADI_checkLatchMilestones()   // 里程碑锁存（AM/IP 免费、DB 保留 G）的唯一写入口
 		ADI_checkAutoUnlocks()       // 挑战已完成但还没登记的自动化开关补登记
 		ADI_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
-		ADI_a0Produce(diff)      // A0D 自产：数量 += 数量^0.4 × A0D倍率（PU1.1 解锁后；不吃 Tickspeed）
+		ADI_a0Produce(diff)      // A0D 自产：数量 += 数量^0.5 × A0D倍率（PU1.1 解锁后；不吃 Tickspeed）
 		ADI_produceDims(diff)
 		player.a.infTimer = (player.a.infTimer || 0) + diff   // 本次无限经过秒数（C3B）
 		ADI_repTick(diff)        // 复制品 tick：每 interval 秒数量 × 复制能力（在 AM 层 update 驱动）
