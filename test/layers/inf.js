@@ -439,16 +439,16 @@
   p.ch.challenges = { 11: 1 };
   p.inf.upgrades = [11, 12, 13, 21, 22, 23, 31, 32, 33];
   var iu11E = new Decimal(50).log10().pow(2);   // 10 分钟 → (log10(10+4×10))^2
-  var iu12E = new Decimal(1).div(new Decimal(1).add(p.inf.points).pow(0.8));  // 1/(1+IP)^0.8
+  var iu12E = new Decimal(1).div(new Decimal(1).add(p.inf.points).pow(1));  // 1/(1+IP)^1
   var iu21E = new Decimal(3).log10().times(2);
-  var iu23E = new Decimal("1e4").pow(0.1).times(new Decimal(10100).log10().pow(2));
+  var iu23E = new Decimal("1e4").pow(0.15).times(new Decimal(10100).log10().pow(2));
   if (!sandbox.ADI_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 (log10 50)^2，实为 " + sandbox.ADI_iu11Effect().toString());
-  if (!sandbox.ADI_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/(1+IP)^0.8，实为 " + sandbox.ADI_iu12Effect().toString());
+  if (!sandbox.ADI_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/(1+IP)^1，实为 " + sandbox.ADI_iu12Effect().toString());
   if (!sandbox.ADI_iu13TBExtra().eq(1)) fails.push("IU1.3 加成应为 +1");
   if (!sandbox.ADI_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 2×log10(3)，实为 " + sandbox.ADI_iu21Effect().toString());
   if (!sandbox.ADI_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADI_iu22Effect().toString());
   if (!sandbox.ADI_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
-  // 回归：IP=0（无限/永恒重置后）时 IU2.3 必须中性 1，否则 0^0.1 会把 8 个 AD 倍率全乘成 0
+  // 回归：IP=0（无限/永恒重置后）时 IU2.3 必须中性 1，否则 0^0.15 会把 8 个 AD 倍率全乘成 0
   var iu23IpSnap = p.inf.points;
   p.inf.points = new Decimal(0);
   if (!sandbox.ADI_iu23Effect().eq(1)) fails.push("IU2.3 在 IP=0 时应为中性 1（实为 " + sandbox.ADI_iu23Effect().toString() + "）");
@@ -472,7 +472,7 @@
   iuClear();
   var ad1NoIu = sandbox.ADI_A1Dcost();
   if (!ad1WithIu.sub(ad1NoIu.times(iu12E)).abs().lt(ad1NoIu.times(1e-12))) {
-    fails.push("IU1.2 应让 A1D 价格 × 1/(1+IP)^0.8");
+    fails.push("IU1.2 应让 A1D 价格 × 1/(1+IP)^1");
   }
   // 只买 IU1.1 / IU2.3：排除 IU2.1 对 effPcs 的改变（上面已单独验证），使 A1Dmult 的比值恰好等于这两个效果
   p.inf.upgrades = [11, 23];
@@ -484,7 +484,7 @@
   var a1NoIu = sandbox.ADI_A1Dmult();
   var iuMultExpect = iu11E.times(iu23E);
   if (!a1WithIu.sub(a1NoIu.times(iuMultExpect)).abs().lt(a1NoIu.times(1e-12))) {
-    fails.push("IU1.1 + IU2.3 应让 A1Dmult × (log10 50)^2 × IP^0.1×(log10(10100))^2");
+    fails.push("IU1.1 + IU2.3 应让 A1Dmult × (log10 50)^2 × IP^0.15×(log10(10100))^2");
   }
   p.inf.upgrades = [13];
   p.a.buyables[34] = new Decimal(2);

@@ -494,14 +494,14 @@ function ADI_iu11Effect() {
 	return v
 }
 
-// IU1.2 效果（乘进 AD 价格）= 1 / (1 + IP)^0.8
+// IU1.2 效果（乘进 AD 价格）= 1 / (1 + IP)^1
 function ADI_iu12Effect() {
 	if (!ADI_iuOn(ADI_IU12_ID)) return new Decimal(1)
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const base = new Decimal(1).add(ADI_infPoints())
 	// —— 第二步：乘除 ——
-	v = v.div(base.pow(0.8))
+	v = v.div(base.pow(1))
 	return v
 }
 
@@ -533,8 +533,8 @@ function ADI_iu22Effect() {
 	return v
 }
 
-// IU2.3 效果（乘进 ADMult）= IP^0.1 × (log10(100 + IP))^2
-// IP=0 时 0^0.1=0 会把所有 AD / A0D 倍率乘成 0（永恒/无限重置后 IP 归零即死锁），
+// IU2.3 效果（乘进 ADMult）= IP^0.15 × (log10(100 + IP))^2
+// IP=0 时 0^0.15=0 会把所有 AD / A0D 倍率乘成 0（永恒/无限重置后 IP 归零即死锁），
 // 故按「乘数中性值」口径取 1：有 IP 才按公式加成。
 function ADI_iu23Effect() {
 	if (!ADI_iuOn(ADI_IU23_ID)) return new Decimal(1)
@@ -544,7 +544,7 @@ function ADI_iu23Effect() {
 	let v = new Decimal(1)
 	const base = new Decimal(100).add(ip)
 	// —— 第二步：乘除 ——
-	v = v.times(ip.pow(new Decimal(0.1)).times(base.log10().pow(2)))
+	v = v.times(ip.pow(new Decimal(0.15)).times(base.log10().pow(2)))
 	return v
 }
 
@@ -588,11 +588,11 @@ function ADI_infIPGain() {
 // —— IU1.1–3.3 升级定义表（供 row2.js 构造 inf.upgrades）——
 const ADI_IU_DEFS = [
 	{ id: 11, title: "IU1.1 游玩加成",       cost: ADI_IU11_PRICE, desc: () => "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前：" + format(ADI_iu11Effect()) + "</i>" },
-	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "AD 价格 ÷ (1 + IP)^0.8<br><i>当前：" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
+	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "AD 价格 ÷ (1 + IP)^1<br><i>当前：" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
 	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "TB 第一效果系数 +1（4 → 5）<br><i>当前：" + format(ADI_iu13TBExtra()) + "</i>" },
 	{ id: 21, title: "IU2.1 效果加成",       cost: ADI_IU21_PRICE, desc: () => "所有反物质维度 effPcs + 2×log10(1 + 无限次数)<br><i>当前：" + format(ADI_iu21Effect()) + "</i>" },
 	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADI_iu22Effect()) + "</i>" },
-	{ id: 23, title: "IU2.3 IP 加成",        cost: ADI_IU23_PRICE, desc: () => "所有反物质维度倍率 × IP^0.1 × (log10(100 + IP))^2<br><i>当前：" + format(ADI_iu23Effect()) + "</i>" },
+	{ id: 23, title: "IU2.3 IP 加成",        cost: ADI_IU23_PRICE, desc: () => "所有反物质维度倍率 × IP^0.15 × (log10(100 + IP))^2<br><i>当前：" + format(ADI_iu23Effect()) + "</i>" },
 	{ id: 31, title: "IU3.1 Ts 有效数量强化", cost: ADI_IU31_PRICE, desc: () => "Tickspeed 有效数量 + 8×星系有效数量<br><i>当前：+" + format(ADI_iu31Effect()) + "</i>" },
 	{ id: 32, title: "IU3.2 有效数量强化",   cost: ADI_IU32_PRICE, desc: () => "DB / TB / G 的有效数量 + 0.4×(log10(10 + IP))^0.4<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
 	{ id: 33, title: "IU3.3 自动无限次数",   cost: ADI_IU33_PRICE, desc: () => "每秒自动获得本次无限可获得无限次数的 10%<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
