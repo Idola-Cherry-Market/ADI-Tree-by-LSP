@@ -26,14 +26,14 @@ function ADI_repCost(id, rawPcs) {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const expBase = id === ADI_REP_INTERVAL_ID
-		? new Decimal(60).add(repPcs.times(10))
-		: new Decimal(60).add(repPcs.times(5))
+		? new Decimal(60).add(repPcs.times(12))
+		: new Decimal(60).add(repPcs.times(56))
 
 	// —— 第二步：乘除 ——
 	const divPart = repPcs.div(ADI_costScaleDiv())
 	const tail = id === ADI_REP_INTERVAL_ID
-		? divPart.pow(3)
-		: new Decimal(0.1).times(divPart.pow(2))
+		? new Decimal(3).times(divPart.pow(2))
+		: new Decimal(0.2).times(divPart.pow(new Decimal(1.5)))
 	const exp = expBase.add(tail)
 	v = v.times(new Decimal(10).pow(exp))
 	if (ADI_erHas(2, 56)) v = v.div(ADI_eternityPoints().pow(69))   // ER2.56（E→Rep）：RepU 价格 ÷ EP^25
@@ -69,11 +69,11 @@ function ADI_repInterval() {
 	const lr = ADI_repAmt().log10()
 
 	// —— 第一步：加减 ——
-	const base = new Decimal(1).add(lr.pow(0.5).times(0.02))
+	const base = new Decimal(1).add(lr.times(0.001))
 
 	// —— 第二步：乘除 ——
 	return new Decimal(1.2).times(base)
-		.times(new Decimal(2.5).pow(lr.div(1000).pow(1.1)))
+		.times(new Decimal(2.5).pow(lr.div(5000).pow(1.5)))
 		.div(ADI_repSpeed())
 }
 
