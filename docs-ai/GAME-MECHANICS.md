@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.53）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.54）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -282,7 +282,7 @@
   - **E 重置不清 ER**（YG 2026-12-07）：`ADI_onEternityPrestige()` 在重置链后把 ER 恢复到 **none 基础预设**（走 `ADI_erPresetApply()`），并设 `skipPresetSaveOnce` 防止下一 tick 把恢复的 none ER 误写进当前场景预设；其他场景预设不变。时间碎片 `player.e.shards` 在 E 级重置内容 `ADI_eResetContent()` 里清零，永恒 / EC / Dlt / 本按钮都清。
   - **重置按钮**（ER 主页 clickable id=11，「重置永恒研究」）：`ADI_erResetPreset()` 清空当前场景 ER + ET 花费（`player.er.points=0`，即返还 ET）、清空该场景预设，并执行一次 **E 级重置链**（`ADI_ecReset()` → `ADI_eResetContent()`：清 I 及以下 a/ctn/cc/inf/rep/ic/ch 与时间碎片；永恒里程碑达标后 `cc/ch/ic` 按 E 级保留），但**不给 EP、不涨永恒次数、不结算 Dlt DP、不恢复 ER 预设**；其他场景预设不受影响。
 - **永恒升级 EU**（E 主页，单位 EP）：EU1.1 `CD/ID/CP/IP 倍率 ×lg(50+当前EP)^3`（1）；EU1.2 `EPgain×(1+0.5×永恒次数)^3`（8）；EU1.3 `A8D effPcs += 3×按当前 IP 用原 A8D 价格公式反解的购买数`（1e14，按钮 effectDisplay 显示当前加值 `+当前值`）；EU2.1 `永恒次数获取×lg(100+无限次数)`（32768）；EU2.2 `TD倍率×游玩时间(h)×永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
-- **永恒购买项 EB**（E 主页花 EP，效果用 effPcs、价格用 costPcs）：EB1.1 `EPgain×3^(effPcs^0.9)`，价格 `32^costPcs`；EB1.2 `IPB1.3底数+0.05×effPcs^0.5`，价格 `10^(costPcs²)`；EB1.3 `Time Shards 效果系数×(1+0.05×effPcs)`，价格 `10^(3×costPcs+2^(costPcs/10))`。
+- **永恒购买项 EB**（E 主页花 EP，效果用 effPcs、价格用 costPcs）：EB1.1 `EPgain×3^(effPcs^0.9)`，价格 `25^costPcs × 13^((costPcs÷7)^1.5)`；EB1.2 `IPB1.3底数+0.05×effPcs^0.5`，价格 `50^costPcs × 1e4^((costPcs÷7)^2)`；EB1.3 `Time Shards 效果系数×(1+0.05×effPcs)`，价格 `10^(2.5×costPcs+2^(costPcs÷7))`。
 
 ## 4. 无限 `inf`
 

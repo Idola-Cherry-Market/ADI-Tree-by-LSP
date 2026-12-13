@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.53",
+	num: "2.0.54",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -10580,9 +10580,9 @@ function ADI_ui_text_e() {
 			"EU1.1 CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3（1EP）；EU1.2 EPgain×(1+0.5×永恒次数)^3（8EP）",
 			"EU1.3 A8D effPcs +=3×按当前IP反解的原价格购买数（1e14EP）；EU2.1 次数获取×lg(100+无限次数)（32768EP）",
 			"EU2.2 TD倍率×游玩时间(h)×永恒次数（1e8EP）；EU2.3 Inf Buyable pcs+(lg(100+EP))^0.75（1e25EP）",
-			"EBuyable1.1 EPgain×3^(effPcs^0.9)，花EP 32^costPcs",
-			"EBuyable1.2 IPB1.3底数+0.05×effPcs^0.5，花EP 10^(costPcs²)",
-			"EBuyable1.3 Time Shards效果系数×(1+0.05×effPcs)，花EP 10^(3×costPcs+2^(costPcs/10))",
+			"EBuyable1.1 EPgain×3^(effPcs^0.9)，花EP 25^costPcs × 13^((costPcs÷7)^1.5)",
+			"EBuyable1.2 IPB1.3底数+0.05×effPcs^0.5，花EP 50^costPcs × 1e4^((costPcs÷7)^2)",
+			"EBuyable1.3 Time Shards效果系数×(1+0.05×effPcs)，花EP 10^(2.5×costPcs + 2^(costPcs÷7))",
 			"ER 主页 ET 四种购买项；两张永恒研究表在子页面（表2 为表1 转置）",
 		], false)
 }
