@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.48",
+	num: "2.0.49",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -10710,6 +10710,20 @@ function ADI_ui_text_a() {
 		"tooltip 有效购买数显示总有效数：Ts = 含 TB 等加成的 ADI_tsEffPcs()，其他 = ADI_effPcs()",
 		"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costPcs × (1 + 0.025 × NG点)",
 		"",
+		"—— 升级简称公式 ——",
+		"IU1.1：(lg(10 + 4×游玩分钟))^2（乘 ADMult）",
+		"IU1.2：÷(1 + IP)^1（AD 价格）",
+		"IU1.3：TBeffect1 系数 +1（4→5）",
+		"IU2.1：1.5×(lg(1 + 无限次数))^1.5（加 AD effpcs）",
+		"IU2.2：2^(已完成挑战数)（乘 Ts）",
+		"IU2.3：IP^0.15×(lg(100 + IP))^2（乘 ADMult；IP=0 取 1）",
+		"IU3.1：8×星系 effpcs（加 Ts effpcs）",
+		"IU3.2：2×(lg(10 + IP))^0.25（加 DB/TB/G effpcs）",
+		"PU0.1：(1 + 0.25×自身 effpcs)^2 × (1 + 0.1×同种维度 effpcs 之和)（乘 ADMult；全体项对 ID 另算）",
+		"PU0.2：(lg(历史最高反物质))^0.75（乘 ADMult）",
+		"IPB1.1：DB 底数 ×(1 + 0.1×effpcs)",
+		"IPB1.2：AD 底数 ×(1 + 0.06×effpcs)",
+		"",
 		"AD effpcs =（0 + ADpcs + IU2.1）",
 		"　× C1C × C7C",
 		"　÷ Nerf2.1",
@@ -11216,7 +11230,7 @@ for (let i = 1; i <= 8; i++) {
 			return "数量 " + format(ADI_dimAmt(dim)) +
 				"\n倍率 ×" + format(ADI_dimMult(dim)) +
 				"\n产量 " + format(ADI_dimProd(dim)) + "/s" +
-				"\n价格 " + (cost === null ? "待定" : format(cost)) + (ADI_amFreeBuy() ? "（下一级价格，免费）" : "")
+				"\n价格 " + (cost === null ? "待定" : format(cost))
 		},
 	}
 }
@@ -11297,7 +11311,7 @@ addLayer("a", {
 				// YG 2026-12-07：等级/购买数行由 temp.js 统一去掉，只留「有效购买数」（直接购买 effPcs，统一追加）
 				return "每个有效购买数 ×" + format(ADI_tsUpgEffect()) +
 					"\n当前计数频率 ×" + format(ADI_tsMult()) +
-					"\n价格 " + format(ADI_displayTsCost()) + (ADI_amFreeBuy() ? "（下一级价格，免费）" : "")
+					"\n价格 " + format(ADI_displayTsCost())
 			},
 		},
 		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质 / DSMult，换来 DBMult（乘在所有维度倍率上）
