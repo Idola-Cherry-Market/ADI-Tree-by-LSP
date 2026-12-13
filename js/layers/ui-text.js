@@ -76,8 +76,8 @@ function ADI_ui_text_pu() {
 			"　对 A0D–A8D 与 I1D–I8D 分别生效",
 			"PU0.2 历史之力：效果 = (log10(maxPoints))^0.75",
 			"PU1.1 第零维度：解锁 A0D",
-			"　产量 = A0D数量^0.25 × A0D倍率；Tickspeed × A0D数量",
-			"　A0D倍率 = DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3（各因子直接相乘）",
+			"　产量 = A0D数量^0.2 × A0D倍率；Tickspeed × A0D数量",
+			"　A0D倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
 			"　　^ IC4B（^1.05）",
 			"PU1.2：星系第二效果底数 +0.003×PU数量，价格 1e320IP",
 			"PU2.1　星系effpcs + log10(Replicanti)^0.5 / 10，价格 1.79e308 Replicanti",
@@ -285,7 +285,7 @@ function ADI_ui_text_a() {
 	return ADI_noteBox(
 		[
 		"反物质（AM）：",
-		"ADMult = A0D~A8D 倍率；A1D–A8D = MultpP^effPcs；A0D = 专属直接相乘公式",
+		"ADMult = A0D~A8D 倍率；A1D–A8D = MultpP^effPcs；A0D = 专属 ^0.5 公式",
 		"pcs = 购买数；costPcs = 价格购买数；effpcs = 有效购买数；amt = 数量",
 		"按钮「有效购买数」= effPcs 真实值（直接购买来源，可含小数），不再显示「购买数」行；Ts 按钮无等级行",
 		"tooltip 有效购买数显示总有效数：Ts = 含 TB 等加成的 ADI_tsEffPcs()，其他 = ADI_effPcs()",
@@ -371,7 +371,7 @@ function ADI_ui_text_a() {
 		"　× IU2.2 × A0Damt",
 		"TsCost = 1 × (20 × Nerf1.1)^costPcs × 3^((costPcs / 7)^2)",
 		"",
-		"A0D倍率 = DBMult × C2B × C3B × C7B × Inf Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3（各因子直接相乘）",
+		"A0D倍率 = (DBMult × C2B × C3B × C7B × Inf Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
 		"　^ IC4B",
 		"保底：没有 A1D 且买不起 A1D 时，补到 1 个 A1D 的价格",
 		], true)
