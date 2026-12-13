@@ -444,7 +444,7 @@
   var iu23E = new Decimal("1e4").pow(0.1).times(new Decimal(10100).log10().pow(2));
   if (!sandbox.ADI_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 (log10 50)^2，实为 " + sandbox.ADI_iu11Effect().toString());
   if (!sandbox.ADI_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/(1+IP)^0.8，实为 " + sandbox.ADI_iu12Effect().toString());
-  if (!sandbox.ADI_iu13TBExtra().eq(2)) fails.push("IU1.3 加成应为 +2");
+  if (!sandbox.ADI_iu13TBExtra().eq(1)) fails.push("IU1.3 加成应为 +1");
   if (!sandbox.ADI_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 2×log10(3)，实为 " + sandbox.ADI_iu21Effect().toString());
   if (!sandbox.ADI_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADI_iu22Effect().toString());
   if (!sandbox.ADI_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
@@ -488,7 +488,7 @@
   }
   p.inf.upgrades = [13];
   p.a.buyables[34] = new Decimal(2);
-  if (!sandbox.ADI_tbEff1().eq(12)) fails.push("IU1.3 接入后 TB 第一效果应为 (4+2)×2=12，实为 " + sandbox.ADI_tbEff1().toString());
+  if (!sandbox.ADI_tbEff1().eq(10)) fails.push("IU1.3 接入后 TB 第一效果应为 (4+1)×2=10，实为 " + sandbox.ADI_tbEff1().toString());
   p.inf.upgrades = [22];
   if (!sandbox.ADI_tsMult().sub(sandbox.ADI_tsUpgEffect().pow(sandbox.ADI_tsEffPcs()).times(2)).abs().lt(1e-9)) {
     fails.push("IU2.2 应让 Tkspd × 2^(完成挑战数)");

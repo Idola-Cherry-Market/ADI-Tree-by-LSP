@@ -414,10 +414,10 @@ function ADI_buyMaxIpb(n, refresh = true) {
 // IU1.1–3.3：原生 upgrades（player.inf.upgrades）；未购买返回中性值（乘 1 / 加 0）。
 
 const ADI_IU11_PRICE = new Decimal(100)
-const ADI_IU12_PRICE = new Decimal(3250)
-const ADI_IU13_PRICE = new Decimal(2e5)
+const ADI_IU12_PRICE = new Decimal(325)
+const ADI_IU13_PRICE = new Decimal(114514)
 const ADI_IU21_PRICE = new Decimal(1919810)
-const ADI_IU22_PRICE = new Decimal(55555)
+const ADI_IU22_PRICE = new Decimal(2880)
 const ADI_IU23_PRICE = new Decimal(7.7e7)
 const ADI_IU31_PRICE = new Decimal("1e270")
 const ADI_IU32_PRICE = new Decimal("1e233")
@@ -505,9 +505,9 @@ function ADI_iu12Effect() {
 	return v
 }
 
-// IU1.3 加成（加到 TB 第一效果系数）= +2
+// IU1.3 加成（加到 TB 第一效果系数）= +1
 function ADI_iu13TBExtra() {
-	return ADI_iuOn(ADI_IU13_ID) ? new Decimal(2) : new Decimal(0)
+	return ADI_iuOn(ADI_IU13_ID) ? new Decimal(1) : new Decimal(0)
 }
 
 // IU2.1 效果（加到 AD 的 effPcs）= 2 × log10(1 + 无限次数)
@@ -589,7 +589,7 @@ function ADI_infIPGain() {
 const ADI_IU_DEFS = [
 	{ id: 11, title: "IU1.1 游玩加成",       cost: ADI_IU11_PRICE, desc: () => "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前：" + format(ADI_iu11Effect()) + "</i>" },
 	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "AD 价格 ÷ (1 + IP)^0.8<br><i>当前：" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
-	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "TB 第一效果系数 +2（4 → 6）<br><i>当前：" + format(ADI_iu13TBExtra()) + "</i>" },
+	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "TB 第一效果系数 +1（4 → 5）<br><i>当前：" + format(ADI_iu13TBExtra()) + "</i>" },
 	{ id: 21, title: "IU2.1 效果加成",       cost: ADI_IU21_PRICE, desc: () => "所有反物质维度 effPcs + 2×log10(1 + 无限次数)<br><i>当前：" + format(ADI_iu21Effect()) + "</i>" },
 	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADI_iu22Effect()) + "</i>" },
 	{ id: 23, title: "IU2.3 IP 加成",        cost: ADI_IU23_PRICE, desc: () => "所有反物质维度倍率 × IP^0.1 × (log10(100 + IP))^2<br><i>当前：" + format(ADI_iu23Effect()) + "</i>" },
