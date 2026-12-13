@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.30）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.31）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -362,7 +362,7 @@ IC1–IC8（目标默认 `1e(308×n²)`；IC2 特例 `1e2000`；IC7/IC8 内容�
 |---|---|---|
 | IC1 | 同步上述 8 条 CnC | 自动 I1D；ID 倍率 ×`log10(Tickspeed 效果)`（对开启对应 QoL 开关的 ID 生效） |
 | IC2 | 无法主动献祭（献祭按钮置灰），只能自动献祭，间隔 `0.2×max(1,DS次数)` 秒；DS 倍率 ×`A1D^0.1`；DB/TB/G 有效数 ×0.2；目标 1e2000 AM | 自动 I2D/DS；DS 倍率 ×`A1D^0.02`；DS 不重置 |
-| IC3 | Ts 有效数 ^0.75；Ts 效果 ×`1.1^G` | 自动 I3D；星系第二效果底数 +0.005 |
+| IC3 | Ts 有效数 ^0.75；Ts 效果 ×`1.08^G` | 自动 I3D；星系第二效果底数 +0.005 |
 | IC4 | ADMult ^0.75 | 自动 I4D；ADMult ^1.05 |
 | IC5 | DB/TB/G 价格 pcs ×1.5 | 自动 I5D；DB/TB/G 效果 pcs ×1.05 |
 | IC6 | 复制品升级效果 pcs = 50；Rep 因子改除数；进入时复制品数量回到 1 | 自动 I6D；复制速度 ×`(Ts有效数量^0.25)` |

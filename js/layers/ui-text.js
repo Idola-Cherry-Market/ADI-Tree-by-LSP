@@ -483,7 +483,7 @@ function ADI_ui_text_ic() {
 			"IC2C：无法主动，只能自动献祭（间隔 0.2×DS次数 秒）",
 			"\t    DS倍率 ×A1D^0.1、DB/TB/G effpcs ×0.2",
 			"IC2B：自动 I2D 和 DS；DS倍率 ×A1D^0.02；DS 不重置任何东西",
-			"IC3C：Ts effpcs ^0.75、TsUpgEffect ×1.1^G",
+			"IC3C：Ts effpcs ^0.75、TsUpgEffect ×1.08^G",
 			"IC3B：自动 I3D；Geffect2 底数 +0.005",
 			"IC4C：ADMult ^0.75",
 			"IC4B：自动 I4D；ADMult ^1.05",

@@ -63,10 +63,13 @@
   if (!p.a.prod1.eq(7)) fails.push("IC2B：DS 不应重置生产累积");
   p.ic.challenges[12] = 0;
 
-  // IC3C：Ts 有效数量 ^0.75；IC3B：星系第二效果底数 +0.005
+  // IC3C：Ts 有效数量 ^0.75、TsUpgEffect ×1.08^G；IC3B：星系第二效果底数 +0.005
   var ic3TsBase = sandbox.ADI_tsEffPcs().toNumber();
+  var ic3TsUpgBase = sandbox.ADI_tsUpgEffect().toNumber();
+  var ic3G = sandbox.ADI_gPcs().toNumber();
   p.ic.activeChallenge = 13;
   if (Math.abs(sandbox.ADI_tsEffPcs().toNumber() - Math.pow(ic3TsBase, 0.75)) > 1e-6) fails.push("IC3C：Ts 有效数量应 ^0.75");
+  if (Math.abs(sandbox.ADI_tsUpgEffect().toNumber() / ic3TsUpgBase - Math.pow(1.08, ic3G)) > 1e-6) fails.push("IC3C：TsUpgEffect 应 ×1.08^G");
   p.ic.activeChallenge = null;
   var ic3GBase = sandbox.ADI_geffect2().toNumber();
   p.ic.challenges[13] = 1;

@@ -724,7 +724,7 @@ function ADI_tsUpgEffect() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_geffect2())
-	if (ADI_ic(3)) v = v.times(new Decimal(1.1).pow(ADI_gPcs()))   // IC3C：×1.1^G
+	if (ADI_ic(3)) v = v.times(new Decimal(1.08).pow(ADI_gPcs()))   // IC3C：×1.08^G
 
 	// —— 第三步：乘方 ——
 	if (ADI_ec(1)) v = v.pow(0.1)   // EC1C：每个 Tickspeed 每级倍率（底数）^0.1
