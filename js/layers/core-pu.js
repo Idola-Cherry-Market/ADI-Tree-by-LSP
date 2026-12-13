@@ -170,7 +170,7 @@ const ADI_PU_DEFS = [
 		id: 21, title: "PU1.1 第零维度", cost: ADI_PU21_Price, currencyLayer: "inf", currencyDisplayName: "IP",
 		unlocked: () => ADI_ngMilestone1(),
 		description: () => "解锁第 0 反物质维度 A0D<br>" +
-			"A0D 数量 = 自身数量^0.2 × 全体倍率^0.5 自产（不吃 Tickspeed）<br>" +
+			"A0D 数量 = 自身数量^0.4 × 全体倍率^0.25 自产（不吃 Tickspeed）<br>" +
 			"Tickspeed 倍率 × A0D 数量；初始数量 1<br>" +
 			(ADI_a0Unlocked() ? "<b>当前 A0D 数量：" + format(ADI_a0Amt()) + "</b>" : ""),
 		effectDisplay: () => ADI_a0Unlocked() ? "A0D " + format(ADI_a0Amt()) : "未解锁",

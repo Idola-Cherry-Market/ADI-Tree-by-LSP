@@ -297,7 +297,7 @@
   p.adiDbKeepG = false;   // 还原，避免污染后续断言
 
 // ===== part 3 =====
-  // === A0D（PU1.1）：数量 ≥1、自产 = 数量^0.2 × 全体倍率^0.5、不吃 Ts、Ts×A0D ===
+  // === A0D（PU1.1）：数量 ≥1、自产 = 数量^0.4 × 全体倍率^0.25、不吃 Ts、Ts×A0D ===
   {
     // 未解锁：a0Amt=0（中性，不乘 Ts）；prod0 初值 1 但不起作用
     p.pu.upgrades = [];
@@ -309,27 +309,27 @@
     if (!sandbox.ADI_a0Unlocked()) fails.push("PU1.1 购买后 a0Unlocked 应为 true");
     p.a.prod0 = new Decimal(0);
     if (!sandbox.ADI_a0Amt().eq(1)) fails.push("A0D 数量应不低于 1，实为 " + sandbox.ADI_a0Amt().toString());
-    // 自产：数量^0.2 × a0Mult，不吃 Ts（Ts 很大但 prod0 增长不依赖它）
+    // 自产：数量^0.4 × a0Mult，不吃 Ts（Ts 很大但 prod0 增长不依赖它）
     p.a.prod0 = new Decimal(16);
     p.a.buyables[31] = new Decimal(0);   // Ts=0
     const a0Mult = sandbox.ADI_a0Mult();
-    const a0Expect = new Decimal(16).pow(0.2).times(a0Mult);
+    const a0Expect = new Decimal(16).pow(0.4).times(a0Mult);
     sandbox.ADI_a0Produce(1);
     if (!p.a.prod0.sub(new Decimal(16).add(a0Expect)).abs().lt(1e-9)) {
-      fails.push("A0D 自产应为 16 + 16^0.2×a0Mult，实为 " + p.a.prod0.toString());
+      fails.push("A0D 自产应为 16 + 16^0.4×a0Mult，实为 " + p.a.prod0.toString());
     }
-    // A0D 倍率 = (DBMult×C2B×C3B×C7B×Power×PU0.1全体项×PU0.2×IU1.1×IU2.3)^0.5，IC4B 再 ^1.05；不吃 C3C/IC4C
+    // A0D 倍率 = (DBMult×C2B×C3B×C7B×Power×PU0.1全体项×PU0.2×IU1.1×IU2.3)^0.25，IC4B 再 ^1.05；不吃 C3C/IC4C
     let expectMult = sandbox.ADI_dbMult().times(sandbox.ADI_ch2Reward()).times(sandbox.ADI_ch3Reward())
       .times(sandbox.ADI_ch7Reward()).times(sandbox.ADI_powerMult()).times(sandbox.ADI_pu12Mult())
       .times(sandbox.ADI_iu11Effect()).times(sandbox.ADI_iu23Effect());
     // p.pu.upgrades=[21]：PU0.1(11) 未买 → 不吃 pu11AllFactor
-    if (!a0Mult.sub(expectMult.pow(0.5)).abs().lt(1e-9)) fails.push("A0D 倍率应为清单倍率^0.5（PU0.1未买不吃全体项），实为 " + a0Mult.toString());
+    if (!a0Mult.sub(expectMult.pow(0.25)).abs().lt(1e-9)) fails.push("A0D 倍率应为清单倍率^0.25（PU0.1未买不吃全体项），实为 " + a0Mult.toString());
     // 买 PU0.1 → 吃全体项；再完成 IC4 → ^1.05
     p.pu.upgrades = [21, 11];
     expectMult = expectMult.times(sandbox.ADI_pu11AllFactor());
-    if (!sandbox.ADI_a0Mult().sub(expectMult.pow(0.5)).abs().lt(1e-9)) fails.push("A0D 买了 PU0.1 后应吃全体项");
+    if (!sandbox.ADI_a0Mult().sub(expectMult.pow(0.25)).abs().lt(1e-9)) fails.push("A0D 买了 PU0.1 后应吃全体项");
     p.ic.challenges[sandbox.ADI_icId(4)] = 1;   // IC4 完成（ADI_icId(4)=21）
-    if (!sandbox.ADI_a0Mult().sub(expectMult.pow(0.5).pow(1.05)).abs().lt(1e-9)) fails.push("A0D IC4B 后应整体再 ^1.05，实为 " + sandbox.ADI_a0Mult().toString());
+    if (!sandbox.ADI_a0Mult().sub(expectMult.pow(0.25).pow(1.05)).abs().lt(1e-9)) fails.push("A0D IC4B 后应整体再 ^1.05，实为 " + sandbox.ADI_a0Mult().toString());
     p.ic.challenges[sandbox.ADI_icId(4)] = 0;
     p.pu.upgrades = [21];
     // Ts×A0D：同 pcs 下 Ts 倍率之比 = A0D 数量
