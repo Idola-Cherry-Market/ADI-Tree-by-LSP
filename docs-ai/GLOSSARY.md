@@ -12,7 +12,7 @@
 | 统计 | statistic | Stat / `stat` | 1 | 只读数据页，不参与计算 |
 | QoL | Quality of Life | QoL / `auto` | 2 | 挑战解锁的开关（C1–C13/IC1–IC8/CC1–CC5，含 Continuum）；NG 不重置；层 id/函数/存档字段仍 `auto` |
 | 新游戏 | New Game | NG / `ng` | 3 | 重置层：清 `stat`/`pu`/`ng`/`auto` 外一切，每次 +1 NG 点；重置/保留级别 99 |
-| 永久升级 | Permanent Upgrade | PU / `pu` | 4 | 买断（PU0.1/0.2 花反物质；PU1.1 花 1e85 IP；PU1.2 花 1e320 IP） |
+| 永久升级 | Permanent Upgrade | PU / `pu` | 4 | 买断（PU0.1/0.2 花反物质；PU1.1 花 1e85 IP；PU1.2 花 1.79e308 IP） |
 
 树层（`row`/`displayRow` 从 0 起）：
 
@@ -58,7 +58,7 @@ DS/DB/TB/G/保底/NG/I 的中文名、简称、清理范围见 `GAME-MECHANICS.m
 | PU0.1 | 维度自强 | 1e69 反物质 | 所有维度倍率 ×`(1+0.25×自己effPcs)^2×(1+0.1×同种维度总有效数)` |
 | PU0.2 | 历史之力 | 1.79e308 反物质 | 所有反物质维度倍率 ×`(log10(历史最高反物质))^0.75` |
 | PU1.1 | 第零维度 | 1e85 IP | 解锁 A0D；NG1 后显示 |
-| PU1.2 | Tickspeed MultpP | 1e320 IP | NG1 后显示；加值 = `0.01×已购 PU 数` |
+| PU1.2 | 星系第二效果底数 | 1.79e308 IP | NG1 后显示；加值 = `0.003×已购 PU 数` |
 | PU2.1 | （待定，NG2） | 1.79e308 Replicanti | 星系 effPcs 加值 `+log10(Rep)^0.5/10`；NG2 后显示 |
 | PU2.2 | （待定，NG2） | 1.79e308 EP | 按 AM 反推 ID/TD 额外 effPcs；NG2 后显示 |
 

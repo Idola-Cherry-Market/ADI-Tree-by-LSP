@@ -79,7 +79,7 @@ function ADI_ui_text_pu() {
 			"　产量 = A0D数量^0.5 × A0D倍率；Tickspeed × A0D数量",
 			"　A0D倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.3",
 			"　　^ IC4B（^1.05）",
-			"PU1.2：星系第二效果底数 +0.003×PU数量，价格 1e320IP",
+			"PU1.2：星系第二效果底数 +0.003×PU数量，价格 1.79e308IP",
 			"PU2.1　星系effpcs + log10(Replicanti)^0.5 / 10，价格 1.79e308 Replicanti",
 			"PU2.2　按AM额外获得 I1D–I3D（原价格^20）",
 			"　　　 / T1D–T3D（原价格^5000）的effpcs的2%，价格 1.79e308 EP",

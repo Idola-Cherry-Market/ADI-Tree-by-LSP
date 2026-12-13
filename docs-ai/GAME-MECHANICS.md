@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.45）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.46）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -50,7 +50,7 @@
   - PU0.1（1e69）：所有维度倍率 × `(1+0.25×自己effPcs)^2 × (1+0.1×同种维度effPcs之和)`；对**反物质维度（A1D–A8D）与无限维度（ID1–ID8）各自独立生效**（各用自己的 effPcs 算自己那项、各自的 8 维和算全体项；`ADI_pu11IdMult(i)`+`ADI_idTotalEffPcs()`）。
   - PU0.2（1.79e308 反物质）：所有反物质维度倍率 × `(log10(历史最高反物质))^0.75`。
   - PU1.1（**1e85 IP**，花 `player.inf.points`）：解锁 A0D（见上），NG1 后显示。
-  - PU1.2（**1e320 IP**，花 `player.inf.points`）：NG1 后显示；星系第二效果底数加值 = `0.003×已购 PU 数量`（接进 `ADI_geffect2()` 的 `g2base`，YG 2026-12-08 从原 Tickspeed MultpP 加值挪来）。
+  - PU1.2（**1.79e308 IP**，花 `player.inf.points`）：NG1 后显示；星系第二效果底数加值 = `0.003×已购 PU 数量`（接进 `ADI_geffect2()` 的 `g2base`，YG 2026-12-08 从原 Tickspeed MultpP 加值挪来）。
   - PU2.1（**1.79e308 Replicanti**，花 `player.rep.points`）：NG2 后显示；星系（a buyable 33）effPcs `+log10(当前 Replicanti)^0.5 / 10`。
   - PU2.2（**1.79e308 EP**，花 `player.e.points`）：NG2 后显示；按当前 AM 反推额外 effPcs **的 2%**：I1D–I3D 用原价格公式 `^20`，T1D–T3D 用 `^5000`（均取消 costPcs 加倍）；ID/TD 本身仍按原货币购买。
   - 挂载顺序（A8D）：DSMult → DBMult → PU0.1 → PU0.2。

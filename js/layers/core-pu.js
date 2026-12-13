@@ -11,7 +11,7 @@ const ADI_PU_UPG_PU32 = 32          // PU2.2：按 AM 反推 I1D–I3D / T1D–T
 const ADI_PU11_Price = new Decimal("1e69")
 const ADI_PU12_Price = new Decimal("1.79e308")
 const ADI_PU21_Price = new Decimal("1e85")   // PU1.1：1e85 IP（花 player.inf.points）
-const ADI_PU22_Price = new Decimal("1e320")  // PU1.2：1e320 IP（花 player.inf.points）
+const ADI_PU22_Price = new Decimal("1.79e308")  // PU1.2：1.79e308 IP（花 player.inf.points）
 const ADI_PU31_Price = new Decimal("1.79e308") // PU2.1：花 Replicanti
 const ADI_PU32_Price = new Decimal("1.79e308") // PU2.2：花 EP
 const ADI_PU11_Coef = new Decimal(0.25)     // (1 + 0.25 × effpcs)
@@ -178,7 +178,7 @@ const ADI_PU_DEFS = [
 	{
 		id: 22, title: "PU1.2", cost: ADI_PU22_Price, currencyLayer: "inf", currencyDisplayName: "IP",
 		unlocked: () => ADI_ngMilestone1(),
-		description: () => "星系第二效果底数 +0.003×PU数量<br>当前：+" + format(ADI_pu22Effect()) + "<br>价格 1e320 IP",
+		description: () => "星系第二效果底数 +0.003×PU数量<br>当前：+" + format(ADI_pu22Effect()) + "<br>价格 1.79e308 IP",
 	},
 	{
 		id: 31, title: "PU2.1 复制星系", cost: ADI_PU31_Price, currencyLayer: "rep", currencyDisplayName: "Replicanti",
