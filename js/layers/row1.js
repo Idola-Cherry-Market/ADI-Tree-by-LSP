@@ -176,7 +176,7 @@ addLayer("a", {
 				return "本次 ×" + format(ADI_dsMultGain()) +
 					"\n当前 ×" + format(ADI_dsMult())
 			},
-			canClick: function () { return ADI_canSacrifice() },
+			canClick: function () { return !ADI_ic(2) && ADI_canSacrifice() },   // IC2C：无法主动献祭（只能自动，间隔 0.2×DS次数 秒）
 			onClick: function () { ADI_doSacrifice() },
 		},
 	},

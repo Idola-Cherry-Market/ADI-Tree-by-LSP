@@ -441,7 +441,7 @@ function ADI_dsMultGain() {
 	// —— 第二步：乘除 ——
 	const q = amt.log10().div(ADI_DS_LogDivisor)
 	v = v.times(q.pow(ADI_DS_Exponent))
-	if (ADI_ic(2)) v = v.times(ADI_dimAmt(1).pow(0.25))     // IC2C：×A1D^0.25
+	if (ADI_ic(2)) v = v.times(ADI_dimAmt(1).pow(0.1))      // IC2C：×A1D^0.1
 	if (ADI_icDone(2)) v = v.times(ADI_dimAmt(1).pow(0.02)) // IC2B：×A1D^0.02
 	if (ADI_cc(2)) v = v.times(ADI_dbMult())                // CC2C：DB 只加成 DS
 	// ER2.1（表1 直接→DS）：DS gain ×(A8D effPcs)^(2*DB购买数^1.25)（YG 2026-12-08：指数 1.5→1.25）

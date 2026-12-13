@@ -354,6 +354,13 @@ if (gameLayers.length === 0) {
   if (row2Src.indexOf('ADI_icChallenge(7, "1e19712")') < 0 || row2Src.indexOf('ADI_icChallenge(8, "1e15092")') < 0) {
     bad.push("IC7/IC8 目标描述文本应与 ADI_icGoal 一致（7=1e19712、8=1e15092）");
   }
+  if (row2Src.indexOf('ADI_icChallenge(2, "1e2000")') < 0) {
+    bad.push("IC2 目标描述文本应与 ADI_icGoal 一致（2=1e2000）");
+  }
+  const coreChSrc = read("js/layers/core-challenges.js");
+  if (coreChSrc.indexOf("if (n === 2) return new Decimal(10).pow(2000)") < 0) {
+    bad.push("ADI_icGoal 应有 IC2 特例 1e2000");
+  }
   const row4Src = read("js/layers/row4.js");
   const coreESrc = read("js/layers/core-eternity.js");
   if (coreESrc.indexOf("ADI_eternityPoints().gte(ADI_tdCost(i))") < 0 || coreESrc.indexOf("player.e.points = ADI_eternityPoints().sub(cost)") < 0) {

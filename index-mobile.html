@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.29",
+	num: "2.0.30",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5738,8 +5738,8 @@ const ADI_EFF_MULS = [
 	// C1C：A1D 效果数量 ×0.5 / C7C：奇数维度（A1D/A3D/A5D/A7D）×0.75
 	{ name: "c1c.a1D", who: "a1D", op: "mul", when: () => ADI_c(1), fn: () => new Decimal(0.5) },
 	{ name: "c7c.oddDims", who: "aOddDims", op: "mul", when: () => ADI_c(7), fn: () => new Decimal(0.75) },
-	// IC2C：DB/G/TB 有效数量 ×0.25
-	{ name: "ic2c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(2), fn: () => new Decimal(0.25) },
+	// IC2C：DB/G/TB 有效数量 ×0.2
+	{ name: "ic2c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(2), fn: () => new Decimal(0.2) },
 	// IC7C：星系效果数量 ×0.3；DB 的 effPcs × 星系 effPcs
 	{ name: "ic7c.galaxy", who: "aG", op: "pow", when: () => ADI_ic(7), fn: () => new Decimal(0.75) },
 	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25（有底数的幂归乘除，所以拆成两步、都留在本段）
@@ -6065,8 +6065,9 @@ function ADI_inAnyChallenge() {
 	for (let n = 1; n <= 5; n++) if (ADI_cc(n)) return true
 	return false
 }
-// 目标：1e(308×n²) 反物质；IC7/IC8 目标随内容/奖励一起对调
+// 目标：1e(308×n²) 反物质；IC2 特例 1e2000；IC7/IC8 目标随内容/奖励一起对调
 function ADI_icGoal(n) {
+	if (n === 2) return new Decimal(10).pow(2000)   // IC2C：目标改为 e2000 AM
 	if (n === 7) n = 8
 	else if (n === 8) n = 7
 	return new Decimal(10).pow(308 * n * n)
@@ -7447,7 +7448,7 @@ function ADI_dsMultGain() {
 	// —— 第二步：乘除 ——
 	const q = amt.log10().div(ADI_DS_LogDivisor)
 	v = v.times(q.pow(ADI_DS_Exponent))
-	if (ADI_ic(2)) v = v.times(ADI_dimAmt(1).pow(0.25))     // IC2C：×A1D^0.25
+	if (ADI_ic(2)) v = v.times(ADI_dimAmt(1).pow(0.1))      // IC2C：×A1D^0.1
 	if (ADI_icDone(2)) v = v.times(ADI_dimAmt(1).pow(0.02)) // IC2B：×A1D^0.02
 	if (ADI_cc(2)) v = v.times(ADI_dbMult())                // CC2C：DB 只加成 DS
 	// ER2.1（表1 直接→DS）：DS gain ×(A8D effPcs)^(2*DB购买数^1.25)（YG 2026-12-08：指数 1.5→1.25）
@@ -10896,8 +10897,8 @@ function ADI_ui_text_ic() {
 			"",
 			"IC1C：同时进行 C1/C2/C3/C4/C5/C9/C11/C12",
 			"IC1B：自动 I1D；IDmult × log10 (TsMult)",
-			"IC2C：只能自动献祭（间隔 0.2×DS次数 秒）",
-			"\t    DS倍率 ×A1D^0.25、DB/TB/G effpcs ×0.25",
+			"IC2C：无法主动，只能自动献祭（间隔 0.2×DS次数 秒）",
+			"\t    DS倍率 ×A1D^0.1、DB/TB/G effpcs ×0.2",
 			"IC2B：自动 I2D 和 DS；DS倍率 ×A1D^0.02；DS 不重置任何东西",
 			"IC3C：Ts effpcs ^0.75、TsUpgEffect ×1.1^G",
 			"IC3B：自动 I3D；Geffect2 底数 +0.005",
@@ -11367,7 +11368,7 @@ addLayer("a", {
 				return "本次 ×" + format(ADI_dsMultGain()) +
 					"\n当前 ×" + format(ADI_dsMult())
 			},
-			canClick: function () { return ADI_canSacrifice() },
+			canClick: function () { return !ADI_ic(2) && ADI_canSacrifice() },   // IC2C：无法主动献祭（只能自动，间隔 0.2×DS次数 秒）
 			onClick: function () { ADI_doSacrifice() },
 		},
 	},
@@ -11680,7 +11681,7 @@ addLayer("ic", {
 
 	challenges: {
 		11: ADI_icChallenge(1, "1e308"),
-		12: ADI_icChallenge(2, "1e1232"),
+		12: ADI_icChallenge(2, "1e2000"),
 		13: ADI_icChallenge(3, "1e2772"),
 		21: ADI_icChallenge(4, "1e4928"),
 		22: ADI_icChallenge(5, "1e7700"),

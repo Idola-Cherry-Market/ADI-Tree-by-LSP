@@ -395,10 +395,10 @@
       if (!sandbox.ADI_effPcs("a", id).eq(new D(2).times(1.05))) fails.push("IC5C：" + nm[id] + " 有效购买数不该被价格规则影响");
     }
 
-    // IC2C（IC2 进行中，真实 id 12）：有效购买数 ×0.25
+    // IC2C（IC2 进行中，真实 id 12）：有效购买数 ×0.2
     p.ic.activeChallenge = 12;
     for (var id of ids) {
-      if (!sandbox.ADI_effPcs("a", id).eq(new D(2).times(1.05).times(0.25))) fails.push("IC2C：" + nm[id] + " 有效购买数应 ×0.25");
+      if (!sandbox.ADI_effPcs("a", id).eq(new D(2).times(1.05).times(0.2))) fails.push("IC2C：" + nm[id] + " 有效购买数应 ×0.2");
     }
 
     // Dlt 三个购买项：等级 = pcs（整数），有效购买数 = 真实值

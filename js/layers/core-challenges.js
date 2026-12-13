@@ -41,8 +41,9 @@ function ADI_inAnyChallenge() {
 	for (let n = 1; n <= 5; n++) if (ADI_cc(n)) return true
 	return false
 }
-// 目标：1e(308×n²) 反物质；IC7/IC8 目标随内容/奖励一起对调
+// 目标：1e(308×n²) 反物质；IC2 特例 1e2000；IC7/IC8 目标随内容/奖励一起对调
 function ADI_icGoal(n) {
+	if (n === 2) return new Decimal(10).pow(2000)   // IC2C：目标改为 e2000 AM
 	if (n === 7) n = 8
 	else if (n === 8) n = 7
 	return new Decimal(10).pow(308 * n * n)

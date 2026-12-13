@@ -219,7 +219,7 @@ addLayer("ic", {
 
 	challenges: {
 		11: ADI_icChallenge(1, "1e308"),
-		12: ADI_icChallenge(2, "1e1232"),
+		12: ADI_icChallenge(2, "1e2000"),
 		13: ADI_icChallenge(3, "1e2772"),
 		21: ADI_icChallenge(4, "1e4928"),
 		22: ADI_icChallenge(5, "1e7700"),

@@ -6,10 +6,10 @@
 
 // ===== part 1 =====
   // 无限挑战 IC1–IC8（YG 给定数值）
-  var icGoalWant = [new Decimal("1e308"), new Decimal("1e19712"), new Decimal("1e15092")];
-  var icGoalGot = [sandbox.ADI_icGoal(1), sandbox.ADI_icGoal(7), sandbox.ADI_icGoal(8)];
-  for (let k = 0; k < 3; k++) {
-    if (!icGoalGot[k].sub(icGoalWant[k]).abs().div(icGoalWant[k]).lt(1e-9)) fails.push("IC 目标应为 1e(308n²)，IC7/IC8 已对调（第 " + k + " 项实为 " + icGoalGot[k].toString() + "）");
+  var icGoalWant = [new Decimal("1e308"), new Decimal("1e2000"), new Decimal("1e19712"), new Decimal("1e15092")];
+  var icGoalGot = [sandbox.ADI_icGoal(1), sandbox.ADI_icGoal(2), sandbox.ADI_icGoal(7), sandbox.ADI_icGoal(8)];
+  for (let k = 0; k < 4; k++) {
+    if (!icGoalGot[k].sub(icGoalWant[k]).abs().div(icGoalWant[k]).lt(1e-9)) fails.push("IC 目标应为 1e(308n²)（IC2 特例 1e2000、IC7/IC8 对调）（第 " + k + " 项实为 " + icGoalGot[k].toString() + "）");
   }
   p.ic.challenges = {};
   p.ic.activeChallenge = null;
@@ -45,14 +45,15 @@
   }
   p.auto.owned = savedOwned; p.auto.enabled = savedEnabled;
 
-  // IC2C：DB/G/TB 有效数量 ×0.25；DS 倍率 ×A1D^0.25
+  // IC2C：DB/G/TB 有效数量 ×0.2；DS 倍率 ×A1D^0.1；手动献祭置灰（canClick=false，只能自动）
   var ic2DbBase = sandbox.ADI_effPcs("a", 32).toNumber();
   p.ic.activeChallenge = 12;
-  if (Math.abs(sandbox.ADI_effPcs("a", 32).toNumber() / ic2DbBase - 0.25) > 1e-9) fails.push("IC2C：DB 有效数量应 ×0.25");
+  if (!layers.a.clickables[11].canClick || layers.a.clickables[11].canClick() !== false) fails.push("IC2C：手动献祭按钮应置灰（canClick=false）");
+  if (Math.abs(sandbox.ADI_effPcs("a", 32).toNumber() / ic2DbBase - 0.2) > 1e-9) fails.push("IC2C：DB 有效数量应 ×0.2");
   var ic2DsIn = sandbox.ADI_dsMultGain().toNumber();
   p.ic.activeChallenge = null;
   var ic2DsOut = sandbox.ADI_dsMultGain().toNumber();
-  if (!(ic2DsIn > ic2DsOut)) fails.push("IC2C：DS 倍率应乘 A1D^0.25");
+  if (!(ic2DsIn > ic2DsOut)) fails.push("IC2C：DS 倍率应乘 A1D^0.1");
   // IC2B：DS 不重置生产累积
   p.ic.challenges[12] = 1;
   p.a.buyables[24] = new Decimal(10);
