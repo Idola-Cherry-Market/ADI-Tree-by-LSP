@@ -17,11 +17,11 @@
   p.rep.buyables[12] = new Decimal(1);
   var rc11 = new Decimal(10).pow(new Decimal(60).add(10).add(new Decimal(1).div(7).pow(2)));
   var rc12 = new Decimal(10).pow(new Decimal(60).add(5).add(new Decimal(0.2).times(new Decimal(1).div(7).pow(1.5))));
-  // 间隔：1.2 × (1+0.02×lg2^0.5) × 2.5^((lg2/1000)^1.1) × 0.9^1；能力 = 1.04
+  // 间隔：1.2 × (1+0.02×lg2^0.5) × 2.5^((lg2/1000)^1.1) ÷ 1.09^1；能力 = 1.04
   p.rep.points = new Decimal(2);
   var repLr = new Decimal(2).log10();
   var repIv = new Decimal(1.2).times(new Decimal(1).add(repLr.pow(0.5).times(0.02)))
-    .times(new Decimal(2.5).pow(repLr.div(1000).pow(1.1))).times(new Decimal(0.9));
+    .times(new Decimal(2.5).pow(repLr.div(1000).pow(1.1))).div(new Decimal(1.09));
   if (!sandbox.ADI_repInterval().sub(repIv).abs().lt(repIv.times(1e-12))) fails.push("Rep 间隔公式不符，实为 " + sandbox.ADI_repInterval().toString());
   if (!sandbox.ADI_repPower().sub(1.04).abs().lt(1e-12)) fails.push("Rep 能力应为 1.04，实为 " + sandbox.ADI_repPower().toString());
   p.rep.points = new Decimal(1);

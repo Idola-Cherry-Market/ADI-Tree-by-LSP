@@ -144,7 +144,7 @@ addLayer("rep", {
 		return { unlocked: true, points: new Decimal(1), timer: 0 }
 	},
 
-	// 两条升级花 IP：11 = 复制速度（速度 ×(10/9)^effPcs，越买越快），12 = 复制能力（能力 = 1 + 1.5%×effPcs）
+	// 两条升级花 IP：11 = 复制速度（速度 ×1.09^effPcs，越买越快），12 = 复制能力（能力 = 1 + 1.5%×effPcs）
 	buyables: {
 		11: {
 			title: "复制速度升级",
@@ -155,7 +155,7 @@ addLayer("rep", {
 			buyMax: function () { ADI_buyMaxRep(ADI_REP_INTERVAL_ID) },
 			display: function () {
 				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_INTERVAL_ID)) + " 次<br>" +
-					"速度 ×" + format(new Decimal(10).div(9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID))) + "<br>" +
+					"速度 ×" + format(new Decimal(1.09).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID))) + "<br>" +
 					"当前速度 ×" + format(ADI_repSpeed()) + "<br>当前间隔 " + format(ADI_repInterval()) + " 秒<br>" +
 					"价格 " + format(ADI_repCost(ADI_REP_INTERVAL_ID)) + " IP"
 			},

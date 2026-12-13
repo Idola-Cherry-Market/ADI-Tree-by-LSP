@@ -46,13 +46,13 @@ function ADI_repCost(id, rawPcs) {
 }
 
 // 复制速度（相对倍率）：所有速度效果直接作用于速度；ER2.46 乘 49^力量指数，EC10C 再对速度 ^0.75。
-// 升级 11 从「复制间隔升级」改为「复制速度升级」：每 effPcs ×(10/9)（等价于原间隔 ×0.9^effPcs）。
+// 升级 11 从「复制间隔升级」改为「复制速度升级」：每 effPcs ×1.09（等价于原间隔 ÷1.09^effPcs）。
 function ADI_repSpeed() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	v = v.times(new Decimal(10).div(9).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
+	v = v.times(new Decimal(1.09).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.times(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25
 	if (ADI_erHas(2, 16)) v = v.times(2880)   // ER2.6（直接→Rep）：复制速度 ×28
 	if (ADI_erHas(2, 26)) v = v.times(ADI_tsEffPcs().pow(2.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^1.75
