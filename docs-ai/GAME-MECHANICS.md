@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.21）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.22）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -343,7 +343,7 @@
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
 | C1 | A1D 数量^(0.5/效果数) ×0.5 | Startcost ÷10^完成数 + 自动 A1D |
-| C2 | ADMult ÷7^序号 | ×(1+DB×0.1)×(1+TB×0.25)×(1+G×0.5) + 自动 A2D |
+| C2 | ADMult ÷7^序号 | ×(1+DB×0.2)×(1+TB×0.5)×(1+G) + 自动 A2D |
 | C3 | 买维度/Ts 后倍率降至 0.1%，每秒 +0.1% | ×(1+0.1×本次无限秒数) + 自动 A3D |
 | C4 | MultpP^0.75 | 初始 AD MultpP 固定=3 + 自动 A4D |
 | C5 | costPcs ×1.25 | Basecost ×0.8 + 自动 A5D |

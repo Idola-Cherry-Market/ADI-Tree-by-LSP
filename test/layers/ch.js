@@ -106,13 +106,13 @@
   p.ch.challenges[11] = 1;
   p.ch.challenges[11] = 0;
 
-  // C2B：(1+DB×0.1)×(1+TB×0.25)×(1+G×0.5)
+  // C2B：(1+DB×0.2)×(1+TB×0.5)×(1+G)
   p.a.buyables[32] = new Decimal(2);
   p.a.buyables[34] = new Decimal(4);
   p.a.buyables[33] = new Decimal(1);
   p.ch.challenges[12] = 1;
-  var c2Expect = new Decimal(1).add(0.2).times(new Decimal(1).add(1)).times(new Decimal(1).add(0.5));
-  if (!sandbox.ADI_ch2Reward().sub(c2Expect).abs().lt(1e-9)) fails.push("C2B：奖励倍率应 (1+0.2)×(1+1)×(1+0.5)");
+  var c2Expect = new Decimal(1).add(0.4).times(new Decimal(1).add(2)).times(new Decimal(1).add(1));
+  if (!sandbox.ADI_ch2Reward().sub(c2Expect).abs().lt(1e-9)) fails.push("C2B：奖励倍率应 (1+0.4)×(1+2)×(1+1)");
   p.ch.challenges[12] = 0;
 
   // C3B：×(1+0.1×本次无限秒数)
