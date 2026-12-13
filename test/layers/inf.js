@@ -175,11 +175,11 @@
   p.rep.points = new Decimal(0);   // 数量下限 1 → repMult = (lg11)^3，下面期望乘该因子
   var repFactor = sandbox.ADI_repMult();
   var ID_TABLE = [
-    { mult: 15, start: "3e9",   base: "1e3",  scale: 4 },
-    { mult: 20, start: "1e13",  base: "2e4",  scale: 6 },
-    { mult: 25, start: "1e19",  base: "1e6",  scale: 10 },
-    { mult: 30, start: "1e28",  base: "1e8",  scale: 20 },
-    { mult: 35, start: "1e44",  base: "3e12", scale: 50 },
+    { mult: 15, start: "2e8",   base: "1e3",  scale: 4 },
+    { mult: 20, start: "1e12",  base: "2e4",  scale: 6 },
+    { mult: 25, start: "1e18",  base: "1e6",  scale: 10 },
+    { mult: 30, start: "1e30",  base: "1e8",  scale: 20 },
+    { mult: 35, start: "1e48",  base: "3e12", scale: 50 },
     { mult: 40, start: "1e90",  base: "1e16", scale: 160 },
     { mult: 45, start: "1e120", base: "1e24", scale: 700 },
     { mult: 50, start: "1e180", base: "1e30", scale: 3600 },

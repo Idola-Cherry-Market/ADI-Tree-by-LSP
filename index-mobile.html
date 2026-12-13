@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.24",
+	num: "2.0.25",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -8632,11 +8632,11 @@ function ADI_doInfReset() {
 // 无限维度 ID1–ID8：花 IP 买，价格/效果同 AD 口径（表在下方），数量另存 player.inf.idAmt1..8。
 // 链式 ID8→…→ID1→Infinity Power；产量 = amt × IDMult（不吃 Tickspeed）。
 const ADI_ID_DIMS = [
-	{ n: 1, id: 21, MultpP: new Decimal(15), Startcost: new Decimal("3e9"),   Basecost: new Decimal("1e3"),   Basescale: new Decimal(4) },
-	{ n: 2, id: 22, MultpP: new Decimal(20), Startcost: new Decimal("1e13"),  Basecost: new Decimal("2e4"),   Basescale: new Decimal(6) },
-	{ n: 3, id: 23, MultpP: new Decimal(25), Startcost: new Decimal("1e19"),  Basecost: new Decimal("1e6"),   Basescale: new Decimal(10) },
-	{ n: 4, id: 24, MultpP: new Decimal(30), Startcost: new Decimal("1e28"),  Basecost: new Decimal("1e8"),   Basescale: new Decimal(20) },
-	{ n: 5, id: 25, MultpP: new Decimal(35), Startcost: new Decimal("1e44"),  Basecost: new Decimal("3e12"),  Basescale: new Decimal(50) },
+	{ n: 1, id: 21, MultpP: new Decimal(15), Startcost: new Decimal("2e8"),   Basecost: new Decimal("1e3"),   Basescale: new Decimal(4) },
+	{ n: 2, id: 22, MultpP: new Decimal(20), Startcost: new Decimal("1e12"),  Basecost: new Decimal("2e4"),   Basescale: new Decimal(6) },
+	{ n: 3, id: 23, MultpP: new Decimal(25), Startcost: new Decimal("1e18"),  Basecost: new Decimal("1e6"),   Basescale: new Decimal(10) },
+	{ n: 4, id: 24, MultpP: new Decimal(30), Startcost: new Decimal("1e30"),  Basecost: new Decimal("1e8"),   Basescale: new Decimal(20) },
+	{ n: 5, id: 25, MultpP: new Decimal(35), Startcost: new Decimal("1e48"),  Basecost: new Decimal("3e12"),  Basescale: new Decimal(50) },
 	{ n: 6, id: 26, MultpP: new Decimal(40), Startcost: new Decimal("1e90"),  Basecost: new Decimal("1e16"),  Basescale: new Decimal(160) },
 	{ n: 7, id: 27, MultpP: new Decimal(45), Startcost: new Decimal("1e120"), Basecost: new Decimal("1e24"),  Basescale: new Decimal(700) },
 	{ n: 8, id: 28, MultpP: new Decimal(50), Startcost: new Decimal("1e180"), Basecost: new Decimal("1e30"),  Basescale: new Decimal(3600) },
@@ -10852,9 +10852,9 @@ function ADI_ui_text_inf() {
 			"",
 			"无限维度 ID1–ID8：",
 			"各 ID Startcost / Basecost / Basescale：",
-			"ID1 3e9 / 1e3 / 4　　ID2 1e13 / 2e4 / 6",
-			"ID3 1e19 / 1e6 / 10　ID4 1e28 / 1e8 / 20",
-			"ID5 1e44 / 3e12 / 50　ID6 1e90 / 1e16 / 160",
+			"ID1 2e8 / 1e3 / 4　　ID2 1e12 / 2e4 / 6",
+			"ID3 1e18 / 1e6 / 10　ID4 1e30 / 1e8 / 20",
+			"ID5 1e48 / 3e12 / 50　ID6 1e90 / 1e16 / 160",
 			"ID7 1e120 / 1e24 / 700　ID8 1e180 / 1e30 / 3600",
 			"各 ID 原本 MultpP（Nerf2.4 前）：15 / 20 / 25 / 30 / 35 / 40 / 45 / 50（NG2 后 ÷2.5）",
 			"IDcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)",

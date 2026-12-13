@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.24）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.25）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -297,11 +297,11 @@
 
 | 维度 | MultpP | Startcost | Basecost | Basescale |
 |---|---|---|---|---|
-| ID1 | 15 | 3e9 | 1e3 | 4 |
-| ID2 | 20 | 1e13 | 2e4 | 6 |
-| ID3 | 25 | 1e19 | 1e6 | 10 |
-| ID4 | 30 | 1e28 | 1e8 | 20 |
-| ID5 | 35 | 1e44 | 3e12 | 50 |
+| ID1 | 15 | 2e8 | 1e3 | 4 |
+| ID2 | 20 | 1e12 | 2e4 | 6 |
+| ID3 | 25 | 1e18 | 1e6 | 10 |
+| ID4 | 30 | 1e30 | 1e8 | 20 |
+| ID5 | 35 | 1e48 | 3e12 | 50 |
 | ID6 | 40 | 1e90 | 1e16 | 160 |
 | ID7 | 45 | 1e120 | 1e24 | 700 |
 | ID8 | 50 | 1e180 | 1e30 | 3600 |
