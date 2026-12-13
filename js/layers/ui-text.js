@@ -56,7 +56,7 @@ function ADI_ui_text_ng() {
 			"　　　　  Ts Basecost × 3^(NG点)",
 			"　　 序号 = 维度序号（A1D = 1 … A8D = 8）",
 			"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点^2))",
-			"Nerf1.3：星系 costPcs ×1.11（仅 NG1）",
+			"Nerf1.3：星系 costPcs ×1.08（仅 NG1）",
 			"Nerf2.1（2 NG 点解锁）：Nerf1.3 失效",
 			"　所有 buyable 的 effpcs ÷ (1 + 0.025 × NG点)",
 			"　所有 buyable 的 costPcs × (1 + 0.025 × NG点)",

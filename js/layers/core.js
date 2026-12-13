@@ -169,8 +169,8 @@ const ADI_COST_MULS = [
 	{ name: "c5c.dims", who: "aDims", op: "mul", when: () => ADI_c(5), fn: () => new Decimal(1.4) },
 	// IC5C：DB / TB / G 的价格购买数 ×1.5
 	{ name: "ic5c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(5), fn: () => new Decimal(1.5) },
-	// Nerf1.3：星系价格购买数 ×1.11（仅 NG1；NG2 起被 Nerf2.1 取代）
-	{ name: "nerf13.galaxy", who: "aG", op: "mul", when: () => ADI_ngMilestone1() && !ADI_ngMilestone2(), fn: () => new Decimal(1.11) },
+	// Nerf1.3：星系价格购买数 ×1.08（仅 NG1；NG2 起被 Nerf2.1 取代）
+	{ name: "nerf13.galaxy", who: "aG", op: "mul", when: () => ADI_ngMilestone1() && !ADI_ngMilestone2(), fn: () => new Decimal(1.08) },
 	// Nerf2.1：所有 buyable 的价格购买数 ×(1 + 0.025 × NG点)
 	{
 		name: "nerf21.costAll", who: "all", op: "mul", when: () => ADI_ngMilestone2(),

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.26）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.27）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -65,7 +65,7 @@
 - **里程碑（永久）**：1 NG 点与 2 NG 点两项，文本均「解锁很多新的内容」。NG1 解锁 `inf`/`rep`/`ic` 显示、Nerf1.1/1.2/1.3 生效、PU1.1/PU1.2 显示；NG2 解锁 Nerf2.1（Nerf1.3 失效）与 PU2.1/PU2.2 显示。
   - Nerf1.1：AD Basecost × `(5×2^序号)^(NG点)`；Tkspd Basecost × `3^(NG点)`。
   - Nerf1.2：`IP gain = 10^(log10(当前反物质)÷(300+20×NG点^2))`。
-  - Nerf1.3：**仅 NG1**——星系**价格购买数 ×1.11**（`ADI_costPcs("a",33)`，作用于 costPcs）；NG2 因 Nerf2.1 失效，不叠加。
+  - Nerf1.3：**仅 NG1**——星系**价格购买数 ×1.08**（`ADI_costPcs("a",33)`，作用于 costPcs）；NG2 因 Nerf2.1 失效，不叠加。
   - Nerf2.1（NG2）：**所有 buyable** `effPcs÷(1+0.025×NG点)`、`costPcs×(1+0.025×NG点)`；实现在 `ADI_effPcs`/`ADI_costPcs` 乘除段，全层通用。
   - Nerf2.2（NG2）：**29 项**（AD A1D–A8D / ID ID1–ID8 / CD CD1–CD4 / Tickspeed / TD T1D–T8D）的 `Startcost'=(Startcost×5)^1.25`、`Basecost'=(Basecost×49)^1.1`；DB/TB/G 不受影响。**挑战因子/Nerf1.1 先进乘方**：C1B `÷10^完成数`、C5B `×0.8`、Nerf1.1 的 `(5×2^序号)^NG点`/`3^NG点` 都算在变换前的 Startcost/Basecost 里。实现 `ADI_nerf22Start()`/`ADI_nerf22Base()`：加减段用 Startcost、乘除段底数用 Basecost。
   - Nerf2.3（NG2）：**AD/Tickspeed/A0D 最终倍率 `^(1/(1+0.04×NG点数))`**（NG2 `^1/1.08`，NG3 `^1/1.12`…）。实现 `ADI_nerf23Exp()`；AD 在 `ADI_dimMult(i)` 分发层（IC4C/IC4B 后）统一乘方、Ts 在 `ADI_tsMult()` 乘方步、A0D 在 `ADI_a0Mult()` 末尾（^0.5 / IC4B ^1.05 后）。

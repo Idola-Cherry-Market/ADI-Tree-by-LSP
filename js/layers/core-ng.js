@@ -246,7 +246,7 @@ function ADI_nerf11TsMult() {
 }
 
 // Nerf1.2：IP gain 分母 = 300 + 20×NG点²（越大 IP 越少）。
-// Nerf1.3：星系 costPcs ×1.11，仅 NG1，NG2 起被 Nerf2.1 取代。
+// Nerf1.3：星系 costPcs ×1.08，仅 NG1，NG2 起被 Nerf2.1 取代。
 // Nerf2.1：所有 buyable 的 effPcs ÷(1+0.025×NG点)、costPcs ×(1+0.025×NG点)。
 // Nerf2.2：AD/ID/CD/TD/Ts 的 Startcost'=(Startcost×5)^1.25、Basecost'=(Basecost×49)^1.1（包裹挑战因子与 Nerf1.1）。
 // Nerf2.3：AD/Ts/A0D 最终倍率 ^(1/(1+0.04×NG点))；Nerf2.4：ID 的 MultpP ÷2.5。均在 NG2 解锁。

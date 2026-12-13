@@ -91,12 +91,12 @@
     fails.push("Nerf1.1 生效后 A1D 价格应为 " + nerfA1.toString() + "，实为 " + sandbox.ADI_A1Dcost().toString());
   }
   p.a.buyables[11] = new Decimal(0);
-  // Nerf1.3：星系价格 pcs ×1.11（id33，NG1 后）；Ts 效果 pcs 不再受 Nerf1.3
+  // Nerf1.3：星系价格 pcs ×1.08（id33，NG1 后）；Ts 效果 pcs 不再受 Nerf1.3
   p.a.buyables[11] = new Decimal(4);
   p.a.buyables[31] = new Decimal(4);
   p.a.buyables[33] = new Decimal(4);
   p.a.buyables[32] = new Decimal(4);
-  if (!sandbox.ADI_costPcs("a", 33).sub(4.44).abs().lt(1e-9)) fails.push("Nerf1.3：星系价格 pcs 应 4×1.11=4.44，实为 " + sandbox.ADI_costPcs("a", 33).toString());
+  if (!sandbox.ADI_costPcs("a", 33).sub(4.32).abs().lt(1e-9)) fails.push("Nerf1.3：星系价格 pcs 应 4×1.08=4.32，实为 " + sandbox.ADI_costPcs("a", 33).toString());
   if (!sandbox.ADI_tsEffPcs().sub(4).abs().lt(1e-9)) fails.push("Nerf1.3：Ts 最终效果 pcs 不该 ×0.9");
   if (!sandbox.ADI_effPcs("a", 33).sub(4).abs().lt(1e-9)) fails.push("Nerf1.3：星系效果 pcs 不该 ×0.9");
   if (sandbox.ADI_ngMilestone2()) fails.push("NG1 时不该达成里程碑 2");
