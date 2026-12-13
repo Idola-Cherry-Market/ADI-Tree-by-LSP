@@ -312,24 +312,24 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["100^costPcs × 49^((costPcs/7)^1.5)", "125^costPcs × 640^((costPcs/7)^1.5)", "1e5^costPcs × 400^((costPcs/7)^1.5)", "625^costPcs × 128^((costPcs/7)²)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "CU4.1 ADcost^0.98（271 exponent）", "CU2.1 次数×A8D effPcs^0.75（100 Continum）", "CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）", "7×(lg(10+碎片))^0.85", "Nerf2.4（2 NG 点解锁）：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)^0.5 / 10，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1 CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3（1EP）；EU1.2 EPgain×(1+0.5×永恒次数)^3（8EP）", "EBuyable1.1 EPgain×3^(effPcs^0.9)，花EP 25^costPcs × 13^((costPcs÷7)^1.5)", "EBuyable1.2 IPB1.3底数+0.05×effPcs^0.5，花EP 50^costPcs × 1e4^((costPcs÷7)^2)", "EBuyable1.3 Time Shards效果系数×(1+0.05×effPcs)，花EP 10^(2.5×costPcs + 2^(costPcs÷7))", "复制间隔 = 基础间隔 ÷ 复制速度", "IPB1.4效果 = lg(100+Inf Power)^(0.5×effPcs)"]) {
+  for (const s of ["100^costPcs × 49^((costPcs/7)^1.5)", "125^costPcs × 640^((costPcs/7)^1.5)", "1e5^costPcs × 400^((costPcs/7)^1.5)", "625^costPcs × 128^((costPcs/7)²)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "    CU4.1：ADcost^0.98；", "    CU2.1：次数×A8D effPcs^0.75", "    CU5.1：CP公式A8D指数0.5→0.65；", "7×(lg(10+碎片))^0.85", "Nerf2.4：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)^0.5 / 10，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1：CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3", "EBuyable1.1：EPgain×3^(effPcs^0.9)，cost= 25^costPcs × 13^((costPcs÷7)^1.5)", "EBuyable1.2：IPB1.3底数+0.05×effPcs^0.5，cost= 50^costPcs × 1e4^((costPcs÷7)^2)", "EBuyable1.3：Time Shards效果系数×(1+0.05×effPcs)，cost= 10^(2.5×costPcs + 2^(costPcs÷7))", "每 interval 秒：Rep = Rep × 复制能力", "IPB1.4效果 = lg(100+Inf Power)^(0.5×effPcs)"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   for (const s of [
-    "× 1.2^(5个CBuyable的effPcs和) [CU1.2] × EU1.1",
+    "　× CU1.1 × CU1.2 × EU1.1",
     "EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308",
-    "CD效果 = (MultpP + CPB1.1加值)^effPcs × CPB4.1倍率 × EU1.1倍率",
+    "CD效果 = (MultpP + CPB1.1)^effPcs × CPB4.1 × EU1.1",
     "　× IPB1.3 × IPB1.4 × CPB5.1 × EU1.1",
     "IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
     "RepU1 间隔：cost = 10^(60 + 12×pcs + 3*(pcs÷7)^2)",
     "RepU2 能力：cost = 10^(60 + 6×pcs + 0.2×(pcs÷7)^1.5)",
-    "ET←AM：1e((16000+8000×costPcs/7)×costPcs)；ET←IP：1e((60+20×costPcs/7)×costPcs)",
-    "ET←CP：1e((25+8×costPcs/7)×costPcs)；ET←EP：3^(2×(costPcs/7)^1.5)",
-    "永恒里程碑：1 次→连续挑战保留级别提升到 E；2 次→挑战保留级别提升到 E；4 次→无限挑战保留级别提升到 E",
-    "　7 次→连续升级保留级别提升到 E + 自动购买 CD / CPB；15 次→无限升级保留级别提升到 E",
-    "永恒里程碑4（永恒次数 7）：自动购买 CD1–CD4 / CPB1.1–5.1",
-    "买满：任意 Buyable 按住 Shift + 点击可一键买满；M 键/按钮买满全部维度+Tkspd",
-    "　免费状态（AM/IP 门槛）下买满走二分跳级，不扣费但仍需买得起"
+    "ET←AM：1e((16000+8000×costPcs/7)×costPcs)；",
+    "ET←CP：1e((25+8×costPcs/7)×costPcs)；",
+    "时间碎片：Tickspeed 效果 pcs + 7×(lg(10+碎片))^0.85",
+    "EU2.1：永恒次数获取×lg(100+无限次数)",
+    "Continuum：effPcs = max(已购, 当前反物质反解 pcs)",
+    "买满：任意 Buyable 按住 Shift + 点击可一键买满；",
+    "免费状态不扣费但仍需买得起"
   ]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页文本与代码不符，缺：「" + s + "」");
   }
