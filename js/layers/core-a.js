@@ -235,7 +235,7 @@ function ADI_tsPcs() {
 }
 
 // Tkspd 效果 = Tkspd_upg_effect^effpcs（底数是星系加成后的 Tkspd_upg_effect）
-// 星系为 0 时 Geffect1 = 0.015×(1+0)^1.5、Geffect2 = 1 → 底数 = MultpP + 0.015
+// 星系为 0 时 Geffect1 = 0.02×(1+0)^1.25、Geffect2 = 1 → 底数 = MultpP + 0.02
 function ADI_tsMult() {
 	const tsEffPcs = ADI_tsEffPcs()   // = 自己买的 Tkspd 有效购买数 + TB 的总效果
 
@@ -655,8 +655,8 @@ const ADI_G_BUYABLE_ID = 33          // 购买项 id（第 3 行：31 Tkspd / 32
 const ADI_G_Startcost = new Decimal(4)
 const ADI_G_Basecost = new Decimal(4.5)
 const ADI_G_Scalebase = new Decimal(6)
-const ADI_G_Eff1Coef = new Decimal(0.015)  // Geffect1 的系数
-const ADI_G_Eff1Exp = new Decimal(1.5)   // Geffect1 的指数 (1+G)^1.5
+const ADI_G_Eff1Coef = new Decimal(0.02)  // Geffect1 的系数
+const ADI_G_Eff1Exp = new Decimal(1.25)  // Geffect1 的指数 (1+effpcs)^1.25
 const ADI_G_Eff2Base = new Decimal(1.01)   // Geffect2 的底数
 
 // 星系数量（效果读有效购买数；当前 effPcs = pcs）
@@ -683,14 +683,14 @@ function ADI_gCost() {
 	return v.max(0)   // 最终价格取 max(0)：Startcost 允许为负，负价归零（前若干级免费，但照价计算门槛）
 }
 
-// Geffect1 = 0.015 × (1 + G)^1.5
+// Geffect1 = (0.02 + C11B) × (1 + effpcs)^1.25
 function ADI_geffect1() {
 	let G = ADI_gPcs()
 	if (ADI_c(11)) G = G.times(0.2)   // C11C：计算加成时 G ×0.2
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	let coef = ADI_G_Eff1Coef.add(ADI_chDone(11) ? 0.005 : 0)   // C11B：系数 +0.005
+	let coef = ADI_G_Eff1Coef.add(ADI_chDone(11) ? 0.005 : 0)   // C11B：系数 +0.005（公式 0.02 + C11B）
 	let base = new Decimal(1).add(G)
 	let exp = ADI_G_Eff1Exp
 	if (ADI_erHas(2, 25)) exp = exp.add(new Decimal(0.02).times(new Decimal(1e10).add(player.points || 0).log10().log10()))   // ER2.25（E→G）：第一效果指数 +0.05×lg(lg(1e10+AM))

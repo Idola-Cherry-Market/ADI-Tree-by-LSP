@@ -150,14 +150,14 @@
   // C11B / C12B（完成奖励）
   if (!sandbox.ADI_chDone(9)) fails.push("C9B 完成判定失败");
   if (sandbox.ADI_chDone(11)) fails.push("C11B 未完成时不应生效");
-  // C11B：星系第一效果系数 +0.005（底数 1+G 的 G=1 → 系数从 0.015 变 0.02）
+  // C11B：星系第一效果系数 +0.005（底数 1+effpcs 的 effpcs=1 → 系数从 0.02 变 0.025）
   p.a.buyables[33] = new Decimal(1);
   var c11Off = sandbox.ADI_geffect1().toNumber();
   p.ch.challenges[42] = 1;
   var c11On = sandbox.ADI_geffect1().toNumber();
   p.ch.challenges[42] = 0;
   p.a.buyables[33] = new Decimal(0);
-  if (Math.abs(c11On / c11Off - 0.02 / 0.015) > 1e-9) fails.push("C11B：星系第一效果系数应 +0.005");
+  if (Math.abs(c11On / c11Off - 0.025 / 0.02) > 1e-9) fails.push("C11B：星系第一效果系数应 +0.005");
   p.ch.challenges[33] = 0;
 
   // C13B：无限次数 = max(1, 最高DB^0.5)；被动 IP 系数 = 0.0001/(lg(1e10+gain))^2

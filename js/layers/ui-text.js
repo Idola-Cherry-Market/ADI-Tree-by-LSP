@@ -355,7 +355,7 @@ function ADI_ui_text_a() {
 		"　× IC2C × IC5B",
 		"　÷ Nerf2.1",
 		"G costPcs =（0 + pcs）× IC5C × Nerf1.3（NG1）/ Nerf2.1（NG2）",
-		"Geffect1 =（0.015 + C11B）× (1 + effpcs)^1.5　× C11C",
+		"Geffect1 =（0.02 + C11B）× (1 + effpcs)^1.25　× C11C",
 		"Geffect2 =（1.01 + IC3B + CU5.2 + ER1.5.1(+0.01) + PU1.2(+0.003×PU数量)）^ effpcs　× C11C",
 		"",
 		"DB/TB/G Costformula =（Startcost + Basecost × costPcs + (Basescale × costPcs/7)^2）",

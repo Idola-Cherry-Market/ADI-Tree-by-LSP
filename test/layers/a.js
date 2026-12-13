@@ -34,10 +34,10 @@
   var expectProd = new Decimal(2).times(expectM);
   if (!sandbox.ADI_dimProd(1).eq(expectProd)) fails.push("A1D 产量应为 数量×倍率，实为 " + sandbox.ADI_dimProd(1).toString());
 
-  // ⑤ Tkspd：效果 = 底数^effpcs；G=0 时底数 = 1.13 + 0.015×(1+0)^1.5 = 1.145；首次价格 = Startcost（1）
-  var tsBase0 = new Decimal(1.13).add(new Decimal(0.015));
+  // ⑤ Tkspd：效果 = 底数^effpcs；G=0 时底数 = 1.13 + 0.02×(1+0)^1.25 = 1.15；首次价格 = Startcost（1）
+  var tsBase0 = new Decimal(1.13).add(new Decimal(0.02));
   p.a.buyables[31] = new Decimal(1);
-  if (!sandbox.ADI_tsMult().eq(tsBase0)) fails.push("Tkspd 1 级效果应为 1.145，实为 " + sandbox.ADI_tsMult().toString());
+  if (!sandbox.ADI_tsMult().eq(tsBase0)) fails.push("Tkspd 1 级效果应为 1.15，实为 " + sandbox.ADI_tsMult().toString());
   var prodWithTs = sandbox.ADI_dimProd(1);
   if (!prodWithTs.eq(expectProd.times(tsBase0))) fails.push("Tkspd 未乘进产量，实为 " + prodWithTs.toString());
   p.a.buyables[31] = new Decimal(0);
@@ -181,15 +181,15 @@
   var gC1 = new Decimal(4).add(new Decimal(4.5)).add(new Decimal(6).div(sandbox.ADI_costScaleDiv()).pow(2));   // 4+4.5+(6/7)^2
   if (!sandbox.ADI_gCost().eq(gC1)) fails.push("星系第 2 个价格应为 " + gC1.toString() + "，实为 " + sandbox.ADI_gCost().toString());
 
-  // G=0：Geffect1 = 0.015×(1+0)^1.5 = 0.015、Geffect2 = 1 → 底数 1.145
+  // G=0：Geffect1 = 0.02×(1+0)^1.25 = 0.02、Geffect2 = 1 → 底数 1.15
   p.a.buyables[33] = new Decimal(0);
-  if (!sandbox.ADI_tsUpgEffect().eq(tsBase0)) fails.push("G=0 时 Tkspd 底数应为 1.145，实为 " + sandbox.ADI_tsUpgEffect().toString());
+  if (!sandbox.ADI_tsUpgEffect().eq(tsBase0)) fails.push("G=0 时 Tkspd 底数应为 1.15，实为 " + sandbox.ADI_tsUpgEffect().toString());
 
-  // G=1：Geffect1 = 0.015×(1+1)^1.5 ≈ 0.04243，Geffect2 = 1.01
+  // G=1：Geffect1 = 0.02×(1+1)^1.25 ≈ 0.04756，Geffect2 = 1.01
   p.a.buyables[33] = new Decimal(1);
-  var g1 = new Decimal(0.015).times(new Decimal(2).pow(1.5));
+  var g1 = new Decimal(0.02).times(new Decimal(2).pow(1.25));
   var g2 = new Decimal(1.01);
-  if (!sandbox.ADI_geffect1().sub(g1).abs().lt(1e-12)) fails.push("Geffect1(G=1) 应为 0.015×2^1.5，实为 " + sandbox.ADI_geffect1().toString());
+  if (!sandbox.ADI_geffect1().sub(g1).abs().lt(1e-12)) fails.push("Geffect1(G=1) 应为 0.02×2^1.25，实为 " + sandbox.ADI_geffect1().toString());
   if (!sandbox.ADI_geffect2().eq(g2)) fails.push("Geffect2(G=1) 应为 1.01，实为 " + sandbox.ADI_geffect2().toString());
   var tsBase = new Decimal(1.13).add(g1).times(g2);                            // (1.13+Geffect1)×1.01
   if (!sandbox.ADI_tsUpgEffect().eq(tsBase)) fails.push("Tkspd_upg_effect 应为 (1.13+Geffect1)×1.01，实为 " + sandbox.ADI_tsUpgEffect().toString());
