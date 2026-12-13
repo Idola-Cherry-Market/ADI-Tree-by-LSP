@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v2.0.54）
+# AGENTS.md · 常驻速览（v2.0.55）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话读它即可。
 > AI 文档 6 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 场景读对应文件，不要整批塞进上下文**。
@@ -49,7 +49,7 @@
 | `core-rep.js` [14] | 复制品 |
 | `core-eternity.js` [20] | 永恒 E：EP gain `9^(lg(IP)/300)×EU1.2×EB1.1`/门槛 IP≥1e308/TD/EU/EB/重置范围 |
 | `core-er.js` | 永恒定理 ET / 永恒研究表 ER / 13 组场景预设 |
-| `core-dlt.js` | 时间膨胀 Dlt / dt / DP / DltU / DltB |
+| `core-dlt.js` | 时间膨胀 Dlt / dt / DP / DltU / dtB |
 | `core-stat.js` [17] | 调试倍速 |
 | `ui-text.js` | 各层「说明」页公式文字 |
 | `side.js` | 侧边栏：`stat`/`auto`(显示名 QoL)/`ng`/`pu` |

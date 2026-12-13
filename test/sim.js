@@ -82,7 +82,7 @@ for (const key of Object.keys(perLayer)) {
 const fails = sandbox.fails;
 const label = want
   ? "层测试（" + want.join(",") + "）"
-  : "机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 连续 Ctn / 永恒 E / 永恒挑战 EC1–EC11 / 时间膨胀 Dlt+DltB+DltU / 普通挑战 C1–C13 / 连续挑战 CC1–CC5）";
+  : "机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 连续 Ctn / 永恒 E / 永恒挑战 EC1–EC11 / 时间膨胀 Dlt+dtB+DltU / 普通挑战 C1–C13 / 连续挑战 CC1–CC5）";
 console.log(label + "：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
 if (fails.length) process.exitCode = 1;
 

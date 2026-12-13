@@ -35,7 +35,7 @@ node test/sim.js --no-long    # 全量但不跑长跑参考
 | `ch.js` | 普通挑战 C1–C13 + C8C / 挑战中不给 IP / IC 完成数折算 |
 | `ic.js` | 无限挑战 IC1–IC8 |
 | `ec.js` | 永恒挑战 EC1–EC11 |
-| `dlt.js` | 时间膨胀 Dlt / DltB / DltU |
+| `dlt.js` | 时间膨胀 Dlt / dtB / DltU |
 | `qol.js` | QoL（自动化，层 id 仍是 `auto`） |
 | `ctn.js` | 连续层 Ctn / CD / CBuyable / CU / 重置链与保留级别 |
 | `e.js` | 永恒 E |

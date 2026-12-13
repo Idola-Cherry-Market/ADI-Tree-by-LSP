@@ -12,7 +12,7 @@
  *   core-rep.js          [14] 复制品
  *   core-eternity.js     [20] 永恒 E / EP / TD / EU / EB
  *   core-er.js           永恒定理 ET / 永恒研究表 ER / 场景预设
- *   core-dlt.js          时间膨胀 Dlt / dt / DP / DltU / DltB
+ *   core-dlt.js          时间膨胀 Dlt / dt / DP / DltU / dtB
  *   core-stat.js         [17] 调试倍速
  *
  * 铁律：
@@ -122,7 +122,7 @@ const ADI_EFF_ADDS = [
 	{ name: "ec10.repEff", who: "repUpg", op: "add", fn: (c) => ADI_ec10EffAdd(c.id) },
 	// EU1.3：A8D effPcs += 3×(按当前 IP 用原 A8D 价格公式反解的购买数)
 	{ name: "eu13.a8d", who: "a8d", op: "add", when: () => ADI_euEffect(13), fn: () => ADI_eu13A8EffPcs() },
-	// DltB1.3：星系 effPcs += (1+0.05×eff13)×(lg(峰值dt))^0.85
+	// dtB1.3：星系 effPcs += (1+0.05×eff13)×(lg(峰值dt))^0.85
 	{ name: "dlt13.galaxy", who: "aG", op: "add", fn: () => ADI_dltGalaxyPcsAdd() },
 ]
 

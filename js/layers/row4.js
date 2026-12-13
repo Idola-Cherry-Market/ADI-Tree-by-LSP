@@ -240,7 +240,7 @@ addLayer("dlt", {
 	},
 	update(diff) { ADI_dltTick(diff) },
 	upgrades: ADI_dltUpgrades(),
-	buyables: ADI_dltBuyables(),
+	buyables: ADI_dtBuyables(),
 	challenges: ADI_DLT_CHALLENGES,
 	tabFormat: {
 		"主页": {

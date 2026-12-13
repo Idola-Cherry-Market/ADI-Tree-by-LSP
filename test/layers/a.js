@@ -404,8 +404,8 @@
     // Dlt 三个购买项：等级 = pcs（整数），有效购买数 = 真实值
     p.dlt.buyables[11] = new D(3);
     var ddisp = layers.dlt.buyables[11].display();
-    if (ddisp.indexOf("等级 3") < 0) fails.push("DltB：等级应显示购买次数 3，实为 " + ddisp.split("\n")[1]);
-    if (ddisp.indexOf("有效购买数 " + format(sandbox.ADI_dltEff(11))) < 0) fails.push("DltB：应显示有效购买数真实值");
+    if (ddisp.indexOf("等级 3") < 0) fails.push("dtB：等级应显示购买次数 3，实为 " + ddisp.split("\n")[1]);
+    if (ddisp.indexOf("有效购买数 " + format(sandbox.ADI_dltEff(11))) < 0) fails.push("dtB：应显示有效购买数真实值");
     p.dlt.buyables[11] = new D(0);
 
     // 恢复

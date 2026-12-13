@@ -1,4 +1,4 @@
-/* 层测试：时间膨胀 Dlt / DltB / DltU
+/* 层测试：时间膨胀 Dlt / dtB / DltU
  * 从原 test/sim.js 按行原样拆出（断言与数值未改）。
  * 顶层 const/let 已改写为 var：拆分后仍在同一个 vm 上下文里运行，var 才能跨文件共享。
  * 分片：runner 按「// ===== part N =====」切分，按 layers/index.js 的顺序执行。
@@ -51,39 +51,39 @@
     p.dlt.dp = new Decimal(0);
     p.a.buyables[11] = new Decimal(0);
 
-    // DltB1.1：DP 结算 ×3^eff
+    // dtB1.1：DP 结算 ×3^eff
     p.dlt.activeChallenge = 11;
     p.dlt.buyables[11] = new Decimal(2);
     sandbox.ADI_dltSettle();
     const wantDpB = wantDp * Math.pow(3, 2);
-    if (Math.abs(p.dlt.dp.toNumber() - wantDpB) > Math.abs(wantDpB) * 1e-6) fails.push("DltB1.1：DP 结算应 ×3^effPcs");
-    // DltB1.2：dt 速率 = DP ×2^eff，每 tick 累积 + 峰值
+    if (Math.abs(p.dlt.dp.toNumber() - wantDpB) > Math.abs(wantDpB) * 1e-6) fails.push("dtB1.1：DP 结算应 ×3^effPcs");
+    // dtB1.2：dt 速率 = DP ×2^eff，每 tick 累积 + 峰值
     p.dlt.buyables[12] = new Decimal(3);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0);
     const rateWant = p.dlt.dp.toNumber() * Math.pow(2, 3);
     sandbox.ADI_dltTick(2);
-    if (Math.abs(p.dlt.points.toNumber() - rateWant * 2) > Math.abs(rateWant * 2) * 1e-6) fails.push("DltB1.2：dt 应 +=DP×2^eff×diff");
+    if (Math.abs(p.dlt.points.toNumber() - rateWant * 2) > Math.abs(rateWant * 2) * 1e-6) fails.push("dtB1.2：dt 应 +=DP×2^eff×diff");
     if (Math.abs(p.dlt.peakDt.toNumber() - p.dlt.points.toNumber()) > 1e-9) fails.push("Dlt：峰值 dt 应随累积更新");
     // B1.3：星系 effPcs += (1+0.05×eff13)×(lg峰值dt)^0.85
     p.dlt.buyables[13] = new Decimal(4);
     const gAdd = sandbox.ADI_dltGalaxyPcsAdd().toNumber();
     const gWant = (1 + 0.05 * 4) * Math.pow(Math.log10(p.dlt.peakDt.toNumber()), 0.85);
-    if (Math.abs(gAdd - gWant) > Math.abs(gWant) * 1e-6) fails.push("DltB1.3：星系 effPcs 加值公式不符");
+    if (Math.abs(gAdd - gWant) > Math.abs(gWant) * 1e-6) fails.push("dtB1.3：星系 effPcs 加值公式不符");
     const gEffWith = sandbox.ADI_effPcs("a", 33).toNumber();
     const peakSnap = p.dlt.peakDt;
     p.dlt.peakDt = new Decimal(0);
     const gEffWithout = sandbox.ADI_effPcs("a", 33).toNumber();
     p.dlt.peakDt = peakSnap;
-    if (Math.abs(gEffWith - gEffWithout - gWant) > Math.abs(gWant) * 1e-6) fails.push("DltB1.3：星系 effPcs 应吃到峰值 dt 加值");
+    if (Math.abs(gEffWith - gEffWithout - gWant) > Math.abs(gWant) * 1e-6) fails.push("dtB1.3：星系 effPcs 应吃到峰值 dt 加值");
     // 价格公式
-    if (sandbox.ADI_dltCost(11).lte(0) || sandbox.ADI_dltCost(12).lte(0) || sandbox.ADI_dltCost(13).lte(0)) fails.push("DltB：价格应 >0");
+    if (sandbox.ADI_dltCost(11).lte(0) || sandbox.ADI_dltCost(12).lte(0) || sandbox.ADI_dltCost(13).lte(0)) fails.push("dtB：价格应 >0");
     // dt = 0 时 U1.1 / U2.2 必须 ×1：否则退出膨胀后 ADMult / IPgain 会被乘成 0（永久死档）
     p.dlt.upgrades.push(11, 22);
     p.dlt.points = new Decimal(0);
     if (!sandbox.ADI_dltU11Mult().eq(1)) fails.push("DltU1.1：dt=0 时应 ×1（不能把 ADMult 乘成 0）");
     if (!sandbox.ADI_dltU22Mult().eq(1)) fails.push("DltU2.2：dt=0 时应 ×1（不能把 IPgain 乘成 0）");
     p.dlt.upgrades.length = 0;
-    // 口径：DltB 的效果读 effPcs（目前没有 dlt 的 effPcs 加成规则，两者相等）
+    // 口径：dtB 的效果读 effPcs（目前没有 dlt 的 effPcs 加成规则，两者相等）
     p.dlt.buyables[11] = new Decimal(7);
     if (!sandbox.ADI_dltEff(11).eq(sandbox.ADI_effPcs("dlt", 11))) fails.push("Dlt：ADI_dltEff 应读 effPcs 而不是 pcs");
     p.dlt.buyables[11] = new Decimal(0);
@@ -100,7 +100,7 @@
     if (!sandbox.ADI_dltU12Add().eq(new Decimal(1234).log10())) fails.push("DltU1.2：退出膨胀后 ET 加值应仍为 lg(峰值dt)");
     p.dlt.upgrades.length = 0;
     p.dlt.buyables[13] = new Decimal(4);
-    if (!sandbox.ADI_dltGalaxyPcsAdd().gt(0)) fails.push("DltB1.3：退出膨胀后仍应按历史峰值给星系加值");
+    if (!sandbox.ADI_dltGalaxyPcsAdd().gt(0)) fails.push("dtB1.3：退出膨胀后仍应按历史峰值给星系加值");
     p.dlt.buyables[13] = new Decimal(0);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.dp = new Decimal(0);
   }

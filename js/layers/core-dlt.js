@@ -1,4 +1,4 @@
-/* core-dlt.js —— 时间膨胀 Dlt / dt / DP / DltU1.1–2.3 / DltB1.1–1.3 */
+/* core-dlt.js —— 时间膨胀 Dlt / dt / DP / DltU1.1–2.3 / dtB1.1–1.3 */
 
 const ADI_DLT_ID = 11
 function ADI_inDlt() { return inChallenge("dlt", ADI_DLT_ID) }
@@ -68,24 +68,24 @@ function ADI_dltUpgrades() {
 }
 
 // —— Dlt 购买项 B1.1–B1.3 ——
-const ADI_DLTB_DEFS = [
-	{ id: 11, title: "DltB1.1", desc: "DPgain ×3^effPcs",                                   cost: (p) => new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(2))) },
-	{ id: 12, title: "DltB1.2", desc: "dt 生产速率 ×2^effPcs",                              cost: (p) => new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(2))) },
-	{ id: 13, title: "DltB1.3", desc: "星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85",   cost: (p) => new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(1.5)) },
+const ADI_DTB_DEFS = [
+	{ id: 11, title: "dtB1.1", desc: "DPgain ×3^effPcs",                                   cost: (p) => new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(2))) },
+	{ id: 12, title: "dtB1.2", desc: "dt 生产速率 ×2^effPcs",                              cost: (p) => new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(2))) },
+	{ id: 13, title: "dtB1.3", desc: "星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85",   cost: (p) => new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(1.5)) },
 ]
 function ADI_dltCost(id, rawPcs) {
-	const d = ADI_DLTB_DEFS.find(function (x) { return x.id === Number(id) })
+	const d = ADI_DTB_DEFS.find(function (x) { return x.id === Number(id) })
 	if (!d) return new Decimal(Infinity)
 	return d.cost(ADI_costPcs("dlt", id, rawPcs))
 }
-function ADI_dltBuy(id) {
+function ADI_dtBuy(id) {
 	const cost = ADI_dltCost(id)
 	if (ADI_dltDt().lt(cost)) return
 	player.dlt.points = ADI_dltDt().sub(cost)
 	addBuyables("dlt", id, new Decimal(1))
 	updateBuyableTemp("dlt")
 }
-function ADI_buyMaxDltB(id, refresh = true) {
+function ADI_buyMaxdtB(id, refresh = true) {
 	return ADI_bulkBuy(
 		"dlt", id, ADI_pcs("dlt", id), ADI_dltDt(),
 		(n) => ADI_dltCost(id, n),
@@ -93,16 +93,16 @@ function ADI_buyMaxDltB(id, refresh = true) {
 		false, refresh
 	)
 }
-function ADI_dltBuyables() {
+function ADI_dtBuyables() {
 	const out = {}
-	for (const d of ADI_DLTB_DEFS) {
+	for (const d of ADI_DTB_DEFS) {
 		out[d.id] = {
 			title: d.title,
 			tooltip() { return d.desc + "；价格 " + format(ADI_dltCost(d.id)) + " dt" },
 			cost() { return ADI_dltCost(d.id) },
 			canAfford() { return ADI_dltDt().gte(ADI_dltCost(d.id)) },
-			buy() { ADI_dltBuy(d.id) },
-			buyMax() { ADI_buyMaxDltB(d.id) },
+			buy() { ADI_dtBuy(d.id) },
+			buyMax() { ADI_buyMaxdtB(d.id) },
 			display() { return d.desc + "\n等级 " + formatWhole(ADI_pcs("dlt", d.id)) + "\n有效购买数 " + format(ADI_dltEff(d.id)) + "\n价格 " + format(ADI_dltCost(d.id)) + " dt" },
 		}
 	}

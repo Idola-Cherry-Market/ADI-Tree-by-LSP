@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.54）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.55）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -12,7 +12,7 @@
 | `costPcs` | 价格公式只认它 | `ADI_costPcs` = pcs − 减项 |
 | `amt` | 生产公式只认它 | 各层自存字段（如 `player.a.prodN`） |
 
-初始 `effPcs = costPcs = pcs`；2 NG 点后 Nerf2.1 让 `effPcs÷(1+0.025×NG点)`、`costPcs×(1+0.025×NG点)`（所有层 buyable 通用）。**显示口径（YG 2026-12-07，同日修订）**：所有 buyable 按钮**不再显示「购买数」行**；按钮上统一显示「有效购买数 = effPcs 真实值（直接购买来源，可小数，Nerf2.1 / IC2C / IC5B / EC4B 等会改它）」——temp.js 统一在 display 末尾追加，并剥掉层定义自带的重复行。「等级」行 DB(32)/TB(34)/G(33)/DltB 等仍显示 pcs（整数、formatWhole），Ts(31) 不显示等级行（改为只显示效果与统一追加的有效购买数）。tooltip 的「有效购买数」显示**总有效数**：Tickspeed(a/31) = `ADI_tsEffPcs()`（含 TB/IU3.1/C9C/CC3C/IC3C 等加成），其他按钮 = `ADI_effPcs()`。每个值 = **一个函数 + 三段**：加减 → 乘除 → 乘方；变化项直接写在函数体里，不再包子函数。有底数的幂（底数/指数为常量、函数或变量）归**乘除**；属于某加数内部构成的幂归**加减**；只有"无底数、作用于最终结果"的幂归**乘方**——本项目暂无，乘方步全空。写公式必须标口径（`价格=…^costPcs`、`效果=…^effPcs`、`产量=amt×…`），禁写裸「数量」。
+初始 `effPcs = costPcs = pcs`；2 NG 点后 Nerf2.1 让 `effPcs÷(1+0.025×NG点)`、`costPcs×(1+0.025×NG点)`（所有层 buyable 通用）。**显示口径（YG 2026-12-07，同日修订）**：所有 buyable 按钮**不再显示「购买数」行**；按钮上统一显示「有效购买数 = effPcs 真实值（直接购买来源，可小数，Nerf2.1 / IC2C / IC5B / EC4B 等会改它）」——temp.js 统一在 display 末尾追加，并剥掉层定义自带的重复行。「等级」行 DB(32)/TB(34)/G(33)/dtB 等仍显示 pcs（整数、formatWhole），Ts(31) 不显示等级行（改为只显示效果与统一追加的有效购买数）。tooltip 的「有效购买数」显示**总有效数**：Tickspeed(a/31) = `ADI_tsEffPcs()`（含 TB/IU3.1/C9C/CC3C/IC3C 等加成），其他按钮 = `ADI_effPcs()`。每个值 = **一个函数 + 三段**：加减 → 乘除 → 乘方；变化项直接写在函数体里，不再包子函数。有底数的幂（底数/指数为常量、函数或变量）归**乘除**；属于某加数内部构成的幂归**加减**；只有"无底数、作用于最终结果"的幂归**乘方**——本项目暂无，乘方步全空。写公式必须标口径（`价格=…^costPcs`、`效果=…^effPcs`、`产量=amt×…`），禁写裸「数量」。
 
 ## 2. 反物质层 `a`
 
@@ -38,7 +38,7 @@
 - **Continuum**（QoL 开关 `player.adiContinuumOn`，默认关、跨所有重置保留）：仅 A1D–A8D / Ts。由当前 AM 反解价格曲线 `cost(q)`（log10 空间 `a·q²+b·q+c`，用 `cost(0/1/2)` 现场拟合），`q÷ADI_costPcs(...,1)` 还原真实 pcs；`effPcs = max(已购 pcs, continuum pcs)`。价格/存档仍走整数，A0D 不受影响。实现 `ADI_continuumRealPcs()`（core-a.js）接进 `ADI_effPcs()` 加减段；QoL clickable 200 切换。
 - **免费购买**：AM > 1.79e308 → 买 AD/Ts 不扣费；IP > 1e1000（无限里程碑2）→ 买 ID1–ID8、**IPB1.1–1.4、RepU1–2** 不扣 IP。只免花费不免门槛（仍需 `points ≥ cost`，不足按钮灰、买满停）；**自动购买与 Shift 买满同样受门槛约束**（v0.3.73 修复：此前 `adiIdFree` 分支跳过门槛导致 ID/IPB/RepU 每 tick 仍 +1）。锁存标记 `adiAmFree`/`adiIdFree`，数值回落不失效；前者在无限/NG 重置清，后者只在 NG 清。
 - **一键买满**（YG 2026-12-08）：**所有 Buyable**（a/inf/rep/ctn/e/er/dlt）都挂 `buyMax`，按钮 **Shift+点击** 触发（`components.js` 的 buyable click 判 `$event.shiftKey` → `buyMaxBuyable`；长按仍是单次购买）；M 键 / a 层「一键买满」按钮买满全部维度 + Tkspd。
-  - **通用二分 `ADI_bulkMax()`（core.js，v0.3.84）**：价格随 pcs 单调的（维度/Ts/ID/IPB/RepU/TD/ET/CD/CPB/DltB/EB）统一走二分找「余额能买得起的最高 pcs」（判定 = 买最后一格 `costAt(target-1) ≤ 余额`）。**扣费只算最贵的一次（最后一级价格），前面各级累计忽略不计**（YG 2026-12-08 明确口径）；免费状态不扣费但仍要买得起。一次扣费、一次写入、末尾刷一次 tmp，不再受 2000 次上限。ID 同步 idAmt。
+  - **通用二分 `ADI_bulkMax()`（core.js，v0.3.84）**：价格随 pcs 单调的（维度/Ts/ID/IPB/RepU/TD/ET/CD/CPB/dtB/EB）统一走二分找「余额能买得起的最高 pcs」（判定 = 买最后一格 `costAt(target-1) ≤ 余额`）。**扣费只算最贵的一次（最后一级价格），前面各级累计忽略不计**（YG 2026-12-08 明确口径）；免费状态不扣费但仍要买得起。一次扣费、一次写入、末尾刷一次 tmp，不再受 2000 次上限。ID 同步 idAmt。
   - **DB/G/TB**：购买会重置维度（A8D 被清）、价格依赖当前 A8D 数量而非单纯 costPcs，无法二分，仍逐次重算价格；上限从 2000 提到 1e6。手动点买满不再被「不重置」开关限成 1 次（v0.3.84 修复；该限 1 只保留在自动购买 `core-auto.js` 里防掉帧）。
 - **DB 保留 G 里程碑**（inf 层 id 12）：DB 购买数达 40 → DB 保留级别提到 G(5)；锁存标记 `adiDbKeepG` 跨 DB/TB/星系/无限保留，只在 NG/E 清。
 - **保底**：A1D 数量 = 0 且反物质 < A1D 单价 → 每 tick 补到正好 1 个 A1D 的价格（只补钱，不代点购买）。
@@ -405,15 +405,15 @@ IC1–IC8（目标默认 `1e(308×n²)`；IC2 特例 `1e2000`、IC3 特例 `1e32
 
 - **指数削弱**（YG 2026-12-07）：膨胀中，所有维度倍率（A1D–A8D、ID1–ID8、TD1–TD8、CD1–CD4、A0D）、Tickspeed（`ADI_tsMult()`）、IP gain（`ADI_infIPGain()`）、CP gain（`ADI_ctnGain()`）、EP gain（`ADI_eternityGain()`）统一由 `10^x` 变 `10^(x^0.8)`，即 `v → 10^((lg v)^0.8)`（`ADI_dltExp()`，接在各统一出口；v≤1 时原样，因 lg(1)=0→10^0=1）。退出 Dlt 即恢复。
 - **DP**（膨胀点数）：`DP = 5^((lg EPgain)/20)`，`log` 按项目惯例取 log10。**不累积**——在 Dlt 内的永恒重置时由 `ADI_dltSettle()` 基于当次（削弱后）EPgain 覆盖写 `player.dlt.dp`（不 +=；`player.dlt.points` 自 2026-12-07 起改存 dt）；退出 Dlt 后 DP 保留。EPgain≤1 时 lg≤0 → DP<1，按公式字面不设保底。
-- **dt（dilated time）**：**Dlt 层原生资源 = `player.dlt.points`**（DltU 升级花它）；DP 另存 `player.dlt.dp`。**峰值 dt 不随进出清零（YG 2026-12-07）**：每轮膨胀只清手上的 dt，`peakDt` 保留历史最高 → `DltB1.3` 的星系加值与 `DltU1.2` 的 ET 加值在退出膨胀后依然生效（永久）。Dlt 内每秒累积 `dt += DP × 2^(B1.2 effPcs) × diff`（`ADI_dltTick()`）；峰值 `player.dlt.peakDt`。**重置/保留级别同 E**：进出 Dlt 按 E 级重置 I 及以下并把 dt/peakDt 清零（每轮膨胀独立），DP 与三个 DltB/DltU 保留（E 重置不清）；只有 NG 全清。
+- **dt（dilated time）**：**Dlt 层原生资源 = `player.dlt.points`**（DltU 升级花它）；DP 另存 `player.dlt.dp`。**峰值 dt 不随进出清零（YG 2026-12-07）**：每轮膨胀只清手上的 dt，`peakDt` 保留历史最高 → `dtB1.3` 的星系加值与 `DltU1.2` 的 ET 加值在退出膨胀后依然生效（永久）。Dlt 内每秒累积 `dt += DP × 2^(B1.2 effPcs) × diff`（`ADI_dltTick()`）；峰值 `player.dlt.peakDt`。**重置/保留级别同 E**：进出 Dlt 按 E 级重置 I 及以下并把 dt/peakDt 清零（每轮膨胀独立），DP 与三个 dtB/DltU 保留（E 重置不清）；只有 NG 全清。
 
-**DltB 购买项**（id 11/12/13，花 dt，`ADI_dltBuyables()`；cost 里的 pcs = `ADI_costPcs("dlt", id)`）：
+**dtB 购买项**（id 11/12/13，花 dt，`ADI_dtBuyables()`；cost 里的 pcs = `ADI_costPcs("dlt", id)`）：
 
 | 购买项 | 效果 | 价格 |
 |---|---|---|
-| DltB1.1 | DPgain `×3^effPcs`（接在 `ADI_dltSettle()` 的 DP 覆盖值上） | `25^pcs×3^((costPcs/7)^2)` |
-| DltB1.2 | dt 生产速率 `×2^effPcs`（接在 `ADI_dltDtRate()`） | `10^pcs×2^((costPcs/7)^2)` |
-| DltB1.3 | 星系有效 pcs `+(1+0.05×effPcs)×(lg(峰值dt))^0.85`（`ADI_dltGalaxyPcsAdd()`，接 core.js EFF_ADDS 的 `aG`） | `1024^((costPcs÷7)^1.5)` |
+| dtB1.1 | DPgain `×3^effPcs`（接在 `ADI_dltSettle()` 的 DP 覆盖值上） | `25^pcs×3^((costPcs/7)^2)` |
+| dtB1.2 | dt 生产速率 `×2^effPcs`（接在 `ADI_dltDtRate()`） | `10^pcs×2^((costPcs/7)^2)` |
+| dtB1.3 | 星系有效 pcs `+(1+0.05×effPcs)×(lg(峰值dt))^0.85`（`ADI_dltGalaxyPcsAdd()`，接 core.js EFF_ADDS 的 `aG`） | `1024^((costPcs÷7)^1.5)` |
 
 **DltU 升级**（id 11/12/13/21/22/23，引擎原生 upgrade，`currencyLayer:"dlt"`/`currencyInternalName:"dt"` 花 dt；固定价买一次永久生效）：
 

@@ -35,7 +35,7 @@ module.exports = {
     "ch": { name: "普通挑战 C1–C13（+ C8C / 挑战中不给 IP / IC 完成数折算）", slug: "challenges", gameLayer: "ch" },
     "ic": { name: "无限挑战 IC1–IC8", slug: "infinity-challenges", gameLayer: "ic" },
     "ec": { name: "永恒挑战 EC1–EC11", slug: "eternity-challenges", gameLayer: "ec" },
-    "dlt": { name: "时间膨胀 Dlt / DltB / DltU", slug: "dilation", gameLayer: "dlt" },
+    "dlt": { name: "时间膨胀 Dlt / dtB / DltU", slug: "dilation", gameLayer: "dlt" },
     "qol": { name: "QoL（自动化，层 id 仍是 auto）", slug: "qol", gameLayer: "auto" },
     "ctn": { name: "连续层 Ctn / CD / CBuyable / CU / 重置链", slug: "continuum", gameLayer: "ctn" },
     "e": { name: "永恒 E", slug: "eternity", gameLayer: "e" },

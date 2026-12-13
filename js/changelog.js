@@ -127,7 +127,7 @@ let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.3.44</h3><br>
 	IPB1.4 价格：1e110×(1e4)^costPcs×4^(costPcs^1.25)（中间底数 1e5 → 1e4；公式 / 文档 / sim 断言同步，首价仍 1e110）。<br>
 	<h3>v0.3.43</h3><br>
-	显示口径统一（YG 2026-12-07）：按钮「等级」一律 = 购买数 pcs（整数），新增一行「有效购买数」= effPcs 真实值（可为小数）；DB/TB/G 与 DltB 都按此改。已核对并加断言：Nerf2.1（effPcs÷1.05、costPcs×1.05）、IC2C（effPcs×0.25）、IC5B（effPcs×1.05）、IC5C（costPcs×1.5）对 DB/TB/G 三者全部生效。数值零改动。<br>
+	显示口径统一（YG 2026-12-07）：按钮「等级」一律 = 购买数 pcs（整数），新增一行「有效购买数」= effPcs 真实值（可为小数）；DB/TB/G 与 dtB 都按此改。已核对并加断言：Nerf2.1（effPcs÷1.05、costPcs×1.05）、IC2C（effPcs×0.25）、IC5B（effPcs×1.05）、IC5C（costPcs×1.5）对 DB/TB/G 三者全部生效。数值零改动。<br>
 	<br>
 	<h3>v0.3.42</h3><br>
 	<h3>v0.3.42</h3><br>
@@ -153,7 +153,7 @@ let changelog = `<h1>更新日志</h1><br>
 	<br>
 	<h3>v0.3.34</h3><br>
 	<h3>v0.3.34</h3><br>
-	DltB 效果改读 effPcs（原 getBuyableAmount=pcs，数值不变，符合四类数量口径）；sim 补 3 条 Dlt 断言（dt=0 时 U1.1/U2.2 必须 ×1、ADI_dltEff 读 effPcs）+ 自测清单补 EC/Dlt；GAME-MECHANICS §7.2 的 DP 存档字段改正（points→dp，points 现已改存 dt）。<br>
+	dtB 效果改读 effPcs（原 getBuyableAmount=pcs，数值不变，符合四类数量口径）；sim 补 3 条 Dlt 断言（dt=0 时 U1.1/U2.2 必须 ×1、ADI_dltEff 读 effPcs）+ 自测清单补 EC/Dlt；GAME-MECHANICS §7.2 的 DP 存档字段改正（points→dp，points 现已改存 dt）。<br>
 	<br>
 	<h3>v0.3.33</h3><br>
 	<h3>v0.3.33</h3><br>
@@ -165,7 +165,7 @@ let changelog = `<h1>更新日志</h1><br>
 	<h3>v0.3.30</h3><br>
 	DltU 六个升级（花 dt、固定价格）：U1.1 ADMult×dt^600（Dlt内^4000）；U1.2 ET+lg峰值dt；U1.3 dt速率×TD总eff；U2.1 Dlt内 AD(含A0D)/Ts ^1.1；U2.2 IPgain×dt^50（Dlt内^200）；U2.3 DB/TB/G Basescale×0.9。<br>
 	<h3>v0.3.29</h3><br>
-	Dlt 新增 dt（dilated time）：Dlt 内每秒 += DP×2^(B1.2 eff)，峰值存 peakDt；三个 DltB 花 dt 购买——B1.1 DPgain×3^eff（cost=(25+costPcs)^pcs）、B1.2 dt 速率×2^eff（cost=(10+costPcs)^pcs）、B1.3 星系 effPcs+(1+0.05×eff)×(lg峰值dt)^0.85（cost=10^(costPcs^1.5)）。进出 Dlt 清 dt/峰值，DP 与 DltB 保留。<br>
+	Dlt 新增 dt（dilated time）：Dlt 内每秒 += DP×2^(B1.2 eff)，峰值存 peakDt；三个 dtB 花 dt 购买——B1.1 DPgain×3^eff（cost=(25+costPcs)^pcs）、B1.2 dt 速率×2^eff（cost=(10+costPcs)^pcs）、B1.3 星系 effPcs+(1+0.05×eff)×(lg峰值dt)^0.85（cost=10^(costPcs^1.5)）。进出 Dlt 清 dt/峰值，DP 与 dtB 保留。<br>
 	<h3>v0.3.28</h3><br>
 	新机制时间膨胀（Dlt）：挑战式开关单卡进入/退出（E 级重置）；膨胀中所有维度倍率/Tickspeed/IP/CP/EP gain 由 10^x 变 10^(x^0.8)；DP=5^((lg EPgain)/20)，Dlt 内每次永恒重置覆盖（不累积），退出保留。<br>
 	<h3>v0.3.27</h3><br>
