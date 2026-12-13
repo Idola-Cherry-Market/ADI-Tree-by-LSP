@@ -85,7 +85,7 @@ const ADI_EFF_ADDS = [
 	{ name: "cc1.prevDim", who: "aDims", op: "add", when: () => ADI_ccDone(1), fn: (c) => ADI_cc1PrevDimPcs(c.dim) },
 	// IU2.1：所有反物质维度的 effPcs + 1.5×(log10(1 + 无限次数))^1.5
 	{ name: "iu21.dims", who: "aDims", op: "add", when: () => ADI_iuOn(21), fn: () => ADI_iu21Effect() },
-	// IU3.2：DB / TB / G 的 effPcs + (log10(10 + IP))^0.25
+	// IU3.2：DB / TB / G 的 effPcs + 2×(log10(10 + IP))^0.25
 	{ name: "iu32.dbTbG", who: "aDbTbG", op: "add", fn: () => ADI_iu32Effect() },
 	// PU2.1：星系的 effPcs + log10(Rep)^0.5/10
 	{ name: "pu31.galaxy", who: "aG", op: "add", fn: () => ADI_pu31GalaxyPcsAdd() },

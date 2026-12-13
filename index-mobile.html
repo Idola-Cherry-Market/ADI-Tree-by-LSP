@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.44",
+	num: "2.0.45",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5693,7 +5693,7 @@ const ADI_EFF_ADDS = [
 	{ name: "cc1.prevDim", who: "aDims", op: "add", when: () => ADI_ccDone(1), fn: (c) => ADI_cc1PrevDimPcs(c.dim) },
 	// IU2.1：所有反物质维度的 effPcs + 1.5×(log10(1 + 无限次数))^1.5
 	{ name: "iu21.dims", who: "aDims", op: "add", when: () => ADI_iuOn(21), fn: () => ADI_iu21Effect() },
-	// IU3.2：DB / TB / G 的 effPcs + (log10(10 + IP))^0.25
+	// IU3.2：DB / TB / G 的 effPcs + 2×(log10(10 + IP))^0.25
 	{ name: "iu32.dbTbG", who: "aDbTbG", op: "add", fn: () => ADI_iu32Effect() },
 	// PU2.1：星系的 effPcs + log10(Rep)^0.5/10
 	{ name: "pu31.galaxy", who: "aG", op: "add", fn: () => ADI_pu31GalaxyPcsAdd() },
@@ -9113,13 +9113,13 @@ function ADI_iu31Effect() {
 	return new Decimal(8).times(ADI_effPcs("a", 33))
 }
 
-// IU3.2 效果（加进 DB / TB / G 的有效购买数）= (log10(10 + IP))^0.25
+// IU3.2 效果（加进 DB / TB / G 的有效购买数）= 2 × (log10(10 + IP))^0.25
 function ADI_iu32Effect() {
 	if (!ADI_iuOn(ADI_IU32_ID)) return new Decimal(0)
 	const ip = ADI_infPoints()
 	// —— 第一步：加减 ——
 	const base = new Decimal(10).add(ip)
-	return base.log10().pow(new Decimal(0.25))
+	return base.log10().pow(new Decimal(0.25)).times(2)
 }
 
 // IU3.3 每秒自动获得的无限次数 = 本次无限可获得的无限次数（ADI_infTimesGain，含 C13B 的 DB 峰值^0.75）× 10%
@@ -9153,7 +9153,7 @@ const ADI_IU_DEFS = [
 	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADI_iu22Effect()) + "</i>" },
 	{ id: 23, title: "IU2.3 IP 加成",        cost: ADI_IU23_PRICE, desc: () => "所有反物质维度倍率 × IP^0.15 × (log10(100 + IP))^2<br><i>当前：" + format(ADI_iu23Effect()) + "</i>" },
 	{ id: 31, title: "IU3.1 Ts 有效数量强化", cost: ADI_IU31_PRICE, desc: () => "Tickspeed 有效数量 + 8×星系有效数量<br><i>当前：+" + format(ADI_iu31Effect()) + "</i>" },
-	{ id: 32, title: "IU3.2 有效数量强化",   cost: ADI_IU32_PRICE, desc: () => "DB / TB / G 的有效数量 + (log10(10 + IP))^0.25<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
+	{ id: 32, title: "IU3.2 有效数量强化",   cost: ADI_IU32_PRICE, desc: () => "DB / TB / G 的有效数量 + 2×(log10(10 + IP))^0.25<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
 	{ id: 33, title: "IU3.3 自动无限次数",   cost: ADI_IU33_PRICE, desc: () => "每秒自动获得本次无限可获得无限次数的 10%<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
 ]
 
