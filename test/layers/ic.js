@@ -117,10 +117,11 @@
   if (Math.abs(sandbox.ADI_powerMult().toNumber() / ic7PowerBase - Math.pow(16, 0.8)) > 1e-6) fails.push("IC7B：Power 指数应 +0.8");
   p.ic.challenges[31] = 0;
 
-  // 交换后 IC6C：复制品升级效果 pcs 固定 50 + Rep 因子改除数；IC6B：复制速度 ×Ts有效数量^0.25
+  // 交换后 IC6C：复制品升级效果 pcs = 现等级+35 + Rep 因子改除数；IC6B：复制速度 ×Ts有效数量^0.25
   p.ic.activeChallenge = 23;
-  if (!sandbox.ADI_effPcs("rep", 11).eq(50)) fails.push("IC6C：复制品升级效果 pcs 应为 50");
-  if (!sandbox.ADI_effPcs("rep", 12).eq(50)) fails.push("IC6C：RepU2 效果 pcs 应为 50");
+  p.rep.buyables[11] = new Decimal(3); p.rep.buyables[12] = new Decimal(7);
+  if (!sandbox.ADI_effPcs("rep", 11).eq(38)) fails.push("IC6C：RepU1 效果 pcs 应为 3+35=38，实为 " + sandbox.ADI_effPcs("rep", 11).toString());
+  if (!sandbox.ADI_effPcs("rep", 12).eq(42)) fails.push("IC6C：RepU2 效果 pcs 应为 7+35=42，实为 " + sandbox.ADI_effPcs("rep", 12).toString());
   var repFactorNormal = sandbox.ADI_repMult();
   if (!sandbox.ADI_idMult(6).eq(sandbox.ADI_ID6mult().div(repFactorNormal))) fails.push("IC6C：ID 倍率应把 Rep 因子改除数");
   p.ic.activeChallenge = null;
