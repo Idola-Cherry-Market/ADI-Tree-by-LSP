@@ -389,7 +389,7 @@ function ADI_ui_text_ch() {
 			"C1C：A1D amt ^0.5、effpcs ×0.5",
 			"C1B：自动 A1D；AD Startcost ÷ 10^完成数",
 			"C2C：AD Mult ÷ 7^序号",
-			"C2B：自动 A2D；AD Mult × (1+DB×0.1+TB×0.25+G×0.5)^2",
+			"C2B：自动 A2D；AD Mult × (1+DB×0.1)×(1+TB×0.25)×(1+G×0.5)",
 			"C3C：买入后 c3Penalty = min(1, 0.001+0.001×距上次买入秒数)",
 			"C3B：自动 A3D；AD Mult × (1+0.1×本次无限秒数)",
 			"C4C：MultpP ^0.25",

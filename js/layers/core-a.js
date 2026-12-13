@@ -21,14 +21,13 @@ function ADI_dimMultpP(n) {
 function ADI_ch1StartDiv() { return ADI_chDone(1) ? new Decimal(10).pow(ADI_normalDone()) : new Decimal(1) }
 // C2C：该维倍率 ÷ 7^序号（序号 1..8）
 function ADI_ch2Curse(n) { return ADI_c(2) ? new Decimal(7).pow(n) : new Decimal(1) }
-// C2B：×(1 + DB×0.1 + TB×0.25 + G×0.5)^2
+// C2B：×(1 + DB×0.1) × (1 + TB×0.25) × (1 + G×0.5)
 function ADI_ch2Reward() {
 	if (!ADI_chDone(2)) return new Decimal(1)
-	const b = new Decimal(1)
-		.add(ADI_pcs("a", 32).times(0.1))   // DB（buyable 32）
-		.add(ADI_pcs("a", 34).times(0.25))  // TB（buyable 34）
-		.add(ADI_pcs("a", 33).times(0.5))   // G（buyable 33）
-	return b.pow(2)
+	const db = new Decimal(1).add(ADI_pcs("a", 32).times(0.1))    // DB（buyable 32）
+	const tb = new Decimal(1).add(ADI_pcs("a", 34).times(0.25))   // TB（buyable 34）
+	const g = new Decimal(1).add(ADI_pcs("a", 33).times(0.5))     // G（buyable 33）
+	return db.times(tb).times(g)
 }
 // C3B：×(1 + 0.1×本次无限秒数)
 function ADI_ch3Reward() { return ADI_chDone(3) ? new Decimal(1).add(new Decimal(ADI_infElapsed()).times(0.1)) : new Decimal(1) }
