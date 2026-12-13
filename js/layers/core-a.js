@@ -1,6 +1,6 @@
 /* core-a.js —— 反物质层：A1D–A8D / Tkspd / DS / DB / 星系 G / TB / 保底
  * ADMult 口径（YG 2026-12-02）：一律指 A0D~A8D 的倍率统称；A1D–A8D 走本文件各自的 ADI_A<n>Dmult，
- * A0D 走 ADI_a0Mult（^0.5 专属公式），两者公式不同但都叫 ADMult。改文案时别把 ADMult 缩回 8 维。
+ * A0D 走 ADI_a0Mult（各因子直接相乘的专属公式），两者公式不同但都叫 ADMult。改文案时别把 ADMult 缩回 8 维。
  */
 
 // 反物质层：8 个维度（A1D–A8D）+ Tkspd。每维常量见下方 ADI_AD_DIMS 表，公式只写在 ADI_dimCostAt / ADI_dimMultBase 里。
@@ -190,8 +190,8 @@ function ADI_dimAmt(i) {
 	if (i % 2 === 1 && ADI_c(7)) v = v.pow(0.75)
 	return v
 }
-// A0D（PU1.1 解锁）：无 buyable，数量存 player.a.prod0（≥1），自产 数量 += 数量^0.5 × 倍率，**不吃 Tickspeed**。
-// 倍率只吃 DB/C2B/C3B/C7B/Power/PU0.1全体项/PU0.2/IU1.1/IU2.3，整体 ^0.5；不吃 C3C/IC4C/DSMult/IC8C。
+// A0D（PU1.1 解锁）：无 buyable，数量存 player.a.prod0（≥1），自产 数量 += 数量^0.25 × 倍率，**不吃 Tickspeed**。
+// 倍率 = DB/C2B/C3B/C7B/Power/PU0.1全体项/PU0.2/IU1.1/IU2.3 各因子直接相乘（不再整体 ^0.5）；不吃 C3C/IC4C/DSMult/IC8C。
 function ADI_a0Unlocked() { return ADI_puHas(ADI_PU_UPG_PU21) }
 function ADI_a0Amt() {
 	if (!ADI_a0Unlocked() || !player.a) return new Decimal(0)
@@ -209,8 +209,8 @@ function ADI_a0Mult() {
 		.times(ADI_iu11Effect())      // IU1.1
 		.times(ADI_iu23Effect())      // IU2.3
 	if (ADI_puHas(ADI_PU_UPG_PU11)) v = v.times(ADI_pu11AllFactor())   // PU0.1 第二个部分（全体项；需买 PU0.1）
-	v = v.pow(0.5)                    // 全部以 ^0.5 效果作用于 A0D
-	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.5 之后再 ^1.05）
+	// YG 2026-12-13：去掉原来的整体 ^0.5，各因子直接相乘
+	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（各因子相乘之后再 ^1.05）
 	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
 	v = ADI_dltExp(v)                 // Dlt：10^x → 10^(x^0.8)
 	return v.pow(ADI_dltU21Exp())     // DltU2.1：Dlt 内 A0D ^1.1
@@ -218,7 +218,7 @@ function ADI_a0Mult() {
 function ADI_a0Produce(diff) {
 	if (!ADI_a0Unlocked() || !player.a) return
 	const amt = ADI_a0Amt()
-	const gain = amt.pow(0.5).times(ADI_a0Mult()).times(diff)
+	const gain = amt.pow(0.25).times(ADI_a0Mult()).times(diff)
 	const cur = player.a.prod0 === undefined ? new Decimal(1) : new Decimal(player.a.prod0)
 	player.a.prod0 = cur.max(1).add(gain)
 }

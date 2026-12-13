@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.39",
+	num: "2.0.40",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6672,7 +6672,7 @@ const ADI_PU_DEFS = [
 		id: 21, title: "PU1.1 第零维度", cost: ADI_PU21_Price, currencyLayer: "inf", currencyDisplayName: "IP",
 		unlocked: () => ADI_ngMilestone1(),
 		description: () => "解锁第 0 反物质维度 A0D<br>" +
-			"A0D 数量 = 自身数量^0.5 × 全体倍率^0.5 自产（不吃 Tickspeed）<br>" +
+			"A0D 数量 = 自身数量^0.25 × 全体倍率 自产（不吃 Tickspeed）<br>" +
 			"Tickspeed 倍率 × A0D 数量；初始数量 1<br>" +
 			(ADI_a0Unlocked() ? "<b>当前 A0D 数量：" + format(ADI_a0Amt()) + "</b>" : ""),
 		effectDisplay: () => ADI_a0Unlocked() ? "A0D " + format(ADI_a0Amt()) : "未解锁",
@@ -7009,7 +7009,7 @@ function ADI_nerf24IdMultpP(multpP) {
 /* ==== js/layers/core-a.js ==== */
 /* core-a.js —— 反物质层：A1D–A8D / Tkspd / DS / DB / 星系 G / TB / 保底
  * ADMult 口径（YG 2026-12-02）：一律指 A0D~A8D 的倍率统称；A1D–A8D 走本文件各自的 ADI_A<n>Dmult，
- * A0D 走 ADI_a0Mult（^0.5 专属公式），两者公式不同但都叫 ADMult。改文案时别把 ADMult 缩回 8 维。
+ * A0D 走 ADI_a0Mult（各因子直接相乘的专属公式），两者公式不同但都叫 ADMult。改文案时别把 ADMult 缩回 8 维。
  */
 
 // 反物质层：8 个维度（A1D–A8D）+ Tkspd。每维常量见下方 ADI_AD_DIMS 表，公式只写在 ADI_dimCostAt / ADI_dimMultBase 里。
@@ -7199,8 +7199,8 @@ function ADI_dimAmt(i) {
 	if (i % 2 === 1 && ADI_c(7)) v = v.pow(0.75)
 	return v
 }
-// A0D（PU1.1 解锁）：无 buyable，数量存 player.a.prod0（≥1），自产 数量 += 数量^0.5 × 倍率，**不吃 Tickspeed**。
-// 倍率只吃 DB/C2B/C3B/C7B/Power/PU0.1全体项/PU0.2/IU1.1/IU2.3，整体 ^0.5；不吃 C3C/IC4C/DSMult/IC8C。
+// A0D（PU1.1 解锁）：无 buyable，数量存 player.a.prod0（≥1），自产 数量 += 数量^0.25 × 倍率，**不吃 Tickspeed**。
+// 倍率 = DB/C2B/C3B/C7B/Power/PU0.1全体项/PU0.2/IU1.1/IU2.3 各因子直接相乘（不再整体 ^0.5）；不吃 C3C/IC4C/DSMult/IC8C。
 function ADI_a0Unlocked() { return ADI_puHas(ADI_PU_UPG_PU21) }
 function ADI_a0Amt() {
 	if (!ADI_a0Unlocked() || !player.a) return new Decimal(0)
@@ -7218,8 +7218,8 @@ function ADI_a0Mult() {
 		.times(ADI_iu11Effect())      // IU1.1
 		.times(ADI_iu23Effect())      // IU2.3
 	if (ADI_puHas(ADI_PU_UPG_PU11)) v = v.times(ADI_pu11AllFactor())   // PU0.1 第二个部分（全体项；需买 PU0.1）
-	v = v.pow(0.5)                    // 全部以 ^0.5 效果作用于 A0D
-	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.5 之后再 ^1.05）
+	// YG 2026-12-13：去掉原来的整体 ^0.5，各因子直接相乘
+	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（各因子相乘之后再 ^1.05）
 	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
 	v = ADI_dltExp(v)                 // Dlt：10^x → 10^(x^0.8)
 	return v.pow(ADI_dltU21Exp())     // DltU2.1：Dlt 内 A0D ^1.1
@@ -7227,7 +7227,7 @@ function ADI_a0Mult() {
 function ADI_a0Produce(diff) {
 	if (!ADI_a0Unlocked() || !player.a) return
 	const amt = ADI_a0Amt()
-	const gain = amt.pow(0.5).times(ADI_a0Mult()).times(diff)
+	const gain = amt.pow(0.25).times(ADI_a0Mult()).times(diff)
 	const cur = player.a.prod0 === undefined ? new Decimal(1) : new Decimal(player.a.prod0)
 	player.a.prod0 = cur.max(1).add(gain)
 }
@@ -10495,8 +10495,8 @@ function ADI_ui_text_pu() {
 			"　对 A0D–A8D 与 I1D–I8D 分别生效",
 			"PU0.2 历史之力：效果 = (log10(maxPoints))^0.75",
 			"PU1.1 第零维度：解锁 A0D",
-			"　产量 = A0D数量^0.5 × A0D倍率；Tickspeed × A0D数量",
-			"　A0D倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
+			"　产量 = A0D数量^0.25 × A0D倍率；Tickspeed × A0D数量",
+			"　A0D倍率 = DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3（各因子直接相乘）",
 			"　　^ IC4B（^1.05）",
 			"PU1.2：星系第二效果底数 +0.003×PU数量，价格 1e320IP",
 			"PU2.1　星系effpcs + log10(Replicanti)^0.5 / 10，价格 1.79e308 Replicanti",
@@ -10704,7 +10704,7 @@ function ADI_ui_text_a() {
 	return ADI_noteBox(
 		[
 		"反物质（AM）：",
-		"ADMult = A0D~A8D 倍率；A1D–A8D = MultpP^effPcs；A0D = 专属 ^0.5 公式",
+		"ADMult = A0D~A8D 倍率；A1D–A8D = MultpP^effPcs；A0D = 专属直接相乘公式",
 		"pcs = 购买数；costPcs = 价格购买数；effpcs = 有效购买数；amt = 数量",
 		"按钮「有效购买数」= effPcs 真实值（直接购买来源，可含小数），不再显示「购买数」行；Ts 按钮无等级行",
 		"tooltip 有效购买数显示总有效数：Ts = 含 TB 等加成的 ADI_tsEffPcs()，其他 = ADI_effPcs()",
@@ -10790,7 +10790,7 @@ function ADI_ui_text_a() {
 		"　× IU2.2 × A0Damt",
 		"TsCost = 1 × (20 × Nerf1.1)^costPcs × 3^((costPcs / 7)^2)",
 		"",
-		"A0D倍率 = (DBMult × C2B × C3B × C7B × Inf Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.5",
+		"A0D倍率 = DBMult × C2B × C3B × C7B × Inf Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3（各因子直接相乘）",
 		"　^ IC4B",
 		"保底：没有 A1D 且买不起 A1D 时，补到 1 个 A1D 的价格",
 		], true)
@@ -11273,7 +11273,7 @@ addLayer("a", {
 		ADI_checkLatchMilestones()   // 里程碑锁存（AM/IP 免费、DB 保留 G）的唯一写入口
 		ADI_checkAutoUnlocks()       // 挑战已完成但还没登记的自动化开关补登记
 		ADI_antiStall()          // 保底：没有 A1D 又买不起 A1D 时把反物质补到 1 个 A1D 的价
-		ADI_a0Produce(diff)      // A0D 自产：数量 += 数量^0.5 × A0D倍率（PU1.1 解锁后；不吃 Tickspeed）
+		ADI_a0Produce(diff)      // A0D 自产：数量 += 数量^0.25 × A0D倍率（PU1.1 解锁后；不吃 Tickspeed）
 		ADI_produceDims(diff)
 		player.a.infTimer = (player.a.infTimer || 0) + diff   // 本次无限经过秒数（C3B）
 		ADI_repTick(diff)        // 复制品 tick：每 interval 秒数量 × 复制能力（在 AM 层 update 驱动）
