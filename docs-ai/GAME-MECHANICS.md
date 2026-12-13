@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.23）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.24）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -297,14 +297,14 @@
 
 | 维度 | MultpP | Startcost | Basecost | Basescale |
 |---|---|---|---|---|
-| ID1 | 15 | 1e8 | 1e3 | 4 |
-| ID2 | 20 | 1e11 | 2e4 | 10 |
-| ID3 | 25 | 1e16 | 1e6 | 25 |
-| ID4 | 30 | 1e25 | 1e8 | 80 |
-| ID5 | 35 | 1e40 | 3e12 | 300 |
-| ID6 | 40 | 1e90 | 1e16 | 1280 |
-| ID7 | 45 | 1e120 | 1e24 | 6000 |
-| ID8 | 50 | 1e180 | 1e30 | 40000 |
+| ID1 | 15 | 3e9 | 1e3 | 4 |
+| ID2 | 20 | 1e13 | 2e4 | 6 |
+| ID3 | 25 | 1e19 | 1e6 | 10 |
+| ID4 | 30 | 1e28 | 1e8 | 20 |
+| ID5 | 35 | 1e44 | 3e12 | 50 |
+| ID6 | 40 | 1e90 | 1e16 | 160 |
+| ID7 | 45 | 1e120 | 1e24 | 700 |
+| ID8 | 50 | 1e180 | 1e30 | 3600 |
 
 - **ID**：价格 = `Startcost×Basecost^costPcs×Basescale^((costPcs÷7)^2)`；效果 = `MultpP^effPcs × (lg(10+Rep))^3 × PU0.1倍率 × CU3.2倍率 × EU1.1倍率`（PU0.1 对 ID 的两项需买 PU0.1；**MultpP 为上表原值，NG2 起按 Nerf2.4 ÷2.5**）；产量 = `amt×IDmult`（**不吃 Tickspeed**）。IC1B：效果 ×`log10(Tickspeed 效果)`（对开启对应自动化的 ID 生效、跨 NG 保留）；IC6C：Rep 因子改除数；IC7C：ID 倍率不再 ×0。Infinity Power 效果：`ADMult×max(1,power)^2.5`（IC8C 指数 ÷5 → ^0.5；IC7C 指数 ×0 → 效果 1；IC7B +0.5）。
 - **IPB**（花 IP，价格用 `costPcs`）：

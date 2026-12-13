@@ -76,14 +76,14 @@ function ADI_doInfReset() {
 // 无限维度 ID1–ID8：花 IP 买，价格/效果同 AD 口径（表在下方），数量另存 player.inf.idAmt1..8。
 // 链式 ID8→…→ID1→Infinity Power；产量 = amt × IDMult（不吃 Tickspeed）。
 const ADI_ID_DIMS = [
-	{ n: 1, id: 21, MultpP: new Decimal(15), Startcost: new Decimal("1e8"),   Basecost: new Decimal("1e3"),   Basescale: new Decimal(4) },
-	{ n: 2, id: 22, MultpP: new Decimal(20), Startcost: new Decimal("1e11"),  Basecost: new Decimal("2e4"),   Basescale: new Decimal(10) },
-	{ n: 3, id: 23, MultpP: new Decimal(25), Startcost: new Decimal("1e16"),  Basecost: new Decimal("1e6"),   Basescale: new Decimal(25) },
-	{ n: 4, id: 24, MultpP: new Decimal(30), Startcost: new Decimal("1e25"),  Basecost: new Decimal("1e8"),   Basescale: new Decimal(80) },
-	{ n: 5, id: 25, MultpP: new Decimal(35), Startcost: new Decimal("1e40"),  Basecost: new Decimal("3e12"),  Basescale: new Decimal(300) },
-	{ n: 6, id: 26, MultpP: new Decimal(40), Startcost: new Decimal("1e90"),  Basecost: new Decimal("1e16"),  Basescale: new Decimal(1280) },
-	{ n: 7, id: 27, MultpP: new Decimal(45), Startcost: new Decimal("1e120"), Basecost: new Decimal("1e24"),  Basescale: new Decimal(6000) },
-	{ n: 8, id: 28, MultpP: new Decimal(50), Startcost: new Decimal("1e180"), Basecost: new Decimal("1e30"),  Basescale: new Decimal(40000) },
+	{ n: 1, id: 21, MultpP: new Decimal(15), Startcost: new Decimal("3e9"),   Basecost: new Decimal("1e3"),   Basescale: new Decimal(4) },
+	{ n: 2, id: 22, MultpP: new Decimal(20), Startcost: new Decimal("1e13"),  Basecost: new Decimal("2e4"),   Basescale: new Decimal(6) },
+	{ n: 3, id: 23, MultpP: new Decimal(25), Startcost: new Decimal("1e19"),  Basecost: new Decimal("1e6"),   Basescale: new Decimal(10) },
+	{ n: 4, id: 24, MultpP: new Decimal(30), Startcost: new Decimal("1e28"),  Basecost: new Decimal("1e8"),   Basescale: new Decimal(20) },
+	{ n: 5, id: 25, MultpP: new Decimal(35), Startcost: new Decimal("1e44"),  Basecost: new Decimal("3e12"),  Basescale: new Decimal(50) },
+	{ n: 6, id: 26, MultpP: new Decimal(40), Startcost: new Decimal("1e90"),  Basecost: new Decimal("1e16"),  Basescale: new Decimal(160) },
+	{ n: 7, id: 27, MultpP: new Decimal(45), Startcost: new Decimal("1e120"), Basecost: new Decimal("1e24"),  Basescale: new Decimal(700) },
+	{ n: 8, id: 28, MultpP: new Decimal(50), Startcost: new Decimal("1e180"), Basecost: new Decimal("1e30"),  Basescale: new Decimal(3600) },
 ]
 
 function ADI_idCostAt(n) { return ADI_idRawCostAt(n) }
