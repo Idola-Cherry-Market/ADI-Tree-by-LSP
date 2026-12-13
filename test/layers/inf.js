@@ -455,8 +455,8 @@
   p.inf.points = iu23IpSnap;
   var iu31E = new Decimal(8).times(sandbox.ADI_effPcs("a", 33));   // 8 × 星系有效数量
   if (!sandbox.ADI_iu31Effect().sub(iu31E).abs().lt(1e-9)) fails.push("IU3.1 效果应为 8×星系有效数量，实为 " + sandbox.ADI_iu31Effect().toString());
-  var iu32E = new Decimal(0.4).times(new Decimal(10010).log10().pow(0.4));   // IP=1e4 → log10(10+1e4)=log10(10010) → 0.4×^0.4
-  if (!sandbox.ADI_iu32Effect().sub(iu32E).abs().lt(1e-9)) fails.push("IU3.2 效果应为 0.4×(log10(10+IP))^0.4，实为 " + sandbox.ADI_iu32Effect().toString());
+  var iu32E = new Decimal(10010).log10().pow(0.25);   // IP=1e4 → log10(10+1e4)=log10(10010) → ^0.25
+  if (!sandbox.ADI_iu32Effect().sub(iu32E).abs().lt(1e-9)) fails.push("IU3.2 效果应为 (log10(10+IP))^0.25，实为 " + sandbox.ADI_iu32Effect().toString());
   if (!sandbox.ADI_iu33Effect().sub(0.1).abs().lt(1e-9)) fails.push("IU3.3 每秒次数应为 0.1");
 
   // 九处接入：effPcs / ADcost / ADMult / TB 系数 / Tkspd / Tkspd 价格 / DB·TB·G Startcost
@@ -518,7 +518,7 @@
   if (!effDbIu.sub(new Decimal(1).add(iu32E)).abs().lt(1e-9) ||
       !effTbIu.sub(new Decimal(1).add(iu32E)).abs().lt(1e-9) ||
       !effGIu.sub(new Decimal(1).add(iu32E)).abs().lt(1e-9)) {
-    fails.push("IU3.2 应让 DB/TB/G 的 effPcs +0.4×(log10(10+IP))^0.4");
+    fails.push("IU3.2 应让 DB/TB/G 的 effPcs +(log10(10+IP))^0.25");
   }
   if (!dbIu.eq(sandbox.ADI_dbCost()) || !tbIu.eq(sandbox.ADI_tbCost()) || !gIu.eq(sandbox.ADI_gCost())) {
     fails.push("IU3.2 不该改 DB/TB/G 的价格");

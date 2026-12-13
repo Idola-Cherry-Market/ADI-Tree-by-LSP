@@ -420,7 +420,7 @@ const ADI_IU21_PRICE = new Decimal(1919810)
 const ADI_IU22_PRICE = new Decimal(2880)
 const ADI_IU23_PRICE = new Decimal(7.7e7)
 const ADI_IU31_PRICE = new Decimal("1e270")
-const ADI_IU32_PRICE = new Decimal("1e233")
+const ADI_IU32_PRICE = new Decimal("1e230")
 const ADI_IU33_PRICE = new Decimal("1e10")
 
 const ADI_IU11_ID = 11
@@ -554,13 +554,13 @@ function ADI_iu31Effect() {
 	return new Decimal(8).times(ADI_effPcs("a", 33))
 }
 
-// IU3.2 效果（加进 DB / TB / G 的有效购买数）= 0.4 × (log10(10 + IP))^0.4
+// IU3.2 效果（加进 DB / TB / G 的有效购买数）= (log10(10 + IP))^0.25
 function ADI_iu32Effect() {
 	if (!ADI_iuOn(ADI_IU32_ID)) return new Decimal(0)
 	const ip = ADI_infPoints()
 	// —— 第一步：加减 ——
 	const base = new Decimal(10).add(ip)
-	return new Decimal(0.4).times(base.log10().pow(new Decimal(0.4)))
+	return base.log10().pow(new Decimal(0.25))
 }
 
 // IU3.3 每秒自动获得的无限次数 = 本次无限可获得的无限次数（ADI_infTimesGain，含 C13B 的 DB 峰值^0.75）× 10%
@@ -594,7 +594,7 @@ const ADI_IU_DEFS = [
 	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADI_iu22Effect()) + "</i>" },
 	{ id: 23, title: "IU2.3 IP 加成",        cost: ADI_IU23_PRICE, desc: () => "所有反物质维度倍率 × IP^0.15 × (log10(100 + IP))^2<br><i>当前：" + format(ADI_iu23Effect()) + "</i>" },
 	{ id: 31, title: "IU3.1 Ts 有效数量强化", cost: ADI_IU31_PRICE, desc: () => "Tickspeed 有效数量 + 8×星系有效数量<br><i>当前：+" + format(ADI_iu31Effect()) + "</i>" },
-	{ id: 32, title: "IU3.2 有效数量强化",   cost: ADI_IU32_PRICE, desc: () => "DB / TB / G 的有效数量 + 0.4×(log10(10 + IP))^0.4<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
+	{ id: 32, title: "IU3.2 有效数量强化",   cost: ADI_IU32_PRICE, desc: () => "DB / TB / G 的有效数量 + (log10(10 + IP))^0.25<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
 	{ id: 33, title: "IU3.3 自动无限次数",   cost: ADI_IU33_PRICE, desc: () => "每秒自动获得本次无限可获得无限次数的 10%<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
 ]
 
