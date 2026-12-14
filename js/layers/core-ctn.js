@@ -106,15 +106,15 @@ function ADI_doCtnReset() {
 const ADI_CD_COUNT = 4
 const ADI_CD_BUYABLE_BASE = 11       // CD1..CD4 的 buyable id = 11..14
 
-// 四组常量（顺序 CD1..CD4）；资源名：Continum / Square / exponent / circle
+// 四组常量（顺序 CD1..CD4）；资源名：Continum / Square / Exponent / Circle
 const ADI_CD_INFO = [
 	{ name: "CD1 虚数 i",     resource: "Continum", multpP: new Decimal(1.25),
 	  start: new Decimal(1),    base: new Decimal(25),    scale: new Decimal(5) },
 	{ name: "CD2 根号 2",     resource: "Square",    multpP: new Decimal(2).sqrt(),
 	  start: new Decimal(128),  base: new Decimal(300),   scale: new Decimal(9) },
-	{ name: "CD3 自然对数 e", resource: "exponent", multpP: new Decimal(1).exp(),
+	{ name: "CD3 自然对数 e", resource: "Exponent", multpP: new Decimal(1).exp(),
 	  start: new Decimal(5000), base: new Decimal(2560),  scale: new Decimal(36) },
-	{ name: "CD4 圆周率 π",   resource: "circle",    multpP: new Decimal(Math.PI),
+	{ name: "CD4 圆周率 π",   resource: "Circle",    multpP: new Decimal(Math.PI),
 	  start: new Decimal(2e5),  base: new Decimal(2e5),   scale: new Decimal(100) },
 ]
 
@@ -148,7 +148,7 @@ function ADI_cdAmt(i) {
 	return ADI_cdEffPcs(i)
 }
 
-// 已产出的资源数量（Continum / Square / exponent / circle）
+// 已产出的资源数量（Continum / Square / Exponent / Circle）
 function ADI_cdRes(i) {
 	if (!player.ctn || player.ctn["res" + i] === undefined) return new Decimal(0)
 	return new Decimal(player.ctn["res" + i])
@@ -202,7 +202,7 @@ function ADI_buyMaxCPB(i, refresh) {
 }
 
 // 5 个 CBuyable（buyable 21..25）+ 10 个 CU（upgrade 11..20）。
-// 消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。
+// 消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 Exponent、组5 Circle。
 // CBuyable 用自定义 buy 扣费（引擎 buyBuyable 不扣费，坑表）；CU 用引擎原生 currency 机制扣费。
 const ADI_CBUY_ID_BASE = 21        // CBuyable1.1..5.1 → buyable id 21..25
 const ADI_CU_ID_BASE = 11          // CU1.1..5.2 → upgrade id 11..20（每组 2 个）
@@ -287,7 +287,7 @@ function ADI_cb41CdMult() {
 	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cLog10(ADI_cResBonus(i).add(100)))
 	return prod.pow(ADI_cbEffPcs(4).times(0.5))
 }
-// CPB5.1：IP gain ×circle^(0.25×effPcs^0.5)（circle = CD4）
+// CPB5.1：IP gain ×Circle^(0.25×effPcs^0.5)（Circle = CD4）
 function ADI_cb51IpGainMult() { return ADI_cResBonus(4).pow(ADI_cbEffPcs(5).pow(0.5).times(0.25)) }
 
 // 5 个 CBuyable 的价格（一律用 costPcs = 价格购买数）
@@ -309,7 +309,7 @@ const ADI_CB_SHORT_DESC = {
 	2: "ADMult ×(log(20+AM)^0.5 ×log(20+Continum))^effPcs",
 	3: "TsMultpP +0.008×effPcs×(log(Square))^0.5",
 	4: "所有CD倍率 ×[lg(100+CP)×∏lg(100+res)]^(0.5×等级)",
-	5: "IP gain ×circle^(0.25×等级^0.5)",
+	5: "IP gain ×Circle^(0.25×等级^0.5)",
 }
 
 // YG 2026-12-02：Ctn 升级 / buyable 显示当前效果。下表返回各 CPB 效果量的当前值（与接入公式同源）。
@@ -351,7 +351,7 @@ function ADI_cBuyable(i) {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cBuyId(i))) +
 				"\n" + ADI_CB_SHORT_DESC[i] +
 				"\n当前：" + ADI_cbEffectNow(i) +
-				"\n价格 " + format(ADI_cbCost(i)) + " " + (i === 1 ? "CP" : ADI_cGroupResource(i).toLowerCase())
+				"\n价格 " + format(ADI_cbCost(i)) + " " + ADI_cGroupResource(i)
 		},
 	}
 }
@@ -364,10 +364,10 @@ const ADI_CU_COSTS = {
 	14: new Decimal("1e24"),     // CU2.2：Continum（指数 ×1.5）
 	15: new Decimal(141),        // CU3.1：Square
 	16: new Decimal("1.414e21"), // CU3.2：Square（指数 ×1.5）
-	17: new Decimal(271),        // CU4.1：exponent
-	18: new Decimal("2.718e28"), // CU4.2：exponent
-	19: new Decimal(314),        // CU5.1：circle
-	20: new Decimal("3.14e31"),  // CU5.2：circle
+	17: new Decimal(271),        // CU4.1：Exponent
+	18: new Decimal("2.718e28"), // CU4.2：Exponent
+	19: new Decimal(314),        // CU5.1：Circle
+	20: new Decimal("3.14e31"),  // CU5.2：Circle
 }
 
 // CU 描述表

@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.60）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.61）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -86,7 +86,7 @@
   - **引擎原生链不生效**：所有玩法层设 `resetsNothing:true`（或 `type:"none"`），引擎 `doReset` 在 `addPoints` 后提前 return，原生收尾链不走；范围全靠各层 `onPrestige` 手写。原生 `rowReset` 判定是严格 `>`（同级不清），与 `ADI_isResetBy` 一致；`row:"side"` 层在原生链里因 `isNaN("side")` 不被清。
 - **Ctn 保留级别里程碑**：当前 CP **实时判定**，掉回门槛以下回退。100 CP → 提到 **TB(4)**（Ctn/DB/TB 都不清，G 及以上才清）；1e10 CP → 提到 **G(5)**（Ctn/DB/TB/G 都不清，只有 I 及以上清）。保护范围整个 Ctn 层（CP+CD 购买数+4 资源+5 CBuyable+10 CU+连续次数）。
 - **连续次数**（`player.ctn.times`，初值 1）：连续重置时获得，本次 = `1×CU2.1效果`；**保留级别 = Ctn(2)**：本层重置旧次数+本次累加，DB/TB/G/I/E/NG 清回初值 1。三种次数保留级别 = 所属层级（`ADI_RESET_LEVELS` 的 `ctnTimes:2`/`infTimes:6`/`eTimes:7`）。
-- **5 CBuyable + 10 CU**：消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 exponent、组5 circle。CBuyable 价格随购买数增长、自定义扣费；CU 固定价一次性买断。布局：组1 在重置按钮下方/CD 上方（CBuyable1.1 左、CU1.1/CU1.2 右横排）；组2–5 各放对应 CD 按钮下方（CBuyable 下竖排两个 CU）。
+- **5 CBuyable + 10 CU**：消耗资源按组：组1 CP、组2 Continum、组3 Square、组4 Exponent、组5 Circle。CBuyable 价格随购买数增长、自定义扣费；CU 固定价一次性买断。布局：组1 在重置按钮下方/CD 上方（CBuyable1.1 左、CU1.1/CU1.2 右横排）；组2–5 各放对应 CD 按钮下方（CBuyable 下竖排两个 CU）。
 
   | 项 | 效果 | 价格（costPcs = 价格购买数） |
   |---|---|---|
@@ -100,11 +100,11 @@
   | CU3.1 | Tickspeed Basecost `÷9` | 141 Square |
   | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.02×星系)` | 1.414e21 Square |
   | CPB4.1 | 所有 CD 倍率 `=[lg(100+CP)×∏lg(100+resᵢ)]^(0.5×effPcs)`（与 5.1 交换） | `1e5^costPcs × 400^((costPcs/7)^1.5)` |
-  | CU4.1 | ADcost 最终值 `^0.98` | 271 exponent |
-  | CU4.2 | 复制能力 `+0.03×(lg(100+Exponent))^0.75` | 2.718e28 exponent |
-  | CPB5.1 | IP gain `×circle^(0.25×effPcs^0.5)`（circle = CD4） | `625^costPcs × 128^((costPcs/7)²)` |
-  | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.65`（底数与指数都加） | 314 circle |
-  | CU5.2 | 星系第二效果底数 `+0.005` | 3.14e31 circle |
+  | CU4.1 | ADcost 最终值 `^0.98` | 271 Exponent |
+  | CU4.2 | 复制能力 `+0.03×(lg(100+Exponent))^0.75` | 2.718e28 Exponent |
+  | CPB5.1 | IP gain `×Circle^(0.25×effPcs^0.5)`（Circle = CD4） | `625^costPcs × 128^((costPcs/7)²)` |
+  | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.65`（底数与指数都加） | 314 Circle |
+  | CU5.2 | 星系第二效果底数 `+0.005` | 3.14e31 Circle |
 
   `effPcs` 未买 CBuyable 时中性（CPB1.1 加值 0、CPB2.1/5.1 倍率 1）；CU5.1 改在 CP gain 的 `a8^0.5→a8^0.65`；CPB2.1 底数里的 `log10(20+当前AM)` 是普通 log10，`lg(20+Continum)` 走 `ADI_cLog10`。
 - **4 个连续维度 CD1–CD4**（互相独立、不链式、不参与 CP gain，都花 CP 买）：
@@ -113,8 +113,8 @@
 |---|---|---|---|---|---|---|
 | CD1 | 虚数 i | Continum | 1.25 | 1 | 25 | 5 |
 | CD2 | 根号 2 | Square | √2 | 128 | 300 | 9 |
-| CD3 | 自然对数 e | exponent | e | 5000 | 2560 | 36 |
-| CD4 | 圆周率 π | circle | π | 2e5 | 2e5 | 100 |
+| CD3 | 自然对数 e | Exponent | e | 5000 | 2560 | 36 |
+| CD4 | 圆周率 π | Circle | π | 2e5 | 2e5 | 100 |
 
 - **CD 公式**（照 AD 标准口径）：价格 `Startcost×Basecost^costPcs×Basescale^((costPcs/7)^2)`；效果 `(MultpP + CPB1.1加值)^effPcs × CPB4.1倍率 × EU1.1倍率`；产量 `amt×效果`。`effPcs` = 自己的 effPcs（独立无链式输入）；各 CD 的 effPcs 会反过来计入 CU1.2 的指数。
 - **主页**：重置按钮上方显示「你拥有[X]连续点数。」与「你拥有[X]连续次数。」两行（数字加大、用本层颜色 #7ac9d9）；下方两行显示 4 个资源名与数量（与按钮列对齐），4 个 CD 横向间隔排列（一行 4 个，字号 12px/标题 15px）。
