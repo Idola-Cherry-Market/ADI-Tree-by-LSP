@@ -147,7 +147,6 @@ addLayer("rep", {
 	buyables: {
 		11: {
 			title: "复制速度升级",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)) + "<br>当前复制速度 ×" + format(ADI_repSpeed()) },
 			cost: function () { return ADI_repCost(ADI_REP_INTERVAL_ID) },
 			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_INTERVAL_ID)) },
 			buy: function () { ADI_buyRep(ADI_REP_INTERVAL_ID) },
@@ -161,7 +160,6 @@ addLayer("rep", {
 		},
 		12: {
 			title: "复制能力升级",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("rep", ADI_REP_POWER_ID)) },
 			cost: function () { return ADI_repCost(ADI_REP_POWER_ID) },
 			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_POWER_ID)) },
 			buy: function () { ADI_buyRep(ADI_REP_POWER_ID) },

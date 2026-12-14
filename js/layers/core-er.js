@@ -75,12 +75,11 @@ function ADI_erEtBuyables() {
 		const res = ADI_etResourceName(i)
 		out[ADI_etBuyableId(i)] = {
 			title: "ET ← " + res,
-			tooltip() { return "消耗 " + res + " 购买 1 永恒定理；价格 " + format(ADI_etCost(i)) },
 			cost() { return ADI_etCost(i) },
 			canAfford() { return ADI_etCanBuy(i) },
 			buy() { ADI_etBuy(i) },
 			buyMax() { ADI_buyMaxEt(i) },
-			display() { return "永恒定理 +1\n消耗 " + res + "\n价格 " + format(ADI_etCost(i)) + " " + res },
+			display() { return "永恒定理 +1\n价格 " + format(ADI_etCost(i)) + " " + res },
 		}
 	}
 	return out
@@ -256,7 +255,7 @@ function ADI_erGrid(layerId) {
 					currencyLayer: "er",
 					currencyDisplayName: "ET",
 					unlocked() { return true },
-					tooltip() { return "效果：" + r1.desc + "；标价 " + format(r1.base) + " ET + 递增 " + format(ADI_erExtraCost()) + " ET" },
+					tooltip() { return "标价 " + format(r1.base) + " ET + 递增 " + format(ADI_erExtraCost()) + " ET" },
 				}
 			} else {
 				out[id] = {
@@ -265,7 +264,7 @@ function ADI_erGrid(layerId) {
 					cost: new Decimal("1e999"),
 					canAfford: false,
 					unlocked() { return true },
-					tooltip() { return "效果：" + who + " 增强 " + what + "；价格与效果数值待 YG 给定" },
+					tooltip() { return "价格与效果数值待 YG 给定" },
 				}
 			}
 		}

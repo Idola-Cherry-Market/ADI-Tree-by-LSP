@@ -263,7 +263,6 @@ function ADI_idBuyables() {
 		const id = 20 + i
 		out[id] = {
 			title: "无限维度 " + i,
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", id)) },
 			cost: function () { return ADI_idCost(i) },
 			canAfford: function () { return ADI_canBuyId(i) },
 			buy: function () { ADI_buyId(i) },
@@ -366,7 +365,6 @@ function ADI_ipbBuyables() {
 		const d = ADI_IPB_DEFS[n - 1]
 		const b = {
 			title: d.title,
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", d.id)) },
 			cost: function () { return d.cost() },
 			canAfford: function () { return ADI_infPoints().gte(d.cost()) },
 			buy: function () { ADI_buyIpb(n) },

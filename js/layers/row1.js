@@ -10,9 +10,6 @@ for (let i = 1; i <= 8; i++) {
 	const id = i <= 4 ? 10 + i : 20 + (i - 4)
 	ADI_DIM_BUYABLES[id] = {
 		title: "第" + dim + "反物质维度",
-		tooltip: function () {
-			return "有效购买数：" + format(ADI_effPcs("a", id))
-		},
 		cost: function () { return ADI_dimCost(dim) },
 		canAfford: function () { return ADI_canBuyDim(dim) },
 		buy: function () { ADI_buyDim(dim) },
@@ -92,9 +89,6 @@ addLayer("a", {
 			title: "Tickspeed 计数频率",
 			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
 			style: { width: "330px" },
-			tooltip: function () {
-				return "有效购买数：" + format(ADI_tsEffPcs())
-			},
 			cost: function () { return ADI_tsCost() },
 			canAfford: function () { return ADI_canBuyTs() },
 			buy: function () { ADI_buyTs() },
@@ -109,7 +103,7 @@ addLayer("a", {
 		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质 / DSMult，换来 DBMult（乘在所有维度倍率上）
 		32: {
 			title: "维度提升",
-			tooltip: function () { return "重置DS及之前内容，给所有维度倍率。<br>有效购买数：" + format(ADI_effPcs("a", 32)) },
+			tooltip: "重置DS及之前内容，给所有维度倍率。",
 			cost: function () { return ADI_dbCost() },
 			canAfford: function () { return ADI_canBuyDB() },
 			buy: function () { ADI_buyDB() },
@@ -126,7 +120,7 @@ addLayer("a", {
 		34: {
 			title: "TB 计数频率强化",
 			unlocked: function () { return ADI_ngMilestone1() },
-			tooltip: function () { return "重置DB及之前内容，获得免费Tickspeed。<br>有效购买数：" + format(ADI_effPcs("a", 34)) },
+			tooltip: "重置DB及之前内容，获得免费Tickspeed。",
 			cost: function () { return ADI_tbCost() },
 			canAfford: function () { return ADI_canBuyTB() },
 			buy: function () { ADI_buyTB() },
@@ -141,7 +135,7 @@ addLayer("a", {
 		// 星系：买一次重置维度 / Tkspd / DS / DB / TB（反物质保留），提升 Tkspd 的底数
 		33: {
 			title: "G 星系",
-			tooltip: function () { return "重置本层级所有内容，加强每个Tickspeed升级的效果<br>有效购买数：" + format(ADI_effPcs("a", 33)) },
+			tooltip: "重置本层级所有内容，加强每个Tickspeed升级的效果",
 			cost: function () { return ADI_gCost() },
 			canAfford: function () { return ADI_canBuyG() },
 			buy: function () { ADI_buyG() },
@@ -160,9 +154,6 @@ addLayer("a", {
 		// 一键买满：用引擎 buyMaxBuyable 把所有维度 + Tkspd 买到买不起为止
 		12: {
 			title: "一键买满",
-			tooltip: function () {
-				return "把所有反物质维度和 Tickspeed 一键买到买不起为止<br>"
-			},
 			display: function () {
 				return "维度 + Tkspd\n买到买不起"
 			},

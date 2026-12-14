@@ -58,7 +58,7 @@ function ADI_dltUpgrades() {
 	for (const d of ADI_DLTU_DEFS) {
 		out[d.id] = {
 			title: d.title,
-			description: function () { return d.desc + "<br><i>价格 " + d.cost.toString() + " dt</i>" },
+			description: function () { return d.desc },
 			cost: d.cost,
 			currencyDisplayName: "dt",
 			effectDisplay: d.effectStr,
@@ -98,7 +98,6 @@ function ADI_dtBuyables() {
 	for (const d of ADI_DTB_DEFS) {
 		out[d.id] = {
 			title: d.title,
-			tooltip() { return d.desc + "；价格 " + format(ADI_dltCost(d.id)) + " dt" },
 			cost() { return ADI_dltCost(d.id) },
 			canAfford() { return ADI_dltDt().gte(ADI_dltCost(d.id)) },
 			buy() { ADI_dtBuy(d.id) },

@@ -202,6 +202,10 @@ function setupBuyables(layer) {
 					}
 					return (base ? base + "\n" : "") + countLines()
 				}
+				// 层定义可能已删掉与按钮重复的 tooltip；包装后补登记到 funcsData，
+				// 否则统一追加的「有效购买数 / 价格购买数 / Shift+点击」不会渲染。
+				const fd = funcs[layer] && funcs[layer].buyables && funcs[layer].buyables[b.id]
+				if (fd) fd.tooltip = b.tooltip
 				b.display = function () {
 					let base = typeof origDisplay === "function" ? origDisplay.call(this) :
 						(origDisplay === undefined ? "" : String(origDisplay))

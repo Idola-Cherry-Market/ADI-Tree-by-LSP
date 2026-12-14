@@ -296,7 +296,6 @@ function ADI_eUpgrades() {
 			title: d.title,
 			description: d.desc,
 			cost: d.cost,
-			tooltip() { return d.desc + "；价格 " + format(d.cost) + " EP" },
 			effectDisplay() {
 				if (typeof d.effectDisplay === "function") return d.effectDisplay()
 				if (d.neutral === false) return ADI_euHas(d.id) ? "已激活" : "未激活"
@@ -313,7 +312,6 @@ function ADI_eBuyables() {
 	for (const d of ADI_EB_DEFS) {
 		out[d.id] = {
 			title: d.title,
-			tooltip() { return d.desc + "；价格 " + format(d.cost()) + " EP" },
 			cost() { return d.cost() },
 			canAfford() { return ADI_eternityPoints().gte(d.cost()) },
 			buy() { ADI_buyEb(d.id) },
@@ -333,7 +331,6 @@ function ADI_tdBuyables() {
 		const id = ADI_tdBuyableId(i)
 		out[id] = {
 			title: "第" + i + "时间维度",
-			tooltip() { return "有效购买数：" + format(ADI_effPcs("e", id)) },
 			cost() { return ADI_tdCost(i) },
 			canAfford() { return ADI_canBuyTd(i) },
 			buy() { ADI_buyTd(i) },

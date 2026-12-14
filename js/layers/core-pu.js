@@ -178,7 +178,7 @@ const ADI_PU_DEFS = [
 	{
 		id: 22, title: "PU1.2", cost: ADI_PU22_Price, currencyLayer: "inf", currencyDisplayName: "IP",
 		unlocked: () => ADI_ngMilestone1(),
-		description: () => "星系第二效果底数 +0.003×PU数量<br>当前：+" + format(ADI_pu22Effect()) + "<br>价格 1.79e308 IP",
+		description: () => "星系第二效果底数 +0.003×PU数量<br>当前：+" + format(ADI_pu22Effect()),
 	},
 	{
 		id: 31, title: "PU2.1 复制星系", cost: ADI_PU31_Price, currencyLayer: "rep", currencyDisplayName: "Replicanti",

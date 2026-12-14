@@ -45,6 +45,17 @@
 	margin: 0 0 3px 0;
 }
 
+/* 复制品升级 RepU1/2（rep 层 buyable 11/12）文本加大：正文 10→12px、标题 13→15px，与其它层按钮一致 */
+#buyable-rep-11,
+#buyable-rep-12 {
+	font-size: 12px;
+	line-height: 1.3;
+}
+#buyable-rep-11 h2,
+#buyable-rep-12 h2 {
+	font-size: 15px !important;
+}
+
 /* 八个反物质维度按钮（a 层 11–14 / 21–24）的文字调大：10px→12px，标题 13px→15px。
    只覆盖维度按钮，Tickspeed(31) / DB / TB / G 等仍用 .buyable 默认字号。 */
 #buyable-a-11,

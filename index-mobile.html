@@ -934,6 +934,17 @@ a {
 	margin: 0 0 3px 0;
 }
 
+/* 复制品升级 RepU1/2（rep 层 buyable 11/12）文本加大：正文 10→12px、标题 13→15px，与其它层按钮一致 */
+#buyable-rep-11,
+#buyable-rep-12 {
+	font-size: 12px;
+	line-height: 1.3;
+}
+#buyable-rep-11 h2,
+#buyable-rep-12 h2 {
+	font-size: 15px !important;
+}
+
 /* 八个反物质维度按钮（a 层 11–14 / 21–24）的文字调大：10px→12px，标题 13px→15px。
    只覆盖维度按钮，Tickspeed(31) / DB / TB / G 等仍用 .buyable 默认字号。 */
 #buyable-a-11,
@@ -5721,7 +5732,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.68",
+	num: "2.1.0",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6873,7 +6884,7 @@ const ADI_PU_DEFS = [
 	{
 		id: 22, title: "PU1.2", cost: ADI_PU22_Price, currencyLayer: "inf", currencyDisplayName: "IP",
 		unlocked: () => ADI_ngMilestone1(),
-		description: () => "星系第二效果底数 +0.003×PU数量<br>当前：+" + format(ADI_pu22Effect()) + "<br>价格 1.79e308 IP",
+		description: () => "星系第二效果底数 +0.003×PU数量<br>当前：+" + format(ADI_pu22Effect()),
 	},
 	{
 		id: 31, title: "PU2.1 复制星系", cost: ADI_PU31_Price, currencyLayer: "rep", currencyDisplayName: "Replicanti",
@@ -9015,7 +9026,6 @@ function ADI_idBuyables() {
 		const id = 20 + i
 		out[id] = {
 			title: "无限维度 " + i,
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", id)) },
 			cost: function () { return ADI_idCost(i) },
 			canAfford: function () { return ADI_canBuyId(i) },
 			buy: function () { ADI_buyId(i) },
@@ -9118,7 +9128,6 @@ function ADI_ipbBuyables() {
 		const d = ADI_IPB_DEFS[n - 1]
 		const b = {
 			title: d.title,
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("inf", d.id)) },
 			cost: function () { return d.cost() },
 			canAfford: function () { return ADI_infPoints().gte(d.cost()) },
 			buy: function () { ADI_buyIpb(n) },
@@ -9824,7 +9833,6 @@ function ADI_eUpgrades() {
 			title: d.title,
 			description: d.desc,
 			cost: d.cost,
-			tooltip() { return d.desc + "；价格 " + format(d.cost) + " EP" },
 			effectDisplay() {
 				if (typeof d.effectDisplay === "function") return d.effectDisplay()
 				if (d.neutral === false) return ADI_euHas(d.id) ? "已激活" : "未激活"
@@ -9841,7 +9849,6 @@ function ADI_eBuyables() {
 	for (const d of ADI_EB_DEFS) {
 		out[d.id] = {
 			title: d.title,
-			tooltip() { return d.desc + "；价格 " + format(d.cost()) + " EP" },
 			cost() { return d.cost() },
 			canAfford() { return ADI_eternityPoints().gte(d.cost()) },
 			buy() { ADI_buyEb(d.id) },
@@ -9861,7 +9868,6 @@ function ADI_tdBuyables() {
 		const id = ADI_tdBuyableId(i)
 		out[id] = {
 			title: "第" + i + "时间维度",
-			tooltip() { return "有效购买数：" + format(ADI_effPcs("e", id)) },
 			cost() { return ADI_tdCost(i) },
 			canAfford() { return ADI_canBuyTd(i) },
 			buy() { ADI_buyTd(i) },
@@ -9973,12 +9979,11 @@ function ADI_erEtBuyables() {
 		const res = ADI_etResourceName(i)
 		out[ADI_etBuyableId(i)] = {
 			title: "ET ← " + res,
-			tooltip() { return "消耗 " + res + " 购买 1 永恒定理；价格 " + format(ADI_etCost(i)) },
 			cost() { return ADI_etCost(i) },
 			canAfford() { return ADI_etCanBuy(i) },
 			buy() { ADI_etBuy(i) },
 			buyMax() { ADI_buyMaxEt(i) },
-			display() { return "永恒定理 +1\n消耗 " + res + "\n价格 " + format(ADI_etCost(i)) + " " + res },
+			display() { return "永恒定理 +1\n价格 " + format(ADI_etCost(i)) + " " + res },
 		}
 	}
 	return out
@@ -10154,7 +10159,7 @@ function ADI_erGrid(layerId) {
 					currencyLayer: "er",
 					currencyDisplayName: "ET",
 					unlocked() { return true },
-					tooltip() { return "效果：" + r1.desc + "；标价 " + format(r1.base) + " ET + 递增 " + format(ADI_erExtraCost()) + " ET" },
+					tooltip() { return "标价 " + format(r1.base) + " ET + 递增 " + format(ADI_erExtraCost()) + " ET" },
 				}
 			} else {
 				out[id] = {
@@ -10163,7 +10168,7 @@ function ADI_erGrid(layerId) {
 					cost: new Decimal("1e999"),
 					canAfford: false,
 					unlocked() { return true },
-					tooltip() { return "效果：" + who + " 增强 " + what + "；价格与效果数值待 YG 给定" },
+					tooltip() { return "价格与效果数值待 YG 给定" },
 				}
 			}
 		}
@@ -10446,7 +10451,7 @@ function ADI_dltUpgrades() {
 	for (const d of ADI_DLTU_DEFS) {
 		out[d.id] = {
 			title: d.title,
-			description: function () { return d.desc + "<br><i>价格 " + d.cost.toString() + " dt</i>" },
+			description: function () { return d.desc },
 			cost: d.cost,
 			currencyDisplayName: "dt",
 			effectDisplay: d.effectStr,
@@ -10486,7 +10491,6 @@ function ADI_dtBuyables() {
 	for (const d of ADI_DTB_DEFS) {
 		out[d.id] = {
 			title: d.title,
-			tooltip() { return d.desc + "；价格 " + format(ADI_dltCost(d.id)) + " dt" },
 			cost() { return ADI_dltCost(d.id) },
 			canAfford() { return ADI_dltDt().gte(ADI_dltCost(d.id)) },
 			buy() { ADI_dtBuy(d.id) },
@@ -11381,9 +11385,6 @@ for (let i = 1; i <= 8; i++) {
 	const id = i <= 4 ? 10 + i : 20 + (i - 4)
 	ADI_DIM_BUYABLES[id] = {
 		title: "第" + dim + "反物质维度",
-		tooltip: function () {
-			return "有效购买数：" + format(ADI_effPcs("a", id))
-		},
 		cost: function () { return ADI_dimCost(dim) },
 		canAfford: function () { return ADI_canBuyDim(dim) },
 		buy: function () { ADI_buyDim(dim) },
@@ -11463,9 +11464,6 @@ addLayer("a", {
 			title: "Tickspeed 计数频率",
 			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
 			style: { width: "330px" },
-			tooltip: function () {
-				return "有效购买数：" + format(ADI_tsEffPcs())
-			},
 			cost: function () { return ADI_tsCost() },
 			canAfford: function () { return ADI_canBuyTs() },
 			buy: function () { ADI_buyTs() },
@@ -11480,7 +11478,7 @@ addLayer("a", {
 		// 维度提升：买一次就重置所有维度 / Tkspd / 反物质 / DSMult，换来 DBMult（乘在所有维度倍率上）
 		32: {
 			title: "维度提升",
-			tooltip: function () { return "重置DS及之前内容，给所有维度倍率。<br>有效购买数：" + format(ADI_effPcs("a", 32)) },
+			tooltip: "重置DS及之前内容，给所有维度倍率。",
 			cost: function () { return ADI_dbCost() },
 			canAfford: function () { return ADI_canBuyDB() },
 			buy: function () { ADI_buyDB() },
@@ -11497,7 +11495,7 @@ addLayer("a", {
 		34: {
 			title: "TB 计数频率强化",
 			unlocked: function () { return ADI_ngMilestone1() },
-			tooltip: function () { return "重置DB及之前内容，获得免费Tickspeed。<br>有效购买数：" + format(ADI_effPcs("a", 34)) },
+			tooltip: "重置DB及之前内容，获得免费Tickspeed。",
 			cost: function () { return ADI_tbCost() },
 			canAfford: function () { return ADI_canBuyTB() },
 			buy: function () { ADI_buyTB() },
@@ -11512,7 +11510,7 @@ addLayer("a", {
 		// 星系：买一次重置维度 / Tkspd / DS / DB / TB（反物质保留），提升 Tkspd 的底数
 		33: {
 			title: "G 星系",
-			tooltip: function () { return "重置本层级所有内容，加强每个Tickspeed升级的效果<br>有效购买数：" + format(ADI_effPcs("a", 33)) },
+			tooltip: "重置本层级所有内容，加强每个Tickspeed升级的效果",
 			cost: function () { return ADI_gCost() },
 			canAfford: function () { return ADI_canBuyG() },
 			buy: function () { ADI_buyG() },
@@ -11531,9 +11529,6 @@ addLayer("a", {
 		// 一键买满：用引擎 buyMaxBuyable 把所有维度 + Tkspd 买到买不起为止
 		12: {
 			title: "一键买满",
-			tooltip: function () {
-				return "把所有反物质维度和 Tickspeed 一键买到买不起为止<br>"
-			},
 			display: function () {
 				return "维度 + Tkspd\n买到买不起"
 			},
@@ -11788,7 +11783,6 @@ addLayer("rep", {
 	buyables: {
 		11: {
 			title: "复制速度升级",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)) + "<br>当前复制速度 ×" + format(ADI_repSpeed()) },
 			cost: function () { return ADI_repCost(ADI_REP_INTERVAL_ID) },
 			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_INTERVAL_ID)) },
 			buy: function () { ADI_buyRep(ADI_REP_INTERVAL_ID) },
@@ -11802,7 +11796,6 @@ addLayer("rep", {
 		},
 		12: {
 			title: "复制能力升级",
-			tooltip: function () { return "有效购买数：" + format(ADI_effPcs("rep", ADI_REP_POWER_ID)) },
 			cost: function () { return ADI_repCost(ADI_REP_POWER_ID) },
 			canAfford: function () { return ADI_infPoints().gte(ADI_repCost(ADI_REP_POWER_ID)) },
 			buy: function () { ADI_buyRep(ADI_REP_POWER_ID) },
@@ -12581,6 +12574,10 @@ function setupBuyables(layer) {
 					}
 					return (base ? base + "\n" : "") + countLines()
 				}
+				// 层定义可能已删掉与按钮重复的 tooltip；包装后补登记到 funcsData，
+				// 否则统一追加的「有效购买数 / 价格购买数 / Shift+点击」不会渲染。
+				const fd = funcs[layer] && funcs[layer].buyables && funcs[layer].buyables[b.id]
+				if (fd) fd.tooltip = b.tooltip
 				b.display = function () {
 					let base = typeof origDisplay === "function" ? origDisplay.call(this) :
 						(origDisplay === undefined ? "" : String(origDisplay))
