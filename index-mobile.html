@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.57",
+	num: "2.0.58",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6160,18 +6160,18 @@ function ADI_c3Penalty() {
 
 const ADI_CH_INFO = {
 	11: { name: "c1", desc: "A1D 数量与效果被削弱", reward: "自动 A1D；根据完成数降低 AD 起始价格" },
-	12: { name: "c2", desc: "AD 倍率按挑战序号被削弱", reward: "自动 A2D；根据 DB / TB / G 提升 AD 倍率" },
+	12: { name: "c2", desc: "AD 倍率按维度序号被削弱", reward: "自动 A2D；根据 DB / TB / G 提升 AD 倍率" },
 	13: { name: "c3", desc: "购买后 AD 倍率暂时下降，随时间恢复", reward: "自动 A3D；根据本次无限时长提升 AD 倍率" },
 	21: { name: "c4", desc: "AD 倍率底数被削弱", reward: "自动 A4D；提升 AD 倍率底数" },
 	22: { name: "c5", desc: "AD 价格购买数被提高", reward: "自动 A5D；降低 AD 基础价格增长" },
-	23: { name: "c6", desc: "高阶维度失效，DB / G 资源与价格改变", reward: "自动 A6D；降低 DB / TB / G 基础价格增长" },
-	31: { name: "c7", desc: "奇数维度数量与效果被削弱", reward: "自动 A7D；根据各维数量提升 AD 倍率" },
-	32: { name: "c8", desc: "DB / G 失效，献祭后清空维度", reward: "自动 A8D；根据献祭前 A8D 数量提升献祭倍率" },
+	23: { name: "c6", desc: "第7和8反物质维度失效，DB / G 价格改变", reward: "自动 A6D；降低 DB / TB / G 基础价格增长" },
+	31: { name: "c7", desc: "奇数维度数量与效果被削弱", reward: "自动 A7D；根据所有反物质维度的数量提升 AD 倍率" },
+	32: { name: "c8", desc: "DB /TB/ G 失效，献祭相当于无效果的维度提升", reward: "自动 A8D；根据献祭前 A8D 数量提升献祭倍率" },
 	33: { name: "c9", desc: "Tickspeed 效果数量被削弱", reward: "自动 Tickspeed；提升 Ts 倍率底数" },
-	41: { name: "c10", desc: "DB 效果失效，AD 价格受 DB 倍率影响", reward: "自动 DB；提升 DB 保留级别" },
+	41: { name: "c10", desc: "DB 效果从增加AD倍率改为降低AD价格", reward: "自动 DB；提升 DB 保留级别" },
 	42: { name: "c11", desc: "星系效果数量被削弱", reward: "自动星系；增强星系第一效果" },
 	43: { name: "c12", desc: "TB 效果被削弱", reward: "自动 TB；提升 TB 保留级别" },
-	51: { name: "c13", desc: "偶数维度失效、奇数维链式、IU 失效", reward: "被动获得 IP；提升无限次数获取" },
+	51: { name: "c13", desc: "偶数维度失效、奇数维度生成奇数维度、IU 失效", reward: "被动获得 IP；根据DB提升无限次数获取" },
 }
 
 // 13 张普通挑战卡：结构完全相同，只有展示文案与 onComplete 的序号不同 → 工厂 + 循环生成
@@ -6182,7 +6182,7 @@ function ADI_challenge(n) {
 	return {
 		name: info.name,
 		challengeDescription: info.desc,
-		goalDescription: "达到1.79e308反物质",
+		goalDescription: "1.79e308反物质",
 		rewardDescription: info.reward,
 		rewardDisplay: () => ADI_chRewardNow("c", n),
 		goal: ADI_CH_GOAL,
@@ -11428,7 +11428,7 @@ addLayer("ch", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>普通挑战</h2>建议无限后尝试，挑战难度与序号无关' +
+					return '<div class="side-note"><h2>普通挑战</h2><br>建议无限后尝试，挑战难度与序号无关' +
 						(player.ch.activeChallenge ? '　当前：c' + ADI_chNum(player.ch.activeChallenge) : '') +
 						'</div>'
 				}],

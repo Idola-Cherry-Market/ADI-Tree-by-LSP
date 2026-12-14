@@ -249,7 +249,7 @@ addLayer("ch", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note"><h2>普通挑战</h2>建议无限后尝试，挑战难度与序号无关' +
+					return '<div class="side-note"><h2>普通挑战</h2><br>建议无限后尝试，挑战难度与序号无关' +
 						(player.ch.activeChallenge ? '　当前：c' + ADI_chNum(player.ch.activeChallenge) : '') +
 						'</div>'
 				}],
