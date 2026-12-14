@@ -31,7 +31,7 @@
 | 正文字号 | **12px**（引擎默认 10px 偏小，所有玩家可见按钮统一调到 12px） |
 | 标题字号 | **15px**（buyable 是 `h2`、upgrade 是 `h3`，选择器要分别写；14px 仅少数例外如 IU） |
 | 行高 | **1.3**，标题 1.15 |
-| 标题与内容间距 | 引擎 buyable 模板标题后**不带 `<br>`**（已在 `components.js` 移除），不要再加 |
+| 标题与内容间距 | 引擎 buyable 模板标题后**不带 `<br>`**（已在 `components.js` 移除）；引擎有全局 `* { margin:auto }`，flex column 下按钮内标题/正文 span 作为 flex item 会吸收剩余空间把两者撑开 12–27px——mod.css 已对 `.buyable > span`/`.upg > span` 设 `margin:0 !important`、标题 h2/h3 设 `margin:0 0 3px 0 !important`，间隙稳定在 3px，别改成 auto |
 | 价格位置 | display / 模板里写 `价格 X 资源名`（换行即可），引擎统一抽成 `.adi-price-bottom` 用 flex + `margin-top:auto` 钉在按钮底部（见 AGENTS 坑表第 8 条） |
 | 长文本 | 按钮加 `overflow-wrap:anywhere`，长公式串（如 `×log(20+Continum))^effPcs`）在任意处折行，不横向溢出 |
 | ER 研究表按钮 | 表内按钮（`#upgrade-ert1-*`/`ert2-*`）额外 `text-align:center`；字号 13px |
