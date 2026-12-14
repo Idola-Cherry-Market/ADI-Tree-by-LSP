@@ -380,3 +380,57 @@
 	white-space: normal;
 	overflow-wrap: anywhere;
 }
+
+/* 永恒层（e）：EU 升级 11-23、EBuyable 31-33、TD buyable 11-24 文本加大，
+   与维度按钮同款（正文 12px / 标题 15px）；TD 4 个保持一行 4 列的既定宽度。 */
+#upgrade-e-11, #upgrade-e-12, #upgrade-e-13,
+#upgrade-e-21, #upgrade-e-22, #upgrade-e-23,
+#buyable-e-31, #buyable-e-32, #buyable-e-33 {
+	font-size: 12px;
+	line-height: 1.3;
+}
+#upgrade-e-11 h3, #upgrade-e-12 h3, #upgrade-e-13 h3,
+#upgrade-e-21 h3, #upgrade-e-22 h3, #upgrade-e-23 h3,
+#buyable-e-31 h2, #buyable-e-32 h2, #buyable-e-33 h2 {
+	font-size: 15px !important;
+	line-height: 1.15;
+	margin: 0 0 3px 0;
+}
+
+/* 永恒研究（er）主页：ET buyable 11-14 与「重置永恒研究」clickable 文本加大 */
+#buyable-er-11, #buyable-er-12, #buyable-er-13, #buyable-er-14 {
+	font-size: 12px;
+	line-height: 1.3;
+}
+#buyable-er-11 h2, #buyable-er-12 h2, #buyable-er-13 h2, #buyable-er-14 h2 {
+	font-size: 15px !important;
+	line-height: 1.15;
+	margin: 0 0 3px 0;
+}
+
+/* 时间膨胀（dlt）：DltU 升级 11-23、dtB buyable 11-13 文本加大 */
+#upgrade-dlt-11, #upgrade-dlt-12, #upgrade-dlt-13,
+#upgrade-dlt-21, #upgrade-dlt-22, #upgrade-dlt-23,
+#buyable-dlt-11, #buyable-dlt-12, #buyable-dlt-13 {
+	font-size: 12px;
+	line-height: 1.3;
+}
+#upgrade-dlt-11 h3, #upgrade-dlt-12 h3, #upgrade-dlt-13 h3,
+#upgrade-dlt-21 h3, #upgrade-dlt-22 h3, #upgrade-dlt-23 h3,
+#buyable-dlt-11 h2, #buyable-dlt-12 h2, #buyable-dlt-13 h2 {
+	font-size: 15px !important;
+	line-height: 1.15;
+	margin: 0 0 3px 0;
+}
+
+/* 永恒研究表（ert1/ert2）：表内按钮文本居中（按钮由 core-er.js 直接生成，非标准 upgrade 组件） */
+[id^="upgrade-ert1-"],
+[id^="upgrade-ert2-"] {
+	text-align: center !important;
+}
+
+/* 永恒研究主页「重置永恒研究」clickable(er/11) 文本加大 */
+#clickable-er-11 {
+	font-size: 12px;
+	line-height: 1.3;
+}

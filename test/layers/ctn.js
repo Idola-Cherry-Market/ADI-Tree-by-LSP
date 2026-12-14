@@ -234,7 +234,7 @@
   p.ctn.upgrades = [11, 12, 13, 14, 15, 17, 19];   // CU1.1/1.2/2.1/2.2/3.1/4.1/5.1
   p.ctn.times = new Decimal(3);
   if (!sandbox.ADI_cu11Mult().sub(new Decimal(1).add(new Decimal(3).times(0.2)).pow(4)).abs().lt(1e-8)) fails.push("CU1.1 应为 (1+0.2×3)^4");
-  if (!sandbox.ADI_cu51A8Exp().eq(0.65)) fails.push("CU5.1 应把 A8D 指数改 0.65（底数与指数都加）");
+  if (!sandbox.ADI_cu51A8Exp().eq(0.6)) fails.push("CU5.1 应把 A8D 指数改 0.6（底数与指数都加）");
   if (!sandbox.ADI_cu41AdCostPow().eq(0.98)) fails.push("CU4.1 应把 ADcost 幂改 0.98");
   if (!sandbox.ADI_cu22TBCoefAdd().eq(3)) fails.push("CU2.2 应给 TB 第二效果系数 +3");
   if (!sandbox.ADI_cu31TsBaseDiv().eq(9)) fails.push("CU3.1 应把 Ts Basecost ÷9");
@@ -249,11 +249,11 @@
   p.ctn.buyables[21] = new Decimal(1); p.ctn.buyables[22] = new Decimal(1);
   p.ctn.buyables[23] = new Decimal(1); p.ctn.buyables[24] = new Decimal(1); p.ctn.buyables[25] = new Decimal(1);
   var csd = sandbox.ADI_costScaleDiv();
-  var cbWant = [new Decimal(100).times(new Decimal(49).pow(new Decimal(1).div(csd).pow(1.5))),
-    new Decimal(20).times(new Decimal(5).pow(new Decimal(1).div(csd).pow(2))),
-    new Decimal(125).times(new Decimal(640).pow(new Decimal(1).div(csd).pow(1.5))),
-    new Decimal(1e5).times(new Decimal(400).pow(new Decimal(1).div(csd).pow(1.5))),
-    new Decimal(625).times(new Decimal(128).pow(new Decimal(1).div(csd).pow(2)))];
+  var cbWant = [new Decimal(240).times(new Decimal(625).pow(new Decimal(1).div(csd).pow(2))),
+    new Decimal(25).times(new Decimal(8).pow(new Decimal(1).div(csd).pow(2))),
+    new Decimal(125).times(new Decimal(1800).pow(new Decimal(1).div(csd).pow(2))),
+    new Decimal(1e6).times(new Decimal(3000).pow(new Decimal(1).div(csd).pow(2))),
+    new Decimal(450).times(new Decimal(810).pow(new Decimal(1).div(csd).pow(2)))];
   for (let i = 1; i <= 5; i++) {
     if (!sandbox.ADI_cbCost(i).sub(cbWant[i - 1]).abs().div(cbWant[i - 1]).lt(1e-9)) {
       fails.push("CPB" + i + ".1 二级价格不符：期望 " + cbWant[i - 1].toString() + " 实为 " + sandbox.ADI_cbCost(i).toString());
@@ -267,8 +267,8 @@
   p.a.buyables[24] = new Decimal(5);   // A8D：供 CU2.1
   p.a.buyables[31] = new Decimal(3);   // Tkspd：供 CU3.2
   {
-    const cb11Want = new Decimal(0.25).times(sandbox.ADI_cbEffPcs(1).pow(0.5));
-    if (!sandbox.ADI_cb11MultpPAdd().sub(cb11Want).abs().div(cb11Want).lt(1e-9)) fails.push("CPB1.1 应为 0.25×effPcs^0.5");
+    const cb11Want = new Decimal(0.2).times(sandbox.ADI_cbEffPcs(1).pow(0.75));
+    if (!sandbox.ADI_cb11MultpPAdd().sub(cb11Want).abs().div(cb11Want).lt(1e-9)) fails.push("CPB1.1 应为 0.2×effPcs^0.75");
   }
   {
     const amFactor = new Decimal(p.points).add(20).log10().pow(0.5);
@@ -277,9 +277,9 @@
       fails.push("CPB2.1 应为 (log10(20+AM)^0.5 × lg(20+Continum))^effPcs");
   }
   {
-    const want31 = new Decimal(0.008).times(sandbox.ADI_cbEffPcs(3)).times(sandbox.ADI_cLog10(sandbox.ADI_cdRes(2)).pow(0.5));
+    const want31 = new Decimal(0.01).times(sandbox.ADI_cbEffPcs(3)).times(sandbox.ADI_cLog10(sandbox.ADI_cdRes(2)).pow(0.5));
     if (!sandbox.ADI_cb31TsMultpPAdd().sub(want31).abs().div(want31.max(1)).lt(1e-9))
-      fails.push("CPB3.1 效果应为 0.008×effPcs×(log(Square))^0.5");
+      fails.push("CPB3.1 效果应为 0.01×effPcs×(log(Square))^0.5");
     const res2Snap = p.ctn.res2;   // Square = CD2 资源 = res2
     p.ctn.res2 = new Decimal(0);
     if (!sandbox.ADI_cb31TsMultpPAdd().eq(0)) fails.push("CPB3.1：Square≤1 时 log 因子应为 0");
@@ -288,12 +288,12 @@
   {
     let prod = sandbox.ADI_ctnPoints().add(100).log10();
     for (let i = 1; i <= 4; i++) prod = prod.times(sandbox.ADI_cdRes(i).add(100).log10());
-    const want41 = prod.pow(sandbox.ADI_cbEffPcs(4).times(0.5));
-    if (!sandbox.ADI_cb41CdMult().sub(want41).abs().div(want41).lt(1e-9)) fails.push("CPB4.1 应为 [lg(100+CP)×∏lg(100+res)]^(0.5×effPcs)");
+    const want41 = prod.pow(sandbox.ADI_cbEffPcs(4).times(0.4));
+    if (!sandbox.ADI_cb41CdMult().sub(want41).abs().div(want41).lt(1e-9)) fails.push("CPB4.1 应为 [lg(100+CP)×∏lg(100+res)]^(0.4×effPcs)");
   }
   {
-    const cb51Want = sandbox.ADI_cdRes(4).pow(sandbox.ADI_cbEffPcs(5).pow(0.5).times(0.25));
-    if (!sandbox.ADI_cb51IpGainMult().sub(cb51Want).abs().div(cb51Want).lt(1e-9)) fails.push("CPB5.1 应为 circle^(0.25×effPcs^0.5)");
+    const cb51Want = sandbox.ADI_cdRes(4).pow(sandbox.ADI_cbEffPcs(5).pow(0.5).times(0.2));
+    if (!sandbox.ADI_cb51IpGainMult().sub(cb51Want).abs().div(cb51Want).lt(1e-9)) fails.push("CPB5.1 应为 circle^(0.2×effPcs^0.5)");
   }
   var cbEffSum = new Decimal(0);
   for (let i = 1; i <= 5; i++) cbEffSum = cbEffSum.add(sandbox.ADI_cbEffPcs(i));

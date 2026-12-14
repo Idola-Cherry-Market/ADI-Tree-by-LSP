@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.0.66）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.0.67）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -74,7 +74,7 @@
 ## 3.1 连续 `ctn`（重置链 AD/Tkspd — DS — Ctn — DB — TB — G — I）
 
 - **显示条件**：`layerShown()` = NG2 达成（NG2 前隐藏）。**树链动态**：NG1 时 `a.branches=["ch","inf"]`（AM 直连 I）；NG2 后 `["ch","ctn"]`，`ctn.branches=["inf","cc"]`；Ctn/CC 占 `displayRow 1`，`inf`/`rep`/`ic` 顺移到 `displayRow 2`。
-- **CP gain**：`CP = (A8DeffPcs^0.5)^(A8DeffPcs^0.5) × CU1.1 × CU1.2 × EU1.1`（CU5.1 后两个 0.5 都 →0.65；EU1.1 = `lg(50+当前EP)^3`）；门槛 `A8DeffPcs>1`（`ADI_effPcs("a",24)`）。CP 由引擎入账保留。
+- **CP gain**：`CP = (A8DeffPcs^0.5)^(A8DeffPcs^0.5) × CU1.1 × CU1.2 × EU1.1`（CU5.1 后两个 0.5 都 →0.6；EU1.1 = `lg(50+当前EP)^3`）；门槛 `A8DeffPcs>1`（`ADI_effPcs("a",24)`）。CP 由引擎入账保留。
 - **重置级别/保留级别框架**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏 `ng`/`pu`/`auto`(QoL)/`stat` 均为 **99**，不参与层级链。各层级初始保留级别 = 自己的重置级别；保留级别 R 表示不会被重置级别 ≤ R 的重置清除（**同级保留**）。判定 `ADI_isResetBy(id,resetLevel)=resetLevel>ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读 `ADI_baseKeepLevel`/`ADI_keepLevel`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），保留 DB/TB/G；Ctn 自身按框架判定（初始 Ctn(2) 同级不清——CP/CD/res/升级全保留）。CP gain 由引擎 `addPoints` 在 onPrestige 后累加到保留的 CP 上。
   - **DB/TB/G/I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_iResetContent`）按各自级别（3/4/5/6）判定是否清 Ctn；三类挑战 `ch`/`ic`/`cc` 基础保留级别均 I(6)，故 I 及以下不清、E(7)/NG 仍清（永恒里程碑达标后各自提升到 E(7)，见 §3.2）。NG 遍历所有层含 Ctn/CC。
@@ -90,23 +90,23 @@
 
   | 项 | 效果 | 价格（costPcs = 价格购买数） |
   |---|---|---|
-  | CPB1.1 | 所有 CD 的 MultpP `+0.25×effPcs^0.5` | `100^costPcs×49^((costPcs/7)^1.5)` |
+  | CPB1.1 | 所有 CD 的 MultpP `+0.2×effPcs^0.75` | `240^costPcs×625^((costPcs/7)^2)` |
   | CU1.1 | 连续点获取 `×(1+0.2×连续次数)^4` | 100 CP |
   | CU1.2 | 连续点获取 `×1.2^(5个CBuyable的effPcs总和+4个CD的effPcs总和)` | 1e6 CP |
-  | CPB2.1 | ADMult `×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs`（AM 因子用普通 log10，Continuum 走 `ADI_cLog10`） | `20^costPcs × 5^((costPcs/7)²)` |
+  | CPB2.1 | ADMult `×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs`（AM 因子用普通 log10，Continuum 走 `ADI_cLog10`） | `25^costPcs × 8^((costPcs/7)²)` |
   | CU2.1 | 连续次数获取 `×A8DeffPcs^0.75` | 100 Continum |
   | CU2.2 | TB 第二效果系数 `+3` | 1e24 Continum |
-  | CPB3.1 | Tickspeed MultpP `+0.008×effPcs×(log(Square))^0.5`（log = `ADI_cLog10` 即 log10、受 ER2.3 ×1.5；Square = CD2 资源 `res3`，≤1 时按 `log(1)=0` → 因子 0） | `125^costPcs × 640^((costPcs/7)^1.5)` |
+  | CPB3.1 | Tickspeed MultpP `+0.01×effPcs×(log(Square))^0.5`（log = `ADI_cLog10` 即 log10、受 ER2.3 ×1.5；Square = CD2 资源 `res3`，≤1 时按 `log(1)=0` → 因子 0） | `125^costPcs × 1800^((costPcs/7)^2)` |
   | CU3.1 | Tickspeed Basecost `÷9` | 141 Square |
   | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.02×星系)` | 1.414e21 Square |
-  | CPB4.1 | 所有 CD 倍率 `=[lg(100+CP)×∏lg(100+resᵢ)]^(0.5×effPcs)`（与 5.1 交换） | `1e5^costPcs × 400^((costPcs/7)^1.5)` |
+  | CPB4.1 | 所有 CD 倍率 `=[lg(100+CP)×∏lg(100+resᵢ)]^(0.4×effPcs)`（与 5.1 交换） | `1e6^costPcs × 3000^((costPcs/7)^2)` |
   | CU4.1 | ADcost 最终值 `^0.98` | 271 Exponent |
   | CU4.2 | 复制能力 `+0.03×(lg(100+Exponent))^0.75` | 2.718e28 Exponent |
-  | CPB5.1 | IP gain `×Circle^(0.25×effPcs^0.5)`（Circle = CD4） | `625^costPcs × 128^((costPcs/7)²)` |
-  | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.65`（底数与指数都加） | 314 Circle |
+  | CPB5.1 | IP gain `×Circle^(0.2×effPcs^0.5)`（Circle = CD4） | `450^costPcs × 810^((costPcs/7)²)` |
+  | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.6`（底数与指数都加） | 314 Circle |
   | CU5.2 | 星系第二效果底数 `+0.005` | 3.14e31 Circle |
 
-  `effPcs` 未买 CBuyable 时中性（CPB1.1 加值 0、CPB2.1/5.1 倍率 1）；CU5.1 改在 CP gain 的 `a8^0.5→a8^0.65`；CPB2.1 底数里的 `log10(20+当前AM)` 是普通 log10，`lg(20+Continum)` 走 `ADI_cLog10`。
+  `effPcs` 未买 CBuyable 时中性（CPB1.1 加值 0、CPB2.1/5.1 倍率 1）；CU5.1 改在 CP gain 的 `a8^0.5→a8^0.6`；CPB2.1 底数里的 `log10(20+当前AM)` 是普通 log10，`lg(20+Continum)` 走 `ADI_cLog10`。
 - **4 个连续维度 CD1–CD4**（互相独立、不链式、不参与 CP gain，都花 CP 买）：
 
 | 编号 | 名称 | 产出资源 | MultpP | Startcost | Basecost | Basescale |
