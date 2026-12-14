@@ -1068,6 +1068,26 @@ a {
 	font-size: 12px;
 	line-height: 1.3;
 	padding: 5px 6px;
+	overflow-wrap: anywhere;   /* 长公式串（如 ×log(20+Continum))^effPcs）在任意处折行，避免横向溢出按钮 */
+}
+
+/* CD（11-14）与 CU（11-20）内容比 CPB 短，高度降低到 140px；CPB（21-25）保持 168px 容纳折行文本 */
+#buyable-ctn-11,
+#buyable-ctn-12,
+#buyable-ctn-13,
+#buyable-ctn-14,
+#upgrade-ctn-11,
+#upgrade-ctn-12,
+#upgrade-ctn-13,
+#upgrade-ctn-14,
+#upgrade-ctn-15,
+#upgrade-ctn-16,
+#upgrade-ctn-17,
+#upgrade-ctn-18,
+#upgrade-ctn-19,
+#upgrade-ctn-20 {
+	height: 140px;
+	min-height: 140px;
 }
 
 #buyable-ctn-11 h2,
@@ -1231,6 +1251,23 @@ a {
 	font-size: 14px !important;
 	line-height: 1.2;
 	margin: 0 0 4px 0;
+}
+
+/* 全局：所有 Buyable / 升级按钮的价格行钉在按钮底部。
+   价格由 temp.js（buyable）与 components.js 模板（upgrade）统一包成 .adi-price-bottom，
+   按钮改为纵向 flex，价格块 margin-top:auto 吸底，正文保持顶部对齐。 */
+.buyable,
+.upg {
+	display: flex;
+	flex-direction: column;
+}
+
+.adi-price-bottom {
+	margin-top: auto;
+	padding-top: 4px;
+	text-align: center;
+	white-space: normal;
+	overflow-wrap: anywhere;
 }
 
 </style>
@@ -5605,7 +5642,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.65",
+	num: "2.0.66",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -12474,7 +12511,17 @@ function setupBuyables(layer) {
 						base = base.replace(/(^|\n)有效购买数 [^<\n]*(\n|$)/g, "$1")
 							.replace(/(<br\s*\/?>|\n)\s*$/, "")
 					}
-					return (base ? base + "\n" : "") + "有效购买数 " + format(ADI_effPcs(b.layer, b.id))
+					// YG 2026-12-14：把价格行从文本流里抽出，包成独立元素由 CSS 钉在按钮底部。
+					// 兼容 \n价格 与 <br>价格 两种分隔符；价格行始终在「有效购买数」之前。
+					let priceHtml = ""
+					if (base) {
+						base = base.replace(/(?:\n|<br\s*\/?>)(价格 [^<\n]*)$/,
+							function (m, p1) { priceHtml = p1; return "" })
+							.replace(/(<br\s*\/?>|\n)\s*$/, "")
+					}
+					let out = (base ? base + "\n" : "") + "有效购买数 " + format(ADI_effPcs(b.layer, b.id))
+					if (priceHtml) out += '<div class="adi-price-bottom">' + priceHtml + "</div>"
+					return out
 				}
 			}
 		}
@@ -14037,7 +14084,7 @@ function loadVue() {
 				<span v-if= "tmp[layer].upgrades[data].title"><h3 v-html="tmp[layer].upgrades[data].title"></h3><br></span>
 				<span v-html="tmp[layer].upgrades[data].description"></span>
 				<span v-if="layers[layer].upgrades[data].effectDisplay"><br>当前： <span v-html="run(layers[layer].upgrades[data].effectDisplay, layers[layer].upgrades[data])"></span></span>
-				<br><br>Cost: {{ formatWhole(tmp[layer].upgrades[data].cost) }} {{(tmp[layer].upgrades[data].currencyDisplayName ? tmp[layer].upgrades[data].currencyDisplayName : tmp[layer].resource)}}
+				<div class="adi-price-bottom">Cost: {{ formatWhole(tmp[layer].upgrades[data].cost) }} {{(tmp[layer].upgrades[data].currencyDisplayName ? tmp[layer].upgrades[data].currencyDisplayName : tmp[layer].resource)}}</div>
 			</span>
 			<tooltip v-if="tmp[layer].upgrades[data].tooltip" :text="tmp[layer].upgrades[data].tooltip"></tooltip>
 

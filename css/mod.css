@@ -179,6 +179,26 @@
 	font-size: 12px;
 	line-height: 1.3;
 	padding: 5px 6px;
+	overflow-wrap: anywhere;   /* 长公式串（如 ×log(20+Continum))^effPcs）在任意处折行，避免横向溢出按钮 */
+}
+
+/* CD（11-14）与 CU（11-20）内容比 CPB 短，高度降低到 140px；CPB（21-25）保持 168px 容纳折行文本 */
+#buyable-ctn-11,
+#buyable-ctn-12,
+#buyable-ctn-13,
+#buyable-ctn-14,
+#upgrade-ctn-11,
+#upgrade-ctn-12,
+#upgrade-ctn-13,
+#upgrade-ctn-14,
+#upgrade-ctn-15,
+#upgrade-ctn-16,
+#upgrade-ctn-17,
+#upgrade-ctn-18,
+#upgrade-ctn-19,
+#upgrade-ctn-20 {
+	height: 140px;
+	min-height: 140px;
 }
 
 #buyable-ctn-11 h2,
@@ -342,4 +362,21 @@
 	font-size: 14px !important;
 	line-height: 1.2;
 	margin: 0 0 4px 0;
+}
+
+/* 全局：所有 Buyable / 升级按钮的价格行钉在按钮底部。
+   价格由 temp.js（buyable）与 components.js 模板（upgrade）统一包成 .adi-price-bottom，
+   按钮改为纵向 flex，价格块 margin-top:auto 吸底，正文保持顶部对齐。 */
+.buyable,
+.upg {
+	display: flex;
+	flex-direction: column;
+}
+
+.adi-price-bottom {
+	margin-top: auto;
+	padding-top: 4px;
+	text-align: center;
+	white-space: normal;
+	overflow-wrap: anywhere;
 }

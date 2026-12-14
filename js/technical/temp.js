@@ -211,7 +211,17 @@ function setupBuyables(layer) {
 						base = base.replace(/(^|\n)有效购买数 [^<\n]*(\n|$)/g, "$1")
 							.replace(/(<br\s*\/?>|\n)\s*$/, "")
 					}
-					return (base ? base + "\n" : "") + "有效购买数 " + format(ADI_effPcs(b.layer, b.id))
+					// YG 2026-12-14：把价格行从文本流里抽出，包成独立元素由 CSS 钉在按钮底部。
+					// 兼容 \n价格 与 <br>价格 两种分隔符；价格行始终在「有效购买数」之前。
+					let priceHtml = ""
+					if (base) {
+						base = base.replace(/(?:\n|<br\s*\/?>)(价格 [^<\n]*)$/,
+							function (m, p1) { priceHtml = p1; return "" })
+							.replace(/(<br\s*\/?>|\n)\s*$/, "")
+					}
+					let out = (base ? base + "\n" : "") + "有效购买数 " + format(ADI_effPcs(b.layer, b.id))
+					if (priceHtml) out += '<div class="adi-price-bottom">' + priceHtml + "</div>"
+					return out
 				}
 			}
 		}
