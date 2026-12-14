@@ -387,8 +387,8 @@ if (gameLayers.length === 0) {
     if (eSrc.indexOf('desc: "EP gain ×(1+0.5×永恒次数)^3"') < 0 ||
         eSrc.indexOf("ADI_eternityTimes().times(0.5).add(1).pow(3)") < 0)
       bad.push("EU1.2 描述/公式应为 (1+0.5×永恒次数)^3");
-    if (ctnSrc.indexOf('2: "ADMult ×(log(20+AM)^0.5 ×log(20+Continum))^effPcs"') < 0 ||
-        ctnSrc.indexOf('3: "TsMultpP +0.008×effPcs×(log(Square))^0.5"') < 0)
+    if (ctnSrc.indexOf('2: "ADMult ×(log(20+AM)^0.5\\n×log(20+Continum))^effPcs"') < 0 ||
+        ctnSrc.indexOf('3: "TsMultpP +\\n0.008×effPcs×(log(Square))^0.5"') < 0)
       bad.push("CPB2.1/3.1 按钮描述应与当前公式一致");
   }
   // 挑战卡：概括文案（不含具体公式）+ 当前奖励效果（rewardDisplay）；公式只在说明页
