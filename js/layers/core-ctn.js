@@ -306,7 +306,7 @@ function ADI_cbCost(i, rawPcs) {
 // CBuyable 按钮上简略显示的效果（YG 2026-12-02：在按钮上显示效果）
 const ADI_CB_SHORT_DESC = {
 	1: "所有CD MultpP +0.25×等级^0.5",
-	2: "ADMult ×(log10(20+AM)^0.5 ×lg(20+Continum))^effPcs",
+	2: "ADMult ×(log(20+AM)^0.5 ×log(20+Continum))^effPcs",
 	3: "TsMultpP +0.008×effPcs×(log(Square))^0.5",
 	4: "所有CD倍率 ×[lg(100+CP)×∏lg(100+res)]^(0.5×等级)",
 	5: "IP gain ×circle^(0.25×等级^0.5)",
@@ -315,11 +315,11 @@ const ADI_CB_SHORT_DESC = {
 // YG 2026-12-02：Ctn 升级 / buyable 显示当前效果。下表返回各 CPB 效果量的当前值（与接入公式同源）。
 function ADI_cbEffectNow(i) {
 	switch (i) {
-		case 1: return "+" + format(ADI_cb11MultpPAdd()) + " MultpP"
-		case 2: return "×" + format(ADI_cb21AdMult()) + " ADMult"
-		case 3: return "+" + format(ADI_cb31TsMultpPAdd()) + " Ts MultpP"
-		case 4: return "×" + format(ADI_cb41CdMult()) + " CD倍率"
-		case 5: return "×" + format(ADI_cb51IpGainMult()) + " IP gain"
+		case 1: return "+" + format(ADI_cb11MultpPAdd()) + " "
+		case 2: return "×" + format(ADI_cb21AdMult()) + " "
+		case 3: return "+" + format(ADI_cb31TsMultpPAdd()) + " "
+		case 4: return "×" + format(ADI_cb41CdMult()) + " "
+		case 5: return "×" + format(ADI_cb51IpGainMult()) + " "
 	}
 	return ""
 }
@@ -335,7 +335,7 @@ function ADI_cGroupSpend(i, cost) {
 function ADI_cBuyable(i) {
 	return {
 		title: "CPB" + i + ".1",
-		tooltip: function () { return "消耗 " + ADI_cGroupResource(i) + "；价格随购买数增长" },
+		tooltip: function () { return "" },
 		cost: function () { return ADI_cbCost(i) },
 		canAfford: function () { return ADI_cGroupBal(i).gte(ADI_cbCost(i)) },
 		buy: function () {
@@ -351,7 +351,7 @@ function ADI_cBuyable(i) {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cBuyId(i))) +
 				"\n" + ADI_CB_SHORT_DESC[i] +
 				"\n当前：" + ADI_cbEffectNow(i) +
-				"\n价格 " + format(ADI_cbCost(i)) + " " + ADI_cGroupResource(i)
+				"\n价格 " + format(ADI_cbCost(i)) + " " + (i === 1 ? "CP" : ADI_cGroupResource(i).toLowerCase())
 		},
 	}
 }
@@ -373,14 +373,14 @@ const ADI_CU_COSTS = {
 // CU 描述表
 const ADI_CU_DESCS = {
 	11: "连续点获取 ×(1+连续次数)^2",
-	12: "连续点获取 ×1.2^(5个CBuyable + 4个CD 的有效购买数总和)",
+	12: "连续点获取 ×1.2^(Ctn层所有Buyable有效购买数总和)",
 	13: "连续次数获取 ×A8D有效数量^0.75",
 	14: "TB 第二效果系数 +3",
 	15: "Tickspeed Basecost ÷9",
 	16: "IDMult ×(Tickspeed有效数量)^(0.5+0.02×星系)",
 	17: "ADcost 最终值 ^0.98",
 	18: "复制能力 +0.03×(lg(100+Exponent))^0.75",
-	19: "CP 公式中 A8D 的指数 0.5→0.65（底数与指数都加）",
+	19: "CP 公式中 A8D 的指数 0.5→0.65",
 	20: "星系第二效果的底数 +0.005",
 }
 
@@ -396,7 +396,7 @@ function ADI_cuEffectNow(id) {
 		case 16: return "×" + format(ADI_cu32IdMult()) + " IDMult"
 		case 17: return "^" + format(ADI_cu41AdCostPow()) + " ADcost"
 		case 18: return "+" + format(ADI_cu42RepPowerAdd()) + " 复制能力"
-		case 19: return "指数 " + format(ADI_cu51A8Exp()) + "（A8D）"
+		case 19: return "指数 " + format(ADI_cu51A8Exp())
 		case 20: return "+" + format(ADI_cu52GBaseAdd()) + " G底数"
 	}
 	return ""
@@ -407,7 +407,7 @@ function ADI_cu(i, j) {
 	const id = ADI_cuId(i, j)
 	return {
 		title: "CU" + i + "." + j,
-		description: function () { return ADI_CU_DESCS[id] + "<br><i>价格 " + format(ADI_CU_COSTS[id]) + " " + ADI_cGroupResource(i) + "</i>" },
+		description: function () { return ADI_CU_DESCS[id] },
 		effectDisplay: function () { return ADI_cuEffectNow(id) },
 		cost: ADI_CU_COSTS[id],
 		currencyLayer: "ctn",

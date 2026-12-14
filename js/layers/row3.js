@@ -156,10 +156,7 @@ addLayer("cc", {
 function ADI_cdBuyableDef(i) {
 	return {
 		title: ADI_CD_INFO[i - 1].name,
-		tooltip: function () {
-			return "花连续点购买；产出 " + ADI_CD_INFO[i - 1].resource +
-				"<br>有效购买数：" + format(ADI_effPcs("ctn", ADI_cdBuyableId(i)))
-		},
+		tooltip: function () { return "" },
 		cost: function () { return ADI_cdCost(i) },
 		canAfford: function () { return ADI_canBuyCd(i) },
 		buy: function () { ADI_buyCd(i) },
@@ -169,7 +166,7 @@ function ADI_cdBuyableDef(i) {
 		display: function () {
 			return "等级 " + formatWhole(ADI_pcs("ctn", ADI_cdBuyableId(i))) +
 				"\n当前：×" + format(ADI_cdMult(i)) +
-				"\n产量 " + format(ADI_cdAmt(i).times(ADI_cdMult(i))) + "/s " + ADI_CD_INFO[i - 1].resource +
+				"\n产量 " + format(ADI_cdAmt(i).times(ADI_cdMult(i))) + "/s " +
 				"\n价格 " + format(ADI_cdCost(i)) + " CP"
 		},
 	}
