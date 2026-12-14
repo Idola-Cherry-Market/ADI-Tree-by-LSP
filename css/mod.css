@@ -151,42 +151,55 @@
 	font-size: 15px !important;
 }
 
-/* 连续层 4 个 CD 按钮（ctn 层 11–14）：横向间隔排列、文本调大，与维度按钮同款。
-   资源名/数量移到按钮上方两行显示（见 row3.js），按钮内只留等级/倍率/价格。 */
+/* 连续层所有按钮（CD 11–14 / CPB 21–25 / CU 11–20）统一尺寸：150×168、正文 12px、标题 15px。
+   CD/CPB 是 buyable（标题 h2），CU 是 upgrade（标题 h3）；CU 的 inline style 只留字号，
+   尺寸交给这里统一控制，避免 inline minHeight 与 CSS 打架导致高度参差。 */
 #buyable-ctn-11,
 #buyable-ctn-12,
 #buyable-ctn-13,
-#buyable-ctn-14 {
+#buyable-ctn-14,
+#buyable-ctn-21,
+#buyable-ctn-22,
+#buyable-ctn-23,
+#buyable-ctn-24,
+#buyable-ctn-25,
+#upgrade-ctn-11,
+#upgrade-ctn-12,
+#upgrade-ctn-13,
+#upgrade-ctn-14,
+#upgrade-ctn-15,
+#upgrade-ctn-16,
+#upgrade-ctn-17,
+#upgrade-ctn-18,
+#upgrade-ctn-19,
+#upgrade-ctn-20 {
+	width: 150px;
+	height: 168px;
+	min-height: 168px;
 	font-size: 12px;
 	line-height: 1.3;
+	padding: 5px 6px;
 }
 
 #buyable-ctn-11 h2,
 #buyable-ctn-12 h2,
 #buyable-ctn-13 h2,
-#buyable-ctn-14 h2 {
-	font-size: 15px !important;
-	line-height: 1.15;
-	margin: 0 0 3px 0;
-}
-
-/* 连续层 5 个 CPB 按钮（ctn 层 21–25）：文本折行后更长，竖直方向加高到 168px，
-   与 CD 按钮同宽（150px）但更高，避免内容溢出；正文 12px、标题 15px 与 CD 同款。 */
-#buyable-ctn-21,
-#buyable-ctn-22,
-#buyable-ctn-23,
-#buyable-ctn-24,
-#buyable-ctn-25 {
-	height: 168px;
-	font-size: 12px;
-	line-height: 1.3;
-}
-
+#buyable-ctn-14 h2,
 #buyable-ctn-21 h2,
 #buyable-ctn-22 h2,
 #buyable-ctn-23 h2,
 #buyable-ctn-24 h2,
-#buyable-ctn-25 h2 {
+#buyable-ctn-25 h2,
+#upgrade-ctn-11 h3,
+#upgrade-ctn-12 h3,
+#upgrade-ctn-13 h3,
+#upgrade-ctn-14 h3,
+#upgrade-ctn-15 h3,
+#upgrade-ctn-16 h3,
+#upgrade-ctn-17 h3,
+#upgrade-ctn-18 h3,
+#upgrade-ctn-19 h3,
+#upgrade-ctn-20 h3 {
 	font-size: 15px !important;
 	line-height: 1.15;
 	margin: 0 0 3px 0;

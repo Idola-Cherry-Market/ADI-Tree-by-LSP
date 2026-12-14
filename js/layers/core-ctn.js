@@ -413,7 +413,7 @@ function ADI_cu(i, j) {
 		currencyLayer: "ctn",
 		currencyInternalName: i === 1 ? "points" : ("res" + (i - 1)),
 		currencyDisplayName: ADI_cGroupResource(i),
-		style: { width: "150px", fontSize: "12px", minHeight: "54px" },
+		style: { fontSize: "12px" },
 	}
 }
 
