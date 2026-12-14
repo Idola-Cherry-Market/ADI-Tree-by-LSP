@@ -95,11 +95,12 @@
 	font-size: 15px !important;
 }
 
-/* 九个 IU 升级按钮（inf 层 11–33）文字调大：正文 10px→12px、标题 14px；
+/* 十个 IU 升级按钮（inf 层 11–14 / 21–23 / 31–33）文字调大：正文 10px→12px、标题 14px；
    描述较长，宽度 120px→150px 避免折行过多 */
 #upgrade-inf-11,
 #upgrade-inf-12,
 #upgrade-inf-13,
+#upgrade-inf-14,
 #upgrade-inf-21,
 #upgrade-inf-22,
 #upgrade-inf-23,
@@ -113,6 +114,7 @@
 #upgrade-inf-11 h3,
 #upgrade-inf-12 h3,
 #upgrade-inf-13 h3,
+#upgrade-inf-14 h3,
 #upgrade-inf-21 h3,
 #upgrade-inf-22 h3,
 #upgrade-inf-23 h3,

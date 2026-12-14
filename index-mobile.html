@@ -984,11 +984,12 @@ a {
 	font-size: 15px !important;
 }
 
-/* 九个 IU 升级按钮（inf 层 11–33）文字调大：正文 10px→12px、标题 14px；
+/* 十个 IU 升级按钮（inf 层 11–14 / 21–23 / 31–33）文字调大：正文 10px→12px、标题 14px；
    描述较长，宽度 120px→150px 避免折行过多 */
 #upgrade-inf-11,
 #upgrade-inf-12,
 #upgrade-inf-13,
+#upgrade-inf-14,
 #upgrade-inf-21,
 #upgrade-inf-22,
 #upgrade-inf-23,
@@ -1002,6 +1003,7 @@ a {
 #upgrade-inf-11 h3,
 #upgrade-inf-12 h3,
 #upgrade-inf-13 h3,
+#upgrade-inf-14 h3,
 #upgrade-inf-21 h3,
 #upgrade-inf-22 h3,
 #upgrade-inf-23 h3,
@@ -5732,7 +5734,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.1.0",
+	num: "2.1.1",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6349,7 +6351,7 @@ function ADI_resetInfTimer() {
 	if (player.inf) player.inf.lastDuration = ADI_infElapsed()
 	if (player.a) { player.a.infTimer = 0; player.a.peakDimBoost = new Decimal(0) }
 }
-// IU 统一开关：C13C 进行中全部失效（9 个 IU 效果函数都走这里）
+// IU 统一开关：C13C 进行中全部失效（10 个 IU 效果函数都走这里）
 function ADI_iuOn(id) {
 	if (ADI_c(13)) return false
 	return hasUpgrade("inf", id)
@@ -8181,6 +8183,7 @@ function ADI_ctnGain() {
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
+	v = v.times(ADI_iu14Effect()) // IU1.4：IU1.1 效果对 CP gain 生效（未买中性 1）
 	if (ADI_erHas(1, 43)) v = v.times(new Decimal(15).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×7.5^TB
 
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
@@ -8277,11 +8280,11 @@ function ADI_cdEffPcs(i) {
 	return ADI_effPcs("ctn", ADI_cdBuyableId(i))
 }
 
-// CD 效果 = (MultpP + CPB1.1加值)^effPcs × CPB4.1倍率 × EU1.1倍率
+// CD 效果 = (MultpP + CPB1.1加值)^effPcs × CPB4.1倍率 × EU1.1倍率 × IU1.4倍率
 function ADI_cdMult(i) {
 	// —— 第二步：乘除 ——
 	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd()).times(ADI_erHas(1, 13) ? 5 : 1)   // CPB1.1：MultpP + 0.25×effPcs；ER1.3：底数 MultpP ×14（在 ^effPcs 之前）
-	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11))   // CPB4.1 + EU1.1
+	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11)).times(ADI_iu14Effect())   // CPB4.1 + EU1.1 + IU1.4
 	if (ADI_erHas(1, 23)) m = ADI_ec2FlipMul(m, ADI_ec2FlipPow(ADI_dsMult().add("1e100").log10(), new Decimal(8)))   // ER2.3（DS→Ctn）；EC2C 乘→除、^x→^(1/x)
 	if (ADI_erHas(1, 53)) m = m.times(ADI_tsUpgEffect().pow(new Decimal(0.21).times(ADI_gPcs())))   // ER5.3（G→Ctn）：G 有效数量个 Tickspeed
 	m = m.times(ADI_ec3Reward())   // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
@@ -9177,6 +9180,7 @@ function ADI_buyMaxIpb(n, refresh = true) {
 const ADI_IU11_PRICE = new Decimal(100)
 const ADI_IU12_PRICE = new Decimal(325)
 const ADI_IU13_PRICE = new Decimal(114514)
+const ADI_IU14_PRICE = new Decimal(123)
 const ADI_IU21_PRICE = new Decimal(1919810)
 const ADI_IU22_PRICE = new Decimal(2880)
 const ADI_IU23_PRICE = new Decimal(7.7e7)
@@ -9187,6 +9191,7 @@ const ADI_IU33_PRICE = new Decimal("1e10")
 const ADI_IU11_ID = 11
 const ADI_IU12_ID = 12
 const ADI_IU13_ID = 13
+const ADI_IU14_ID = 14
 const ADI_IU21_ID = 21
 const ADI_IU22_ID = 22
 const ADI_IU23_ID = 23
@@ -9253,6 +9258,11 @@ function ADI_iu11Effect() {
 	// —— 第二步：乘除 ——
 	v = v.times(base.log10().pow(2))
 	return v
+}
+
+// IU1.4（价格 123 IP）：让 IU1.1 的倍率也乘进 CD 倍率与 CP gain；未购买返回中性 1。
+function ADI_iu14Effect() {
+	return ADI_iuOn(ADI_IU14_ID) ? ADI_iu11Effect() : new Decimal(1)
 }
 
 // IU1.2 效果（乘进 AD 价格）= 1 / (1 + IP)^1
@@ -9351,6 +9361,7 @@ const ADI_IU_DEFS = [
 	{ id: 11, title: "IU1.1 游玩加成",       cost: ADI_IU11_PRICE, desc: () => "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前：" + format(ADI_iu11Effect()) + "</i>" },
 	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "AD 价格 ÷ (1 + IP)^1<br><i>当前：" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
 	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "TB 第一效果系数 +1（4 → 5）<br><i>当前：" + format(ADI_iu13TBExtra()) + "</i>" },
+	{ id: 14, title: "IU1.4 连续生效",       cost: ADI_IU14_PRICE, desc: () => "IU1.1 效果对 CD 和 CP 生效<br><i>当前：×" + format(ADI_iu14Effect()) + "</i>" },
 	{ id: 21, title: "IU2.1 效果加成",       cost: ADI_IU21_PRICE, desc: () => "所有反物质维度 effPcs + 1.5×(log10(1 + 无限次数))^1.5<br><i>当前：" + format(ADI_iu21Effect()) + "</i>" },
 	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADI_iu22Effect()) + "</i>" },
 	{ id: 23, title: "IU2.3 IP 加成",        cost: ADI_IU23_PRICE, desc: () => "所有反物质维度倍率 × IP^0.15 × (log10(100 + IP))^2<br><i>当前：" + format(ADI_iu23Effect()) + "</i>" },
@@ -10703,7 +10714,8 @@ function ADI_ui_text_ctn() {
 		[
 			"连续（Ctn）：",
 			"CPgain = (A8D effPcs^(0.5+ CU5.1)) ^ (A8D effPcs^(0.5+ CU5.1))",
-			"　× CU1.1 × CU1.2 × EU1.1",
+			"　× CU1.1 × CU1.2 × EU1.1 × IU1.4",
+			"IU1.4（价格 123 IP）：CD 倍率与 CPgain 也 × IU1.1 效果 = (log10(10 + 4×游玩分钟))^2",
 			"重置条件：A8D effPcs > 1",
 			"",
 			"连续次数：连续重置获得 1×CU2.1",
@@ -10735,7 +10747,7 @@ function ADI_ui_text_ctn() {
 			"CD3 自然对数 e：MultpP e / Start 5000 / Base 2560 / Scale 36 → Exponent",
 			"CD4 圆周率 π：MultpP π / Start 2e5 / Base 2e5 / Scale 100 → Circle",
 			"CDcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)",
-			"CD效果 = (MultpP + CPB1.1)^effPcs × CPB4.1 × EU1.1；",
+			"CD效果 = (MultpP + CPB1.1)^effPcs × CPB4.1 × EU1.1 × IU1.4；",
 			"产量 = amt × 效果（amt = effPcs）",
 		], true)
 }
@@ -11710,7 +11722,7 @@ addLayer("inf", {
 		}
 	},
 
-	// 无限升级 IU1.1–3.3（定义在 core-inf.js ADI_IU_DEFS）
+	// 无限升级 IU1.1–1.4 / 2.1–2.3 / 3.1–3.3（10 个，定义在 core-inf.js ADI_IU_DEFS）
 	upgrades: ADI_iuUpgrades(),
 
 	// 无限购买：IPB1.1–1.4（花 IP）+ 无限维度 ID1–ID8（花 IP），两者都由 core-inf 按表生成
@@ -11742,7 +11754,7 @@ addLayer("inf", {
 					]],
 				]],
 				"blank",
-				// 9 个无限升级 IU1.1–3.3（原生 upgrades 网格）：放在 IPB / ID 下方
+				// 10 个无限升级 IU1.1–1.4 / 2.1–2.3 / 3.1–3.3（原生 upgrades 网格）：放在 IPB / ID 下方
 				"upgrades",
 				"blank",
 				// 里程碑显示顺序：DB 保留 G(12) 在前、ID 免费(11) 在后；id 不变

@@ -79,7 +79,7 @@ DS/DB/TB/G/保底/NG/I 的中文名、简称、清理范围见 `GAME-MECHANICS.m
 | 无限点数 | IP | `player.inf.points` |
 | 无限维度 ID1–ID8 | ID | 生产 `player.inf.idAmt1…idAmt8`；购买 `player.inf.buyables[21–28]` |
 | Infinity Power | IPW / power | `player.inf.power` |
-| 无限升级（Buyable/Upgrade） | IPB1.1–1.4 / IU1.1–3.3 | `player.inf.buyables[11–14]` / `player.inf.upgrades[11–19]` |
+| 无限升级（Buyable/Upgrade） | IPB1.1–1.4 / IU1.1–1.4 / IU2.1–2.3 / IU3.1–3.3 | `player.inf.buyables[11–14]` / `player.inf.upgrades[11–14, 21–23, 31–33]` |
 | 无限次数 | IT | `player.inf.times` |
 | 复制品 | Rep | `player.rep.points` |
 | 连续点数 / 连续次数 | CP / CT | `player.ctn.points` / `player.ctn.times` |

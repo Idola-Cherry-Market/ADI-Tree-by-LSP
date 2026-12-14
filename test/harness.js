@@ -316,9 +316,10 @@ if (gameLayers.length === 0) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   for (const s of [
-    "　× CU1.1 × CU1.2 × EU1.1",
+    "　× CU1.1 × CU1.2 × EU1.1 × IU1.4",
+    "IU1.4（价格 123 IP）：CD 倍率与 CPgain 也 × IU1.1 效果 = (log10(10 + 4×游玩分钟))^2",
     "EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308",
-    "CD效果 = (MultpP + CPB1.1)^effPcs × CPB4.1 × EU1.1",
+    "CD效果 = (MultpP + CPB1.1)^effPcs × CPB4.1 × EU1.1 × IU1.4",
     "　× IPB1.3 × IPB1.4 × CPB5.1 × EU1.1",
     "IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
     "RepU1 间隔：cost = 10^(60 + 12×pcs + 3*(pcs÷7)^2)",

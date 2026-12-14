@@ -122,7 +122,7 @@ function ADI_resetInfTimer() {
 	if (player.inf) player.inf.lastDuration = ADI_infElapsed()
 	if (player.a) { player.a.infTimer = 0; player.a.peakDimBoost = new Decimal(0) }
 }
-// IU 统一开关：C13C 进行中全部失效（9 个 IU 效果函数都走这里）
+// IU 统一开关：C13C 进行中全部失效（10 个 IU 效果函数都走这里）
 function ADI_iuOn(id) {
 	if (ADI_c(13)) return false
 	return hasUpgrade("inf", id)

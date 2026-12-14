@@ -87,7 +87,8 @@ function ADI_ui_text_ctn() {
 		[
 			"连续（Ctn）：",
 			"CPgain = (A8D effPcs^(0.5+ CU5.1)) ^ (A8D effPcs^(0.5+ CU5.1))",
-			"　× CU1.1 × CU1.2 × EU1.1",
+			"　× CU1.1 × CU1.2 × EU1.1 × IU1.4",
+			"IU1.4（价格 123 IP）：CD 倍率与 CPgain 也 × IU1.1 效果 = (log10(10 + 4×游玩分钟))^2",
 			"重置条件：A8D effPcs > 1",
 			"",
 			"连续次数：连续重置获得 1×CU2.1",
@@ -119,7 +120,7 @@ function ADI_ui_text_ctn() {
 			"CD3 自然对数 e：MultpP e / Start 5000 / Base 2560 / Scale 36 → Exponent",
 			"CD4 圆周率 π：MultpP π / Start 2e5 / Base 2e5 / Scale 100 → Circle",
 			"CDcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)",
-			"CD效果 = (MultpP + CPB1.1)^effPcs × CPB4.1 × EU1.1；",
+			"CD效果 = (MultpP + CPB1.1)^effPcs × CPB4.1 × EU1.1 × IU1.4；",
 			"产量 = amt × 效果（amt = effPcs）",
 		], true)
 }

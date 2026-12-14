@@ -37,6 +37,18 @@
     const wantRes = new Decimal(2).times(cdMult[i - 1].pow(2));
     if (!sandbox.ADI_cdRes(i).sub(wantRes).abs().div(wantRes).lt(1e-9)) fails.push("CD" + i + " 产量应为 amt×效果");
   }
+  // IU1.4（123 IP）：买后 IU1.1 效果 (log10(10+4×游玩分钟))^2 也乘进 CP gain 与 CD 倍率
+  var iu14TimeSnap = p.timePlayed;
+  var iu14UpgSnap = p.inf.upgrades.slice();
+  p.timePlayed = 600;
+  p.inf.upgrades = [14];
+  if (!sandbox.ADI_iu14Effect().eq(1)) fails.push("只买 IU1.4 未买 IU1.1 时应中性 1");
+  p.inf.upgrades = [11, 14];
+  var iu14E = new Decimal(50).log10().pow(2);
+  if (!sandbox.ADI_ctnGain().sub(ctnWant.times(iu14E)).abs().div(ctnWant).lt(1e-9)) fails.push("IU1.4 应让 CP gain × IU1.1 效果");
+  if (!sandbox.ADI_cdMult(1).sub(cdMult[0].pow(2).times(iu14E)).abs().div(cdMult[0].pow(2)).lt(1e-9)) fails.push("IU1.4 应让 CD1 倍率 × IU1.1 效果");
+  p.timePlayed = iu14TimeSnap;
+  p.inf.upgrades = iu14UpgSnap;
   // 购买扣 CP、pcs+1
   p.ctn.points = new Decimal("1e300");
   sandbox.ADI_buyCd(1);

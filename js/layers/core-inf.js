@@ -414,6 +414,7 @@ function ADI_buyMaxIpb(n, refresh = true) {
 const ADI_IU11_PRICE = new Decimal(100)
 const ADI_IU12_PRICE = new Decimal(325)
 const ADI_IU13_PRICE = new Decimal(114514)
+const ADI_IU14_PRICE = new Decimal(123)
 const ADI_IU21_PRICE = new Decimal(1919810)
 const ADI_IU22_PRICE = new Decimal(2880)
 const ADI_IU23_PRICE = new Decimal(7.7e7)
@@ -424,6 +425,7 @@ const ADI_IU33_PRICE = new Decimal("1e10")
 const ADI_IU11_ID = 11
 const ADI_IU12_ID = 12
 const ADI_IU13_ID = 13
+const ADI_IU14_ID = 14
 const ADI_IU21_ID = 21
 const ADI_IU22_ID = 22
 const ADI_IU23_ID = 23
@@ -490,6 +492,11 @@ function ADI_iu11Effect() {
 	// —— 第二步：乘除 ——
 	v = v.times(base.log10().pow(2))
 	return v
+}
+
+// IU1.4（价格 123 IP）：让 IU1.1 的倍率也乘进 CD 倍率与 CP gain；未购买返回中性 1。
+function ADI_iu14Effect() {
+	return ADI_iuOn(ADI_IU14_ID) ? ADI_iu11Effect() : new Decimal(1)
 }
 
 // IU1.2 效果（乘进 AD 价格）= 1 / (1 + IP)^1
@@ -588,6 +595,7 @@ const ADI_IU_DEFS = [
 	{ id: 11, title: "IU1.1 游玩加成",       cost: ADI_IU11_PRICE, desc: () => "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前：" + format(ADI_iu11Effect()) + "</i>" },
 	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "AD 价格 ÷ (1 + IP)^1<br><i>当前：" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
 	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "TB 第一效果系数 +1（4 → 5）<br><i>当前：" + format(ADI_iu13TBExtra()) + "</i>" },
+	{ id: 14, title: "IU1.4 连续生效",       cost: ADI_IU14_PRICE, desc: () => "IU1.1 效果对 CD 和 CP 生效<br><i>当前：×" + format(ADI_iu14Effect()) + "</i>" },
 	{ id: 21, title: "IU2.1 效果加成",       cost: ADI_IU21_PRICE, desc: () => "所有反物质维度 effPcs + 1.5×(log10(1 + 无限次数))^1.5<br><i>当前：" + format(ADI_iu21Effect()) + "</i>" },
 	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADI_iu22Effect()) + "</i>" },
 	{ id: 23, title: "IU2.3 IP 加成",        cost: ADI_IU23_PRICE, desc: () => "所有反物质维度倍率 × IP^0.15 × (log10(100 + IP))^2<br><i>当前：" + format(ADI_iu23Effect()) + "</i>" },

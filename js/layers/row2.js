@@ -74,7 +74,7 @@ addLayer("inf", {
 		}
 	},
 
-	// 无限升级 IU1.1–3.3（定义在 core-inf.js ADI_IU_DEFS）
+	// 无限升级 IU1.1–1.4 / 2.1–2.3 / 3.1–3.3（10 个，定义在 core-inf.js ADI_IU_DEFS）
 	upgrades: ADI_iuUpgrades(),
 
 	// 无限购买：IPB1.1–1.4（花 IP）+ 无限维度 ID1–ID8（花 IP），两者都由 core-inf 按表生成
@@ -106,7 +106,7 @@ addLayer("inf", {
 					]],
 				]],
 				"blank",
-				// 9 个无限升级 IU1.1–3.3（原生 upgrades 网格）：放在 IPB / ID 下方
+				// 10 个无限升级 IU1.1–1.4 / 2.1–2.3 / 3.1–3.3（原生 upgrades 网格）：放在 IPB / ID 下方
 				"upgrades",
 				"blank",
 				// 里程碑显示顺序：DB 保留 G(12) 在前、ID 免费(11) 在后；id 不变

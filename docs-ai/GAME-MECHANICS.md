@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.1.0）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.1.1）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -74,7 +74,7 @@
 ## 3.1 连续 `ctn`（重置链 AD/Tkspd — DS — Ctn — DB — TB — G — I）
 
 - **显示条件**：`layerShown()` = NG2 达成（NG2 前隐藏）。**树链动态**：NG1 时 `a.branches=["ch","inf"]`（AM 直连 I）；NG2 后 `["ch","ctn"]`，`ctn.branches=["inf","cc"]`；Ctn/CC 占 `displayRow 1`，`inf`/`rep`/`ic` 顺移到 `displayRow 2`。
-- **CP gain**：`CP = (A8DeffPcs^0.5)^(A8DeffPcs^0.5) × CU1.1 × CU1.2 × EU1.1`（CU5.1 后两个 0.5 都 →0.6；EU1.1 = `lg(50+当前EP)^3`）；门槛 `A8DeffPcs>1`（`ADI_effPcs("a",24)`）。CP 由引擎入账保留。
+- **CP gain**：`CP = (A8DeffPcs^0.5)^(A8DeffPcs^0.5) × CU1.1 × CU1.2 × EU1.1 × IU1.4`（CU5.1 后两个 0.5 都 →0.6；EU1.1 = `lg(50+当前EP)^3`；IU1.4 = 买后 IU1.1 效果 `(log10(10+4×游玩分钟))^2`，未买为 1；同样乘进 4 个 CD 倍率）；门槛 `A8DeffPcs>1`（`ADI_effPcs("a",24)`）。CP 由引擎入账保留。
 - **重置级别/保留级别框架**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏 `ng`/`pu`/`auto`(QoL)/`stat` 均为 **99**，不参与层级链。各层级初始保留级别 = 自己的重置级别；保留级别 R 表示不会被重置级别 ≤ R 的重置清除（**同级保留**）。判定 `ADI_isResetBy(id,resetLevel)=resetLevel>ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读 `ADI_baseKeepLevel`/`ADI_keepLevel`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），保留 DB/TB/G；Ctn 自身按框架判定（初始 Ctn(2) 同级不清——CP/CD/res/升级全保留）。CP gain 由引擎 `addPoints` 在 onPrestige 后累加到保留的 CP 上。
   - **DB/TB/G/I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_iResetContent`）按各自级别（3/4/5/6）判定是否清 Ctn；三类挑战 `ch`/`ic`/`cc` 基础保留级别均 I(6)，故 I 及以下不清、E(7)/NG 仍清（永恒里程碑达标后各自提升到 E(7)，见 §3.2）。NG 遍历所有层含 Ctn/CC。
@@ -316,13 +316,14 @@
 | IPB1.3 | IP gain ×`2^effPcs` | `16^costPcs×3^((costPcs/7)^1.5)` | `ADI_infIPGain()` |
 | IPB1.4（NG2） | IP gain ×`lg(100+Inf Power)^(0.5×effPcs)`（未买 ×1） | `1e110×(3e4)^costPcs×9^((costPcs/7)^1.5)` | `ADI_infIPGain()` |
 
-- **IU**（固定价一次性买断，3×3，花 IP）：
+- **IU**（固定价一次性买断，10 个：1.1–1.4 / 2.1–2.3 / 3.1–3.3，花 IP）：
 
 | 编号 | 效果 | 价格 | 接入点 |
 |---|---|---|---|
 | IU1.1 | AD 倍率 ×`(log10(10+4×游玩分钟))^2` | 100 | 8 个 ADMult |
 | IU1.2 | AD 价格 ÷`(1+IP)^1` | 325 | 8 个 ADcost |
 | IU1.3 | TB 第一效果系数 4→5 | 114514 | `ADI_tbEff1()` |
+| IU1.4 | IU1.1 效果也乘进 CD 倍率与 CP gain | 123 | `ADI_cdMult()` / `ADI_ctnGain()` |
 | IU2.1 | AD 的 effPcs +`1.5×(log10(1+无限次数))^1.5` | 1919810 | `ADI_effPcs("a",11–24)` |
 | IU2.2 | Tkspd ×`2^(完成挑战数)`；完成数 = 普通数+2×IC 数+CC 数 | 2880 | `ADI_tsMult()` |
 | IU2.3 | AD 倍率 ×`IP^0.15×(log10(100+IP))^2`（IP=0 时取中性 1，避免 `0^0.15` 把 AD/A0D 倍率全乘成 0） | 7.7e7 | 8 个 ADMult + A0D 倍率 |
