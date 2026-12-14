@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.61",
+	num: "2.0.62",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -11770,10 +11770,12 @@ addLayer("ctn", {
 			content: [
 				["display-text", function () {
 					const color = layers.ctn.color
-					return "你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
+					return '<div class="side-note">' +
+						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
 						format(ADI_ctnPoints()) + "</b> 连续点数<br>" +
 						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
-						format(ADI_ctnTimes()) + "</b> 连续次数"
+						format(ADI_ctnTimes()) + "</b> 连续次数" +
+						"</div>"
 				}],
 				"blank",
 				"prestige-button",
