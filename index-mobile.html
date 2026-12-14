@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.56",
+	num: "2.0.57",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -11428,7 +11428,7 @@ addLayer("ch", {
 		"主页": {
 			content: [
 				["display-text", function () {
-					return '<div class="side-note">已完成 <b>' + ADI_normalDone() + ' / 18</b>（普通 13 + CC 5，每个 CC 算 1）' +
+					return '<div class="side-note"><h2>普通挑战</h2>建议无限后尝试，挑战难度与序号无关' +
 						(player.ch.activeChallenge ? '　当前：c' + ADI_chNum(player.ch.activeChallenge) : '') +
 						'</div>'
 				}],
