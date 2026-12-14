@@ -1263,33 +1263,11 @@ a {
 	margin: 0 0 4px 0;
 }
 
-/* 全局：所有 Buyable / 升级按钮的价格行钉在按钮底部。
-   价格由 temp.js（buyable）与 components.js 模板（upgrade）统一包成 .adi-price-bottom，
-   按钮改为纵向 flex，价格块 margin-top:auto 吸底，正文保持顶部对齐。 */
+/* 全局：Buyable / 升级按钮文本显式居中。
+   价格行保留在 display 文本里按原顺序显示，不做钉底、不额外包元素。 */
 .buyable,
 .upg {
-	display: flex;
-	flex-direction: column;
-}
-
-/* 引擎有全局 `* { margin:auto }`，flex column 下按钮内的标题/正文 span 作为 flex item
-   会因 margin:auto 吸收剩余空间、把标题与正文撑开（间隙 12–27px）。
-   把按钮直接子 span 与标题 h2/h3 的 margin 显式归零，标题贴顶、正文紧跟（回到价格钉底前的紧凑间距）。 */
-.buyable > span,
-.upg > span {
-	margin: 0 !important;
-}
-.buyable > span > h2,
-.upg > span > h3 {
-	margin: 0 0 3px 0 !important;
-}
-
-.adi-price-bottom {
-	margin-top: auto;
-	padding-top: 4px;
 	text-align: center;
-	white-space: normal;
-	overflow-wrap: anywhere;
 }
 
 /* 永恒层（e）：EU 升级 11-23、EBuyable 31-33、TD buyable 11-24 文本加大，
@@ -5718,7 +5696,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.67",
+	num: "2.0.68",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -12587,17 +12565,7 @@ function setupBuyables(layer) {
 						base = base.replace(/(^|\n)有效购买数 [^<\n]*(\n|$)/g, "$1")
 							.replace(/(<br\s*\/?>|\n)\s*$/, "")
 					}
-					// YG 2026-12-14：把价格行从文本流里抽出，包成独立元素由 CSS 钉在按钮底部。
-					// 兼容 \n价格 与 <br>价格 两种分隔符；价格行始终在「有效购买数」之前。
-					let priceHtml = ""
-					if (base) {
-						base = base.replace(/(?:\n|<br\s*\/?>)(价格 [^<\n]*)$/,
-							function (m, p1) { priceHtml = p1; return "" })
-							.replace(/(<br\s*\/?>|\n)\s*$/, "")
-					}
-					let out = (base ? base + "\n" : "") + "有效购买数 " + format(ADI_effPcs(b.layer, b.id))
-					if (priceHtml) out += '<div class="adi-price-bottom">' + priceHtml + "</div>"
-					return out
+					return (base ? base + "\n" : "") + "有效购买数 " + format(ADI_effPcs(b.layer, b.id))
 				}
 			}
 		}
@@ -14160,7 +14128,7 @@ function loadVue() {
 				<span v-if= "tmp[layer].upgrades[data].title"><h3 v-html="tmp[layer].upgrades[data].title"></h3><br></span>
 				<span v-html="tmp[layer].upgrades[data].description"></span>
 				<span v-if="layers[layer].upgrades[data].effectDisplay"><br>当前： <span v-html="run(layers[layer].upgrades[data].effectDisplay, layers[layer].upgrades[data])"></span></span>
-				<div class="adi-price-bottom">Cost: {{ formatWhole(tmp[layer].upgrades[data].cost) }} {{(tmp[layer].upgrades[data].currencyDisplayName ? tmp[layer].upgrades[data].currencyDisplayName : tmp[layer].resource)}}</div>
+				<br><br>Cost: {{ formatWhole(tmp[layer].upgrades[data].cost) }} {{(tmp[layer].upgrades[data].currencyDisplayName ? tmp[layer].upgrades[data].currencyDisplayName : tmp[layer].resource)}}
 			</span>
 			<tooltip v-if="tmp[layer].upgrades[data].tooltip" :text="tmp[layer].upgrades[data].tooltip"></tooltip>
 
@@ -14257,7 +14225,7 @@ function loadVue() {
 			<button v-bind:class="{ buyable: true, tooltipBox: true, can: tmp[layer].buyables[data].canBuy, locked: !tmp[layer].buyables[data].canBuy, bought: player[layer].buyables[data].gte(tmp[layer].buyables[data].purchaseLimit)}"
 			v-bind:style="[tmp[layer].buyables[data].canBuy ? {'background-color': tmp[layer].color} : {}, tmp[layer].componentStyles.buyable, tmp[layer].buyables[data].style]"
 			v-on:click="if(!interval) { if($event.shiftKey && layers[layer].buyables[data].buyMax) buyMaxBuyable(layer, data); else buyBuyable(layer, data) }" :id='"buyable-" + layer + "-" + data' @mousedown="start" @mouseleave="stop" @mouseup="stop" @touchstart="start" @touchend="stop" @touchcancel="stop">
-				<span v-if= "tmp[layer].buyables[data].title"><h2 v-html="tmp[layer].buyables[data].title"></h2></span>
+				<span v-if= "tmp[layer].buyables[data].title"><h2 v-html="tmp[layer].buyables[data].title"></h2><br></span>
 				<span v-bind:style="{'white-space': 'pre-line'}" v-html="run(layers[layer].buyables[data].display, layers[layer].buyables[data])"></span>
 				<node-mark :layer='layer' :data='tmp[layer].buyables[data].marked'></node-mark>
 				<tooltip v-if="tmp[layer].buyables[data].tooltip" :text="tmp[layer].buyables[data].tooltip"></tooltip>

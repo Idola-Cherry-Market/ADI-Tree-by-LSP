@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v2.0.67）
+# AGENTS.md · 常驻速览（v2.0.68）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话读它即可。
 > AI 文档 6 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 场景读对应文件，不要整批塞进上下文**。
@@ -82,7 +82,6 @@ NG 门槛表 `[2,4,6,9]` 的第五档。其余当前规则已实现，等 YG 指
 5. sim 没有 `tmp` 树：新用原生函数要补 shim。
 6. 节点 id = 行×10+列；写了 `rows`/`cols` 就不推断位置。
 7. 360 拦 git 写 `.git/index.lock` → 目录改名再原样复制回同名新目录，别改代码。
-8. 价格统一钉底：`temp.js` 的 buyable display 包装会把 `\n价格 X`/`<br>价格 X` 抽成 `<div class="adi-price-bottom">` 放末尾（在「有效购买数」之后）；upgrade 的 `Cost:` 由 `components.js` 模板包同类 div。`.buyable/.upg` 用 flex column + `margin-top:auto` 吸底。改 display 文案时别指望价格行位置，它会被抽走。
 
 ## 6. 按需查阅（不要全文读）
 
