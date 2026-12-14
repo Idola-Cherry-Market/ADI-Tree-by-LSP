@@ -24,8 +24,7 @@ addLayer("e", {
 	resetsNothing: true,
 	onPrestige() { ADI_onEternityPrestige() },
 	prestigeButtonText() {
-		return "永恒重置<br>+" + format(ADI_eternityGain()) + " EP（当前 " + format(ADI_eternityPoints()) + "）<br>" +
-			(ADI_canEternity() ? "条件已满足" : "门槛：IP ≥ 1e308")
+		return "永恒重置<br>+" + format(ADI_eternityGain()) + " EP"
 	},
 
 	layerShown() { return ADI_ngMilestone2() },

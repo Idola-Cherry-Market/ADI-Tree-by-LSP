@@ -5529,7 +5529,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.0.62",
+	num: "2.0.63",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -11481,8 +11481,7 @@ addLayer("inf", {
 	resetsNothing: true,          // 引擎 rowReset 会误清 ch 层并把反物质写成 10 → 范围交给 onPrestige
 	onPrestige() { ADI_onInfPrestige() },
 	prestigeButtonText() {
-		return "无限重置<br>+" + format(ADI_infGain()) + " IP（当前 " + format(ADI_infPoints()) + "）<br>" +
-			(ADI_canInf() ? "条件已满足" : "门槛：反物质 ≥ 1.79e308")
+		return "无限重置<br>+" + format(ADI_infGain()) + " IP"
 	},
 
 	// 1 NG 点里程碑后才显示
@@ -11726,8 +11725,7 @@ addLayer("ctn", {
 	resetsNothing: true,          // 引擎 rowReset 会误清，范围交给 onPrestige
 	onPrestige() { ADI_onCtnPrestige() },
 	prestigeButtonText() {
-		return "连续重置<br>+" + format(ADI_ctnGain()) + " CP（当前 " + format(ADI_ctnPoints()) + "）<br>" +
-			(ADI_canCtn() ? "条件已满足" : "门槛：A8D 效果数量 > 1")
+		return "连续重置<br>+" + format(ADI_ctnGain()) + " CP"
 	},
 
 	// YG：Ctn 层达到 NG2 前隐藏（NG1 时 AM 仍直连 I，见 row1.js 的 branches）
@@ -11903,8 +11901,7 @@ addLayer("e", {
 	resetsNothing: true,
 	onPrestige() { ADI_onEternityPrestige() },
 	prestigeButtonText() {
-		return "永恒重置<br>+" + format(ADI_eternityGain()) + " EP（当前 " + format(ADI_eternityPoints()) + "）<br>" +
-			(ADI_canEternity() ? "条件已满足" : "门槛：IP ≥ 1e308")
+		return "永恒重置<br>+" + format(ADI_eternityGain()) + " EP"
 	},
 
 	layerShown() { return ADI_ngMilestone2() },

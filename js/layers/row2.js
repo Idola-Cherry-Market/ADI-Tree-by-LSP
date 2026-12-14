@@ -32,8 +32,7 @@ addLayer("inf", {
 	resetsNothing: true,          // 引擎 rowReset 会误清 ch 层并把反物质写成 10 → 范围交给 onPrestige
 	onPrestige() { ADI_onInfPrestige() },
 	prestigeButtonText() {
-		return "无限重置<br>+" + format(ADI_infGain()) + " IP（当前 " + format(ADI_infPoints()) + "）<br>" +
-			(ADI_canInf() ? "条件已满足" : "门槛：反物质 ≥ 1.79e308")
+		return "无限重置<br>+" + format(ADI_infGain()) + " IP"
 	},
 
 	// 1 NG 点里程碑后才显示

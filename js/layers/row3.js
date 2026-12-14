@@ -26,8 +26,7 @@ addLayer("ctn", {
 	resetsNothing: true,          // 引擎 rowReset 会误清，范围交给 onPrestige
 	onPrestige() { ADI_onCtnPrestige() },
 	prestigeButtonText() {
-		return "连续重置<br>+" + format(ADI_ctnGain()) + " CP（当前 " + format(ADI_ctnPoints()) + "）<br>" +
-			(ADI_canCtn() ? "条件已满足" : "门槛：A8D 效果数量 > 1")
+		return "连续重置<br>+" + format(ADI_ctnGain()) + " CP"
 	},
 
 	// YG：Ctn 层达到 NG2 前隐藏（NG1 时 AM 仍直连 I，见 row1.js 的 branches）
