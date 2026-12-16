@@ -316,15 +316,15 @@ const ADI_IPB_DEFS = [
 	},
 	{
 		id: 13, title: "IPB1.3",
-		// 效果 = (2 + EB1.2 加值)^effPcs（乘在 IP gain 上）
+		// 效果 = 2^effPcs（乘在 IP gain 上；不再吃 EB1.2 底数加值）
 		effect: function () {
 			const pcs = ADI_effPcs("inf", 13)
-			return new Decimal(1).times(new Decimal(2).add(ADI_ebEffect(32)).pow(pcs))
+			return new Decimal(1).times(new Decimal(2).pow(pcs))
 		},
-		// 价格 = 16^costPcs × 3^((costPcs/7)^1.5)
+		// 价格 = 16^costPcs × 60^((costPcs/7)^1.5)
 		cost: function (rawPcs) {
 			const pcs = ADI_costPcs("inf", 13, rawPcs)
-			return new Decimal(16).pow(pcs).times(new Decimal(3).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
+			return new Decimal(16).pow(pcs).times(new Decimal(60).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
 			return "IP gain ×" + format(ADI_ipbEffect(3))

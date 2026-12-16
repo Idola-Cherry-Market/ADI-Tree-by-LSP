@@ -5734,7 +5734,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.1.2",
+	num: "2.1.3",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -9082,15 +9082,15 @@ const ADI_IPB_DEFS = [
 	},
 	{
 		id: 13, title: "IPB1.3",
-		// 效果 = (2 + EB1.2 加值)^effPcs（乘在 IP gain 上）
+		// 效果 = 2^effPcs（乘在 IP gain 上；不再吃 EB1.2 底数加值）
 		effect: function () {
 			const pcs = ADI_effPcs("inf", 13)
-			return new Decimal(1).times(new Decimal(2).add(ADI_ebEffect(32)).pow(pcs))
+			return new Decimal(1).times(new Decimal(2).pow(pcs))
 		},
-		// 价格 = 16^costPcs × 3^((costPcs/7)^1.5)
+		// 价格 = 16^costPcs × 60^((costPcs/7)^1.5)
 		cost: function (rawPcs) {
 			const pcs = ADI_costPcs("inf", 13, rawPcs)
-			return new Decimal(16).pow(pcs).times(new Decimal(3).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
+			return new Decimal(16).pow(pcs).times(new Decimal(60).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
 			return "IP gain ×" + format(ADI_ipbEffect(3))
@@ -9711,15 +9711,15 @@ const ADI_EU_DEFS = [
 // 永恒购买项 EB（花 EP，价格随购买数增长）；每条 effect 用 effPcs、cost 用 costPcs，id = 31..33
 const ADI_EB_DEFS = [
 	{
-		id: 31, title: "EBuyable1.1", desc: "EP gain ×3^(effPcs^0.9)",
+		id: 31, title: "EBuyable1.1", desc: "EP gain ×3^effPcs",
 		effect: function () {
-			const base = ADI_erHas(1, 15) ? new Decimal(3.6) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +1
-			return base.pow(ADI_ebPcs(31).pow(0.9))
+			const base = ADI_erHas(1, 15) ? new Decimal(3.6) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +0.6
+			return base.pow(ADI_ebPcs(31))
 		},
-		cost: function (rawPcs) { const pcs = rawPcs === undefined ? ADI_ebCostPcs(31) : ADI_costPcs("e", 31, rawPcs); return new Decimal(25).pow(pcs).times(new Decimal(13).pow(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
+		cost: function (rawPcs) { const pcs = rawPcs === undefined ? ADI_ebCostPcs(31) : ADI_costPcs("e", 31, rawPcs); return new Decimal(32).pow(pcs).times(new Decimal(500).pow(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
 	},
 	{
-		id: 32, title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×effPcs^0.5",
+		id: 32, title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×effPcs^0.5（当前无接入）",
 		effect: function () { return new Decimal(0.05).times(ADI_ebPcs(32).pow(0.5)) },
 		cost: function (rawPcs) { const pcs = rawPcs === undefined ? ADI_ebCostPcs(32) : ADI_costPcs("e", 32, rawPcs); return new Decimal(50).pow(pcs).times(new Decimal("1e4").pow(pcs.div(ADI_costScaleDiv()).pow(2))) },
 	},
@@ -10794,8 +10794,8 @@ function ADI_ui_text_e() {
 			"EU2.1：永恒次数获取×lg(100+无限次数)",
 			"EU2.2：TD倍率×游玩时间(h)×永恒次数",
 			"EU2.3：Inf Buyable pcs+(lg(100+EP))^0.75",
-			"EBuyable1.1：EPgain×3^(effPcs^0.9)，cost= 25^costPcs × 13^((costPcs÷7)^1.5)",
-			"EBuyable1.2：IPB1.3底数+0.05×effPcs^0.5，cost= 50^costPcs × 1e4^((costPcs÷7)^2)",
+			"EBuyable1.1：EPgain×3^effPcs，cost= 32^costPcs × 500^((costPcs÷7)^1.5)",
+			"EBuyable1.2：IPB1.3底数+0.05×effPcs^0.5（当前无接入），cost= 50^costPcs × 1e4^((costPcs÷7)^2)",
 			"EBuyable1.3：Time Shards效果系数×(1+0.05×effPcs)，cost= 10^(2.5×costPcs + 2^(costPcs÷7))",
 		], true)
 }
@@ -11044,7 +11044,7 @@ function ADI_ui_text_inf() {
 			"",
 			"IPB1.1 效果 = 1 + 0.1×effPcs；价格 = 5^costPcs × 32^((costPcs/7)^1.5)",
 			"IPB1.2 效果 = 1 + 0.06×effPcs；价格 = 75^costPcs × 1e5^((costPcs/7)^2)",
-			"IPB1.3 效果 = 2^effPcs；价格 = 16^costPcs × 3^((costPcs/7)^1.5)",
+			"IPB1.3 效果 = 2^effPcs；价格 = 16^costPcs × 60^((costPcs/7)^1.5)",
 			"IPB1.4效果 = lg(100+Inf Power)^(0.5×effPcs)",
 			"　　　价格 = 1e110×(1e8)^costPcs×8000^((costPcs/7)^1.5)",
 			"",

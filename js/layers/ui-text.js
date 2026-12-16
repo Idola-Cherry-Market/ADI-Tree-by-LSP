@@ -167,8 +167,8 @@ function ADI_ui_text_e() {
 			"EU2.1：永恒次数获取×lg(100+无限次数)",
 			"EU2.2：TD倍率×游玩时间(h)×永恒次数",
 			"EU2.3：Inf Buyable pcs+(lg(100+EP))^0.75",
-			"EBuyable1.1：EPgain×3^(effPcs^0.9)，cost= 25^costPcs × 13^((costPcs÷7)^1.5)",
-			"EBuyable1.2：IPB1.3底数+0.05×effPcs^0.5，cost= 50^costPcs × 1e4^((costPcs÷7)^2)",
+			"EBuyable1.1：EPgain×3^effPcs，cost= 32^costPcs × 500^((costPcs÷7)^1.5)",
+			"EBuyable1.2：IPB1.3底数+0.05×effPcs^0.5（当前无接入），cost= 50^costPcs × 1e4^((costPcs÷7)^2)",
 			"EBuyable1.3：Time Shards效果系数×(1+0.05×effPcs)，cost= 10^(2.5×costPcs + 2^(costPcs÷7))",
 		], true)
 }
@@ -417,7 +417,7 @@ function ADI_ui_text_inf() {
 			"",
 			"IPB1.1 效果 = 1 + 0.1×effPcs；价格 = 5^costPcs × 32^((costPcs/7)^1.5)",
 			"IPB1.2 效果 = 1 + 0.06×effPcs；价格 = 75^costPcs × 1e5^((costPcs/7)^2)",
-			"IPB1.3 效果 = 2^effPcs；价格 = 16^costPcs × 3^((costPcs/7)^1.5)",
+			"IPB1.3 效果 = 2^effPcs；价格 = 16^costPcs × 60^((costPcs/7)^1.5)",
 			"IPB1.4效果 = lg(100+Inf Power)^(0.5×effPcs)",
 			"　　　价格 = 1e110×(1e8)^costPcs×8000^((costPcs/7)^1.5)",
 			"",
