@@ -122,16 +122,9 @@ function ADI_ui_text_ctn() {
 			"CDcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)",
 			"CD效果 = (MultpP + CPB1.1)^effPcs × CPB4.1 × EU1.1 × IU1.4；",
 			"产量 = amt × 效果（amt = effPcs）",
-		"每个 Buyable 的购买数口径（pcs=购买数；effPcs 用于效果；costPcs 用于价格）：",
-		"CD1 effPcs =（0 + pcs + ER1.3.3 + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"CD2 effPcs =（0 + pcs + ER1.3.3 + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"CD3 effPcs =（0 + pcs + ER1.3.3 + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"CD4 effPcs =（0 + pcs + ER1.3.3 + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"CPB1.1 effPcs =（0 + pcs + ER1.3.3） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"CPB2.1 effPcs =（0 + pcs + ER1.3.3） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"CPB3.1 effPcs =（0 + pcs + ER1.3.3） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"CPB4.1 effPcs =（0 + pcs + ER1.3.3） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"CPB5.1 effPcs =（0 + pcs + ER1.3.3） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
+		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
+		"CD1–CD4 effPcs =（0 + pcs + ER1.3.3 + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
+		"CPB effPcs =（0 + pcs + ER1.3.3） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
 		], true)
 }
 function ADI_ui_text_cc() {
@@ -180,18 +173,9 @@ function ADI_ui_text_e() {
 			"EPB1.1：EPgain×3^(effPcs^0.9)，cost= 25^costPcs × 13^((costPcs÷7)^1.5)",
 			"EPB1.2：IPB1.3底数+0.05×effPcs^0.5，cost= 50^costPcs × 1e4^((costPcs÷7)^2)",
 			"EPB1.3：Time Shards效果系数×(1+0.05×effPcs)，cost= 10^(2.5×costPcs + 2^(costPcs÷7))",
-		"每个 Buyable 的购买数口径（pcs=购买数；effPcs 用于效果；costPcs 用于价格）：",
-		"TD1 effPcs =（0 + pcs + PU2.2 + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"TD2 effPcs =（0 + pcs + PU2.2 + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"TD3 effPcs =（0 + pcs + PU2.2 + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"TD4 effPcs =（0 + pcs + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"TD5 effPcs =（0 + pcs + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"TD6 effPcs =（0 + pcs + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"TD7 effPcs =（0 + pcs + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"TD8 effPcs =（0 + pcs + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"EPB1.1 effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"EPB1.2 effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"EPB1.3 effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
+		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
+		"TD1–TD8 effPcs =（0 + pcs + PU2.2 + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
+		"EPB effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
 		], true)
 }
 function ADI_ui_text_er() {
@@ -270,11 +254,8 @@ function ADI_ui_text_er() {
 			"ET←IP：1e((60+20×costPcs/7)×costPcs)",
 			"ET←CP：1e((25+8×costPcs/7)×costPcs)；",
 			"ET←EP：3^(2×(costPcs/7)^1.5)",
-		"每个 Buyable 的购买数口径（pcs=购买数；effPcs 用于效果；costPcs 用于价格）：",
-		"ET←AM effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ET←IP effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ET←CP effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ET←EP effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
+		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
+		"ET购买项 effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
 		], true)
 }
 function ADI_ui_text_ec() {
@@ -358,10 +339,8 @@ function ADI_ui_text_dlt() {
 			"DltU2.1：Dlt 内 AD倍率与 Tickspeed倍率 ^1.1",
 			"DltU2.2：IPgain ×dt^50（Dlt 内 dt^200）",
 			"DltU2.3：DB/TB/G Basescale ×0.9",
-		"每个 Buyable 的购买数口径（pcs=购买数；effPcs 用于效果；costPcs 用于价格）：",
-		"dtB1.1 effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"dtB1.2 effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"dtB1.3 effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
+		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
+		"dtB effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
 		], true)
 }
 function ADI_ui_text_a() {
@@ -459,15 +438,8 @@ function ADI_ui_text_a() {
 		"A0D倍率 = (DBMult × C2B × C3B × C7B × Inf Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.3",
 		"　^ IC4B",
 		"保底：没有 A1D 且买不起 A1D 时，补到 1 个 A1D 的价格",
-		"每个 Buyable 的购买数口径（pcs=购买数；effPcs 用于效果；costPcs 用于价格）：",
-		"A1D effPcs =（0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B） × C1C × C7C ÷ Nerf2.1 ^(CC1C)；costPcs =（0 + pcs） × C5C × Nerf2.1",
-		"A2D effPcs =（0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B） ÷ Nerf2.1 ^(CC1C)；costPcs =（0 + pcs） × C5C × Nerf2.1",
-		"A3D effPcs =（0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B） × C7C ÷ Nerf2.1 ^(CC1C)；costPcs =（0 + pcs） × C5C × Nerf2.1",
-		"A4D effPcs =（0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B） ÷ Nerf2.1 ^(CC1C)；costPcs =（0 + pcs） × C5C × Nerf2.1",
-		"A5D effPcs =（0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B） × C7C ÷ Nerf2.1 ^(CC1C)；costPcs =（0 + pcs） × C5C × Nerf2.1",
-		"A6D effPcs =（0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B） ÷ Nerf2.1 ^(CC1C)；costPcs =（0 + pcs） × C5C × Nerf2.1",
-		"A7D effPcs =（0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B） × C7C ÷ Nerf2.1 ^(CC1C)；costPcs =（0 + pcs） × C5C × Nerf2.1",
-		"A8D effPcs =（0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B + EU1.3） × ER1.1.2 ÷ Nerf2.1 ^(CC1C)；costPcs =（0 + pcs） × C5C × Nerf2.1",
+		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
+		"A1D–A8D effPcs =（0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B + EU1.3） × C1C × C7C × ER1.1.2 ÷ Nerf2.1 ^(CC1C)；costPcs =（0 + pcs） × C5C × Nerf2.1",
 		"Tkspd effPcs =（0 + pcs + max(Continuum) + 时间碎片 + ER1.5.2） × ER2.2.1 ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
 		"DS effPcs =（0 + pcs + IU3.2 + ER2.5.3 + ER2.3.3 + EC4B） × IC2C × IC7C × IC5B ÷ Nerf2.1；costPcs =（0 + pcs） × IC5C × Nerf2.1",
 		"G effPcs =（0 + pcs + IU3.2 + PU2.1 + ER2.4.5 + EC8B + dtB1.3） × IC2C × CC4C × IC5B ÷ Nerf2.1 ^(IC7C)^(CC4C)；costPcs =（0 + pcs） × IC5C × Nerf1.3 × Nerf2.1",
@@ -554,19 +526,9 @@ function ADI_ui_text_inf() {
 			"Power 指数 =（3.2 + IC7B）× IC7C × IC8C",
 			"",
 			"无限次数获取 = 1 ×C13B",
-		"每个 Buyable 的购买数口径（pcs=购买数；effPcs 用于效果；costPcs 用于价格）：",
-		"IPB1.1 effPcs =（0 + pcs + EU2.3 + EC5B） × CC5C × EC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"IPB1.2 effPcs =（0 + pcs + EU2.3 + EC5B） × CC5C × EC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"IPB1.3 effPcs =（0 + pcs + EU2.3 + EC5B） × CC5C × EC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"IPB1.4 effPcs =（0 + pcs + EC5B） × CC5C × EC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ID1 effPcs =（0 + pcs + PU2.2 + EC5B + EC9B） × CC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ID2 effPcs =（0 + pcs + PU2.2 + EC5B + EC9B） × CC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ID3 effPcs =（0 + pcs + PU2.2 + EC5B + EC9B） × CC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ID4 effPcs =（0 + pcs + EC5B + EC9B） × CC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ID5 effPcs =（0 + pcs + EC5B + EC9B） × CC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ID6 effPcs =（0 + pcs + EC5B + EC9B） × CC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ID7 effPcs =（0 + pcs + EC5B + EC9B） × CC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ID8 effPcs =（0 + pcs + EC5B + EC9B） × CC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
+		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
+		"IPB1.1–1.4 effPcs =（0 + pcs + EU2.3 + EC5B） × CC5C × EC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
+		"ID1–ID8 effPcs =（0 + pcs + PU2.2 + EC5B + EC9B） × CC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
 		], true)
 }
 
@@ -586,9 +548,8 @@ function ADI_ui_text_rep() {
 			"RepU1 间隔：cost = 10^(60 + 12×pcs + 3*(pcs÷7)^2)",
 			"RepU2 能力：cost = 10^(60 + 6×pcs + 0.2×(pcs÷7)^1.5)",
 			"IC6C： effpcs = 现等级+35；进入时复制品数量回到 1",
-		"每个 Buyable 的购买数口径（pcs=购买数；effPcs 用于效果；costPcs 用于价格）：",
-		"RepU1 effPcs =（0 + pcs + IC6C + ER1.5.4 + EC10B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1 × EC10C",
-		"RepU2 effPcs =（0 + pcs + IC6C + ER1.5.4 + EC10B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1 × EC10C",
+		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
+		"RepU effPcs =（0 + pcs + IC6C + ER1.5.4 + EC10B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1 × EC10C",
 		], true)
 }
 function ADI_ui_text_ic() {
