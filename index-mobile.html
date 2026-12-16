@@ -5734,7 +5734,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.1.4",
+	num: "2.1.5",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -11111,6 +11111,18 @@ function ADI_ui_text_inf() {
 			"IPB1.3 效果 = 2^effPcs；价格 = 16^costPcs × 3^((costPcs/7)^1.5)",
 			"IPB1.4效果 = lg(100+Inf Power)^(0.5×effPcs)",
 			"　　　价格 = 1e110×(1e8)^costPcs×8000^((costPcs/7)^1.5)",
+			"",
+			"无限升级 IU（买断制）：",
+			"IU1.1：AD倍率 ×(log10(10+4×游玩分钟))^2；价格 100 IP",
+			"IU1.2：AD价格 ÷(1+IP)^1；价格 325 IP",
+			"IU1.3：TB第一效果系数 4→5；价格 114514 IP",
+			"IU1.4：IU1.1 效果也乘进 CD 倍率与 CPgain；价格 123 IP",
+			"IU2.1：AD effPcs +1.5×(log10(1+无限次数))^1.5；价格 1919810 IP",
+			"IU2.2：Tickspeed ×2^(已完成挑战数)；价格 2880 IP",
+			"IU2.3：AD倍率 ×IP^0.15×(log10(100+IP))^2；价格 7.7e7 IP",
+			"IU3.1：Tickspeed effPcs +8×星系 effPcs；价格 1e270 IP",
+			"IU3.2：DB/TB/G effPcs +2×(log10(10+IP))^0.25；价格 1e230 IP",
+			"IU3.3：每秒自动获得本次可获无限次数的 10%；价格 1e10 IP",
 			"",
 			"无限维度 ID1–ID8：",
 			"各 ID Startcost / Basecost / Basescale：",

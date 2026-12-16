@@ -330,6 +330,8 @@ if (gameLayers.length === 0) {
     "ER1.1.1：所有的价格超增长由(costpcs/7)改为(costpcs/8)，标价 1 ET",
     "ER2.5.6：RepU 价格 ÷ EP^69，标价 69 ET",
     "EC8C：星系 Basescale ×5（规模与价格提高）",
+    "IU1.1：AD倍率 ×(log10(10+4×游玩分钟))^2；价格 100 IP",
+    "IU3.3：每秒自动获得本次可获无限次数的 10%；价格 1e10 IP",
     "EU2.1：永恒次数获取×lg(100+无限次数)",
     "Continuum：effPcs = max(已购, 当前反物质反解 pcs)",
     "买满：任意 Buyable 按住 Shift + 点击可一键买满；",
