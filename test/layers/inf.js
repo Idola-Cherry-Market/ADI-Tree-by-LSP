@@ -359,8 +359,8 @@
   if (!sandbox.ADI_ipbCost(1).sub(ipb1C).abs().div(ipb1C).lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 5×32^((1/7)^1.5)");
   var ipb2C = new Decimal(75).times(new Decimal("1e5").pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(2)));
   if (!sandbox.ADI_ipbCost(2).sub(ipb2C).abs().div(ipb2C).lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 75×1e5^((1/7)^2)");
-  var ipb3C = new Decimal(16).times(new Decimal(60).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(1.5)));
-  if (!sandbox.ADI_ipbCost(3).sub(ipb3C).abs().div(ipb3C).lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 16×60^((1/7)^1.5)");
+  var ipb3C = new Decimal(16).times(new Decimal(3).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(1.5)));
+  if (!sandbox.ADI_ipbCost(3).sub(ipb3C).abs().div(ipb3C).lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 16×3^((1/7)^1.5)");
 
   // 接入：IPB1.1 抬 DBMult 底数（DB 次数 1 → 3×1.1=3.3）
   p.pu.upgrades = [];
