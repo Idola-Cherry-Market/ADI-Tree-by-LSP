@@ -419,7 +419,7 @@ function ADI_ui_text_inf() {
 			"IPB1.2 效果 = 1 + 0.06×effPcs；价格 = 75^costPcs × 1e5^((costPcs/7)^2)",
 			"IPB1.3 效果 = 2^effPcs；价格 = 16^costPcs × 3^((costPcs/7)^1.5)",
 			"IPB1.4效果 = lg(100+Inf Power)^(0.5×effPcs)",
-			"　　　价格 = 1e110×(3e4)^costPcs×9^((costPcs/7)^1.5)",
+			"　　　价格 = 1e110×(1e8)^costPcs×8000^((costPcs/7)^1.5)",
 			"",
 			"无限维度 ID1–ID8：",
 			"各 ID Startcost / Basecost / Basescale：",

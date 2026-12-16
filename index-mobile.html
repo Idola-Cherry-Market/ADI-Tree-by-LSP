@@ -5734,7 +5734,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.1.1",
+	num: "2.1.2",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -9106,12 +9106,12 @@ const ADI_IPB_DEFS = [
 			if (pcs.lte(0)) return new Decimal(1)            // 未购买时不生效
 			return new Decimal(100).add(ADI_infPower()).log10().pow(pcs.times(0.5))
 		},
-		// 价格 = 1e110 × (1e4)^costPcs × 4^(costPcs^1.25)
+		// 价格 = 1e110 × (1e8)^costPcs × 8000^((costPcs/7)^1.5)
 		cost: function (rawPcs) {
 			const pcs = ADI_costPcs("inf", 14, rawPcs)
 			return new Decimal("1e110")
-				.times(new Decimal("3e4").pow(pcs))
-				.times(new Decimal(9).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
+				.times(new Decimal("1e8").pow(pcs))
+				.times(new Decimal(8000).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
 			return "IP gain ×" + format(ADI_ipbEffect(4))
@@ -11046,7 +11046,7 @@ function ADI_ui_text_inf() {
 			"IPB1.2 效果 = 1 + 0.06×effPcs；价格 = 75^costPcs × 1e5^((costPcs/7)^2)",
 			"IPB1.3 效果 = 2^effPcs；价格 = 16^costPcs × 3^((costPcs/7)^1.5)",
 			"IPB1.4效果 = lg(100+Inf Power)^(0.5×effPcs)",
-			"　　　价格 = 1e110×(3e4)^costPcs×9^((costPcs/7)^1.5)",
+			"　　　价格 = 1e110×(1e8)^costPcs×8000^((costPcs/7)^1.5)",
 			"",
 			"无限维度 ID1–ID8：",
 			"各 ID Startcost / Basecost / Basescale：",

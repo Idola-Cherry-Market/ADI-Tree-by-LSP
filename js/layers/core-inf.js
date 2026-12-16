@@ -340,12 +340,12 @@ const ADI_IPB_DEFS = [
 			if (pcs.lte(0)) return new Decimal(1)            // 未购买时不生效
 			return new Decimal(100).add(ADI_infPower()).log10().pow(pcs.times(0.5))
 		},
-		// 价格 = 1e110 × (1e4)^costPcs × 4^(costPcs^1.25)
+		// 价格 = 1e110 × (1e8)^costPcs × 8000^((costPcs/7)^1.5)
 		cost: function (rawPcs) {
 			const pcs = ADI_costPcs("inf", 14, rawPcs)
 			return new Decimal("1e110")
-				.times(new Decimal("3e4").pow(pcs))
-				.times(new Decimal(9).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
+				.times(new Decimal("1e8").pow(pcs))
+				.times(new Decimal(8000).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
 			return "IP gain ×" + format(ADI_ipbEffect(4))
