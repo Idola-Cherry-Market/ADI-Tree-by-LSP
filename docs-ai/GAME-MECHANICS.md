@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v2.1.2）
+# GAME-MECHANICS.md · 游戏规则与公式（v2.1.3）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -38,7 +38,7 @@
 - **Continuum**（QoL 开关 `player.adiContinuumOn`，默认关、跨所有重置保留）：仅 A1D–A8D / Ts。由当前 AM 反解价格曲线 `cost(q)`（log10 空间 `a·q²+b·q+c`，用 `cost(0/1/2)` 现场拟合），`q÷ADI_costPcs(...,1)` 还原真实 pcs；`effPcs = max(已购 pcs, continuum pcs)`。价格/存档仍走整数，A0D 不受影响。实现 `ADI_continuumRealPcs()`（core-a.js）接进 `ADI_effPcs()` 加减段；QoL clickable 200 切换。
 - **免费购买**：AM > 1.79e308 → 买 AD/Ts 不扣费；IP > 1e1000（无限里程碑2）→ 买 ID1–ID8、**IPB1.1–1.4、RepU1–2** 不扣 IP。只免花费不免门槛（仍需 `points ≥ cost`，不足按钮灰、买满停）；**自动购买与 Shift 买满同样受门槛约束**（v0.3.73 修复：此前 `adiIdFree` 分支跳过门槛导致 ID/IPB/RepU 每 tick 仍 +1）。锁存标记 `adiAmFree`/`adiIdFree`，数值回落不失效；前者在无限/NG 重置清，后者只在 NG 清。
 - **一键买满**（YG 2026-12-08）：**所有 Buyable**（a/inf/rep/ctn/e/er/dlt）都挂 `buyMax`，按钮 **Shift+点击** 触发（`components.js` 的 buyable click 判 `$event.shiftKey` → `buyMaxBuyable`；长按仍是单次购买）；M 键 / a 层「一键买满」按钮买满全部维度 + Tkspd。
-  - **通用二分 `ADI_bulkMax()`（core.js，v0.3.84）**：价格随 pcs 单调的（维度/Ts/ID/IPB/RepU/TD/ET/CD/CPB/dtB/EB）统一走二分找「余额能买得起的最高 pcs」（判定 = 买最后一格 `costAt(target-1) ≤ 余额`）。**扣费只算最贵的一次（最后一级价格），前面各级累计忽略不计**（YG 2026-12-08 明确口径）；免费状态不扣费但仍要买得起。一次扣费、一次写入、末尾刷一次 tmp，不再受 2000 次上限。ID 同步 idAmt。
+  - **通用二分 `ADI_bulkMax()`（core.js，v0.3.84）**：价格随 pcs 单调的（维度/Ts/ID/IPB/RepU/TD/ET/CD/CPB/dtB/EPB）统一走二分找「余额能买得起的最高 pcs」（判定 = 买最后一格 `costAt(target-1) ≤ 余额`）。**扣费只算最贵的一次（最后一级价格），前面各级累计忽略不计**（YG 2026-12-08 明确口径）；免费状态不扣费但仍要买得起。一次扣费、一次写入、末尾刷一次 tmp，不再受 2000 次上限。ID 同步 idAmt。
   - **DB/G/TB**：购买会重置维度（A8D 被清）、价格依赖当前 A8D 数量而非单纯 costPcs，无法二分，仍逐次重算价格；上限从 2000 提到 1e6。手动点买满不再被「不重置」开关限成 1 次（v0.3.84 修复；该限 1 只保留在自动购买 `core-auto.js` 里防掉帧）。
 - **DB 保留 G 里程碑**（inf 层 id 12）：DB 购买数达 40 → DB 保留级别提到 G(5)；锁存标记 `adiDbKeepG` 跨 DB/TB/星系/无限保留，只在 NG/E 清。
 - **保底**：A1D 数量 = 0 且反物质 < A1D 单价 → 每 tick 补到正好 1 个 A1D 的价格（只补钱，不代点购买）。
@@ -135,7 +135,7 @@
 - **树链**：`…→I→E`（`inf.branches` 加 `"e"`）；E 在 `displayRow 3`/position 0，是层级链顶；`e.branches=["er","ec","dlt"]`（纯视觉）。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
 - **E 右侧三层**：`displayRow 3` 的 position 1/2/3 依次 `er`(ER)/`ec`(EC)/`dlt`(Dlt)，均 `type:"none"`、NG2 显示；ER 已实装 6×6 研究表与 4 种 ET 购买项，EC 已实装 11 张挑战卡（内容见 §7），Dlt 已实装挑战式开关与指数削弱（见 §7.2）。
 - **资源**：EP `player.e.points`；时间碎片 TS `player.e.shards`；永恒定理 ET `player.er.points`（ER 主页 4 种购买项获得）。
-- **EP gain** = `9^(lg(IP)/300) × EU1.2(1+0.5×永恒次数)^3 × EB1.1(3^(effPcs^0.9))`；门槛 `IP≥1e308`。实现在 `core-eternity.js`/`row4.js`。
+- **EP gain** = `9^(lg(IP)/300) × EU1.2(1+0.5×永恒次数)^3 × EPB1.1(3^(effPcs^0.9))`；门槛 `IP≥1e308`。实现在 `core-eternity.js`/`row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
 - **永恒里程碑**（e 层 `milestones` 11–17，YG 2026-12-11）：按当前永恒次数实时判定（NG 清次数后自动回退），经 `ADI_KEEP_BOOSTS` 改变动态保留级别；里程碑4 另解锁 QoL 自动 CD / CPB：
   | 里程碑 | 要求 | 内容 |
@@ -175,7 +175,7 @@
     | 1.2 (12) | A8D effPcs ×1.1 | 2 |
     | 1.3 (13) | 连续维度 MultpP ×5 | 5 |
     | 1.4 (14) | IPgain 中 NG 点系数 −8 | 8 |
-    | 1.5 (15) | EB1.1 效果底数 +0.6 | 12 |
+    | 1.5 (15) | EPB1.1 效果底数 +0.6 | 12 |
   - **表1 第2~6行第1列（已实装）**：
     | 节点 | 效果 | 基础价 |
     |---|---|---:|
@@ -256,7 +256,7 @@
     | 2.5 (25) | G 第一效果指数 +0.02×lg(lg(1e10+AM)) | 17 |
     | 3.5 (35) | G Startcost −2×所有CD有效购买数总和 | 22 |
     | 4.5 (45) | G 有效数量 +3.5*lg(10+无限次数) | 35 |
-    | 5.5 (55) |  G 第二效果底数 +0.005×EB有效数量总和^0.25 | 50 |
+    | 5.5 (55) |  G 第二效果底数 +0.005×EPB有效数量总和^0.25 | 50 |
   - **表2 第6列 Rep（第2~5行，已实装）**：
     | 节点 | 效果 | 基础价 |
     |---|---|---:|
@@ -282,7 +282,7 @@
   - **E 重置不清 ER**（YG 2026-12-07）：`ADI_onEternityPrestige()` 在重置链后把 ER 恢复到 **none 基础预设**（走 `ADI_erPresetApply()`），并设 `skipPresetSaveOnce` 防止下一 tick 把恢复的 none ER 误写进当前场景预设；其他场景预设不变。时间碎片 `player.e.shards` 在 E 级重置内容 `ADI_eResetContent()` 里清零，永恒 / EC / Dlt / 本按钮都清。
   - **重置按钮**（ER 主页 clickable id=11，「重置永恒研究」）：`ADI_erResetPreset()` 清空当前场景 ER + ET 花费（`player.er.points=0`，即返还 ET）、清空该场景预设，并执行一次 **E 级重置链**（`ADI_ecReset()` → `ADI_eResetContent()`：清 I 及以下 a/ctn/cc/inf/rep/ic/ch 与时间碎片；永恒里程碑达标后 `cc/ch/ic` 按 E 级保留），但**不给 EP、不涨永恒次数、不结算 Dlt DP、不恢复 ER 预设**；其他场景预设不受影响。
 - **永恒升级 EU**（E 主页，单位 EP）：EU1.1 `CD/ID/CP/IP 倍率 ×lg(50+当前EP)^3`（1）；EU1.2 `EPgain×(1+0.5×永恒次数)^3`（8）；EU1.3 `A8D effPcs += 3×按当前 IP 用原 A8D 价格公式反解的购买数`（1e14，按钮 effectDisplay 显示当前加值 `+当前值`）；EU2.1 `永恒次数获取×lg(100+无限次数)`（32768）；EU2.2 `TD倍率×游玩时间(h)×永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
-- **永恒购买项 EB**（E 主页花 EP，效果用 effPcs、价格用 costPcs）：EB1.1 `EPgain×3^(effPcs^0.9)`，价格 `25^costPcs × 13^((costPcs÷7)^1.5)`；EB1.2 `IPB1.3底数+0.05×effPcs^0.5`，价格 `50^costPcs × 1e4^((costPcs÷7)^2)`；EB1.3 `Time Shards 效果系数×(1+0.05×effPcs)`，价格 `10^(2.5×costPcs+2^(costPcs÷7))`。
+- **永恒购买项 EPB**（E 主页花 EP，效果用 effPcs、价格用 costPcs）：EPB1.1 `EPgain×3^(effPcs^0.9)`，价格 `25^costPcs × 13^((costPcs÷7)^1.5)`；EPB1.2 `IPB1.3底数+0.05×effPcs^0.5`，价格 `50^costPcs × 1e4^((costPcs÷7)^2)`；EPB1.3 `Time Shards 效果系数×(1+0.05×effPcs)`，价格 `10^(2.5×costPcs+2^(costPcs÷7))`。
 
 ## 4. 无限 `inf`
 

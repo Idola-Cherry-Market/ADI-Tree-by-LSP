@@ -44,7 +44,7 @@
     if (!gotShard2.sub(wantShard2).abs().div(wantShard2).lt(1e-9)) fails.push("TD1→碎片 1 秒应产 33×3=99，实为 " + gotShard2.toString());
     const tdIds = Object.keys(p.e.buyables).filter(function (k) { return !isNaN(k) && +k < 30 });
     if (tdIds.length !== 8) fails.push("TD 应有 8 个 buyable，实为 " + tdIds.length);
-    // EU1.1–2.3 / EB1.1–1.3 效果与价格
+    // EU1.1–2.3 / EPB1.1–1.3 效果与价格
     const snapEups = p.e.upgrades.slice(), snapEP = p.e.points, snapETimes = p.e.times;
     const snapInfTimes = p.inf.times, snapPlay = p.timePlayed, snapEB = {};
     for (const id of [31, 32, 33]) snapEB[id] = p.e.buyables[id];
@@ -95,10 +95,10 @@
     if (!sandbox.ADI_euEffect(23).sub(new Decimal(1100).log10().pow(0.75)).abs().lt(1e-9)) fails.push("EU2.3 应 +(lg(100+EP))^0.75");
     p.e.upgrades = [];
     for (const id of [31, 32, 33]) p.e.buyables[id] = new Decimal(1);
-    if (!sandbox.ADI_ebEffect(31).eq(3)) fails.push("EB1.1 一级应 ×3^(1^0.9)=3");
-    if (!sandbox.ADI_ebEffect(32).sub(0.05).abs().lt(1e-9)) fails.push("EB1.2 一级应给 IPB1.3 底数 +0.05");
-    if (!sandbox.ADI_ebEffect(33).sub(1.05).abs().lt(1e-9)) fails.push("EB1.3 一级应 ×1.05");
-    if (!sandbox.ADI_ebCost(33).sub(new Decimal(10).pow(new Decimal(2.5).add(new Decimal(2).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()))))).abs().lt(1e-6)) fails.push("EB1.3 一级价格应为 10^(2.5+2^(1/7))");
+    if (!sandbox.ADI_ebEffect(31).eq(3)) fails.push("EPB1.1 一级应 ×3^(1^0.9)=3");
+    if (!sandbox.ADI_ebEffect(32).sub(0.05).abs().lt(1e-9)) fails.push("EPB1.2 一级应给 IPB1.3 底数 +0.05");
+    if (!sandbox.ADI_ebEffect(33).sub(1.05).abs().lt(1e-9)) fails.push("EPB1.3 一级应 ×1.05");
+    if (!sandbox.ADI_ebCost(33).sub(new Decimal(10).pow(new Decimal(2.5).add(new Decimal(2).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()))))).abs().lt(1e-6)) fails.push("EPB1.3 一级价格应为 10^(2.5+2^(1/7))");
     p.e.buyables[11] = new Decimal(0);
     if (!sandbox.ADI_tdCost(1).eq(10)) fails.push("T1D 首价应为 10，实为 " + sandbox.ADI_tdCost(1).toString());
     if (!sandbox.ADI_tdCost(8).eq(new Decimal("1e50"))) fails.push("T8D 首价应为 1e50");
@@ -271,7 +271,7 @@
         p.ert2.upgrades = [45];
         if (!sandbox.ADI_effPcs("a", 33).gt(gPcsBase)) fails.push("ER2.45 应给 G 有效数量 +lg(10+无限次数)");
         p.ert2.upgrades = [55];
-        if (!sandbox.ADI_geffect2().gt(e2Base)) fails.push("ER2.55 应抬 G 第二效果底数（EB有效数>0）");
+        if (!sandbox.ADI_geffect2().gt(e2Base)) fails.push("ER2.55 应抬 G 第二效果底数（EPB有效数>0）");
         p.ert2.upgrades = [];
         p.a.buyables[33] = snapG55;
         p.points = snapAM25;
@@ -507,7 +507,7 @@
         if (p.ic) p.ic.activeChallenge = chSnap[1];
         if (p.cc) p.cc.activeChallenge = chSnap[2];
       }
-      // 1.5 替换：EB1.1 底数 +0.75
+      // 1.5 替换：EPB1.1 底数 +0.6
       {
         const snapEB = p.e.buyables[31], snapIP = p.inf.points;
         p.e.buyables[31] = new Decimal(2);
@@ -515,7 +515,7 @@
         p.ert1.upgrades = [];
         const epBase = sandbox.ADI_eternityGain();
         p.ert1.upgrades = [15];
-        if (!sandbox.ADI_eternityGain().gt(epBase)) fails.push("ER1.5 应让 EB1.1 底数 +0.75（EPgain 变大）");
+        if (!sandbox.ADI_eternityGain().gt(epBase)) fails.push("ER1.5 应让 EPB1.1 底数 +0.6（EPgain 变大）");
         p.ert1.upgrades = [];
         p.e.buyables[31] = snapEB; p.inf.points = snapIP;
       }

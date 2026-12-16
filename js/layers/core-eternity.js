@@ -2,7 +2,7 @@
  *
  * YG 2026-12-02：永恒 Eternity / E 层，重置级别与保留级别都高于 I（框架级别 7）。
  * 资源 = 永恒点 EP（player.e.points）；永恒次数 = player.e.times（初值 0，每次 E 重置 +1）。
- *   · EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1，门槛 IP ≥ 1e308
+ *   · EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1，门槛 IP ≥ 1e308
  *   · onPrestige 清 I 及以下全部（所有游戏层），保留 NG 侧栏四层；times 本层累加、只有 NG 清
  *   · NG2 显示；ET 可用 AM / IP / CP / EP 四种方式购买（er 层 buyable 11–14）
  */
@@ -123,7 +123,7 @@ function ADI_tsShardEffPcs() {
 	return v
 }
 
-// ===================== 永恒升级 EU / 购买项 EB =====================
+// ===================== 永恒升级 EU / 购买项 EPB =====================
 // 一条 = 一个升级：效果、价格、标题与描述都在同一个表项里（改一个 EU 只改一条）。
 // neutral = 未购买时 effect() 的返回值（乘性给 1、加性给 0、开关型给 false）。
 const ADI_EU_DEFS = [
@@ -160,23 +160,23 @@ const ADI_EU_DEFS = [
 	},
 ]
 
-// 永恒购买项 EB（花 EP，价格随购买数增长）；每条 effect 用 effPcs、cost 用 costPcs，id = 31..33
+// 永恒购买项 EPB（花 EP，价格随购买数增长）；每条 effect 用 effPcs、cost 用 costPcs，id = 31..33
 const ADI_EB_DEFS = [
 	{
-		id: 31, title: "EBuyable1.1", desc: "EP gain ×3^(effPcs^0.9)",
+		id: 31, title: "EPB1.1", desc: "EP gain ×3^(effPcs^0.9)",
 		effect: function () {
-			const base = ADI_erHas(1, 15) ? new Decimal(3.6) : new Decimal(3)   // ER1.5 追加：EB1.1 底数 +1
+			const base = ADI_erHas(1, 15) ? new Decimal(3.6) : new Decimal(3)   // ER1.5 追加：EPB1.1 底数 +0.6
 			return base.pow(ADI_ebPcs(31).pow(0.9))
 		},
 		cost: function (rawPcs) { const pcs = rawPcs === undefined ? ADI_ebCostPcs(31) : ADI_costPcs("e", 31, rawPcs); return new Decimal(25).pow(pcs).times(new Decimal(13).pow(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
 	},
 	{
-		id: 32, title: "EBuyable1.2", desc: "IPB1.3 底数 +0.05×effPcs^0.5",
+		id: 32, title: "EPB1.2", desc: "IPB1.3 底数 +0.05×effPcs^0.5",
 		effect: function () { return new Decimal(0.05).times(ADI_ebPcs(32).pow(0.5)) },
 		cost: function (rawPcs) { const pcs = rawPcs === undefined ? ADI_ebCostPcs(32) : ADI_costPcs("e", 32, rawPcs); return new Decimal(50).pow(pcs).times(new Decimal("1e4").pow(pcs.div(ADI_costScaleDiv()).pow(2))) },
 	},
 	{
-		id: 33, title: "EBuyable1.3", desc: "Time Shards 效果系数 ×(1+0.05×effPcs)",
+		id: 33, title: "EPB1.3", desc: "Time Shards 效果系数 ×(1+0.05×effPcs)",
 		effect: function () { return ADI_ebPcs(33).times(0.05).add(1) },
 		cost: function (rawPcs) {
 			const pcs = rawPcs === undefined ? ADI_ebCostPcs(33) : ADI_costPcs("e", 33, rawPcs)
@@ -196,9 +196,9 @@ function ADI_euEffect(id) {
 	if (!d) return new Decimal(0)
 	return ADI_euHas(d.id) ? d.effect() : d.neutral
 }
-// EB 效果与价格（id = 31..33）
+// EPB 效果与价格（id = 31..33）
 function ADI_ebPcs(id) { return ADI_effPcs("e", id) }
-// 3 个 EBuyable 的有效购买数总和（2.5.5 的「EB有效数量总和」）
+// 3 个 EPB 的有效购买数总和（2.5.5 的「EPB有效数量总和」）
 function ADI_ebPcsSum() {
 	let sum = new Decimal(0)
 	for (let id = 31; id <= 33; id++) sum = sum.add(ADI_ebPcs(id))
@@ -221,7 +221,7 @@ function ADI_buyMaxEb(id, refresh = true) {
 		false, refresh
 	)
 }
-// EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1
+// EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1
 function ADI_eternityGain() {
 	const ip = ADI_infPoints()
 	if (ip.lte(0)) return new Decimal(0)

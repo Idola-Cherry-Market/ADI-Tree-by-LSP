@@ -89,7 +89,7 @@ addLayer("e", {
 						formatWhole(ADI_eternityTimes()) + "</b> 永恒次数<br>" +
 						"时间碎片：<b>" + format(ADI_timeShards()) + "</b>（TD 产出）<br>" +
 						"Tickspeed 效果 pcs + (lg(10+碎片))^0.85 = " + format(ADI_tsShardEffPcs()) + "<br>" +
-						"EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308" +
+						"EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1；门槛 IP ≥ 1e308" +
 						"</div>"
 				}],
 				"blank",

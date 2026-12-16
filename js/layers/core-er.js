@@ -118,7 +118,7 @@ const ADI_ER_NODES = {
 		12: { base: 2,  desc: "A8D effPcs ×1.1" },
 		13: { base: 5,  desc: "连续维度 MultpP ×5" },
 		14: { base: 8,  desc: "IPgain 中 NG 点系数 −8" },
-		15: { base: 12, desc: "EB1.1 效果底数 +0.6" },
+		15: { base: 12, desc: "EPB1.1 效果底数 +0.6" },
 		// 第1列（直接列）第2~6行
 		21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(2*DB购买数^1.25)" },
 		31: { base: 4,  desc: "DB Basescale*0.8" },
@@ -183,7 +183,7 @@ const ADI_ER_NODES = {
 		25: { base: 17, desc: "G 第一效果指数 +0.02×lg(lg(1e10+AM))" },
 		35: { base: 22, desc: "G Startcost −2×所有CD有效购买数总和" },
 		45: { base: 35, desc: "G 有效数量 +3.5*lg(10+无限次数)" },
-		55: { base: 50, desc: "G 第二效果底数 +0.005×EB有效数量总和^0.25" },
+		55: { base: 50, desc: "G 第二效果底数 +0.005×EPB有效数量总和^0.25" },
 		// 第6列（Rep）第2~5行
 		26: { base: 21, desc: "复制速度 ×Tickspeed有效数量^2.75" },
 		36: { base: 30, desc: "RepU价格/(Ctn5种资源乘积)^3" },

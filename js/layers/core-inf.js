@@ -316,7 +316,7 @@ const ADI_IPB_DEFS = [
 	},
 	{
 		id: 13, title: "IPB1.3",
-		// 效果 = (2 + EB1.2 加值)^effPcs（乘在 IP gain 上）
+		// 效果 = (2 + EPB1.2 加值)^effPcs（乘在 IP gain 上）
 		effect: function () {
 			const pcs = ADI_effPcs("inf", 13)
 			return new Decimal(1).times(new Decimal(2).add(ADI_ebEffect(32)).pow(pcs))

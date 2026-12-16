@@ -401,7 +401,7 @@
 	text-align: center;
 }
 
-/* 永恒层（e）：EU 升级 11-23、EBuyable 31-33、TD buyable 11-24 文本加大，
+/* 永恒层（e）：EU 升级 11-23、EPB 31-33、TD buyable 11-24 文本加大，
    与维度按钮同款（正文 12px / 标题 15px）；TD 4 个保持一行 4 列的既定宽度。 */
 #upgrade-e-11, #upgrade-e-12, #upgrade-e-13,
 #upgrade-e-21, #upgrade-e-22, #upgrade-e-23,

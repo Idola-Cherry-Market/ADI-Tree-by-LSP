@@ -312,13 +312,13 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["240^costPcs × 625^((costPcs/7)^2)", "125^costPcs × 1800^((costPcs/7)^2)", "1e6^costPcs × 3000^((costPcs/7)^2)", "450^costPcs × 810^((costPcs/7)²)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "    CU4.1：ADcost^0.98；", "    CU2.1：次数×A8D effPcs^0.75", "    CU5.1：CP公式A8D指数0.5→0.6；", "7×(lg(10+碎片))^0.85", "Nerf2.4：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)^0.5 / 10，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1：CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3", "EBuyable1.1：EPgain×3^(effPcs^0.9)，cost= 25^costPcs × 13^((costPcs÷7)^1.5)", "EBuyable1.2：IPB1.3底数+0.05×effPcs^0.5，cost= 50^costPcs × 1e4^((costPcs÷7)^2)", "EBuyable1.3：Time Shards效果系数×(1+0.05×effPcs)，cost= 10^(2.5×costPcs + 2^(costPcs÷7))", "每 interval 秒：Rep = Rep × 复制能力", "IPB1.4效果 = lg(100+Inf Power)^(0.5×effPcs)", "　　　价格 = 1e110×(1e8)^costPcs×8000^((costPcs/7)^1.5)"]) {
+  for (const s of ["240^costPcs × 625^((costPcs/7)^2)", "125^costPcs × 1800^((costPcs/7)^2)", "1e6^costPcs × 3000^((costPcs/7)^2)", "450^costPcs × 810^((costPcs/7)²)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "    CU4.1：ADcost^0.98；", "    CU2.1：次数×A8D effPcs^0.75", "    CU5.1：CP公式A8D指数0.5→0.6；", "7×(lg(10+碎片))^0.85", "Nerf2.4：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)^0.5 / 10，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1：CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3", "EPB1.1：EPgain×3^(effPcs^0.9)，cost= 25^costPcs × 13^((costPcs÷7)^1.5)", "EPB1.2：IPB1.3底数+0.05×effPcs^0.5，cost= 50^costPcs × 1e4^((costPcs÷7)^2)", "EPB1.3：Time Shards效果系数×(1+0.05×effPcs)，cost= 10^(2.5×costPcs + 2^(costPcs÷7))", "每 interval 秒：Rep = Rep × 复制能力", "IPB1.4效果 = lg(100+Inf Power)^(0.5×effPcs)", "　　　价格 = 1e110×(1e8)^costPcs×8000^((costPcs/7)^1.5)"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
   }
   for (const s of [
     "　× CU1.1 × CU1.2 × EU1.1 × IU1.4",
     "IU1.4（价格 123 IP）：CD 倍率与 CPgain 也 × IU1.1 效果 = (log10(10 + 4×游玩分钟))^2",
-    "EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308",
+    "EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1；门槛 IP ≥ 1e308",
     "CD效果 = (MultpP + CPB1.1)^effPcs × CPB4.1 × EU1.1 × IU1.4",
     "　× IPB1.3 × IPB1.4 × CPB5.1 × EU1.1",
     "IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
@@ -379,8 +379,8 @@ if (gameLayers.length === 0) {
   if (coreESrc.indexOf("ADI_eternityPoints().gte(ADI_tdCost(i))") < 0 || coreESrc.indexOf("player.e.points = ADI_eternityPoints().sub(cost)") < 0) {
     bad.push("TD 购买应花 EP（canAfford / buy 都要读 ADI_eternityPoints）");
   }
-  if (row4Src.indexOf("EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308") < 0) {
-    bad.push("E 页 EP gain 文本应含 EU1.2 × EB1.1");
+  if (row4Src.indexOf("EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1；门槛 IP ≥ 1e308") < 0) {
+    bad.push("E 页 EP gain 文本应含 EU1.2 × EPB1.1");
   }
   // 描述/按钮文本须与代码公式同步：EU1.2 与 CPB2.1/3.1 曾因改公式漏改文本
   {

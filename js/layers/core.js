@@ -10,7 +10,7 @@
  *   core-auto.js         [05] QoL（Quality of Life，原自动化；层 id 仍 auto）
  *   core-inf.js          [12][13][15][16] 无限 / IP / ID / IPB / IU
  *   core-rep.js          [14] 复制品
- *   core-eternity.js     [20] 永恒 E / EP / TD / EU / EB
+ *   core-eternity.js     [20] 永恒 E / EP / TD / EU / EPB
  *   core-er.js           永恒定理 ET / 永恒研究表 ER / 场景预设
  *   core-dlt.js          时间膨胀 Dlt / dt / DP / DltU / dtB
  *   core-stat.js         [17] 调试倍速

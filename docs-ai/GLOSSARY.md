@@ -85,5 +85,6 @@ DS/DB/TB/G/保底/NG/I 的中文名、简称、清理范围见 `GAME-MECHANICS.m
 | 连续点数 / 连续次数 | CP / CT | `player.ctn.points` / `player.ctn.times` |
 | 永恒点 / 次数 / 碎片 | EP / ET / TS | `player.e.points` / `player.e.times` / `player.e.shards` |
 | 永恒定理 | ET | `player.er.points` |
+| 永恒购买项 EPB1.1–1.3（原 EBuyable/EB） | EPB | `player.e.buyables[31–33]` |
 
 四类数量口径（`pcs`/`effPcs`/`costPcs`/`amt`）与运算顺序（加减→乘除→乘方）见 `GAME-MECHANICS.md §1`。

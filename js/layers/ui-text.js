@@ -147,7 +147,7 @@ function ADI_ui_text_e() {
 	return ADI_noteBox(
 		[
 			"永恒（Eternity / E）：",
-			"EP gain = 9^(lg(IP)/300) × EU1.2 × EB1.1；门槛 IP ≥ 1e308",
+			"EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1；门槛 IP ≥ 1e308",
 			"重置级别 / 保留级别：永恒；",
 			"永恒次数（初值 0）：每次 E 重置 +1；保留级别为永恒",
 			"时间碎片：Tickspeed 效果 pcs + 7×(lg(10+碎片))^0.85，保留级别为永恒",
@@ -167,9 +167,9 @@ function ADI_ui_text_e() {
 			"EU2.1：永恒次数获取×lg(100+无限次数)",
 			"EU2.2：TD倍率×游玩时间(h)×永恒次数",
 			"EU2.3：Inf Buyable pcs+(lg(100+EP))^0.75",
-			"EBuyable1.1：EPgain×3^(effPcs^0.9)，cost= 25^costPcs × 13^((costPcs÷7)^1.5)",
-			"EBuyable1.2：IPB1.3底数+0.05×effPcs^0.5，cost= 50^costPcs × 1e4^((costPcs÷7)^2)",
-			"EBuyable1.3：Time Shards效果系数×(1+0.05×effPcs)，cost= 10^(2.5×costPcs + 2^(costPcs÷7))",
+			"EPB1.1：EPgain×3^(effPcs^0.9)，cost= 25^costPcs × 13^((costPcs÷7)^1.5)",
+			"EPB1.2：IPB1.3底数+0.05×effPcs^0.5，cost= 50^costPcs × 1e4^((costPcs÷7)^2)",
+			"EPB1.3：Time Shards效果系数×(1+0.05×effPcs)，cost= 10^(2.5×costPcs + 2^(costPcs÷7))",
 		], true)
 }
 function ADI_ui_text_er() {
