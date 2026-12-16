@@ -236,7 +236,8 @@ function ADI_erEcSurcharge() {
 	return new Decimal(2).add(new Decimal(0.5).times(n))
 }
 function ADI_erCost(base) { return new Decimal(base).add(ADI_erEcSurcharge()) }
-function ADI_erNodeName(tableId, i, j) { return (tableId === "ert1" ? "1." : "2.") + i + "." + j }
+// YG 2026-12-16：ER 节点简称统一为 ER[表序号].[行号].[列号]（如 ER1.5.1），按钮/说明页/文档/断言同源
+function ADI_erNodeName(tableId, i, j) { return "ER" + (tableId === "ert1" ? "1" : "2") + "." + i + "." + j }
 
 function ADI_erGrid(layerId) {
 	const def = ADI_ER_TABLES[layerId]
