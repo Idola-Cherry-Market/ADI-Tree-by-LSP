@@ -183,10 +183,13 @@
   p.cc.challenges[12] = 0;
   p.a.peakDimBoost = new Decimal(0);
   p.a.infTimer = 0;
+  var ngSnap0 = p.ng.points;
+  p.ng.points = new Decimal(1);
   p.points = new Decimal("1.79e308");
   var ipGain = sandbox.ADI_infGain();
   var passiveExpect = new Decimal(0.01).div(ipGain.add("1e10").log10());
   if (!sandbox.ADI_ch13PassiveIPRate().sub(passiveExpect).abs().lt(passiveExpect.times(1e-9))) fails.push("C13B：被动 IP 系数不符");
+  p.ng.points = ngSnap0;
   p.ch.challenges[51] = 0;
 
   // 进出挑战的 fullReset 不崩、不给 IP / 无限次数
@@ -200,19 +203,19 @@
 
   // C/IC 进出直接走 I 级重置内容：AM 免费标记 / Rep 数量计时 / ID 数量 / InfPWR / Ctn 全按级别清，挑战完成状态保留
   var iSnap = { amFree: p.adiAmFree, rep: p.rep.points, repTimer: p.rep.timer, power: p.inf.power,
-    idAmt: p.inf.idAmt1, idPcs: p.inf.buyables[21], chDone: p.ch.challenges[11], ctn: p.ctn.points };
+    idProd: p.inf.idProd1, idPcs: p.inf.buyables[21], chDone: p.ch.challenges[11], ctn: p.ctn.points };
   p.adiAmFree = true; p.rep.points = new Decimal(50); p.rep.timer = 7;
   p.inf.power = new Decimal(16); p.inf.buyables[21] = new Decimal(3);
-  p.inf.idAmt1 = new Decimal(9); p.ctn.points = new Decimal(5); p.ch.challenges[11] = 1;
+  p.inf.idProd1 = new Decimal(9); p.ctn.points = new Decimal(5); p.ch.challenges[11] = 1;
   sandbox.ADI_fullReset();
   if (p.adiAmFree) fails.push("I 级挑战重置应清 AM 免费标记");
   if (!p.rep.points.eq(0) || p.rep.timer !== 0) fails.push("I 级挑战重置应清复制品数量/计时");
   if (!p.inf.power.eq(0)) fails.push("I 级挑战重置应清 InfPWR");
-  if (!p.inf.idAmt1.eq(3)) fails.push("I 级挑战重置应把 ID 数量回价格购买数");
+  if (!sandbox.ADI_idAmt(1).eq(3) || !p.inf.idProd1.eq(0)) fails.push("I 级挑战重置应清 ID 生产累积，数量回 effPcs");
   if (!p.ctn.points.eq(0)) fails.push("I 级挑战重置应清 Ctn");
   if (!p.ch.challenges[11]) fails.push("I 级挑战重置不应清挑战完成状态");
   p.adiAmFree = iSnap.amFree; p.rep.points = iSnap.rep; p.rep.timer = iSnap.repTimer;
-  p.inf.power = iSnap.power; p.inf.idAmt1 = iSnap.idAmt; p.inf.buyables[21] = iSnap.idPcs;
+  p.inf.power = iSnap.power; p.inf.idProd1 = iSnap.idProd; p.inf.buyables[21] = iSnap.idPcs;
   p.ch.challenges[11] = iSnap.chDone; p.ctn.points = iSnap.ctn;
 
   // QoL（原自动化，层 id / 函数 / 存档字段仍为 auto）：完成挑战永久解锁开关；NG 清 ch 不清 auto；倍率奖励仍随 NG 失效
@@ -237,10 +240,15 @@
   p.auto.owned.ip = 1;
   p.auto.enabled.ip = 1;
   p.ch.challenges[51] = 0;
+  var ngSnapPassive = p.ng.points, amSnapPassive = p.points;
+  p.ng.points = new Decimal(1);
+  p.points = new Decimal("1.79e308");
   if (sandbox.ADI_ch13PassiveIPRate().lte(0)) fails.push("被动 IP 属于自动化，解锁且开关开启即生效");
   sandbox.ADI_toggleAuto(13);
   if (!sandbox.ADI_ch13PassiveIPRate().eq(0)) fails.push("被动 IP 开关关闭后应归 0");
   sandbox.ADI_toggleAuto(13);
+  p.ng.points = ngSnapPassive;
+  p.points = amSnapPassive;
   // 无限次数增加才是奖励：未完成 c13 时恒 1，完成后按最高 DB ^0.75
   p.a.peakDimBoost = new Decimal(16);
   if (!sandbox.ADI_infTimesGain().eq(1)) fails.push("未完成 c13 时无限次数应恒 1");

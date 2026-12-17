@@ -17,12 +17,12 @@ function ADI_dltEff(id) { return ADI_effPcs("dlt", id) }
 
 // —— Dlt 升级 U1.1–U2.3 ——
 const ADI_DLTU_DEFS = [
-	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "ADMult ×dt^600（Dlt 内 ×dt^4000）",  effectStr: () => "×" + format(ADI_dltU11Mult()) },
-	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "ET 总数 +lg(峰值dt)",                effectStr: () => "+" + format(ADI_dltU12Add()) },
-	{ id: 13, title: "DltU1.3", cost: new Decimal("1e8"),  desc: "dt 生产 ×TD 总有效购买数",           effectStr: () => "×" + format(ADI_dltU13Mult()) },
-	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD(含 A0D) 与 Tickspeed ^1.1", effectStr: () => "^" + format(ADI_dltU21Exp()) },
-	{ id: 22, title: "DltU2.2", cost: new Decimal("1e19"), desc: "IPgain ×dt^50（Dlt 内 ×dt^200）",    effectStr: () => "×" + format(ADI_dltU22Mult()) },
-	{ id: 23, title: "DltU2.3", cost: new Decimal("1e28"), desc: "DB/TB/G Basescale ×0.9",             effectStr: () => "×" + format(ADI_dltU23Scale()) },
+	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "根据 dt 增加 AD 倍率",              effectStr: () => "×" + format(ADI_dltU11Mult()) },
+	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "根据峰值 dt 增加 ET 总量",           effectStr: () => "+" + format(ADI_dltU12Add()) },
+	{ id: 13, title: "DltU1.3", cost: new Decimal("1e8"),  desc: "根据 TD 总有效购买数增加 dt 生产",   effectStr: () => "×" + format(ADI_dltU13Mult()) },
+	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "根据 Dlt 状态增加 AD（含 A0D）与 Tickspeed 的幂次", effectStr: () => "^" + format(ADI_dltU21Exp()) },
+	{ id: 22, title: "DltU2.2", cost: new Decimal("1e19"), desc: "根据 dt 增加 IP 获取",               effectStr: () => "×" + format(ADI_dltU22Mult()) },
+	{ id: 23, title: "DltU2.3", cost: new Decimal("1e28"), desc: "根据已购状态减少 DB、TB、星系基础价格增长", effectStr: () => "×" + format(ADI_dltU23Scale()) },
 ]
 function ADI_dltuHas(id) { return hasUpgrade("dlt", id) }
 function ADI_dltUEffect(id) {
@@ -69,23 +69,29 @@ function ADI_dltUpgrades() {
 
 // —— Dlt 购买项 B1.1–B1.3 ——
 const ADI_DTB_DEFS = [
-	{ id: 11, title: "dtB1.1", desc: "DPgain ×3^effPcs",                                   cost: (p) => new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(2))) },
-	{ id: 12, title: "dtB1.2", desc: "dt 生产速率 ×2^effPcs",                              cost: (p) => new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(2))) },
-	{ id: 13, title: "dtB1.3", desc: "星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85",   cost: (p) => new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(1.5)) },
+	{ id: 11, title: "dtB1.1", desc: "根据有效购买数增加 DP 获取",                         cost: (p) => new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(2))) },
+	{ id: 12, title: "dtB1.2", desc: "根据有效购买数增加 dt 生产",                         cost: (p) => new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(2))) },
+	{ id: 13, title: "dtB1.3", desc: "根据有效购买数和最高 dt 增加星系有效购买数",          cost: (p) => new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(1.5)) },
 ]
 function ADI_dltCost(id, rawPcs) {
 	const d = ADI_DTB_DEFS.find(function (x) { return x.id === Number(id) })
 	if (!d) return new Decimal(Infinity)
 	return d.cost(ADI_costPcs("dlt", id, rawPcs))
 }
-function ADI_dtBuy(id) {
+function ADI_buyDtBOnce(id) {
 	const cost = ADI_dltCost(id)
-	if (ADI_dltDt().lt(cost)) return
+	if (ADI_dltDt().lt(cost)) return false
 	player.dlt.points = ADI_dltDt().sub(cost)
 	addBuyables("dlt", id, new Decimal(1))
-	updateBuyableTemp("dlt")
+	return true
 }
-function ADI_buyMaxdtB(id, refresh = true) {
+
+function ADI_buyDtB(id) {
+	if (!ADI_buyDtBOnce(id)) return false
+	updateBuyableTemp("dlt")
+	return true
+}
+function ADI_buyMaxDtB(id, refresh = true) {
 	return ADI_bulkBuy(
 		"dlt", id, ADI_pcs("dlt", id), ADI_dltDt(),
 		(n) => ADI_dltCost(id, n),
@@ -100,9 +106,18 @@ function ADI_dtBuyables() {
 			title: d.title,
 			cost() { return ADI_dltCost(d.id) },
 			canAfford() { return ADI_dltDt().gte(ADI_dltCost(d.id)) },
-			buy() { ADI_dtBuy(d.id) },
-			buyMax() { ADI_buyMaxdtB(d.id) },
-			display() { return d.desc + "\n等级 " + formatWhole(ADI_pcs("dlt", d.id)) + "\n有效购买数 " + format(ADI_dltEff(d.id)) + "\n价格 " + format(ADI_dltCost(d.id)) + " dt" },
+			buy() { ADI_buyDtB(d.id) },
+			buyMax() { ADI_buyMaxDtB(d.id) },
+			display() {
+				let cur
+				if (d.id === 11) cur = "×" + format(new Decimal(3).pow(ADI_dltEff(11)))
+				else if (d.id === 12) cur = "×" + format(new Decimal(2).pow(ADI_dltEff(12)))
+				else cur = "+" + format(ADI_dltGalaxyPcsAdd())
+				return d.desc + "\n等级 " + formatWhole(ADI_pcs("dlt", d.id)) +
+					"\n有效购买数 " + format(ADI_dltEff(d.id)) +
+					"\n当前：" + cur +
+					"\n价格 " + format(ADI_dltCost(d.id)) + " dt"
+			},
 		}
 	}
 	return out
@@ -143,9 +158,9 @@ function ADI_dltSettle() {
 const ADI_DLT_CHALLENGES = {
 	[ADI_DLT_ID]: {
 		name: "时间膨胀",
-		challengeDescription: "所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.8)；DP 不累积，每次永恒重置覆盖",
+		challengeDescription: "所有维度倍率、Tickspeed，以及 IP/CP/EP 的获取都会随时间膨胀变慢，数值越高削弱越明显；DP 不累积，每次永恒重置时重新结算",
 		goalDescription: "达到1.79e308 IP",
-		rewardDescription: "根据当前 EP 产量获得 DP",
+		rewardDescription: "完成时按当前 EP 产量一次性结算 DP",
 		goal: ADI_CH_GOAL,
 		currencyInternalName: "points",
 		currencyLayer: "inf",

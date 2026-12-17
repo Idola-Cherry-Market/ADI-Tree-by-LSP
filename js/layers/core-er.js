@@ -57,7 +57,7 @@ function ADI_buyMaxEt(i, refresh = true) {
 	return ADI_bulkBuy("er", id, ADI_pcs("er", id), ADI_etResAmt(i), (q) => ADI_etCost(i, q), d.spend, false, refresh)
 }
 
-function ADI_etBuy(i) {
+function ADI_buyEtOnce(i) {
 	const d = ADI_etDef(i)
 	if (!d || !player.er) return false
 	const cost = ADI_etCost(i)
@@ -65,6 +65,11 @@ function ADI_etBuy(i) {
 	d.spend(cost)
 	const id = ADI_etBuyableId(i)
 	setBuyableAmount("er", id, ADI_pcs("er", id).add(1))
+	return true
+}
+
+function ADI_buyEt(i) {
+	if (!ADI_buyEtOnce(i)) return false
 	updateBuyableTemp("er")
 	return true
 }
@@ -77,9 +82,9 @@ function ADI_erEtBuyables() {
 			title: "ET ← " + res,
 			cost() { return ADI_etCost(i) },
 			canAfford() { return ADI_etCanBuy(i) },
-			buy() { ADI_etBuy(i) },
+			buy() { ADI_buyEt(i) },
 			buyMax() { ADI_buyMaxEt(i) },
-			display() { return "永恒定理 +1\n价格 " + format(ADI_etCost(i)) + " " + res },
+			display() { return "根据购买数增加永恒定理\n当前：+1\n价格 " + format(ADI_etCost(i)) + " " + res },
 		}
 	}
 	return out
@@ -116,7 +121,7 @@ const ADI_ER_NODES = {
 		// 第1行（直接行）
 		11: { base: 1,  desc: "所有的价格超增长由(costpcs/7)改为(costpcs/8)" },
 		12: { base: 2,  desc: "A8D effPcs ×1.1" },
-		13: { base: 5,  desc: "连续维度 MultpP ×5" },
+		13: { base: 5,  desc: "连续维度每级倍率 ×5" },
 		14: { base: 8,  desc: "IPgain 中 NG 点系数 −8" },
 		15: { base: 12, desc: "EPB1.1 效果底数 +0.6" },
 		// 第1列（直接列）第2~6行
@@ -128,8 +133,8 @@ const ADI_ER_NODES = {
 		// 第2行（DS 行）
 		22: { base: 6,  desc: "A1D–A7D 倍率 ×DSMult^0.06" },
 		23: { base: 8,  desc: "连续维度 Mult ×(lg(1e100+DSMult))^8" },
-		24: { base: 14, desc: "ID MultpP*(log(1e100+DSmult))^0.5" },
-		25: { base: 20, desc: "TD MultpP*(2*log10(log10(1e100+DSMult)))" },
+		24: { base: 14, desc: "ID 每级倍率*(log(1e100+DSmult))^0.5" },
+		25: { base: 20, desc: "TD 每级倍率*(2*log10(log10(1e100+DSMult)))" },
 		// 第3行（DB 行）
 		32: { base: 7,  desc: "DBMult 以^2的效果对 Tickspeed 生效" },
 		33: { base: 12, desc: "CD和CPB effpcs +0.12*DB effpcs^0.5" },
@@ -141,8 +146,8 @@ const ADI_ER_NODES = {
 		44: { base: 27, desc: "Inf PWR 指数 +0.1×TB^0.33" },
 		45: { base: 38, desc: "Time Shards 系数 + TB^0.33" },
 		// 第5行（G 行）
-		52: { base: 16, desc: "Tickspeed effPcs +32*星系有效数量" },
-		53: { base: 21, desc: "0.21*G 有效数量个 Tickspeed 对 CD 生效" },
+		52: { base: 16, desc: "Tickspeed upg +32*星系有效数量" },
+		53: { base: 21, desc: "0.21*G 有效数量个 Tickspeed升级效果对 CD 生效" },
 		54: { base: 30, desc: "复制品升级 effPcs +0.3×星系有效数量" },
 		55: { base: 40, desc: "EPgain ×1.4^星系有效数量" },
 		// 第6行（Rep 行）
@@ -160,22 +165,22 @@ const ADI_ER_NODES = {
 		15: { base: 12, desc: "G Basescale*0.8" },
 		16: { base: 14, desc: "复制速度 ×2880" },
 		// 第1列（直接列）第2~5行
-		21: { base: 4,  desc: "Tickspeed effPcs ×1.16" },
+		21: { base: 4,  desc: "Tickspeed upg ×1.16" },
 		31: { base: 6,  desc: "连续升级所有 log10() ×3" },
-		41: { base: 8,  desc: "IDMultpP ×75" },
+		41: { base: 8,  desc: "ID 每级倍率 ×75" },
 		51: { base: 9,  desc: "EPgain ×(2+ER购买数)^3" },
 		// 第2列（AM）第2~5行
 		22: { base: 6,  desc: "DSMult ×(A2D–A7D 数量连乘)^0.002" },
 		32: { base: 7,  desc: "DSMult ×(Ctn 五资源连乘)^5" },
 		42: { base: 13, desc: "Inf PWR的倍率^6.5对DS生效" },
-		52: { base: 18, desc: "DSMult × T1Damt^(0.18*log(10+Time Shards转换的Tickspeed effpcs))" },
+		52: { base: 18, desc: "DSMult × T1Damt^(0.18*log(10+Time Shards转换的Tickspeed upg))" },
 		// 第3列（DB）第2~5行
-		23: { base: 8,  desc: "DB MultpP × (Tickspeed 每级效果)^1.2" },
+		23: { base: 8,  desc: "DB 每级倍率 × (Tickspeed升级效果)^1.2" },
 		33: { base: 11, desc: "DB 有效购买数+0.25*log(100+CP)" },
 		43: { base: 16, desc: "DB Startcost −2*lg(10+IP)^0.8" },
 		53: { base: 25, desc: "DB 有效购买数 +lg(1e16+EP)^0.75" },
 		// 第4列（TB）第2~5行
-		24: { base: 16, desc: "TB Startcost − 1.6*Tickspeed effPcs^0.75" },
+		24: { base: 16, desc: "TB Startcost − 1.6*Tickspeed upg^0.75" },
 		34: { base: 18, desc: "TB 第二效果系数 +CPB总有效购买数^0.5" },
 		44: { base: 20, desc: "IU1.3/2.1/3.2 对 TB 再生效一次" },
 		54: { base: 33, desc: "TB effPcs +lg(1e10+EP)" },
@@ -185,7 +190,7 @@ const ADI_ER_NODES = {
 		45: { base: 35, desc: "G 有效数量 +3.5*lg(10+无限次数)" },
 		55: { base: 50, desc: "G 第二效果底数 +0.005×EPB有效数量总和^0.25" },
 		// 第6列（Rep）第2~5行
-		26: { base: 21, desc: "复制速度 ×Tickspeed有效数量^2.75" },
+		26: { base: 21, desc: "复制速度 ×Tickspeed upg^2.75" },
 		36: { base: 30, desc: "RepU价格/(Ctn5种资源乘积)^3" },
 		46: { base: 49, desc: "复制能力和复制速度 *49^(Inf PWR 指数)" },
 		56: { base: 69, desc: "RepU 价格 ÷ EP^69" },

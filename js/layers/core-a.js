@@ -139,6 +139,8 @@ function ADI_dimMultBase(n) {
 		.times(ADI_ch7Reward())      // C7B
 		.times(ADI_ch13Curse(n))     // C13C
 		.times(ADI_ic(8) ? ADI_repBonusAmt().max(1).pow(0.5) : 1)   // IC8C
+		.times(ADI_cb21AdMult())     // CPB2.1：在整体指数之前生效
+		.times(ADI_ec11MultReward("a", ADI_dimBuyableId(n)))   // EC11B：在整体指数之前生效
 	if (ADI_erHas(1, 22) && n <= 7) v = ADI_ec2FlipMul(v, ADI_er22AdBoost())   // ER2.2（DS→AM）：DSMult^0.12 对 A1D–A7D；EC2C 乘→除、^x→^(1/x)
 
 	// —— 第三步：乘方 ——
@@ -283,8 +285,9 @@ function ADI_buyTsOnce() {
 }
 
 function ADI_buyTs() {
-	if (!ADI_buyTsOnce()) return
+	if (!ADI_buyTsOnce()) return false
 	updateBuyableTemp("a")
+	return true
 }
 
 function ADI_displayDimCost(i) { return ADI_dimCost(i) }
@@ -309,8 +312,7 @@ function ADI_dimMult(i) {
 	if (!ADI_AD_DIMS[i - 1]) return new Decimal(1)       // 越界与旧行为一致
 	let v = ADI_dimMultBase(i)
 	v = v.pow(ADI_nerf23Exp())
-	v = v.times(ADI_cb21AdMult())   // CPB2.1：ADMult ×(lg(20+Continum))^effPcs
-	v = ADI_ec11DimOut("a", ADI_dimBuyableId(i), v)   // EC11C 削弱 + EC11B 峰值奖励
+	v = ADI_ec11DimOut("a", ADI_dimBuyableId(i), v)   // 整体特殊处理（EC9C / EC11C / Dlt）
 	v = v.times(ADI_dltU11Mult())   // DltU1.1：×dt^600（Dlt 内 dt^4000）
 	return v.pow(ADI_dltU21Exp())   // DltU2.1：Dlt 内 AD ^1.1
 }
@@ -329,16 +331,19 @@ function ADI_pointGen() {
 
 // 维度链 A2D→A1D … A8D→A7D：先算完同一 tick 的全部增量再统一累加，避免同 tick 连锁加速。
 function ADI_produceDims(diff) {
-	const step = new Decimal(diff)
-	const gains = []
-	for (let i = 2; i <= ADI_DIM_COUNT; i++) {
-		if (ADI_c(13) && i % 2 === 0) continue   // C13C：偶数维度不产出
-		const target = ADI_c(13) ? i - 2 : i - 1 // C13C：奇数维度链式生成 A3D→A1D 等
-		if (target < 1) continue
-		gains.push([target, ADI_dimProd(i).times(step)])
-	}
-	// C13C：A1D 仍产反物质（ADI_pointGen 走 ADI_dimProd(1)，无需改这里）
-	for (let k = 0; k < gains.length; k++) ADI_addProdAmt(gains[k][0], gains[k][1])
+	// C13C：偶数维度不产出，奇数维度链式生成 A3D→A1D 等；A1D 仍产反物质（见 ADI_pointGen）。
+	ADI_chainSettle(
+		diff,
+		ADI_DIM_COUNT,
+		(i) => ADI_dimProd(i),
+		(i) => {
+			if (i < 2) return null
+			if (ADI_c(13) && i % 2 === 0) return null
+			const target = ADI_c(13) ? i - 2 : i - 1
+			return target < 1 ? null : target
+		},
+		ADI_addProdAmt
+	)
 }
 
 // 价格分发：越界返回 null（旧行为），其余转发到 ADI_dimCostAt
@@ -376,8 +381,9 @@ function ADI_buyDimOnce(i) {
 }
 
 function ADI_buyDim(i) {
-	if (!ADI_buyDimOnce(i)) return
+	if (!ADI_buyDimOnce(i)) return false
 	updateBuyableTemp("a")
+	return true
 }
 
 function ADI_buyMaxDim(i, refresh = true) {
@@ -451,7 +457,6 @@ function ADI_dsMultGain() {
 
 	// 表2「对 DSMult 的强化」5 项：在献祭时一并算进 gain 并写进 player.a.dsMult 锁定。
 	// 这样献祭后清掉 A1D–A7D prod 也不会让倍率塌陷（YG 2026-12-09：DS 倍率算上所有直接影响它的东西）。
-	if (ADI_erHas(2, 12)) v = v.pow(1.3)   // 表2 1.2（直接→DS）：DSMult^1.6
 	if (ADI_erHas(2, 22)) {
 		const p = ADI_erA2to7Product()
 		if (p.gt(0)) v = v.times(p.pow(0.002))
@@ -462,6 +467,7 @@ function ADI_dsMultGain() {
 	}
 	if (ADI_erHas(2, 42)) v = v.times(ADI_powerMult().pow(6.5))
 	if (ADI_erHas(2, 52)) v = v.times(ADI_tdAmt(1).pow(new Decimal(0.18).times(new Decimal(10).add(ADI_tsShardEffPcs()).log10())))
+	if (ADI_erHas(2, 12)) v = v.pow(1.3)   // 表2 1.2（直接→DS）：整体幂放在所有倍率之后
 
 	return v
 }
@@ -622,8 +628,8 @@ function ADI_spendDimAmt(n, cost) {
 // 买一次 DB：扣 A8D → DB 购买次数 +1（→ DBMult）→ 重置所有维度 / Tkspd / 反物质 / DSMult
 // 注：A8D 随后也会被重置清零（"重置所有维度"），所以扣款的实际效果等价于"门槛检查"；
 //     这里仍然先扣，是为了语义完整、以及以后若把 A8D 排除出重置范围时行为仍然正确。
-function ADI_buyDB() {
-	if (!ADI_canBuyDB()) return
+function ADI_buyDBOnce() {
+	if (!ADI_canBuyDB()) return false
 	const cost = ADI_dbCost()
 	// C2B「DB 不重置」：不再重置时也不扣 A8D（仍需买得起，价格照常显示）
 	if (!ADI_autoActive(17)) ADI_spendDimAmt(ADI_c(6) ? 6 : 8, cost)
@@ -633,9 +639,15 @@ function ADI_buyDB() {
 		const dbNow = ADI_pcs("a", ADI_DB_BUYABLE_ID)
 		if (player.a && dbNow.gt(player.a.peakDimBoost || 0)) player.a.peakDimBoost = dbNow
 	}
+	return true
+}
+
+function ADI_buyDB() {
+	if (!ADI_buyDBOnce()) return false
 	// 不在这里刷 tmp：紧接着的 ADI_doDBReset → ADI_resetLayerA 末尾已刷一次，
 	// 买前那次是重复的（自动 DB 高频触发时白白多刷一遍全层 tmp）。ADI_dimAmt 走 player 不依赖 tmp。
 	ADI_doDBReset()
+	return true
 }
 
 // DB 买满：每次购买都会重置维度（A8D 会被清），所以逐次买并每次重算价格。
@@ -717,7 +729,7 @@ function ADI_geffect2() {
 	return v
 }
 
-// Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2
+// Tkspd_upg_effect = (TkspdMultP + Geffect1) × Geffect2 × IU3.1
 function ADI_tsUpgEffect() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(0).add(ADI_Tkspd_MultpP.add(ADI_chDone(9) ? 0.01 : 0).add(ADI_geffect1()).add(ADI_cb31TsMultpPAdd()))   // C9B：+0.01；CPB3.1：+0.003×effPcs；PU1.2 已移到 Geffect2 底数
@@ -725,6 +737,7 @@ function ADI_tsUpgEffect() {
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_geffect2())
 	if (ADI_ic(3)) v = v.times(new Decimal(1.08).pow(ADI_gPcs()))   // IC3C：×1.08^G
+	v = v.times(ADI_iu31Effect())   // IU3.1：Tickspeed升级效果 ×(1+0.01×星系有效数量)
 
 	// —— 第三步：乘方 ——
 	if (ADI_ec(1)) v = v.pow(0.1)   // EC1C：每个 Tickspeed 每级倍率（底数）^0.1
@@ -752,14 +765,20 @@ function ADI_doGalaxyReset() {
 }
 
 // 买一次星系：扣 A8D → 星系次数 +1 → 重置维度 / Tkspd / DS / DB / **TB**（反物质与星系次数保留）
-function ADI_buyG() {
-	if (!ADI_canBuyG()) return
+function ADI_buyGOnce() {
+	if (!ADI_canBuyG()) return false
 	const cost = ADI_gCost()
 	// C4B「G 不重置」：不再重置时也不扣 A8D（仍需买得起，价格照常显示）
 	if (!ADI_autoActive(19)) ADI_spendDimAmt(ADI_c(6) ? 6 : 8, cost)
 	addBuyables("a", ADI_G_BUYABLE_ID, new Decimal(1))
+	return true
+}
+
+function ADI_buyG() {
+	if (!ADI_buyGOnce()) return false
 	// tmp 刷新交给 ADI_doGalaxyReset → ADI_resetLayerA（避免重复刷全层）
 	ADI_doGalaxyReset()
+	return true
 }
 
 // G 买满：与 DB 同理（每次重置清 A8D），逐次重算价格。
@@ -844,7 +863,7 @@ function ADI_tbEff2() {
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
-	let coef = ADI_tbEff2Coef().sub(ADI_c(12) ? 6 : 0).add(ADI_cu22TBCoefAdd())   // C12C：−6；CU2.2：+3；ER2.4：+1
+let coef = ADI_tbEff2Coef().sub(ADI_c(12) ? 6 : 0).add(ADI_cu22TBCoefAdd())   // C12C：−6；CU2.2：+2；ER2.4：+1
 	if (ADI_erHas(2, 34)) coef = coef.add(ADI_cbOnlySum().pow(0.5))   // ER3.4（Ctn→TB）：第二效果系数 +CPB 总有效购买数^0.5
 
 	// —— 第二步：乘除 ——
@@ -858,10 +877,10 @@ function ADI_tbEffect() {
 	return ADI_tbEff1().add(ADI_tbEff2())
 }
 
-// Tkspd 的效果指数 = 自己买的数量 + TB 的总效果 + IU3.1 的 8×星系有效数量
+// Tkspd 的效果指数 = 自己买的数量 + TB 的总效果
 function ADI_tsEffPcs() {
 	// —— 第一步：加减 ——
-	let v = ADI_effPcs("a", 31).add(ADI_tbEffect()).add(ADI_iu31Effect())
+	let v = ADI_effPcs("a", 31).add(ADI_tbEffect())
 	// —— 第二步：乘除 ——
 	if (ADI_c(9)) v = v.times(0.5)   // C9C：有效购买数 ×0.5（不取整）
 	if (ADI_cc(3)) v = v.div(5)      // CC3C：Tickspeed 效果数量 ÷5
@@ -887,9 +906,10 @@ function ADI_buyTBOnce() {
 }
 
 function ADI_buyTB() {
-	if (!ADI_buyTBOnce()) return
+	if (!ADI_buyTBOnce()) return false
 	// tmp 刷新交给 ADI_doTBReset → ADI_resetLayerA（避免重复刷全层）
 	ADI_doTBReset()
+	return true
 }
 
 // TB 买满：同 DB/G（每次重置清 A8D），逐次重算。
@@ -917,6 +937,8 @@ function ADI_checkLatchMilestones() {
 	if (!player.adiAmFree && player.points && player.points.gt(ADI_INF_THRESHOLD)) player.adiAmFree = true
 	if (!player.adiIdFree && typeof ADI_infPoints === "function" && ADI_infPoints().gt(ADI_ID_FREE_THRESHOLD)) player.adiIdFree = true
 	if (!player.adiDbKeepG && ADI_pcs("a", ADI_DB_BUYABLE_ID).gte(ADI_DB_KEEP_G_THRESHOLD)) player.adiDbKeepG = true
+	if (player.adiInfRowUnlocked !== true && ADI_ngMilestone1() && player.points && player.points.gte(ADI_INF_THRESHOLD)) player.adiInfRowUnlocked = true
+	if (player.adiERowUnlocked !== true && ADI_ngMilestone2() && ADI_infPoints().gte(ADI_ETERNITY_ROW_IP_THRESHOLD)) player.adiERowUnlocked = true
 }
 
 // 保底：没有 A1D 且 AM 不够买 1 个 A1D 时，把 AM 补到正好能买一个（DB 会清空维度，否则死锁）。

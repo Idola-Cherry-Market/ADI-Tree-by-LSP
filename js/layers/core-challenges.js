@@ -15,14 +15,14 @@ function ADI_chDone(n) { return hasChallenge("ch", ADI_chId(n)) }
 const ADI_IC_IDS = [11, 12, 13, 21, 22, 23, 31, 32]
 const ADI_IC1_CHS = [1, 2, 3, 4, 5, 9, 11, 12]
 const ADI_IC_INFO = {
-	11: { name: "IC1", desc: "同时进行多个普通挑战", reward: "自动 I1D；根据 Tickspeed 提升 ID 倍率" },
-	12: { name: "IC2", desc: "献祭受限，维度与 DB/TB/G 效果被削弱", reward: "自动 I2D / 自动 DS；根据 A1D 提升 DS 倍率；DS 不重置" },
-	13: { name: "IC3", desc: "Tickspeed 效果与升级效果被削弱", reward: "自动 I3D；提升星系第二效果底数" },
-	21: { name: "IC4", desc: "AD 倍率被削弱", reward: "自动 I4D；增强 AD 倍率" },
-	22: { name: "IC5", desc: "DB / TB / G 的价格被提高", reward: "自动 I5D；增强 DB / TB / G 效果" },
-	23: { name: "IC6", desc: "复制品升级效果固定，复制品效果改为降低 ID 倍率", reward: "自动 I6D；根据 Tickspeed 提升复制速度" },
-	31: { name: "IC7", desc: "无限力量、星系与 DB 效果被改变", reward: "自动 I7D；增强 Infinity Power 效果" },
-	32: { name: "IC8", desc: "无限力量指数被削弱，AD 倍率受复制品影响", reward: "自动 I8D；提升复制品保留级别" },
+	11: { name: "IC1", desc: "C1–C5、C9、C11、C12 同时生效", reward: "自动购买 I1D；ID 倍率随 Tickspeed 最终倍率提高" },
+	12: { name: "IC2", desc: "无法手动献祭；DB、TB、星系效果降低到 20%", reward: "自动购买 I2D 与自动献祭；DS 倍率随 A1D 数量提高，DS 不再重置" },
+	13: { name: "IC3", desc: "Tickspeed upg 被削弱；星系会增强 Tickspeed升级效果", reward: "自动购买 I3D；星系第二效果底数提高 0.005" },
+	21: { name: "IC4", desc: "AD 倍率削弱到 0.75 次方", reward: "自动购买 I4D；AD 倍率再获得 1.05 次方提升" },
+	22: { name: "IC5", desc: "DB、TB、星系价格提高 50%", reward: "自动购买 I5D；DB、TB、星系效果购买数提高 5%" },
+	23: { name: "IC6", desc: "复制品升级额外增加 35 级；复制品加成改为惩罚", reward: "自动购买 I6D；复制速度随 Tickspeed upg 提高" },
+	31: { name: "IC7", desc: "无限力量效果失效；星系与 DB 效果改变", reward: "自动购买 I7D；无限力量指数提高 0.8" },
+	32: { name: "IC8", desc: "无限力量指数除以 5；AD 倍率受复制品影响", reward: "自动购买 I8D；复制品保留到无限层" },
 }
 function ADI_icId(n) { return ADI_IC_IDS[n - 1] }
 function ADI_ic(n) { return inChallenge("ic", ADI_icId(n)) }
@@ -55,11 +55,11 @@ function ADI_icGoal(n) {
 const ADI_CC_IDS = [11, 12, 13, 21, 22]
 const ADI_CC_GOALS = [2, 8, 15, 70, 500]
 const ADI_CC_INFO = {
-	11: { name: "CC1", desc: "维度效果数量被削弱", goal: "2 个 A8D", reward: "解锁 Continuum；根据前维数量提升 AD 效果数量" },
-	12: { name: "CC2", desc: "DB 加成范围受限", goal: "8 个 A8D", reward: "解锁「DB 不重置」；增强 DB 基础倍率" },
-	13: { name: "CC3", desc: "Tickspeed 效果数量被削弱", goal: "15 个 A8D", reward: "解锁「TB 不重置」；增强 TB 第二效果" },
-	21: { name: "CC4", desc: "星系效果被削弱", goal: "70 个 A8D", reward: "解锁「G 不重置」；提升 Ctn 保留级别与连续维度产量" },
-	22: { name: "CC5", desc: "复制品与 IPB / ID 效果被削弱", goal: "500 个 A8D", reward: "自动购买 IPB 与复制品升级；降低 ID 基础价格增长" },
+	11: { name: "CC1", desc: "AD 效果数量削弱到 0.6 次方", goal: "2 个 A8D", reward: "解锁 Continuum；AD 效果数量随前一维数量提高" },
+	12: { name: "CC2", desc: "DB 只提高 DS 倍率，不再提高 AD 倍率", goal: "8 个 A8D", reward: "解锁「DB 不重置」；DB 基础倍率底数提高 1" },
+	13: { name: "CC3", desc: "Tickspeed upg 降低到 20%", goal: "15 个 A8D", reward: "解锁「TB 不重置」；TB 第二效果系数提高 0.05" },
+	21: { name: "CC4", desc: "星系效果削弱到 0.25 次方", goal: "70 个 A8D", reward: "解锁「G 不重置」；连续层保留到无限层；连续维度产量提高" },
+	22: { name: "CC5", desc: "复制品加成削弱；IPB 与 ID 效果降低到 25%", goal: "500 个 A8D", reward: "自动购买 IPB 与复制品升级；ID 基础价格增长降低 10%" },
 }
 function ADI_ccId(n) { return ADI_CC_IDS[n - 1] }
 function ADI_ccGoal(n) { return new Decimal(ADI_CC_GOALS[n - 1] || 0) }
@@ -122,7 +122,7 @@ function ADI_resetInfTimer() {
 	if (player.inf) player.inf.lastDuration = ADI_infElapsed()
 	if (player.a) { player.a.infTimer = 0; player.a.peakDimBoost = new Decimal(0) }
 }
-// IU 统一开关：C13C 进行中全部失效（10 个 IU 效果函数都走这里）
+// IU 统一开关：C13C 进行中全部失效（IU 效果函数都走这里）
 function ADI_iuOn(id) {
 	if (ADI_c(13)) return false
 	return hasUpgrade("inf", id)
@@ -135,19 +135,19 @@ function ADI_c3Penalty() {
 }
 
 const ADI_CH_INFO = {
-	11: { name: "c1", desc: "A1D 数量与效果被削弱", reward: "自动 A1D；根据完成数降低 AD 起始价格" },
-	12: { name: "c2", desc: "AD 倍率按维度序号被削弱", reward: "自动 A2D；根据 DB / TB / G 提升 AD 倍率" },
-	13: { name: "c3", desc: "购买后 AD 倍率暂时下降，随时间恢复", reward: "自动 A3D；根据本次无限时长提升 AD 倍率" },
-	21: { name: "c4", desc: "AD 倍率底数被削弱", reward: "自动 A4D；提升 AD 倍率底数" },
-	22: { name: "c5", desc: "AD 价格购买数被提高", reward: "自动 A5D；降低 AD 基础价格增长" },
-	23: { name: "c6", desc: "第7和8反物质维度失效，DB / G 价格改变", reward: "自动 A6D；降低 DB / TB / G 基础价格增长" },
-	31: { name: "c7", desc: "奇数维度数量与效果被削弱", reward: "自动 A7D；根据所有反物质维度的数量提升 AD 倍率" },
-	32: { name: "c8", desc: "DB /TB/ G 失效，献祭相当于无效果的维度提升", reward: "自动 A8D；根据献祭前 A8D 数量提升献祭倍率" },
-	33: { name: "c9", desc: "Tickspeed 效果数量被削弱", reward: "自动 Tickspeed；提升 Ts 倍率底数" },
-	41: { name: "c10", desc: "DB 效果从增加AD倍率改为降低AD价格", reward: "自动 DB；提升 DB 保留级别" },
-	42: { name: "c11", desc: "星系效果数量被削弱", reward: "自动星系；增强星系第一效果" },
-	43: { name: "c12", desc: "TB 效果被削弱", reward: "自动 TB；提升 TB 保留级别" },
-	51: { name: "c13", desc: "偶数维度失效、奇数维度生成奇数维度、IU 失效", reward: "被动获得 IP；根据DB提升无限次数获取" },
+	11: { name: "c1", desc: "A1D 的数量与效果削弱到约 66%", reward: "自动购买 A1D；每完成 1 个普通或连续挑战，AD 起始价格再降低 10 倍" },
+	12: { name: "c2", desc: "AD 倍率按维度大幅削弱，第 1 维降低 7 倍", reward: "自动购买 A2D；DB、TB、星系购买数提高 AD 倍率" },
+	13: { name: "c3", desc: "购买维度或 Tickspeed 后，AD 倍率降到 0.1%，每秒恢复 0.1%", reward: "自动购买 A3D；本次无限持续时间越长，AD 倍率越高" },
+	21: { name: "c4", desc: "AD 倍率底数削弱到 0.25 次方", reward: "自动购买 A4D；AD 倍率底数固定为 3" },
+	22: { name: "c5", desc: "AD 价格购买数提高 40%", reward: "自动购买 A5D；AD 基础价格增长降低 20%" },
+	23: { name: "c6", desc: "A7D、A8D 失效；DB、TB、星系改用 A6D，价格提高 50%", reward: "自动购买 A6D；DB、TB、星系基础价格增长降低 5%" },
+	31: { name: "c7", desc: "奇数 AD 的数量与效果降低到 75%", reward: "自动购买 A7D；AD 倍率随所有反物质维度数量提高" },
+	32: { name: "c8", desc: "DB、TB、星系失效；献祭不再要求倍率高于当前值", reward: "自动购买 A8D；献祭前 A8D 越多，献祭倍率越高" },
+	33: { name: "c9", desc: "Tickspeed upg 降低一半", reward: "自动购买 Tickspeed upg；每级倍率底数提高 0.01" },
+	41: { name: "c10", desc: "DB 不再提高 AD 倍率，改为降低 AD 价格", reward: "自动购买 DB；DB 可保留到 TB 层" },
+	42: { name: "c11", desc: "星系有效购买数降低到 20%", reward: "自动购买星系；星系第一效果底数提高 0.005" },
+	43: { name: "c12", desc: "TB 第一效果失效，第二效果系数降低 6", reward: "自动购买 TB；TB 可保留到星系层" },
+	51: { name: "c13", desc: "偶数 AD 不产出；奇数 AD 只向低两维生产；IU 失效", reward: "持续获得 IP；无限次数获取随最高 DB 购买数提高" },
 }
 
 // 13 张普通挑战卡：结构完全相同，只有展示文案与 onComplete 的序号不同 → 工厂 + 循环生成
@@ -188,17 +188,17 @@ function ADI_ccReset() {
 // 保留级别 = E(7)：与永恒层级相同，E 重置同级保留（不清），只有 NG 清；进出挑战按 E 级重置 I 及以下。
 const ADI_EC_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42]
 const ADI_EC_INFO = {
-	11: { name: "EC1", desc: "AD 与 Tickspeed 倍率底数被削弱", reward: "根据挑战内最高 A1D 倍率提升 AD 倍率底数" },
-	12: { name: "EC2", desc: "强制献祭并反转 DSMult 相关效果", reward: "根据挑战内最高 A8D 数量提升 DSMult 指数" },
-	13: { name: "EC3", desc: "连续层资源的加成计算被削弱", reward: "根据挑战内最高连续点提升连续维度倍率" },
-	21: { name: "EC4", desc: "DB 规模与价格被提高", reward: "根据挑战内最高 DB 有效购买数提升 DB 效果数量" },
-	22: { name: "EC5", desc: "ID / IPB 效果被削弱", reward: "根据挑战内最高 IP 提升 ID / IPB 效果数量" },
-	23: { name: "EC6", desc: "TB 规模与价格被提高", reward: "根据挑战内最高 TB 有效购买数提升 TB 效果数量" },
-	31: { name: "EC7", desc: "TD 倍率被削弱", reward: "根据挑战内最高 Tickspeed 提升 TD 倍率" },
-	32: { name: "EC8", desc: "星系规模与价格被提高", reward: "根据挑战内最高星系有效购买数提升星系效果数量" },
-	33: { name: "EC9", desc: "高维 AD / ID / TD 倍率失效", reward: "按各维保留挑战内最高效果数量" },
-	41: { name: "EC10", desc: "RepU 价格提高，复制速度 / 能力被削弱", reward: "按各维保留挑战内最高效果数量" },
-	42: { name: "EC11", desc: "所有维度倍率被削弱", reward: "按各维保留挑战内最高倍率" },
+	11: { name: "EC1", desc: "AD 与 Tickspeed 每级倍率底数削弱到 0.1 次方", reward: "AD 倍率底数随最高 A1D 倍率提高" },
+	12: { name: "EC2", desc: "强制献祭；DS 倍率效果反转", reward: "DS 倍率随最高 A8D 数量大幅提高" },
+	13: { name: "EC3", desc: "连续层资源效果削弱到 0.05 次方", reward: "连续维度倍率随最高连续点提高" },
+	21: { name: "EC4", desc: "DB 价格提高 20 倍", reward: "DB 效果购买数随最高 DB 有效购买数提高" },
+	22: { name: "EC5", desc: "ID 与 IPB 效果降低到 10%", reward: "ID、IPB 效果购买数随最高 IP 提高" },
+	23: { name: "EC6", desc: "TB 价格提高 10 倍", reward: "TB 效果购买数随最高 TB 有效购买数提高" },
+	31: { name: "EC7", desc: "TD 倍率削弱到 0.05 次方", reward: "TD 倍率随最高 Tickspeed 倍率提高" },
+	32: { name: "EC8", desc: "星系价格提高 5 倍", reward: "星系效果购买数随最高星系有效购买数提高" },
+	33: { name: "EC9", desc: "高维 AD、ID、TD 倍率归零；其余维度倍率降到平方根", reward: "四类维度每维保留 10% 的最高效果购买数" },
+	41: { name: "EC10", desc: "RepU 价格提高；复制速度与复制能力降低到平方根", reward: "RepU 效果购买数保留 25% 的最高值" },
+	42: { name: "EC11", desc: "所有维度倍率被压低", reward: "每维获得最高倍率对应的额外加成" },
 }
 function ADI_ecId(n) { return ADI_EC_IDS[n - 1] }
 function ADI_ecNum(id) { return ADI_EC_IDS.indexOf(Number(id)) + 1 }
@@ -348,7 +348,7 @@ function ADI_ec10EffAdd(id) {
 	return ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).times(0.25)
 }
 // EC11C：所有维度倍率降低到 min(原倍率, (lg(原倍率))^5 × 原倍率^0.2)；原倍率 ≤1 时 log≤0，cap 退化为原倍率
-// EC11B：再乘该维「挑战内最高倍率（削弱后实际值）^0.25」（永久）
+// EC11B 是倍率，已放到各层整体指数之前乘入；这里只处理 EC9C、EC11C、Dlt 等整体特殊处理。
 function ADI_ec11DimOut(L, id, v) {
 	if (ADI_ec(9) && v.gt(0)) v = v.pow(0.5)   // EC9C：所有维度倍率 ^0.5（与第6–8维=0叠加）
 	if (ADI_ec(11)) {
@@ -357,7 +357,7 @@ function ADI_ec11DimOut(L, id, v) {
 			v = v.min(cap)
 		}
 	}
-	return ADI_dltExp(v.times(ADI_ec11MultReward(L, id)))   // Dlt：10^x → 10^(x^0.8)
+	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
 // EC11B：每维「挑战内最高倍率（削弱后实际值）^0.25」保留到挑战外，乘进该维倍率
 function ADI_ec11MultReward(L, id) {
@@ -374,7 +374,7 @@ function ADI_chRewardNow(kind, n) {
 		if (n === 1) return "÷" + f(ADI_ch1StartDiv())
 		if (n === 2) return "×" + f(ADI_ch2Reward())
 		if (n === 3) return "×" + f(ADI_ch3Reward())
-		if (n === 4) return ADI_chDone(4) ? "MultpP=3" : un
+		if (n === 4) return ADI_chDone(4) ? "每级倍率=3" : un
 		if (n === 5) return "×" + f(ADI_chDone(5) ? 0.8 : 1)
 		if (n === 6) return "×" + f(ADI_chDone(6) ? 0.95 : 1)
 		if (n === 7) return "×" + f(ADI_ch7Reward())

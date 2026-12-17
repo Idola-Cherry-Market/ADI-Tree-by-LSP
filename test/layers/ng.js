@@ -65,11 +65,22 @@
   }
 
   sandbox.doReset("ng");
-  // 1 NG 点里程碑：三层开始显示 + PU2.x 卡片出现
+  // 1 NG 点里程碑：AM 未到无限门槛时整行仍不显示
   if (!sandbox.ADI_ngMilestone1()) fails.push("1 NG 点应达成里程碑 1");
-  if (!layers.inf.layerShown() || !layers.rep.layerShown() || !layers.ic.layerShown()) {
-    fails.push("1 NG 点后 inf/rep/ic 应显示");
+  if (layers.inf.layerShown() || layers.rep.layerShown() || layers.ic.layerShown()) {
+    fails.push("1 NG 点但 AM 未达 1.79e308 时 inf/rep/ic 不该显示");
   }
+  var infRowSnap = p.adiInfRowUnlocked;
+  p.points = new Decimal("1.79e308");
+  sandbox.ADI_checkLatchMilestones();
+  if (!layers.inf.layerShown() || !layers.rep.layerShown() || !layers.ic.layerShown()) {
+    fails.push("AM 达到 1.79e308 后 inf/rep/ic 应显示");
+  }
+  p.points = new Decimal(0);
+  if (!layers.inf.layerShown() || !layers.rep.layerShown() || !layers.ic.layerShown()) {
+    fails.push("同一 NG 内 AM 曾达到门槛后，降到门槛下仍应保持显示");
+  }
+  p.adiInfRowUnlocked = infRowSnap;
   if (!layers.pu.upgrades[21].unlocked() || !layers.pu.upgrades[22].unlocked()) {
     fails.push("1 NG 点后 PU1.1/PU1.2 应显示");
   }
@@ -165,8 +176,24 @@
   }
   p.points = new Decimal(0);
 
-  // Nerf2.1：NG2 生效，Nerf1.3 失效；所有 buyable 的 effPcs ÷(1+0.025×NG点)、costPcs ×(1+0.025×NG点)
-  if (!sandbox.ADI_ngMilestone2()) fails.push("NG2 应达成里程碑 2");
+// Nerf2.1：NG2 生效，Nerf1.3 失效；所有 buyable 的 effPcs ÷(1+0.025×NG点)、costPcs ×(1+0.025×NG点)
+if (!sandbox.ADI_ngMilestone2()) fails.push("NG2 应达成里程碑 2");
+var ipSnapNg2 = p.inf.points, eRowSnap = p.adiERowUnlocked;
+p.inf.points = new Decimal("1e308");
+if (layers.e.layerShown() || layers.er.layerShown() || layers.ec.layerShown() || layers.dlt.layerShown()) {
+  fails.push("NG2 但 IP 未达 1.79e308 时永恒层级整行不该显示");
+}
+p.inf.points = new Decimal("1.79e308");
+sandbox.ADI_checkLatchMilestones();
+if (!layers.e.layerShown() || !layers.er.layerShown() || !layers.ec.layerShown() || !layers.dlt.layerShown()) {
+  fails.push("IP 达到 1.79e308 后永恒层级整行应显示");
+}
+p.inf.points = new Decimal("1e308");
+if (!layers.e.layerShown() || !layers.er.layerShown() || !layers.ec.layerShown() || !layers.dlt.layerShown()) {
+  fails.push("同一 NG 内 IP 曾达到门槛后，降到门槛下仍应保持显示");
+}
+p.inf.points = ipSnapNg2;
+p.adiERowUnlocked = eRowSnap;
   p.a.buyables[33] = new Decimal(4);
   p.inf.buyables[21] = new Decimal(4);
   var n21Mult = new Decimal(1).add(new Decimal(0.025).times(2));  // 1.05

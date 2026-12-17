@@ -163,6 +163,7 @@ for (const f of LAYER_FILES) {
 function newPlayer() {
   const p = { points: new Decimal(10), timePlayed: 0, maxPoints: new Decimal(0),
     adiAmFree: false, adiIdFree: false, adiDbKeepG: false,
+    adiInfRowUnlocked: false, adiERowUnlocked: false,
     adiContinuumOn: false };   // 里程碑锁存标记 + Continuum 开关（mod.js addedPlayerData 根字段）
   playerRef = p;
   sandbox.player = p;
@@ -312,35 +313,40 @@ if (gameLayers.length === 0) {
     bad.push("exportSave 仍在用裸 btoa（含中文 tab 名会抛 InvalidCharacterError）");
   }
   const uiSrc = fs.readFileSync(path.join(root, "js", "layers", "ui-text.js"), "utf8");
-  for (const s of ["240^costPcs × 625^((costPcs/7)^2)", "125^costPcs × 1800^((costPcs/7)^2)", "1e6^costPcs × 3000^((costPcs/7)^2)", "450^costPcs × 810^((costPcs/7)²)", "Scale^((pcs/7)^2) EP", "原本 MultpP（Nerf2.4 前）", "CDcost = Startcost", "    CU4.1：ADcost^0.98；", "    CU2.1：次数×A8D effPcs^0.75", "    CU5.1：CP公式A8D指数0.5→0.6；", "7×(lg(10+碎片))^0.85", "Nerf2.4：所有 ID 的 MultpP ÷2.5", "PU2.1　星系effpcs + log10(Replicanti)^0.5 / 10，价格 1.79e308 Replicanti", "PU2.2　按AM额外获得 I1D–I3D（原价格^20）", "EU1.1：CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3", "EPB1.1：EPgain×3^(effPcs^0.9)，cost= 25^costPcs × 13^((costPcs÷7)^1.5)", "EPB1.2：IPB1.3底数+0.05×effPcs^0.5，cost= 50^costPcs × 1e4^((costPcs÷7)^2)", "EPB1.3：Time Shards效果系数×(1+0.05×effPcs)，cost= 10^(2.5×costPcs + 2^(costPcs÷7))", "每 interval 秒：Rep = Rep × 复制能力", "IPB1.4效果 = lg(100+Inf Power)^(0.5×effPcs)", "　　　价格 = 1e110×(1e8)^costPcs×8000^((costPcs/7)^1.5)"]) {
-    if (uiSrc.indexOf(s) < 0) bad.push("说明页缺 Ctn buyable 效果/价格条目：「" + s + "」");
-  }
-  for (const s of [
-    "　× CU1.1 × CU1.2 × EU1.1 × IU1.4",
-    "IU1.4（价格 123 IP）：CD 倍率与 CPgain 也 × IU1.1 效果 = (log10(10 + 4×游玩分钟))^2",
-    "EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1；门槛 IP ≥ 1e308",
-    "CD效果 = (MultpP + CPB1.1)^effPcs × CPB4.1 × EU1.1 × IU1.4",
-    "　× IPB1.3 × IPB1.4 × CPB5.1 × EU1.1",
-    "IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
-    "RepU1 间隔：cost = 10^(60 + 12×pcs + 3*(pcs÷7)^2)",
-    "RepU2 能力：cost = 10^(60 + 6×pcs + 0.2×(pcs÷7)^1.5)",
-    "ET←AM：1e((16000+8000×costPcs/7)×costPcs)；",
-    "ET←CP：1e((25+8×costPcs/7)×costPcs)；",
-    "时间碎片：Tickspeed 效果 pcs + 7×(lg(10+碎片))^0.85",
-    "ER1.1.1：所有的价格超增长由(costpcs/7)改为(costpcs/8)，标价 1 ET",
-    "ER2.5.6：RepU 价格 ÷ EP^69，标价 69 ET",
-    "EC8C：星系 Basescale ×5（规模与价格提高）",
-    "IU1.1：AD倍率 ×(log10(10+4×游玩分钟))^2；价格 100 IP",
-    "IU3.3：每秒自动获得本次可获无限次数的 10%；价格 1e10 IP",
-    "每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
-    "A1D–A8D effPcs =（0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B + EU1.3） × C1C × C7C × ER1.1.2 ÷ Nerf2.1 ^(CC1C)；costPcs =（0 + pcs） × C5C × Nerf2.1",
-    "dtB effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-    "EU2.1：永恒次数获取×lg(100+无限次数)",
+  // v2.1.9：说明页统一成「维度 / Buyable」两组公式；旧版整页公式列表已清空。
+  if (uiSrc.indexOf("function ADI_formulaPage(") < 0) bad.push("说明页缺少统一公式页渲染器 ADI_formulaPage");
+  for (const oldText of [
+    "每个 Buyable 的购买数口径",
     "Continuum：effPcs = max(已购, 当前反物质反解 pcs)",
-    "买满：任意 Buyable 按住 Shift + 点击可一键买满；",
-    "免费状态不扣费但仍需买得起"
+    "CDcost = Startcost",
+    "TD Cost = (Start * Nerf2.2)",
+    "AD effpcs =（0 + ADpcs",
   ]) {
-    if (uiSrc.indexOf(s) < 0) bad.push("说明页文本与代码不符，缺：「" + s + "」");
+    if (uiSrc.indexOf(oldText) >= 0) bad.push("说明页仍残留旧公式「" + oldText + "」");
+  }
+  const uiPageSpecs = [
+	["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为"]],
+    ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost"]],
+    ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost"]],
+    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost"]],
+    ["rep", ["RepU1", "RepU2", "effPcs =", "的效果为", "Cost ="]],
+    ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
+    ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost"]],
+    ["pu", ["永久升级（PU）", "升级", "PU0.1"]],
+  ];
+  if (uiSrc.indexOf('"维度"') < 0 || uiSrc.indexOf('"Buyable"') < 0) {
+    bad.push("说明页统一渲染器缺「维度 / Buyable」分组标题");
+  }
+  for (const [layerId, anchors] of uiPageSpecs) {
+    const m = uiSrc.match(new RegExp("function ADI_ui_text_" + layerId + "\\(\\) [\\s\\S]*?\\n}"));
+    const body = m ? m[0] : "";
+    if (!body) { bad.push("说明页缺函数 ADI_ui_text_" + layerId); continue; }
+    for (const s of anchors) {
+      if (body.indexOf(s) < 0) bad.push("说明页结构缺 " + layerId + "：「" + s + "」");
+    }
+  }
+  for (const s of ["只有和 PU 相关的量永远不会重置", "QoL 解锁后永不重置", "重置要求：购买当前所有 PU", "买断制，任何重置都不清", "挑战进入和退出的重置级别为无限", "ICnC = 进行中限制"]) {
+    if (uiSrc.indexOf(s) < 0) bad.push("无量纲/Buyable 层的说明页缺说明文字：「" + s + "」");
   }
   // 所有 buyable 必须挂 buyMax（Shift+点击/自动化共用）；用 vm 里的层定义直接查。
   for (const layerId of Object.keys(layers)) {
@@ -393,12 +399,12 @@ if (gameLayers.length === 0) {
   // 描述/按钮文本须与代码公式同步：EU1.2 与 CPB2.1/3.1 曾因改公式漏改文本
   {
     const eSrc = read("js/layers/core-eternity.js"), ctnSrc = read("js/layers/core-ctn.js");
-    if (eSrc.indexOf('desc: "EP gain ×(1+0.5×永恒次数)^3"') < 0 ||
+    if (eSrc.indexOf('desc: "根据永恒次数增加 EP 获取"') < 0 ||
         eSrc.indexOf("ADI_eternityTimes().times(0.5).add(1).pow(3)") < 0)
-      bad.push("EU1.2 描述/公式应为 (1+0.5×永恒次数)^3");
-    if (ctnSrc.indexOf('2: "ADMult ×(log(20+AM)^0.5\\n×log(20+Continum))^effPcs"') < 0 ||
-        ctnSrc.indexOf('3: "TsMultpP +\\n0.01×effPcs×(log(Square))^0.5"') < 0)
-      bad.push("CPB2.1/3.1 按钮描述应与当前公式一致");
+      bad.push("EU1.2 按钮描述应为根据永恒次数增加 EP 获取，效果公式应保留");
+    if (ctnSrc.indexOf('2: "根据有效购买数与 AM、Continum 增加 AD 倍率"') < 0 ||
+        ctnSrc.indexOf('3: "根据有效购买数与 Square 增加 Tickspeed 每级倍率"') < 0)
+      bad.push("CPB2.1/3.1 按钮描述应为根据有效购买数增加对应倍率");
   }
   // 挑战卡：概括文案（不含具体公式）+ 当前奖励效果（rewardDisplay）；公式只在说明页
   {
@@ -444,6 +450,51 @@ if (gameLayers.length === 0) {
   for (const k in sandbox) {
     if (k.startsWith("ADI_ui_text_") && typeof sandbox[k] === "function" &&
         String(sandbox[k]()).indexOf('class="side-note"') < 0) bad.push(k + " 返回缺 side-note");
+  }
+  for (const k in sandbox) {
+    if (!k.startsWith("ADI_ui_text_") || typeof sandbox[k] !== "function") continue
+    const m = String(sandbox[k]()).match(/<pre[^>]*>([\s\S]*?)<\/pre>/)
+    if (!m) continue
+    for (const line of m[1].split("\n")) {
+      if (line && /^[ \t]/.test(line)) bad.push(k + " 说明页行首不应有空格：" + line.slice(0, 30))
+    }
+  }
+  // 挑战页必须列出每张挑战的内容公式与奖励公式（不写目标）。
+  for (const [layerId, anchors] of [
+    ["ch", ["挑战内容与奖励", "C1", "内容：C1C：A1Damt ^0.66", "奖励：C1B：自动A1D", "C13"]],
+    ["ic", ["挑战内容与奖励", "IC1", "内容：IC1C：同时启用", "奖励：IC1B：自动I1D", "IC8"]],
+    ["cc", ["挑战内容与奖励", "CC1", "内容：CC1C：A1D–A8DeffPcs ^0.6", "奖励：CC1B：解锁Continuum", "CC5"]],
+    ["ec", ["挑战内容与奖励", "EC1", "内容：EC1C：AD每级倍率 ^0.1；Tickspeed升级效果 ^0.1", "奖励：EC1B：AD每级倍率", "×lg(挑战内最高A1D倍率)", "EC11"]],
+    ["dlt", ["挑战内容与奖励", "时间膨胀", "DP不累积", "奖励：DP =5 ^"]],
+  ]) {
+    const txt = String(sandbox["ADI_ui_text_" + layerId]());
+    for (const s of anchors) {
+      if (txt.indexOf(s) < 0) bad.push("说明页缺挑战内容/奖励 " + layerId + "：「" + s + "」");
+    }
+    if (txt.indexOf("目标：") >= 0) bad.push("说明页挑战不应写目标：" + layerId);
+  }
+  // 所有升级 / Buyable / 永恒研究简称都必须在说明页公式中出现。
+  {
+    const names = [
+      "PU0.1", "PU0.2", "PU1.1", "PU1.2", "PU2.1", "PU2.2",
+      "IU1.1", "IU1.2", "IU1.3", "IU1.4", "IU2.1", "IU2.2", "IU2.3", "IU2.4", "IU3.1", "IU3.2", "IU3.3", "IU3.4",
+      "EU1.1", "EU1.2", "EU1.3", "EU2.1", "EU2.2", "EU2.3",
+      "DltU1.1", "DltU1.2", "DltU1.3", "DltU2.1", "DltU2.2", "DltU2.3",
+      "Tkspd", "DB", "TB", "G",
+      "IPB1.1", "IPB1.2", "IPB1.3", "IPB1.4", "RepU1", "RepU2",
+      "CPB1.1", "CPB2.1", "CPB3.1", "CPB4.1", "CPB5.1",
+      "EPB1.1", "EPB1.2", "EPB1.3", "dtB1.1", "dtB1.2", "dtB1.3",
+      "ET←AM", "ET←IP", "ET←CP", "ET←EP",
+    ]
+    for (let g = 1; g <= 5; g++) for (let j = 1; j <= 2; j++) names.push("CU" + g + "." + j)
+    for (let i = 1; i <= 8; i++) names.push("A" + i + "D", "ID" + i, "TD" + i)
+    for (let i = 1; i <= 4; i++) names.push("CD" + i)
+    for (let r = 1; r <= 6; r++) for (let c = 1; c <= 5; c++) names.push("ER1." + r + "." + c)
+    for (let r = 1; r <= 5; r++) for (let c = 1; c <= 6; c++) names.push("ER2." + r + "." + c)
+    const allUi = ["a", "inf", "rep", "ctn", "e", "er", "ec", "dlt", "ch", "ic", "cc"]
+      .map((id) => String(sandbox["ADI_ui_text_" + id]())).join("\n")
+    const missing = names.filter((x) => allUi.indexOf(x) < 0)
+    if (missing.length) bad.push("说明页缺升级/Buyable/ER 简称：" + missing.join(", "))
   }
 
   console.log("静态防坑自检（modFiles 顺序 / loader.async / head 外链 / 存储封装 / tooltip / side-note）：" +

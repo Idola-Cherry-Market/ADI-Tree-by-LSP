@@ -223,6 +223,7 @@
   if (!sandbox.ADI_buyId(1)) fails.push("IP 充足时应能买 ID1");
   if (!p.inf.buyables[21].eq(1)) fails.push("买 ID1 后 pcs 应为 1，实为 " + p.inf.buyables[21].toString());
   if (!sandbox.ADI_idAmt(1).eq(1)) fails.push("买 ID1 后 amt 应为 1，实为 " + sandbox.ADI_idAmt(1).toString());
+  if (!p.inf.idProd1.eq(0)) fails.push("买 ID1 只应增加 effPcs，不应写 idProd1 生产累积");
   if (!p.inf.points.eq(ipBeforeBuy.sub(id1Cost))) fails.push("买 ID1 应扣 IP = " + id1Cost.toString());
 
   // IP > 1e1000 后买 ID 不消耗 IP（等于门槛仍扣）
@@ -264,6 +265,7 @@
     p.inf.buyables[21] = new Decimal(30);
     p.inf.buyables[11] = new Decimal(30);
     p.rep.buyables[11] = new Decimal(30);
+    var lowAmt = sandbox.ADI_idAmt(1);
     if (sandbox.ADI_canBuyId(1)) fails.push("免费但价格高于 IP 时 ID1 不该可买");
     if (sandbox.ADI_buyMaxId(1, false)) fails.push("免费但价格高于 IP 时 ID1 不该买满");
     if (sandbox.ADI_buyMaxIpb(1, false)) fails.push("免费但价格高于 IP 时 IPB1.1 不该买满");
@@ -271,7 +273,7 @@
     if (sandbox.ADI_buyIdOnce(1) || sandbox.ADI_buyIpbOnce(1) || sandbox.ADI_buyRepOnce(11))
       fails.push("免费但价格高于 IP 时单次购买也不该成功");
     if (!p.inf.buyables[21].eq(30) || !p.inf.buyables[11].eq(30) || !p.rep.buyables[11].eq(30) ||
-        !sandbox.ADI_idAmt(1).eq(lowSnap.amt)) fails.push("免费但买不起时等级/数量不该变化");
+        !sandbox.ADI_idAmt(1).eq(lowAmt)) fails.push("免费但买不起时等级/数量不该变化");
     p.inf.points = lowSnap.ip; p.adiIdFree = lowSnap.free;
     p.inf.buyables[21] = lowSnap.id; p.inf.buyables[11] = lowSnap.ipb; p.rep.buyables[11] = lowSnap.rep;
   }
@@ -282,12 +284,12 @@
     p.adiIdFree = true;
     // 逐次购买作为基准：用免费单次买，直到买不起
     p.inf.buyables[21] = new Decimal(0);
-    sandbox.ADI_idSetAmt(1, new Decimal(0));
+  sandbox.ADI_idSetProdAmt(1, new Decimal(0));
     var step = 0;
     while (step < 500 && sandbox.ADI_canBuyId(1) && ipFree.gte(sandbox.ADI_idRawCostAt(1, step))) step++;
     // 二分买满：从 0 开始，应一次跳到「买得起的最高一级」
     p.inf.buyables[21] = new Decimal(0);
-    sandbox.ADI_idSetAmt(1, new Decimal(0));
+  sandbox.ADI_idSetProdAmt(1, new Decimal(0));
     sandbox.ADI_buyMaxId(1);
     if (!p.inf.buyables[21].eq(step)) fails.push("免费买满 ID1 应到 " + step + "，实为 " + p.inf.buyables[21].toString());
     if (!sandbox.ADI_idAmt(1).eq(step)) fails.push("免费买满 ID1 的数量应同步到 " + step + "，实为 " + sandbox.ADI_idAmt(1).toString());
@@ -322,18 +324,18 @@
   p.inf.points = new Decimal(0);
 
   // 链式生产：ID8→…→ID2→ID1→power；不吃 Tickspeed
-  for (let i = 1; i <= 8; i++) { p.inf.buyables[20 + i] = new Decimal(0); p.inf["idAmt" + i] = new Decimal(0); }
+  for (let i = 1; i <= 8; i++) { p.inf.buyables[20 + i] = new Decimal(0); p.inf["idProd" + i] = new Decimal(0); }
   p.inf.power = new Decimal(0);
   p.a.buyables[31] = new Decimal(5);              // Tickspeed 有值，ID 产量仍不吃 Tickspeed
-  p.inf["idAmt2"] = new Decimal(10);
+  p.inf["idProd2"] = new Decimal(10);
   sandbox.ADI_idProduce(2);                       // diff = 2s
   var id2Gain = new Decimal(10).times(2).times(repFactor);   // 产量 = amt × IDMult（含 Rep 因子）
   if (!sandbox.ADI_idAmt(1).sub(id2Gain).abs().lt(1e-6)) {
     fails.push("ID2 产 ID1 应为 " + id2Gain.toString() + "，实为 " + sandbox.ADI_idAmt(1).toString());
   }
   if (!sandbox.ADI_infPower().eq(0)) fails.push("ID1 起始量为 0 时 power 不该增加（同 tick 不连锁）");
-  p.inf["idAmt1"] = new Decimal(4);
-  p.inf["idAmt2"] = new Decimal(0);
+  p.inf["idProd1"] = new Decimal(4);
+  p.inf["idProd2"] = new Decimal(0);
   sandbox.ADI_idProduce(1);
   var expectedPower = new Decimal(4).times(repFactor);
   if (!sandbox.ADI_infPower().sub(expectedPower).abs().lt(1e-6)) {
@@ -359,8 +361,8 @@
   if (!sandbox.ADI_ipbCost(1).sub(ipb1C).abs().div(ipb1C).lt(1e-9)) fails.push("IPB1.1 pcs=1 价格应为 5×32^((1/7)^1.5)");
   var ipb2C = new Decimal(75).times(new Decimal("1e5").pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(2)));
   if (!sandbox.ADI_ipbCost(2).sub(ipb2C).abs().div(ipb2C).lt(1e-9)) fails.push("IPB1.2 pcs=1 价格应为 75×1e5^((1/7)^2)");
-  var ipb3C = new Decimal(16).times(new Decimal(3).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(1.5)));
-  if (!sandbox.ADI_ipbCost(3).sub(ipb3C).abs().div(ipb3C).lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 16×3^((1/7)^1.5)");
+  var ipb3C = new Decimal(16).times(new Decimal(70).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()).pow(1.5)));
+  if (!sandbox.ADI_ipbCost(3).sub(ipb3C).abs().div(ipb3C).lt(1e-9)) fails.push("IPB1.3 pcs=1 价格应为 16×70^((1/7)^1.5)");
 
   // 接入：IPB1.1 抬 DBMult 底数（DB 次数 1 → 3×1.1=3.3）
   p.pu.upgrades = [];
@@ -427,7 +429,7 @@
   if (!sandbox.ADI_iu11Effect().eq(1) || !sandbox.ADI_iu12Effect().eq(1) ||
       !sandbox.ADI_iu13TBExtra().eq(0) || !sandbox.ADI_iu14Effect().eq(1) || !sandbox.ADI_iu21Effect().eq(0) ||
       !sandbox.ADI_iu22Effect().eq(1) || !sandbox.ADI_iu23Effect().eq(1) ||
-      !sandbox.ADI_iu31Effect().eq(0) || !sandbox.ADI_iu32Effect().eq(0) ||
+      !sandbox.ADI_iu31Effect().eq(1) || !sandbox.ADI_iu32Effect().eq(0) ||
       !sandbox.ADI_iu33Effect().eq(0)) {
     fails.push("IU 未购买时应全部为中性值（乘=1、加=0）");
   }
@@ -437,29 +439,47 @@
   p.inf.points = new Decimal("1e4");
   p.points = new Decimal(0);
   p.ch.challenges = { 11: 1 };
-  p.inf.upgrades = [11, 12, 13, 14, 21, 22, 23, 31, 32, 33];
+  p.inf.upgrades = [11, 12, 13, 14, 21, 22, 23, 24, 31, 32, 33];
   var iu11E = new Decimal(50).log10().pow(2);   // 10 分钟 → (log10(10+4×10))^2
-  var iu12E = new Decimal(1).div(new Decimal(1).add(p.inf.points).pow(1));  // 1/(1+IP)^1
+  var iu12E = new Decimal(1).div(new Decimal(p.inf.points).pow(1.5));  // 1/IP^1.5
   var iu21E = new Decimal(3).log10().pow(1.5).times(1.5);   // 1.5×(log10(1+2次))^1.5
   var iu23E = new Decimal("1e4").pow(0.15).times(new Decimal(10100).log10().pow(2));
   if (!sandbox.ADI_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 (log10 50)^2，实为 " + sandbox.ADI_iu11Effect().toString());
-  if (!sandbox.ADI_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/(1+IP)^1，实为 " + sandbox.ADI_iu12Effect().toString());
+  if (!sandbox.ADI_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/IP^1.5，实为 " + sandbox.ADI_iu12Effect().toString());
   if (!sandbox.ADI_iu13TBExtra().eq(1)) fails.push("IU1.3 加成应为 +1");
   if (!sandbox.ADI_iuUpgrades()[14].cost.eq(123)) fails.push("IU1.4 价格应为 123 IP");
+  {
+    var iuU = sandbox.ADI_iuUpgrades(), ngSnapIu = p.ng.points;
+    if (!iuU[24] || !iuU[34]) fails.push("IU2.4 / IU3.4 升级应存在");
+    p.ng.points = new Decimal(1);
+    if (iuU[14].unlocked() || (iuU[24] && iuU[24].unlocked()) || (iuU[34] && iuU[34].unlocked())) fails.push("IU1.4/2.4/3.4 在 NG1 时不该解锁");
+    p.ng.points = new Decimal(2);
+    if (!iuU[14].unlocked() || !iuU[24] || !iuU[24].unlocked() || !iuU[34] || !iuU[34].unlocked()) fails.push("IU1.4/2.4/3.4 应在 NG2 解锁");
+    p.ng.points = ngSnapIu;
+  }
   if (!sandbox.ADI_iu14Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.4 效果应等于 IU1.1 的 (log10 50)^2");
   if (!sandbox.ADI_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 1.5×(log10 3)^1.5，实为 " + sandbox.ADI_iu21Effect().toString());
   if (!sandbox.ADI_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADI_iu22Effect().toString());
   if (!sandbox.ADI_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
+  if (!sandbox.ADI_iuUpgrades()[24].cost.eq(new Decimal("1e78"))) fails.push("IU2.4 价格应为 1e78 IP");
+  if (!sandbox.ADI_iu24Effect().sub(new Decimal(64)).abs().lt(1e-9)) fails.push("IU2.4 在 IP=1e4 时应为 (log10 1e4)^3=64");
   // 回归：IP=0（无限/永恒重置后）时 IU2.3 必须中性 1，否则 0^0.15 会把 8 个 AD 倍率全乘成 0
   var iu23IpSnap = p.inf.points;
   p.inf.points = new Decimal(0);
   if (!sandbox.ADI_iu23Effect().eq(1)) fails.push("IU2.3 在 IP=0 时应为中性 1（实为 " + sandbox.ADI_iu23Effect().toString() + "）");
   p.inf.points = iu23IpSnap;
-  var iu31E = new Decimal(8).times(sandbox.ADI_effPcs("a", 33));   // 8 × 星系有效数量
-  if (!sandbox.ADI_iu31Effect().sub(iu31E).abs().lt(1e-9)) fails.push("IU3.1 效果应为 8×星系有效数量，实为 " + sandbox.ADI_iu31Effect().toString());
+  var iu31E = new Decimal(1).add(new Decimal(0.01).times(sandbox.ADI_effPcs("a", 33)));   // 1 + 0.01 × 星系有效数量
+  if (!sandbox.ADI_iu31Effect().sub(iu31E).abs().lt(1e-9)) fails.push("IU3.1 效果应为 1+0.01×星系有效数量，实为 " + sandbox.ADI_iu31Effect().toString());
   var iu32E = new Decimal(10010).log10().pow(0.25).times(2);   // IP=1e4 → log10(10+1e4)=log10(10010) → 2×^0.25
   if (!sandbox.ADI_iu32Effect().sub(iu32E).abs().lt(1e-9)) fails.push("IU3.2 效果应为 2×(log10(10+IP))^0.25，实为 " + sandbox.ADI_iu32Effect().toString());
   if (!sandbox.ADI_iu33Effect().sub(0.1).abs().lt(1e-9)) fails.push("IU3.3 每秒次数应为 0.1");
+  if (!sandbox.ADI_iuUpgrades()[34].cost.eq(new Decimal("1e170"))) fails.push("IU3.4 价格应为 1e170 IP");
+  {
+    var iu34Snap = p.inf.upgrades;
+    p.inf.upgrades = [34];
+    if (!sandbox.ADI_iu34Effect().eq(0.15)) fails.push("IU3.4 效果应为 CPB4.1 指数系数 +0.15");
+    p.inf.upgrades = iu34Snap;
+  }
 
   // 九处接入：effPcs / ADcost / ADMult / TB 系数 / Tkspd / Tkspd 价格 / DB·TB·G Startcost
   p.a.buyables[11] = new Decimal(5);
@@ -474,7 +494,7 @@
   iuClear();
   var ad1NoIu = sandbox.ADI_A1Dcost();
   if (!ad1WithIu.sub(ad1NoIu.times(iu12E)).abs().lt(ad1NoIu.times(1e-12))) {
-    fails.push("IU1.2 应让 A1D 价格 × 1/(1+IP)^1");
+    fails.push("IU1.2 应让 A1D 价格 × 1/IP^1.5");
   }
   // 只买 IU1.1 / IU2.3：排除 IU2.1 对 effPcs 的改变（上面已单独验证），使 A1Dmult 的比值恰好等于这两个效果
   p.inf.upgrades = [11, 23];
@@ -496,15 +516,20 @@
     fails.push("IU2.2 应让 Tkspd × 2^(完成挑战数)");
   }
   p.inf.upgrades = [31];
-  // IU3.1 加进 Ts 有效数量（+8×星系有效数量），不改价格
+  // IU3.1 乘进 Tickspeed升级效果（×1+0.01×星系有效数量），不进 Ts 有效数量、不改价格
   p.a.buyables[33] = new Decimal(2);
   var tsPcsIu = sandbox.ADI_tsEffPcs();
+  var tsUpgIu = sandbox.ADI_tsUpgEffect();
   var tsCostIu = sandbox.ADI_tsCost();
   iuClear();
   var tsPcsPlain = sandbox.ADI_tsEffPcs();
+  var tsUpgPlain = sandbox.ADI_tsUpgEffect();
   var tsCostPlain = sandbox.ADI_tsCost();
-  if (!tsPcsIu.sub(tsPcsPlain.add(new Decimal(8).times(2))).abs().lt(1e-9)) {
-    fails.push("IU3.1 应让 Ts 有效数量 +8×星系有效数量，实为 " + tsPcsIu.minus(tsPcsPlain).toString());
+  if (!tsPcsIu.sub(tsPcsPlain).abs().lt(1e-9)) {
+    fails.push("IU3.1 不该改变 Ts 有效数量，实为 " + tsPcsIu.minus(tsPcsPlain).toString());
+  }
+  if (!tsUpgIu.sub(tsUpgPlain.times(new Decimal(1).add(new Decimal(0.01).times(2)))).abs().div(tsUpgPlain.max(1)).lt(1e-9)) {
+    fails.push("IU3.1 应让 Tickspeed升级效果 ×(1+0.01×星系有效数量)");
   }
   if (!tsCostIu.eq(tsCostPlain)) {
     fails.push("IU3.1 不该改 Tkspd 价格");

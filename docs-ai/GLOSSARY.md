@@ -78,7 +78,7 @@ DS/DB/TB/G/保底/NG/I 的中文名、简称、清理范围见 `GAME-MECHANICS.m
 | 第零维度 | A0D | `player.a.prod0`（≥1） |
 | 新游戏点 | NG | `player.ng.points`（`type:"static"`） |
 | 无限点数 | IP | `player.inf.points` |
-| 无限维度 ID1–ID8 | ID | 生产 `player.inf.idAmt1…idAmt8`；购买 `player.inf.buyables[21–28]` |
+| 无限维度 ID1–ID8 | ID | 生产累积 `player.inf.idProd1…idProd8`（数量 = effPcs + 生产累积）；购买 `player.inf.buyables[21–28]` |
 | Infinity Power | IPW / power | `player.inf.power` |
 | 无限升级（Buyable/Upgrade） | IPB1.1–1.4 / IU1.1–1.4 / IU2.1–2.3 / IU3.1–3.3 | `player.inf.buyables[11–14]` / `player.inf.upgrades[11–14, 21–23, 31–33]` |
 | 无限次数 | IT | `player.inf.times` |

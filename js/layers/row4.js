@@ -27,7 +27,7 @@ addLayer("e", {
 		return "永恒重置<br>+" + format(ADI_eternityGain()) + " EP"
 	},
 
-	layerShown() { return ADI_ngMilestone2() },
+	layerShown() { return ADI_eternityRowShown() },
 	update(diff) { ADI_tdProduce(diff) },
 
 	milestones: {
@@ -88,7 +88,7 @@ addLayer("e", {
 						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
 						formatWhole(ADI_eternityTimes()) + "</b> 永恒次数<br>" +
 						"时间碎片：<b>" + format(ADI_timeShards()) + "</b>（TD 产出）<br>" +
-						"Tickspeed 效果 pcs + (lg(10+碎片))^0.85 = " + format(ADI_tsShardEffPcs()) + "<br>" +
+						"Tickspeed upg + (lg(10+碎片))^0.85 = " + format(ADI_tsShardEffPcs()) + "<br>" +
 						"EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1；门槛 IP ≥ 1e308" +
 						"</div>"
 				}],
@@ -138,7 +138,7 @@ addLayer("er", {
 	position: 1,
 	type: "none",
 	tooltip: "永恒研究",
-	layerShown() { return ADI_ngMilestone2() },
+	layerShown() { return ADI_eternityRowShown() },
 	startData() {
 		return {
 			unlocked: true,
@@ -193,7 +193,7 @@ addLayer("ec", {
 	position: 2,
 	type: "none",
 	tooltip: "永恒挑战",
-	layerShown() { return ADI_ngMilestone2() },
+	layerShown() { return ADI_eternityRowShown() },
 	startData() { return ADI_ecStartData() },
 	update() {
 		ADI_ecTrackPeak()
@@ -228,7 +228,7 @@ addLayer("dlt", {
 	position: 3,
 	type: "none",
 	tooltip: "时间膨胀",
-	layerShown() { return ADI_ngMilestone2() },
+	layerShown() { return ADI_eternityRowShown() },
 	startData() {
 		return {
 			unlocked: true,

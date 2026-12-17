@@ -41,7 +41,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.1.7",
+	num: "2.2.0",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -74,9 +74,12 @@ function addedPlayerData() {
 		// adiAmFree：a 层「反物质 > 1.79e308 → AD/Ts 免费」，在 inf 无限重置 / NG 重置时清。
 		// adiIdFree：inf 层「IP > 1e1000 → ID 免费」，只在 NG 重置时清。
 		// adiDbKeepG：inf 层里程碑「DB 购买数达到 75 → DB 保留级别提高到 G」，跨 TB/星系/无限重置保留，只在 NG/E 重置时清。
+		// adiInfRowUnlocked / adiERowUnlocked：本次 NG 内「层级行首次达到显示门槛」的锁存标记；只在 NG 重置时清。
 		adiAmFree: false,
 		adiIdFree: false,
 		adiDbKeepG: false,
+		adiInfRowUnlocked: false,
+		adiERowUnlocked: false,
 		// Continuum 开关：玩家自选，跨所有重置保留（QoL 性质，不属于任何里程碑）
 		adiContinuumOn: false,
 	}
@@ -97,6 +100,19 @@ function maxTickLength() {
 
 // 旧存档迁移：机制逐批实装后再按需写（每次改存档结构时记得在这里补迁移）
 function fixOldSave(oldVersion) {
+	// v2.1.8：ID 数量口径统一为「effPcs + 生产累积」，旧存档的 idAmtN 是总数量。
+	// 迁移时扣掉当前的 effPcs，剩下的部分即为生产累积；新字段 idProd1..8 由 startData 提供。
+	if (player && player.inf) {
+		for (let i = 1; i <= 8; i++) {
+			const legacyIdAmt = player.inf["idAmt" + i]
+			if (legacyIdAmt === undefined) continue
+			const eff = (typeof ADI_effPcs === "function")
+				? ADI_effPcs("inf", 20 + i)
+				: new Decimal(0)
+			player.inf["idProd" + i] = new Decimal(legacyIdAmt).sub(eff).max(0)
+			delete player.inf["idAmt" + i]
+		}
+	}
 	// v0.1.33：NG 点从自定义字段 player.ng.ngPoints 迁到 ng 层原生资源 player.ng.points。
 	// 新存档的 startData 已有 points；旧存档只有 ngPoints → 搬过去并删旧字段，避免两处并存。
 	if (player && player.ng) {

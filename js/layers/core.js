@@ -257,6 +257,49 @@ function ADI_bulkBuy(layer, id, curPcs, balance, costAt, spendFn, free, refresh 
 	return true
 }
 
+// ── 链式维度通用结算（AD / ID / TD 共用）──────────────────────────────────
+// 同一个 tick 内只读 tick 开始时的数量：先按各维产量收集全部增量，再统一写回。
+// targetAt(i) 返回目标维度序号；0 = 主产物出口（ID→Infinity Power / TD→时间碎片）；null = 不产出。
+// 这样三条链都禁止同 tick 连锁，避免「TD2 刚产出的 TD1 立刻又产碎片」这类口径分叉。
+function ADI_chainSettle(diff, count, prodAt, targetAt, addProd, addOut) {
+	const step = new Decimal(diff)
+	const gains = []
+	for (let i = count; i >= 1; i--) {
+		const target = targetAt(i)
+		if (target === null || target === undefined) continue
+		let gain = prodAt(i).times(step)
+		if (!(gain instanceof Decimal)) gain = new Decimal(gain)
+		if (!gain.gt(0)) continue
+		gains.push({ target: target, gain: gain })
+	}
+	for (let k = 0; k < gains.length; k++) {
+		const g = gains[k]
+		if (g.target === 0) {
+			if (addOut) addOut(g.gain)
+		} else {
+			addProd(g.target, g.gain)
+		}
+	}
+}
+
+// 链式维度按钮统一工厂：AD / ID / TD 的「数量 / 倍率 / 产量 / 价格」展示与购买入口同源。
+function ADI_dimBuyableDef(o) {
+	return {
+		title: o.title,
+		cost: function () { return o.cost() },
+		canAfford: function () { return o.canAfford() },
+		buy: function () { o.buy() },
+		buyMax: function () { o.buyMax() },
+		display: function () {
+			const cost = o.cost()
+			return "数量 " + format(o.amount()) +
+				"\n倍率 ×" + format(o.mult()) +
+				"\n产量 " + format(o.prod()) + "/s" +
+				"\n价格 " + (cost === null ? "待定" : format(cost) + (o.priceUnit || ""))
+		},
+	}
+}
+
 // 通用二次超增长价格骨架：Startcost × Basecost^costPcs × Basescale^((costPcs ÷ costScaleDiv)^2)
 function ADI_dimStdCost(startCost, baseCost, baseScale, costPcs) {
 	return new Decimal(startCost)

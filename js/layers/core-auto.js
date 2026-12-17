@@ -4,7 +4,7 @@
 
 // QoL 开关单表：key(存 auto.owned/enabled) / name / desc / clickId / done / src
 const ADI_AUTO_EXTRA = {
-	9:  { key: "ts",        name: "自动购买 Tickspeed", desc: "每轮买满 Tickspeed",                             done: () => ADI_chDone(9),  src: () => "c9" },
+	9:  { key: "ts",        name: "自动购买 Tickspeed upg", desc: "每轮买满 Tickspeed upg",                             done: () => ADI_chDone(9),  src: () => "c9" },
 	10: { key: "db",        name: "自动维度提升",       desc: "可买时自动执行 DB",                              done: () => ADI_chDone(10), src: () => "c10" },
 	11: { key: "g",         name: "自动星系",           desc: "可买时自动执行 G",                               done: () => ADI_chDone(11), src: () => "c11" },
 	12: { key: "tb",        name: "自动时间膨胀",       desc: "可买时自动执行 TB（优先于 G）",                  done: () => ADI_chDone(12), src: () => "c12" },

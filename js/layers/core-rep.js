@@ -81,8 +81,8 @@ function ADI_repInterval() {
 function ADI_repPower() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
-	if (ADI_erHas(1, 61)) v = v.times(7.5).pow(2)   // ER6.1（Rep→直接）：复制能力 ×3 后 ^3
 	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×49^(Inf PWR 的指数)
+	if (ADI_erHas(1, 61)) v = v.times(7.5).pow(2)   // ER6.1（Rep→直接）：复制能力 ×7.5 后 ^2
 	if (ADI_ec(10)) v = v.pow(0.5)   // EC10C：复制能力 ^0.5
 	return v
 }

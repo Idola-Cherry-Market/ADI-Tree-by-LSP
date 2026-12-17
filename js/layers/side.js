@@ -93,7 +93,7 @@ ADI_AUTO_CLICKABLES[200] = {
 	canClick() { return ADI_ccDone(1) },
 	display() { return ADI_ccDone(1) ? (ADI_continuumOn() ? "已开启" : "已关闭") : "未解锁" },
 	tooltip() {
-		return "按当前反物质反解 A1D–A8D / Tickspeed 的有效购买数<br>" +
+		return "按当前反物质反解 A1D–A8D / Tickspeed upg<br>" +
 			"开启时效果取 max(已购, continuum)；价格与购买仍按整数 pcs<br>" +
 			"完成 CC1 后解锁；开关永久保留，A0D 不受影响。"
 	},

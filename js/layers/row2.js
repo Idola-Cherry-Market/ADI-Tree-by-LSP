@@ -35,8 +35,8 @@ addLayer("inf", {
 		return "无限重置<br>+" + format(ADI_infGain()) + " IP"
 	},
 
-	// 1 NG 点里程碑后才显示
-	layerShown() { return ADI_ngMilestone1() },
+// 无限层级整行：NG1 且当前 AM 达到 1.79e308 后显示
+	layerShown() { return ADI_infRowShown() },
 
 	// 里程碑：IP 超过门槛后买 ID 不再消耗 IP（数值判定，与 ADI_idFreeBuy 同源；永久不倒退）
 	milestones: {
@@ -54,10 +54,10 @@ addLayer("inf", {
 
 	startData() {
 		// points = IP（无限点数）；NG 会重置整个 inf 层，所以 IP 在 NG 后归 0（层级链 NG > I > AM）
-		// power = Infinity Power（ID 链的产物）；idAmt1..8 = 8 个无限维度的生产数量（amt）
+		// power = Infinity Power（ID 链的产物）；idProd1..8 = 8 个无限维度的生产累积（数量 = effPcs + idProd）
 		// times = 无限次数（每次无限重置 +1；IU3.3 还会每秒自动加；NG 重置会清零）
 		const d = { unlocked: true, points: new Decimal(0), power: new Decimal(0), times: new Decimal(0) }
-		for (let i = 1; i <= 8; i++) d["idAmt" + i] = new Decimal(0)
+		for (let i = 1; i <= 8; i++) d["idProd" + i] = new Decimal(0)
 		return d
 	},
 
@@ -74,7 +74,7 @@ addLayer("inf", {
 		}
 	},
 
-	// 无限升级 IU1.1–1.4 / 2.1–2.3 / 3.1–3.3（10 个，定义在 core-inf.js ADI_IU_DEFS）
+// 无限升级 IU1.1–1.4 / 2.1–2.4 / 3.1–3.4（12 个，定义在 core-inf.js ADI_IU_DEFS）
 	upgrades: ADI_iuUpgrades(),
 
 	// 无限购买：IPB1.1–1.4（花 IP）+ 无限维度 ID1–ID8（花 IP），两者都由 core-inf 按表生成
@@ -106,7 +106,7 @@ addLayer("inf", {
 					]],
 				]],
 				"blank",
-				// 10 个无限升级 IU1.1–1.4 / 2.1–2.3 / 3.1–3.3（原生 upgrades 网格）：放在 IPB / ID 下方
+// 12 个无限升级 IU1.1–1.4 / 2.1–2.4 / 3.1–3.4（原生 upgrades 网格）：放在 IPB / ID 下方
 				"upgrades",
 				"blank",
 				// 里程碑显示顺序：DB 保留 G(12) 在前、ID 免费(11) 在后；id 不变
@@ -135,8 +135,8 @@ addLayer("rep", {
 	// "Rep" 三个字母在 100px 圆里贴着边，略缩字号（纯排版）
 	nodeStyle: { "font-size": "30px" },
 
-	// 1 NG 点里程碑后才显示
-	layerShown() { return ADI_ngMilestone1() },
+// 无限层级整行：NG1 且当前 AM 达到 1.79e308 后显示
+	layerShown() { return ADI_infRowShown() },
 
 	startData() {
 		// points = 复制品数量（初值 1）；timer = 秒累加器
@@ -152,9 +152,10 @@ addLayer("rep", {
 			buy: function () { ADI_buyRep(ADI_REP_INTERVAL_ID) },
 			buyMax: function () { ADI_buyMaxRep(ADI_REP_INTERVAL_ID) },
 			display: function () {
-				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_INTERVAL_ID)) + " 次<br>" +
-					"速度 ×" + format(new Decimal(1.09).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID))) + "<br>" +
-					"当前速度 ×" + format(ADI_repSpeed()) + "<br>当前间隔 " + format(ADI_repInterval()) + " 秒<br>" +
+				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_INTERVAL_ID)) + " 次\n" +
+					"根据有效购买数增加复制速度\n" +
+					"当前：×" + format(new Decimal(1.09).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID))) + "\n" +
+					"当前速度：×" + format(ADI_repSpeed()) + "\n当前间隔：" + format(ADI_repInterval()) + " 秒\n" +
 					"价格 " + format(ADI_repCost(ADI_REP_INTERVAL_ID)) + " IP"
 			},
 		},
@@ -165,8 +166,9 @@ addLayer("rep", {
 			buy: function () { ADI_buyRep(ADI_REP_POWER_ID) },
 			buyMax: function () { ADI_buyMaxRep(ADI_REP_POWER_ID) },
 			display: function () {
-				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_POWER_ID)) + " 次<br>" +
-					"复制能力 ×" + format(ADI_repPower()) + "<br>" +
+				return "已购 " + formatWhole(ADI_pcs("rep", ADI_REP_POWER_ID)) + " 次\n" +
+					"根据有效购买数增加复制能力\n" +
+					"当前：×" + format(ADI_repPower()) + "\n" +
 					"价格 " + format(ADI_repCost(ADI_REP_POWER_ID)) + " IP"
 			},
 		},
@@ -207,8 +209,8 @@ addLayer("ic", {
 	type: "none",
 	tooltip: "无限挑战",
 
-	// 1 NG 点里程碑后才显示
-	layerShown() { return ADI_ngMilestone1() },
+// 无限层级整行：NG1 且当前 AM 达到 1.79e308 后显示
+	layerShown() { return ADI_infRowShown() },
 
 	startData() {
 		return { unlocked: true }

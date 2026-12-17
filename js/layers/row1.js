@@ -8,20 +8,17 @@ const ADI_DIM_BUYABLES = {}
 for (let i = 1; i <= 8; i++) {
 	const dim = i
 	const id = i <= 4 ? 10 + i : 20 + (i - 4)
-	ADI_DIM_BUYABLES[id] = {
+	ADI_DIM_BUYABLES[id] = ADI_dimBuyableDef({
 		title: "第" + dim + "反物质维度",
-		cost: function () { return ADI_dimCost(dim) },
-		canAfford: function () { return ADI_canBuyDim(dim) },
-		buy: function () { ADI_buyDim(dim) },
-		buyMax: function () { ADI_buyMaxDim(dim) },
-		display: function () {
-			const cost = ADI_displayDimCost(dim)
-			return "数量 " + format(ADI_dimAmt(dim)) +
-				"\n倍率 ×" + format(ADI_dimMult(dim)) +
-				"\n产量 " + format(ADI_dimProd(dim)) + "/s" +
-				"\n价格 " + (cost === null ? "待定" : format(cost))
-		},
-	}
+		cost: () => ADI_dimCost(dim),
+		canAfford: () => ADI_canBuyDim(dim),
+		buy: () => ADI_buyDim(dim),
+		buyMax: () => ADI_buyMaxDim(dim),
+		amount: () => ADI_dimAmt(dim),
+		mult: () => ADI_dimMult(dim),
+		prod: () => ADI_dimProd(dim),
+		priceUnit: "",
+	})
 }
 
 // 反物质 / Antimatter / AM
@@ -45,7 +42,7 @@ addLayer("a", {
 	hotkeys: [
 		{
 			key: "m",
-			description: "M：一键买满（所有维度 + Tickspeed）",
+			description: "M：一键买满（所有维度 + Tickspeed upg）",
 			onPress() { ADI_buyMaxAll() },
 		},
 	],
@@ -54,7 +51,7 @@ addLayer("a", {
 	milestones: {
 		11: {
 			requirementDescription: "反物质 > 1.79e308",
-			effectDescription: "购买 A1D–A8D / Tickspeed 不再消耗反物质",
+			effectDescription: "购买 A1D–A8D / Tickspeed upg 不再消耗反物质",
 			done() { return ADI_amFreeBuy() },
 		},
 	},
@@ -86,7 +83,7 @@ addLayer("a", {
 	buyables: Object.assign(ADI_DIM_BUYABLES, {
 		// 计数频率：买等级，效果乘在 8 个维度的产量上
 		31: {
-			title: "Tickspeed 计数频率",
+			title: "Tickspeed upg",
 			// 单独一行放在所有维度上方，所以加宽（引擎会用这里的 style 覆盖按钮宽度）
 			style: { width: "330px" },
 			cost: function () { return ADI_tsCost() },
@@ -95,8 +92,9 @@ addLayer("a", {
 			buyMax: function () { ADI_buyMaxTs() },
 			display: function () {
 				// YG 2026-12-07：等级/购买数行由 temp.js 统一去掉，只留「有效购买数」（直接购买 effPcs，统一追加）
-				return "每个有效购买数 ×" + format(ADI_tsUpgEffect()) +
-					"\n当前计数频率 ×" + format(ADI_tsMult()) +
+				return "根据 Tickspeed upg 增加 Tickspeed 倍率" +
+					"\nTickspeed升级效果：×" + format(ADI_tsUpgEffect()) +
+					"\n当前计数频率：×" + format(ADI_tsMult()) +
 					"\n价格 " + format(ADI_displayTsCost())
 			},
 		},
@@ -111,6 +109,7 @@ addLayer("a", {
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 32)) +
 					"\n有效购买数 " + format(ADI_effPcs("a", 32)) +
+					"\n根据有效购买数增加所有反物质维度倍率" +
 					"\n当前：×" + format(ADI_dbDimMult()) +
 					"\n花费 " + format(ADI_dbCost()) + " A8D"
 			},
@@ -120,7 +119,7 @@ addLayer("a", {
 		34: {
 			title: "TB 计数频率强化",
 			unlocked: function () { return ADI_ngMilestone1() },
-			tooltip: "重置DB及之前内容，获得免费Tickspeed。",
+			tooltip: "重置DB及之前内容，获得免费 Tickspeed upg。",
 			cost: function () { return ADI_tbCost() },
 			canAfford: function () { return ADI_canBuyTB() },
 			buy: function () { ADI_buyTB() },
@@ -128,14 +127,15 @@ addLayer("a", {
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 34)) +
 					"\n有效购买数 " + format(ADI_effPcs("a", 34)) +
-					"\n总效果 +" + format(ADI_tbEffect()) + " Tkspd有效数" +
+					"\n根据有效购买数增加 Tickspeed upg" +
+					"\n当前：+" + format(ADI_tbEffect()) +
 					"\n花费 " + format(ADI_tbCost()) + " A8D"
 			},
 		},
 		// 星系：买一次重置维度 / Tkspd / DS / DB / TB（反物质保留），提升 Tkspd 的底数
 		33: {
 			title: "G 星系",
-			tooltip: "重置本层级所有内容，加强每个Tickspeed升级的效果",
+			tooltip: "重置本层级所有内容，加强 Tickspeed升级效果",
 			cost: function () { return ADI_gCost() },
 			canAfford: function () { return ADI_canBuyG() },
 			buy: function () { ADI_buyG() },
@@ -143,6 +143,9 @@ addLayer("a", {
 			display: function () {
 				return "等级 " + formatWhole(ADI_pcs("a", 33)) +
 					"\n有效购买数 " + format(ADI_effPcs("a", 33)) +
+					"\n根据有效购买数增加 Tickspeed升级效果" +
+					"\n当前：+" + format(ADI_geffect1()) +
+					"，×" + format(ADI_geffect2()) +
 					"\n花费 " + format(ADI_gCost()) + " A8D" 
 			},
 		},
@@ -155,7 +158,7 @@ addLayer("a", {
 		12: {
 			title: "一键买满",
 			display: function () {
-				return "维度 + Tkspd\n买到买不起"
+				return "维度 + Tickspeed upg\n买到买不起"
 			},
 			canClick: function () { return ADI_canBuyMaxAny() },
 			onClick: function () { ADI_buyMaxAll() },

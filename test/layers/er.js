@@ -20,7 +20,7 @@
     if (!sandbox.ADI_tsShardEffPcs().sub(want).abs().lt(1e-9)) fails.push("碎片加成应为 7×(lg(10+TS))^0.85");
     p.a.buyables[31] = new Decimal(0);
     if (!sandbox.ADI_effPcs("a", 31).sub(want).abs().lt(1e-9)) fails.push("Ts 效果 pcs 应加碎片加成");
-    // TD 链式（MultpP^effPcs，YG 2026-12-07）：TD2 买 2 → effPcs2 倍率 4^2=16、产出 2×16=32 → TD1 同 tick 收到 32
+    // TD 链式（MultpP^effPcs，YG 2026-12-07）：TD2 买 2 → effPcs2 倍率 4^2=16、产出 2×16=32 → TD1 收到 32
     for (let i = 1; i <= 8; i++) {
       p.e["tdProd" + i] = new Decimal(0);
       p.e.buyables[sandbox.ADI_tdBuyableId(i)] = new Decimal(0);
@@ -30,18 +30,24 @@
     const beforeChain = sandbox.ADI_timeShards();
     sandbox.ADI_tdProduce(1);
     if (!sandbox.ADI_tdProdAmt(1).sub(wantProd1).abs().lt(1e-9)) fails.push("TD2→TD1 链式 1 秒应产 2×4^2=32，实为 " + sandbox.ADI_tdProdAmt(1).toString());
-    // TD1 主动购买 0 → effPcs=0 → 倍率 3^0=1（链式流入 32 不进指数）→ 碎片 32×1=32
-    const wantShard1 = wantProd1;
+    // AD / ID / TD 统一快照口径：本 tick 新增的 TD1 数量不参与本 tick 碎片生产
+    const wantShard1 = new Decimal(0);
     const gotShard1 = sandbox.ADI_timeShards().sub(beforeChain);
-    if (!gotShard1.sub(wantShard1).abs().div(wantShard1).lt(1e-9)) fails.push("同 tick 内 TD1(effPcs=0) 应产 32 碎片，实为 " + gotShard1.toString());
-    // 重置累积后：TD1 买 1（effPcs1 倍率 3）+ TD2 本 tick 产 32 → TD1 数量 33 ×倍率3 → 碎片 +99
+    if (!gotShard1.sub(wantShard1).abs().lt(1e-9)) fails.push("同 tick 新增的 TD1 不应参与本 tick 碎片生产，实为 " + gotShard1.toString());
+    // 下一 tick：TD1 买 1（effPcs1 倍率 3），tick 开始时数量 1 → 碎片 +3；TD2 本 tick 再产 32 给 TD1
     p.e.tdProd1 = new Decimal(0);
     p.e.buyables[11] = new Decimal(1);
     const afterFirst = sandbox.ADI_timeShards();
     sandbox.ADI_tdProduce(1);
-    const wantShard2 = new Decimal(33).times(3);
+    const wantShard2 = new Decimal(1).times(3);
     const gotShard2 = sandbox.ADI_timeShards().sub(afterFirst);
-    if (!gotShard2.sub(wantShard2).abs().div(wantShard2).lt(1e-9)) fails.push("TD1→碎片 1 秒应产 33×3=99，实为 " + gotShard2.toString());
+    if (!gotShard2.sub(wantShard2).abs().div(wantShard2).lt(1e-9)) fails.push("TD1→碎片 1 秒应产 1×3=3，实为 " + gotShard2.toString());
+    // 再下一 tick：TD1 上一 tick 已累积 32，本 tick 开始数量 33 → 碎片 +99
+    const afterSecond = sandbox.ADI_timeShards();
+    sandbox.ADI_tdProduce(1);
+    const wantShard3 = new Decimal(33).times(3);
+    const gotShard3 = sandbox.ADI_timeShards().sub(afterSecond);
+    if (!gotShard3.sub(wantShard3).abs().div(wantShard3).lt(1e-9)) fails.push("TD1→碎片 1 秒应产 33×3=99，实为 " + gotShard3.toString());
     const tdIds = Object.keys(p.e.buyables).filter(function (k) { return !isNaN(k) && +k < 30 });
     if (tdIds.length !== 8) fails.push("TD 应有 8 个 buyable，实为 " + tdIds.length);
     // EU1.1–2.3 / EPB1.1–1.3 效果与价格
@@ -77,7 +83,7 @@
         (q) => sandbox.ADI_dimCost(8, q), sandbox.ADI_costPcs("a", 24, 1)).times(3);
       const got13 = sandbox.ADI_eu13A8EffPcs();
       if (!got13.sub(want13).abs().div(want13.max(1)).lt(1e-9)) fails.push("EU1.3 应为 3×按 IP 反解的 A8D 购买数");
-      // YG 2026-12-08：EU1.3 按钮 effectDisplay 显示当前 effPcs 加值 "+当前值"
+      // EU1.3 按钮 effectDisplay 显示当前 effPcs 加值 "+当前值"
       const disp13 = layers.e.upgrades[13].effectDisplay();
       if (disp13 !== "+" + format(got13)) fails.push("EU1.3 按钮应显示当前 effPcs 加值 +" + format(got13) + "，实为 " + disp13);
       const effWith = sandbox.ADI_effPcs("a", 24);
@@ -554,7 +560,7 @@
     p.er.points = new Decimal(0);
     const etBefore = sandbox.ADI_eternityTheorems();
     for (let i = 1; i <= 4; i++) {
-      if (!sandbox.ADI_etCanBuy(i) || !sandbox.ADI_etBuy(i)) fails.push("ET←" + sandbox.ADI_etResourceName(i) + " 首价 1 应可买");
+      if (!sandbox.ADI_etCanBuy(i) || !sandbox.ADI_buyEt(i)) fails.push("ET←" + sandbox.ADI_etResourceName(i) + " 首价 1 应可买");
       if (!p.er.buyables[10 + i].eq(1)) fails.push("ET←" + sandbox.ADI_etResourceName(i) + " 购买后 pcs 应为 1");
     }
     if (!sandbox.ADI_eternityTheorems().sub(etBefore.add(4)).abs().lt(1e-9)) fails.push("四次 ET 购买应共 +4 ET（有效数量）");

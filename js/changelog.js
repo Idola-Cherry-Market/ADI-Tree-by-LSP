@@ -1,4 +1,7 @@
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v2.2.0</h3><br>
+	平衡值永恒前期。大范围修改了文本<br>
+	<br>
 	<h3>v2.0.0</h3><br>
 	架构重整版（合并社区 PR #1，玩法 / 数值 / 公式 / 存档结构零改动）：拆出 js/changelog.js、core-er.js、core-dlt.js；通用二分买满（ADI_bulkBuy / ADI_freeMaxPcs）与曲线反解收拢进 core.js；PU/IU/QoL/EC 峰值改表驱动；修 3 处层序倒挂；TD 买满不再重复刷新整层 tmp。版本号从 0.3.94 定为 <b>2.0.0</b>（架构重整后的新起点）。<br>
 	<br>

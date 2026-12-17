@@ -245,10 +245,10 @@
       !sandbox.ADI_cu41AdCostPow().eq(1)) fails.push("CU 未买时应为中性值");
   p.ctn.upgrades = [11, 12, 13, 14, 15, 17, 19];   // CU1.1/1.2/2.1/2.2/3.1/4.1/5.1
   p.ctn.times = new Decimal(3);
-  if (!sandbox.ADI_cu11Mult().sub(new Decimal(1).add(new Decimal(3).times(0.2)).pow(4)).abs().lt(1e-8)) fails.push("CU1.1 应为 (1+0.2×3)^4");
+  if (!sandbox.ADI_cu11Mult().sub(new Decimal(1).add(new Decimal(3).times(0.25)).pow(4)).abs().lt(1e-8)) fails.push("CU1.1 应为 (1+0.25×3)^4");
   if (!sandbox.ADI_cu51A8Exp().eq(0.6)) fails.push("CU5.1 应把 A8D 指数改 0.6（底数与指数都加）");
   if (!sandbox.ADI_cu41AdCostPow().eq(0.98)) fails.push("CU4.1 应把 ADcost 幂改 0.98");
-  if (!sandbox.ADI_cu22TBCoefAdd().eq(3)) fails.push("CU2.2 应给 TB 第二效果系数 +3");
+  if (!sandbox.ADI_cu22TBCoefAdd().eq(2)) fails.push("CU2.2 应给 TB 第二效果系数 +2");
   if (!sandbox.ADI_cu31TsBaseDiv().eq(9)) fails.push("CU3.1 应把 Ts Basecost ÷9");
   p.ctn.upgrades = [];
   p.ctn.times = new Decimal(1);
@@ -283,10 +283,10 @@
     if (!sandbox.ADI_cb11MultpPAdd().sub(cb11Want).abs().div(cb11Want).lt(1e-9)) fails.push("CPB1.1 应为 0.2×effPcs^0.75");
   }
   {
-    const amFactor = new Decimal(p.points).add(20).log10().pow(0.5);
-    const cb21Want = amFactor.times(sandbox.ADI_cLog10(sandbox.ADI_cResBonus(1).add(20))).pow(sandbox.ADI_cbEffPcs(2));
+    const amFactor = sandbox.ADI_cLog10(new Decimal(p.points).add(100)).pow(0.5);
+    const cb21Want = amFactor.times(sandbox.ADI_cLog10(sandbox.ADI_cResBonus(1).add(100))).pow(sandbox.ADI_cbEffPcs(2));
     if (!sandbox.ADI_cb21AdMult().sub(cb21Want).abs().div(cb21Want.max(1)).lt(1e-9))
-      fails.push("CPB2.1 应为 (log10(20+AM)^0.5 × lg(20+Continum))^effPcs");
+      fails.push("CPB2.1 应为 (CLog10(100+AM)^0.5 × CLog10(100+Continum))^effPcs");
   }
   {
     const want31 = new Decimal(0.01).times(sandbox.ADI_cbEffPcs(3)).times(sandbox.ADI_cLog10(sandbox.ADI_cdRes(2)).pow(0.5));
@@ -300,8 +300,8 @@
   {
     let prod = sandbox.ADI_ctnPoints().add(100).log10();
     for (let i = 1; i <= 4; i++) prod = prod.times(sandbox.ADI_cdRes(i).add(100).log10());
-    const want41 = prod.pow(sandbox.ADI_cbEffPcs(4).times(0.4));
-    if (!sandbox.ADI_cb41CdMult().sub(want41).abs().div(want41).lt(1e-9)) fails.push("CPB4.1 应为 [lg(100+CP)×∏lg(100+res)]^(0.4×effPcs)");
+    const want41 = prod.pow(sandbox.ADI_cbEffPcs(4).times(0.25));
+    if (!sandbox.ADI_cb41CdMult().sub(want41).abs().div(want41).lt(1e-9)) fails.push("CPB4.1 应为 [lg(100+CP)×∏lg(100+res)]^(0.25×effPcs)");
   }
   {
     const cb51Want = sandbox.ADI_cdRes(4).pow(sandbox.ADI_cbEffPcs(5).pow(0.5).times(0.2));
@@ -319,14 +319,14 @@
   }
   if (!sandbox.ADI_cu21Mult().gt(0)) fails.push("CU2.1 效果应 >0");
   {
-    const cu32Want = sandbox.ADI_tsEffPcs().pow(new Decimal(0.5).add(sandbox.ADI_gPcs().times(0.02)));
-    if (!sandbox.ADI_cu32IdMult().sub(cu32Want).abs().div(cu32Want).lt(1e-9)) fails.push("CU3.2 应为 TsEffPcs^(0.5+0.02×星系)");
+    const cu32Want = sandbox.ADI_tsEffPcs().pow(new Decimal(0.25).add(sandbox.ADI_gPcs().times(0.01)));
+    if (!sandbox.ADI_cu32IdMult().sub(cu32Want).abs().div(cu32Want).lt(1e-9)) fails.push("CU3.2 应为 TsEffPcs^(0.25+0.01×星系)");
   }
   {
     const cu42Want = sandbox.ADI_cdRes(3).add(100).log10().pow(0.75).times(0.03);
     if (!sandbox.ADI_cu42RepPowerAdd().sub(cu42Want).abs().div(cu42Want).lt(1e-9)) fails.push("CU4.2 应为 0.03×(lg(100+Exponent))^0.75");
   }
-  if (!sandbox.ADI_cu52GBaseAdd().eq(0.005)) fails.push("CU5.2 应给星系底数 +0.005");
+  if (!sandbox.ADI_cu52GBaseAdd().eq(0.002)) fails.push("CU5.2 应给星系底数 +0.002");
   // 还原
   p.ctn.upgrades = []; p.ctn.times = new Decimal(1);
   p.a.buyables[24] = new Decimal(0); p.a.buyables[31] = new Decimal(0);

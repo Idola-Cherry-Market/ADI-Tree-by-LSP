@@ -1,7 +1,7 @@
 /* ui-text.js —— 各层「说明」页公式文字（modFiles 第 2 项，层定义 tabFormat 引用）
- * 函数名 ADI_ui_text_<层id>() → HTML 串；外层包 <div class="side-note">（防 flex 列撑开裁字）。
- * 写法：一条一行 `机制名 = 公式`，只放公式 / 数值 / 条件，不写解释性说明（为什么、会怎样、注意事项）。
- * 口径细则见 docs-ai/GAME-MECHANICS.md §1。下面 9 个说明页统一用 ADI_NOTE_PRE_STYLE。
+ * 统一结构：「维度」「Buyable」「升级」公式；挑战页另附「挑战内容与奖励」，其他页保留非公式说明。
+ * 维度：costPcs / effPcs / Mult / Cost / amt；Buyable：costPcs / effPcs / 效果 / Cost。
+ * 公式中的 C/IC/CC/EC/PU/NG/Nerf/IU/EU/ER/EPB/IPB/RepU/CPB/CU/DltU/dtB 等均为对应升级、挑战、研究或购买项简称。
  */
 const ADI_NOTE_PRE_STYLE = "white-space:pre-wrap;overflow-wrap:break-word;text-align:left;font-family:Consolas,Monaco,monospace;font-size:15px;line-height:1.45;margin:0;padding:0;";
 
@@ -10,287 +10,678 @@ function ADI_noteBox(lines, preStyle) {
 		lines.join("\n") + '</pre></div>'
 }
 
+function ADI_findGroupEnd(s, start) {
+	const open = s[start]
+	const close = open === "(" ? ")" : open === "[" ? "]" : open === "{" ? "}" :
+		open === "（" ? "）" : null
+	if (!close) return -1
+	let depth = 0
+	for (let i = start; i < s.length; i++) {
+		if (s[i] === open) depth++
+		else if (s[i] === close) {
+			depth--
+			if (depth === 0) return i
+		}
+	}
+	return s.length - 1
+}
+
+// 除括号外，每个数学符号前加一个空格；运算符统一 × / ÷。
+function ADI_spaceMath(s) {
+	let out = ""
+	const syms = "+−-×÷^=→<>≤≥"
+	for (let i = 0; i < s.length; i++) {
+		let sym = null
+		if ((s[i] === "+" || s[i] === "-") && s[i + 1] === "=") {
+			sym = s[i] + "="
+			i++
+		} else if (syms.indexOf(s[i]) >= 0) {
+			sym = s[i]
+		}
+		if (sym) {
+			if (out.length && out[out.length - 1] !== " ") out += " "
+			out += sym
+		} else {
+			out += s[i]
+		}
+	}
+	return out
+}
+
+function ADI_compactLine(line) {
+	return ADI_spaceMath(line.replace(/\s+/g, "").replace(/\*/g, "×"))
+}
+
+function ADI_pageBlockLabel(s) {
+	return /^(?:A0D|A1D–A8D|ID1–ID8|CD1–CD4|TD1–TD8|Tickspeed upg|Tkspd|DB|TB|G|IPB1\.1–1\.4|CPB1\.1–5\.1|EPB1\.1–1\.3|dtB1\.1–1\.3|RepU1|RepU2|ET 购买项|Startcost\/Basecost\/Basescale\/MultpP|效果：|Cost)$/.test(s)
+}
+
+function ADI_pageFormulaStart(s) {
+	return /^Tickspeed升级效果为/.test(s) || /^Tickspeed upg\s*的效果为/.test(s) || /^[A-Za-z][A-Za-z0-9_.'()]*\s*(?:=|的效果为)/.test(s)
+}
+
+function ADI_cleanFormulaText(s) {
+	// 只保留简称与数学结构：去掉简称后的效果说明/数值说明。
+	s = s.replace(/\(([^()]*?)→[^()]*\)/g, "$1")
+	s = s.replace(/（([^）]*?)→[^）]*）/g, "×$1")
+	s = s.replace(/（[^）]*）/g, "")
+	const abbr = /(?:C|IC|CC|EC)\d+[BC]|PU\d+\.\d+|IU\d+\.\d+|EU\d+\.\d+|CU\d+\.\d+|DltU\d+\.\d+|ER\d+\.\d+\.\d+|EPB\d+\.\d+|IPB\d+\.\d+|CPB\d+\.\d+|dtB\d+\.\d+|RepU\d+|TD\d+|ID\d+|CD\d+/g
+	let changed = true
+	while (changed) {
+		changed = false
+		abbr.lastIndex = 0
+		let m
+		while ((m = abbr.exec(s))) {
+			const at = abbr.lastIndex
+			if (s[at] !== "(") continue
+			const end = ADI_findGroupEnd(s, at)
+			if (end < 0) continue
+			s = s.slice(0, at) + s.slice(end + 1)
+			changed = true
+			break
+		}
+	}
+	return s
+}
+
+function ADI_cleanEffectText(s) {
+	// 效果段落保留中文括号里的条件/说明，只去掉简称后紧跟的效果数值。
+	s = s.replace(/\(([^()]*?)→[^()]*\)/g, "$1")
+	const abbr = /(?:C|IC|CC|EC)\d+[BC]|PU\d+\.\d+|IU\d+\.\d+|EU\d+\.\d+|CU\d+\.\d+|DltU\d+\.\d+|ER\d+\.\d+\.\d+|EPB\d+\.\d+|IPB\d+\.\d+|CPB\d+\.\d+|dtB\d+\.\d+|RepU\d+|TD\d+|ID\d+|CD\d+/g
+	let changed = true
+	while (changed) {
+		changed = false
+		abbr.lastIndex = 0
+		let m
+		while ((m = abbr.exec(s))) {
+			const at = abbr.lastIndex
+			if (s[at] !== "(") continue
+			const end = ADI_findGroupEnd(s, at)
+			if (end < 0) continue
+			s = s.slice(0, at) + s.slice(end + 1)
+			changed = true
+			break
+		}
+	}
+	return s
+}
+
+function ADI_abbrLayer(t) {
+	// 分行按树上的四行分组：AM/C、Ctn/CC、Inf/Rep/IC、E/ER/EC/Dlt。
+	if (/^IC\d+[BC]$/.test(t)) return "inf_rep_ic"
+	if (/^CC\d+[BC]$/.test(t)) return "ctn_cc"
+	if (/^EC\d+[BC]$/.test(t)) return "e_er_ec_dlt"
+	if (/^C\d+[BC]$/.test(t)) return "am_c"
+	if (/^PU\d+\.\d+$/.test(t)) return "pu"
+	if (/^IU\d+\.\d+$|^IPB\d+\.\d+$|^ID\d+$/.test(t)) return "inf_rep_ic"
+	if (/^EU\d+\.\d+$|^EPB\d+\.\d+$|^TD\d+$/.test(t)) return "e_er_ec_dlt"
+	if (/^CU\d+\.\d+$|^CPB\d+\.\d+$|^CD\d+$/.test(t)) return "ctn_cc"
+	if (/^ER\d+\.\d+\.\d+$/.test(t)) return "e_er_ec_dlt"
+	if (/^DltU\d+\.\d+$|^dtB\d+\.\d+$|^Dlt$/.test(t)) return "e_er_ec_dlt"
+	if (/^RepU\d+$/.test(t)) return "inf_rep_ic"
+	if (/^Nerf\d+\.\d+$/.test(t)) return "ng"
+	if (/^A[0-8]D$|^Tkspd$|^DB$|^TB$|^G$/.test(t)) return "am_c"
+	return null
+}
+
+function ADI_isOpaqueParen(s, i) {
+	if (s[i] !== "(") return false
+	if (i > 0 && s[i - 1] === "^") return true
+	let j = i - 1
+	while (j >= 0 && /[A-Za-z0-9.]/.test(s[j])) j--
+	return /^(?:max|min|lg|log|log10|sqrt|exp|pow|clog10)$/i.test(s.slice(j + 1, i))
+}
+
+// 只按原公式的运算符/括号边界分行，拼回去后与原文逐字一致。
+function ADI_treeSplit(s, depth = 0) {
+	const out = []
+	let buf = ""
+	const flush = function () {
+		if (buf.length) {
+			out.push({ text: buf, depth: depth })
+			buf = ""
+		}
+	}
+	const ops = "+−-×÷^→"
+	let i = 0
+	while (i < s.length) {
+		const ch = s[i]
+		if (ch === "（" || ch === "{") {
+			const end = ADI_findGroupEnd(s, i)
+			buf += s.slice(i, end + 1)
+			i = end + 1
+			continue
+		}
+		if (ch === "(" || ch === "[") {
+			if (ch === "(" && ADI_isOpaqueParen(s, i)) {
+				const end = ADI_findGroupEnd(s, i)
+				buf += s.slice(i, end + 1)
+				i = end + 1
+				continue
+			}
+			const end = ADI_findGroupEnd(s, i)
+			const inner = s.slice(i + 1, end)
+			const innerParts = ADI_treeSplit(inner, depth + 1)
+			if (innerParts.length <= 1) {
+				buf += s.slice(i, end + 1)
+				i = end + 1
+				continue
+			}
+			buf += ch
+			flush()
+			out.push(...innerParts)
+			buf = ch === "(" ? ")" : "]"
+			i = end + 1
+			continue
+		}
+		if (ops.indexOf(ch) >= 0) {
+			if ((ch === "+" || ch === "-") && s[i + 1] === "=") {
+				buf += ch + "="
+				i += 2
+				continue
+			}
+			if (/^[+\-−×÷^→]+$/.test(buf)) {
+				buf += ch
+				i++
+				continue
+			}
+			flush()
+			buf = ch
+			i++
+			continue
+		}
+		buf += ch
+		i++
+	}
+	flush()
+	return out
+}
+
+function ADI_lineLayer(text) {
+	const abbr = /(?:IC|CC|EC|C)\d+[BC]|PU\d+\.\d+|IU\d+\.\d+|EU\d+\.\d+|CU\d+\.\d+|DltU\d+\.\d+|ER\d+\.\d+\.\d+|EPB\d+\.\d+|IPB\d+\.\d+|CPB\d+\.\d+|dtB\d+\.\d+|RepU\d+|Nerf\d+\.\d+|TD\d+|ID\d+|CD\d+|A[0-8]D|Tkspd|DB|TB|G|Dlt/g
+	const layers = new Set()
+	let m
+	while ((m = abbr.exec(text))) {
+		const start = m.index
+		const end = abbr.lastIndex
+		if ((start > 0 && /[A-Za-z0-9_]/.test(text[start - 1])) ||
+			(end < text.length && /[A-Za-z0-9_]/.test(text[end]))) continue
+		const layer = ADI_abbrLayer(m[0])
+		if (layer) layers.add(layer)
+	}
+	if (layers.size === 0) return null
+	if (layers.size === 1) return Array.from(layers)[0]
+	return "__mixed__"
+}
+
+function ADI_mergeSameLayer(lines) {
+	const out = []
+	for (const line of lines) {
+		const layer = ADI_lineLayer(line.text)
+		const last = out[out.length - 1]
+		const mergeBase = layer === null || (last && last.layer === null)
+		const mergeLayer = layer && layer !== "__mixed__" && last && last.layer === layer
+		if (last && (mergeBase || mergeLayer)) {
+			last.text += line.text
+			if (last.layer === null) last.layer = layer
+		} else {
+			out.push({ text: line.text, depth: line.depth, layer: layer })
+		}
+	}
+	return out
+}
+
+function ADI_formatPageLines(lines) {
+	const out = []
+	let attachNextFormula = false
+	let compactA0D = false
+	for (const raw of lines) {
+		if (!raw) { out.push(""); continue }
+		const stripped = raw.replace(/^\s+/, "")
+		const isChallenge = /^(?:内容|奖励)：/.test(stripped)
+		const isFormula = !isChallenge && stripped.indexOf("=") >= 0
+		const isTsEffect = !isChallenge && stripped.indexOf("Tickspeed升级效果为") === 0
+		const isEffect = !isChallenge && (stripped.indexOf("的效果为") >= 0 || isTsEffect)
+		const isLabel = ADI_pageBlockLabel(stripped)
+		const isFormulaStart = !isChallenge && ADI_pageFormulaStart(stripped)
+		const isSection = /^(?:维度|Buyable|升级|挑战内容与奖励)$/.test(stripped)
+		const clean = isEffect ? ADI_cleanEffectText(stripped) : (isFormula ? ADI_cleanFormulaText(stripped) : stripped)
+		const prev = out.length ? out[out.length - 1] : ""
+		if (isLabel) {
+			if (prev !== "" && prev !== "维度") out.push("")
+		} else if (isFormulaStart && !compactA0D && !attachNextFormula && prev !== "") {
+			out.push("")
+		}
+		const effect = isTsEffect
+			? [null, "Tickspeed升级效果", clean.slice("Tickspeed升级效果为".length)]
+			: isEffect && clean.match(/^([A-Za-z][A-Za-z0-9_.']*)\s*的效果为\s*([\s\S]*)$/)
+		if (effect) {
+			const prefix = isTsEffect ? "Tickspeed升级效果为" : effect[1] + "的效果为"
+			const src = effect[2].replace(/\s+/g, "").replace(/\*/g, "×")
+			const parts = ADI_mergeSameLayer(ADI_treeSplit(src))
+			if (parts.map((p) => p.text).join("") === src) {
+				if (!parts.length) out.push(ADI_spaceMath(prefix))
+				else {
+					out.push(ADI_spaceMath(prefix + parts[0].text))
+					for (let i = 1; i < parts.length; i++) {
+						if (parts[i].text) out.push(ADI_spaceMath(parts[i].text))
+					}
+				}
+			} else {
+				out.push(ADI_compactLine(prefix + src))
+			}
+		} else if (isFormula && !/[：；]/.test(clean)) {
+			const src = clean.replace(/\s+/g, "").replace(/\*/g, "×")
+			const parts = ADI_mergeSameLayer(ADI_treeSplit(src))
+			if (parts.map((p) => p.text).join("") === src) {
+				for (const part of parts) {
+					if (part.text) out.push(ADI_spaceMath(part.text))
+				}
+			} else {
+				out.push(ADI_spaceMath(src))
+			}
+		} else if (isChallenge) {
+			out.push(ADI_compactLine(clean))
+		} else {
+			out.push(ADI_spaceMath(clean))
+		}
+		if (isLabel) {
+			attachNextFormula = true
+			compactA0D = stripped === "A0D"
+		} else if (isFormulaStart) {
+			attachNextFormula = false
+		} else {
+			attachNextFormula = false
+			if (isSection) compactA0D = false
+		}
+	}
+	return out
+}
+
+function ADI_formulaPage(title, dims, buys, notes, extra) {
+	const lines = [title]
+	if (notes && notes.length) lines.push("", ...notes)
+	if ((dims && dims.length) || (buys && buys.length)) {
+		lines.push("", "pcs = 购买数；costPcs = 价格购买数；effPcs = 有效购买数；amt = 数量。")
+	}
+	if (dims && dims.length) lines.push("", "维度", ...dims)
+	if (buys && buys.length) lines.push("", "Buyable", ...buys)
+	if (extra && extra.length) lines.push("", ...extra)
+	if (!dims && !buys && !(extra && extra.length)) lines.push("", "本层没有维度 / Buyable 公式。")
+	if ((dims && dims.length) || (buys && buys.length)) lines.push("", "s = 7；ER1.1.1 后 s = 8。")
+	return ADI_noteBox(ADI_formatPageLines(lines), true)
+}
+
+function ADI_challengeLines(layerId) {
+	const def = (typeof layers !== "undefined") ? layers[layerId] : null
+	const list = def && def.challenges
+	if (!list) return []
+	const lines = ["挑战内容与奖励"]
+	const ids = Object.keys(list).filter(function (k) { return /^\d+$/.test(k) })
+		.sort(function (a, b) { return Number(a) - Number(b) })
+	for (const id of ids) {
+		const c = list[id]
+		if (!c) continue
+		let name = String(typeof c.name === "function" ? c.name() : c.name)
+		if (/^c\d+$/i.test(name)) name = "C" + name.slice(1)
+		const pair = ADI_CHALLENGE_TEXT[layerId] && ADI_CHALLENGE_TEXT[layerId][name]
+		const desc = pair ? pair[0] : (typeof c.challengeDescription === "function" ? c.challengeDescription() : c.challengeDescription)
+		const reward = pair ? pair[1] : (typeof c.rewardDescription === "function" ? c.rewardDescription() : c.rewardDescription)
+		lines.push("", name)
+		if (desc !== undefined) lines.push("内容：" + desc)
+		if (reward !== undefined) lines.push("奖励：" + reward)
+	}
+	return lines
+}
+
+// 挑战说明专用公式（挑战卡仍保留概括文案；这里写详细内容/奖励公式，不写目标）。
+const ADI_CHALLENGE_TEXT = {
+	ch: {
+		C1: [
+			"C1C：A1D amt^0.66；A1D effPcs×0.66",
+			"C1B：自动 A1D；AD Startcost÷10^(C 完成数 + CC 完成数)",
+		],
+		C2: [
+			"C2C：ADMult÷7^维度序号",
+			"C2B：自动 A2D；ADMult×(1+0.2×DBpcs)×(1+0.5×TBpcs)×(1+Gpcs)",
+		],
+		C3: [
+			"C3C：ADMult×min(1, 0.001+0.001×距上次购买秒数)",
+			"C3B：自动 A3D；ADMult×(1+0.1×本次无限秒数)",
+		],
+		C4: [
+			"C4C：AD每级倍率^0.25",
+			"C4B：自动 A4D；AD每级倍率 Base=3",
+		],
+		C5: [
+			"C5C：AD costPcs×1.4",
+			"C5B：自动 A5D；AD Basecost×0.8",
+		],
+		C6: [
+			"C6C：A7D、A8D Mult=0；DB/TB/G 改吃 A6D 且 Cost×1.5",
+			"C6B：自动 A6D；DB/TB/G Basecost×0.95",
+		],
+		C7: [
+			"C7C：奇数维 amt^0.75；奇数维 effPcs×0.75",
+			"C7B：自动 A7D；ADMult×(∏_{n=0..8} lg(100+A_nDamt))^0.25",
+		],
+		C8: [
+			"C8C：DB/TB/G 失效；献祭 gain=本次 gain×当前 DSMult^0.9；清 A1D–A8D pcs + prod",
+			"C8B：自动 A8D；DSMult gain×(1+献祭前 A8Damt)^3",
+		],
+		C9: [
+			"C9C：TsEffPcs×0.5（不取整）",
+			"C9B：自动 Ts；Tickspeed 每级倍率 +0.01",
+		],
+		C10: [
+			"C10C：AD Cost÷DBMult",
+			"C10B：自动 DB；DB 保留级别→TB(4)",
+		],
+		C11: [
+			"C11C：G effPcs×0.2（用于 Geffect1/2）",
+			"C11B：自动 G；Geffect1 系数+0.005",
+		],
+		C12: [
+			"C12C：TBeffect1=0；TBeffect2 系数−6",
+			"C12B：自动 TB；TB 保留级别→G(5)",
+		],
+		C13: [
+			"C13C：偶数 ADMult=0；奇数维 A_nD→A_{n−2}D；IU 全失效",
+			"C13B：被动 IP÷s=IPgain×0.01÷lg(1e10+IPgain)；无限次数获取×max(1, 本次最高 DB^0.75)",
+		],
+	},
+	ic: {
+		IC1: [
+			"IC1C：同时启用 C1C/C2C/C3C/C4C/C5C/C9C/C11C/C12C",
+			"IC1B：自动 I1D；IDMult×(lg TsMult)^1.5（对应自动 I n D 开启时）",
+		],
+		IC2: [
+			"IC2C：无法主动献祭；自动献祭间隔=0.2×max(1, DS 次数) 秒；DSMult×A1D^0.1；DB/TB/G effPcs×0.2",
+			"IC2B：自动 I2D + 自动 DS；DSMult×A1D^0.02；DS 不重置任何东西",
+		],
+		IC3: [
+			"IC3C：TsEffPcs^0.75；TsUpgEffect×(1.08^G)",
+			"IC3B：自动 I3D；Geffect2 底数+0.005",
+		],
+		IC4: [
+			"IC4C：ADMult^0.75",
+			"IC4B：自动 I4D；ADMult^1.05（含 A0D）",
+		],
+		IC5: [
+			"IC5C：DB/TB/G costPcs×1.5",
+			"IC5B：自动 I5D；DB/TB/G effPcs×1.05",
+		],
+		IC6: [
+			"IC6C：RepU effPcs=pcs+35；IDMult 的 RepMult 改为÷RepMult；进入时 Rep 数量=1",
+			"IC6B：自动 I6D；RepSpeed×max(1, TsEffPcs^0.25)",
+		],
+		IC7: [
+			"IC7C：PowerExp×0；G effPcs^0.75；DB effPcs×G effPcs",
+			"IC7B：自动 I7D；PowerExp+0.8",
+		],
+		IC8: [
+			"IC8C：PowerExp÷5；ADMult×RepBonus^0.5",
+			"IC8B：自动 I8D；Rep 保留级别→I(6)",
+		],
+	},
+	cc: {
+		CC1: [
+			"CC1C：A1D–A8D effPcs^0.6",
+			"CC1B：解锁 Continuum；AD effPcs+按前一维 amt 反解的价格购买数（costPcs×5）",
+		],
+		CC2: [
+			"CC2C：DBMult 不进入 AD 等常规倍率（=1）；DS gain×DBMult",
+			"CC2B：DB每级倍率 Base+1（3→4）；解锁 QoL「DB 不重置」",
+		],
+		CC3: [
+			"CC3C：TsEffPcs÷5",
+			"CC3B：TBeffect2 指数 0.75→0.80；解锁 QoL「TB 不重置」",
+		],
+		CC4: [
+			"CC4C：G effPcs×lg(10+CP) 后^0.25",
+			"CC4B：解锁 QoL「G 不重置」；Ctn 保留级别→I(6)；CD 产量×TsEffPcs^(1+G effPcs×0.025)",
+		],
+		CC5: [
+			"CC5C：Rep 数量（用于加成）^0.2；IPB1.1–1.4 与 ID1–ID8 effPcs×0.25",
+			"CC5B：自动购买 IPB 与 RepU；ID Basecost^0.9",
+		],
+	},
+	ec: {
+		EC1: [
+			"EC1C：AD每级倍率^0.1；Tickspeed升级效果^0.1",
+			"EC1B：AD每级倍率×lg(挑战内最高 A1D 倍率)^0.5",
+		],
+		EC2: [
+			"EC2C：每 tick 强制献祭；DSMult 相关效果反转（×→÷、+→−、^x→^(1÷x)）",
+			"EC2B：DSMult×(1.25×挑战内最高 A8D 数量)^(1.25×挑战内最高 A8D 数量)",
+		],
+		EC3: [
+			"EC3C：CP、Continum、Square、Exponent、Circle 在加成计算中^0.05；CP=root^(root×0.6)",
+			"EC3B：CDMult×挑战内最高 CP^0.25",
+		],
+		EC4: [
+			"EC4C：DB Basescale×20",
+			"EC4B：DB effPcs+挑战内最高 DB effPcs×1.5",
+		],
+		EC5: [
+			"EC5C：最终 IDMult^0.1；IPB1.1–1.4 effPcs×0.1",
+			"EC5B：ID / IPB effPcs+3×lg(挑战内最高 IP)^0.5",
+		],
+		EC6: [
+			"EC6C：TB Basescale×10",
+			"EC6B：TB effPcs+挑战内最高 TB effPcs×1.5",
+		],
+		EC7: [
+			"EC7C：TDMult^0.05",
+			"EC7B：TDMult×8^(lg(挑战内最高 TsMult)^0.5÷50)",
+		],
+		EC8: [
+			"EC8C：G Basescale×5",
+			"EC8B：G effPcs+挑战内最高 G effPcs×1.5",
+		],
+		EC9: [
+			"EC9C：AD/ID/TD 第6–8维 Mult=0；AD/ID/CD/TD Mult^0.5",
+			"EC9B：AD/ID/CD/TD 每维 effPcs+该维挑战内最高 effPcs×0.1",
+		],
+		EC10: [
+			"EC10C：RepU costPcs×2；RepU Cost^3；RepSpeed、RepPower^0.5",
+			"EC10B：RepU effPcs+该维挑战内最高 effPcs×0.25",
+		],
+		EC11: [
+			"EC11C：AD/ID/CD/TD Mult>1 时 Mult=min(Mult, lg(Mult)^5×Mult^0.2)",
+			"EC11B：每维 Mult×该维挑战内最高 Mult^0.25",
+		],
+	},
+	dlt: {
+		"时间膨胀": [
+			"所有维度倍率、Tkspd、IP/CP/EP gain：10^x→10^(x^0.8)；DP 不累积（每次 E 重置覆盖）",
+			"DP=5^(lg(EPgain)÷20)×3^effPcs(dtB1.1)",
+		],
+	},
+}
+
 function ADI_ui_text_stat() {
-	return ADI_noteBox(
-		[
-			"只有和PU相关的量永远不会重置",
-		], true)
+	return ADI_formulaPage("统计（Stat）", null, null, [
+		"只有和 PU 相关的量永远不会重置。",
+	])
 }
 
 function ADI_ui_text_auto() {
-	return ADI_noteBox(
-		[
-			"QoL（Quality of Life）：",
-			"QoL 解锁后永不重置。",
-			"买满：任意 Buyable 按住 Shift + 点击可一键买满；",
-			"M 键/按钮买满全部维度+Tkspd",
-			"",
-			"扣费只算最贵的一次（最后一级价格），前面各级累计忽略不计",
-			"免费状态不扣费但仍需买得起",
-			"",
-			"执行频率：",
-			"维度 / Tkspd：每帧买满",
-			"重置类 / DS / ID：每 0.05 秒一轮；单轮每种上限 1000 次",
-			"DB / TB / G 顺序：G > TB > DB",
-			"",
-			"Continuum：effPcs = max(已购, 当前反物质反解 pcs)",
-			"价格与购买仍按整数 pcs；A0D 不受影响",
-		], true)
+	return ADI_formulaPage("QoL（Quality of Life）", null, null, [
+		"QoL 解锁后永不重置。",
+		"买满：任意 Buyable 按住 Shift + 点击可一键买满；M 键/按钮买满全部维度 + Tkspd。",
+		"扣费只算最贵的一次（最后一级价格），前面各级累计忽略不计。",
+		"免费状态不扣费但仍需买得起。",
+		"",
+		"执行频率：",
+		"维度 / Tkspd：每帧买满",
+		"重置类 / DS / ID：每 0.05 秒一轮；单轮每种上限 1000 次",
+		"DB / TB / G 顺序：G > TB > DB",
+		"",
+		"Continuum 已并入 AD / Ts 的 effPcs 公式。",
+		"价格与购买仍按整数 pcs；A0D 不受影响。",
+	])
 }
+
 function ADI_ui_text_ng() {
-	return ADI_noteBox(
-		[
-			"新游戏（NG）：",
-			"重置要求：购买当前所有PU",
-			"",
-			"已有新内容：",
-			"计数频率提升（TB）",
-			"无限层级（I）",
-			"复制品（Rep）",
-			"无限挑战（IC）",
-			"",
-			"已有Nerf：",
-			"Nerf1.1：AD Basecost × (5 × 2^维度序号)^(NG点)",
-			"　　　　  Ts Basecost × 3^(NG点)",
-			"Nerf1.2：IP gain = 10^(log10(当前反物质) ÷ (300 + 20 × NG点^2))",
-			"Nerf1.3：星系 costPcs ×1.08",
-			"Nerf2.1：Nerf1.3 失效",
-			"　所有 buyable 的 effpcs ÷ (1 + 0.025 × NG点)",
-			"　所有 buyable 的 costPcs × (1 + 0.025 × NG点)",
-			"Nerf2.2：AD/ID/CD/TD/Tickspeed 的",
-			"　Startcost' = (Startcost × 5)^1.25",
-			"　Basecost' = (Basecost × 49)^1.1",
-			"Nerf2.3：AD / Tickspeed / A0D 最终倍率 ^(1/(1+0.04×NG点))",
-			"Nerf2.4：所有 ID 的 MultpP ÷2.5",
-		], true)
+	return ADI_formulaPage("新游戏（NG）", null, null, [
+		"重置要求：购买当前所有 PU。",
+		"",
+		"已有新内容：",
+		"计数频率提升（TB）",
+		"无限层级（I）",
+		"复制品（Rep）",
+		"无限挑战（IC）",
+		"",
+		"已有 Nerf：Nerf1.1–2.4（效果见各公式中的简称）。",
+	])
 }
+
 function ADI_ui_text_pu() {
-	return ADI_noteBox(
-		[
-			"永久升级（PU）：",
-			"PU0.1 维度自强：效果 = (1 + 0.25 × 自己的effpcs)^2 × (1 + 0.1 × 同种维度effpcs总和)",
-			"　对 A0D–A8D 与 I1D–I8D 分别生效",
-			"PU0.2 历史之力：效果 = (log10(maxPoints))^0.75",
-			"PU1.1 第零维度：解锁 A0D",
-			"　产量 = A0D数量^0.5 × A0D倍率；Tickspeed × A0D数量",
-			"　A0D倍率 = (DBMult × C2B × C3B × C7B × Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.3",
-			"　　^ IC4B（^1.05）",
-			"PU1.2：星系第二效果底数 +0.003×PU数量，价格 1.79e308IP",
-			"PU2.1　星系effpcs + log10(Replicanti)^0.5 / 10，价格 1.79e308 Replicanti",
-			"PU2.2　按AM额外获得 I1D–I3D（原价格^20）",
-			"　　　 / T1D–T3D（原价格^5000）的effpcs的2%，价格 1.79e308 EP",
-		], true)
+	return ADI_formulaPage("永久升级（PU）", null, null, [
+		"买断制，任何重置都不清。",
+	], [
+		"升级",
+		"PU0.1 的效果为 所有维度倍率 ×(1 + 0.25×自己的有效购买数)^2 ×(1 + 0.1×同种维度总有效购买数)",
+		"PU0.2 的效果为 所有反物质维度倍率 ×(log10(历史最高反物质))^0.75",
+		"PU1.1 的效果为 解锁 A0D；A0D 以自身数量^0.5 ×全体倍率^0.3 自产，并乘入 Tickspeed 倍率",
+		"PU1.2 的效果为 星系第二效果底数 +0.003×PU 数量",
+		"PU2.1 的效果为 星系有效购买数 +lg(Replicanti)^0.5 ÷10",
+		"PU2.2 的效果为 按当前 AM 额外获得 I1D–I3D / T1D–T3D 的有效购买数，并额外增加 2%",
+	])
 }
 
 function ADI_ui_text_ctn() {
-	return ADI_noteBox(
-		[
-			"连续（Ctn）：",
-			"CPgain = (A8D effPcs^(0.5+ CU5.1)) ^ (A8D effPcs^(0.5+ CU5.1))",
-			"　× CU1.1 × CU1.2 × EU1.1 × IU1.4",
-			"IU1.4（价格 123 IP）：CD 倍率与 CPgain 也 × IU1.1 效果 = (log10(10 + 4×游玩分钟))^2",
-			"重置条件：A8D effPcs > 1",
-			"",
-			"连续次数：连续重置获得 1×CU2.1",
-			"Ctn 购买项 / 升级：",
-			"    CPB1.1 效果：所有CD MultpP +0.2×effPcs^0.75；",
-			"    价格：240^costPcs × 625^((costPcs/7)^2) CP",
-			"    CPB2.1 效果：ADMult×(log10(20+当前AM)^0.5 × lg(20+Continum))^effPcs；",
-			"    价格：25^costPcs × 8^((costPcs/7)²) Continum",
-			"    CPB3.1 效果：TsMultpP +0.01×effPcs×(log(Square))^0.5；",
-			"    价格：125^costPcs × 1800^((costPcs/7)^2) Square",
-			"    CPB4.1 效果：所有CD倍率=[lg(100+CP)×∏lg(100+resi)]^(0.4×effPcs)；",
-			"    价格：1e6^costPcs × 3000^((costPcs/7)^2) Exponent",
-			"    CPB5.1 效果：IPgain×Circle^(0.2×effPcs^0.5)；",
-			"    价格：450^costPcs × 810^((costPcs/7)²) Circle",
-			"    CU1.1：CP×(1+0.2×次数)^4",
-			"    CU1.2：CP×1.2^(ΣCBuyable effPcs + ΣCD effPcs)",
-			"    CU2.1：次数×A8D effPcs^0.75",
-			"    CU2.2：TB第二效果的系数+3",
-			"    CU3.1：TIckspeed Basecost÷9",
-			"    CU3.2：IDMult×TsEffPcs^(0.5+0.02星系)",
-			"    CU4.1：ADcost^0.98；",
-			"    CU4.2：复制能力+0.03×(lg(100+Exponent))^0.75",
-			"    CU5.1：CP公式A8D指数0.5→0.6；",
-			"    CU5.2：星系效果2底数+0.005",
-			"",
-			"连续维度 CD1–CD4：",
-			"CD1 虚数 i：MultpP 1.25 / Start 1 / Base 25 / Scale 5 → Continum",
-			"CD2 根号 2：MultpP √2 / Start 128 / Base 300 / Scale 9 → Square",
-			"CD3 自然对数 e：MultpP e / Start 5000 / Base 2560 / Scale 36 → Exponent",
-			"CD4 圆周率 π：MultpP π / Start 2e5 / Base 2e5 / Scale 100 → Circle",
-			"CDcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)",
-			"CD效果 = (MultpP + CPB1.1)^effPcs × CPB4.1 × EU1.1 × IU1.4；",
-			"产量 = amt × 效果（amt = effPcs）",
-		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
-		"CD1–CD4 effPcs =（0 + pcs + ER1.3.3 + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"CPB effPcs =（0 + pcs + ER1.3.3） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		], true)
+	return ADI_formulaPage("连续（Ctn）", [
+		"CD1–CD4",
+		"costPcs = (0 + pcs) × Nerf2.1",
+		"effPcs = (0 + pcs + ER1.3.3 + EC9B) ÷ Nerf2.1",
+		"Mult = [ (CD_MultpP + CPB1.1(0.2×effPcs^0.75)) × ER1.1.3(×5) ]^effPcs × CPB4.1 × EU1.1 × IU1.4 × ER1.2.3(lg(1e100+DSMult)^8) × ER1.5.3(TsUpgEffect^(0.21×G_effPcs)) × EC3B × EC11B → EC9C(^0.5) → EC11C → Dlt",
+		"  ER1.2.3 的 DSMult 项在 EC2C 中反转；EC2C：×→÷、^x→^(1÷x)",
+		"  CPB2.1/3.1/4.1/5.1 中的 CP / Continum / Square / Exponent / Circle 在 EC3C 中先 ^0.05",
+		"Cost = Nerf2.2(Start) × Nerf2.2(Base)^costPcs × Scale^((costPcs ÷ s)^2)（花 CP）",
+		"  Startcost/Basecost/Basescale/MultpP",
+		"  CD1: 1/25/5/1.25",
+		"  CD2: 128/300/9/√2",
+		"  CD3: 5000/2560/36/e",
+		"  CD4: 2e5/2e5/100/π",
+		"  Start、Base 吃 Nerf2.2；输出资源分别为 Continum / Square / Exponent / Circle",
+		"amt = effPcs",
+		"  res_i += amt × Mult × dt；CC4B：× TsEffPcs^(1 + G_effPcs×0.025)",
+		"CPgain = (A8D + ER1.6.3) ^ CU5.1 × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3 × EC3C × Dlt",
+		"CtnTimes = 1 × CU2.1",
+	], [
+		"CPB1.1–5.1",
+		"costPcs = (0 + pcs) × Nerf2.1",
+		"effPcs = (0 + pcs + ER1.3.3) ÷ Nerf2.1",
+		"效果：",
+		"  CPB1.1 的效果为 所有 CD 的每级倍率 + 0.2×effPcs^0.75",
+		"  CPB2.1 的效果为 ADMult × (CLog10(100+AM)^0.5 × CLog10(100+Continum))^effPcs",
+		"  CPB3.1 的效果为 Tickspeed 每级倍率 + 0.01×effPcs × CLog10(max(1,Square))^0.5",
+		"  CPB4.1 的效果为 所有 CD 倍率 × (CLog10(100+CP) × ∏CLog10(100+res1..4))^(0.25×effPcs)",
+		"  CPB5.1 的效果为 IPgain × Circle^(0.2×effPcs^0.5)",
+		"  CLog10(x) 定义为 lg(x)；ER2.3.1 时 ×3",
+		"Cost",
+		"  CPB1.1 = 240^costPcs × 625^((costPcs ÷ s)^2) CP",
+		"  CPB2.1 = 25^costPcs × 8^((costPcs ÷ s)^2) Continum",
+		"  CPB3.1 = 125^costPcs × 1800^((costPcs ÷ s)^2) Square",
+		"  CPB4.1 = 1e6^costPcs × 3000^((costPcs ÷ s)^2) Exponent",
+		"  CPB5.1 = 450^costPcs × 810^((costPcs ÷ s)^2) Circle",
+	], [
+		"CPB 的 costPcs / effPcs 吃 Nerf2.1；ER1.3.3 已计入 effPcs；EC3C 作用于 CPB 的资源项。",
+	], [
+		"升级",
+		"CU1.1 的效果为 连续点获取 ×(1 + 0.25×连续次数)^4",
+		"CU1.2 的效果为 连续点获取 ×1.2^(Ctn 层所有 Buyable 有效购买数总和)",
+		"CU2.1 的效果为 连续次数获取 ×A8D 有效数量^0.75",
+		"CU2.2 的效果为 TB 第二效果系数 +2",
+		"CU3.1 的效果为 Tickspeed 基础价格 ÷9",
+		"CU3.2 的效果为 ID 倍率 ×Tickspeed upg^(0.25 + 0.01×星系)",
+		"CU4.1 的效果为 AD 最终价格 ^0.98",
+		"CU4.2 的效果为 复制能力 +0.03×(lg(100 + Exponent))^0.75",
+		"CU5.1 的效果为 CP 公式中 A8D 的指数由 0.5 提高到 0.65",
+		"CU5.2 的效果为 星系第二效果底数 +0.002",
+	])
 }
+
 function ADI_ui_text_cc() {
-	return ADI_noteBox(
-		[
-			"连续挑战（CC）：保留级别 = 无限；进出重置级别 = 星系(5)",
-			"目标均为 A8D 数量",
-			"",
-			"CC1C：A1D–A8D 效果购买数 ^0.6",
-			"CC1B：解锁 AD/Ts 的 Continuum；AD 按前一维度数量获得额外 effPcs（价格公式同 AM，此方式 costPcs×5）",
-			"CC2C：DB 只加成 DS",
-			"CC2B：QoL「DB 不重置」开关；DB 的基础倍率 +1",
-			"CC3C：Tickspeed 效果数量 ÷5",
-			"CC3B：QoL「TB 不重置」开关；TB 第二效果指数 +0.05",
-			"CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25",
-			"CC4B：QoL「G 不重置」开关；Ctn 保留级别提高到无限",
-			"连续维度产量 ×Tickspeed效果数量^(1+星系×0.025)",
-			"CC5C：计算加成时的复制品数量 ^0.2；IPB 与 ID 效果数量 ×0.25",
-			"CC5B：自动购买 IPB 和复制品升级；ID Basecost^0.9",
-		], true)
+	return ADI_formulaPage("连续挑战（CC）", null, null, [
+		"保留级别 = 无限；进出重置级别 = 星系(5)。",
+	], ADI_challengeLines("cc"))
 }
+
 function ADI_ui_text_e() {
-	return ADI_noteBox(
-		[
-			"永恒（Eternity / E）：",
-			"EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1；门槛 IP ≥ 1e308",
-			"重置级别 / 保留级别：永恒；",
-			"永恒次数（初值 0）：每次 E 重置 +1；保留级别为永恒",
-			"时间碎片：Tickspeed 效果 pcs + 7×(lg(10+碎片))^0.85，保留级别为永恒",
-			"时间维度 TD1–TD8：链式生产 TD8→…→TD1→碎片；",
-			"TD Cost = (Start * Nerf2.2)",
-			"    ×(Basecost * Nerf2.2)^pcs",
-			"    ×Scale^((pcs/7)^2) EP",
-			"TD Mult = MultpP^effPcs × EU2.2",
-			"各TD的Startcost/Basecost/Basescale/MultpP",
-			"    T1D 10/5/2/3    T2D 32/16/4/4",
-			"　T3D 500/125/10/5    T4D 1e4/2.7e3/32/6",
-			"　T5D 1e7/1e4/100/7    T6D 1e12/1e10/625/8",
-			"    T7D 1e25/1e15/5000/9    T8D 1e50/1e20/1e5/10",
-			"EU1.1：CD倍率/ID倍率/CP/IP×lg(50+当前EP)^3；",
-			"EU1.2：EPgain×(1+0.5×永恒次数)^3",
-			"EU1.3：A8D effPcs +3×按当前IP反解的原价格购买数；",
-			"EU2.1：永恒次数获取×lg(100+无限次数)",
-			"EU2.2：TD倍率×游玩时间(h)×永恒次数",
-			"EU2.3：Inf Buyable pcs+(lg(100+EP))^0.75",
-			"EPB1.1：EPgain×3^(effPcs^0.9)，cost= 25^costPcs × 13^((costPcs÷7)^1.5)",
-			"EPB1.2：IPB1.3底数+0.05×effPcs^0.5，cost= 50^costPcs × 1e4^((costPcs÷7)^2)",
-			"EPB1.3：Time Shards效果系数×(1+0.05×effPcs)，cost= 10^(2.5×costPcs + 2^(costPcs÷7))",
-		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
-		"TD1–TD8 effPcs =（0 + pcs + PU2.2 + EC9B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"EPB effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		], true)
+	return ADI_formulaPage("永恒（Eternity / E）", [
+		"TD1–TD8",
+		"costPcs = (0 + pcs) × Nerf2.1",
+		"effPcs = (0 + pcs + PU2.2 + EC9B) ÷ Nerf2.1",
+		"Mult = [ (MultpP × ER1.2.5(2×lg(lg(1e100+DSMult))))^effPcs × EU2.2 × EC11B ]^(EC7C→0.05) × EC7B → EC9C(第6–8维=0，其余^0.5) → EC11C → Dlt",
+		"Cost = Nerf2.2(Start) × Nerf2.2(Base)^costPcs × Scale^((costPcs ÷ s)^2)（花 EP）",
+		"  Startcost/Basecost/Basescale/MultpP",
+		"  TD1: 10/5/2/3",
+		"  TD2: 32/16/4/4",
+		"  TD3: 500/125/10/5",
+		"  TD4: 1e4/2.7e3/32/6",
+		"  TD5: 1e7/1e4/100/7",
+		"  TD6: 1e12/1e10/625/8",
+		"  TD7: 1e25/1e15/5000/9",
+		"  TD8: 1e50/1e20/1e5/10",
+		"amt = (effPcs + tdProd) × ER1.3.5(DB_MultpP^(DB_effPcs^0.5))",
+		"  tdProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照）；TD1 的产量进入时间碎片",
+		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 × Dlt",
+		"EternityTimes = 1 × EU2.1",
+	], [
+		"EPB1.1–1.3",
+		"costPcs = (0 + pcs) × Nerf2.1",
+		"effPcs = (0 + pcs) ÷ Nerf2.1",
+		"效果：",
+		"  EPB1.1 的效果为 EPgain × (3 + ER1.1.5)^(effPcs^0.9)",
+		"  EPB1.2 的效果为 IPB1.3 底数 + 0.05×effPcs^0.5",
+		"  EPB1.3 的效果为 Time Shards 效果系数 × (1 + 0.05×effPcs)",
+		"Cost",
+		"  EPB1.1 = 25^costPcs × 13^((costPcs ÷ s)^1.5) EP",
+		"  EPB1.2 = 50^costPcs × 1e4^((costPcs ÷ s)^2) EP",
+		"  EPB1.3 = 10^(2.5×costPcs + 2^(costPcs ÷ s)) EP",
+	], [
+		"EPB1.3 已计入时间碎片系数；时间碎片项见 Tkspd 的 effPcs 条目。",
+	], [
+		"升级",
+		"EU1.1 的效果为 CD 倍率、ID 倍率、CP、IP ×(lg(50 + 当前 EP))^3",
+		"EU1.2 的效果为 EP 获取 ×(1 + 0.5×永恒次数)^3",
+		"EU1.3 的效果为 A8D 有效购买数 +3×(按当前 IP 反解的 A8D 购买数)",
+		"EU2.1 的效果为 永恒次数获取 ×lg(100 + 无限次数)",
+		"EU2.2 的效果为 TD 倍率 ×游玩小时数 ×永恒次数",
+		"EU2.3 的效果为 无限层 Buyable 有效购买数 +(lg(100 + EP))^0.75",
+	])
 }
+
 function ADI_ui_text_er() {
-	return ADI_noteBox(
-		[
-			"永恒研究（ER）：",
-			"研究价格 = 基础价 + EC加价 + ERpcs×(0.25 + 0.01×ERpcs)，",
-			"EC加价：在 EC 中时每个ER价格 + (2 + 0.5×EC序号)",
-			"表1（行增强列，30 节点）：",
-			"ER1.1.1：所有的价格超增长由(costpcs/7)改为(costpcs/8)，标价 1 ET",
-			"ER1.1.2：A8D effPcs ×1.1，标价 2 ET",
-			"ER1.1.3：连续维度 MultpP ×5，标价 5 ET",
-			"ER1.1.4：IPgain 中 NG 点系数 −8，标价 8 ET",
-			"ER1.1.5：EPB1.1 效果底数 +0.6，标价 12 ET",
-			"ER1.2.1：DS gain ×(A8D effPcs)^(2*DB购买数^1.25)，标价 3 ET",
-			"ER1.3.1：DB Basescale*0.8，标价 4 ET",
-			"ER1.4.1：TB Basescale*0.8，标价 5 ET",
-			"ER1.5.1：G 第二效果底数 +0.01，标价 10 ET",
-			"ER1.6.1：复制能力*7.5，最终值 ^2，标价 15 ET",
-			"ER1.2.2：A1D–A7D 倍率 ×DSMult^0.06，标价 6 ET",
-			"ER1.2.3：连续维度 Mult ×(lg(1e100+DSMult))^8，标价 8 ET",
-			"ER1.2.4：ID MultpP*(log(1e100+DSmult))^0.5，标价 14 ET",
-			"ER1.2.5：TD MultpP*(2*log10(log10(1e100+DSMult)))，标价 20 ET",
-			"ER1.3.2：DBMult 以^2的效果对 Tickspeed 生效，标价 7 ET",
-			"ER1.3.3：CD和CPB effpcs +0.12*DB effpcs^0.5，标价 12 ET",
-			"ER1.3.4：IPgain ×18^DB，标价 18 ET",
-			"ER1.3.5：DB有效数量^0.5对应的倍率对TD生效，标价 24 ET",
-			"ER1.4.2：所有 AD effPcs +1×TB有效数量，标价 10 ET",
-			"ER1.4.3：CPgain ×15^TB，标价 15 ET",
-			"ER1.4.4：Inf PWR 指数 +0.1×TB^0.33，标价 27 ET",
-			"ER1.4.5：Time Shards 系数 + TB^0.33，标价 38 ET",
-			"ER1.5.2：Tickspeed effPcs +32*星系有效数量，标价 16 ET",
-			"ER1.5.3：0.21*G 有效数量个 Tickspeed 对 CD 生效，标价 21 ET",
-			"ER1.5.4：复制品升级 effPcs +0.3×星系有效数量，标价 30 ET",
-			"ER1.5.5：EPgain ×1.4^星系有效数量，标价 40 ET",
-			"ER1.6.2：ADcost ÷ Rep^18，标价 18 ET",
-			"ER1.6.3：CPgain公式中的A8D+0.5×(lg复制品)^0.5，标价 25 ET",
-			"ER1.6.4：复制品提供的ID倍率 * 复制品 ^0.012，标价 60 ET",
-			"ER1.6.5：EPgain ×(lg(Rep))^7.8，标价 78 ET",
-			"表2（表1 转置，30 节点）：",
-			"ER2.1.1：无限次数获取*星系数量，标价 2 ET",
-			"ER2.1.2：DSMult ^1.3，标价 3 ET",
-			"ER2.1.3：DBMult ^2.5，标价 5 ET",
-			"ER2.1.4：TB 第一效果系数 +3，标价 10 ET",
-			"ER2.1.5：G Basescale*0.8，标价 12 ET",
-			"ER2.1.6：复制速度 ×2880，标价 14 ET",
-			"ER2.2.1：Tickspeed effPcs ×1.16，标价 4 ET",
-			"ER2.3.1：连续升级所有 log10() ×3，标价 6 ET",
-			"ER2.4.1：IDMultpP ×75，标价 8 ET",
-			"ER2.5.1：EPgain ×(2+ER购买数)^3，标价 9 ET",
-			"ER2.2.2：DSMult ×(A2D–A7D 数量连乘)^0.002，标价 6 ET",
-			"ER2.3.2：DSMult ×(Ctn 五资源连乘)^5，标价 7 ET",
-			"ER2.4.2：Inf PWR的倍率^6.5对DS生效，标价 13 ET",
-			"ER2.5.2：DSMult × T1Damt^(0.18*log(10+Time Shards转换的Tickspeed effpcs))，标价 18 ET",
-			"ER2.2.3：DB MultpP × (Tickspeed 每级效果)^1.2，标价 8 ET",
-			"ER2.3.3：DB 有效购买数+0.25*log(100+CP)，标价 11 ET",
-			"ER2.4.3：DB Startcost −2*lg(10+IP)^0.8，标价 16 ET",
-			"ER2.5.3：DB 有效购买数 +lg(1e16+EP)^0.75，标价 25 ET",
-			"ER2.2.4：TB Startcost − 1.6*Tickspeed effPcs^0.75，标价 16 ET",
-			"ER2.3.4：TB 第二效果系数 +CPB总有效购买数^0.5，标价 18 ET",
-			"ER2.4.4：IU1.3/2.1/3.2 对 TB 再生效一次，标价 20 ET",
-			"ER2.5.4：TB effPcs +lg(1e10+EP)，标价 33 ET",
-			"ER2.2.5：G 第一效果指数 +0.02×lg(lg(1e10+AM))，标价 17 ET",
-			"ER2.3.5：G Startcost −2×所有CD有效购买数总和，标价 22 ET",
-			"ER2.4.5：G 有效数量 +3.5*lg(10+无限次数)，标价 35 ET",
-			"ER2.5.5：G 第二效果底数 +0.005×EPB有效数量总和^0.25，标价 50 ET",
-			"ER2.2.6：复制速度 ×Tickspeed有效数量^2.75，标价 21 ET",
-			"ER2.3.6：RepU价格/(Ctn5种资源乘积)^3，标价 30 ET",
-			"ER2.4.6：复制能力和复制速度 *49^(Inf PWR 指数)，标价 49 ET",
-			"ER2.5.6：RepU 价格 ÷ EP^69，标价 69 ET",
-			"主页 13 组 ER 预设：常规 / EC1–EC11 / Dlt，每组「保存预设」「读取预设」；读取时 ET 不足则按标价从便宜到贵买",
-			"进出 EC / Dlt 自动切预设：进入前存常规、进入后读自己场景；退出前存自己场景、退出后读常规",
-			"主页「重置永恒研究」按钮：清空当前场景 ER 并返还 ET，同时执行一次无收益永恒",
-			"永恒定理（ET）：在主页通过下方 4 种购买项获得",
-			"ET←AM：1e((16000+8000×costPcs/7)×costPcs)；",
-			"ET←IP：1e((60+20×costPcs/7)×costPcs)",
-			"ET←CP：1e((25+8×costPcs/7)×costPcs)；",
-			"ET←EP：3^(2×(costPcs/7)^1.5)",
-		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
-		"ET购买项 effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		], true)
+	return ADI_formulaPage("永恒研究（ER）", null, [
+		"ET 购买项",
+		"costPcs = (0 + pcs) × Nerf2.1",
+		"effPcs = (0 + pcs) ÷ Nerf2.1",
+		"每级效果为增加 1 个 ET；ET 总量为 Σ effPcs(ET购买项) + DltU1.2(→+lg(峰值dt))",
+		"Cost",
+		"  ET←AM = 1e((16000 + 8000×costPcs ÷ s) × costPcs) AM",
+		"  ET←IP = 1e((60 + 20×costPcs ÷ s) × costPcs) IP",
+		"  ET←CP = 1e((25 + 8×costPcs ÷ s) × costPcs) CP",
+		"  ET←EP = 3^(2×(costPcs ÷ s)^1.5) EP",
+	], [
+		"ER1.1.1 使 s 由 7 改为 8；其余 ER 节点作为简称写入各层公式。",
+	])
 }
+
 function ADI_ui_text_ec() {
-	return ADI_noteBox(
-		[
-			"永恒挑战（EC）：",
-			"目标 1.79e308 IP；所有挑战在IP达到1.79e308后开始记录",
-			"进入和退出挑战的重置级别为永恒。",
-			"",
-			"EC1C：ADMultpP ^0.1；Tickspeed 每级倍率^0.1",
-			"EC1B：所有 AD 的 MultpP  ×(lg(挑战内最高 A1D 倍率))^0.5",
-			"EC2C：强制每 tick 献祭 ；所有来源于 DSMult 的效果反转：",
-			"乘→除、加→减、乘方^x→^(1/x)",
-			"EC2B：DSMult×(1.25*A8D)^(1.25*A8D)",
-			"EC3C：连续层 5 种资源（CP + res1–4）计算加成时 ^0.05；连续点 = root^(root×0.6)",
-			"EC3B：连续维度 Mult ×(挑战中最高连续点)^0.25",
-			"EC4C：DB Basescale×20；",
-			"EC4B：DB 有效购买数 +挑战内最高有效购买数×1.5",
-			"EC5C：最终 IDMult^0.1；IPB1.1–1.4 的 effPcs ×0.1",
-			"EC5B：ID 和 IPB effPcs +3×(lg(挑战内最高IP))^0.5",
-			"EC6C：TB Basescale×10；",
-			"EC6B：TB 有效购买数 +挑战内最高有效购买数×1.5",
-			"EC7C：TDMult^0.05",
-			"EC7B：TDMult ×8^((lg(挑战内最高Tickspeed倍率))^0.5/50)",
-			"EC8B：G 有效购买数 +挑战内最高有效购买数×1.5",
-			"EC8C：星系 Basescale ×5（规模与价格提高）",
-			"EC9C：A/I/T 各第6–8维倍率=0，所有维度倍率^0.5",
-			"EC9B：四类维度每维 effPcs + 该维挑战内最高 effPcs×0.1",
-			"EC10C：RepU 价格 pcs×2 且价格^3；复制速度^0.5、复制能力^0.5",
-			"EC10B：RepU  effPcs + 该维挑战内最高 effPcs×0.25",
-			"EC11C：所有维度倍率 = min(原倍率, (lg原倍率)^5 × 原倍率^0.2)",
-			"EC11B：每维倍率 ×(该维挑战内最高倍率)^0.25（削弱后实际值）",
-			"—— 峰值（须在挑战内达到永恒要求 IP≥1e308 后才记录；历史最高，进出/重开不清零）——",
-		].concat(ADI_ecPeakLines()), true)
+	return ADI_formulaPage("永恒挑战（EC）", null, null, [
+		"进入和退出挑战的重置级别为永恒。",
+	], [
+		...ADI_challengeLines("ec"),
+		"",
+		"峰值（只读）：",
+		...ADI_ecPeakLines(),
+	])
 }
+
 function ADI_ecPeakLines() {
 	const pick = function (k, d) {
 		return (typeof player !== "undefined" && player.ec && player.ec[k] !== undefined)
@@ -323,259 +714,192 @@ function ADI_ecPeakLines() {
 }
 
 function ADI_ui_text_dlt() {
-	return ADI_noteBox(
-		[
-			"时间膨胀（Dlt）：",
-			"进入和退出的重置级别为永恒，保留级别为永恒；",
-			"膨胀中：所有维度倍率、Tickspeed、IP/CP/EP gain由 10^x 变 10^(x^0.8)；",
-			"DP = 5^((lg EPgain)/20)；",
-			"dt（dilated time）：Dlt 内每秒生产=DP×2^(dtB1.2)×U1.3；",
-			"dtB1.1：DPgain ×3^effPcs，cost=25^costpcs×3^((costPcs/7)²)",
-			"dtB1.2：dt 生产 ×2^effPcs，cost=10^costpcs×2^((costPcs/7)²)",
-			"dtB1.3：星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85，cost=1024^((costPcs/7)^1.5)",
-			"DltU1.1：ADMult ×dt^600（Dlt 内 dt^4000）",
-			"DltU1.2：ET总数 +lg(峰值dt)",
-			"DltU1.3：dt 生产 ×TD 总有效购买数",
-			"DltU2.1：Dlt 内 AD倍率与 Tickspeed倍率 ^1.1",
-			"DltU2.2：IPgain ×dt^50（Dlt 内 dt^200）",
-			"DltU2.3：DB/TB/G Basescale ×0.9",
-		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
-		"dtB effPcs =（0 + pcs） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		], true)
+	return ADI_formulaPage("时间膨胀（Dlt）", null, [
+		"dtB1.1–1.3",
+		"costPcs = (0 + pcs) × Nerf2.1",
+		"effPcs = (0 + pcs) ÷ Nerf2.1",
+		"效果：",
+		"  dtB1.1 的效果为 DPgain × 3^effPcs",
+		"  DPgain 为 5^(lg(EPgain) ÷ 20)",
+		"  dtB1.2 的效果为 dt 生产速率为 DP × 2^effPcs × DltU1.3(→×TD总effPcs)",
+		"  dtB1.3 的效果为 G effPcs + (1 + 0.05×effPcs) × lg(峰值dt)^0.85",
+		"Cost",
+		"  dtB1.1 = 25^costPcs × 3^((costPcs ÷ s)^2) dt",
+		"  dtB1.2 = 10^costPcs × 2^((costPcs ÷ s)^2) dt",
+		"  dtB1.3 = 1024^((costPcs ÷ s)^1.5) dt",
+	], [
+		"进入/退出 Dlt 的重置级别与保留级别均为永恒。",
+	], [
+		"升级",
+		"DltU1.1 的效果为 AD 倍率 ×dt^600（Dlt 内 ×dt^4000）",
+		"DltU1.2 的效果为 ET 总量 +lg(峰值 dt)",
+		"DltU1.3 的效果为 dt 生产 ×TD 总有效购买数",
+		"DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.1",
+		"DltU2.2 的效果为 IP 获取 ×dt^50（Dlt 内 ×dt^200）",
+		"DltU2.3 的效果为 DB、TB、G 的基础价格增长 ×0.9",
+		"",
+		...ADI_challengeLines("dlt"),
+	])
 }
+
 function ADI_ui_text_a() {
-	return ADI_noteBox(
-		[
-		"反物质（AM）：",
-		"pcs = 购买数；costPcs = 价格购买数；effpcs = 有效购买数；amt = 数量",
-		"按钮「有效购买数」= effPcs ",
+	return ADI_formulaPage("反物质（AM）", [
+		"A0D",
+		"costPcs = —",
+		"effPcs = —",
+		"Mult = [ (DBMult × C2B × C3B × C7B × InfPWR × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.3 ]^IC4B ^Nerf2.3 → Dlt → ^DltU2.1",
+		"Cost = —",
+		"amt = max(1, prod0)；prod0 += amt^0.5 × Mult × dt",
 		"",
-		"当前重置/保留级别：反物质——维度献祭——连续——维度提升——计数频率提升——星系——无限——永恒——NG/PU/Stat/QoL",
-		"触发对应级别重置时，重置保留级别小于重置级别的内容",
+		"A1D–A8D",
+		"costPcs = (0 + pcs) × C5C × Nerf2.1",
+		"effPcs = [(0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B + EU1.3) × C1C × C7C × ER1.1.2 ÷ Nerf2.1]^(CC1C)",
+		"  C1C 仅 A1D；C7C 仅奇数维；ER1.1.2 仅 A8D",
+		"MultpP = [Base（C4B→3）^(C4C→0.25) ^(EC1C→0.1) × EC1B] × IPB1.2",
+		"Mult = [ MultpP^effPcs × DSMult × ER1.2.2 × DBMult × PU0.1 × PU0.2 × InfPWR × IU1.1 × IU2.3 ÷ C2C × C3C × C2B × C3B × C7B × C13C × IC8C × CPB2.1 × EC11B ]^IC4C ^IC4B ^Nerf2.3 → EC9C → EC11C → Dlt → ×DltU1.1 → ^DltU2.1",
+		"  C6C：A7D/A8D Mult = 0；EC9C：A6D–A8D Mult = 0，其余 Mult ^0.5；EC11C：Mult = min(Mult, lg(Mult)^5 × Mult^0.2)；EC2C：DSMult 系列效果反转",
+		"  Start' = Nerf2.2(Start) ÷ C1B；Base' = Nerf2.2(Base × C5B × Nerf1.1)",
+		"Cost = (Start' × Base'^costPcs × Scale^((costPcs ÷ s)^2) × IU1.2 ÷ C10C(→DBMult) ÷ ER1.6.2(→Rep^18)) ^(CU4.1→0.98)",
+		"amt = (effPcs + prod) ^(C1C，A1D→0.66) ^(C7C，奇数维→0.75)",
+		"  prod_n += amt_{n+1} × Mult_{n+1} × Tkspd × dt（同 tick 快照）",
+		"  C13C：偶数维不产出，奇数维改为 n→n−2；A1D 的产量直接进入 AM",
+		"  Startcost/Basecost/Basescale/MultpP",
+		"  A1D: 10/1e2/3/2.125",
+		"  A2D: 100/1e3/4/2.25",
+		"  A3D: 1e4/1e4/6/2.375",
+		"  A4D: 1e7/1e6/9/2.5",
+		"  A5D: 1e11/1e9/13/2.625",
+		"  A6D: 1e15/1e12/18/2.75",
+		"  A7D: 1e20/1e15/24/2.875",
+		"  A8D: 1e25/1e20/31/3",
+		"DSMult = [ lg(A1Damt ÷ 7)^2 × IC2C × IC2B × CC2C × ER1.2.1 × C8B × ER2.2.2 × ER2.3.2 × ER2.4.2 × ER2.5.2 ]^(ER2.1.2→1.3) × EC2B × EC2C",
+	], [
+		"Tickspeed upg",
+		"costPcs = (0 + pcs) × Nerf2.1",
+		"effPcs = (0 + pcs + max(Continuum) + 时间碎片 + ER1.5.2) × ER2.2.1 ÷ Nerf2.1",
+		"  时间碎片项 = [7 + ER1.4.5(TB_effPcs^0.33)] × lg(10+TS)^0.85 × EPB1.3；TS = 0 时为 0",
+		"TsMult 的效果为 [ TsUpgEffect^TsEffPcs × IU2.2 × A0Damt × ER1.3.2 ]^Nerf2.3 → Dlt → ^DltU2.1",
+		"  TsEffPcs 的效果为 [ (effPcs + TBeffect1 + TBeffect2) × C9C(0.5) ÷ CC3C(5) ]^(IC3C→0.75)",
+		"  Tickspeed升级效果为 [ (1.13 + C9B(0.01) + CPB3.1 + Geffect1) × Geffect2 × IC3C(1.08^G) × IU3.1 ]^(EC1C→0.1)",
+		"Cost = Nerf2.2(1) × [Nerf2.2(20 × Nerf1.1 ÷ CU3.1)]^costPcs × 3^((costPcs ÷ s)^2)",
 		"",
-		"AD effpcs =（0 + ADpcs + IU2.1 + ER1.4.2 + CC1B）",
-		"　× C1C × C7C × ER1.1.2",
-		"　× CC1C ÷ Nerf2.1",
-		"AD costPcs =（0 + ADpcs）",
-		"　× C5C × Nerf2.1",
-		"AD amt =（0 + AD effpcs + 上一维度生产amt）",
-		"　^ C1C ^ C7C",
+		"DB",
+		"costPcs = (0 + pcs) × IC5C × Nerf2.1",
+		"effPcs = (0 + pcs + IU3.2 + ER2.5.3 + ER2.3.3 + EC4B) × IC2C × IC7C × IC5B ÷ Nerf2.1",
+		"DBMult 的效果为 ([ (3 + CC2B) × IPB1.1 × ER2.2.3(TsUpgEffect^1.2) ]^effPcs) ^(ER2.1.3→2.5)",
+		"  CC2C 时 DBMult 为 1（只加 DS）；C8C 时 DB 失效",
+		"Cost = max(0, [2 − ER2.4.3(2×lg(10+IP)^0.8) + (1.25 × C6B(0.95))×costPcs + (1.5 × EC4C(20) × DltU2.3(0.9) × ER1.3.1(0.8) × costPcs ÷ s)^2] × C6C(1.5))",
 		"",
-		"AD MultpP Base：2.125 / 2.25 / 2.375 / 2.5 / 2.625 / 2.75 / 2.875 / 3",
-		"ADMultpP =（(Base + C4B）",
-		"　× IPB1.2）",
-		"　^ C4C",
-		"AD Mult = （1",
-		"　× MultpP ^ effpcs",
-		"　× DBMult × ER1.2.2 × DSMult（仅 A8D）",
-		"　× PU0.1 × PU0.2 × Inf PWR　× IU1.1　× IU2.3",
-		"　× C2C × C2B × C3C × C3B",
-		"　× C6C × C7B × C13C",
-		"　× IC8C × CPB2.1）",
-		"　^ IC4C ^ IC4B",
+		"TB",
+		"costPcs = (0 + pcs) × IC5C × Nerf2.1",
+		"effPcs = (0 + pcs + IU3.2 + ER2.4.4 + ER2.5.4 + EC6B) × IC2C × IC5B ÷ Nerf2.1",
+		"TB 的效果为 TBeffect1 + TBeffect2",
+		"  TBeffect1 的效果为 C12C 时 0；否则 [4 + ER2.1.4(3) + IU1.3(1) + ER2.4.4(IU1.3 再 +1)] × effPcs",
+		"  TBeffect2 的效果为 [10 + CU2.2(2) + ER2.3.4(√CPB总effPcs) − C12C(6)] × effPcs^(0.75 + CC3B(0.05))",
+		"Cost = max(0, [3 − ER2.2.4(1.6×TsEffPcs^0.75) + (2 × C6B(0.95))×costPcs + (3 × EC6C(10) × DltU2.3(0.9) × ER1.4.1(0.8) × costPcs ÷ s)^2] × C6C(1.5))",
 		"",
-		"各 AD Startcost / Basecost / Basescale：",
-		"A1D 10 / 1e2 / 3　　A2D 100 / 1e3 / 4",
-		"A3D 1e4 / 1e4 / 6　　A4D 1e7 / 1e6 / 9",
-		"A5D 1e11 / 1e9 / 13　A6D 1e15 / 1e12 / 18",
-		"A7D 1e20 / 1e15 / 24　A8D 1e25 / 1e20 / 31",
-		"AD Costformula = Startcost",
-		"　× (Basecost * C5B × Nerf1.1 × Nerf2.2) ^ costPcs",
-		"　× Basescale ^ ((costPcs / 7)^2)",
-		"AD Cost = (1",
-		"　× Costformula × C1B",
-		"　× IU1.2 × C10C",
-		"　÷ ER1.6.2)　^ CU4.1(^0.98)",
-		"Continuum：effPcs = max(已购, 当前AM反解pcs)；价格/购买仍整数",
-		"",
-		"DSMult = (1",
-		"　× (log10(A1Damt) ÷ 7)^2",
-		"　× IC2C × IC2B × CC2C",
-		"　× ER1.2.1 × C8B",
-		"    × ER2.2.2 × ER2.3.2 × ER2.4.2 × ER2.5.2",
-		"　× C8C)",
-		"    ^ ER2.1.2 ",
-		"DBBase = (3 + CC2B)",
-		"    × IPB1.1",
-		"DB effpcs =（0 + pcs + IU3.2 + ER2.3.3 + ER2.5.3）",
-		"　× IC2C × IC7C × IC5B",
-		"　÷ Nerf2.1",
-		"DB costPcs =（0 + pcs )× IC5C × Nerf2.1",
-		"DBMult = ((Base× ER2.2.3) ^ effpcs) ",
-		"　^ ER2.1.3",
-		"",
-		"TB effpcs =（0 + pcs + IU3.2 + ER2.4.4 + ER2.5.4)",
-		"　× IC2C × IC5B * C9C",
-		"　÷ Nerf2.1",
-		"TB costPcs =（0 + pcs）× IC5C × Nerf2.1",
-		"TBeffect1 =（4 + IU1.3 + ER2.1.4）× effpcs × C12C",
-		"TBeffect2 =（10 + C12C + CU2.2 + ER2.3.4）× effpcs ^0.75",
-		"",
-		"G effpcs =(0 + pcs + IU3.2 + ER2.4.5 +PU1.1）",
-		"　× IC2C × IC5B × CC4C × C11C",
-		"　÷ Nerf2.1 ) ^CC4C",
-		"G costPcs =（0 + pcs）× IC5C × Nerf1.3 × Nerf2.1",
-		"Geffect1 =（0.02 + C11B )× (1 + effpcs)^(1.25 + ER2.2.5)",
-		"Geffect2 =（1.01 + IC3B + CU5.2 + ER1.5.1 + ER2.5.5 + PU1.2）^ effpcs",
-		"",
-		"DB/TB/G Costformula =（Startcost  −ER2.4.3 −ER2.2.4 −ER2.3.5",
-		"    + Basecost × costPcs",
-		"    + (Basescale × costPcs/7)^2）",
-		"　× C6B × C6C",
-		"Startcost：DB −ER2.4.3／TB −ER2.2.4／G −ER2.3.5",
-		"Basescale ×0.8：DB ER1.3.1／TB ER1.4.1／G ER2.1.5",
-		"Startcost / Basecost / Basescale：DB 2 / 1.25 / 1.5　TB 3 / 2 / 3　G 4 / 4.5 / 6",
-		"",
-		"Tkspd_upg_effect =（1.13 + C9B + CPB3.1 + Geffect1）× Geffect2",
-		"　× IC3C",
-		"Ts effpcs =（（（0 + Tspcs）÷ Nerf2.1 + TBeffect1 + TBeffect2 + IU3.1 + 时间碎片 + ER2.5.2(32×G)）",
-		"　× C9C × ER2.2.1(×1.16) ÷ CC3C(÷5)）",
-		"　^ IC3C",
-		"TsMult = Tkspd_upg_effect ^ Ts effpcs",
-		"　× IU2.2 × A0Damt × ER1.3.2(DBMult^2)",
-		"TsCost = 1 × (20 × Nerf1.1 ÷ CU3.1)^costPcs × 3^((costPcs / 7)^2)",
-		"",
-		"A0D倍率 = (DBMult × C2B × C3B × C7B × Inf Power × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.3",
-		"　^ IC4B",
-		"保底：没有 A1D 且买不起 A1D 时，补到 1 个 A1D 的价格",
-		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
-		"A1D–A8D effPcs =（0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B + EU1.3） × C1C × C7C × ER1.1.2 ÷ Nerf2.1 ^(CC1C)；costPcs =（0 + pcs） × C5C × Nerf2.1",
-		"Tkspd effPcs =（0 + pcs + max(Continuum) + 时间碎片 + ER1.5.2） × ER2.2.1 ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"DS effPcs =（0 + pcs + IU3.2 + ER2.5.3 + ER2.3.3 + EC4B） × IC2C × IC7C × IC5B ÷ Nerf2.1；costPcs =（0 + pcs） × IC5C × Nerf2.1",
-		"G effPcs =（0 + pcs + IU3.2 + PU2.1 + ER2.4.5 + EC8B + dtB1.3） × IC2C × CC4C × IC5B ÷ Nerf2.1 ^(IC7C)^(CC4C)；costPcs =（0 + pcs） × IC5C × Nerf1.3 × Nerf2.1",
-		"TB effPcs =（0 + pcs + IU3.2 + ER2.4.4 + ER2.5.4 + EC6B） × IC2C × IC5B ÷ Nerf2.1；costPcs =（0 + pcs） × IC5C × Nerf2.1",
-		], true)
+		"G",
+		"costPcs = (0 + pcs) × IC5C × Nerf1.3 × Nerf2.1",
+		"effPcs = [(0 + pcs + IU3.2 + PU2.1 + ER2.4.5 + EC8B + dtB1.3) × IC2C × CC4C(×lg(10+CP)) × IC5B ÷ Nerf2.1] ^(IC7C→0.75) ^(CC4C→0.25)",
+		"Tickspeed upg 的效果为 Geffect1 与 Geffect2 共同作用于底数",
+		"  G' 为 effPcs × C11C",
+		"  Geffect1 的效果为 (0.02 + C11B(0.005)) × (1 + G')^(1.25 + ER2.2.5(0.02×lg(lg(1e10+AM))))",
+		"  Geffect2 的效果为 (1.01 + IC3B(0.005) + CU5.2(0.002) + ER1.5.1(0.01) + PU1.2(0.003×PU数) + ER2.5.5(0.005×EPB总effPcs^0.25))^G'",
+		"Cost = max(0, [4 − ER2.3.5(2×ΣCD_effPcs) + (4.5 × C6B(0.95))×costPcs + (6 × EC8C(5) × DltU2.3(0.9) × ER2.1.5(0.8) × costPcs ÷ s)^2] × C6C(1.5))",
+	], [
+		"AD 层：A0D 由 PU1.1 解锁；C8C 时 DB/TB/G 失效；C6C 时 DB/TB/G 改吃 A6D 且价格 ×1.5。",
+		"Nerf1.3 仅 NG1 生效，NG2 起由 Nerf2.1 取代；C13C 时 IU 全失效。",
+		"Continuum 仅作用于 A1D–A8D 与 Ts；价格/购买仍按整数 pcs。",
+	])
 }
 
 function ADI_ui_text_ch() {
-	return ADI_noteBox(
-		[
-			"普通挑战（C） ：",
-			"挑战进入和退出的重置级别为无限。",
-			"CnC = 进行中限制；CnB = 完成奖励",
-			"",
-			"C1C：A1D amt ^0.66、effpcs ×0.66",
-			"C1B：自动 A1D；AD Startcost ÷ 10^完成数",
-			"C2C：AD Mult ÷ 7^序号",
-			"C2B：自动 A2D；AD Mult × (1+DB×0.2)×(1+TB×0.5)×(1+G)",
-			"C3C：买入后 c3Penalty = min(1, 0.001+0.001×距上次买入秒数)",
-			"C3B：自动 A3D；AD Mult × (1+0.1×本次无限秒数)",
-			"C4C：MultpP ^0.25",
-			"C4B：自动 A4D；初始的AD MultpP变为3",
-			"C5C：AD costPcs ×1.4",
-			"C5B：自动 A5D；AD Basecost ×0.8",
-			"C6C：A7D/A8D Mult → 0；DB/TB/G 改吃 A6D 且价格 ×1.5",
-			"C6B：自动 A6D；DB/TB/G Basecost ×0.95",
-			"C7C：奇数维 amt ^0.75、effpcs ×0.75",
-			"C7B：自动 A7D；AD Mult × (Π(n=0..8) log10(100+AnD数量))^0.25",
-			"C8C：DB/TB/G 失效；献祭 = 本次倍率 × 当前倍率^0.9；清 A1D–A8D pcs + 生产累积",
-			"C8B：自动 A8D；献祭倍率 × (1+献祭前 A8D amt)^3",
-			"C9C：Ts effpcs ×0.5（不取整）",
-			"C9B：自动 Ts；Ts MultpP +0.01",
-			"C10C：DB 效果失效；AD Cost ÷ DBMult",
-			"C10B：自动 DB；DB 保留级别提高到 TB(4)",
-			"C11C：星系 effpcs ×0.2（进 Geffect）",
-			"C11B：自动 G；Geffect1 系数 +0.005",
-			"C12C：TBeffect1 → 0、TBeffect2 系数 −6",
-			"C12B：自动 TB；TB 保留级别提高到 G(5)",
-			"C13C：偶数 AD Mult → 0；奇数维链式 A[n]D → A[n−2]D；IU 全失效",
-			"C13B：被动 IP 获取，产量为可获得IP的0.01/(lg(1e10+可获IP))倍",
-			"　　　　无限次数获取 × max(1, 本次最高DB^0.75)",
-		], true)
+	return ADI_formulaPage("普通挑战（C）", null, null, [
+		"挑战进入和退出的重置级别为无限。",
+		"CnC = 进行中限制；CnB = 完成奖励。",
+	], ADI_challengeLines("ch"))
 }
+
 function ADI_ui_text_inf() {
-	return ADI_noteBox(
-		[
-			"无限（I）：",
-			"当前反物质 ≥ 1.79e308可重置",
-			"重置 AM 层、ID 数量、Infinity Power、复制品",
-			"ID 数量 / Infinity Power 保留级别=星系",
-			"",
-			"IP gain = 10^(log10(重置前反物质) ÷ (300 + Nerf1.2))",
-			"　× IPB1.3 × IPB1.4 × CPB5.1 × EU1.1",
-			"",
-			"IPB1.1 效果 = 1 + 0.1×effPcs；价格 = 5^costPcs × 32^((costPcs/7)^1.5)",
-			"IPB1.2 效果 = 1 + 0.06×effPcs；价格 = 75^costPcs × 1e5^((costPcs/7)^2)",
-			"IPB1.3 效果 = 2^effPcs；价格 = 16^costPcs × 3^((costPcs/7)^1.5)",
-			"IPB1.4效果 = lg(100+Inf Power)^(0.5×effPcs)",
-			"　　　价格 = 1e110×(1e8)^costPcs×8000^((costPcs/7)^1.5)",
-			"",
-			"无限升级 IU（买断制）：",
-			"IU1.1：AD倍率 ×(log10(10+4×游玩分钟))^2；价格 100 IP",
-			"IU1.2：AD价格 ÷(1+IP)^1；价格 325 IP",
-			"IU1.3：TB第一效果系数 4→5；价格 114514 IP",
-			"IU1.4：IU1.1 效果也乘进 CD 倍率与 CPgain；价格 123 IP",
-			"IU2.1：AD effPcs +1.5×(log10(1+无限次数))^1.5；价格 1919810 IP",
-			"IU2.2：Tickspeed ×2^(已完成挑战数)；价格 2880 IP",
-			"IU2.3：AD倍率 ×IP^0.15×(log10(100+IP))^2；价格 7.7e7 IP",
-			"IU3.1：Tickspeed effPcs +8×星系 effPcs；价格 1e270 IP",
-			"IU3.2：DB/TB/G effPcs +2×(log10(10+IP))^0.25；价格 1e230 IP",
-			"IU3.3：每秒自动获得本次可获无限次数的 10%；价格 1e10 IP",
-			"",
-			"无限维度 ID1–ID8：",
-			"各 ID Startcost / Basecost / Basescale：",
-			"ID1 2e8 / 1e3 / 4　　ID2 1e12 / 2e4 / 6",
-			"ID3 1e18 / 1e6 / 10　ID4 1e30 / 1e8 / 20",
-			"ID5 1e48 / 3e12 / 50　ID6 1e90 / 1e16 / 160",
-			"ID7 1e120 / 1e24 / 700　ID8 1e180 / 1e30 / 3600",
-			"各 ID 原本 MultpP（Nerf2.4 前）：15 / 20 / 25 / 30 / 35 / 40 / 45 / 50（NG2 后 ÷2.5）",
-			"IDcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)",
-			"IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
-			"产量 = amt × IDmult；ID8 → … → ID1 → Infinity Power",
-			"Inf PWR效果= max(1, Power)^3.2",
-			"Power 指数 =（3.2 + IC7B）× IC7C × IC8C",
-			"",
-			"无限次数获取 = 1 ×C13B",
-		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
-		"IPB1.1–1.4 effPcs =（0 + pcs + EU2.3 + EC5B） × CC5C × EC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		"ID1–ID8 effPcs =（0 + pcs + PU2.2 + EC5B + EC9B） × CC5C ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1",
-		], true)
+	return ADI_formulaPage("无限（I）", [
+		"ID1–ID8",
+		"costPcs = (0 + pcs) × Nerf2.1",
+		"effPcs = (0 + pcs + PU2.2 + EC5B + EC9B) × CC5C ÷ Nerf2.1",
+		"MultpP = [ ID_MultpP × ER1.2.4(lg(1e100+DSMult)^0.5) × ER2.4.1(75) ] ÷ Nerf2.4(2.5)",
+		"Mult = [ MultpP^effPcs × RepMult（IC6C→÷RepMult） × ER1.6.4(RepBonus^0.012) × PU0.1(ID) × CU3.2 × EU1.1 × IC1B((lg TsMult)^1.5) × EC11B ]^(EC5C→0.1) → EC9C(第6–8维=0，其余^0.5) → EC11C → Dlt",
+		"  IC1B 只在对应的自动 I n D 开启时生效",
+		"Cost = Nerf2.2(Start) × Base^costPcs × CC5B^costPcs × Nerf2.2^costPcs × Scale^((costPcs ÷ s)^2)",
+		"  Startcost/Basecost/Basescale/MultpP",
+		"  ID1: 2e8/1e3/4/15",
+		"  ID2: 1e12/2e4/6/20",
+		"  ID3: 1e18/1e6/10/25",
+		"  ID4: 1e30/1e8/20/30",
+		"  ID5: 1e48/3e12/50/35",
+		"  ID6: 1e90/1e16/160/40",
+		"  ID7: 1e120/1e24/700/45",
+		"  ID8: 1e180/1e30/3600/50",
+		"amt = effPcs + idProd",
+		"  idProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照，不吃 Tkspd）；ID1 的产量进入 Infinity Power",
+		"IPgain = 10^(lg(AM) ÷ (300 + Nerf1.2)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER1.1.4 × ER1.3.4 × Dlt × DltU2.2",
+		"InfTimesGain = C13B × ER2.1.1",
+		"InfTimes/s += IU3.3 × InfTimesGain",
+		"PowerExp = (3.2 + IC7B + ER1.4.4) × IC7C × IC8C",
+	], [
+		"IPB1.1–1.4",
+		"costPcs = (0 + pcs) × Nerf2.1",
+		"effPcs = (0 + pcs + EU2.3 + EC5B) × CC5C × EC5C ÷ Nerf2.1",
+		"效果：",
+		"  IPB1.1 的效果为 1 + 0.1×effPcs（作用于 DB 底数）",
+		"  IPB1.2 的效果为 1 + 0.06×effPcs（作用于 AD每级倍率）",
+		"  IPB1.3 的效果为 (2 + EPB1.2(0.05×effPcs^0.5))^effPcs（作用于 IP gain）",
+		"  IPB1.4 的效果为 lg(100+InfPWR)^(0.5×effPcs)（NG2 解锁；作用于 IP gain）",
+		"Cost",
+		"  IPB1.1 = 5^costPcs × 32^((costPcs ÷ s)^1.5) IP",
+		"  IPB1.2 = 75^costPcs × 1e5^((costPcs ÷ s)^2) IP",
+		"  IPB1.3 = 16^costPcs × 70^((costPcs ÷ s)^1.5) IP",
+		"  IPB1.4 = 1e110 × (1e8)^costPcs × 8000^((costPcs ÷ s)^1.5) IP",
+	], [
+		"IP 超过 1e1000 后，ID / IPB / RepU 只免扣费，不免价格门槛。",
+	], [
+		"升级",
+		"IU1.1 的效果为 所有反物质维度倍率 ×(log10(10 + 4×游玩分钟数))^2",
+		"IU1.2 的效果为 AD 价格 ÷ IP^1.5",
+		"IU1.3 的效果为 TB 第一效果系数 +1",
+		"IU1.4 的效果为 IU1.1 的加成同时作用于 CD 倍率与 CP 获取",
+		"IU2.1 的效果为 所有 AD 的 effPcs +1.5×(log10(1 + 无限次数))^1.5",
+		"IU2.2 的效果为 Tickspeed ×2^(已完成挑战数)",
+		"IU2.3 的效果为 所有 AD 倍率 ×IP^0.15×(log10(100 + IP))^2",
+		"IU2.4 的效果为 CD 倍率 ×(log(IP))^3",
+		"IU3.1 的效果为 Tickspeed升级效果 ×(1 + 0.01×星系有效数量)",
+		"IU3.2 的效果为 DB、TB、G 的有效购买数 +2×(log10(10 + IP))^0.25",
+		"IU3.3 的效果为 每秒自动获得本次无限可获得无限次数的 10%",
+		"IU3.4 的效果为 CPB4.1 指数系数 +0.15",
+		"IU1.4、IU2.4、IU3.4 在 NG2 解锁。",
+	])
 }
 
 function ADI_ui_text_rep() {
-	return ADI_noteBox(
-		[
-			"复制品（Rep）：",
-			"复制品数量初始为1；保留级别=星系；IC8B 后升到无限(I6)",
-			"复制品升级保留级别=无限",
-			"基础间隔 = 1.2 × (1 + 0.001×lg(Rep)) × 2.5^((lg(Rep)÷5000)^1.5)",
-			"复制速度 = (1.09^effpcs × IC6B × ER2.1.6 × ER2.2.6 × ER2.4.6 ) ^ EC10C",
-			"复制能力 = (1 + effpcs×0.04) × ER2.4.6 ^ EC10C",
-			"每 interval 秒：Rep = Rep × 复制能力",
-			"Rep倍率 = (lg(10+Rep))^3",
-			"",
-			"复制品升级：",
-			"RepU1 间隔：cost = 10^(60 + 12×pcs + 3*(pcs÷7)^2)",
-			"RepU2 能力：cost = 10^(60 + 6×pcs + 0.2×(pcs÷7)^1.5)",
-			"IC6C： effpcs = 现等级+35；进入时复制品数量回到 1",
-		"每个 Buyable 的购买数口径（按类别，类内差异项一并列出）：",
-		"RepU effPcs =（0 + pcs + IC6C + ER1.5.4 + EC10B） ÷ Nerf2.1；costPcs =（0 + pcs） × Nerf2.1 × EC10C",
-		], true)
+	return ADI_formulaPage("复制品（Rep）", null, [
+		"RepU1",
+		"costPcs = (0 + pcs) × Nerf2.1 × EC10C(×2)",
+		"effPcs = (0 + pcs + IC6C(+35) + ER1.5.4 + EC10B) ÷ Nerf2.1",
+		"RepSpeed 的效果为 [1.09^effPcs × (IC6B→TsEffPcs^0.25) × (ER2.1.6→2880) × (ER2.2.6→TsEffPcs^2.75) × (ER2.4.6→49^PowerExp)]^(EC10C→0.5)",
+		"Cost = [10^(60 + 12×costPcs + 3×(costPcs ÷ s)^2) ÷ ER2.5.6(EP^69) ÷ ER2.3.6(Ctn5资源乘积^3)]^(EC10C→3)",
+		"",
+		"RepU2",
+		"costPcs = (0 + pcs) × Nerf2.1 × EC10C(×2)",
+		"effPcs = (0 + pcs + IC6C(+35) + ER1.5.4 + EC10B) ÷ Nerf2.1",
+		"RepPower 的效果为 ([1 + 0.04×effPcs + CU4.2(0.03×CLog10(100+Exponent)^0.75)] × (ER1.6.1→7.5) × ER2.4.6(49^PowerExp))^(ER1.6.1→2) ^(EC10C→0.5)",
+		"  CLog10(x) 定义为 lg(x)；ER2.3.1 时 ×3",
+		"Cost = [10^(60 + 6×costPcs + 0.2×(costPcs ÷ s)^1.5) ÷ ER2.5.6(EP^69) ÷ ER2.3.6(Ctn5资源乘积^3)]^(EC10C→3)",
+	], [
+		"IC6C 时 Rep 倍率改为除数，进入时 Rep 数量重置为 1。",
+	])
 }
+
 function ADI_ui_text_ic() {
-	return ADI_noteBox(
-		[
-			"无限挑战（IC）：",
-			"每个 IC 完成 = 2 个额外普通挑战完成数；每个 CC 完成 = 1 个普通挑战完成数",
-			"ICnC = 进行中限制；ICnB = 完成奖励（自动 I n D + 倍率）",
-			"",
-			"IC1C：同时进行 C1/C2/C3/C4/C5/C9/C11/C12",
-			"IC1B：自动 I1D；IDmult × (log10 TsMult)^1.5",
-			"IC2C：无法主动，只能自动献祭（间隔 0.2×DS次数 秒）",
-			"\t    DS倍率 ×A1D^0.1、DB/TB/G effpcs ×0.2",
-			"IC2B：自动 I2D 和 DS；DS倍率 ×A1D^0.02；DS 不重置任何东西",
-			"IC3C：Ts effpcs ^0.75、TsUpgEffect ×1.08^G",
-			"IC3B：自动 I3D；Geffect2 底数 +0.005",
-			"IC4C：ADMult ^0.75",
-			"IC4B：自动 I4D；ADMult ^1.05",
-			"IC5C：DB/TB/G costPcs ×1.5",
-			"IC5B：自动 I5D；DB/TB/G effpcs ×1.05",
-			"IC6C：Rep 升级 effpcs = 现等级+35、Rep 倍率改除数、进入时 Rep 数量重置",
-			"IC6B：自动 I6D；复制速度 ×max(1,Ts有效数^0.25)",
-			"IC7C：Power 指数 ×0、星系 effpcs^0.75",
-			"            DB effpcs ×星系effpcs",
-			"IC7B：自动 I7D；Power 指数 +0.8",
-			"IC8C：Power 指数 ÷5、ADMult × Rep^0.5",
-			"IC8B：自动 I8D；复制品的保留级别提升到无限",
-		], true)
+	return ADI_formulaPage("无限挑战（IC）", null, null, [
+		"ICnC = 进行中限制；ICnB = 完成奖励。",
+		"每个 IC 完成 = 2 个额外普通挑战完成数；每个 CC 完成 = 1 个普通挑战完成数。",
+	], ADI_challengeLines("ic"))
 }

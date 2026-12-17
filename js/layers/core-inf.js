@@ -1,4 +1,4 @@
-/* core-inf.js —— 无限层：IP / ID1–ID8 / IPB1.1–1.4 / IU1.1–3.3
+/* core-inf.js —— 无限层：IP / ID1–ID8 / IPB1.1–1.4 / IU1.1–3.4
  */
 
 // 无限 I：重置 AM 层全部内容（维度/Tkspd/DS/DB/星系/反物质），不动挑战层。
@@ -25,6 +25,12 @@ function ADI_canInf() {
 	return new Decimal(player.points).gte(ADI_INF_THRESHOLD)
 }
 
+// 无限层级整行显示条件：NG1 且当前反物质达到无限门槛；本次 NG 内达成后锁存
+function ADI_infRowShown() {
+	if (player && player.adiInfRowUnlocked === true) return true
+	return ADI_ngMilestone1() && !!player && !!player.points && new Decimal(player.points).gte(ADI_INF_THRESHOLD)
+}
+
 // I 级重置内容（无限重置 / C、IC 挑战进出共用；不含 IP 入账与无限次数收益）。
 // keepMilestones 只给挑战进出用：里程碑锁存标记已在 player.adiAmFree，保留 a.milestones 避免下 tick 重复弹窗。
 function ADI_iResetContent(keepMilestones) {
@@ -41,11 +47,11 @@ function ADI_iResetContent(keepMilestones) {
 	if (typeof ADI_resetCtnContent === "function") ADI_resetCtnContent(ADI_RESET_LEVELS.i)   // 重置级别 I=6
 
 	// ID 等级保留（layerDataReset("a") 不动 inf 层）；
-	// 数量/Infinity Power 保留级别 G(5)：无限重置(I=6)清（回价格次数 / 清零），星系重置(G=5)不清。
+	// 数量累积/Infinity Power 保留级别 G(5)：无限重置(I=6)清（生产累积清零→数量回到 effPcs），星系重置(G=5)不清。
 	// 用级别框架判定，避免把「清」写死；YG 2026-12-07。
 	if (ADI_isResetBy("infPower", ADI_RESET_LEVELS.i)) player.inf.power = new Decimal(0)
 	const clearIdAmt = ADI_isResetBy("idAmt", ADI_RESET_LEVELS.i)
-	for (let i = 1; i <= 8; i++) ADI_idSetAmt(i, clearIdAmt ? ADI_pcs("inf", 20 + i) : ADI_idAmt(i))
+	if (clearIdAmt) for (let i = 1; i <= 8; i++) ADI_idSetProdAmt(i, new Decimal(0))
 
 	// 复制品数量/计时保留级别 G(5)，IC8B 后 I(6)：按 ADI_keepLevel("rep") 判定是否清。
 	// 升级等级(repBuyables=I)始终保留——无限重置同级不清，只有 E/NG 清。
@@ -73,7 +79,8 @@ function ADI_doInfReset() {
 	return true
 }
 
-// 无限维度 ID1–ID8：花 IP 买，价格/效果同 AD 口径（表在下方），数量另存 player.inf.idAmt1..8。
+// 无限维度 ID1–ID8：花 IP 买，价格/效果同 AD 口径（表在下方）。
+// 数量口径与 AD / TD 统一：数量 = effPcs + 生产累积（player.inf.idProd1..8）。
 // 链式 ID8→…→ID1→Infinity Power；产量 = amt × IDMult（不吃 Tickspeed）。
 const ADI_ID_DIMS = [
 	{ n: 1, id: 21, MultpP: new Decimal(15), Startcost: new Decimal("2e8"),   Basecost: new Decimal("1e3"),   Basescale: new Decimal(4) },
@@ -137,6 +144,7 @@ function ADI_idMult(i) {
 	v = v.times(ADI_cu32IdMult())
 	v = v.times(ADI_euEffect(11))
 	if (ADI_autoOwned(101) && ADI_autoActive(100 + i)) v = v.times(ADI_tsMult().log10().pow(1.5))   // IC1B：×(lg TsMult)^1.5
+	v = v.times(ADI_ec11MultReward("inf", 20 + i))   // EC11B：在整体指数之前生效
 	if (ADI_ec(5)) v = v.pow(0.1)
 	return ADI_ec11DimOut("inf", 20 + i, v)
 }
@@ -150,16 +158,25 @@ function ADI_idRawCostAt(i, q) {
 	return ADI_dimStdCost(ADI_nerf22Start(dim.Startcost), ADI_nerf22Base(ADI_cc5IdBase(dim.Basecost)), dim.Basescale, costPcs)
 }
 
-// 无限维度数量（amt）：生产累积，存 player.inf.idAmt1..8（扁平字段）
-function ADI_idAmt(i) {
+// 无限维度生产累积（与 player.a.prodN / player.e.tdProdN 同口径），存 player.inf.idProd1..8。
+function ADI_idProdAmt(i) {
 	if (i < 1 || i > 8) return new Decimal(0)
-	const v = player.inf && player.inf["idAmt" + i]
+	const v = player.inf && player.inf["idProd" + i]
 	return v === undefined ? new Decimal(0) : new Decimal(v)
 }
+function ADI_idSetProdAmt(i, v) {
+	if (!player.inf || i < 1 || i > 8) return
+	player.inf["idProd" + i] = new Decimal(v)
+}
+function ADI_idAddProdAmt(i, x) {
+	if (!player.inf || i < 1 || i > 8) return
+	player.inf["idProd" + i] = ADI_idProdAmt(i).add(x)
+}
 
-function ADI_idSetAmt(i, v) {
-	if (!player.inf) return
-	player.inf["idAmt" + i] = v
+// 无限维度数量（amt）= 有效购买数 + 生产累积，与 AD / TD 完全同口径。
+function ADI_idAmt(i) {
+	if (i < 1 || i > 8) return new Decimal(0)
+	return ADI_effPcs("inf", 20 + i).add(ADI_idProdAmt(i))
 }
 
 // 单维产量（每秒）= 数量(amt) × IDMult
@@ -191,20 +208,16 @@ function ADI_powerMult() {
 }
 
 // 链式生产：ID8→ID7→…→ID1→Infinity Power。
-// 同一 tick 内先算完所有增量再统一累加，避免「同 tick 连锁加速」（与 AM 维度链同口径）。
+// 与 AM / TD 共用 ADI_chainSettle：同一 tick 先收集全部增量再统一写回，禁止同 tick 连锁。
 function ADI_idProduce(diff) {
-	const step = new Decimal(diff)
-	const gains = {}
-	for (let i = 8; i >= 1; i--) {
-		const gain = ADI_idProd(i).times(step)
-		if (!gain.gt(0)) continue
-		const target = i === 1 ? "power" : i - 1
-		gains[target] = (gains[target] || new Decimal(0)).add(gain)
-	}
-	for (let i = 1; i <= 8; i++) {
-		if (gains[i] && gains[i].gt(0)) ADI_idSetAmt(i, ADI_idAmt(i).add(gains[i]))
-	}
-	if (gains.power && gains.power.gt(0)) player.inf.power = ADI_infPower().add(gains.power)
+	ADI_chainSettle(
+		diff,
+		8,
+		(i) => ADI_idProd(i),
+		(i) => i === 1 ? 0 : i - 1,
+		ADI_idAddProdAmt,
+		(gain) => { player.inf.power = ADI_infPower().add(gain) }
+	)
 }
 
 // IP 超过无限里程碑门槛后，买 ID 不再消耗 IP（严格大于，等于门槛仍照常扣费）。
@@ -230,11 +243,10 @@ function ADI_buyIdOnce(i) {
 	const id = 20 + i
 	if (!free) player.inf.points = player.inf.points.sub(cost)
 	setBuyableAmount("inf", id, ADI_pcs("inf", id).add(1))
-	ADI_idSetAmt(i, ADI_idAmt(i).add(1))
 	return true
 }
 
-// 买一个 ID：花 IP → 价格次数 +1（只改 buyable）→ 数量 +1（amt）
+// 买一个 ID：花 IP → 购买次数 +1；数量由 effPcs 自动增加，不再单独写数量字段。
 function ADI_buyId(i) {
 	if (!ADI_buyIdOnce(i)) return false
 	updateBuyableTemp("inf")
@@ -242,16 +254,14 @@ function ADI_buyId(i) {
 }
 
 // 买满单维 ID：refresh=false 供自动化批量调用（以前是 while(ADI_buyId) 每买一次刷一次全层 tmp）
-// IP 免费时二分跳级一次写入（不扣 IP，但仍要买得起）；同时同步 idAmt（买一次 +1）。
+// IP 免费时二分跳级一次写入（不扣 IP，但仍要买得起）；数量随 effPcs 自动同步。
 function ADI_buyMaxId(i, refresh = true) {
 	if (!ADI_canBuyId(i)) return false
 	const id = 20 + i
-	const before = ADI_pcs("inf", id).toNumber()
 	return ADI_bulkBuy(
-		"inf", id, before, ADI_infPoints(), (n) => ADI_idRawCostAt(i, n),
+		"inf", id, ADI_pcs("inf", id), ADI_infPoints(), (n) => ADI_idRawCostAt(i, n),
 		(spent) => { player.inf.points = ADI_infPoints().sub(spent) },
-		ADI_idFreeBuy(), refresh,
-		() => ADI_idSetAmt(i, ADI_idAmt(i).add(ADI_pcs("inf", id).toNumber() - before))
+		ADI_idFreeBuy(), refresh
 	)
 }
 
@@ -261,19 +271,17 @@ function ADI_idBuyables() {
 	const out = {}
 	for (let i = 1; i <= 8; i++) {
 		const id = 20 + i
-		out[id] = {
+		out[id] = ADI_dimBuyableDef({
 			title: "无限维度 " + i,
-			cost: function () { return ADI_idCost(i) },
-			canAfford: function () { return ADI_canBuyId(i) },
-			buy: function () { ADI_buyId(i) },
-			buyMax: function () { ADI_buyMaxId(i) },
-			display: function () {
-				return "数量 " + format(ADI_idAmt(i)) +
-					"\n倍率 ×" + format(ADI_idMult(i)) +
-					"\n产量 " + format(ADI_idProd(i)) + "/s" +
-					"\n价格 " + format(ADI_idCost(i)) + " IP"
-			},
-		}
+			cost: () => ADI_idCost(i),
+			canAfford: () => ADI_canBuyId(i),
+			buy: () => ADI_buyId(i),
+			buyMax: () => ADI_buyMaxId(i),
+			amount: () => ADI_idAmt(i),
+			mult: () => ADI_idMult(i),
+			prod: () => ADI_idProd(i),
+			priceUnit: " IP",
+		})
 	}
 	return out
 }
@@ -295,7 +303,8 @@ const ADI_IPB_DEFS = [
 			return new Decimal(5).pow(pcs).times(new Decimal(32).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
-			return "DB Base ×" + format(ADI_ipbEffect(1))
+			return "根据有效购买数增加 DB 倍率底数" +
+				"\n当前：×" + format(ADI_ipbEffect(1))
 		},
 	},
 	{
@@ -311,7 +320,8 @@ const ADI_IPB_DEFS = [
 			return new Decimal(75).pow(pcs).times(new Decimal("1e5").pow(pcs.div(ADI_costScaleDiv()).pow(2)))
 		},
 		display: function () {
-			return "AD MultpP ×" + format(ADI_ipbEffect(2))
+			return "根据有效购买数增加所有 AD 倍率底数" +
+				"\n当前：×" + format(ADI_ipbEffect(2))
 		},
 	},
 	{
@@ -321,13 +331,14 @@ const ADI_IPB_DEFS = [
 			const pcs = ADI_effPcs("inf", 13)
 			return new Decimal(1).times(new Decimal(2).add(ADI_ebEffect(32)).pow(pcs))
 		},
-		// 价格 = 16^costPcs × 3^((costPcs/7)^1.5)
+		// 价格 = 16^costPcs × 70^((costPcs/s)^1.5)
 		cost: function (rawPcs) {
 			const pcs = ADI_costPcs("inf", 13, rawPcs)
-			return new Decimal(16).pow(pcs).times(new Decimal(3).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
+			return new Decimal(16).pow(pcs).times(new Decimal(70).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
-			return "IP gain ×" + format(ADI_ipbEffect(3))
+			return "根据有效购买数和 EPB1.2 增加 IP 获取" +
+				"\n当前：×" + format(ADI_ipbEffect(3))
 		},
 	},
 	{
@@ -348,7 +359,8 @@ const ADI_IPB_DEFS = [
 				.times(new Decimal(8000).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)))
 		},
 		display: function () {
-			return "IP gain ×" + format(ADI_ipbEffect(4))
+			return "根据有效购买数和 Infinity Power 增加 IP 获取" +
+				"\n当前：×" + format(ADI_ipbEffect(4))
 		},
 	},
 ]
@@ -409,7 +421,7 @@ function ADI_buyMaxIpb(n, refresh = true) {
 		ADI_idFreeBuy(), refresh
 	)
 }
-// IU1.1–3.3：原生 upgrades（player.inf.upgrades）；未购买返回中性值（乘 1 / 加 0）。
+// IU1.1–3.4：原生 upgrades（player.inf.upgrades）；未购买返回中性值（乘 1 / 加 0）。
 
 const ADI_IU11_PRICE = new Decimal(100)
 const ADI_IU12_PRICE = new Decimal(325)
@@ -418,9 +430,11 @@ const ADI_IU14_PRICE = new Decimal(123)
 const ADI_IU21_PRICE = new Decimal(1919810)
 const ADI_IU22_PRICE = new Decimal(2880)
 const ADI_IU23_PRICE = new Decimal(7.7e7)
+const ADI_IU24_PRICE = new Decimal("1e78")
 const ADI_IU31_PRICE = new Decimal("1e270")
 const ADI_IU32_PRICE = new Decimal("1e230")
 const ADI_IU33_PRICE = new Decimal("1e10")
+const ADI_IU34_PRICE = new Decimal("1e170")
 
 const ADI_IU11_ID = 11
 const ADI_IU12_ID = 12
@@ -429,9 +443,11 @@ const ADI_IU14_ID = 14
 const ADI_IU21_ID = 21
 const ADI_IU22_ID = 22
 const ADI_IU23_ID = 23
+const ADI_IU24_ID = 24
 const ADI_IU31_ID = 31
 const ADI_IU32_ID = 32
 const ADI_IU33_ID = 33
+const ADI_IU34_ID = 34
 
 // 无限次数（player.inf.times，每次无限重置 +1；IU3.3 还会自动加）
 function ADI_infTimes() {
@@ -468,6 +484,7 @@ function ADI_infTimesGain() {
 // 每秒 IP = 可获得IP × 0.01 / log10(1e10 + 可获得IP)；
 // 本函数返回「系数」，由引擎 passiveGeneration 按 resetGain(=ADI_infGain()) × 系数 × diff 入账。
 function ADI_ch13PassiveIPRate() {
+	if (!ADI_infRowShown()) return new Decimal(0)
 	if (!ADI_autoActive(13)) return new Decimal(0)
 	const gain = ADI_infGain()
 	// —— 第一步：加减 ——
@@ -499,15 +516,11 @@ function ADI_iu14Effect() {
 	return ADI_iuOn(ADI_IU14_ID) ? ADI_iu11Effect() : new Decimal(1)
 }
 
-// IU1.2 效果（乘进 AD 价格）= 1 / (1 + IP)^1
+// IU1.2 效果（乘进 AD 价格）= 1 / IP^1.5；IP=0 时按中性 1 处理
 function ADI_iu12Effect() {
 	if (!ADI_iuOn(ADI_IU12_ID)) return new Decimal(1)
-	// —— 第一步：加减 ——
-	let v = new Decimal(1)
-	const base = new Decimal(1).add(ADI_infPoints())
-	// —— 第二步：乘除 ——
-	v = v.div(base.pow(1))
-	return v
+	const ip = ADI_infPoints().max(1)
+	return new Decimal(1).div(ip.pow(1.5))
 }
 
 // IU1.3 加成（加到 TB 第一效果系数）= +1
@@ -553,10 +566,18 @@ function ADI_iu23Effect() {
 	return v
 }
 
-// IU3.1 效果（加进 Tkspd 有效购买数）= 8 × 星系有效购买数（未买则加 0）
+// IU2.4 效果（乘进 CD 倍率）= (log10(IP))^3；IP=0 时按中性 1 处理
+function ADI_iu24Effect() {
+	if (!ADI_iuOn(ADI_IU24_ID)) return new Decimal(1)
+	const ip = ADI_infPoints()
+	if (ip.lte(0)) return new Decimal(1)
+	return ip.log10().pow(3)
+}
+
+// IU3.1 效果：Tickspeed升级效果 ×(1 + 0.01×星系有效数量)（未买则 ×1）
 function ADI_iu31Effect() {
-	if (!ADI_iuOn(ADI_IU31_ID)) return new Decimal(0)
-	return new Decimal(8).times(ADI_effPcs("a", 33))
+	if (!ADI_iuOn(ADI_IU31_ID)) return new Decimal(1)
+	return new Decimal(1).add(ADI_effPcs("a", 33).times(0.01))
 }
 
 // IU3.2 效果（加进 DB / TB / G 的有效购买数）= 2 × (log10(10 + IP))^0.25
@@ -572,6 +593,11 @@ function ADI_iu32Effect() {
 function ADI_iu33Effect() {
 	if (!ADI_iuOn(ADI_IU33_ID)) return new Decimal(0)
 	return ADI_infTimesGain().times(new Decimal(0.1))
+}
+
+// IU3.4 效果：CPB4.1 指数系数 +0.15（未买则 +0）
+function ADI_iu34Effect() {
+	return ADI_iuOn(ADI_IU34_ID) ? new Decimal(0.15) : new Decimal(0)
 }
 
 // —— IP gain（无限重置可得 IP = 10^(log10(AM)÷(300+coef×NG²)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER）——
@@ -590,18 +616,20 @@ function ADI_infIPGain() {
 	return ADI_dltExp(v).times(ADI_dltU22Mult())
 }
 
-// —— IU1.1–3.3 升级定义表（供 row2.js 构造 inf.upgrades）——
+// —— IU1.1–3.4 升级定义表（供 row2.js 构造 inf.upgrades）——
 const ADI_IU_DEFS = [
-	{ id: 11, title: "IU1.1 游玩加成",       cost: ADI_IU11_PRICE, desc: () => "所有反物质维度倍率 × (log10(10 + 4×游玩分钟数))^2<br><i>当前：" + format(ADI_iu11Effect()) + "</i>" },
-	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "AD 价格 ÷ (1 + IP)^1<br><i>当前：" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
-	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "TB 第一效果系数 +1（4 → 5）<br><i>当前：" + format(ADI_iu13TBExtra()) + "</i>" },
-	{ id: 14, title: "IU1.4 连续生效",       cost: ADI_IU14_PRICE, desc: () => "IU1.1 效果对 CD 和 CP 生效<br><i>当前：×" + format(ADI_iu14Effect()) + "</i>" },
-	{ id: 21, title: "IU2.1 效果加成",       cost: ADI_IU21_PRICE, desc: () => "所有反物质维度 effPcs + 1.5×(log10(1 + 无限次数))^1.5<br><i>当前：" + format(ADI_iu21Effect()) + "</i>" },
-	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "Tickspeed × 2^(已完成挑战数)<br><i>当前：" + format(ADI_iu22Effect()) + "</i>" },
-	{ id: 23, title: "IU2.3 IP 加成",        cost: ADI_IU23_PRICE, desc: () => "所有反物质维度倍率 × IP^0.15 × (log10(100 + IP))^2<br><i>当前：" + format(ADI_iu23Effect()) + "</i>" },
-	{ id: 31, title: "IU3.1 Ts 有效数量强化", cost: ADI_IU31_PRICE, desc: () => "Tickspeed 有效数量 + 8×星系有效数量<br><i>当前：+" + format(ADI_iu31Effect()) + "</i>" },
-	{ id: 32, title: "IU3.2 有效数量强化",   cost: ADI_IU32_PRICE, desc: () => "DB / TB / G 的有效数量 + 2×(log10(10 + IP))^0.25<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
-	{ id: 33, title: "IU3.3 自动无限次数",   cost: ADI_IU33_PRICE, desc: () => "每秒自动获得本次无限可获得无限次数的 10%<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
+	{ id: 11, title: "IU1.1 游玩加成",       cost: ADI_IU11_PRICE, desc: () => "根据游玩时间增加所有反物质维度倍率<br><i>当前：×" + format(ADI_iu11Effect()) + "</i>" },
+	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "根据 IP 减少 AD 价格<br><i>当前：÷" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
+	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "根据已购状态增加 TB 第一效果系数<br><i>当前：+" + format(ADI_iu13TBExtra()) + "</i>" },
+	{ id: 14, title: "IU1.4 连续生效",       cost: ADI_IU14_PRICE, desc: () => "根据 IU1.1 的加成增加 CD 倍率与 CP 获取<br><i>当前：×" + format(ADI_iu14Effect()) + "</i>", unlocked: () => ADI_ngMilestone2() },
+	{ id: 21, title: "IU2.1 效果加成",       cost: ADI_IU21_PRICE, desc: () => "根据无限次数增加所有反物质维度的有效购买数<br><i>当前：+" + format(ADI_iu21Effect()) + "</i>" },
+	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "根据已完成挑战数增加 Tickspeed 倍率<br><i>当前：×" + format(ADI_iu22Effect()) + "</i>" },
+	{ id: 23, title: "IU2.3 IP 加成",        cost: ADI_IU23_PRICE, desc: () => "根据 IP 增加所有反物质维度倍率<br><i>当前：×" + format(ADI_iu23Effect()) + "</i>" },
+	{ id: 24, title: "IU2.4 CD 加成",        cost: ADI_IU24_PRICE, desc: () => "根据 IP 增加 CD 倍率<br><i>当前：×" + format(ADI_iu24Effect()) + "</i>", unlocked: () => ADI_ngMilestone2() },
+	{ id: 31, title: "IU3.1 Tickspeed升级效果强化", cost: ADI_IU31_PRICE, desc: () => "根据星系有效数量增加 Tickspeed升级效果<br><i>当前：×" + format(ADI_iu31Effect()) + "</i>" },
+	{ id: 32, title: "IU3.2 有效数量强化",   cost: ADI_IU32_PRICE, desc: () => "根据 IP 增加 DB、TB、星系的有效购买数<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
+	{ id: 33, title: "IU3.3 自动无限次数",   cost: ADI_IU33_PRICE, desc: () => "根据本次无限可获得的无限次数增加无限次数<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
+	{ id: 34, title: "IU3.4 CPB4.1 强化",     cost: ADI_IU34_PRICE, desc: () => "根据已购状态增加 CPB4.1 指数系数<br><i>当前：+" + format(ADI_iu34Effect()) + "</i>", unlocked: () => ADI_ngMilestone2() },
 ]
 
 function ADI_iuUpgrades() {
@@ -615,6 +643,7 @@ function ADI_iuUpgrades() {
 			currencyLayer: "inf",
 			currencyDisplayName: "IP",
 		}
+		if (d.unlocked) out[d.id].unlocked = d.unlocked
 	}
 	return out
 }

@@ -71,16 +71,17 @@
   // 无限重置：ID 等级保留、数量回到价格次数、power 清零、IP 入账
   p.inf.buyables[21] = new Decimal(3);
   p.inf.buyables[22] = new Decimal(2);
-  p.inf["idAmt1"] = new Decimal(99);
-  p.inf["idAmt2"] = new Decimal(50);
+  p.inf["idProd1"] = new Decimal(99);
+  p.inf["idProd2"] = new Decimal(50);
   p.inf.power = new Decimal(1e6);
   p.points = new Decimal("1.79e308");
   var ipBeforeReset = sandbox.ADI_infPoints();
   sandbox.ADI_doInfReset();
   if (!p.inf.buyables[21].eq(3) || !p.inf.buyables[22].eq(2)) fails.push("无限重置不该清 ID 等级");
-  if (!sandbox.ADI_idAmt(1).eq(3) || !sandbox.ADI_idAmt(2).eq(2)) fails.push("无限重置后 ID 数量应回到价格次数");
+  if (!sandbox.ADI_idAmt(1).eq(3) || !sandbox.ADI_idAmt(2).eq(2) ||
+      !p.inf.idProd1.eq(0) || !p.inf.idProd2.eq(0)) fails.push("无限重置后 ID 生产累积归零，数量回 effPcs");
   if (!sandbox.ADI_infPower().eq(0)) fails.push("无限重置应清 Infinity Power");
   if (!sandbox.ADI_infPoints().gt(ipBeforeReset)) fails.push("无限重置应增加 IP");
-  for (let i = 1; i <= 8; i++) { p.inf.buyables[20 + i] = new Decimal(0); p.inf["idAmt" + i] = new Decimal(0); }
+  for (let i = 1; i <= 8; i++) { p.inf.buyables[20 + i] = new Decimal(0); p.inf["idProd" + i] = new Decimal(0); }
   p.inf.power = new Decimal(0);
   p.inf.points = new Decimal(0);
