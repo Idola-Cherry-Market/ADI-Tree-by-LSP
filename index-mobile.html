@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.25",
+	num: "2.2.26",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5965,8 +5965,8 @@ const ADI_EFF_MULS = [
 	{ name: "c7c.oddDims", who: "aOddDims", op: "mul", when: () => ADI_c(7), fn: () => new Decimal(0.75) },
 	// IC2C：DB/G/TB 有效数量 ×0.2
 	{ name: "ic2c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(2), fn: () => new Decimal(0.2) },
-	// IC7C：星系效果数量 ^0.66；DB 的 effPcs × 星系 effPcs
-	{ name: "ic7c.galaxy", who: "aG", op: "pow", when: () => ADI_ic(7), fn: () => new Decimal(0.66) },
+	// IC7C：星系效果数量 ^0.5；DB 的 effPcs × 星系 effPcs
+	{ name: "ic7c.galaxy", who: "aG", op: "pow", when: () => ADI_ic(7), fn: () => new Decimal(0.5) },
 	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25（有底数的幂归乘除，所以拆成两步、都留在本段）
 	{
 		name: "cc4c.galaxy", who: "aG", op: "mul", when: () => ADI_cc(4),
@@ -6341,12 +6341,12 @@ function ADI_inAnyChallenge() {
 	for (let n = 1; n <= 5; n++) if (ADI_cc(n)) return true
 	return false
 }
-// 目标：1e(308×n²) 反物质；IC2 特例 1e2000、IC3 特例 1e3200、IC5 特例 1e7500、IC7 特例 1e19712、IC8 特例 1e29000
+// 目标：1e(308×n²) 反物质；IC2 特例 1e2000、IC3 特例 1e3200、IC5 特例 1e7500、IC7 特例 1e12345、IC8 特例 1e29000
 function ADI_icGoal(n) {
 	if (n === 2) return new Decimal(10).pow(2000)   // IC2C：目标改为 e2000 AM
 	if (n === 3) return new Decimal(10).pow(3200)   // IC3：目标改为 e3200 AM
 	if (n === 5) return new Decimal(10).pow(7500)   // IC5：目标改为 e7500 AM
-	if (n === 7) return new Decimal(10).pow(19712)   // IC7：目标 1e19712 AM（直接写法，不再对调）
+	if (n === 7) return new Decimal(10).pow(12345)   // IC7：目标 1e12345 AM（直接写法，不再对调）
 	if (n === 8) return new Decimal(10).pow(29000)   // IC8：目标 1e29000 AM（直接写法，不再对调）
 	return new Decimal(10).pow(308 * n * n)
 }
@@ -11211,7 +11211,7 @@ const ADI_CHALLENGE_TEXT = {
 			"IC6B：自动 I6D；RepSpeed×max(1, TsEffPcs^0.25)",
 		],
 		IC7: [
-			"IC7C：PowerExp×0；G effPcs^0.66；DB effPcs×G effPcs",
+			"IC7C：PowerExp×0；G effPcs^0.5；DB effPcs×G effPcs",
 			"IC7B：自动 I7D；PowerExp+0.8",
 		],
 		IC8: [
@@ -11605,7 +11605,7 @@ function ADI_ui_text_a() {
 		"",
 		"G",
 		"costPcs = (0 + pcs) × IC5C × Nerf1.3 × Nerf2.1",
-		"effPcs = [(0 + pcs + IU3.2 + PU2.1 + ER2.4.5 + EC8B + dtB1.3) × IC2C × CC4C(×lg(10+CP)) × IC5B ÷ Nerf2.1] ^(IC7C→0.66) ^(CC4C→0.25)",
+		"effPcs = [(0 + pcs + IU3.2 + PU2.1 + ER2.4.5 + EC8B + dtB1.3) × IC2C × CC4C(×lg(10+CP)) × IC5B ÷ Nerf2.1] ^(IC7C→0.5) ^(CC4C→0.25)",
 		"Tickspeed upg 的效果为 Geffect1 与 Geffect2 共同作用于底数",
 		"  G' 为 effPcs × C11C",
 		"  Geffect1 的效果为 (0.02 + C11B(0.005)) × (1 + G')^(1.25 + ER2.2.5(0.02×lg(lg(1e10+AM))))",
@@ -12474,7 +12474,7 @@ addLayer("ic", {
 		21: ADI_icChallenge(4, "1e4928"),
 		22: ADI_icChallenge(5, "1e7500"),
 		23: ADI_icChallenge(6, "1e11088"),
-		31: ADI_icChallenge(7, "1e19712"),
+		31: ADI_icChallenge(7, "1e12345"),
 		32: ADI_icChallenge(8, "1e29000"),
 	},
 

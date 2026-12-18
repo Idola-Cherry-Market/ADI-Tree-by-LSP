@@ -133,8 +133,8 @@ const ADI_EFF_MULS = [
 	{ name: "c7c.oddDims", who: "aOddDims", op: "mul", when: () => ADI_c(7), fn: () => new Decimal(0.75) },
 	// IC2C：DB/G/TB 有效数量 ×0.2
 	{ name: "ic2c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(2), fn: () => new Decimal(0.2) },
-	// IC7C：星系效果数量 ^0.66；DB 的 effPcs × 星系 effPcs
-	{ name: "ic7c.galaxy", who: "aG", op: "pow", when: () => ADI_ic(7), fn: () => new Decimal(0.66) },
+	// IC7C：星系效果数量 ^0.5；DB 的 effPcs × 星系 effPcs
+	{ name: "ic7c.galaxy", who: "aG", op: "pow", when: () => ADI_ic(7), fn: () => new Decimal(0.5) },
 	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25（有底数的幂归乘除，所以拆成两步、都留在本段）
 	{
 		name: "cc4c.galaxy", who: "aG", op: "mul", when: () => ADI_cc(4),

@@ -416,7 +416,7 @@ const ADI_CHALLENGE_TEXT = {
 			"IC6B：自动 I6D；RepSpeed×max(1, TsEffPcs^0.25)",
 		],
 		IC7: [
-			"IC7C：PowerExp×0；G effPcs^0.66；DB effPcs×G effPcs",
+			"IC7C：PowerExp×0；G effPcs^0.5；DB effPcs×G effPcs",
 			"IC7B：自动 I7D；PowerExp+0.8",
 		],
 		IC8: [
@@ -810,7 +810,7 @@ function ADI_ui_text_a() {
 		"",
 		"G",
 		"costPcs = (0 + pcs) × IC5C × Nerf1.3 × Nerf2.1",
-		"effPcs = [(0 + pcs + IU3.2 + PU2.1 + ER2.4.5 + EC8B + dtB1.3) × IC2C × CC4C(×lg(10+CP)) × IC5B ÷ Nerf2.1] ^(IC7C→0.66) ^(CC4C→0.25)",
+		"effPcs = [(0 + pcs + IU3.2 + PU2.1 + ER2.4.5 + EC8B + dtB1.3) × IC2C × CC4C(×lg(10+CP)) × IC5B ÷ Nerf2.1] ^(IC7C→0.5) ^(CC4C→0.25)",
 		"Tickspeed upg 的效果为 Geffect1 与 Geffect2 共同作用于底数",
 		"  G' 为 effPcs × C11C",
 		"  Geffect1 的效果为 (0.02 + C11B(0.005)) × (1 + G')^(1.25 + ER2.2.5(0.02×lg(lg(1e10+AM))))",

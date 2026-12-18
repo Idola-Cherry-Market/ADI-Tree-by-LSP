@@ -325,7 +325,7 @@ if (gameLayers.length === 0) {
     if (uiSrc.indexOf(oldText) >= 0) bad.push("说明页仍残留旧公式「" + oldText + "」");
   }
   const uiPageSpecs = [
- 	["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.66"]],
+ 	["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.5"]],
     ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²"]],
     ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost", "× IU2.4", "0.25 + IU3.4", "CU5.1系数"]],
     ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数"]],
@@ -367,8 +367,8 @@ if (gameLayers.length === 0) {
   if (row2Src.indexOf('"width": "180px"') >= 0 || row2Src.indexOf('"height": "176px"') >= 0) {
     bad.push("IPB 按钮不应再覆盖尺寸（须与无限维度一致）");
   }
-  if (row2Src.indexOf('ADI_icChallenge(7, "1e19712")') < 0 || row2Src.indexOf('ADI_icChallenge(8, "1e29000")') < 0) {
-    bad.push("IC7/IC8 目标描述文本应与 ADI_icGoal 一致（7=1e19712、8=1e29000）");
+  if (row2Src.indexOf('ADI_icChallenge(7, "1e12345")') < 0 || row2Src.indexOf('ADI_icChallenge(8, "1e29000")') < 0) {
+    bad.push("IC7/IC8 目标描述文本应与 ADI_icGoal 一致（7=1e12345、8=1e29000）");
   }
   if (row2Src.indexOf('ADI_icChallenge(2, "1e2000")') < 0) {
     bad.push("IC2 目标描述文本应与 ADI_icGoal 一致（2=1e2000）");
