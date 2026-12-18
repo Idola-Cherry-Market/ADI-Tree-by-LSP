@@ -468,8 +468,8 @@
   p.inf.points = new Decimal(0);
   if (!sandbox.ADI_iu23Effect().eq(1)) fails.push("IU2.3 在 IP=0 时应为中性 1（实为 " + sandbox.ADI_iu23Effect().toString() + "）");
   p.inf.points = iu23IpSnap;
-  var iu31E = new Decimal(1).add(new Decimal(0.01).times(sandbox.ADI_effPcs("a", 33)));   // 1 + 0.01 × 星系有效数量
-  if (!sandbox.ADI_iu31Effect().sub(iu31E).abs().lt(1e-9)) fails.push("IU3.1 效果应为 1+0.01×星系有效数量，实为 " + sandbox.ADI_iu31Effect().toString());
+  var iu31E = new Decimal(1).add(new Decimal(0.015).times(sandbox.ADI_effPcs("a", 33)));   // 1 + 0.015 × 星系有效数量
+  if (!sandbox.ADI_iu31Effect().sub(iu31E).abs().lt(1e-9)) fails.push("IU3.1 效果应为 1+0.015×星系有效数量，实为 " + sandbox.ADI_iu31Effect().toString());
   var iu32E = new Decimal(10010).log10().pow(0.25).times(2);   // IP=1e4 → log10(10+1e4)=log10(10010) → 2×^0.25
   if (!sandbox.ADI_iu32Effect().sub(iu32E).abs().lt(1e-9)) fails.push("IU3.2 效果应为 2×(log10(10+IP))^0.25，实为 " + sandbox.ADI_iu32Effect().toString());
   if (!sandbox.ADI_iu33Effect().sub(0.1).abs().lt(1e-9)) fails.push("IU3.3 每秒次数应为 0.1");
@@ -516,7 +516,7 @@
     fails.push("IU2.2 应让 Tkspd × 2^(完成挑战数)");
   }
   p.inf.upgrades = [31];
-  // IU3.1 乘进 Tickspeed升级效果（×1+0.01×星系有效数量），不进 Ts 有效数量、不改价格
+  // IU3.1 乘进 Tickspeed升级效果（×1+0.015×星系有效数量），不进 Ts 有效数量、不改价格
   p.a.buyables[33] = new Decimal(2);
   var tsPcsIu = sandbox.ADI_tsEffPcs();
   var tsUpgIu = sandbox.ADI_tsUpgEffect();
@@ -528,8 +528,8 @@
   if (!tsPcsIu.sub(tsPcsPlain).abs().lt(1e-9)) {
     fails.push("IU3.1 不该改变 Ts 有效数量，实为 " + tsPcsIu.minus(tsPcsPlain).toString());
   }
-  if (!tsUpgIu.sub(tsUpgPlain.times(new Decimal(1).add(new Decimal(0.01).times(2)))).abs().div(tsUpgPlain.max(1)).lt(1e-9)) {
-    fails.push("IU3.1 应让 Tickspeed升级效果 ×(1+0.01×星系有效数量)");
+  if (!tsUpgIu.sub(tsUpgPlain.times(new Decimal(1).add(new Decimal(0.015).times(2)))).abs().div(tsUpgPlain.max(1)).lt(1e-9)) {
+    fails.push("IU3.1 应让 Tickspeed升级效果 ×(1+0.015×星系有效数量)");
   }
   if (!tsCostIu.eq(tsCostPlain)) {
     fails.push("IU3.1 不该改 Tkspd 价格");

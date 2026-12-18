@@ -574,10 +574,10 @@ function ADI_iu24Effect() {
 	return ip.log10().pow(3)
 }
 
-// IU3.1 效果：Tickspeed升级效果 ×(1 + 0.01×星系有效数量)（未买则 ×1）
+// IU3.1 效果：Tickspeed升级效果 ×(1 + 0.015×星系有效数量)（未买则 ×1）
 function ADI_iu31Effect() {
 	if (!ADI_iuOn(ADI_IU31_ID)) return new Decimal(1)
-	return new Decimal(1).add(ADI_effPcs("a", 33).times(0.01))
+	return new Decimal(1).add(ADI_effPcs("a", 33).times(0.015))
 }
 
 // IU3.2 效果（加进 DB / TB / G 的有效购买数）= 2 × (log10(10 + IP))^0.25

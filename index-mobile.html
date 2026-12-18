@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.11",
+	num: "2.2.12",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -8014,7 +8014,7 @@ function ADI_tsUpgEffect() {
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_geffect2())
 	if (ADI_ic(3)) v = v.times(new Decimal(1.08).pow(ADI_gPcs()))   // IC3C：×1.08^G
-	v = v.times(ADI_iu31Effect())   // IU3.1：Tickspeed升级效果 ×(1+0.01×星系有效数量)
+	v = v.times(ADI_iu31Effect())   // IU3.1：Tickspeed升级效果 ×(1+0.015×星系有效数量)
 
 	// —— 第三步：乘方 ——
 	if (ADI_ec(1)) v = v.pow(0.1)   // EC1C：每个 Tickspeed 每级倍率（底数）^0.1
@@ -9436,10 +9436,10 @@ function ADI_iu24Effect() {
 	return ip.log10().pow(3)
 }
 
-// IU3.1 效果：Tickspeed升级效果 ×(1 + 0.01×星系有效数量)（未买则 ×1）
+// IU3.1 效果：Tickspeed升级效果 ×(1 + 0.015×星系有效数量)（未买则 ×1）
 function ADI_iu31Effect() {
 	if (!ADI_iuOn(ADI_IU31_ID)) return new Decimal(1)
-	return new Decimal(1).add(ADI_effPcs("a", 33).times(0.01))
+	return new Decimal(1).add(ADI_effPcs("a", 33).times(0.015))
 }
 
 // IU3.2 效果（加进 DB / TB / G 的有效购买数）= 2 × (log10(10 + IP))^0.25
@@ -11647,7 +11647,7 @@ function ADI_ui_text_inf() {
 		"IU2.2 的效果为 Tickspeed ×2^(已完成挑战数)",
 		"IU2.3 的效果为 所有 AD 倍率 ×IP^0.15×(log10(100 + IP))^2",
 		"IU2.4 的效果为 CD 倍率 ×(log(IP))^3",
-		"IU3.1 的效果为 Tickspeed升级效果 ×(1 + 0.01×星系有效数量)",
+		"IU3.1 的效果为 Tickspeed升级效果 ×(1 + 0.015×星系有效数量)",
 		"IU3.2 的效果为 DB、TB、G 的有效购买数 +2×(log10(10 + IP))^0.25",
 		"IU3.3 的效果为 每秒自动获得本次无限可获得无限次数的 10%",
 		"IU3.4 的效果为 CPB4.1 指数系数 +0.15",
