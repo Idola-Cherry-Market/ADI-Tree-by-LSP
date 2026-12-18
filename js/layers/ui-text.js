@@ -575,7 +575,7 @@ function ADI_ui_text_ctn() {
 		"  输出资源分别为 Continum / Square / Exponent / Circle",
 		"amt = effPcs",
 		"  res_i += amt × Mult × dt；CC4B：× TsEffPcs^(1 + G_effPcs×0.025)",
-		"CPgain = (A8D + ER1.6.3) ^ CU5.1 × CU5.1系数 × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3 × EC3C × Dlt",
+		"CPgain = [((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] ^ [((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3 × EC3C × Dlt",
 		"CtnTimes = 1 × CU2.1",
 	], [
 		"CPB1.1–5.1",
@@ -606,7 +606,7 @@ function ADI_ui_text_ctn() {
 		"CU3.2 的效果为 ID 倍率 ×Tickspeed upg^(0.25 + 0.01×星系)",
 		"CU4.1 的效果为 AD 最终价格 ^0.98",
 		"CU4.2 的效果为 复制能力 +0.03×(lg(100 + Exponent))^0.75",
-		"CU5.1 的效果为 CP 公式中 A8D 的指数 +0.1（0.5→0.6），且系数 ×1.1",
+		"CU5.1 的效果为 CP 公式中 A8D 的指数 +0.1（0.5→0.6），且底数与指数部分都 ×1.1",
 		"CU5.2 的效果为 星系第二效果底数 +0.002",
 	])
 }

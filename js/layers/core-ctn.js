@@ -27,13 +27,12 @@ function ADI_ctnGain() {
 	// —— 第一步：加减 ——
 	let a8 = rawA8
 	if (typeof ADI_erHas === "function" && ADI_erHas(1, 63)) a8 = a8.add(new Decimal(0.5).times(ADI_repAmt().log10().pow(0.5)))   // ER6.3：公式中的 A8D +0.5×(lg复制品)^0.5
-	let root = a8.pow(ADI_cu51A8Exp())
+	let root = a8.pow(ADI_cu51A8Exp()).times(ADI_cu51CoefMult())
 	const ec3On = (typeof ADI_ec === "function" && ADI_ec(3))
 	const cpExp = ec3On ? root.times(0.6) : root   // EC3C：CP = root^(root×0.6)
 
 	// —— 第二步：乘除 ——
 	let v = new Decimal(1).times(root.pow(cpExp))
-	v = v.times(ADI_cu51CoefMult())   // CU5.1：指数 +0.1 后，系数 ×1.1
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+0.25×连续次数)^4
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
@@ -411,7 +410,7 @@ function ADI_cuEffectNow(id) {
 		case 16: return "×" + format(ADI_cu32IdMult())
 		case 17: return "^" + format(ADI_cu41AdCostPow())
 		case 18: return "+" + format(ADI_cu42RepPowerAdd())
-		case 19: return "^" + format(ADI_cu51A8Exp()) + (ADI_cuHas(5, 1) ? " ×" + format(ADI_cu51CoefMult()) : "")
+		case 19: return "^" + format(ADI_cu51A8Exp()) + (ADI_cuHas(5, 1) ? "；底数/指数 ×" + format(ADI_cu51CoefMult()) : "")
 		case 20: return "+" + format(ADI_cu52GBaseAdd())
 	}
 	return ""
