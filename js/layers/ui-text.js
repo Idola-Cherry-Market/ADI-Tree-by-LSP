@@ -662,10 +662,10 @@ function ADI_ui_text_er() {
 		"effPcs = (0 + pcs) ÷ Nerf2.1",
 		"每级效果为增加 1 个 ET；ET 总量为 Σ effPcs(ET购买项) + DltU1.2(→+lg(峰值dt))",
 		"Cost",
-		"  ET←AM = 1e((16000 + 8000×costPcs ÷ s) × costPcs) AM",
-		"  ET←IP = 1e((60 + 20×costPcs ÷ s) × costPcs) IP",
-		"  ET←CP = 1e((25 + 8×costPcs ÷ s) × costPcs) CP",
-		"  ET←EP = 27^(2×(costPcs ÷ s)^1.5) EP",
+		"  ET←AM = 1e((50000 + 10000×costPcs ÷ s) × costPcs) AM",
+		"  ET←IP = 1e((150 + 25×costPcs ÷ s) × costPcs) IP",
+		"  ET←CP = 1e((70 + 10×costPcs ÷ s) × costPcs) CP",
+		"  ET←EP = 64^((costPcs ÷ s)^1.5) EP",
 	], [
 		"ER1.1.1 使 s 由 7 改为 8；其余 ER 节点作为简称写入各层公式。",
 	])
@@ -825,7 +825,7 @@ function ADI_ui_text_inf() {
 		"ID1–ID8",
 		"costPcs = (0 + pcs) × Nerf2.1",
 		"effPcs = (0 + pcs + PU2.2 + EC5B + EC9B) × CC5C ÷ Nerf2.1",
-		"MultpP = [ ID_MultpP × ER1.2.4(lg(1e100+DSMult)^0.5) × ER2.4.1(75) ] ÷ Nerf2.4(2.5)",
+		"MultpP = [ ID_MultpP × ER1.2.4(lg(1e100+DSMult)^0.5) × ER2.4.1(20) ] ÷ Nerf2.4(2.5)",
 		"Mult = [ MultpP^effPcs × RepMult（IC6C→÷RepMult） × ER1.6.4(RepBonus^0.012) × PU0.1(ID) × CU3.2 × EU1.1 × IC1B((lg TsMult)^1.5) × EC11B ]^(EC5C→0.1) → EC9C(第6–8维=0，其余^0.5) → EC11C → Dlt",
 		"  IC1B 只在对应的自动 I n D 开启时生效",
 		"Cost = Nerf2.2(Start) × Base^costPcs × CC5B^costPcs × Nerf2.2^costPcs × Scale^((costPcs ÷ s)^2)",

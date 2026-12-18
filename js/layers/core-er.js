@@ -20,25 +20,25 @@ const ADI_ET_DEFS = [
 		id: 11, resName: "AM",
 		amt: function () { return (player && player.points) ? new Decimal(player.points) : new Decimal(0) },
 		spend: function (cost) { player.points = ADI_etResAmt(1).sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(16000).add(pcs.times(8000).div(ADI_costScaleDiv())).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(50000).add(pcs.times(10000).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 12, resName: "IP",
 		amt: function () { return ADI_infPoints() },
 		spend: function (cost) { player.inf.points = ADI_infPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(60).add(pcs.times(20).div(ADI_costScaleDiv())).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(150).add(pcs.times(25).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 13, resName: "CP",
 		amt: function () { return ADI_ctnPoints() },
 		spend: function (cost) { player.ctn.points = ADI_ctnPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(25).add(pcs.times(8).div(ADI_costScaleDiv())).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(70).add(pcs.times(10).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 14, resName: "EP",
 		amt: function () { return ADI_eternityPoints() },
 		spend: function (cost) { player.e.points = ADI_eternityPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(27).pow(new Decimal(2).times(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
+		cost: function (pcs) { return new Decimal(64).pow(pcs.div(ADI_costScaleDiv()).pow(1.5)) },
 	},
 ]
 const ADI_ET_RESOURCES = ADI_ET_DEFS.map(function (d) { return d.resName })
@@ -167,7 +167,7 @@ const ADI_ER_NODES = {
 		// 第1列（直接列）第2~5行
 		21: { base: 4,  desc: "Tickspeed upg ×1.16" },
 		31: { base: 6,  desc: "连续升级所有 log10() ×3" },
-		41: { base: 8,  desc: "ID 每级倍率 ×75" },
+		41: { base: 8,  desc: "ID 每级倍率 ×20" },
 		51: { base: 9,  desc: "EPgain ×(2+ER购买数)^3" },
 		// 第2列（AM）第2~5行
 		22: { base: 6,  desc: "DSMult ×(A2D–A7D 数量连乘)^0.002" },

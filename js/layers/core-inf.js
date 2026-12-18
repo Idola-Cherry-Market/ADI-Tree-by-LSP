@@ -106,9 +106,9 @@ function ADI_idMultBase(n) {
 	// —— 第二步：乘除 ——
 	let mp = ADI_nerf24IdMultpP(dim.MultpP)
 	if (ADI_erHas(1, 24)) mp = mp.times(new Decimal("1e100").add(ADI_dsMult()).log10().pow(0.5))
-	if (ADI_erHas(2, 41)) mp = mp.times(75)   // ER4.1（直接→Inf）：IDMultpP ×4444
+	if (ADI_erHas(2, 41)) mp = mp.times(20)   // ER2.4.1（表2第4行第1列）：IDMultpP ×20
 	v = v.times(mp.pow(effPcs))
-	// ER2.41 已改为 IDMultpP ×4444（见上方 multpP 底数）
+	// ER2.4.1 已改为 IDMultpP ×20（见上方 multpP 底数）
 	// ER1.24 已改为 ID MultpP ×(lg(1e100+DSMult))^0.5（见上方 multpP 底数）
 	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.012))   // ER6.4（Rep→Inf）：复制品提供的ID倍率 ×Rep^0.02
 
