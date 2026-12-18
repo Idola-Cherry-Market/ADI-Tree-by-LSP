@@ -100,6 +100,10 @@
         .times(sandbox.ADI_tsEffPcs().pow(new Decimal(1).add(sandbox.ADI_gPcs().times(0.025)))));
       sandbox.ADI_cdProduce(1);
       if (!sandbox.ADI_cdRes(1).sub(cd1Want).abs().div(cd1Want).lt(1e-9)) fails.push("CC4B：CD 产量应 ×TsEffPcs^(1+星系×0.025)");
+      const cd1Display = layers.ctn.buyables[cd1Id].display();
+      if (cd1Display.indexOf("产量 " + format(sandbox.ADI_cdProdPerSec(1)) + "/s") < 0) {
+        fails.push("CC4B：CD 按钮产量应显示实际每秒产量");
+      }
       p.ctn.buyables[cd1Id] = snapCd1;
     }
 

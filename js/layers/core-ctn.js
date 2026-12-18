@@ -157,14 +157,19 @@ function ADI_cdRes(i) {
 	return new Decimal(player.ctn["res" + i])
 }
 
-// 每 tick 产出 = amt × 效果 × diff（四者独立，不链式）
+// 每秒实际产出 = amt × 效果 × CC4B 加成
+function ADI_cdProdPerSec(i) {
+	let rate = ADI_cdAmt(i).times(ADI_cdMult(i))
+	// CC4B：连续维度产量 × Tickspeed 效果数量^(1 + 星系 × 0.025)
+	if (ADI_ccDone(4)) rate = rate.times(ADI_tsEffPcs().pow(new Decimal(1).add(ADI_gPcs().times(0.025))))
+	return rate
+}
+
+// 每 tick 产出 = 每秒实际产出 × diff（四者独立，不链式）
 function ADI_cdProduce(diff) {
 	if (!player.ctn) return
 	for (let i = 1; i <= ADI_CD_COUNT; i++) {
-		let gain = ADI_cdAmt(i).times(ADI_cdMult(i)).times(diff)
-		// CC4B：连续维度产量 × Tickspeed 效果数量^(1 + 星系 × 0.025)
-		if (ADI_ccDone(4)) gain = gain.times(ADI_tsEffPcs().pow(new Decimal(1).add(ADI_gPcs().times(0.025))))
-		player.ctn["res" + i] = ADI_cdRes(i).add(gain)
+		player.ctn["res" + i] = ADI_cdRes(i).add(ADI_cdProdPerSec(i).times(diff))
 	}
 }
 
