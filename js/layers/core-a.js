@@ -495,9 +495,9 @@ function ADI_doSacrifice() {
 			setBuyableAmount("a", ADI_dimBuyableId(i), new Decimal(0))   // 走引擎接口，不直接摸 buyables
 			player.a["prod" + i] = new Decimal(0)
 		}
-	} else if (!ADI_icDone(2)) {
+	} else if (!ADI_autoActive(22)) {
 		// 普通献祭：只清 A1D–A7D 生产累积；购买次数（→ 有效购买数 → 数量的一部分）不动，A8D 不动
-		// IC2B：DS 不重置任何东西
+		// QoL「DS 不重置」（完成 IC2 解锁，id 22）：开启后不清任何东西，关闭则照常清
 		for (let i = 1; i <= 7; i++) {
 			if (player.a) player.a["prod" + i] = new Decimal(0)
 		}

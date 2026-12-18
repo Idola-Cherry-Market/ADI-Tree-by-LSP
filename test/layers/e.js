@@ -70,7 +70,7 @@
       fails.push("永恒里程碑5：IU 保留级别应提到 E(7) 且 E 重置保留无限升级");
     p.e.times = emSnapTimes;
   }
-  // 永恒里程碑18（YG 2026-12-18）：100 次解锁被动 CP / 连续次数，系数同 C13B 被动 IP
+  // 永恒里程碑18（YG 2026-12-18）：100 次解锁被动 CP（同 C13B 系数）/ 连续次数（同 IU3.3 的 10%）
   {
     var em18Snap = { times: p.e.times, ms: p.e.milestones.slice(), ct: p.ctn.times };
     p.e.milestones = [];
@@ -87,9 +87,9 @@
     if (sandbox.ADI_ctnPassiveRate().sub(cpRate18).abs().gt(cpRate18.times(1e-12)))
       fails.push("被动 CP 系数应同 C13B：0.01÷lg(1e10+CPgain)");
     var ctGain18 = sandbox.ADI_ctnTimesGain();
-    var ctRate18 = new Decimal(0.01).div(ctGain18.add("1e10").log10());
+    var ctRate18 = ctGain18.times(0.1);
     if (sandbox.ADI_ctnTimesPassiveRate().sub(ctRate18).abs().gt(ctRate18.times(1e-12)))
-      fails.push("被动连续次数系数应同 C13B：0.01÷lg(1e10+CTgain)");
+      fails.push("被动连续次数应同 IU3.3：每秒获得本次可获连续次数的 10%");
     var ctBefore18 = sandbox.ADI_ctnTimes();
     sandbox.ADI_ctnPassiveTimes(2);
     if (!p.ctn.times.eq(ctBefore18.add(ctGain18.times(ctRate18).times(2))))

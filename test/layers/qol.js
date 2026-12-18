@@ -62,6 +62,20 @@
     p.ctn.buyables[21] = snapCPB;
   }
 
+  // IC2 的 DS 不重置改 QoL（id22 / clickable 208）：完成 IC2 解锁，默认开启、可关闭
+  {
+    var dsQolOwned = Object.assign({}, p.auto.owned), dsQolEnabled = Object.assign({}, p.auto.enabled);
+    var dsQolIc2 = p.ic.challenges[12];
+    p.auto.owned = {}; p.auto.enabled = {};
+    p.ic.challenges[12] = 0;
+    if (sandbox.ADI_autoOwned(22) || sandbox.ADI_autoActive(22)) fails.push("IC2 未完成不该解锁 DS 不重置 QoL");
+    p.ic.challenges[12] = 1;
+    if (!sandbox.ADI_autoOwned(22) || !sandbox.ADI_autoActive(22)) fails.push("IC2 完成应解锁并默认开启 DS 不重置 QoL");
+    if (sandbox.ADI_autoClickId(22) !== 208 || !layers.auto.clickables[208])
+      fails.push("DS 不重置 QoL 开关 id 应为 208");
+    p.auto.owned = dsQolOwned; p.auto.enabled = dsQolEnabled; p.ic.challenges[12] = dsQolIc2;
+  }
+
   // 免费购买：反物质 > 1.79e308 后 AD / Tkspd 不扣费（等于门槛仍照常扣）
   p.adiAmFree = false; p.adiIdFree = false;
   p.a.buyables[11] = new Decimal(0);

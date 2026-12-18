@@ -17,6 +17,7 @@ const ADI_AUTO_EXTRA = {
 	19: { key: "gNoReset",  name: "G 不重置",           desc: "G 不再重置任何东西，购买也不扣 A8D（CC4 奖励）",  clickId: 205, done: () => ADI_ccDone(4),  src: () => "CC4" },
 	20: { key: "cd",        name: "自动 CD",            desc: "可买时自动买满 CD1–CD4（永恒里程碑4 奖励）",     clickId: 206, done: () => ADI_eternityTimes().gte(7), src: () => "永恒里程碑4" },
 	21: { key: "ctnb",      name: "自动 CPB",          desc: "可买时自动买满 CPB1.1–5.1（永恒里程碑4 奖励）", clickId: 207, done: () => ADI_eternityTimes().gte(7), src: () => "永恒里程碑4" },
+	22: { key: "dsNoReset", name: "DS 不重置",          desc: "DS 不再重置任何东西（完成 IC2 解锁）",          clickId: 208, done: () => ADI_icDone(2),  src: () => "IC2" },
 }
 const ADI_AUTO_DEFS = Object.assign({}, ADI_AUTO_EXTRA)
 for (let i = 1; i <= 8; i++) {

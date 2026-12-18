@@ -54,14 +54,29 @@
   p.ic.activeChallenge = null;
   var ic2DsOut = sandbox.ADI_dsMultGain().toNumber();
   if (!(ic2DsIn > ic2DsOut)) fails.push("IC2C：DS 倍率应乘 A1D^0.1");
-  // IC2B：DS 不重置生产累积
-  p.ic.challenges[12] = 1;
-  p.a.buyables[24] = new Decimal(10);
-  p.a.dsMult = new Decimal(1);
-  p.a.prod1 = new Decimal(7);
-  sandbox.ADI_doSacrifice();
-  if (!p.a.prod1.eq(7)) fails.push("IC2B：DS 不应重置生产累积");
-  p.ic.challenges[12] = 0;
+  // IC2 的 DS 不重置改为 QoL（id22）：完成 IC2 解锁、默认开启；关闭后照常重置生产累积
+  {
+    var ic2AutoOwned = Object.assign({}, p.auto.owned), ic2AutoEnabled = Object.assign({}, p.auto.enabled);
+    var dsSnapBuy11 = p.a.buyables[11], dsSnapMult = p.a.dsMult, dsSnapCount = p.a.dsCount;
+    p.ic.challenges[12] = 1;
+    p.a.buyables[11] = new Decimal(1000);   // 保证本次 gain>0，献祭真的执行（否则断言会假通过）
+    p.a.buyables[24] = new Decimal(10);
+    p.a.dsMult = new Decimal(0);
+    var dsCount0 = new Decimal(p.a.dsCount || 0);
+    p.a.prod1 = new Decimal(7);
+    sandbox.ADI_doSacrifice();
+    if (!new Decimal(p.a.dsCount).gt(dsCount0)) fails.push("DS 不重置 QoL 测试：献祭未实际执行，断言无效");
+    if (!p.a.prod1.eq(7)) fails.push("DS 不重置 QoL 默认开启时不应重置生产累积");
+    delete p.auto.owned.dsNoReset;
+    p.auto.enabled.dsNoReset = 0;
+    p.a.dsMult = new Decimal(0);
+    p.a.prod1 = new Decimal(7);
+    sandbox.ADI_doSacrifice();
+    if (!p.a.prod1.eq(0)) fails.push("DS 不重置 QoL 关闭后应照常重置生产累积，实为 " + p.a.prod1.toString());
+    p.auto.owned = ic2AutoOwned; p.auto.enabled = ic2AutoEnabled;
+    p.a.buyables[11] = dsSnapBuy11; p.a.dsMult = dsSnapMult; p.a.dsCount = dsSnapCount;
+    p.ic.challenges[12] = 0;
+  }
 
   // IC3C：Ts 有效数量 ^0.75、TsUpgEffect ×1.08^G；IC3B：星系第二效果底数 +0.005
   var ic3TsBase = sandbox.ADI_tsEffPcs().toNumber();

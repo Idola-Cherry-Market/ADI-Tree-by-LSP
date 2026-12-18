@@ -397,7 +397,7 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		IC2: [
 			"IC2C：无法主动献祭；自动献祭间隔=0.2×max(1, DS 次数) 秒；自动购买不关闭（照常执行）；DSMult×A1D^0.1；DB/TB/G effPcs×0.2",
-			"IC2B：自动 I2D + 自动 DS；DSMult×A1D^0.02；DS 不重置任何东西",
+			"IC2B：自动 I2D + 自动 DS；DSMult×A1D^0.02；DS 不重置改为 QoL 开关（完成 IC2 解锁）",
 		],
 		IC3: [
 			"IC3C：TsEffPcs^0.75；TsUpgEffect×(1.08^G)",
@@ -518,6 +518,7 @@ function ADI_ui_text_auto() {
 		"重置类 / DS / ID：每 0.05 秒一轮；单轮每种上限 1000 次",
 		"DB / TB / G 顺序：G > TB > DB",
 		"",
+		"DS 不重置（完成 IC2 解锁）也在本页开关；关闭后献祭照常重置 A1D–A7D 生产累积。",
 		"Continuum 已并入 AD / Ts 的 effPcs 公式。",
 		"价格与购买仍按整数 pcs；A0D 不受影响。",
 	])
@@ -638,7 +639,7 @@ function ADI_ui_text_e() {
 		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 × Dlt",
 		"EternityTimes = 1 × EU2.1",
 		"永恒里程碑18（100 次）：被动 CP÷s = CPgain×0.01÷lg(1e10+CPgain)",
-		"被动连续次数÷s = CTgain×0.01÷lg(1e10+CTgain)（CTgain=1×CU2.1；公式同 C13B）",
+		"被动连续次数÷s = CTgain×0.1（CTgain=1×CU2.1；同 IU3.3：每秒自动获得本次可获次数的 10%）",
 	], [
 		"EPB1.1–1.3",
 		"costPcs = (0 + pcs) × Nerf2.1",
