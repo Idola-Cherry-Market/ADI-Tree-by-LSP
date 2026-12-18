@@ -97,7 +97,8 @@ const ADI_AUTO_RESET_LIMIT = 1000    // 单轮 DB/TB/G 每种最多购买次数�
 
 function ADI_autoTick(diff) {
 	if (!player.a) return
-	// IC2C：只能自动献祭，间隔 = 0.2 × max(1, DS次数) 秒（其它自动化全部停摆）
+	// YG 2026-12-18：IC2C 不再关闭自动购买——保留 0.2×max(1,DS次数) 秒的特殊自动献祭，
+	// 但不 return，维度/Tkspd/DB/TB/G/ID/IPB/CD/CPB/RepU 自动购买照常执行。
 	if (ADI_ic(2)) {
 		player.a.ic2Timer = (player.a.ic2Timer || 0) + diff
 		const interval = new Decimal(0.2).times(new Decimal(1).max(player.a.dsCount || 0)).toNumber()
@@ -105,7 +106,6 @@ function ADI_autoTick(diff) {
 			player.a.ic2Timer = 0
 			ADI_doSacrifice()
 		}
-		return
 	}
 
 	// 维度 / Tkspd 买满：每帧执行，本 tick 末尾统一刷一次 tmp（各维传 refresh=false）
@@ -137,8 +137,8 @@ function ADI_autoTick(diff) {
 		while (guard++ < limit && can()) buy()
 	}
 
-	// IC2B：自动 DS（可献祭时执行一次）
-	if (ADI_autoActive(14) && ADI_canSacrifice()) ADI_doSacrifice()
+	// IC2B：自动 DS（可献祭时执行一次）；IC2 中已由上方特殊间隔献祭处理，跳过避免重复
+	if (!ADI_ic(2) && ADI_autoActive(14) && ADI_canSacrifice()) ADI_doSacrifice()
 
 	// IC1B–IC8B / CC5B：自动买满 ID1–ID8 与 IPB1.1–1.4。
 	// 单次购买函数不刷 tmp，本 tick 结束时 inf 层只刷一次（以前是每买一次刷整层，最坏 12,000 次/帧）。

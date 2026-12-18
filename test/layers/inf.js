@@ -446,7 +446,7 @@
   var iu23E = new Decimal("1e4").pow(0.15).times(new Decimal(10100).log10().pow(2));
   if (!sandbox.ADI_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 (log10 50)^3，实为 " + sandbox.ADI_iu11Effect().toString());
   if (!sandbox.ADI_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/IP^1.5，实为 " + sandbox.ADI_iu12Effect().toString());
-  if (!sandbox.ADI_iu13TBExtra().eq(1)) fails.push("IU1.3 加成应为 +1");
+  if (!sandbox.ADI_iu13TBExtra().eq(2)) fails.push("IU1.3 加成应为 +2");
   if (!sandbox.ADI_iuUpgrades()[14].cost.eq(123)) fails.push("IU1.4 价格应为 123 IP");
   {
     var iuU = sandbox.ADI_iuUpgrades(), ngSnapIu = p.ng.points;
@@ -510,7 +510,7 @@
   }
   p.inf.upgrades = [13];
   p.a.buyables[34] = new Decimal(2);
-  if (!sandbox.ADI_tbEff1().eq(10)) fails.push("IU1.3 接入后 TB 第一效果应为 (4+1)×2=10，实为 " + sandbox.ADI_tbEff1().toString());
+  if (!sandbox.ADI_tbEff1().eq(12)) fails.push("IU1.3 接入后 TB 第一效果应为 (4+2)×2=12，实为 " + sandbox.ADI_tbEff1().toString());
   p.inf.upgrades = [22];
   if (!sandbox.ADI_tsMult().sub(sandbox.ADI_tsUpgEffect().pow(sandbox.ADI_tsEffPcs()).times(2)).abs().lt(1e-9)) {
     fails.push("IU2.2 应让 Tkspd × 2^(完成挑战数)");

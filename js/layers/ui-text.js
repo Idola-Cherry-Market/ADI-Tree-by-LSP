@@ -396,7 +396,7 @@ const ADI_CHALLENGE_TEXT = {
 			"IC1B：自动 I1D；IDMult×(lg TsMult)^1.5（对应自动 I n D 开启时）",
 		],
 		IC2: [
-			"IC2C：无法主动献祭；自动献祭间隔=0.2×max(1, DS 次数) 秒；DSMult×A1D^0.1；DB/TB/G effPcs×0.2",
+			"IC2C：无法主动献祭；自动献祭间隔=0.2×max(1, DS 次数) 秒；自动购买不关闭（照常执行）；DSMult×A1D^0.1；DB/TB/G effPcs×0.2",
 			"IC2B：自动 I2D + 自动 DS；DSMult×A1D^0.02；DS 不重置任何东西",
 		],
 		IC3: [
@@ -794,7 +794,7 @@ function ADI_ui_text_a() {
 		"costPcs = (0 + pcs) × IC5C × Nerf2.1",
 		"effPcs = (0 + pcs + IU3.2 + ER2.4.4 + ER2.5.4 + EC6B) × IC2C × IC5B ÷ Nerf2.1",
 		"TB 的效果为 TBeffect1 + TBeffect2",
-		"  TBeffect1 的效果为 C12C 时 0；否则 [4 + ER2.1.4(3) + IU1.3(1) + ER2.4.4(IU1.3 再 +1)] × effPcs",
+		"  TBeffect1 的效果为 C12C 时 0；否则 [4 + ER2.1.4(3) + IU1.3(2) + ER2.4.4(IU1.3 再 +2)] × effPcs",
 		"  TBeffect2 的效果为 [10 + CU2.2(2) + ER2.3.4(√CPB总effPcs) − C12C(6)] × effPcs^(0.75 + CC3B(0.05))",
 		"Cost = max(0, [3 − ER2.2.4(1.6×TsEffPcs^0.75) + (2 × C6B(0.95))×costPcs + (3 × EC6C(10) × DltU2.3(0.9) × ER1.4.1(0.8) × costPcs ÷ s)^2] × C6C(1.5))",
 		"",
@@ -864,7 +864,7 @@ function ADI_ui_text_inf() {
 		"升级",
 		"IU1.1 的效果为 所有反物质维度倍率 ×(log10(10 + 4×游玩分钟数))^3",
 		"IU1.2 的效果为 AD 价格 ÷ IP^1.5",
-		"IU1.3 的效果为 TB 第一效果系数 +1",
+		"IU1.3 的效果为 TB 第一效果系数 +2",
 		"IU1.4 的效果为 IU1.1 的加成同时作用于 CD 倍率与 CP 获取",
 		"IU2.1 的效果为 所有 AD 的 effPcs +1.5×(log10(1 + 无限次数))^1.5",
 		"IU2.2 的效果为 Tickspeed ×2^(已完成挑战数)",

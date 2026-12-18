@@ -523,9 +523,9 @@ function ADI_iu12Effect() {
 	return new Decimal(1).div(ip.pow(1.5))
 }
 
-// IU1.3 加成（加到 TB 第一效果系数）= +1
+// IU1.3 加成（加到 TB 第一效果系数）= +2
 function ADI_iu13TBExtra() {
-	return ADI_iuOn(ADI_IU13_ID) ? new Decimal(1) : new Decimal(0)
+	return ADI_iuOn(ADI_IU13_ID) ? new Decimal(2) : new Decimal(0)
 }
 
 // IU2.1 效果（加到 AD 的 effPcs）= 1.5 × (log10(1 + 无限次数))^1.5
