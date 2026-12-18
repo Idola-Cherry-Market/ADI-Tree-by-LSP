@@ -595,9 +595,9 @@ function ADI_iu33Effect() {
 	return ADI_infTimesGain().times(new Decimal(0.1))
 }
 
-// IU3.4 效果：CPB4.1 指数系数 +0.15（未买则 +0）
+// IU3.4 效果：CPB4.1 指数系数 +0.1（未买则 +0）；另使 CPB4.1 的 costPcs ×0.9（见 core.js COST_MULS）
 function ADI_iu34Effect() {
-	return ADI_iuOn(ADI_IU34_ID) ? new Decimal(0.15) : new Decimal(0)
+	return ADI_iuOn(ADI_IU34_ID) ? new Decimal(0.1) : new Decimal(0)
 }
 
 // —— IP gain（无限重置可得 IP = 10^(log10(AM)÷(300+coef×NG²)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER）——
@@ -629,7 +629,7 @@ const ADI_IU_DEFS = [
 	{ id: 31, title: "IU3.1 Tickspeed升级效果强化", cost: ADI_IU31_PRICE, desc: () => "根据星系有效数量增加 Tickspeed升级效果<br><i>当前：×" + format(ADI_iu31Effect()) + "</i>" },
 	{ id: 32, title: "IU3.2 有效数量强化",   cost: ADI_IU32_PRICE, desc: () => "根据 IP 增加 DB、TB、星系的有效购买数<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
 	{ id: 33, title: "IU3.3 自动无限次数",   cost: ADI_IU33_PRICE, desc: () => "根据本次无限可获得的无限次数增加无限次数<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
-	{ id: 34, title: "IU3.4 CPB4.1 强化",     cost: ADI_IU34_PRICE, desc: () => "CPB4.1 指数系数 +0.15", unlocked: () => ADI_ngMilestone2() },
+	{ id: 34, title: "IU3.4 CPB4.1 强化",     cost: ADI_IU34_PRICE, desc: () => "CPB4.1 指数系数 +0.1；costPcs ×0.9", unlocked: () => ADI_ngMilestone2() },
 ]
 
 function ADI_iuUpgrades() {

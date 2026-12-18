@@ -68,6 +68,7 @@ const ADI_SEL = {
 	                     (L === "ctn" && id >= 11 && id <= 14),
 	repUpg:   (L) => L === "rep",
 	cdCtnb:   (L, id) => L === "ctn" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 25)),   // CD1–CD4 + CPB1–CPB5（ER1.33）
+	ctnCpb41: (L, id) => L === "ctn" && id === 24,   // CPB4.1（IU3.4：costPcs ×0.9）
 }
 
 // ===================== 有效购买数（effPcs）规则 =====================
@@ -176,6 +177,8 @@ const ADI_COST_MULS = [
 		name: "nerf21.costAll", who: "all", op: "mul", when: () => ADI_ngMilestone2(),
 	fn: () => new Decimal(1).add(ADI_ngPoints().times(0.02)),
 	},
+	// IU3.4：CPB4.1 的价格购买数 ×0.9（买了 IU3.4 后）
+	{ name: "iu34.cpb41CostPcs", who: "ctnCpb41", op: "mul", when: () => ADI_iuOn(34), fn: () => new Decimal(0.9) },
 	// EC10C：RepU 价格 pcs ×3（挑战内）
 	{ name: "ec10.repCostPcs", who: "repUpg", op: "mul", when: () => ADI_ec(10), fn: () => new Decimal(2) },
 ]

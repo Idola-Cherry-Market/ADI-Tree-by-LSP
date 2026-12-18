@@ -476,9 +476,17 @@ var ipb14CostPcs = new Decimal(1).times(ipb14Nerf);   // Nerf2.1：costPcs ×1.0
   if (!sandbox.ADI_iuUpgrades()[34].cost.eq(new Decimal("1e170"))) fails.push("IU3.4 价格应为 1e170 IP");
   {
     var iu34Snap = p.inf.upgrades;
+    var cp24Snap = p.ctn.buyables[24];
+    p.ctn.buyables[24] = new Decimal(1);
+    p.inf.upgrades = [];
+    var cpBefore = sandbox.ADI_costPcs("ctn", 24);
     p.inf.upgrades = [34];
-    if (!sandbox.ADI_iu34Effect().eq(0.15)) fails.push("IU3.4 效果应为 CPB4.1 指数系数 +0.15");
+    if (!sandbox.ADI_iu34Effect().eq(0.1)) fails.push("IU3.4 效果应为 CPB4.1 指数系数 +0.1");
+    var cpAfter = sandbox.ADI_costPcs("ctn", 24);
+    if (!cpBefore.eq(1)) fails.push("IU3.4：未买时 CPB4.1 costPcs 应为 1，实为 " + cpBefore.toString());
+    if (!cpAfter.eq(0.9)) fails.push("IU3.4：买后 CPB4.1 costPcs 应 ×0.9=0.9，实为 " + cpAfter.toString());
     p.inf.upgrades = iu34Snap;
+    p.ctn.buyables[24] = cp24Snap;
   }
 
   // 九处接入：effPcs / ADcost / ADMult / TB 系数 / Tkspd / Tkspd 价格 / DB·TB·G Startcost
