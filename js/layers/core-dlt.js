@@ -1,6 +1,7 @@
 /* core-dlt.js —— 时间膨胀 Dlt / dt / DP / DltU1.1–2.3 / dtB1.1–1.3 */
 
 const ADI_DLT_ID = 11
+const ADI_DLT_DT_IP_REQUIREMENT = new Decimal("1.79e308")   // Dlt 内开始生产 dt 的 IP 门槛
 function ADI_inDlt() { return inChallenge("dlt", ADI_DLT_ID) }
 
 // DP（膨胀点数）：层资源 points 存 dt，DP 存 player.dlt.dp
@@ -127,6 +128,7 @@ function ADI_dtBuyables() {
 function ADI_dltDpMult() { return new Decimal(3).pow(ADI_dltEff(11)) }
 function ADI_dltDtRate() {
 	if (!ADI_inDlt()) return new Decimal(0)
+	if (ADI_infPoints().lt(ADI_DLT_DT_IP_REQUIREMENT)) return new Decimal(0)   // IP 未达 1.79e308 不生产 dt
 	return ADI_dltPoints().times(new Decimal(2).pow(ADI_dltEff(12))).times(ADI_dltU13Mult())
 }
 function ADI_dltGalaxyPcsAdd() {
@@ -134,8 +136,9 @@ function ADI_dltGalaxyPcsAdd() {
 	if (peak.lte(1)) return new Decimal(0)
 	return new Decimal(1).add(ADI_dltEff(13).times(0.05)).times(peak.log10().pow(0.85))
 }
-// 可得 DP 速率（每秒可得 DP 的 5%）：5^(lg(EPgain)/20) × dtB1.1倍率 × 0.05
-function ADI_dltDpGain() { return ADI_dltDpFrom(ADI_eternityGain()).times(ADI_dltDpMult()).times(0.05) }
+// 可得 DP 速率（每秒可得 DP 的 5%）：DPgain × dtB1.1倍率 × 0.05
+// DPgain = (lg(IP) ÷ 30)^2 × 9^(√(lg(EPgain)))（YG 2026-12-19）
+function ADI_dltDpGain() { return ADI_dltDpBase().times(ADI_dltDpMult()).times(0.05) }
 function ADI_dltTick(diff) {
 	if (!ADI_inDlt() || !player.dlt) return
 	// YG 2026-12-18：DP 改为每秒 += 可得DP的5%（持续累积，不再永恒重置时覆盖）
@@ -149,10 +152,13 @@ function ADI_dltExp(v) {
 	if (!ADI_inDlt() || v.lte(0)) return v
 	return new Decimal(10).pow(v.log10().pow(0.8))
 }
-function ADI_dltDpFrom(epGain) {
-	const g = new Decimal(epGain)
-	if (g.lte(0)) return new Decimal(0)
-	return new Decimal(5).pow(g.log10().div(20))
+// DPgain = (lg(IP) ÷ 30)^2 × 9^(√(lg(EPgain)))；IP≤0 或 EPgain≤1（lg≤0，平方根无意义）时按 0
+function ADI_dltDpBase() {
+	const ip = ADI_infPoints()
+	const epGain = ADI_eternityGain()
+	if (ip.lte(0) || epGain.lte(1)) return new Decimal(0)
+	const ipPart = ip.log10().div(30)
+	return ipPart.pow(2).times(new Decimal(9).pow(epGain.log10().sqrt()))
 }
 // YG 2026-12-18：DP 不再在永恒重置时一次性结算，改为 dltTick 每秒累积；保留此函数做兼容（按 1 秒累积）
 function ADI_dltSettle() {

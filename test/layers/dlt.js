@@ -13,7 +13,7 @@
     // 五个出口：A1D 倍率 / Tickspeed / IP gain / CP gain / EP gain
     p.a.buyables[11] = new Decimal(5);
     p.points = new Decimal("1e400");
-    p.inf.points = new Decimal("1e200");
+    p.inf.points = new Decimal("1.79e308");   // Dlt 内生产 dt 的 IP 门槛
     p.ctn.points = new Decimal("1e50");
     const before = {
       a1: sandbox.ADI_dimMult(1).toNumber(),
@@ -36,8 +36,8 @@
       const want = dltExp(before[k]);
       if (Math.abs(after[k] - want) > Math.abs(want) * 1e-6) fails.push("Dlt：" + k + " 应 10^(lg v^0.8)");
     }
-    // YG 2026-12-18：DP 改为每秒 += 可得DP的5%（累积，不再结算覆盖）。可得DP=5^(lg EPgain/20)×dtB1.1倍率
-    const wantDp = Math.pow(5, Math.log10(after.ep) / 20);
+    // YG 2026-12-19：DPgain=(lg(IP)÷30)^2 × 9^(√(lg(EPgain)))；DP 每秒 += ×dtB1.1×0.05（累积）
+    const wantDp = Math.pow(Math.log10(1.79e308) / 30, 2) * Math.pow(9, Math.sqrt(Math.log10(after.ep)));
     p.dlt.dp = new Decimal(0);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0);
     sandbox.ADI_dltTick(1);
@@ -71,6 +71,11 @@
     const wantPoints = rateWant * 2;
     if (Math.abs(p.dlt.points.toNumber() - wantPoints) > Math.abs(wantPoints) * 1e-6) fails.push("dtB1.2：dt 应随 DP 累积 +=新DP×2^eff×diff");
     if (Math.abs(p.dlt.peakDt.toNumber() - p.dlt.points.toNumber()) > 1e-9) fails.push("Dlt：峰值 dt 应随累积更新");
+    // IP 门槛：Dlt 内 IP < 1.79e308 时 dt 速率应为 0
+    const ipGateSnap = p.inf.points;
+    p.inf.points = new Decimal("1e308");
+    if (!sandbox.ADI_dltDtRate().eq(0)) fails.push("Dlt：IP<1.79e308 时不应生产 dt");
+    p.inf.points = ipGateSnap;
     // B1.3：星系 effPcs += (1+0.05×eff13)×(lg峰值dt)^0.85
     p.dlt.buyables[13] = new Decimal(4);
     const gAdd = sandbox.ADI_dltGalaxyPcsAdd().toNumber();
@@ -156,7 +161,7 @@
     up.splice(up.indexOf(23), 1);
     p.a.buyables[32] = new Decimal(0); p.a.buyables[33] = new Decimal(0); p.a.buyables[34] = new Decimal(0);
     // U1.3 + U2.2：dt 速率 ×TD总eff；IPgain ×dt^50/200
-    p.inf.points = new Decimal("1e200");
+    p.inf.points = new Decimal("1.79e308");
     p.dlt.dp = new Decimal(2); p.dlt.activeChallenge = 11;
     up.push(13);
     const rateNoU13 = sandbox.ADI_dltDtRate().toNumber();

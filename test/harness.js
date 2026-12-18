@@ -331,7 +331,7 @@ if (gameLayers.length === 0) {
     ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.9", "计数频率升级数"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
-    ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt"]],
+    ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(√(lg(EPgain)))"]],
     ["pu", ["永久升级（PU）", "升级", "PU0.1"]],
     ["ng", ["Nerf1.1", "Nerf1.2", "Nerf1.3", "Nerf2.1", "Nerf2.2", "Nerf2.3", "Nerf2.4"]],
   ];
@@ -399,6 +399,9 @@ if (gameLayers.length === 0) {
   }
   if (row4Src.indexOf("时间碎片，转换为") < 0 || row4Src.indexOf("EP gain = 9^(lg(IP)/300)") >= 0) {
     bad.push("永恒主页顶端应换成时间碎片/计数频率升级一行，并删掉旧 EP gain 行");
+  }
+  if (row4Src.indexOf("DPgain = (lg(IP)÷30)^2") < 0 || row4Src.indexOf("IP ≥ 1.79e308") < 0 || row4Src.indexOf("DP = 5^") >= 0) {
+    bad.push("Dlt 主页应显示新 DPgain 与 IP 门槛，且无旧 DP=5^ 文案");
   }
   // 描述/按钮文本须与代码公式同步：EU1.2 与 CPB2.1/3.1 曾因改公式漏改文本
   {
@@ -469,7 +472,7 @@ if (gameLayers.length === 0) {
     ["ic", ["挑战内容与奖励", "IC1", "内容：IC1C：同时启用", "奖励：IC1B：自动I1D", "IC8"]],
     ["cc", ["挑战内容与奖励", "CC1", "内容：CC1C：A1D–A8DeffPcs ^0.6", "奖励：CC1B：解锁Continuum", "CC5"]],
     ["ec", ["挑战内容与奖励", "EC1", "内容：EC1C：AD每级倍率 ^0.1；Tickspeed升级效果 ^0.1", "奖励：EC1B：AD每级倍率", "×lg(挑战内最高A1D倍率)", "EC11"]],
-    ["dlt", ["挑战内容与奖励", "时间膨胀", "DP每秒 +=可得DP的5%", "奖励：DP =5 ^"]],
+    ["dlt", ["挑战内容与奖励", "时间膨胀", "DP每秒 +=可得DP的5%", "奖励：Dlt内IP ≥1.79e308", "DPgain =(lg(IP) ÷30) ^2"]],
   ]) {
     const txt = String(sandbox["ADI_ui_text_" + layerId]());
     for (const s of anchors) {

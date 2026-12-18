@@ -255,7 +255,8 @@ addLayer("dlt", {
 						'<br>—— 挑战卡说明（点下方卡片进入/退出，可随时退出）——' +
 						'<br>限制：所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.8)' +
 						'<br>目标：进入膨胀（可随时退出）' +
-						'<br>结算：DP = 5^((lg EPgain)/20)，不累积，每次永恒重置覆盖</div>'
+						'<br>结算：DPgain = (lg(IP)÷30)^2 × 9^(√(lg EPgain))；DP 每秒 += DPgain×3^effPcs(dtB1.1)×0.05（持续累积）' +
+						'<br>dt：Dlt 内 IP ≥ 1.79e308 才开始生产</div>'
 				}],
 				"blank",
 				"challenges",
