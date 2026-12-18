@@ -36,13 +36,13 @@
       const want = dltExp(before[k]);
       if (Math.abs(after[k] - want) > Math.abs(want) * 1e-6) fails.push("Dlt：" + k + " 应 10^(lg v^0.8)");
     }
-    // YG 2026-12-18：DP 改为每秒 += 可得DP的1%（累积，不再结算覆盖）。可得DP=5^(lg EPgain/20)×dtB1.1倍率
+    // YG 2026-12-18：DP 改为每秒 += 可得DP的5%（累积，不再结算覆盖）。可得DP=5^(lg EPgain/20)×dtB1.1倍率
     const wantDp = Math.pow(5, Math.log10(after.ep) / 20);
     p.dlt.dp = new Decimal(0);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0);
     sandbox.ADI_dltTick(1);
-    const perSecWant = wantDp * 0.01;
-    if (Math.abs(p.dlt.dp.toNumber() - perSecWant) > Math.abs(perSecWant) * 1e-6) fails.push("Dlt：每秒应累积可得DP的1%");
+    const perSecWant = wantDp * 0.05;
+    if (Math.abs(p.dlt.dp.toNumber() - perSecWant) > Math.abs(perSecWant) * 1e-6) fails.push("Dlt：每秒应累积可得DP的5%");
     // 累积：第二次 tick 后应继续增加，不是覆盖
     const dp1 = p.dlt.dp.toNumber();
     sandbox.ADI_dltTick(1);
@@ -58,13 +58,13 @@
     p.dlt.buyables[11] = new Decimal(2);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0);
     sandbox.ADI_dltTick(1);
-    const wantDpB = wantDp * Math.pow(3, 2) * 0.01;
+    const wantDpB = wantDp * Math.pow(3, 2) * 0.05;
     if (Math.abs(p.dlt.dp.toNumber() - wantDpB) > Math.abs(wantDpB) * 1e-6) fails.push("dtB1.1：每秒 DP 累积应 ×3^effPcs");
     // dtB1.2：dt 速率 = DP ×2^eff，每 tick 累积 + 峰值（tick 内先加 DP 再算速率）
     p.dlt.buyables[12] = new Decimal(3);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0);
     const dpBeforeTick = p.dlt.dp.toNumber();
-    const oneSecDp = wantDp * Math.pow(3, 2) * 0.01;
+    const oneSecDp = wantDp * Math.pow(3, 2) * 0.05;
     const dpAfterTick = dpBeforeTick + oneSecDp * 2;   // tick 内先按 diff=2 累积 DP
     const rateWant = dpAfterTick * Math.pow(2, 3);     // rate 基于累积后的 DP
     sandbox.ADI_dltTick(2);

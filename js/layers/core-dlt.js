@@ -134,11 +134,11 @@ function ADI_dltGalaxyPcsAdd() {
 	if (peak.lte(1)) return new Decimal(0)
 	return new Decimal(1).add(ADI_dltEff(13).times(0.05)).times(peak.log10().pow(0.85))
 }
-// 可得 DP 速率（每秒可得 DP 的 1%）：5^(lg(EPgain)/20) × dtB1.1倍率 × 0.01
-function ADI_dltDpGain() { return ADI_dltDpFrom(ADI_eternityGain()).times(ADI_dltDpMult()).times(0.01) }
+// 可得 DP 速率（每秒可得 DP 的 5%）：5^(lg(EPgain)/20) × dtB1.1倍率 × 0.05
+function ADI_dltDpGain() { return ADI_dltDpFrom(ADI_eternityGain()).times(ADI_dltDpMult()).times(0.05) }
 function ADI_dltTick(diff) {
 	if (!ADI_inDlt() || !player.dlt) return
-	// YG 2026-12-18：DP 改为每秒 += 可得DP的1%（持续累积，不再永恒重置时覆盖）
+	// YG 2026-12-18：DP 改为每秒 += 可得DP的5%（持续累积，不再永恒重置时覆盖）
 	player.dlt.dp = ADI_dltPoints().add(ADI_dltDpGain().times(diff))
 	const rate = ADI_dltDtRate()
 	if (rate.lte(0)) return
@@ -162,9 +162,9 @@ function ADI_dltSettle() {
 const ADI_DLT_CHALLENGES = {
 	[ADI_DLT_ID]: {
 		name: "时间膨胀",
-		challengeDescription: "所有维度倍率、Tickspeed，以及 IP/CP/EP 的获取都会随时间膨胀变慢，数值越高削弱越明显；DP 每秒累积可得DP的1%，仅在 Dlt 中由 DP 生产 dt",
+		challengeDescription: "所有维度倍率、Tickspeed，以及 IP/CP/EP 的获取都会随时间膨胀变慢，数值越高削弱越明显；DP 每秒累积可得DP的5%，仅在 Dlt 中由 DP 生产 dt",
 		goalDescription: "达到1.79e308 IP",
-		rewardDescription: "Dlt 内每秒按当前 EP 产量累积可得DP的 1%",
+		rewardDescription: "Dlt 内每秒按当前 EP 产量累积可得DP的 5%",
 		goal: ADI_CH_GOAL,
 		currencyInternalName: "points",
 		currencyLayer: "inf",
