@@ -214,8 +214,8 @@ function ADI_a0Mult() {
 	v = v.pow(0.3)                    // 全部以 ^0.3 效果作用于 A0D
 	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.3 之后再 ^1.05）
 	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
-	v = ADI_dltExp(v)                 // Dlt：10^x → 10^(x^0.8)
-	return v.pow(ADI_dltU21Exp())     // DltU2.1：Dlt 内 A0D ^1.1
+	v = v.pow(ADI_dltU21Exp())        // DltU2.1：乘方项在膨胀前，Dlt 内 A0D ^1.5
+	return ADI_dltExp(v)              // Dlt：膨胀指数最后生效 10^x → 10^(x^0.8)
 }
 function ADI_a0Produce(diff) {
 	if (!ADI_a0Unlocked() || !player.a) return
@@ -250,8 +250,8 @@ function ADI_tsMult() {
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_nerf23Exp())
 
-	v = ADI_dltExp(v)      // Dlt：10^x → 10^(x^0.8)
-	return v.pow(ADI_dltU21Exp())   // DltU2.1：Dlt 内 Tickspeed ^1.1
+	v = v.pow(ADI_dltU21Exp())   // DltU2.1：乘方项在膨胀前，Dlt 内 Tickspeed ^1.5
+	return ADI_dltExp(v)         // Dlt：膨胀指数最后生效 10^x → 10^(x^0.8)
 }
 
 // Tkspd 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
@@ -312,9 +312,10 @@ function ADI_dimMult(i) {
 	if (!ADI_AD_DIMS[i - 1]) return new Decimal(1)       // 越界与旧行为一致
 	let v = ADI_dimMultBase(i)
 	v = v.pow(ADI_nerf23Exp())
-	v = ADI_ec11DimOut("a", ADI_dimBuyableId(i), v)   // 整体特殊处理（EC9C / EC11C / Dlt）
-	v = v.times(ADI_dltU11Mult())   // DltU1.1：×dt^600（Dlt 内 dt^4000）
-	return v.pow(ADI_dltU21Exp())   // DltU2.1：Dlt 内 AD ^1.1
+	v = ADI_ec11DimOut("a", ADI_dimBuyableId(i), v, false)   // EC9C / EC11C；膨胀留到最后做
+	v = v.times(ADI_dltU11Mult())   // DltU1.1：乘除项在乘方/膨胀前，×dt^600（Dlt 内 dt^4000）
+	v = v.pow(ADI_dltU21Exp())      // DltU2.1：乘方项在膨胀前，Dlt 内 AD ^1.5
+	return ADI_dltExp(v)            // Dlt：膨胀指数最后生效 10^x → 10^(x^0.8)
 }
 
 // —— 产量 ——

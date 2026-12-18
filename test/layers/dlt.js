@@ -127,25 +127,37 @@
     up.push(11);
     p.dlt.peakDt = new Decimal(1.1); p.dlt.points = new Decimal(0);
     if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adBase * Math.pow(1.1, 600)) > adBase * Math.pow(1.1, 600) * 1e-6) fails.push("DltU1.1：ADMult 应 ×峰值dt^600");
+    // U1.1 在膨胀前：Dlt 内膨胀 dltExp(v)=10^((lg v)^0.8)，×dt^4000 发生在膨胀前。
+    // 未买时 before=dltExp(B) → lgB=(lg before)^(1/0.8)；买后 want=dltExp(B×1.1^4000)。
     p.dlt.activeChallenge = 11;
-    const adBase2 = sandbox.ADI_dimMult(1).toNumber() / Math.pow(1.1, 4000);
-    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adBase2 * Math.pow(1.1, 4000)) > adBase2 * Math.pow(1.1, 4000) * 1e-6) fails.push("DltU1.1：Dlt 内 ADMult 应 ×峰值dt^4000");
+    up.splice(up.indexOf(11), 1);
+    const adBeforeU11 = sandbox.ADI_dimMult(1).toNumber();
+    const lgB = Math.pow(Math.log10(adBeforeU11), 1 / 0.8);
+    const wantU11 = Math.pow(10, Math.pow(lgB + 4000 * Math.log10(1.1), 0.8));
+    up.push(11);
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - wantU11) > wantU11 * 1e-6) fails.push("DltU1.1：Dlt 内应在膨胀前 ×峰值dt^4000");
     up.splice(up.indexOf(11), 1);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.activeChallenge = null;
-    // U2.1：Dlt 内 AD/A0D/Ts ^1.1（基准取 Dlt 内、未买 U2.1 的值，避免混入 Dlt 的 ^0.8 削弱）
+    // U2.1：乘方在膨胀前，Dlt 内 AD/A0D/Ts ^1.5。
+    // 膨胀后端到端：after=dltExp(B^1.5)=dltExp(B)^(1.5^0.8)=before^(1.5^0.8)。
     p.dlt.activeChallenge = 11;
     const adBefore = sandbox.ADI_dimMult(1).toNumber();
     const a0Before = sandbox.ADI_a0Mult().toNumber();
     const tsBefore = sandbox.ADI_tsMult().toNumber();
     up.push(21);
-    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - Math.pow(adBefore, 1.1)) > Math.pow(adBefore, 1.1) * 1e-6) fails.push("DltU2.1：Dlt 内 AD 应 ^1.1");
-    if (Math.abs(sandbox.ADI_a0Mult().toNumber() - Math.pow(a0Before, 1.1)) > Math.pow(a0Before, 1.1) * 1e-6) fails.push("DltU2.1：Dlt 内 A0D 应 ^1.1");
-    if (Math.abs(sandbox.ADI_tsMult().toNumber() - Math.pow(tsBefore, 1.1)) > Math.pow(tsBefore, 1.1) * 1e-6) fails.push("DltU2.1：Dlt 内 Ts 应 ^1.1");
+    const u21Ratio = Math.pow(1.5, 0.8);
+    const chkU21 = (before, after, label) => {
+      const want = Math.pow(before, u21Ratio);
+      if (Math.abs(after - want) > want * 1e-6) fails.push("DltU2.1：Dlt 内 " + label + " 应在膨胀前 ^1.5（膨胀后比值=1.5^0.8），before=" + before + " after=" + after + " want=" + want);
+    };
+    chkU21(adBefore, sandbox.ADI_dimMult(1).toNumber(), "AD");
+    chkU21(a0Before, sandbox.ADI_a0Mult().toNumber(), "A0D");
+    chkU21(tsBefore, sandbox.ADI_tsMult().toNumber(), "Ts");
     p.dlt.activeChallenge = null;
-    // Dlt 外不该 ^1.1：与未买时的 Dlt 外值对比
+    // Dlt 外不该 ^1.5：与未买时的 Dlt 外值对比（膨胀与 U2.1 在 Dlt 外均不生效）
     const adDltOut = sandbox.ADI_dimMult(1).toNumber();
     up.splice(up.indexOf(21), 1);
-    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adDltOut) > 1e-6) fails.push("DltU2.1：Dlt 外 AD 不该 ^1.1");
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adDltOut) > 1e-6) fails.push("DltU2.1：Dlt 外 AD 不该 ^1.5");
     // U1.2：ET（ER 永恒定理）总数 +lg(峰值dt)
     const etBefore = sandbox.ADI_eternityTheorems().toNumber();
     p.dlt.peakDt = new Decimal(1e6);

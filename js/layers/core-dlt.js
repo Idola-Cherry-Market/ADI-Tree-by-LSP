@@ -21,7 +21,7 @@ const ADI_DLTU_DEFS = [
 	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "根据峰值 dt 增加 AD 倍率",          effectStr: () => "×" + format(ADI_dltU11Mult()) },
 	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "根据峰值 dt 增加 ET 总量",           effectStr: () => "+" + format(ADI_dltU12Add()) },
 	{ id: 13, title: "DltU1.3", cost: new Decimal("1e8"),  desc: "根据 TD 总有效购买数增加 dt 生产",   effectStr: () => "×" + format(ADI_dltU13Mult()) },
-	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD（含 A0D）与 Tickspeed ^1.1", effectStr: () => "^" + format(ADI_dltU21Exp()) },
+	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD（含 A0D）与 Tickspeed ^1.5（膨胀前生效）", effectStr: () => "^" + format(ADI_dltU21Exp()) },
 	{ id: 22, title: "DltU2.2", cost: new Decimal("1e19"), desc: "根据峰值 dt 增加 IP 获取",           effectStr: () => "×" + format(ADI_dltU22Mult()) },
 	{ id: 23, title: "DltU2.3", cost: new Decimal("1e28"), desc: "DB、TB、星系基础价格增长 ×0.9", effectStr: () => "×" + format(ADI_dltU23Scale()) },
 ]
@@ -45,7 +45,7 @@ function ADI_dltU12Add() {
 	return peak.lte(1) ? new Decimal(0) : peak.log10()
 }
 function ADI_dltU13Mult() { return ADI_dltUEffect(13) ? ADI_tdEffTotal() : new Decimal(1) }
-function ADI_dltU21Exp() { return (ADI_inDlt() && ADI_dltUEffect(21)) ? new Decimal(1.1) : new Decimal(1) }
+function ADI_dltU21Exp() { return (ADI_inDlt() && ADI_dltUEffect(21)) ? new Decimal(1.5) : new Decimal(1) }
 function ADI_dltU22Mult() {
 	if (!ADI_dltUEffect(22)) return new Decimal(1)
 	const peak = ADI_dltPeakDt()

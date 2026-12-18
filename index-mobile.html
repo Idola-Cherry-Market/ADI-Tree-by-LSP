@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.31",
+	num: "2.2.32",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6652,7 +6652,7 @@ function ADI_ec10EffAdd(id) {
 }
 // EC11C：所有维度倍率降低到 min(原倍率, (lg(原倍率))^5 × 原倍率^0.2)；原倍率 ≤1 时 log≤0，cap 退化为原倍率
 // EC11B 是倍率，已放到各层整体指数之前乘入；这里只处理 EC9C、EC11C、Dlt 等整体特殊处理。
-function ADI_ec11DimOut(L, id, v) {
+function ADI_ec11DimOut(L, id, v, doDlt) {
 	if (ADI_ec(9) && v.gt(0)) v = v.pow(0.5)   // EC9C：所有维度倍率 ^0.5（与第6–8维=0叠加）
 	if (ADI_ec(11)) {
 		if (v.gt(1)) {
@@ -6660,6 +6660,8 @@ function ADI_ec11DimOut(L, id, v) {
 			v = v.min(cap)
 		}
 	}
+	// doDlt===false 时不做膨胀：A 层要把 DltU1.1(×) 与 DltU2.1(^) 放在膨胀前，膨胀自己最后做
+	if (doDlt === false) return v
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
 // EC11B：每维「挑战内最高倍率（削弱后实际值）^0.25」保留到挑战外，乘进该维倍率
@@ -7503,8 +7505,8 @@ function ADI_a0Mult() {
 	v = v.pow(0.3)                    // 全部以 ^0.3 效果作用于 A0D
 	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.3 之后再 ^1.05）
 	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
-	v = ADI_dltExp(v)                 // Dlt：10^x → 10^(x^0.8)
-	return v.pow(ADI_dltU21Exp())     // DltU2.1：Dlt 内 A0D ^1.1
+	v = v.pow(ADI_dltU21Exp())        // DltU2.1：乘方项在膨胀前，Dlt 内 A0D ^1.5
+	return ADI_dltExp(v)              // Dlt：膨胀指数最后生效 10^x → 10^(x^0.8)
 }
 function ADI_a0Produce(diff) {
 	if (!ADI_a0Unlocked() || !player.a) return
@@ -7539,8 +7541,8 @@ function ADI_tsMult() {
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_nerf23Exp())
 
-	v = ADI_dltExp(v)      // Dlt：10^x → 10^(x^0.8)
-	return v.pow(ADI_dltU21Exp())   // DltU2.1：Dlt 内 Tickspeed ^1.1
+	v = v.pow(ADI_dltU21Exp())   // DltU2.1：乘方项在膨胀前，Dlt 内 Tickspeed ^1.5
+	return ADI_dltExp(v)         // Dlt：膨胀指数最后生效 10^x → 10^(x^0.8)
 }
 
 // Tkspd 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
@@ -7601,9 +7603,10 @@ function ADI_dimMult(i) {
 	if (!ADI_AD_DIMS[i - 1]) return new Decimal(1)       // 越界与旧行为一致
 	let v = ADI_dimMultBase(i)
 	v = v.pow(ADI_nerf23Exp())
-	v = ADI_ec11DimOut("a", ADI_dimBuyableId(i), v)   // 整体特殊处理（EC9C / EC11C / Dlt）
-	v = v.times(ADI_dltU11Mult())   // DltU1.1：×dt^600（Dlt 内 dt^4000）
-	return v.pow(ADI_dltU21Exp())   // DltU2.1：Dlt 内 AD ^1.1
+	v = ADI_ec11DimOut("a", ADI_dimBuyableId(i), v, false)   // EC9C / EC11C；膨胀留到最后做
+	v = v.times(ADI_dltU11Mult())   // DltU1.1：乘除项在乘方/膨胀前，×dt^600（Dlt 内 dt^4000）
+	v = v.pow(ADI_dltU21Exp())      // DltU2.1：乘方项在膨胀前，Dlt 内 AD ^1.5
+	return ADI_dltExp(v)            // Dlt：膨胀指数最后生效 10^x → 10^(x^0.8)
 }
 
 // —— 产量 ——
@@ -9510,7 +9513,8 @@ function ADI_infIPGain() {
 	let v = new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4))
 		.times(ADI_cb51IpGainMult()).times(ADI_euEffect(11))
 	if (ADI_erHas(1, 34)) v = v.times(new Decimal(18).pow(ADI_effPcs("a", 32)))
-	return ADI_dltExp(v).times(ADI_dltU22Mult())
+	v = v.times(ADI_dltU22Mult())   // DltU2.2：乘除项在膨胀前，×dt^50（Dlt 内 dt^200）
+	return ADI_dltExp(v)            // Dlt：膨胀指数最后生效
 }
 
 // —— IU1.1–3.4 升级定义表（供 row2.js 构造 inf.upgrades）——
@@ -10594,7 +10598,7 @@ const ADI_DLTU_DEFS = [
 	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "根据峰值 dt 增加 AD 倍率",          effectStr: () => "×" + format(ADI_dltU11Mult()) },
 	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "根据峰值 dt 增加 ET 总量",           effectStr: () => "+" + format(ADI_dltU12Add()) },
 	{ id: 13, title: "DltU1.3", cost: new Decimal("1e8"),  desc: "根据 TD 总有效购买数增加 dt 生产",   effectStr: () => "×" + format(ADI_dltU13Mult()) },
-	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD（含 A0D）与 Tickspeed ^1.1", effectStr: () => "^" + format(ADI_dltU21Exp()) },
+	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD（含 A0D）与 Tickspeed ^1.5（膨胀前生效）", effectStr: () => "^" + format(ADI_dltU21Exp()) },
 	{ id: 22, title: "DltU2.2", cost: new Decimal("1e19"), desc: "根据峰值 dt 增加 IP 获取",           effectStr: () => "×" + format(ADI_dltU22Mult()) },
 	{ id: 23, title: "DltU2.3", cost: new Decimal("1e28"), desc: "DB、TB、星系基础价格增长 ×0.9", effectStr: () => "×" + format(ADI_dltU23Scale()) },
 ]
@@ -10618,7 +10622,7 @@ function ADI_dltU12Add() {
 	return peak.lte(1) ? new Decimal(0) : peak.log10()
 }
 function ADI_dltU13Mult() { return ADI_dltUEffect(13) ? ADI_tdEffTotal() : new Decimal(1) }
-function ADI_dltU21Exp() { return (ADI_inDlt() && ADI_dltUEffect(21)) ? new Decimal(1.1) : new Decimal(1) }
+function ADI_dltU21Exp() { return (ADI_inDlt() && ADI_dltUEffect(21)) ? new Decimal(1.5) : new Decimal(1) }
 function ADI_dltU22Mult() {
 	if (!ADI_dltUEffect(22)) return new Decimal(1)
 	const peak = ADI_dltPeakDt()
@@ -11565,11 +11569,11 @@ function ADI_ui_text_dlt() {
 		"进入/退出 Dlt 的重置级别与保留级别均为永恒。",
 	], [
 		"升级",
-		"DltU1.1 的效果为 AD 倍率 ×峰值dt^600（Dlt 内 ×峰值dt^4000）",
+		"DltU1.1 的效果为 AD 倍率 ×峰值dt^600（Dlt 内 ×峰值dt^4000），膨胀前生效",
 		"DltU1.2 的效果为 ET 总量 +lg(峰值 dt)",
 		"DltU1.3 的效果为 dt 生产 ×TD 总有效购买数",
-		"DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.1",
-		"DltU2.2 的效果为 IP 获取 ×峰值dt^50（Dlt 内 ×峰值dt^200）",
+		"DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5，膨胀前生效",
+		"DltU2.2 的效果为 IP 获取 ×峰值dt^50（Dlt 内 ×峰值dt^200），膨胀前生效",
 		"DltU2.3 的效果为 DB、TB、G 的基础价格增长 ×0.9",
 		"",
 		...ADI_challengeLines("dlt"),
@@ -11581,7 +11585,7 @@ function ADI_ui_text_a() {
 		"A0D",
 		"costPcs = —",
 		"effPcs = —",
-		"Mult = [ (DBMult × C2B × C3B × C7B × InfPWR × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.3 ]^IC4B ^Nerf2.3 → Dlt → ^DltU2.1",
+		"Mult = [ (DBMult × C2B × C3B × C7B × InfPWR × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.3 ]^IC4B ^Nerf2.3 → ^DltU2.1 → Dlt（膨胀最后）",
 		"Cost = —",
 		"amt = max(1, prod0)；prod0 += amt^0.5 × Mult × dt",
 		"",
@@ -11590,7 +11594,7 @@ function ADI_ui_text_a() {
 		"effPcs = [(0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B + EU1.3) × C1C × C7C × ER1.1.2 ÷ Nerf2.1]^(CC1C)",
 		"  C1C 仅 A1D；C7C 仅奇数维；ER1.1.2 仅 A8D",
 		"MultpP = [Base（C4B→3）^(C4C→0.25) ^(EC1C→0.1) × EC1B] × IPB1.2",
-		"Mult = [ MultpP^effPcs × DSMult × ER1.2.2 × DBMult × PU0.1 × PU0.2 × InfPWR × IU1.1 × IU2.3 ÷ C2C × C3C × C2B × C3B × C7B × C13C × IC8C × CPB2.1 × EC11B ]^IC4C ^IC4B ^Nerf2.3 → EC9C → EC11C → Dlt → ×DltU1.1 → ^DltU2.1",
+		"Mult = [ MultpP^effPcs × DSMult × ER1.2.2 × DBMult × PU0.1 × PU0.2 × InfPWR × IU1.1 × IU2.3 ÷ C2C × C3C × C2B × C3B × C7B × C13C × IC8C × CPB2.1 × EC11B ]^IC4C ^IC4B ^Nerf2.3 → EC9C → EC11C → ×DltU1.1 → ^DltU2.1 → Dlt（膨胀最后）",
 		"  C6C：A7D/A8D Mult = 0；EC9C：A6D–A8D Mult = 0，其余 Mult ^0.5；EC11C：Mult = min(Mult, lg(Mult)^5 × Mult^0.2)；EC2C：DSMult 系列效果反转",
 		"  Start' = Nerf2.2(Start) ÷ C1B；Base' = Nerf2.2(Base × C5B × Nerf1.1)",
 		"Cost = (Start' × Base'^costPcs × Scale^((costPcs ÷ s)^2) × IU1.2 ÷ C10C(→DBMult) ÷ ER1.6.2(→Rep^18)) ^(CU4.1→0.98)",
@@ -11611,7 +11615,7 @@ function ADI_ui_text_a() {
 		"Tickspeed upg",
 		"costPcs = (0 + pcs) × Nerf2.1",
 		"effPcs = (0 + pcs + max(Continuum) + 时间碎片(见永恒说明页) + ER1.5.2) × ER2.2.1 ÷ Nerf2.1",
-		"TsMult 的效果为 [ TsUpgEffect^TsEffPcs × IU2.2 × A0Damt × ER1.3.2 ]^Nerf2.3 → Dlt → ^DltU2.1",
+		"TsMult 的效果为 [ TsUpgEffect^TsEffPcs × IU2.2 × A0Damt × ER1.3.2 ]^Nerf2.3 → ^DltU2.1 → Dlt（膨胀最后）",
 		"  TsEffPcs 的效果为 [ (effPcs + TBeffect1 + TBeffect2) × C9C(0.5) ÷ CC3C(5) ]^(IC3C→0.75)",
 		"  Tickspeed升级效果为 [ (1.13 + C9B(0.01) + CPB3.1 + Geffect1) × Geffect2 × IC3C(1.08^G) × IU3.1 ]^(EC1C→0.1)",
 		"Cost = Nerf2.2(1) × [Nerf2.2(20 × Nerf1.1 ÷ CU3.1)]^costPcs × 3^((costPcs ÷ s)^2)",
@@ -11673,7 +11677,7 @@ function ADI_ui_text_inf() {
 		"  ID8: 1e180/1e30/3600/50",
 		"amt = effPcs + idProd",
 		"  idProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照，不吃 Tkspd）；ID1 的产量进入 Infinity Power",
-		"IPgain = 10^(lg(AM) ÷ (300 + Nerf1.2 − 8×ER1.1.4×NG点²)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER1.3.4 × Dlt × DltU2.2",
+		"IPgain = [10^(lg(AM) ÷ (300 + Nerf1.2 − 8×ER1.1.4×NG点²)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER1.3.4 × DltU2.2] → Dlt（膨胀最后）",
 		"InfTimesGain = C13B × ER2.1.1",
 		"InfTimes/s += IU3.3 × InfTimesGain",
 		"PowerExp = (3.2 + IC7B + ER1.4.4) × IC7C × IC8C",
