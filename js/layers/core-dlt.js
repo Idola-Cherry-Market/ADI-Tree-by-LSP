@@ -17,11 +17,11 @@ function ADI_dltEff(id) { return ADI_effPcs("dlt", id) }
 
 // —— Dlt 升级 U1.1–U2.3 ——
 const ADI_DLTU_DEFS = [
-	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "根据 dt 增加 AD 倍率",              effectStr: () => "×" + format(ADI_dltU11Mult()) },
+	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "根据峰值 dt 增加 AD 倍率",          effectStr: () => "×" + format(ADI_dltU11Mult()) },
 	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "根据峰值 dt 增加 ET 总量",           effectStr: () => "+" + format(ADI_dltU12Add()) },
 	{ id: 13, title: "DltU1.3", cost: new Decimal("1e8"),  desc: "根据 TD 总有效购买数增加 dt 生产",   effectStr: () => "×" + format(ADI_dltU13Mult()) },
 	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD（含 A0D）与 Tickspeed ^1.1", effectStr: () => "^" + format(ADI_dltU21Exp()) },
-	{ id: 22, title: "DltU2.2", cost: new Decimal("1e19"), desc: "根据 dt 增加 IP 获取",               effectStr: () => "×" + format(ADI_dltU22Mult()) },
+	{ id: 22, title: "DltU2.2", cost: new Decimal("1e19"), desc: "根据峰值 dt 增加 IP 获取",           effectStr: () => "×" + format(ADI_dltU22Mult()) },
 	{ id: 23, title: "DltU2.3", cost: new Decimal("1e28"), desc: "DB、TB、星系基础价格增长 ×0.9", effectStr: () => "×" + format(ADI_dltU23Scale()) },
 ]
 function ADI_dltuHas(id) { return hasUpgrade("dlt", id) }
@@ -34,9 +34,9 @@ function ADI_dltU() {
 }
 function ADI_dltU11Mult() {
 	if (!ADI_dltUEffect(11)) return new Decimal(1)
-	const dt = ADI_dltDt()
-	if (dt.lte(0)) return new Decimal(1)
-	return dt.pow(ADI_inDlt() ? 4000 : 600)
+	const peak = ADI_dltPeakDt()
+	if (peak.lte(0)) return new Decimal(1)
+	return peak.pow(ADI_inDlt() ? 4000 : 600)
 }
 function ADI_dltU12Add() {
 	if (!ADI_dltUEffect(12)) return new Decimal(0)
@@ -47,9 +47,9 @@ function ADI_dltU13Mult() { return ADI_dltUEffect(13) ? ADI_tdEffTotal() : new D
 function ADI_dltU21Exp() { return (ADI_inDlt() && ADI_dltUEffect(21)) ? new Decimal(1.1) : new Decimal(1) }
 function ADI_dltU22Mult() {
 	if (!ADI_dltUEffect(22)) return new Decimal(1)
-	const dt = ADI_dltDt()
-	if (dt.lte(0)) return new Decimal(1)
-	return dt.pow(ADI_inDlt() ? 200 : 50)
+	const peak = ADI_dltPeakDt()
+	if (peak.lte(0)) return new Decimal(1)
+	return peak.pow(ADI_inDlt() ? 200 : 50)
 }
 function ADI_dltU23Scale() { return ADI_dltUEffect(23) ? new Decimal(0.9) : new Decimal(1) }
 

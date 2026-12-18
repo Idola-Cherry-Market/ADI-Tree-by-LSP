@@ -294,7 +294,9 @@ function ADI_ec2Peak() { return (player.ec && player.ec.peakA8D) ? new Decimal(p
 // EC1B 完成奖励：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.5
 function ADI_ec1Reward() {
 	if (!ADI_ecDone(1)) return new Decimal(1)
-	return ADI_ec1Peak().log10().pow(0.5)
+	const peak = ADI_ec1Peak()
+	if (peak.lte(1)) return new Decimal(1)   // 峰值为 1 时 log10=0，按中性 1 处理
+	return peak.log10().pow(0.5)
 }
 // EC2C：活跃标记、DSMult 反转（×→÷、+→−、^x→^(1/x)）与强制献祭
 function ADI_ec2Active() { return ADI_ec(2) }
@@ -309,6 +311,7 @@ function ADI_ec2ForceSacrifice() {
 function ADI_ec2RewardExp() {
 	if (!ADI_ecDone(2)) return new Decimal(1)
 	const x = new Decimal(1.25).times(ADI_ec2Peak())
+	if (x.lte(0)) return new Decimal(1)   // 峰值为 0 时避免 0^0
 	return x.pow(x)   // EC2B：×(1.25×peakA8D)^(1.25×peakA8D)
 }
 // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.25

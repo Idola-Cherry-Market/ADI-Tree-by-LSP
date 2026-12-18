@@ -97,7 +97,7 @@ const ADI_AD_DIMS = [
 	{ n: 6, id: 22, MultpP: new Decimal(2.75),  Startcost: new Decimal("1e15"), Basecost: new Decimal("1e12"), Basescale: new Decimal(18) },
 	{ n: 7, id: 23, MultpP: new Decimal(2.875), Startcost: new Decimal("1e20"), Basecost: new Decimal("1e15"), Basescale: new Decimal(24) },
 	{ n: 8, id: 24, MultpP: new Decimal(3),     Startcost: new Decimal("1e25"), Basecost: new Decimal("1e20"), Basescale: new Decimal(31),
-	  extraMult: function () { return ADI_ec2Active() ? new Decimal(1).div(ADI_dsMult()) : ADI_dsMult() } },   // A8D：DSMult 只乘第 8 维；EC2C 反转 ×→÷
+	  extraMult: function () { const ds = ADI_dsMult().max(1); return ADI_ec2Active() ? new Decimal(1).div(ds) : ds } },   // A8D：DSMult 只乘第 8 维；EC2C 反转 ×→÷；dsMult 下限 1 防 /0
 ]
 
 // 价格：Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)

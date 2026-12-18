@@ -102,7 +102,7 @@ function ADI_pu11IdMult(i) {
 // PU0.2 的「效果值」= (log10(历史最高反物质))^0.75（不管买没买，按钮上显示的就是这个数）
 function ADI_pu12Effect() {
 	const best = ADI_maxPoints()
-	if (best.lte(0)) return new Decimal(0)
+	if (best.lte(1)) return new Decimal(0)   // best<1 时 log10 为负/0，非整数幂会 NaN；按 0 处理
 
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)

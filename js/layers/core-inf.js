@@ -143,7 +143,10 @@ function ADI_idMult(i) {
 	v = v.times(ADI_pu11IdMult(i))
 	v = v.times(ADI_cu32IdMult())
 	v = v.times(ADI_euEffect(11))
-	if (ADI_autoOwned(101) && ADI_autoActive(100 + i)) v = v.times(ADI_tsMult().log10().pow(1.5))   // IC1B：×(lg TsMult)^1.5
+	if (ADI_autoOwned(101) && ADI_autoActive(100 + i)) {
+		const tsLog = ADI_tsMult().log10()
+		if (tsLog.gt(0)) v = v.times(tsLog.pow(1.5))   // IC1B：×(lg TsMult)^1.5；lg=0 时跳过避免归零
+	}
 	v = v.times(ADI_ec11MultReward("inf", 20 + i))   // EC11B：在整体指数之前生效
 	if (ADI_ec(5)) v = v.pow(0.1)
 	return ADI_ec11DimOut("inf", 20 + i, v)
@@ -567,7 +570,7 @@ function ADI_iu23Effect() {
 function ADI_iu24Effect() {
 	if (!ADI_iuOn(ADI_IU24_ID)) return new Decimal(1)
 	const ip = ADI_infPoints()
-	if (ip.lte(0)) return new Decimal(1)
+	if (ip.lte(1)) return new Decimal(1)   // IP≤1 时 log10≤0，按中性 1 处理
 	return ip.log10().pow(3)
 }
 

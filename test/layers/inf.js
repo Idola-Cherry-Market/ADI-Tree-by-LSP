@@ -463,6 +463,10 @@ var ipb14CostPcs = new Decimal(1).times(ipb14Nerf);   // Nerf2.1：costPcs ×1.0
   if (!sandbox.ADI_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
   if (!sandbox.ADI_iuUpgrades()[24].cost.eq(new Decimal("1e69"))) fails.push("IU2.4 价格应为 1e69 IP");
   if (!sandbox.ADI_iu24Effect().sub(new Decimal(64)).abs().lt(1e-9)) fails.push("IU2.4 在 IP=1e4 时应为 (log10 1e4)^3=64");
+  var iu24IpSnap = p.inf.points;
+  p.inf.points = new Decimal(1);
+  if (!sandbox.ADI_iu24Effect().eq(1)) fails.push("IU2.4 在 IP=1 时应为中性 1（避免 log10=0 归零）");
+  p.inf.points = iu24IpSnap;
   // 回归：IP=0（无限/永恒重置后）时 IU2.3 必须中性 1，否则 0^0.15 会把 8 个 AD 倍率全乘成 0
   var iu23IpSnap = p.inf.points;
   p.inf.points = new Decimal(0);

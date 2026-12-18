@@ -57,6 +57,8 @@
   p.maxPoints = new Decimal("1e9");
   var pu12At1e9 = new Decimal(9).pow(0.75);
   if (!sandbox.ADI_pu12Effect().sub(pu12At1e9).abs().lt(1e-9)) fails.push("PU0.2 效果应为 " + pu12At1e9.toString() + "（log10(1e9)^0.75），实为 " + sandbox.ADI_pu12Effect().toString());
+  p.maxPoints = new Decimal(0.5);
+  if (!sandbox.ADI_pu12Effect().eq(0)) fails.push("PU0.2：best≤1 时效果应为 0（避免 log 负数 NaN）");
   p.maxPoints = new Decimal("1e100");
   if (!sandbox.ADI_dimMult(1).eq(m1.times(pu12At1e100))) fails.push("A1D 倍率应含 PU0.2，实为 " + sandbox.ADI_dimMult(1).toString());
   p.a.buyables[21] = new Decimal(0);

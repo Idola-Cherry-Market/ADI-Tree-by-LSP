@@ -744,11 +744,11 @@ function ADI_ui_text_dlt() {
 		"进入/退出 Dlt 的重置级别与保留级别均为永恒。",
 	], [
 		"升级",
-		"DltU1.1 的效果为 AD 倍率 ×dt^600（Dlt 内 ×dt^4000）",
+		"DltU1.1 的效果为 AD 倍率 ×峰值dt^600（Dlt 内 ×峰值dt^4000）",
 		"DltU1.2 的效果为 ET 总量 +lg(峰值 dt)",
 		"DltU1.3 的效果为 dt 生产 ×TD 总有效购买数",
 		"DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.1",
-		"DltU2.2 的效果为 IP 获取 ×dt^50（Dlt 内 ×dt^200）",
+		"DltU2.2 的效果为 IP 获取 ×峰值dt^50（Dlt 内 ×峰值dt^200）",
 		"DltU2.3 的效果为 DB、TB、G 的基础价格增长 ×0.9",
 		"",
 		...ADI_challengeLines("dlt"),
@@ -909,6 +909,7 @@ function ADI_ui_text_rep() {
 		"Cost = [10^(60 + 6×costPcs + 0.2×(costPcs ÷ s)^1.5) ÷ ER2.5.6(EP^69) ÷ ER2.3.6(Ctn5资源乘积^3)]^(EC10C→3)",
 	], [
 		"IC6C 时 Rep 倍率改为除数，进入时 Rep 数量重置为 1。",
+		"ER2.5.6 / ER2.3.6 的分母为 0 时该除项按 1（避免价格 NaN）。",
 	])
 }
 

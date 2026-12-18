@@ -27,6 +27,8 @@
     // EC1B 乘在 MultpP 底数 ch4Base 上（not 最终 ADMult）
     const factor = Math.pow(Math.log10(peak), 0.25);
     // 确认不再是「乘在最终倍率」的旧行为：ch4Base 已含因子，最终倍率应 = 基础倍率×factor^effPcs
+    p.ec.peakA1D = new Decimal(1);
+    if (!sandbox.ADI_ec1Reward().eq(1)) fails.push("EC1B：峰值 A1D 倍率为 1 时奖励应按中性 1（避免 lg1=0 归零）");
     p.ec.challenges[11] = 0;
     p.ec.peakA1D = new Decimal(1);
   }
@@ -63,6 +65,10 @@
     p.ec.challenges[12] = 1;
     var ec2Factor = sandbox.ADI_ec2RewardExp();
     if (ec2Factor.lte(1)) fails.push("EC2B：完成后奖励应 >1");
+    var ec2PeakSnap = p.ec.peakA8D;
+    p.ec.peakA8D = new Decimal(0);
+    if (!sandbox.ADI_ec2RewardExp().eq(1)) fails.push("EC2B：峰值 A8D 为 0 时奖励应按中性 1（避免 0^0）");
+    p.ec.peakA8D = ec2PeakSnap;
     var ec2SnapDs = p.a.dsMult, ec2SnapA1 = p.a.buyables[11], ec2SnapA8 = p.a.buyables[24];
     var ec2SnapProd1 = p.a.prod1, ec2SnapCount = p.a.dsCount;
     p.a.dsMult = new Decimal(7);

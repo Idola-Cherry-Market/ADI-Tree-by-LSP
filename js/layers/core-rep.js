@@ -36,8 +36,16 @@ function ADI_repCost(id, rawPcs) {
 		: new Decimal(0.2).times(divPart.pow(new Decimal(1.5)))
 	const exp = expBase.add(tail)
 	v = v.times(new Decimal(10).pow(exp))
-	if (ADI_erHas(2, 56)) v = v.div(ADI_eternityPoints().pow(69))   // ER2.56（E→Rep）：RepU 价格 ÷ EP^25
-	if (ADI_erHas(2, 36)) v = v.div(ADI_erCtn5Product().pow(3))   // ER2.36（Ctn→Rep）：RepU 价格 ÷(Ctn5 资源乘积)^7
+	// ER2.56（E→Rep）：RepU 价格 ÷ EP^69；EP=0 时该除项按 1（避免 /0 变 NaN）
+	if (ADI_erHas(2, 56)) {
+		const ep = ADI_eternityPoints()
+		if (ep.gt(0)) v = v.div(ep.pow(69))
+	}
+	// ER2.36（Ctn→Rep）：RepU 价格 ÷(Ctn5 资源乘积)^3；乘积=0 时该除项按 1
+	if (ADI_erHas(2, 36)) {
+		const ctnProd = ADI_erCtn5Product()
+		if (ctnProd.gt(0)) v = v.div(ctnProd.pow(3))
+	}
 
 	// —— 第三步：乘方 ——
 	if (ADI_ec(10)) v = v.pow(3)   // EC10C：价格整体 ^3（pcs×3 已在 costPcs 规则表）

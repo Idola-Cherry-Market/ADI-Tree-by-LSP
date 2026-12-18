@@ -13,6 +13,17 @@
   if (!sandbox.ADI_repAmt().eq(1)) fails.push("复制品初值应为 1");
   if (!sandbox.ADI_repCost(11).eq(new Decimal(10).pow(60))) fails.push("RepU1 首价应为 10^60");
   if (!sandbox.ADI_repCost(12).eq(new Decimal(10).pow(60))) fails.push("RepU2 首价应为 10^60");
+  // ER2.36/2.56 分母为 0 时该除项按 1，避免价格 NaN
+  {
+    var repErSnap = p.ert2.upgrades.slice(), repCtnSnap = p.ctn.points, repEpSnap = p.e.points;
+    p.ert2.upgrades = [36, 56];
+    p.ctn.points = new Decimal(0); p.e.points = new Decimal(0);
+    p.rep.buyables[11] = new Decimal(0);
+    var repCostGuard = sandbox.ADI_repCost(11);
+    if (!repCostGuard.isFinite() || !repCostGuard.eq(new Decimal(10).pow(60)))
+      fails.push("ER2.36/2.56 分母为 0 时 RepU 价格应按中性 1，实为 " + repCostGuard.toString());
+    p.ert2.upgrades = repErSnap; p.ctn.points = repCtnSnap; p.e.points = repEpSnap;
+  }
   p.rep.buyables[11] = new Decimal(1);
   p.rep.buyables[12] = new Decimal(1);
   var rc11 = new Decimal(10).pow(new Decimal(60).add(12).add(new Decimal(3).times(new Decimal(1).div(7).pow(2))));

@@ -84,11 +84,11 @@
     if (Math.abs(gEffWith - gEffWithout - gWant) > Math.abs(gWant) * 1e-6) fails.push("dtB1.3：星系 effPcs 应吃到峰值 dt 加值");
     // 价格公式
     if (sandbox.ADI_dltCost(11).lte(0) || sandbox.ADI_dltCost(12).lte(0) || sandbox.ADI_dltCost(13).lte(0)) fails.push("dtB：价格应 >0");
-    // dt = 0 时 U1.1 / U2.2 必须 ×1：否则退出膨胀后 ADMult / IPgain 会被乘成 0（永久死档）
+    // 峰值 dt = 0 时 U1.1 / U2.2 必须 ×1：否则退出膨胀后 ADMult / IPgain 会被乘成 0（永久死档）
     p.dlt.upgrades.push(11, 22);
-    p.dlt.points = new Decimal(0);
-    if (!sandbox.ADI_dltU11Mult().eq(1)) fails.push("DltU1.1：dt=0 时应 ×1（不能把 ADMult 乘成 0）");
-    if (!sandbox.ADI_dltU22Mult().eq(1)) fails.push("DltU2.2：dt=0 时应 ×1（不能把 IPgain 乘成 0）");
+    p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0);
+    if (!sandbox.ADI_dltU11Mult().eq(1)) fails.push("DltU1.1：峰值dt=0 时应 ×1（不能把 ADMult 乘成 0）");
+    if (!sandbox.ADI_dltU22Mult().eq(1)) fails.push("DltU2.2：峰值dt=0 时应 ×1（不能把 IPgain 乘成 0）");
     p.dlt.upgrades.length = 0;
     // 口径：dtB 的效果读 effPcs（目前没有 dlt 的 effPcs 加成规则，两者相等）
     p.dlt.buyables[11] = new Decimal(7);
@@ -115,18 +115,18 @@
   // DltU1.1–U2.3：六个升级效果
   {
     const up = p.dlt.upgrades;
-    // U1.1：ADMult ×dt^600（Dlt 内 dt^4000）
+    // U1.1：ADMult ×峰值dt^600（Dlt 内 峰值dt^4000）；当前 dt 归零也不影响效果
     p.a.buyables[11] = new Decimal(3);
     p.dlt.activeChallenge = null;
     const adBase = sandbox.ADI_dimMult(1).toNumber();
     up.push(11);
-    p.dlt.points = new Decimal(1.1);
-    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adBase * Math.pow(1.1, 600)) > adBase * Math.pow(1.1, 600) * 1e-6) fails.push("DltU1.1：ADMult 应 ×dt^600");
+    p.dlt.peakDt = new Decimal(1.1); p.dlt.points = new Decimal(0);
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adBase * Math.pow(1.1, 600)) > adBase * Math.pow(1.1, 600) * 1e-6) fails.push("DltU1.1：ADMult 应 ×峰值dt^600");
     p.dlt.activeChallenge = 11;
     const adBase2 = sandbox.ADI_dimMult(1).toNumber() / Math.pow(1.1, 4000);
-    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adBase2 * Math.pow(1.1, 4000)) > adBase2 * Math.pow(1.1, 4000) * 1e-6) fails.push("DltU1.1：Dlt 内 ADMult 应 ×dt^4000");
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adBase2 * Math.pow(1.1, 4000)) > adBase2 * Math.pow(1.1, 4000) * 1e-6) fails.push("DltU1.1：Dlt 内 ADMult 应 ×峰值dt^4000");
     up.splice(up.indexOf(11), 1);
-    p.dlt.points = new Decimal(0); p.dlt.activeChallenge = null;
+    p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.activeChallenge = null;
     // U2.1：Dlt 内 AD/A0D/Ts ^1.1（基准取 Dlt 内、未买 U2.1 的值，避免混入 Dlt 的 ^0.8 削弱）
     p.dlt.activeChallenge = 11;
     const adBefore = sandbox.ADI_dimMult(1).toNumber();
@@ -167,9 +167,9 @@
     up.splice(up.indexOf(13), 1); p.e.buyables[11] = new Decimal(0);
     p.dlt.points = new Decimal(0); p.dlt.activeChallenge = null;
     const ipBase = sandbox.ADI_infIPGain().toNumber();
-    p.dlt.points = new Decimal(1.1); up.push(22);
-    if (Math.abs(sandbox.ADI_infIPGain().toNumber() - ipBase * Math.pow(1.1, 50)) > ipBase * Math.pow(1.1, 50) * 1e-6) fails.push("DltU2.2：IPgain 应 ×dt^50");
+    p.dlt.peakDt = new Decimal(1.1); p.dlt.points = new Decimal(0); up.push(22);
+    if (Math.abs(sandbox.ADI_infIPGain().toNumber() - ipBase * Math.pow(1.1, 50)) > ipBase * Math.pow(1.1, 50) * 1e-6) fails.push("DltU2.2：IPgain 应 ×峰值dt^50");
     up.splice(up.indexOf(22), 1);
-    p.dlt.points = new Decimal(0); p.dlt.dp = new Decimal(0); p.inf.points = new Decimal(0);
+    p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.dp = new Decimal(0); p.inf.points = new Decimal(0);
     p.a.buyables[11] = new Decimal(0);
   }
