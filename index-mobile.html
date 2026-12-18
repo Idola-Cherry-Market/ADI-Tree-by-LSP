@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.28",
+	num: "2.2.29",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -9652,7 +9652,13 @@ function ADI_repTick(diff) {
 	player.rep.timer = (player.rep.timer || 0) + diff
 	let guard = 0
 	const interval = ADI_repInterval().toNumber()
-	if (!(interval > 0)) { player.rep.timer = 0; return }   // 间隔异常（0/NaN）时不进入循环
+	if (!(interval > 0)) {
+		// 复制速度过快时 interval.toNumber() 会被压成 0（或上游异常变 NaN），
+		// 此时不能空转不复制：按 YG 口径直接给一次 1.79e308 倍跳跃。
+		player.rep.timer = 0
+		player.rep.points = ADI_repAmt().times(new Decimal("1.79e308"))
+		return
+	}
 	while (player.rep.timer >= interval && guard++ < 1000) {
 		player.rep.timer -= interval
 		player.rep.points = ADI_repAmt().times(ADI_repPower())
@@ -11689,6 +11695,7 @@ function ADI_ui_text_rep() {
 	return ADI_formulaPage("复制品（Rep）", null, [
 		"复制间隔 = 1.2 × (1 + 0.001×lg Rep) × 2.5^((lg Rep ÷ 5000)^1.5) ÷ RepSpeed",
 		"  lg Rep = lg(复制品数量，下限 1)；RepSpeed 见下方",
+		"  RepSpeed 过快导致间隔按精度视为 0 时，每 tick 强制数量 ×1.79e308（不再空转）",
 		"RepU1",
 		"costPcs = (0 + pcs) × Nerf2.1 × EC10C(×2)",
 		"effPcs = (0 + pcs + IC6C(+20) + ER1.5.4 + EC10B) ÷ Nerf2.1",

@@ -37,6 +37,19 @@
   p.rep.timer = 0;
   sandbox.ADI_repTick(sandbox.ADI_repInterval().toNumber());
   if (!sandbox.ADI_repAmt().sub(5).abs().lt(1e-9)) fails.push("Rep tick 后数量应为 5，实为 " + sandbox.ADI_repAmt().toString());
+  // 速度过快导致 interval.toNumber() 归零：不再空转，数量 ×1.79e308
+  {
+    var repSnapBuy11 = p.rep.buyables[11], repSnapPts = p.rep.points;
+    p.rep.buyables[11] = new Decimal(1000000);
+    p.rep.points = new Decimal(2);
+    p.rep.timer = 0;
+    if (sandbox.ADI_repInterval().toNumber() > 0) fails.push("Rep 零间隔测试夹具未让间隔归零");
+    sandbox.ADI_repTick(1);
+    var repJumpWant = new Decimal(2).times("1.79e308");
+    if (!p.rep.points.eq(repJumpWant)) fails.push("Rep 间隔为 0 时数量应 ×1.79e308，实为 " + p.rep.points.toString());
+    if (p.rep.timer !== 0) fails.push("Rep 零间隔兜底应清计时");
+    p.rep.buyables[11] = repSnapBuy11; p.rep.points = repSnapPts;
+  }
   // 购买：花 IP、pcs +1
   p.inf.points = new Decimal("1e80");
   var repIpBefore = sandbox.ADI_infPoints();

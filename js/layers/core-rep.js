@@ -108,7 +108,13 @@ function ADI_repTick(diff) {
 	player.rep.timer = (player.rep.timer || 0) + diff
 	let guard = 0
 	const interval = ADI_repInterval().toNumber()
-	if (!(interval > 0)) { player.rep.timer = 0; return }   // 间隔异常（0/NaN）时不进入循环
+	if (!(interval > 0)) {
+		// 复制速度过快时 interval.toNumber() 会被压成 0（或上游异常变 NaN），
+		// 此时不能空转不复制：按 YG 口径直接给一次 1.79e308 倍跳跃。
+		player.rep.timer = 0
+		player.rep.points = ADI_repAmt().times(new Decimal("1.79e308"))
+		return
+	}
 	while (player.rep.timer >= interval && guard++ < 1000) {
 		player.rep.timer -= interval
 		player.rep.points = ADI_repAmt().times(ADI_repPower())
