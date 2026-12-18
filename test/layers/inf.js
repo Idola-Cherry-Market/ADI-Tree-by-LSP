@@ -440,11 +440,11 @@
   p.points = new Decimal(0);
   p.ch.challenges = { 11: 1 };
   p.inf.upgrades = [11, 12, 13, 14, 21, 22, 23, 24, 31, 32, 33];
-  var iu11E = new Decimal(50).log10().pow(2);   // 10 分钟 → (log10(10+4×10))^2
+  var iu11E = new Decimal(50).log10().pow(3);   // 10 分钟 → (log10(10+4×10))^3
   var iu12E = new Decimal(1).div(new Decimal(p.inf.points).pow(1.5));  // 1/IP^1.5
   var iu21E = new Decimal(3).log10().pow(1.5).times(1.5);   // 1.5×(log10(1+2次))^1.5
   var iu23E = new Decimal("1e4").pow(0.15).times(new Decimal(10100).log10().pow(2));
-  if (!sandbox.ADI_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 (log10 50)^2，实为 " + sandbox.ADI_iu11Effect().toString());
+  if (!sandbox.ADI_iu11Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.1 效果应为 (log10 50)^3，实为 " + sandbox.ADI_iu11Effect().toString());
   if (!sandbox.ADI_iu12Effect().sub(iu12E).abs().lt(1e-9)) fails.push("IU1.2 效果应为 1/IP^1.5，实为 " + sandbox.ADI_iu12Effect().toString());
   if (!sandbox.ADI_iu13TBExtra().eq(1)) fails.push("IU1.3 加成应为 +1");
   if (!sandbox.ADI_iuUpgrades()[14].cost.eq(123)) fails.push("IU1.4 价格应为 123 IP");

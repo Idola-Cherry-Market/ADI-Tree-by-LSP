@@ -423,7 +423,7 @@ function ADI_buyMaxIpb(n, refresh = true) {
 }
 // IU1.1–3.4：原生 upgrades（player.inf.upgrades）；未购买返回中性值（乘 1 / 加 0）。
 
-const ADI_IU11_PRICE = new Decimal(100)
+const ADI_IU11_PRICE = new Decimal(10)
 const ADI_IU12_PRICE = new Decimal(325)
 const ADI_IU13_PRICE = new Decimal(114514)
 const ADI_IU14_PRICE = new Decimal(123)
@@ -499,7 +499,7 @@ function ADI_completedChallenges() {
 	return ADI_normalDone() + 2 * ADI_icDoneCount()
 }
 
-// IU1.1 效果（乘进 ADMult）= (log10(10 + 4 × 游玩分钟数))^2
+// IU1.1 效果（乘进 ADMult）= (log10(10 + 4 × 游玩分钟数))^3
 function ADI_iu11Effect() {
 	if (!ADI_iuOn(ADI_IU11_ID)) return new Decimal(1)
 	// —— 第一步：加减 ——
@@ -507,7 +507,7 @@ function ADI_iu11Effect() {
 	const minutes = new Decimal(player.timePlayed || 0).div(60)
 	const base = new Decimal(10).add(minutes.times(4))
 	// —— 第二步：乘除 ——
-	v = v.times(base.log10().pow(2))
+	v = v.times(base.log10().pow(3))
 	return v
 }
 
