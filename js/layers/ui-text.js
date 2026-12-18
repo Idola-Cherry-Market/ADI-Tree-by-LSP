@@ -662,9 +662,9 @@ function ADI_ui_text_er() {
 		"effPcs = (0 + pcs) ÷ Nerf2.1",
 		"每级效果为增加 1 个 ET；ET 总量为 Σ effPcs(ET购买项) + DltU1.2(→+lg(峰值dt))",
 		"Cost",
-		"  ET←AM = 1e((50000 + 10000×costPcs ÷ s) × costPcs) AM",
-		"  ET←IP = 1e((150 + 25×costPcs ÷ s) × costPcs) IP",
-		"  ET←CP = 1e((70 + 10×costPcs ÷ s) × costPcs) CP",
+		"  ET←AM = 1e((30000 + 5000×costPcs ÷ s) × costPcs) AM",
+		"  ET←IP = 1e((90 + 10×costPcs ÷ s) × costPcs) IP",
+		"  ET←CP = 1e((40 + 4×costPcs ÷ s) × costPcs) CP",
 		"  ET←EP = 64^((costPcs ÷ s)^1.5) EP",
 	], [
 		"ER1.1.1 使 s 由 7 改为 8；其余 ER 节点作为简称写入各层公式。",

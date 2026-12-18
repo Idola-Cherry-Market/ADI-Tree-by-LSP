@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.2",
+	num: "2.2.3",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -10084,19 +10084,19 @@ const ADI_ET_DEFS = [
 		id: 11, resName: "AM",
 		amt: function () { return (player && player.points) ? new Decimal(player.points) : new Decimal(0) },
 		spend: function (cost) { player.points = ADI_etResAmt(1).sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(50000).add(pcs.times(10000).div(ADI_costScaleDiv())).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(30000).add(pcs.times(5000).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 12, resName: "IP",
 		amt: function () { return ADI_infPoints() },
 		spend: function (cost) { player.inf.points = ADI_infPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(150).add(pcs.times(25).div(ADI_costScaleDiv())).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(90).add(pcs.times(10).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 13, resName: "CP",
 		amt: function () { return ADI_ctnPoints() },
 		spend: function (cost) { player.ctn.points = ADI_ctnPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(10).pow(new Decimal(70).add(pcs.times(10).div(ADI_costScaleDiv())).times(pcs)) },
+		cost: function (pcs) { return new Decimal(10).pow(new Decimal(40).add(pcs.times(4).div(ADI_costScaleDiv())).times(pcs)) },
 	},
 	{
 		id: 14, resName: "EP",
@@ -11459,9 +11459,9 @@ function ADI_ui_text_er() {
 		"effPcs = (0 + pcs) ÷ Nerf2.1",
 		"每级效果为增加 1 个 ET；ET 总量为 Σ effPcs(ET购买项) + DltU1.2(→+lg(峰值dt))",
 		"Cost",
-		"  ET←AM = 1e((50000 + 10000×costPcs ÷ s) × costPcs) AM",
-		"  ET←IP = 1e((150 + 25×costPcs ÷ s) × costPcs) IP",
-		"  ET←CP = 1e((70 + 10×costPcs ÷ s) × costPcs) CP",
+		"  ET←AM = 1e((30000 + 5000×costPcs ÷ s) × costPcs) AM",
+		"  ET←IP = 1e((90 + 10×costPcs ÷ s) × costPcs) IP",
+		"  ET←CP = 1e((40 + 4×costPcs ÷ s) × costPcs) CP",
 		"  ET←EP = 64^((costPcs ÷ s)^1.5) EP",
 	], [
 		"ER1.1.1 使 s 由 7 改为 8；其余 ER 节点作为简称写入各层公式。",
