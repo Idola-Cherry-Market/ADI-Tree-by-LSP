@@ -366,8 +366,8 @@ if (gameLayers.length === 0) {
   if (row2Src.indexOf('"width": "180px"') >= 0 || row2Src.indexOf('"height": "176px"') >= 0) {
     bad.push("IPB 按钮不应再覆盖尺寸（须与无限维度一致）");
   }
-  if (row2Src.indexOf('ADI_icChallenge(7, "1e19712")') < 0 || row2Src.indexOf('ADI_icChallenge(8, "1e15092")') < 0) {
-    bad.push("IC7/IC8 目标描述文本应与 ADI_icGoal 一致（7=1e19712、8=1e15092）");
+  if (row2Src.indexOf('ADI_icChallenge(7, "1e19712")') < 0 || row2Src.indexOf('ADI_icChallenge(8, "1e29000")') < 0) {
+    bad.push("IC7/IC8 目标描述文本应与 ADI_icGoal 一致（7=1e19712、8=1e29000）");
   }
   if (row2Src.indexOf('ADI_icChallenge(2, "1e2000")') < 0) {
     bad.push("IC2 目标描述文本应与 ADI_icGoal 一致（2=1e2000）");

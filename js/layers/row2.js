@@ -224,7 +224,7 @@ addLayer("ic", {
 		22: ADI_icChallenge(5, "1e7500"),
 		23: ADI_icChallenge(6, "1e11088"),
 		31: ADI_icChallenge(7, "1e19712"),
-		32: ADI_icChallenge(8, "1e15092"),
+		32: ADI_icChallenge(8, "1e29000"),
 	},
 
 	tabFormat: {
