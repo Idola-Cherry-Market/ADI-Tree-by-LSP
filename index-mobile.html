@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.20",
+	num: "2.2.21",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -8520,7 +8520,7 @@ function ADI_cu41AdCostPow() { return ADI_cuHas(4, 1) ? new Decimal(0.98) : new 
 function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cLog10(ADI_cResBonus(3).add(100)).pow(0.75).times(0.03) : new Decimal(0) }
 function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.6) : new Decimal(0.5) }
 function ADI_cu51CoefMult() { return ADI_cuHas(5, 1) ? new Decimal(1.1) : new Decimal(1) }
-function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.002) : new Decimal(0) }
+function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new Decimal(0) }
 
 // 5 个 CBuyable 的效果量（乘除段接入各既有公式）
 // CPB1.1：所有 CD 的 MultpP + 0.2×effPcs^0.75
@@ -8631,7 +8631,7 @@ const ADI_CU_DESCS = {
 	17: "AD 最终价格 ^0.98",
 	18: "根据 Exponent 资源增加复制能力",
 	19: "CP 公式中 A8D 的指数 +0.1，系数 ×1.1",
-	20: "星系第二效果底数 +0.002",
+	20: "星系第二效果底数 +0.005",
 }
 
 // YG 2026-12-02：CU 也显示当前效果。用引擎原生 effectDisplay（components.js:181 渲染「Currently:」），
@@ -11378,7 +11378,7 @@ function ADI_ui_text_ctn() {
 		"CU4.1 的效果为 AD 最终价格 ^0.98",
 		"CU4.2 的效果为 复制能力 +0.03×(lg(100 + Exponent))^0.75",
 		"CU5.1 的效果为 CP 公式中 A8D 的指数 +0.1（0.5→0.6），且底数与指数部分都 ×1.1",
-		"CU5.2 的效果为 星系第二效果底数 +0.002",
+		"CU5.2 的效果为 星系第二效果底数 +0.005",
 	])
 }
 
@@ -11582,7 +11582,7 @@ function ADI_ui_text_a() {
 		"Tickspeed upg 的效果为 Geffect1 与 Geffect2 共同作用于底数",
 		"  G' 为 effPcs × C11C",
 		"  Geffect1 的效果为 (0.02 + C11B(0.005)) × (1 + G')^(1.25 + ER2.2.5(0.02×lg(lg(1e10+AM))))",
-		"  Geffect2 的效果为 (1.01 + IC3B(0.005) + CU5.2(0.002) + ER1.5.1(0.01) + PU1.2(0.003×PU数) + ER2.5.5(0.005×EPB总effPcs^0.25))^G'",
+		"  Geffect2 的效果为 (1.01 + IC3B(0.005) + CU5.2(0.005) + ER1.5.1(0.01) + PU1.2(0.003×PU数) + ER2.5.5(0.005×EPB总effPcs^0.25))^G'",
 		"Cost = max(0, [4 − ER2.3.5(2×ΣCD_effPcs) + (4.5 × C6B(0.95))×costPcs + (6 × EC8C(5) × DltU2.3(0.9) × ER2.1.5(0.8) × costPcs ÷ s)^2] × C6C(1.5))",
 	], [
 		"AD 层：A0D 由 PU1.1 解锁；C8C 时 DB/TB/G 失效；C6C 时 DB/TB/G 改吃 A6D 且价格 ×1.5。",

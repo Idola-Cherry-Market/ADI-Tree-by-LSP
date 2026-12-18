@@ -326,7 +326,7 @@
     const cu42Want = sandbox.ADI_cdRes(3).add(100).log10().pow(0.75).times(0.03);
     if (!sandbox.ADI_cu42RepPowerAdd().sub(cu42Want).abs().div(cu42Want).lt(1e-9)) fails.push("CU4.2 应为 0.03×(lg(100+Exponent))^0.75");
   }
-  if (!sandbox.ADI_cu52GBaseAdd().eq(0.002)) fails.push("CU5.2 应给星系底数 +0.002");
+  if (!sandbox.ADI_cu52GBaseAdd().eq(0.005)) fails.push("CU5.2 应给星系底数 +0.005");
   // 还原
   p.ctn.upgrades = []; p.ctn.times = new Decimal(1);
   p.a.buyables[24] = new Decimal(0); p.a.buyables[31] = new Decimal(0);

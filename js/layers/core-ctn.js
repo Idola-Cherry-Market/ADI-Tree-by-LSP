@@ -289,7 +289,7 @@ function ADI_cu41AdCostPow() { return ADI_cuHas(4, 1) ? new Decimal(0.98) : new 
 function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cLog10(ADI_cResBonus(3).add(100)).pow(0.75).times(0.03) : new Decimal(0) }
 function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.6) : new Decimal(0.5) }
 function ADI_cu51CoefMult() { return ADI_cuHas(5, 1) ? new Decimal(1.1) : new Decimal(1) }
-function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.002) : new Decimal(0) }
+function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new Decimal(0) }
 
 // 5 个 CBuyable 的效果量（乘除段接入各既有公式）
 // CPB1.1：所有 CD 的 MultpP + 0.2×effPcs^0.75
@@ -400,7 +400,7 @@ const ADI_CU_DESCS = {
 	17: "AD 最终价格 ^0.98",
 	18: "根据 Exponent 资源增加复制能力",
 	19: "CP 公式中 A8D 的指数 +0.1，系数 ×1.1",
-	20: "星系第二效果底数 +0.002",
+	20: "星系第二效果底数 +0.005",
 }
 
 // YG 2026-12-02：CU 也显示当前效果。用引擎原生 effectDisplay（components.js:181 渲染「Currently:」），
