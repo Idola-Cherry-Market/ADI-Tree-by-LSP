@@ -134,10 +134,35 @@
     const adBeforeU11 = sandbox.ADI_dimMult(1).toNumber();
     const lgB = Math.pow(Math.log10(adBeforeU11), 1 / 0.8);
     const wantU11 = Math.pow(10, Math.pow(lgB + 4000 * Math.log10(1.1), 0.8));
+    // A0D 同吃 U1.1：膨胀前 ×dt^4000，端到端同样 = 把 4000×lg1.1 加到 lgB 后再 ^0.8
+    const a0BeforeU11 = sandbox.ADI_a0Mult().toNumber();
+    const lgB0 = Math.pow(Math.log10(a0BeforeU11), 1 / 0.8);
+    const wantA0U11 = Math.pow(10, Math.pow(lgB0 + 4000 * Math.log10(1.1), 0.8));
     up.push(11);
     if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - wantU11) > wantU11 * 1e-6) fails.push("DltU1.1：Dlt 内应在膨胀前 ×峰值dt^4000");
+    if (Math.abs(sandbox.ADI_a0Mult().toNumber() - wantA0U11) > wantA0U11 * 1e-6) fails.push("DltU1.1：全体 AD 含 A0D，Dlt 内 A0D 应在膨胀前 ×峰值dt^4000");
     up.splice(up.indexOf(11), 1);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.activeChallenge = null;
+    // 顺序验证：U1.1 是倍率，须在 Nerf2.3 指数之前。令 NG=1（nerfExp≠1），
+    // 则 dt^4000 会被 Nerf2.3 指数再作用一次：after=10^(((lg before)^1.25 + E×4000×lg1.1)^0.8)
+    {
+      const ngSnap = p.ng.points;
+      p.ng.points = new Decimal(1);
+      const E = sandbox.ADI_nerf23Exp().toNumber();
+      p.dlt.activeChallenge = 11;
+      p.dlt.peakDt = new Decimal(1.1); p.dlt.points = new Decimal(0);
+      const beforeAD = sandbox.ADI_dimMult(1).toNumber();
+      const beforeA0 = sandbox.ADI_a0Mult().toNumber();
+      up.push(11);
+      const lgK = E * 4000 * Math.log10(1.1);
+      const wantAD = Math.pow(10, Math.pow(Math.pow(Math.log10(beforeAD), 1 / 0.8) + lgK, 0.8));
+      const wantA0 = Math.pow(10, Math.pow(Math.pow(Math.log10(beforeA0), 1 / 0.8) + lgK, 0.8));
+      if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - wantAD) > wantAD * 1e-6) fails.push("DltU1.1：倍率应在 Nerf2.3 指数之前（AD 端到端不符）");
+      if (Math.abs(sandbox.ADI_a0Mult().toNumber() - wantA0) > wantA0 * 1e-6) fails.push("DltU1.1：倍率应在 Nerf2.3 指数之前（A0D 端到端不符）");
+      up.splice(up.indexOf(11), 1);
+      p.ng.points = ngSnap;
+      p.dlt.peakDt = new Decimal(0); p.dlt.activeChallenge = null;
+    }
     // U2.1：乘方在膨胀前，Dlt 内 AD/A0D/Ts ^1.5。
     // 膨胀后端到端：after=dltExp(B^1.5)=dltExp(B)^(1.5^0.8)=before^(1.5^0.8)。
     p.dlt.activeChallenge = 11;

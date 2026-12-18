@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.32",
+	num: "2.2.33",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -7504,6 +7504,7 @@ function ADI_a0Mult() {
 	if (ADI_puHas(ADI_PU_UPG_PU11)) v = v.times(ADI_pu11AllFactor())   // PU0.1 第二个部分（全体项；需买 PU0.1）
 	v = v.pow(0.3)                    // 全部以 ^0.3 效果作用于 A0D
 	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.3 之后再 ^1.05）
+	v = v.times(ADI_dltU11Mult())     // DltU1.1：倍率（乘除项）在 Nerf2.3 之前，对全体 AD（含 A0D）×dt^600（Dlt 内 dt^4000）
 	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
 	v = v.pow(ADI_dltU21Exp())        // DltU2.1：乘方项在膨胀前，Dlt 内 A0D ^1.5
 	return ADI_dltExp(v)              // Dlt：膨胀指数最后生效 10^x → 10^(x^0.8)
@@ -7602,9 +7603,9 @@ function ADI_dimMult(i) {
 	if (typeof ADI_ec === "function" && ADI_ec(9) && i >= 6) return new Decimal(0)   // EC9C：A6D–A8D 倍率=0
 	if (!ADI_AD_DIMS[i - 1]) return new Decimal(1)       // 越界与旧行为一致
 	let v = ADI_dimMultBase(i)
+	v = v.times(ADI_dltU11Mult())   // DltU1.1：倍率（乘除项）在所有指数之前，×dt^600（Dlt 内 dt^4000）
 	v = v.pow(ADI_nerf23Exp())
 	v = ADI_ec11DimOut("a", ADI_dimBuyableId(i), v, false)   // EC9C / EC11C；膨胀留到最后做
-	v = v.times(ADI_dltU11Mult())   // DltU1.1：乘除项在乘方/膨胀前，×dt^600（Dlt 内 dt^4000）
 	v = v.pow(ADI_dltU21Exp())      // DltU2.1：乘方项在膨胀前，Dlt 内 AD ^1.5
 	return ADI_dltExp(v)            // Dlt：膨胀指数最后生效 10^x → 10^(x^0.8)
 }
@@ -10595,7 +10596,7 @@ function ADI_dltEff(id) { return ADI_effPcs("dlt", id) }
 
 // —— Dlt 升级 U1.1–U2.3 ——
 const ADI_DLTU_DEFS = [
-	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "根据峰值 dt 增加 AD 倍率",          effectStr: () => "×" + format(ADI_dltU11Mult()) },
+	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "根据峰值 dt 增加全体 AD（含 A0D）倍率", effectStr: () => "×" + format(ADI_dltU11Mult()) },
 	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "根据峰值 dt 增加 ET 总量",           effectStr: () => "+" + format(ADI_dltU12Add()) },
 	{ id: 13, title: "DltU1.3", cost: new Decimal("1e8"),  desc: "根据 TD 总有效购买数增加 dt 生产",   effectStr: () => "×" + format(ADI_dltU13Mult()) },
 	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD（含 A0D）与 Tickspeed ^1.5（膨胀前生效）", effectStr: () => "^" + format(ADI_dltU21Exp()) },
@@ -11569,7 +11570,7 @@ function ADI_ui_text_dlt() {
 		"进入/退出 Dlt 的重置级别与保留级别均为永恒。",
 	], [
 		"升级",
-		"DltU1.1 的效果为 AD 倍率 ×峰值dt^600（Dlt 内 ×峰值dt^4000），膨胀前生效",
+		"DltU1.1 的效果为全体 AD（含 A0D）倍率 ×峰值dt^600（Dlt 内 ×峰值dt^4000），膨胀前生效",
 		"DltU1.2 的效果为 ET 总量 +lg(峰值 dt)",
 		"DltU1.3 的效果为 dt 生产 ×TD 总有效购买数",
 		"DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5，膨胀前生效",
@@ -11585,7 +11586,7 @@ function ADI_ui_text_a() {
 		"A0D",
 		"costPcs = —",
 		"effPcs = —",
-		"Mult = [ (DBMult × C2B × C3B × C7B × InfPWR × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.3 ]^IC4B ^Nerf2.3 → ^DltU2.1 → Dlt（膨胀最后）",
+		"Mult = [ (DBMult × C2B × C3B × C7B × InfPWR × PU0.1全体项 × PU0.2 × IU1.1 × IU2.3)^0.3 ]^IC4B → ×DltU1.1 → ^Nerf2.3 → ^DltU2.1 → Dlt（膨胀最后）",
 		"Cost = —",
 		"amt = max(1, prod0)；prod0 += amt^0.5 × Mult × dt",
 		"",
@@ -11594,7 +11595,7 @@ function ADI_ui_text_a() {
 		"effPcs = [(0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B + EU1.3) × C1C × C7C × ER1.1.2 ÷ Nerf2.1]^(CC1C)",
 		"  C1C 仅 A1D；C7C 仅奇数维；ER1.1.2 仅 A8D",
 		"MultpP = [Base（C4B→3）^(C4C→0.25) ^(EC1C→0.1) × EC1B] × IPB1.2",
-		"Mult = [ MultpP^effPcs × DSMult × ER1.2.2 × DBMult × PU0.1 × PU0.2 × InfPWR × IU1.1 × IU2.3 ÷ C2C × C3C × C2B × C3B × C7B × C13C × IC8C × CPB2.1 × EC11B ]^IC4C ^IC4B ^Nerf2.3 → EC9C → EC11C → ×DltU1.1 → ^DltU2.1 → Dlt（膨胀最后）",
+		"Mult = [ MultpP^effPcs × DSMult × ER1.2.2 × DBMult × PU0.1 × PU0.2 × InfPWR × IU1.1 × IU2.3 ÷ C2C × C3C × C2B × C3B × C7B × C13C × IC8C × CPB2.1 × EC11B ]^IC4C ^IC4B → ×DltU1.1 → ^Nerf2.3 → EC9C → EC11C → ^DltU2.1 → Dlt（膨胀最后）",
 		"  C6C：A7D/A8D Mult = 0；EC9C：A6D–A8D Mult = 0，其余 Mult ^0.5；EC11C：Mult = min(Mult, lg(Mult)^5 × Mult^0.2)；EC2C：DSMult 系列效果反转",
 		"  Start' = Nerf2.2(Start) ÷ C1B；Base' = Nerf2.2(Base × C5B × Nerf1.1)",
 		"Cost = (Start' × Base'^costPcs × Scale^((costPcs ÷ s)^2) × IU1.2 ÷ C10C(→DBMult) ÷ ER1.6.2(→Rep^18)) ^(CU4.1→0.98)",

@@ -325,13 +325,13 @@ if (gameLayers.length === 0) {
     if (uiSrc.indexOf(oldText) >= 0) bad.push("说明页仍残留旧公式「" + oldText + "」");
   }
   const uiPageSpecs = [
-    ["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.5", "→ ^DltU2.1 → Dlt（膨胀最后）"]],
+    ["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.5", "→ ×DltU1.1 → ^Nerf2.3", "→ Dlt（膨胀最后）"]],
     ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²", "× DltU2.2] → Dlt（膨胀最后）"]],
     ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost", "× IU2.4", "0.25 + IU3.4", "CU5.1系数"]],
     ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.9", "计数频率升级数"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
-    ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(√(lg(EPgain)))", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
+    ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(√(lg(EPgain)))", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
     ["pu", ["永久升级（PU）", "升级", "PU0.1"]],
     ["ng", ["Nerf1.1", "Nerf1.2", "Nerf1.3", "Nerf2.1", "Nerf2.2", "Nerf2.3", "Nerf2.4"]],
   ];

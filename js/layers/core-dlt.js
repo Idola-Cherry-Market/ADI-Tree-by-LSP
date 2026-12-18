@@ -18,7 +18,7 @@ function ADI_dltEff(id) { return ADI_effPcs("dlt", id) }
 
 // —— Dlt 升级 U1.1–U2.3 ——
 const ADI_DLTU_DEFS = [
-	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "根据峰值 dt 增加 AD 倍率",          effectStr: () => "×" + format(ADI_dltU11Mult()) },
+	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "根据峰值 dt 增加全体 AD（含 A0D）倍率", effectStr: () => "×" + format(ADI_dltU11Mult()) },
 	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "根据峰值 dt 增加 ET 总量",           effectStr: () => "+" + format(ADI_dltU12Add()) },
 	{ id: 13, title: "DltU1.3", cost: new Decimal("1e8"),  desc: "根据 TD 总有效购买数增加 dt 生产",   effectStr: () => "×" + format(ADI_dltU13Mult()) },
 	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD（含 A0D）与 Tickspeed ^1.5（膨胀前生效）", effectStr: () => "^" + format(ADI_dltU21Exp()) },
