@@ -637,6 +637,8 @@ function ADI_ui_text_e() {
 		"  tdProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照）；TD1 的产量进入时间碎片",
 		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 × Dlt",
 		"EternityTimes = 1 × EU2.1",
+		"永恒里程碑18（100 次）：被动 CP÷s = CPgain×0.01÷lg(1e10+CPgain)",
+		"被动连续次数÷s = CTgain×0.01÷lg(1e10+CTgain)（CTgain=1×CU2.1；公式同 C13B）",
 	], [
 		"EPB1.1–1.3",
 		"costPcs = (0 + pcs) × Nerf2.1",

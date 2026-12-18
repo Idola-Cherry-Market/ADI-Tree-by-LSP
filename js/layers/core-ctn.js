@@ -53,6 +53,22 @@ function ADI_ctnTimesGain() {
 	return new Decimal(1).times(ADI_cu21Mult())
 }
 
+// 永恒里程碑18（永恒次数 100）QoL：被动生成 CP 与连续次数（CT）。
+// 两者系数同 C13B 被动 IP = 0.01 ÷ lg(1e10 + 本次可获得量)，共用 ADI_passiveRate。
+function ADI_ctnPassiveOn() { return hasMilestone("e", 18) }
+// CP：引擎按 tmp.ctn.resetGain(=ADI_ctnGain()) × 本系数 × diff 入账。
+function ADI_ctnPassiveRate() {
+	return ADI_passiveRate(ADI_ctnGain())
+}
+// 连续次数：引擎只加层 points，times 由 Ctn 的 update 按同一系数自行入账。
+function ADI_ctnTimesPassiveRate() {
+	return ADI_passiveRate(ADI_ctnTimesGain())
+}
+function ADI_ctnPassiveTimes(diff) {
+	if (!ADI_ctnPassiveOn()) return
+	player.ctn.times = ADI_ctnTimes().add(ADI_ctnTimesGain().times(ADI_ctnTimesPassiveRate()).times(diff))
+}
+
 // 门槛：A8DeffPcs > 1
 function ADI_canCtn() {
 	return ADI_effPcs("a", 24).gt(1)

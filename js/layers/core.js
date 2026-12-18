@@ -454,5 +454,11 @@ function ADI_ruleStats() {
 	return { total: all.length, zero: zero }
 }
 
+// 被动生成系数：C13B 被动 IP 与永恒里程碑18 被动 CP / 连续次数共用。
+// 每秒获得量 = 本次可获得量 × 0.01 ÷ lg(1e10 + 本次可获得量)。
+function ADI_passiveRate(gain) {
+	return new Decimal(0.01).div(new Decimal("1e10").add(gain).log10())
+}
+
 // 加载时自检一次：选择器拼错 / 规则重名 / op 放错阶段，都在进游戏前炸掉
 ADI_validateRules()

@@ -66,6 +66,11 @@ addLayer("e", {
 			effectDescription: "无限次数的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(50) },
 		},
+		18: {
+			requirementDescription: "永恒次数达到 100",
+			effectDescription: "被动生成 CP 和连续次数（公式同 C13B 被动 IP）",
+			done() { return ADI_eternityTimes().gte(100) },
+		},
 	},
 
 	upgrades: ADI_eUpgrades(),

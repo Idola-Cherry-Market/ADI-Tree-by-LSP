@@ -70,6 +70,36 @@
       fails.push("永恒里程碑5：IU 保留级别应提到 E(7) 且 E 重置保留无限升级");
     p.e.times = emSnapTimes;
   }
+  // 永恒里程碑18（YG 2026-12-18）：100 次解锁被动 CP / 连续次数，系数同 C13B 被动 IP
+  {
+    var em18Snap = { times: p.e.times, ms: p.e.milestones.slice(), ct: p.ctn.times };
+    p.e.milestones = [];
+    p.e.times = new Decimal(99);
+    if (sandbox.layers.e.milestones[18].done()) fails.push("永恒次数 99 不该达成里程碑18");
+    if (sandbox.ADI_ctnPassiveOn()) fails.push("里程碑18 未达成不该解锁被动 CP/连续次数");
+    p.e.times = new Decimal(100);
+    if (!sandbox.layers.e.milestones[18].done()) fails.push("永恒次数 100 应达成里程碑18");
+    if (sandbox.ADI_ctnPassiveOn()) fails.push("里程碑 done 但未登记时不应解锁（引擎按 hasMilestone）");
+    p.e.milestones.push(18);
+    if (!sandbox.ADI_ctnPassiveOn()) fails.push("里程碑18 登记后应解锁被动 CP/连续次数");
+    var cpGain18 = sandbox.ADI_ctnGain();
+    var cpRate18 = new Decimal(0.01).div(cpGain18.add("1e10").log10());
+    if (sandbox.ADI_ctnPassiveRate().sub(cpRate18).abs().gt(cpRate18.times(1e-12)))
+      fails.push("被动 CP 系数应同 C13B：0.01÷lg(1e10+CPgain)");
+    var ctGain18 = sandbox.ADI_ctnTimesGain();
+    var ctRate18 = new Decimal(0.01).div(ctGain18.add("1e10").log10());
+    if (sandbox.ADI_ctnTimesPassiveRate().sub(ctRate18).abs().gt(ctRate18.times(1e-12)))
+      fails.push("被动连续次数系数应同 C13B：0.01÷lg(1e10+CTgain)");
+    var ctBefore18 = sandbox.ADI_ctnTimes();
+    sandbox.ADI_ctnPassiveTimes(2);
+    if (!p.ctn.times.eq(ctBefore18.add(ctGain18.times(ctRate18).times(2))))
+      fails.push("被动连续次数 2 秒入账应为 CTgain×系数×2，实为 " + p.ctn.times.toString());
+    p.e.milestones = [];
+    var ctLocked18 = sandbox.ADI_ctnTimes();
+    sandbox.ADI_ctnPassiveTimes(5);
+    if (!p.ctn.times.eq(ctLocked18)) fails.push("里程碑18 未登记时不该被动加连续次数");
+    p.e.times = em18Snap.times; p.e.milestones = em18Snap.ms; p.ctn.times = em18Snap.ct;
+  }
   // EP gain：IP=1e300 → 9^1=9；IP=1e600 → 9^2=81
   p.inf.points = new Decimal("1e300");
   if (!sandbox.ADI_eternityGain().sub(9).abs().lt(1e-9)) fails.push("EP gain(IP=1e300) 应为 9，实为 " + sandbox.ADI_eternityGain().toString());
