@@ -333,6 +333,7 @@ if (gameLayers.length === 0) {
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
     ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost"]],
     ["pu", ["永久升级（PU）", "升级", "PU0.1"]],
+    ["ng", ["Nerf1.1", "Nerf1.2", "Nerf1.3", "Nerf2.1", "Nerf2.2", "Nerf2.3", "Nerf2.4"]],
   ];
   if (uiSrc.indexOf('"维度"') < 0 || uiSrc.indexOf('"Buyable"') < 0) {
     bad.push("说明页统一渲染器缺「维度 / Buyable」分组标题");

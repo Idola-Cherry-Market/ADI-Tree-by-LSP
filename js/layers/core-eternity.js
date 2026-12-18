@@ -379,9 +379,6 @@ function ADI_onEternityPrestige() {
 	ADI_eResetContent()
 
 	player.e.times = oldTimes.add(timesGain)
-	if (player.er) {
-		const base = (player.er.presets && player.er.presets["none"]) ? player.er.presets["none"] : { t1: [], t2: [], spent: new Decimal(0) }
-		ADI_erPresetApply(base)
-		player.er.skipPresetSaveOnce = true
-	}
+	// YG 2026-12-18：所有重置 ER 的行为统一恢复到正常值（清空研究 + 返还 ET），不再自动读取 none 预设
+	if (player.er) ADI_erResetToNormal()
 }

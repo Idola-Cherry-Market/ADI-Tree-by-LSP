@@ -147,7 +147,6 @@ addLayer("er", {
 			curScene: undefined,
 		}
 	},
-	update() { ADI_erPresetSync() },
 	buyables: ADI_erEtBuyables(),
 	clickables: ADI_ER_CLICKABLES,
 	tabFormat: {

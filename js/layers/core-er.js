@@ -313,7 +313,7 @@ const ADI_ER_CLICKABLES = {
 	11: {
 		title: "重置永恒研究",
 		display: "清空当前场景的 ER 并返还 ET<br>（相当于一次无收益永恒）",
-		tooltip: "清空当前场景已购 ER 并全额返还 ET；同时执行一次 E 级重置（清 I 及以下、不给 EP、不涨永恒次数、不结算 Dlt）。其他场景的 ER 预设不受影响。",
+		tooltip: "清空所有已购 ER 并全额返还 ET（恢复到 ER 正常值）；同时执行一次 E 级重置（清 I 及以下、不给 EP、不涨永恒次数、不结算 Dlt）。手动保存的预设不受影响。",
 		unlocked() { return true },
 		canClick() { return true },
 		onClick() { ADI_erResetPreset() },
@@ -423,24 +423,11 @@ function ADI_erPresetLoadKey(key) {
 	if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetBlank()
 	ADI_erPresetApply(player.er.presets[key])
 }
-function ADI_erPresetSave() {
-	if (!player.er) return
-	const key = ADI_erSceneKey()
-	player.er.curScene = key
-	ADI_erPresetSaveKey(key)
-}
-// YG 2026-12-18：预设不再随场景自动存档/加载（Sync 保留为空函数兼容调用点）
-function ADI_erPresetSync() { return }
-// YG 2026-12-18：挑战进出不再自动存档/切换场景（保留空函数兼容调用点）
-function ADI_erPresetTransition(entering) { return }
-function ADI_erPresetOnEnter() { ADI_erPresetTransition(true) }
-function ADI_erPresetOnExit() { ADI_erPresetTransition(false) }
-
 function ADI_erPresetButtonsHtml() {
 	const btnStyle = "padding:4px 10px;border-radius:8px;border:1px solid var(--muted-foreground);background:transparent;color:inherit;cursor:pointer;font-size:12px;"
 	let h = '<div style="max-width:660px;margin:0 auto 6px">'
 	h += '<div style="text-align:center;font-size:13px;color:var(--muted-foreground);margin-bottom:4px">'
-	h += 'ER 预设：保存=记录当前 ER；读取=按当前 ET 从便宜到贵买回（仅手动，进出场景不再自动存档/切换）</div>'
+	h += 'ER 预设：保存=记录当前 ER；读取=按当前 ET 从便宜到贵买回（仅手动；进出 EC/Dlt 会重置 ER）</div>'
 	h += '<table style="border-collapse:collapse;margin:0 auto;font-size:12px">'
 	for (const key of ADI_erPresetKeys()) {
 		const snap = player.er && player.er.presets ? player.er.presets[key] : undefined
@@ -456,12 +443,16 @@ function ADI_erPresetButtonsHtml() {
 	h += '</table></div>'
 	return h
 }
-function ADI_erResetPreset() {
+// YG 2026-12-18：ER 正常值 = 清空所有 ER 研究 + 全额返还 ET（er.points 归零）。
+// 凡重置 ER 都走这里，保证不多不少；不碰手动保存的 presets 存档。
+function ADI_erResetToNormal() {
 	if (!player.er) return
-	player.er.presets = player.er.presets || {}
-	const key = ADI_erSceneKey()
-	player.er.curScene = key
-	player.er.presets[key] = ADI_erPresetBlank()
-	ADI_erPresetLoadKey(key)
+	if (player.ert1) player.ert1.upgrades = []
+	if (player.ert2) player.ert2.upgrades = []
+	player.er.points = new Decimal(0)
+	needCanvasUpdate = true
+}
+function ADI_erResetPreset() {
+	ADI_erResetToNormal()
 	ADI_ecReset()
 }

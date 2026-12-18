@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.12",
+	num: "2.2.13",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6758,8 +6758,8 @@ function ADI_ecChallenge(n) {
 		currencyInternalName: "points",
 		currencyLayer: "inf",
 		currencyDisplayName: "IP",
-		onEnter() { ADI_erPresetOnEnter(); ADI_ecReset() },
-		onExit() { ADI_erPresetOnExit(); ADI_ecReset() },
+		onEnter() { ADI_erResetToNormal(); ADI_ecReset() },
+		onExit() { ADI_erResetToNormal(); ADI_ecReset() },
 	}
 }
 const ADI_EC_CHALLENGES = {}
@@ -10052,11 +10052,8 @@ function ADI_onEternityPrestige() {
 	ADI_eResetContent()
 
 	player.e.times = oldTimes.add(timesGain)
-	if (player.er) {
-		const base = (player.er.presets && player.er.presets["none"]) ? player.er.presets["none"] : { t1: [], t2: [], spent: new Decimal(0) }
-		ADI_erPresetApply(base)
-		player.er.skipPresetSaveOnce = true
-	}
+	// YG 2026-12-18：所有重置 ER 的行为统一恢复到正常值（清空研究 + 返还 ET），不再自动读取 none 预设
+	if (player.er) ADI_erResetToNormal()
 }
 
 </script>
@@ -10377,7 +10374,7 @@ const ADI_ER_CLICKABLES = {
 	11: {
 		title: "重置永恒研究",
 		display: "清空当前场景的 ER 并返还 ET<br>（相当于一次无收益永恒）",
-		tooltip: "清空当前场景已购 ER 并全额返还 ET；同时执行一次 E 级重置（清 I 及以下、不给 EP、不涨永恒次数、不结算 Dlt）。其他场景的 ER 预设不受影响。",
+		tooltip: "清空所有已购 ER 并全额返还 ET（恢复到 ER 正常值）；同时执行一次 E 级重置（清 I 及以下、不给 EP、不涨永恒次数、不结算 Dlt）。手动保存的预设不受影响。",
 		unlocked() { return true },
 		canClick() { return true },
 		onClick() { ADI_erResetPreset() },
@@ -10487,24 +10484,11 @@ function ADI_erPresetLoadKey(key) {
 	if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetBlank()
 	ADI_erPresetApply(player.er.presets[key])
 }
-function ADI_erPresetSave() {
-	if (!player.er) return
-	const key = ADI_erSceneKey()
-	player.er.curScene = key
-	ADI_erPresetSaveKey(key)
-}
-// YG 2026-12-18：预设不再随场景自动存档/加载（Sync 保留为空函数兼容调用点）
-function ADI_erPresetSync() { return }
-// YG 2026-12-18：挑战进出不再自动存档/切换场景（保留空函数兼容调用点）
-function ADI_erPresetTransition(entering) { return }
-function ADI_erPresetOnEnter() { ADI_erPresetTransition(true) }
-function ADI_erPresetOnExit() { ADI_erPresetTransition(false) }
-
 function ADI_erPresetButtonsHtml() {
 	const btnStyle = "padding:4px 10px;border-radius:8px;border:1px solid var(--muted-foreground);background:transparent;color:inherit;cursor:pointer;font-size:12px;"
 	let h = '<div style="max-width:660px;margin:0 auto 6px">'
 	h += '<div style="text-align:center;font-size:13px;color:var(--muted-foreground);margin-bottom:4px">'
-	h += 'ER 预设：保存=记录当前 ER；读取=按当前 ET 从便宜到贵买回（仅手动，进出场景不再自动存档/切换）</div>'
+	h += 'ER 预设：保存=记录当前 ER；读取=按当前 ET 从便宜到贵买回（仅手动；进出 EC/Dlt 会重置 ER）</div>'
 	h += '<table style="border-collapse:collapse;margin:0 auto;font-size:12px">'
 	for (const key of ADI_erPresetKeys()) {
 		const snap = player.er && player.er.presets ? player.er.presets[key] : undefined
@@ -10520,13 +10504,17 @@ function ADI_erPresetButtonsHtml() {
 	h += '</table></div>'
 	return h
 }
-function ADI_erResetPreset() {
+// YG 2026-12-18：ER 正常值 = 清空所有 ER 研究 + 全额返还 ET（er.points 归零）。
+// 凡重置 ER 都走这里，保证不多不少；不碰手动保存的 presets 存档。
+function ADI_erResetToNormal() {
 	if (!player.er) return
-	player.er.presets = player.er.presets || {}
-	const key = ADI_erSceneKey()
-	player.er.curScene = key
-	player.er.presets[key] = ADI_erPresetBlank()
-	ADI_erPresetLoadKey(key)
+	if (player.ert1) player.ert1.upgrades = []
+	if (player.ert2) player.ert2.upgrades = []
+	player.er.points = new Decimal(0)
+	needCanvasUpdate = true
+}
+function ADI_erResetPreset() {
+	ADI_erResetToNormal()
 	ADI_ecReset()
 }
 
@@ -10707,8 +10695,8 @@ const ADI_DLT_CHALLENGES = {
 		style: { width: "260px", height: "130px", borderRadius: "8px" },
 		fullDisplay: () => "",
 		canComplete: () => false,
-		onEnter() { ADI_erPresetOnEnter(); ADI_ecReset(); ADI_dltResetTimer() },
-		onExit() { ADI_erPresetOnExit(); ADI_ecReset(); ADI_dltResetTimer() },
+		onEnter() { ADI_erResetToNormal(); ADI_ecReset(); ADI_dltResetTimer() },
+		onExit() { ADI_erResetToNormal(); ADI_ecReset(); ADI_dltResetTimer() },
 	},
 }
 function ADI_dltResetTimer() {
@@ -11310,7 +11298,14 @@ function ADI_ui_text_ng() {
 		"复制品（Rep）",
 		"无限挑战（IC）",
 		"",
-		"已有 Nerf：Nerf1.1–2.4（效果见各公式中的简称）。",
+		"Nerf：NG1 解锁 Nerf1.1–1.3；NG2 解锁 Nerf2.1–2.4。",
+		"Nerf1.1 的效果为 A1D–A8D Basecost ×(5×2^维度序号)^NG点；Tickspeed Basecost ×3^NG点",
+		"Nerf1.2 的效果为 IPgain 分母增加 20×NG点²",
+		"Nerf1.3 的效果为 仅 NG1 生效：星系 costPcs ×1.08；NG2 起由 Nerf2.1 取代",
+		"Nerf2.1 的效果为 所有 Buyable 的 effPcs ÷(1 + 0.025×NG点)，costPcs ×(1 + 0.025×NG点)",
+		"Nerf2.2 的效果为 AD/ID/CD/TD/Ts 的 Startcost' = (Startcost×5)^1.25，Basecost' = (Basecost×49)^1.1",
+		"Nerf2.3 的效果为 AD/Ts/A0D 最终倍率 ^(1 ÷(1 + 0.04×NG点))",
+		"Nerf2.4 的效果为 ID 每级倍率 ÷2.5",
 	])
 }
 
@@ -11342,7 +11337,7 @@ function ADI_ui_text_ctn() {
 		"  CD2: 128/300/9/√2",
 		"  CD3: 5000/2560/36/e",
 		"  CD4: 2e5/2e5/100/π",
-		"  Start、Base 吃 Nerf2.2；输出资源分别为 Continum / Square / Exponent / Circle",
+		"  输出资源分别为 Continum / Square / Exponent / Circle",
 		"amt = effPcs",
 		"  res_i += amt × Mult × dt；CC4B：× TsEffPcs^(1 + G_effPcs×0.025)",
 		"CPgain = (A8D + ER1.6.3) ^ CU5.1 × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3 × EC3C × Dlt",
@@ -11365,7 +11360,7 @@ function ADI_ui_text_ctn() {
 		"  CPB4.1 = 1e6^costPcs × 3000^((costPcs ÷ s)^2) Exponent",
 		"  CPB5.1 = 450^costPcs × 810^((costPcs ÷ s)^2) Circle",
 	], [
-		"CPB 的 costPcs / effPcs 吃 Nerf2.1；ER1.3.3 已计入 effPcs；EC3C 作用于 CPB 的资源项。",
+		"ER1.3.3 已计入 effPcs；EC3C 作用于 CPB 的资源项。",
 	], [
 		"升级",
 		"CU1.1 的效果为 连续点获取 ×(1 + 0.25×连续次数)^4",
@@ -11585,7 +11580,7 @@ function ADI_ui_text_a() {
 		"Cost = max(0, [4 − ER2.3.5(2×ΣCD_effPcs) + (4.5 × C6B(0.95))×costPcs + (6 × EC8C(5) × DltU2.3(0.9) × ER2.1.5(0.8) × costPcs ÷ s)^2] × C6C(1.5))",
 	], [
 		"AD 层：A0D 由 PU1.1 解锁；C8C 时 DB/TB/G 失效；C6C 时 DB/TB/G 改吃 A6D 且价格 ×1.5。",
-		"Nerf1.3 仅 NG1 生效，NG2 起由 Nerf2.1 取代；C13C 时 IU 全失效。",
+		"C13C 时 IU 全失效。",
 		"Continuum 仅作用于 A1D–A8D 与 Ts；价格/购买仍按整数 pcs。",
 	])
 }
@@ -11602,7 +11597,7 @@ function ADI_ui_text_inf() {
 		"ID1–ID8",
 		"costPcs = (0 + pcs) × Nerf2.1",
 		"effPcs = (0 + pcs + PU2.2 + EC5B + EC9B) × CC5C ÷ Nerf2.1",
-		"MultpP = [ ID_MultpP × ER1.2.4(lg(1e100+DSMult)^0.5) × ER2.4.1(20) ] ÷ Nerf2.4(2.5)",
+		"MultpP = [ ID_MultpP × ER1.2.4(lg(1e100+DSMult)^0.5) × ER2.4.1(20) ] ÷ Nerf2.4",
 		"Mult = [ MultpP^effPcs × RepMult（IC6C→÷RepMult） × ER1.6.4(RepBonus^0.012) × PU0.1(ID) × CU3.2 × EU1.1 × IC1B((lg TsMult)^1.5) × EC11B ]^(EC5C→0.1) → EC9C(第6–8维=0，其余^0.5) → EC11C → Dlt",
 		"  IC1B 只在对应的自动 I n D 开启时生效",
 		"Cost = Nerf2.2(Start) × Base^costPcs × CC5B^costPcs × Nerf2.2^costPcs × Scale^((costPcs ÷ s)^2)",
@@ -12798,7 +12793,6 @@ addLayer("er", {
 			curScene: undefined,
 		}
 	},
-	update() { ADI_erPresetSync() },
 	buyables: ADI_erEtBuyables(),
 	clickables: ADI_ER_CLICKABLES,
 	tabFormat: {

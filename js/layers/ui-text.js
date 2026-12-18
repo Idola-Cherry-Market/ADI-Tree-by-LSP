@@ -533,7 +533,14 @@ function ADI_ui_text_ng() {
 		"复制品（Rep）",
 		"无限挑战（IC）",
 		"",
-		"已有 Nerf：Nerf1.1–2.4（效果见各公式中的简称）。",
+		"Nerf：NG1 解锁 Nerf1.1–1.3；NG2 解锁 Nerf2.1–2.4。",
+		"Nerf1.1 的效果为 A1D–A8D Basecost ×(5×2^维度序号)^NG点；Tickspeed Basecost ×3^NG点",
+		"Nerf1.2 的效果为 IPgain 分母增加 20×NG点²",
+		"Nerf1.3 的效果为 仅 NG1 生效：星系 costPcs ×1.08；NG2 起由 Nerf2.1 取代",
+		"Nerf2.1 的效果为 所有 Buyable 的 effPcs ÷(1 + 0.025×NG点)，costPcs ×(1 + 0.025×NG点)",
+		"Nerf2.2 的效果为 AD/ID/CD/TD/Ts 的 Startcost' = (Startcost×5)^1.25，Basecost' = (Basecost×49)^1.1",
+		"Nerf2.3 的效果为 AD/Ts/A0D 最终倍率 ^(1 ÷(1 + 0.04×NG点))",
+		"Nerf2.4 的效果为 ID 每级倍率 ÷2.5",
 	])
 }
 
@@ -565,7 +572,7 @@ function ADI_ui_text_ctn() {
 		"  CD2: 128/300/9/√2",
 		"  CD3: 5000/2560/36/e",
 		"  CD4: 2e5/2e5/100/π",
-		"  Start、Base 吃 Nerf2.2；输出资源分别为 Continum / Square / Exponent / Circle",
+		"  输出资源分别为 Continum / Square / Exponent / Circle",
 		"amt = effPcs",
 		"  res_i += amt × Mult × dt；CC4B：× TsEffPcs^(1 + G_effPcs×0.025)",
 		"CPgain = (A8D + ER1.6.3) ^ CU5.1 × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3 × EC3C × Dlt",
@@ -588,7 +595,7 @@ function ADI_ui_text_ctn() {
 		"  CPB4.1 = 1e6^costPcs × 3000^((costPcs ÷ s)^2) Exponent",
 		"  CPB5.1 = 450^costPcs × 810^((costPcs ÷ s)^2) Circle",
 	], [
-		"CPB 的 costPcs / effPcs 吃 Nerf2.1；ER1.3.3 已计入 effPcs；EC3C 作用于 CPB 的资源项。",
+		"ER1.3.3 已计入 effPcs；EC3C 作用于 CPB 的资源项。",
 	], [
 		"升级",
 		"CU1.1 的效果为 连续点获取 ×(1 + 0.25×连续次数)^4",
@@ -808,7 +815,7 @@ function ADI_ui_text_a() {
 		"Cost = max(0, [4 − ER2.3.5(2×ΣCD_effPcs) + (4.5 × C6B(0.95))×costPcs + (6 × EC8C(5) × DltU2.3(0.9) × ER2.1.5(0.8) × costPcs ÷ s)^2] × C6C(1.5))",
 	], [
 		"AD 层：A0D 由 PU1.1 解锁；C8C 时 DB/TB/G 失效；C6C 时 DB/TB/G 改吃 A6D 且价格 ×1.5。",
-		"Nerf1.3 仅 NG1 生效，NG2 起由 Nerf2.1 取代；C13C 时 IU 全失效。",
+		"C13C 时 IU 全失效。",
 		"Continuum 仅作用于 A1D–A8D 与 Ts；价格/购买仍按整数 pcs。",
 	])
 }
@@ -825,7 +832,7 @@ function ADI_ui_text_inf() {
 		"ID1–ID8",
 		"costPcs = (0 + pcs) × Nerf2.1",
 		"effPcs = (0 + pcs + PU2.2 + EC5B + EC9B) × CC5C ÷ Nerf2.1",
-		"MultpP = [ ID_MultpP × ER1.2.4(lg(1e100+DSMult)^0.5) × ER2.4.1(20) ] ÷ Nerf2.4(2.5)",
+		"MultpP = [ ID_MultpP × ER1.2.4(lg(1e100+DSMult)^0.5) × ER2.4.1(20) ] ÷ Nerf2.4",
 		"Mult = [ MultpP^effPcs × RepMult（IC6C→÷RepMult） × ER1.6.4(RepBonus^0.012) × PU0.1(ID) × CU3.2 × EU1.1 × IC1B((lg TsMult)^1.5) × EC11B ]^(EC5C→0.1) → EC9C(第6–8维=0，其余^0.5) → EC11C → Dlt",
 		"  IC1B 只在对应的自动 I n D 开启时生效",
 		"Cost = Nerf2.2(Start) × Base^costPcs × CC5B^costPcs × Nerf2.2^costPcs × Scale^((costPcs ÷ s)^2)",

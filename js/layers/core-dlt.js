@@ -172,8 +172,8 @@ const ADI_DLT_CHALLENGES = {
 		style: { width: "260px", height: "130px", borderRadius: "8px" },
 		fullDisplay: () => "",
 		canComplete: () => false,
-		onEnter() { ADI_erPresetOnEnter(); ADI_ecReset(); ADI_dltResetTimer() },
-		onExit() { ADI_erPresetOnExit(); ADI_ecReset(); ADI_dltResetTimer() },
+		onEnter() { ADI_erResetToNormal(); ADI_ecReset(); ADI_dltResetTimer() },
+		onExit() { ADI_erResetToNormal(); ADI_ecReset(); ADI_dltResetTimer() },
 	},
 }
 function ADI_dltResetTimer() {

@@ -467,8 +467,8 @@ function ADI_ecChallenge(n) {
 		currencyInternalName: "points",
 		currencyLayer: "inf",
 		currencyDisplayName: "IP",
-		onEnter() { ADI_erPresetOnEnter(); ADI_ecReset() },
-		onExit() { ADI_erPresetOnExit(); ADI_ecReset() },
+		onEnter() { ADI_erResetToNormal(); ADI_ecReset() },
+		onExit() { ADI_erResetToNormal(); ADI_ecReset() },
 	}
 }
 const ADI_EC_CHALLENGES = {}
