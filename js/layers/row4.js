@@ -92,9 +92,9 @@ addLayer("e", {
 						format(ADI_eternityPoints()) + "</b> 永恒点数（EP）<br>" +
 						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
 						formatWhole(ADI_eternityTimes()) + "</b> 永恒次数<br>" +
-						"时间碎片：<b>" + format(ADI_timeShards()) + "</b>（TD 产出）<br>" +
-						"Tickspeed upg + (lg(10+碎片))^0.85 = " + format(ADI_tsShardEffPcs()) + "<br>" +
-						"EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1；门槛 IP ≥ 1e308" +
+						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
+						format(ADI_timeShards()) + "</b> 时间碎片，转换为 <b style=\"color:" + color + ";font-size:1.6em\">" +
+						format(ADI_tsShardEffPcs()) + "</b> 个计数频率升级" +
 						"</div>"
 				}],
 				"blank",

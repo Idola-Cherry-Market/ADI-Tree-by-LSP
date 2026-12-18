@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.27",
+	num: "2.2.28",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5910,7 +5910,7 @@ const ADI_EFF_ADDS = [
 	{ name: "ic6c.add20", who: "repUpg", op: "add", when: () => ADI_ic(6), fn: () => new Decimal(20) },
 	// Continuum（QoL 开关）：取 max(已购, 由当前反物质反解的 pcs)
 	{ name: "continuum.max", who: "aDimsTs", op: "max", fn: (c) => ADI_continuumRealPcs(c.layer, c.id) },
-	// 时间碎片：Tickspeed 的 effPcs + (lg(10 + Time Shards))^0.85
+	// 时间碎片：Tickspeed 的 effPcs + [20 + ER1.4.5]×(lg(10 + 时间碎片))^0.9×EPB1.3
 	{ name: "timeShards.ts", who: "aTs", op: "add", fn: () => ADI_tsShardEffPcs() },
 	// EU2.3：Inf Buyable 的 effPcs + (lg(100+EP))^0.75
 	{ name: "eu23.ipb", who: "infIpb123", op: "add", fn: () => ADI_euEffect(23) },
@@ -9829,17 +9829,18 @@ function ADI_tdProduce(diff) {
 		(gain) => { player.e.shards = ADI_timeShards().add(gain) }
 	)
 }
-// Tickspeed 效果 pcs 加成：7 × (lg(10 + 时间碎片))^0.85（YG 2026-12-03）
+// 时间碎片项（YG 2026-12-19）：[20 + ER1.4.5] × (lg(10 + 时间碎片))^0.9 × EPB1.3；TS=0 时为 0。
+// 该项就是「转换为」的计数频率升级数，加进 Tickspeed 的 effPcs。
 function ADI_tsShardEffPcs() {
-	// 0 碎片时不加成：否则公式在 0 处等于 1，会白送 Tickspeed 一级（基础机制回归会全动）
+	// 0 碎片时不加成：否则公式在 0 处不为 0，会白送 Tickspeed 一级（基础机制回归会全动）
 	if (ADI_timeShards().lte(0)) return new Decimal(0)
 	// —— 第一步：加减 ——
-	const coef = ADI_erHas(1, 45) ? new Decimal(7).add(ADI_tbEffPcs().pow(0.33)) : new Decimal(7)   // ER4.5（TB→E）：系数 ×(1+0.1×TB^0.5)
+	const coef = ADI_erHas(1, 45) ? new Decimal(20).add(ADI_tbEffPcs().pow(0.33)) : new Decimal(20)   // ER1.4.5（TB→E）：+ TB_effPcs^0.33
 	let v = new Decimal(10).add(ADI_timeShards())
 	// —— 第二步：乘除 ——
 	v = v.log10()
 	// —— 第三步：乘方 ——
-	v = v.pow(0.85).times(coef).times(ADI_ebEffect(33))
+	v = v.pow(0.9).times(coef).times(ADI_ebEffect(33))
 	return v
 }
 
@@ -11430,6 +11431,9 @@ function ADI_ui_text_e() {
 		"  TD8: 1e50/1e20/1e5/10",
 		"amt = (effPcs + tdProd) × ER1.3.5(DB_MultpP^(DB_effPcs^0.5))",
 		"  tdProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照）；TD1 的产量进入时间碎片",
+		"时间碎片（TS）= TD1 产量累积；E 级重置清零",
+		"时间碎片项 = [20 + ER1.4.5] × lg(10 +TS) ^0.9 × EPB1.3；TS = 0 时为 0",
+		"  ER1.4.5 = TB_effPcs^0.33；该项即转换出的计数频率升级数，加进 Tickspeed 的 effPcs",
 		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 × Dlt",
 		"EternityTimes = 1 × EU2.1",
 		"永恒里程碑18（100 次）：被动 CP÷s = CPgain×0.01÷lg(1e10+CPgain)",
@@ -11447,7 +11451,7 @@ function ADI_ui_text_e() {
 		"  EPB1.2 = 50^costPcs × 1e4^((costPcs ÷ s)^2) EP",
 		"  EPB1.3 = 10^(2.5×costPcs + 2^(costPcs ÷ s)) EP",
 	], [
-		"EPB1.3 已计入时间碎片系数；时间碎片项见 Tkspd 的 effPcs 条目。",
+		"EPB1.3 已计入本页时间碎片项；时间碎片项见上方。",
 	], [
 		"升级",
 		"EU1.1 的效果为 CD 倍率、ID 倍率、CP、IP ×(lg(50 + 当前 EP))^3",
@@ -11580,8 +11584,7 @@ function ADI_ui_text_a() {
 	], [
 		"Tickspeed upg",
 		"costPcs = (0 + pcs) × Nerf2.1",
-		"effPcs = (0 + pcs + max(Continuum) + 时间碎片 + ER1.5.2) × ER2.2.1 ÷ Nerf2.1",
-		"  时间碎片项 = [7 + ER1.4.5(TB_effPcs^0.33)] × lg(10+TS)^0.85 × EPB1.3；TS = 0 时为 0",
+		"effPcs = (0 + pcs + max(Continuum) + 时间碎片(见永恒说明页) + ER1.5.2) × ER2.2.1 ÷ Nerf2.1",
 		"TsMult 的效果为 [ TsUpgEffect^TsEffPcs × IU2.2 × A0Damt × ER1.3.2 ]^Nerf2.3 → Dlt → ^DltU2.1",
 		"  TsEffPcs 的效果为 [ (effPcs + TBeffect1 + TBeffect2) × C9C(0.5) ÷ CC3C(5) ]^(IC3C→0.75)",
 		"  Tickspeed升级效果为 [ (1.13 + C9B(0.01) + CPB3.1 + Geffect1) × Geffect2 × IC3C(1.08^G) × IU3.1 ]^(EC1C→0.1)",
@@ -12772,9 +12775,9 @@ addLayer("e", {
 						format(ADI_eternityPoints()) + "</b> 永恒点数（EP）<br>" +
 						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
 						formatWhole(ADI_eternityTimes()) + "</b> 永恒次数<br>" +
-						"时间碎片：<b>" + format(ADI_timeShards()) + "</b>（TD 产出）<br>" +
-						"Tickspeed upg + (lg(10+碎片))^0.85 = " + format(ADI_tsShardEffPcs()) + "<br>" +
-						"EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1；门槛 IP ≥ 1e308" +
+						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
+						format(ADI_timeShards()) + "</b> 时间碎片，转换为 <b style=\"color:" + color + ";font-size:1.6em\">" +
+						format(ADI_tsShardEffPcs()) + "</b> 个计数频率升级" +
 						"</div>"
 				}],
 				"blank",

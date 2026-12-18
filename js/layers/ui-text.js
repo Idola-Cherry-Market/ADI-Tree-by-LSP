@@ -636,6 +636,9 @@ function ADI_ui_text_e() {
 		"  TD8: 1e50/1e20/1e5/10",
 		"amt = (effPcs + tdProd) × ER1.3.5(DB_MultpP^(DB_effPcs^0.5))",
 		"  tdProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照）；TD1 的产量进入时间碎片",
+		"时间碎片（TS）= TD1 产量累积；E 级重置清零",
+		"时间碎片项 = [20 + ER1.4.5] × lg(10 +TS) ^0.9 × EPB1.3；TS = 0 时为 0",
+		"  ER1.4.5 = TB_effPcs^0.33；该项即转换出的计数频率升级数，加进 Tickspeed 的 effPcs",
 		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 × Dlt",
 		"EternityTimes = 1 × EU2.1",
 		"永恒里程碑18（100 次）：被动 CP÷s = CPgain×0.01÷lg(1e10+CPgain)",
@@ -653,7 +656,7 @@ function ADI_ui_text_e() {
 		"  EPB1.2 = 50^costPcs × 1e4^((costPcs ÷ s)^2) EP",
 		"  EPB1.3 = 10^(2.5×costPcs + 2^(costPcs ÷ s)) EP",
 	], [
-		"EPB1.3 已计入时间碎片系数；时间碎片项见 Tkspd 的 effPcs 条目。",
+		"EPB1.3 已计入本页时间碎片项；时间碎片项见上方。",
 	], [
 		"升级",
 		"EU1.1 的效果为 CD 倍率、ID 倍率、CP、IP ×(lg(50 + 当前 EP))^3",
@@ -786,8 +789,7 @@ function ADI_ui_text_a() {
 	], [
 		"Tickspeed upg",
 		"costPcs = (0 + pcs) × Nerf2.1",
-		"effPcs = (0 + pcs + max(Continuum) + 时间碎片 + ER1.5.2) × ER2.2.1 ÷ Nerf2.1",
-		"  时间碎片项 = [7 + ER1.4.5(TB_effPcs^0.33)] × lg(10+TS)^0.85 × EPB1.3；TS = 0 时为 0",
+		"effPcs = (0 + pcs + max(Continuum) + 时间碎片(见永恒说明页) + ER1.5.2) × ER2.2.1 ÷ Nerf2.1",
 		"TsMult 的效果为 [ TsUpgEffect^TsEffPcs × IU2.2 × A0Damt × ER1.3.2 ]^Nerf2.3 → Dlt → ^DltU2.1",
 		"  TsEffPcs 的效果为 [ (effPcs + TBeffect1 + TBeffect2) × C9C(0.5) ÷ CC3C(5) ]^(IC3C→0.75)",
 		"  Tickspeed升级效果为 [ (1.13 + C9B(0.01) + CPB3.1 + Geffect1) × Geffect2 × IC3C(1.08^G) × IU3.1 ]^(EC1C→0.1)",

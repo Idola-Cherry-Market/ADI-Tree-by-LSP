@@ -78,7 +78,7 @@ const ADI_EFF_ADDS = [
 	{ name: "ic6c.add20", who: "repUpg", op: "add", when: () => ADI_ic(6), fn: () => new Decimal(20) },
 	// Continuum（QoL 开关）：取 max(已购, 由当前反物质反解的 pcs)
 	{ name: "continuum.max", who: "aDimsTs", op: "max", fn: (c) => ADI_continuumRealPcs(c.layer, c.id) },
-	// 时间碎片：Tickspeed 的 effPcs + (lg(10 + Time Shards))^0.85
+	// 时间碎片：Tickspeed 的 effPcs + [20 + ER1.4.5]×(lg(10 + 时间碎片))^0.9×EPB1.3
 	{ name: "timeShards.ts", who: "aTs", op: "add", fn: () => ADI_tsShardEffPcs() },
 	// EU2.3：Inf Buyable 的 effPcs + (lg(100+EP))^0.75
 	{ name: "eu23.ipb", who: "infIpb123", op: "add", fn: () => ADI_euEffect(23) },

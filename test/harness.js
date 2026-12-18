@@ -328,7 +328,7 @@ if (gameLayers.length === 0) {
  	["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.5"]],
     ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²"]],
     ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost", "× IU2.4", "0.25 + IU3.4", "CU5.1系数"]],
-    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数"]],
+    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.9", "计数频率升级数"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost ="]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
     ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost"]],
@@ -345,6 +345,9 @@ if (gameLayers.length === 0) {
     for (const s of anchors) {
       if (body.indexOf(s) < 0) bad.push("说明页结构缺 " + layerId + "：「" + s + "」");
     }
+  }
+  if (uiSrc.indexOf("时间碎片项 = [7 + ER1.4.5") >= 0) {
+    bad.push("时间碎片项旧公式仍留在 A 说明页（应只在永恒说明页）");
   }
   for (const s of ["只有和 PU 相关的量永远不会重置", "QoL 解锁后永不重置", "重置要求：购买当前所有 PU", "买断制，任何重置都不清", "挑战进入和退出的重置级别为无限", "ICnC = 进行中限制"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("无量纲/Buyable 层的说明页缺说明文字：「" + s + "」");
@@ -394,8 +397,8 @@ if (gameLayers.length === 0) {
   if (coreESrc.indexOf("ADI_eternityPoints().gte(ADI_tdCost(i))") < 0 || coreESrc.indexOf("player.e.points = ADI_eternityPoints().sub(cost)") < 0) {
     bad.push("TD 购买应花 EP（canAfford / buy 都要读 ADI_eternityPoints）");
   }
-  if (row4Src.indexOf("EP gain = 9^(lg(IP)/300) × EU1.2 × EPB1.1；门槛 IP ≥ 1e308") < 0) {
-    bad.push("E 页 EP gain 文本应含 EU1.2 × EPB1.1");
+  if (row4Src.indexOf("时间碎片，转换为") < 0 || row4Src.indexOf("EP gain = 9^(lg(IP)/300)") >= 0) {
+    bad.push("永恒主页顶端应换成时间碎片/计数频率升级一行，并删掉旧 EP gain 行");
   }
   // 描述/按钮文本须与代码公式同步：EU1.2 与 CPB2.1/3.1 曾因改公式漏改文本
   {

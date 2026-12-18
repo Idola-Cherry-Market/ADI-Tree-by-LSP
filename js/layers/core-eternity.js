@@ -127,17 +127,18 @@ function ADI_tdProduce(diff) {
 		(gain) => { player.e.shards = ADI_timeShards().add(gain) }
 	)
 }
-// Tickspeed 效果 pcs 加成：7 × (lg(10 + 时间碎片))^0.85（YG 2026-12-03）
+// 时间碎片项（YG 2026-12-19）：[20 + ER1.4.5] × (lg(10 + 时间碎片))^0.9 × EPB1.3；TS=0 时为 0。
+// 该项就是「转换为」的计数频率升级数，加进 Tickspeed 的 effPcs。
 function ADI_tsShardEffPcs() {
-	// 0 碎片时不加成：否则公式在 0 处等于 1，会白送 Tickspeed 一级（基础机制回归会全动）
+	// 0 碎片时不加成：否则公式在 0 处不为 0，会白送 Tickspeed 一级（基础机制回归会全动）
 	if (ADI_timeShards().lte(0)) return new Decimal(0)
 	// —— 第一步：加减 ——
-	const coef = ADI_erHas(1, 45) ? new Decimal(7).add(ADI_tbEffPcs().pow(0.33)) : new Decimal(7)   // ER4.5（TB→E）：系数 ×(1+0.1×TB^0.5)
+	const coef = ADI_erHas(1, 45) ? new Decimal(20).add(ADI_tbEffPcs().pow(0.33)) : new Decimal(20)   // ER1.4.5（TB→E）：+ TB_effPcs^0.33
 	let v = new Decimal(10).add(ADI_timeShards())
 	// —— 第二步：乘除 ——
 	v = v.log10()
 	// —— 第三步：乘方 ——
-	v = v.pow(0.85).times(coef).times(ADI_ebEffect(33))
+	v = v.pow(0.9).times(coef).times(ADI_ebEffect(33))
 	return v
 }
 
