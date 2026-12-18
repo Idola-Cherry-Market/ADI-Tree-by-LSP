@@ -412,7 +412,7 @@ const ADI_CHALLENGE_TEXT = {
 			"IC5B：自动 I5D；DB/TB/G effPcs×1.05",
 		],
 		IC6: [
-			"IC6C：RepU effPcs=pcs+35；IDMult 的 RepMult 改为÷RepMult；进入时 Rep 数量=1",
+			"IC6C：RepU effPcs=pcs+20；IDMult 的 RepMult 改为÷RepMult；进入时 Rep 数量=1",
 			"IC6B：自动 I6D；RepSpeed×max(1, TsEffPcs^0.25)",
 		],
 		IC7: [
@@ -720,7 +720,7 @@ function ADI_ui_text_dlt() {
 		"effPcs = (0 + pcs) ÷ Nerf2.1",
 		"效果：",
 		"  dtB1.1 的效果为 DPgain × 3^effPcs",
-		"  DPgain 为 5^(lg(EPgain) ÷ 20)",
+		"  DPgain 为 5^(lg(EPgain) ÷ 20)；DP 每秒 += DPgain×(dtB1.1倍率)×0.01（持续累积，仅 Dlt 内由 DP 生产 dt）",
 		"  dtB1.2 的效果为 dt 生产速率为 DP × 2^effPcs × DltU1.3(→×TD总effPcs)",
 		"  dtB1.3 的效果为 G effPcs + (1 + 0.05×effPcs) × lg(峰值dt)^0.85",
 		"Cost",
@@ -882,13 +882,13 @@ function ADI_ui_text_rep() {
 	return ADI_formulaPage("复制品（Rep）", null, [
 		"RepU1",
 		"costPcs = (0 + pcs) × Nerf2.1 × EC10C(×2)",
-		"effPcs = (0 + pcs + IC6C(+35) + ER1.5.4 + EC10B) ÷ Nerf2.1",
+		"effPcs = (0 + pcs + IC6C(+20) + ER1.5.4 + EC10B) ÷ Nerf2.1",
 		"RepSpeed 的效果为 [1.09^effPcs × (IC6B→TsEffPcs^0.25) × (ER2.1.6→2880) × (ER2.2.6→TsEffPcs^2.75) × (ER2.4.6→49^PowerExp)]^(EC10C→0.5)",
 		"Cost = [10^(60 + 12×costPcs + 3×(costPcs ÷ s)^2) ÷ ER2.5.6(EP^69) ÷ ER2.3.6(Ctn5资源乘积^3)]^(EC10C→3)",
 		"",
 		"RepU2",
 		"costPcs = (0 + pcs) × Nerf2.1 × EC10C(×2)",
-		"effPcs = (0 + pcs + IC6C(+35) + ER1.5.4 + EC10B) ÷ Nerf2.1",
+		"effPcs = (0 + pcs + IC6C(+20) + ER1.5.4 + EC10B) ÷ Nerf2.1",
 		"RepPower 的效果为 ([1 + 0.04×effPcs + CU4.2(0.03×CLog10(100+Exponent)^0.75)] × (ER1.6.1→7.5) × ER2.4.6(49^PowerExp))^(ER1.6.1→2) ^(EC10C→0.5)",
 		"  CLog10(x) 定义为 lg(x)；ER2.3.1 时 ×3",
 		"Cost = [10^(60 + 6×costPcs + 0.2×(costPcs ÷ s)^1.5) ÷ ER2.5.6(EP^69) ÷ ER2.3.6(Ctn5资源乘积^3)]^(EC10C→3)",

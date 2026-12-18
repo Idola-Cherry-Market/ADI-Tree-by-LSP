@@ -600,29 +600,17 @@
     p.er.points = new Decimal(0);
     p.ert1.upgrades = []; p.ert2.upgrades = [];
     p.er.presets = {}; p.er.curScene = undefined;
-    // 首次 sync：把当前空 ER 作为 none 基线，不清空
-    sandbox.ADI_erPresetSync();
-    if (p.er.curScene !== "none" || !p.er.presets.none) fails.push("ER 预设：首次 sync 应建 none 场景基线");
-    // 买 ER（ert1 id=11，base=1）即记入 none 场景
-    if (!sandbox.ADI_erBuyResearch("ert1", 11)) fails.push("ER 预设：ERT1.1 应可购买");
-    if (!p.er.presets.none || p.er.presets.none.t1.indexOf(11) < 0) fails.push("ER 预设：买 ER 应即记入 none 场景预设");
-    const spentNone = new Decimal(p.er.points);
-    // 切到 EC3：自动存档 none、加载空的 ec3 预设
+    // YG 2026-12-18：预设改为纯手动，不再随场景/购买自动存档加载——sync/买即记/切场自动切换断言已移除
+    if (!sandbox.ADI_erBuyResearch("ert1", 11)) fails.push("ER 预设：ERT1.1 应可购买（购买本身不受预设改动影响）");
     p.ec.activeChallenge = sandbox.ADI_ecId(3);
-    sandbox.ADI_erPresetSync();
-    if (p.er.curScene !== "ec3") fails.push("ER 预设：切 EC3 后 curScene 应为 ec3");
-    if (p.ert1.upgrades.length !== 0 || !p.er.points.eq(0)) fails.push("ER 预设：新场景首次应加载空预设（ER/花费清零）");
-    if (!p.er.presets.none || p.er.presets.none.t1.indexOf(11) < 0 || !p.er.presets.none.spent.eq(spentNone)) {
-      fails.push("ER 预设：切场景应自动存档旧场景 none 的 ER 与花费");
-    }
-    // 在 EC3 买另一个 ER，记入 ec3 场景
-    if (!sandbox.ADI_erBuyResearch("ert2", 11)) fails.push("ER 预设：ERT2 首节点应可购买");
-    if (!p.er.presets.ec3 || p.er.presets.ec3.t2.indexOf(11) < 0) fails.push("ER 预设：EC3 场景买 ER 应记入 ec3 预设");
-    // 切回 none：应恢复 none 的 ER（有 11）与花费，EC3 的 ER 不串场
+    sandbox.ADI_erPresetSync();   // 空操作：进 EC3 不应自动清 ER 或切场景
+    if (p.ert1.upgrades.indexOf(11) < 0) fails.push("ER 预设：切 EC3 不应自动清空已购 ER");
     p.ec.activeChallenge = null;
-    sandbox.ADI_erPresetSync();
-    if (p.ert1.upgrades.indexOf(11) < 0 || p.ert2.upgrades.indexOf(11) >= 0) fails.push("ER 预设：切回 none 应恢复 none 的 ER、不串入 ec3 的 ER");
-    if (!p.er.points.eq(spentNone)) fails.push("ER 预设：切回 none 应恢复 none 的 ET 花费");
+    // 手动存 none / ec3 预设（供重置验证用；不再自动存）
+    sandbox.ADI_erPresetSaveKey("none");
+    p.ert1.upgrades = []; p.ert2.upgrades = [11];
+    sandbox.ADI_erPresetSaveKey("ec3");
+    p.ert1.upgrades = [11]; p.ert2.upgrades = [];
     // 重置当前预设（none）：清 ER + 返还 ET + 无收益永恒（清 I 及以下、不给 EP/不涨次数/不结算 DP）
     p.e.times = new Decimal(7); p.e.points = new Decimal(500);
     p.a.buyables[11] = new Decimal(3);
@@ -663,22 +651,8 @@
     p.er.points = es.spent; p.er.buyables[11] = es.et; p.e.shards = es.shards;
     p.e.times = es.times; p.e.points = es.ep; p.ec.activeChallenge = es.ec; p.dlt.activeChallenge = es.dlt;
   }
-  {
-    var ls = { t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(), spent: p.er.points,
-      et: p.er.buyables[11], ec: p.ec.activeChallenge, dlt: p.dlt.activeChallenge, cur: p.er.curScene, presets: p.er.presets };
-    p.er.presets = { ec1: { t1: [15, 12, 11], t2: [], spent: new Decimal(21) } };
-    p.er.buyables[11] = new Decimal(5);   // EC1 中加价 2.5 → ER1.1 标价 3.5；ET=5 只够买这一个
-    p.ec.activeChallenge = sandbox.ADI_ecId(1); p.dlt.activeChallenge = null;
-    p.er.curScene = "none"; p.ert1.upgrades = []; p.ert2.upgrades = [];
-    sandbox.ADI_erPresetSync();
-    if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 11)
-      fails.push("EC1 中 ET=5 加载预设应只买最便宜的 11（标价3.5），实为 " + p.ert1.upgrades);
-    if (!p.er.points.eq(3.5)) fails.push("EC1 中 ET=5 加载预设 ET 花费应为 3.5，实为 " + p.er.points.toString());
-    p.ert1.upgrades = ls.t1; p.ert2.upgrades = ls.t2; p.er.points = ls.spent; p.er.buyables[11] = ls.et;
-    p.ec.activeChallenge = ls.ec; p.dlt.activeChallenge = ls.dlt; p.er.curScene = ls.cur; p.er.presets = ls.presets;
-  }
 
-  // YG 2026-12-08：ER 主页 13 组预设按钮 + 挑战进出自动存档/切场景
+  // ER 主页 13 组预设按钮（仅手动保存/读取；不再随挑战进出自动存档/切场景）
   {
     var ks = sandbox.ADI_erPresetKeys();
     if (ks.length !== 13 || ks[0] !== "none" || ks[1] !== "ec1" || ks[11] !== "ec11" || ks[12] !== "dlt")
@@ -704,22 +678,15 @@
     if (p.er.curScene !== "none") fails.push("手动读取 ER 预设不应改 curScene");
     if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 11) fails.push("手动读取应恢复指定 key 的 ER");
 
-    // 进入 EC3：存常规 → 读 EC3；退出 EC3：存 EC3 → 读常规
+    // YG 2026-12-18：进出 EC3 不再自动存档/读档——OnEnter/OnExit 为空操作，已购 ER 与场景均不变
     p.er.presets = { none: { t1: [11], t2: [], spent: new Decimal(1) } };
     p.er.curScene = "none"; p.ert1.upgrades = [11]; p.ert2.upgrades = []; p.er.points = new Decimal(1);
     p.ec.activeChallenge = sandbox.ADI_ecId(3); p.dlt.activeChallenge = null;
     sandbox.ADI_erPresetOnEnter();
-    if (!p.er.presets.none || p.er.presets.none.t1.indexOf(11) < 0) fails.push("进入 EC3 前应把当前 ER 存到常规");
-    if (p.er.curScene !== "ec3") fails.push("进入 EC3 后 curScene 应为 ec3");
-    if (p.ert1.upgrades.length !== 0) fails.push("首次进入 EC3 应读空预设，实为 " + p.ert1.upgrades);
-    if (!sandbox.ADI_erBuyResearch("ert2", 11)) fails.push("EC3 内应能买 ER");
-    if (!p.er.presets.ec3 || p.er.presets.ec3.t2.indexOf(11) < 0) fails.push("EC3 内买 ER 应记入 ec3 预设");
+    if (p.ert1.upgrades.indexOf(11) < 0) fails.push("进入 EC3 不应自动清 ER");
     p.ec.activeChallenge = null;
     sandbox.ADI_erPresetOnExit();
-    if (!p.er.presets.ec3 || p.er.presets.ec3.t2.indexOf(11) < 0) fails.push("退出 EC3 前应保存自己的预设");
-    if (p.er.curScene !== "none") fails.push("退出 EC3 后 curScene 应为 none");
-    if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 11 || p.ert2.upgrades.length !== 0)
-      fails.push("退出 EC3 后应读回常规预设，实为 " + p.ert1.upgrades + "/" + p.ert2.upgrades);
+    if (p.ert1.upgrades.indexOf(11) < 0) fails.push("退出 EC3 不应自动改 ER");
 
     p.er.presets = s0.presets; p.er.curScene = s0.cur; p.ert1.upgrades = s0.t1; p.ert2.upgrades = s0.t2;
     p.er.points = s0.spent; p.er.buyables[11] = s0.et;

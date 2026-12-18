@@ -20,7 +20,7 @@ const ADI_IC_INFO = {
 	13: { name: "IC3", desc: "Tickspeed upg 被削弱；星系会增强 Tickspeed升级效果", reward: "自动购买 I3D；星系第二效果底数提高 0.005" },
 	21: { name: "IC4", desc: "AD 倍率削弱到 0.75 次方", reward: "自动购买 I4D；AD 倍率再获得 1.05 次方提升" },
 	22: { name: "IC5", desc: "DB、TB、星系价格提高 50%", reward: "自动购买 I5D；DB、TB、星系效果购买数提高 5%" },
-	23: { name: "IC6", desc: "复制品升级额外增加 35 级；复制品加成改为惩罚", reward: "自动购买 I6D；复制速度随 Tickspeed upg 提高" },
+	23: { name: "IC6", desc: "复制品升级额外增加 20 级；复制品加成改为惩罚", reward: "自动购买 I6D；复制速度随 Tickspeed upg 提高" },
 	31: { name: "IC7", desc: "无限力量效果失效；星系与 DB 效果改变", reward: "自动购买 I7D；无限力量指数提高 0.8" },
 	32: { name: "IC8", desc: "无限力量指数除以 5；AD 倍率受复制品影响", reward: "自动购买 I8D；复制品保留到无限层" },
 }

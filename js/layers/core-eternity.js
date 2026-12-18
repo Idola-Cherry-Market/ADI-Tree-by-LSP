@@ -372,7 +372,7 @@ function ADI_tdBuyables() {
 
 // 引擎原生 onPrestige：调 E 级重置内容；EP 入账由引擎 addPoints 负责。
 function ADI_onEternityPrestige() {
-	ADI_dltSettle()
+	// YG 2026-12-18：DP 改为 dltTick 每秒累积，不再在 E 重置时一次性结算（不覆盖）
 	const oldTimes = ADI_eternityTimes()
 	const timesGain = ADI_eternityTimesGain()
 

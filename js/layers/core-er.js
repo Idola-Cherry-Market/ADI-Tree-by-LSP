@@ -305,7 +305,7 @@ function ADI_erBuyResearch(tableId, id) {
 	player.er.points = ADI_etSpent().add(cost)
 	player[tableId].upgrades.push(Number(id))
 	needCanvasUpdate = true
-	ADI_erPresetSave()
+	// YG 2026-12-18：预设不再随购买自动保存，只能用主页按钮手动保存/读取
 	return true
 }
 
@@ -429,34 +429,10 @@ function ADI_erPresetSave() {
 	player.er.curScene = key
 	ADI_erPresetSaveKey(key)
 }
-function ADI_erPresetSync() {
-	if (!player.er) return
-	player.er.presets = player.er.presets || {}
-	const key = ADI_erSceneKey()
-	const prev = player.er.curScene
-	if (prev === undefined) {
-		player.er.curScene = key
-		if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetSnapshot()
-		return
-	}
-	if (prev === key) {
-		if (player.er.skipPresetSaveOnce) { player.er.skipPresetSaveOnce = false; return }
-		ADI_erPresetSave(); return
-	}
-	ADI_erPresetSaveKey(prev)
-	player.er.curScene = key
-	ADI_erPresetLoadKey(key)
-}
-function ADI_erPresetTransition(entering) {
-	if (!player.er) return
-	player.er.presets = player.er.presets || {}
-	const keys = ADI_erPresetKeys()
-	const prev = (player.er.curScene !== undefined && keys.indexOf(player.er.curScene) >= 0) ? player.er.curScene : "none"
-	const next = entering ? ADI_erSceneKey() : "none"
-	ADI_erPresetSaveKey(prev)
-	player.er.curScene = next
-	ADI_erPresetLoadKey(next)
-}
+// YG 2026-12-18：预设不再随场景自动存档/加载（Sync 保留为空函数兼容调用点）
+function ADI_erPresetSync() { return }
+// YG 2026-12-18：挑战进出不再自动存档/切换场景（保留空函数兼容调用点）
+function ADI_erPresetTransition(entering) { return }
 function ADI_erPresetOnEnter() { ADI_erPresetTransition(true) }
 function ADI_erPresetOnExit() { ADI_erPresetTransition(false) }
 
@@ -464,7 +440,7 @@ function ADI_erPresetButtonsHtml() {
 	const btnStyle = "padding:4px 10px;border-radius:8px;border:1px solid var(--muted-foreground);background:transparent;color:inherit;cursor:pointer;font-size:12px;"
 	let h = '<div style="max-width:660px;margin:0 auto 6px">'
 	h += '<div style="text-align:center;font-size:13px;color:var(--muted-foreground);margin-bottom:4px">'
-	h += 'ER 预设：保存=记录当前 ER；读取=按当前 ET 从便宜到贵买回（挑战进出自动存档/切换）</div>'
+	h += 'ER 预设：保存=记录当前 ER；读取=按当前 ET 从便宜到贵买回（仅手动，进出场景不再自动存档/切换）</div>'
 	h += '<table style="border-collapse:collapse;margin:0 auto;font-size:12px">'
 	for (const key of ADI_erPresetKeys()) {
 		const snap = player.er && player.er.presets ? player.er.presets[key] : undefined

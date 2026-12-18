@@ -134,8 +134,12 @@ function ADI_dltGalaxyPcsAdd() {
 	if (peak.lte(1)) return new Decimal(0)
 	return new Decimal(1).add(ADI_dltEff(13).times(0.05)).times(peak.log10().pow(0.85))
 }
+// 可得 DP 速率（每秒可得 DP 的 1%）：5^(lg(EPgain)/20) × dtB1.1倍率 × 0.01
+function ADI_dltDpGain() { return ADI_dltDpFrom(ADI_eternityGain()).times(ADI_dltDpMult()).times(0.01) }
 function ADI_dltTick(diff) {
 	if (!ADI_inDlt() || !player.dlt) return
+	// YG 2026-12-18：DP 改为每秒 += 可得DP的1%（持续累积，不再永恒重置时覆盖）
+	player.dlt.dp = ADI_dltPoints().add(ADI_dltDpGain().times(diff))
 	const rate = ADI_dltDtRate()
 	if (rate.lte(0)) return
 	player.dlt.points = ADI_dltDt().add(rate.times(diff))
@@ -150,17 +154,17 @@ function ADI_dltDpFrom(epGain) {
 	if (g.lte(0)) return new Decimal(0)
 	return new Decimal(5).pow(g.log10().div(20))
 }
+// YG 2026-12-18：DP 不再在永恒重置时一次性结算，改为 dltTick 每秒累积；保留此函数做兼容（按 1 秒累积）
 function ADI_dltSettle() {
 	if (!ADI_inDlt()) return
-	const gain = ADI_eternityGain()
-	player.dlt.dp = ADI_dltDpFrom(gain).times(ADI_dltDpMult())
+	player.dlt.dp = ADI_dltPoints().add(ADI_dltDpGain())
 }
 const ADI_DLT_CHALLENGES = {
 	[ADI_DLT_ID]: {
 		name: "时间膨胀",
-		challengeDescription: "所有维度倍率、Tickspeed，以及 IP/CP/EP 的获取都会随时间膨胀变慢，数值越高削弱越明显；DP 不累积，每次永恒重置时重新结算",
+		challengeDescription: "所有维度倍率、Tickspeed，以及 IP/CP/EP 的获取都会随时间膨胀变慢，数值越高削弱越明显；DP 每秒累积可得DP的1%，仅在 Dlt 中由 DP 生产 dt",
 		goalDescription: "达到1.79e308 IP",
-		rewardDescription: "完成时按当前 EP 产量一次性结算 DP",
+		rewardDescription: "Dlt 内每秒按当前 EP 产量累积可得DP的 1%",
 		goal: ADI_CH_GOAL,
 		currencyInternalName: "points",
 		currencyLayer: "inf",
