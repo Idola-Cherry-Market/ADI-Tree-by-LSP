@@ -31,7 +31,7 @@
     p.ec.peakA1D = new Decimal(1);
   }
 
-  // EC2C 反转辅助函数 + EC2B 峰值奖励：dsMult 基础值取自当前 player.a.dsMult
+  // EC2C 反转辅助函数 + EC2B 峰值奖励（现在算进 ADI_dsMultGain 并献祭锁定）：dsMult 基础值取自当前 player.a.dsMult
   {
     p.ec.challenges[12] = 0;   // 确保未完成态
     const base = new Decimal(3), x = new Decimal(2);
@@ -59,12 +59,32 @@
     p.inf.points = ipSnap2;
     if (peak8 < 5) fails.push("EC2B：A8D 峰值应记录 ≥5");
     p.ec.activeChallenge = null;
-    if (!sandbox.ADI_ec2RewardExp().eq(1)) fails.push("EC2B：未完成时奖励指数应为 1");
+    if (!sandbox.ADI_ec2RewardExp().eq(1)) fails.push("EC2B：未完成时奖励应为 1");
     p.ec.challenges[12] = 1;
-    const wantExp = 1 + 0.01 * Math.pow(peak8, 0.5);
+    var ec2Factor = sandbox.ADI_ec2RewardExp();
+    if (ec2Factor.lte(1)) fails.push("EC2B：完成后奖励应 >1");
+    var ec2SnapDs = p.a.dsMult, ec2SnapA1 = p.a.buyables[11], ec2SnapA8 = p.a.buyables[24];
+    var ec2SnapProd1 = p.a.prod1, ec2SnapCount = p.a.dsCount;
+    p.a.dsMult = new Decimal(7);
+    if (!sandbox.ADI_dsMult().eq(7)) fails.push("EC2B：ADI_dsMult() 出口不该再实时乘，奖励必须进 gain");
+    p.a.buyables[11] = new Decimal(1000);
+    p.a.buyables[24] = new Decimal(10);
+    p.a.prod1 = new Decimal(0);
+    p.a.dsMult = new Decimal(0);
+    var ec2GainOn = sandbox.ADI_dsMultGain();
+    p.ec.challenges[12] = 0;
+    var ec2GainOff = sandbox.ADI_dsMultGain();
+    p.ec.challenges[12] = 1;
+    var ec2Ratio = ec2GainOn.div(ec2GainOff);
+    if (ec2Ratio.sub(ec2Factor).abs().div(ec2Factor).gt(1e-9))
+      fails.push("EC2B：应在 ADI_dsMultGain() 中乘 ×" + ec2Factor.toString() + "，实为 ×" + ec2Ratio.toString());
+    sandbox.ADI_doSacrifice();
+    if (!p.a.dsMult.eq(ec2GainOn)) fails.push("EC2B：献祭后应把含 EC2B 的 gain 锁进 player.a.dsMult");
+    if (!sandbox.ADI_dsMult().eq(p.a.dsMult)) fails.push("EC2B：ADI_dsMult() 不该二次乘奖励");
     p.ec.challenges[12] = 0;
     p.ec.peakA8D = new Decimal(0);
-    p.a.buyables[24] = new Decimal(0);
+    p.a.dsMult = ec2SnapDs; p.a.buyables[11] = ec2SnapA1; p.a.buyables[24] = ec2SnapA8;
+    p.a.prod1 = ec2SnapProd1; p.a.dsCount = ec2SnapCount;
   }
 
   // EC3/4/6/8：资源加成 ^0.05、CP=root^(root×0.75)、峰值奖励、DB/TB/G 价格乘数

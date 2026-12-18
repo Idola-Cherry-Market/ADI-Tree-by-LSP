@@ -424,15 +424,12 @@ const ADI_DS_Exponent = new Decimal(2)      // 公式里的 ^2
 function ADI_powerTbPcs() { return ADI_effPcs("a", ADI_TB_BUYABLE_ID) }
 
 // 当前生效的献祭倍率（上一次献祭得到的值；没献祭过是 1）
+// 所有改变 DSMult 的项（表2 5 项、EC2B 等）都已在 ADI_dsMultGain() 中算进 gain 并锁定；
+// 这里只返回玩家存档值，不再实时叠乘，否则献祭清掉 A1D–A7D prod 后倍率会突然塌陷。
 function ADI_dsMult() {
 	if (!player.a) return new Decimal(1)
 	const v = player.a.dsMult
-	let m = v === undefined ? new Decimal(1) : new Decimal(v)
-	// 表2 5 项对 DSMult 的强化（2.12/2.22/2.32/2.42/2.52）已在献祭时算进 player.a.dsMult 并锁定，
-	// 不再在这里实时读资源乘——否则献祭清掉 A1D–A7D prod 后倍率会突然塌陷。
-	// 这里只保留挑战态的动态项（进出挑战实时生效）。
-	if (typeof ADI_ec2RewardExp === "function") m = m.times(ADI_ec2RewardExp())   // EC2B：DSMult×(1.25×peakA8D)^(1.25×peakA8D)
-	return m
+	return v === undefined ? new Decimal(1) : new Decimal(v)
 }
 
 // 本次献祭能拿到的倍率 = (log10(A1D数量) ÷ 7)^2
@@ -449,6 +446,8 @@ function ADI_dsMultGain() {
 	v = v.times(q.pow(ADI_DS_Exponent))
 	if (ADI_ic(2)) v = v.times(ADI_dimAmt(1).pow(0.1))      // IC2C：×A1D^0.1
 	if (ADI_icDone(2)) v = v.times(ADI_dimAmt(1).pow(0.02)) // IC2B：×A1D^0.02
+	// EC2B：×(1.25×挑战内最高 A8D 数量)^(1.25×挑战内最高 A8D 数量)，在此算进 gain 并献祭时锁定
+	if (ADI_ecDone(2)) v = v.times(ADI_ec2RewardExp())
 	if (ADI_cc(2)) v = v.times(ADI_dbMult())                // CC2C：DB 只加成 DS
 	// ER2.1（表1 直接→DS）：DS gain ×(A8D effPcs)^(2*DB购买数^1.25)（YG 2026-12-08：指数 1.5→1.25）
 	if (ADI_erHas(1, 21)) v = v.times(ADI_effPcs("a", 24).pow(new Decimal(2).times(ADI_pcs("a", ADI_DB_BUYABLE_ID).pow(1.25))))

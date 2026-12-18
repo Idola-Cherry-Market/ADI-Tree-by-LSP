@@ -305,7 +305,7 @@ function ADI_ec2ForceSacrifice() {
 	if (ADI_ec2Active() && ADI_canSacrifice()) ADI_doSacrifice()
 }
 // EC2B 完成奖励：×(1.25×挑战内最高A8D数量)^(1.25×挑战内最高A8D数量)
-// 乘在 DSMult 的最终出口 ADI_dsMult()（所有用到 DSMult 的效果都会吃到）。
+// 已按统一口径放进 ADI_dsMultGain()：献祭时算进 gain 并锁进 player.a.dsMult；ADI_dsMult() 只返回存档值。
 function ADI_ec2RewardExp() {
 	if (!ADI_ecDone(2)) return new Decimal(1)
 	const x = new Decimal(1.25).times(ADI_ec2Peak())

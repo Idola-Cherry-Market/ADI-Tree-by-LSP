@@ -453,7 +453,7 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC2: [
 			"EC2C：每 tick 强制献祭；DSMult 相关效果反转（×→÷、+→−、^x→^(1÷x)）",
-			"EC2B：DSMult×(1.25×挑战内最高 A8D 数量)^(1.25×挑战内最高 A8D 数量)",
+			"EC2B：DSMult×(1.25×挑战内最高 A8D 数量)^(1.25×挑战内最高 A8D 数量)；在 DS gain 中计入并献祭时锁定",
 		],
 		EC3: [
 			"EC3C：CP、Continum、Square、Exponent、Circle 在加成计算中^0.05；CP=root^(root×0.6)",
@@ -782,7 +782,7 @@ function ADI_ui_text_a() {
 		"  A6D: 1e15/1e12/18/2.75",
 		"  A7D: 1e20/1e15/24/2.875",
 		"  A8D: 1e25/1e20/31/3",
-		"DSMult = [ lg(A1Damt ÷ 7)^2 × IC2C × IC2B × CC2C × ER1.2.1 × C8B × ER2.2.2 × ER2.3.2 × ER2.4.2 × ER2.5.2 ]^(ER2.1.2→1.3) × EC2B × EC2C",
+		"DSMult = [ lg(A1Damt ÷ 7)^2 × IC2C × IC2B × CC2C × ER1.2.1 × C8B × ER2.2.2 × ER2.3.2 × ER2.4.2 × ER2.5.2 ]^(ER2.1.2→1.3) × EC2B(在 gain 中锁定) × EC2C",
 	], [
 		"Tickspeed upg",
 		"costPcs = (0 + pcs) × Nerf2.1",
