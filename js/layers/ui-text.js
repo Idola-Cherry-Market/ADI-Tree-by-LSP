@@ -416,7 +416,7 @@ const ADI_CHALLENGE_TEXT = {
 			"IC6B：自动 I6D；RepSpeed×max(1, TsEffPcs^0.25)",
 		],
 		IC7: [
-			"IC7C：PowerExp×0；G effPcs^0.75；DB effPcs×G effPcs",
+			"IC7C：PowerExp×0；G effPcs^0.5；DB effPcs×G effPcs",
 			"IC7B：自动 I7D；PowerExp+0.8",
 		],
 		IC8: [

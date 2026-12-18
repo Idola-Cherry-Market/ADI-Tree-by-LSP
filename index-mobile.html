@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.6",
+	num: "2.2.7",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5964,8 +5964,8 @@ const ADI_EFF_MULS = [
 	{ name: "c7c.oddDims", who: "aOddDims", op: "mul", when: () => ADI_c(7), fn: () => new Decimal(0.75) },
 	// IC2C：DB/G/TB 有效数量 ×0.2
 	{ name: "ic2c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(2), fn: () => new Decimal(0.2) },
-	// IC7C：星系效果数量 ^0.75；DB 的 effPcs × 星系 effPcs
-	{ name: "ic7c.galaxy", who: "aG", op: "pow", when: () => ADI_ic(7), fn: () => new Decimal(0.75) },
+	// IC7C：星系效果数量 ^0.5；DB 的 effPcs × 星系 effPcs
+	{ name: "ic7c.galaxy", who: "aG", op: "pow", when: () => ADI_ic(7), fn: () => new Decimal(0.5) },
 	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25（有底数的幂归乘除，所以拆成两步、都留在本段）
 	{
 		name: "cc4c.galaxy", who: "aG", op: "mul", when: () => ADI_cc(4),
@@ -11193,7 +11193,7 @@ const ADI_CHALLENGE_TEXT = {
 			"IC6B：自动 I6D；RepSpeed×max(1, TsEffPcs^0.25)",
 		],
 		IC7: [
-			"IC7C：PowerExp×0；G effPcs^0.75；DB effPcs×G effPcs",
+			"IC7C：PowerExp×0；G effPcs^0.5；DB effPcs×G effPcs",
 			"IC7B：自动 I7D；PowerExp+0.8",
 		],
 		IC8: [

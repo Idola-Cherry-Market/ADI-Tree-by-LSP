@@ -101,7 +101,7 @@
   if (Math.abs(sandbox.ADI_effPcs("a", 34).toNumber() / sandbox.ADI_pcs("a", 34).toNumber() - 1.05) > 1e-9) fails.push("IC5B：TB 效果 pcs 应 ×1.05");
   p.ic.challenges[22] = 0;
 
-  // IC7C：Power 指数 ×0（效果=1）、星系 effPcs ^0.75、DB effPcs ×星系effPcs；IC7B：Power 指数 +0.8（自动 I7D）
+  // IC7C：Power 指数 ×0（效果=1）、星系 effPcs ^0.5、DB effPcs ×星系effPcs；IC7B：Power 指数 +0.8（自动 I7D）
   var ic7GBase = sandbox.ADI_effPcs("a", 33).toNumber();
   var ic7DbBase = sandbox.ADI_effPcs("a", 32).toNumber();
   var ic7IdBase = sandbox.ADI_idMult(1).toString();
@@ -109,6 +109,16 @@
   if (Math.abs(sandbox.ADI_effPcs("a", 33).toNumber() / ic7GBase - 0.3) > 1e-9) fails.push("IC7C：星系有效数量应 ×0.3");
   var ig7 = sandbox.ADI_effPcs("a", 33).toNumber();
   if (Math.abs(sandbox.ADI_effPcs("a", 32).toNumber() / ic7DbBase - ig7) > 1e-9) fails.push("IC7C：DB 有效数量应 ×星系有效数量（星系已×0.3）");
+  // 精确校验幂阶段 ^0.5：干净夹具（清 ER5.4 加项影响），pcs=2 时 effPcs 应为 2^0.5
+  {
+    var gPcsSnap = new Decimal(p.a.buyables[33]);
+    var erSnap = p.ert1.upgrades.slice();
+    p.ert1.upgrades = erSnap.filter(function (x) { return x !== 54 });
+    p.a.buyables[33] = new Decimal(2);
+    if (Math.abs(sandbox.ADI_effPcs("a", 33).toNumber() - Math.sqrt(2)) > 1e-9)
+      fails.push("IC7C：G effPcs 幂阶段应为 ^0.5（2→√2），实为 " + sandbox.ADI_effPcs("a", 33).toString());
+    p.a.buyables[33] = gPcsSnap; p.ert1.upgrades = erSnap;
+  }
   if (!sandbox.ADI_powerMult().eq(1)) fails.push("IC7C：无限力量指数×0 后效果应为 1，实为 " + sandbox.ADI_powerMult().toString());
   if (!sandbox.ADI_idMult(1).eq(ic7IdBase)) fails.push("IC7C 不该让 ID 倍率 ×0");
   p.ic.activeChallenge = null;
