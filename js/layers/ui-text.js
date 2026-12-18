@@ -494,7 +494,7 @@ const ADI_CHALLENGE_TEXT = {
 	},
 	dlt: {
 		"时间膨胀": [
-			"所有维度倍率、Tkspd、IP/CP/EP gain：10^x→10^(x^0.8)；DP 不累积（每次 E 重置覆盖）",
+			"所有维度倍率、Tkspd、IP/CP/EP gain：10^x→10^(x^0.8)；DP 每秒 += 可得DP的1%（持续累积，仅 Dlt 内由 DP 生产 dt）",
 			"DP=5^(lg(EPgain)÷20)×3^effPcs(dtB1.1)",
 		],
 	},
@@ -880,6 +880,8 @@ function ADI_ui_text_inf() {
 
 function ADI_ui_text_rep() {
 	return ADI_formulaPage("复制品（Rep）", null, [
+		"复制间隔 = 1.2 × (1 + 0.001×lg Rep) × 2.5^((lg Rep ÷ 5000)^1.5) ÷ RepSpeed",
+		"  lg Rep = lg(复制品数量，下限 1)；RepSpeed 见下方",
 		"RepU1",
 		"costPcs = (0 + pcs) × Nerf2.1 × EC10C(×2)",
 		"effPcs = (0 + pcs + IC6C(+20) + ER1.5.4 + EC10B) ÷ Nerf2.1",

@@ -329,7 +329,7 @@ if (gameLayers.length === 0) {
     ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost"]],
     ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost"]],
     ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost"]],
-    ["rep", ["RepU1", "RepU2", "effPcs =", "的效果为", "Cost ="]],
+    ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost ="]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
     ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost"]],
     ["pu", ["永久升级（PU）", "升级", "PU0.1"]],
@@ -465,7 +465,7 @@ if (gameLayers.length === 0) {
     ["ic", ["挑战内容与奖励", "IC1", "内容：IC1C：同时启用", "奖励：IC1B：自动I1D", "IC8"]],
     ["cc", ["挑战内容与奖励", "CC1", "内容：CC1C：A1D–A8DeffPcs ^0.6", "奖励：CC1B：解锁Continuum", "CC5"]],
     ["ec", ["挑战内容与奖励", "EC1", "内容：EC1C：AD每级倍率 ^0.1；Tickspeed升级效果 ^0.1", "奖励：EC1B：AD每级倍率", "×lg(挑战内最高A1D倍率)", "EC11"]],
-    ["dlt", ["挑战内容与奖励", "时间膨胀", "DP不累积", "奖励：DP =5 ^"]],
+    ["dlt", ["挑战内容与奖励", "时间膨胀", "DP每秒 +=可得DP的1%", "奖励：DP =5 ^"]],
   ]) {
     const txt = String(sandbox["ADI_ui_text_" + layerId]());
     for (const s of anchors) {

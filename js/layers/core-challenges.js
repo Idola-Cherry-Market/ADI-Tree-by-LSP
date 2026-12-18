@@ -41,13 +41,13 @@ function ADI_inAnyChallenge() {
 	for (let n = 1; n <= 5; n++) if (ADI_cc(n)) return true
 	return false
 }
-// 目标：1e(308×n²) 反物质；IC2 特例 1e2000、IC3 特例 1e3200、IC5 特例 1e7500、IC8 特例 1e29000；IC7 目标随内容/奖励对调到 8（1e19712）
+// 目标：1e(308×n²) 反物质；IC2 特例 1e2000、IC3 特例 1e3200、IC5 特例 1e7500、IC7 特例 1e19712、IC8 特例 1e29000
 function ADI_icGoal(n) {
 	if (n === 2) return new Decimal(10).pow(2000)   // IC2C：目标改为 e2000 AM
 	if (n === 3) return new Decimal(10).pow(3200)   // IC3：目标改为 e3200 AM
 	if (n === 5) return new Decimal(10).pow(7500)   // IC5：目标改为 e7500 AM
-	if (n === 8) return new Decimal(10).pow(29000)   // IC8：目标改为 1e29000 AM
-	if (n === 7) n = 8
+	if (n === 7) return new Decimal(10).pow(19712)   // IC7：目标 1e19712 AM（直接写法，不再对调）
+	if (n === 8) return new Decimal(10).pow(29000)   // IC8：目标 1e29000 AM（直接写法，不再对调）
 	return new Decimal(10).pow(308 * n * n)
 }
 
