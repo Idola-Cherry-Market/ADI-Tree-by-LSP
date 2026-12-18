@@ -607,7 +607,7 @@ function ADI_ui_text_ctn() {
 		"CU4.1 的效果为 AD 最终价格 ^0.98",
 		"CU4.2 的效果为 复制能力 +0.03×(lg(100 + Exponent))^0.75",
 		"CU5.1 的效果为 CP 公式中 A8D 的指数 +0.1（0.5→0.6），且底数与指数部分都 ×1.1",
-		"CU5.2 的效果为 星系第二效果底数 +0.005",
+		"CU5.2 的效果为 星系第二效果底数 +0.003",
 	])
 }
 
@@ -811,7 +811,7 @@ function ADI_ui_text_a() {
 		"Tickspeed upg 的效果为 Geffect1 与 Geffect2 共同作用于底数",
 		"  G' 为 effPcs × C11C",
 		"  Geffect1 的效果为 (0.02 + C11B(0.005)) × (1 + G')^(1.25 + ER2.2.5(0.02×lg(lg(1e10+AM))))",
-		"  Geffect2 的效果为 (1.01 + IC3B(0.005) + CU5.2(0.005) + ER1.5.1(0.01) + PU1.2(0.003×PU数) + ER2.5.5(0.005×EPB总effPcs^0.25))^G'",
+		"  Geffect2 的效果为 (1.01 + IC3B(0.005) + CU5.2(0.003) + ER1.5.1(0.01) + PU1.2(0.003×PU数) + ER2.5.5(0.005×EPB总effPcs^0.25))^G'",
 		"Cost = max(0, [4 − ER2.3.5(2×ΣCD_effPcs) + (4.5 × C6B(0.95))×costPcs + (6 × EC8C(5) × DltU2.3(0.9) × ER2.1.5(0.8) × costPcs ÷ s)^2] × C6C(1.5))",
 	], [
 		"AD 层：A0D 由 PU1.1 解锁；C8C 时 DB/TB/G 失效；C6C 时 DB/TB/G 改吃 A6D 且价格 ×1.5。",
