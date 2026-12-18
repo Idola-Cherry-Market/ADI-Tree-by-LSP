@@ -241,12 +241,12 @@
   // CU 效果：未买中性、买后生效（用数字 id 写入 upgrades）
   p.ctn.upgrades = [];
   if (!sandbox.ADI_cu11Mult().eq(1) || !sandbox.ADI_cu12Mult().eq(1) ||
-      !sandbox.ADI_cu21Mult().eq(1) || !sandbox.ADI_cu51A8Exp().eq(0.5) ||
+      !sandbox.ADI_cu21Mult().eq(1) || !sandbox.ADI_cu51A8Exp().eq(0.5) || !sandbox.ADI_cu51CoefMult().eq(1) ||
       !sandbox.ADI_cu41AdCostPow().eq(1)) fails.push("CU 未买时应为中性值");
   p.ctn.upgrades = [11, 12, 13, 14, 15, 17, 19];   // CU1.1/1.2/2.1/2.2/3.1/4.1/5.1
   p.ctn.times = new Decimal(3);
   if (!sandbox.ADI_cu11Mult().sub(new Decimal(1).add(new Decimal(3).times(0.25)).pow(4)).abs().lt(1e-8)) fails.push("CU1.1 应为 (1+0.25×3)^4");
-  if (!sandbox.ADI_cu51A8Exp().eq(0.6)) fails.push("CU5.1 应把 A8D 指数改 0.6（底数与指数都加）");
+  if (!sandbox.ADI_cu51A8Exp().eq(0.6) || !sandbox.ADI_cu51CoefMult().eq(1.1)) fails.push("CU5.1 应把 A8D 指数改 0.6，系数 ×1.1");
   if (!sandbox.ADI_cu41AdCostPow().eq(0.98)) fails.push("CU4.1 应把 ADcost 幂改 0.98");
   if (!sandbox.ADI_cu22TBCoefAdd().eq(2)) fails.push("CU2.2 应给 TB 第二效果系数 +2");
   if (!sandbox.ADI_cu31TsBaseDiv().eq(9)) fails.push("CU3.1 应把 Ts Basecost ÷9");

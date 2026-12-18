@@ -325,9 +325,9 @@ if (gameLayers.length === 0) {
     if (uiSrc.indexOf(oldText) >= 0) bad.push("说明页仍残留旧公式「" + oldText + "」");
   }
   const uiPageSpecs = [
-	["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为"]],
-    ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost"]],
-    ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost"]],
+ 	["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.66"]],
+    ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²"]],
+    ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost", "× IU2.4", "0.25 + IU3.4", "CU5.1系数"]],
     ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost ="]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],

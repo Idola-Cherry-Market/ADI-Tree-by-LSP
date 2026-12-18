@@ -457,7 +457,7 @@
     if (!iuU[14].unlocked() || !iuU[24] || !iuU[24].unlocked() || !iuU[34] || !iuU[34].unlocked()) fails.push("IU1.4/2.4/3.4 应在 NG2 解锁");
     p.ng.points = ngSnapIu;
   }
-  if (!sandbox.ADI_iu14Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.4 效果应等于 IU1.1 的 (log10 50)^2");
+  if (!sandbox.ADI_iu14Effect().sub(iu11E).abs().lt(1e-9)) fails.push("IU1.4 效果应等于 IU1.1 的 (log10 50)^3");
   if (!sandbox.ADI_iu21Effect().sub(iu21E).abs().lt(1e-9)) fails.push("IU2.1 效果应为 1.5×(log10 3)^1.5，实为 " + sandbox.ADI_iu21Effect().toString());
   if (!sandbox.ADI_iu22Effect().eq(2)) fails.push("IU2.2 效果应为 2^1=2，实为 " + sandbox.ADI_iu22Effect().toString());
   if (!sandbox.ADI_iu23Effect().sub(iu23E).abs().lt(1e-9)) fails.push("IU2.3 效果应为 " + iu23E.toString());
@@ -506,7 +506,7 @@
   var a1NoIu = sandbox.ADI_A1Dmult();
   var iuMultExpect = iu11E.times(iu23E);
   if (!a1WithIu.sub(a1NoIu.times(iuMultExpect)).abs().lt(a1NoIu.times(1e-12))) {
-    fails.push("IU1.1 + IU2.3 应让 A1Dmult × (log10 50)^2 × IP^0.15×(log10(10100))^2");
+    fails.push("IU1.1 + IU2.3 应让 A1Dmult × (log10 50)^3 × IP^0.15×(log10(10100))^2");
   }
   p.inf.upgrades = [13];
   p.a.buyables[34] = new Decimal(2);
