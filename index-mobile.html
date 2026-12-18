@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.15",
+	num: "2.2.16",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -8621,13 +8621,13 @@ const ADI_CU_DESCS = {
 	11: "根据连续次数增加连续点获取",
 	12: "根据 Ctn 层 Buyable 有效购买数增加连续点获取",
 	13: "根据 A8D 有效数量增加连续次数获取",
-	14: "根据已购状态增加 TB 第二效果系数",
-	15: "根据已购状态减少 Tickspeed 基础价格",
+	14: "TB 第二效果系数 +2",
+	15: "Tickspeed 基础价格 ÷9",
 	16: "根据 Tickspeed upg 与星系增加 ID 倍率",
-	17: "根据已购状态减少 AD 最终价格",
+	17: "AD 最终价格 ^0.98",
 	18: "根据 Exponent 资源增加复制能力",
-	19: "根据已购状态增加 CP 公式中 A8D 的指数并提高系数",
-	20: "根据已购状态增加星系第二效果底数",
+	19: "CP 公式中 A8D 的指数 +0.1，系数 ×1.1",
+	20: "星系第二效果底数 +0.002",
 }
 
 // YG 2026-12-02：CU 也显示当前效果。用引擎原生 effectDisplay（components.js:181 渲染「Currently:」），
@@ -9484,7 +9484,7 @@ function ADI_infIPGain() {
 const ADI_IU_DEFS = [
 	{ id: 11, title: "IU1.1 游玩加成",       cost: ADI_IU11_PRICE, desc: () => "根据游玩时间增加所有反物质维度倍率<br><i>当前：×" + format(ADI_iu11Effect()) + "</i>" },
 	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "根据 IP 减少 AD 价格<br><i>当前：÷" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
-	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "根据已购状态增加 TB 第一效果系数<br><i>当前：+" + format(ADI_iu13TBExtra()) + "</i>" },
+	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "TB 第一效果系数 +2" },
 	{ id: 14, title: "IU1.4 连续生效",       cost: ADI_IU14_PRICE, desc: () => "根据 IU1.1 的加成增加 CD 倍率与 CP 获取<br><i>当前：×" + format(ADI_iu14Effect()) + "</i>", unlocked: () => ADI_ngMilestone2() },
 	{ id: 21, title: "IU2.1 效果加成",       cost: ADI_IU21_PRICE, desc: () => "根据无限次数增加所有反物质维度的有效购买数<br><i>当前：+" + format(ADI_iu21Effect()) + "</i>" },
 	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "根据已完成挑战数增加 Tickspeed 倍率<br><i>当前：×" + format(ADI_iu22Effect()) + "</i>" },
@@ -9493,7 +9493,7 @@ const ADI_IU_DEFS = [
 	{ id: 31, title: "IU3.1 Tickspeed升级效果强化", cost: ADI_IU31_PRICE, desc: () => "根据星系有效数量增加 Tickspeed升级效果<br><i>当前：×" + format(ADI_iu31Effect()) + "</i>" },
 	{ id: 32, title: "IU3.2 有效数量强化",   cost: ADI_IU32_PRICE, desc: () => "根据 IP 增加 DB、TB、星系的有效购买数<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
 	{ id: 33, title: "IU3.3 自动无限次数",   cost: ADI_IU33_PRICE, desc: () => "根据本次无限可获得的无限次数增加无限次数<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
-	{ id: 34, title: "IU3.4 CPB4.1 强化",     cost: ADI_IU34_PRICE, desc: () => "根据已购状态增加 CPB4.1 指数系数<br><i>当前：+" + format(ADI_iu34Effect()) + "</i>", unlocked: () => ADI_ngMilestone2() },
+	{ id: 34, title: "IU3.4 CPB4.1 强化",     cost: ADI_IU34_PRICE, desc: () => "CPB4.1 指数系数 +0.15", unlocked: () => ADI_ngMilestone2() },
 ]
 
 function ADI_iuUpgrades() {
@@ -10545,9 +10545,9 @@ const ADI_DLTU_DEFS = [
 	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),   desc: "根据 dt 增加 AD 倍率",              effectStr: () => "×" + format(ADI_dltU11Mult()) },
 	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "根据峰值 dt 增加 ET 总量",           effectStr: () => "+" + format(ADI_dltU12Add()) },
 	{ id: 13, title: "DltU1.3", cost: new Decimal("1e8"),  desc: "根据 TD 总有效购买数增加 dt 生产",   effectStr: () => "×" + format(ADI_dltU13Mult()) },
-	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "根据 Dlt 状态增加 AD（含 A0D）与 Tickspeed 的幂次", effectStr: () => "^" + format(ADI_dltU21Exp()) },
+	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD（含 A0D）与 Tickspeed ^1.1", effectStr: () => "^" + format(ADI_dltU21Exp()) },
 	{ id: 22, title: "DltU2.2", cost: new Decimal("1e19"), desc: "根据 dt 增加 IP 获取",               effectStr: () => "×" + format(ADI_dltU22Mult()) },
-	{ id: 23, title: "DltU2.3", cost: new Decimal("1e28"), desc: "根据已购状态减少 DB、TB、星系基础价格增长", effectStr: () => "×" + format(ADI_dltU23Scale()) },
+	{ id: 23, title: "DltU2.3", cost: new Decimal("1e28"), desc: "DB、TB、星系基础价格增长 ×0.9", effectStr: () => "×" + format(ADI_dltU23Scale()) },
 ]
 function ADI_dltuHas(id) { return hasUpgrade("dlt", id) }
 function ADI_dltUEffect(id) {

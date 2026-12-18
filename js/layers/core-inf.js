@@ -620,7 +620,7 @@ function ADI_infIPGain() {
 const ADI_IU_DEFS = [
 	{ id: 11, title: "IU1.1 游玩加成",       cost: ADI_IU11_PRICE, desc: () => "根据游玩时间增加所有反物质维度倍率<br><i>当前：×" + format(ADI_iu11Effect()) + "</i>" },
 	{ id: 12, title: "IU1.2 无限减速",       cost: ADI_IU12_PRICE, desc: () => "根据 IP 减少 AD 价格<br><i>当前：÷" + format(new Decimal(1).div(ADI_iu12Effect())) + "</i>" },
-	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "根据已购状态增加 TB 第一效果系数<br><i>当前：+" + format(ADI_iu13TBExtra()) + "</i>" },
+	{ id: 13, title: "IU1.3 TB 强化",        cost: ADI_IU13_PRICE, desc: () => "TB 第一效果系数 +2" },
 	{ id: 14, title: "IU1.4 连续生效",       cost: ADI_IU14_PRICE, desc: () => "根据 IU1.1 的加成增加 CD 倍率与 CP 获取<br><i>当前：×" + format(ADI_iu14Effect()) + "</i>", unlocked: () => ADI_ngMilestone2() },
 	{ id: 21, title: "IU2.1 效果加成",       cost: ADI_IU21_PRICE, desc: () => "根据无限次数增加所有反物质维度的有效购买数<br><i>当前：+" + format(ADI_iu21Effect()) + "</i>" },
 	{ id: 22, title: "IU2.2 挑战加成",       cost: ADI_IU22_PRICE, desc: () => "根据已完成挑战数增加 Tickspeed 倍率<br><i>当前：×" + format(ADI_iu22Effect()) + "</i>" },
@@ -629,7 +629,7 @@ const ADI_IU_DEFS = [
 	{ id: 31, title: "IU3.1 Tickspeed升级效果强化", cost: ADI_IU31_PRICE, desc: () => "根据星系有效数量增加 Tickspeed升级效果<br><i>当前：×" + format(ADI_iu31Effect()) + "</i>" },
 	{ id: 32, title: "IU3.2 有效数量强化",   cost: ADI_IU32_PRICE, desc: () => "根据 IP 增加 DB、TB、星系的有效购买数<br><i>当前：+" + format(ADI_iu32Effect()) + "</i>" },
 	{ id: 33, title: "IU3.3 自动无限次数",   cost: ADI_IU33_PRICE, desc: () => "根据本次无限可获得的无限次数增加无限次数<br><i>当前：+" + format(ADI_iu33Effect()) + "/s</i>" },
-	{ id: 34, title: "IU3.4 CPB4.1 强化",     cost: ADI_IU34_PRICE, desc: () => "根据已购状态增加 CPB4.1 指数系数<br><i>当前：+" + format(ADI_iu34Effect()) + "</i>", unlocked: () => ADI_ngMilestone2() },
+	{ id: 34, title: "IU3.4 CPB4.1 强化",     cost: ADI_IU34_PRICE, desc: () => "CPB4.1 指数系数 +0.15", unlocked: () => ADI_ngMilestone2() },
 ]
 
 function ADI_iuUpgrades() {
