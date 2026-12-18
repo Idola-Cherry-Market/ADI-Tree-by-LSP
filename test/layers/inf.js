@@ -395,8 +395,8 @@
   var ipb14Eff0 = sandbox.ADI_ipbEffect(4);
   var ipWith14_0 = sandbox.ADI_infGain();
   p.inf.buyables[14] = new Decimal(1);
-  var ipb14Nerf = new Decimal(1).add(p.ng.points.times(0.025));   // NG2 的 Nerf2.1
-  var ipb14CostPcs = new Decimal(1).times(ipb14Nerf);   // Nerf2.1：costPcs ×1.05
+var ipb14Nerf = new Decimal(1).add(p.ng.points.times(0.02));   // NG2 的 Nerf2.1
+var ipb14CostPcs = new Decimal(1).times(ipb14Nerf);   // Nerf2.1：costPcs ×1.04
   var ipb14Want = new Decimal(3).pow(new Decimal(0.5).div(ipb14Nerf));
   if (!sandbox.ADI_ipbEffect(4).sub(ipb14Want).abs().div(ipb14Want).lt(1e-9)) fails.push("IPB1.4 一级效果应为 lg(1000)^(0.5×effPcs)");
   var ipb14CostWant = new Decimal("1e110").times(new Decimal("1e8").pow(ipb14CostPcs))

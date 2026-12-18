@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.17",
+	num: "2.2.18",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5981,10 +5981,10 @@ const ADI_EFF_MULS = [
 	{ name: "er12.a8d", who: "a8d", op: "mul", when: () => ADI_erHas(1, 12), fn: () => new Decimal(1.1) },
 	// ER2.1（直接→AM）：Tickspeed 的 effPcs ×1.25
 	{ name: "er21.ts", who: "aTs", op: "mul", when: () => ADI_erHas(2, 21), fn: () => new Decimal(1.16) },
-	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.025 × NG点)
+// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.02 × NG点)
 	{
 		name: "nerf21.all", who: "all", op: "div", when: () => ADI_ngMilestone2(),
-		fn: () => new Decimal(1).add(ADI_ngPoints().times(0.025)),
+	fn: () => new Decimal(1).add(ADI_ngPoints().times(0.02)),
 	},
 	// EC5C：IPB（1.1–1.4）的 effPcs ×0.25（挑战内）
 	{ name: "ec5c.ipbEff", who: "infIpb", op: "mul", when: () => ADI_ec(5), fn: () => new Decimal(0.1) },
@@ -6003,10 +6003,10 @@ const ADI_COST_MULS = [
 	{ name: "ic5c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(5), fn: () => new Decimal(1.5) },
 	// Nerf1.3：星系价格购买数 ×1.08（仅 NG1；NG2 起被 Nerf2.1 取代）
 	{ name: "nerf13.galaxy", who: "aG", op: "mul", when: () => ADI_ngMilestone1() && !ADI_ngMilestone2(), fn: () => new Decimal(1.08) },
-	// Nerf2.1：所有 buyable 的价格购买数 ×(1 + 0.025 × NG点)
+// Nerf2.1：所有 buyable 的价格购买数 ×(1 + 0.02 × NG点)
 	{
 		name: "nerf21.costAll", who: "all", op: "mul", when: () => ADI_ngMilestone2(),
-		fn: () => new Decimal(1).add(ADI_ngPoints().times(0.025)),
+	fn: () => new Decimal(1).add(ADI_ngPoints().times(0.02)),
 	},
 	// EC10C：RepU 价格 pcs ×3（挑战内）
 	{ name: "ec10.repCostPcs", who: "repUpg", op: "mul", when: () => ADI_ec(10), fn: () => new Decimal(2) },
@@ -7234,12 +7234,12 @@ function ADI_nerf11TsMult() {
 
 // Nerf1.2：IP gain 分母 = 300 + 20×NG点²（越大 IP 越少）。
 // Nerf1.3：星系 costPcs ×1.08，仅 NG1，NG2 起被 Nerf2.1 取代。
-// Nerf2.1：所有 buyable 的 effPcs ÷(1+0.025×NG点)、costPcs ×(1+0.025×NG点)。
-// Nerf2.2：AD/ID/CD/TD/Ts 的 Startcost'=(Startcost×5)^1.25、Basecost'=(Basecost×49)^1.1（包裹挑战因子与 Nerf1.1）。
+// Nerf2.1：所有 buyable 的 effPcs ÷(1+0.02×NG点)、costPcs ×(1+0.02×NG点)。
+// Nerf2.2：AD/ID/CD/TD/Ts 的 Startcost'=(Startcost×4)^1.25、Basecost'=(Basecost×36)^1.1（包裹挑战因子与 Nerf1.1）。
 // Nerf2.3：AD/Ts/A0D 最终倍率 ^(1/(1+0.04×NG点))；Nerf2.4：ID 的 MultpP ÷2.5。均在 NG2 解锁。
-const ADI_NERF22_START_MULT = new Decimal(5)
+const ADI_NERF22_START_MULT = new Decimal(4)
 const ADI_NERF22_START_EXP = new Decimal(1.25)
-const ADI_NERF22_BASE_MULT = new Decimal(49)
+const ADI_NERF22_BASE_MULT = new Decimal(36)
 const ADI_NERF22_BASE_EXP = new Decimal(1.1)
 
 function ADI_nerf22Start(start) {
@@ -11303,8 +11303,8 @@ function ADI_ui_text_ng() {
 		"Nerf1.1 的效果为 A1D–A8D Basecost ×(5×2^维度序号)^NG点；Tickspeed Basecost ×3^NG点",
 		"Nerf1.2 的效果为 IPgain 分母增加 20×NG点²",
 		"Nerf1.3 的效果为 仅 NG1 生效：星系 costPcs ×1.08；NG2 起由 Nerf2.1 取代",
-		"Nerf2.1 的效果为 所有 Buyable 的 effPcs ÷(1 + 0.025×NG点)，costPcs ×(1 + 0.025×NG点)",
-		"Nerf2.2 的效果为 AD/ID/CD/TD/Ts 的 Startcost' = (Startcost×5)^1.25，Basecost' = (Basecost×49)^1.1",
+		"Nerf2.1 的效果为 所有 Buyable 的 effPcs ÷(1 + 0.02×NG点)，costPcs ×(1 + 0.02×NG点)",
+		"Nerf2.2 的效果为 AD/ID/CD/TD/Ts 的 Startcost' = (Startcost×4)^1.25，Basecost' = (Basecost×36)^1.1",
 		"Nerf2.3 的效果为 AD/Ts/A0D 最终倍率 ^(1 ÷(1 + 0.04×NG点))",
 		"Nerf2.4 的效果为 ID 每级倍率 ÷2.5",
 	])

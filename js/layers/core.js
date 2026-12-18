@@ -149,10 +149,10 @@ const ADI_EFF_MULS = [
 	{ name: "er12.a8d", who: "a8d", op: "mul", when: () => ADI_erHas(1, 12), fn: () => new Decimal(1.1) },
 	// ER2.1（直接→AM）：Tickspeed 的 effPcs ×1.25
 	{ name: "er21.ts", who: "aTs", op: "mul", when: () => ADI_erHas(2, 21), fn: () => new Decimal(1.16) },
-	// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.025 × NG点)
+// Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.02 × NG点)
 	{
 		name: "nerf21.all", who: "all", op: "div", when: () => ADI_ngMilestone2(),
-		fn: () => new Decimal(1).add(ADI_ngPoints().times(0.025)),
+	fn: () => new Decimal(1).add(ADI_ngPoints().times(0.02)),
 	},
 	// EC5C：IPB（1.1–1.4）的 effPcs ×0.25（挑战内）
 	{ name: "ec5c.ipbEff", who: "infIpb", op: "mul", when: () => ADI_ec(5), fn: () => new Decimal(0.1) },
@@ -171,10 +171,10 @@ const ADI_COST_MULS = [
 	{ name: "ic5c.dbTbG", who: "aDbTbG", op: "mul", when: () => ADI_ic(5), fn: () => new Decimal(1.5) },
 	// Nerf1.3：星系价格购买数 ×1.08（仅 NG1；NG2 起被 Nerf2.1 取代）
 	{ name: "nerf13.galaxy", who: "aG", op: "mul", when: () => ADI_ngMilestone1() && !ADI_ngMilestone2(), fn: () => new Decimal(1.08) },
-	// Nerf2.1：所有 buyable 的价格购买数 ×(1 + 0.025 × NG点)
+// Nerf2.1：所有 buyable 的价格购买数 ×(1 + 0.02 × NG点)
 	{
 		name: "nerf21.costAll", who: "all", op: "mul", when: () => ADI_ngMilestone2(),
-		fn: () => new Decimal(1).add(ADI_ngPoints().times(0.025)),
+	fn: () => new Decimal(1).add(ADI_ngPoints().times(0.02)),
 	},
 	// EC10C：RepU 价格 pcs ×3（挑战内）
 	{ name: "ec10.repCostPcs", who: "repUpg", op: "mul", when: () => ADI_ec(10), fn: () => new Decimal(2) },

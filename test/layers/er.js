@@ -535,7 +535,7 @@
       }
     }
     // ET 四种价格（costPcs = pcs × Nerf2.1）
-    const etNerf = new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025));
+    const etNerf = new Decimal(1).add(sandbox.ADI_ngPoints().times(0.02));
     const etPcs = new Decimal(1).times(etNerf);
     const etCostWant = [
       new Decimal(10).pow(new Decimal(30000).add(etPcs.times(5000).div(sandbox.ADI_costScaleDiv())).times(etPcs)),

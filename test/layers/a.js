@@ -374,11 +374,11 @@
       if (!sandbox.ADI_effPcs("a", id).eq(2)) fails.push(nm[id] + "：NG0 时有效购买数应 = pcs = 2");
     }
 
-    // Nerf2.1（NG2）：有效购买数 ÷(1+0.025×NG点)=÷1.05；价格购买数 ×1.05
+    // Nerf2.1（NG2）：有效购买数 ÷(1+0.02×NG点)=÷1.04；价格购买数 ×1.04
     p.ng.points = new D(2);
     for (var id of ids) {
-      if (!sandbox.ADI_effPcs("a", id).eq(new D(2).div(1.05))) fails.push("Nerf2.1：" + nm[id] + " 有效购买数应 ÷1.05");
-      if (!sandbox.ADI_costPcs("a", id).eq(new D(2).times(1.05))) fails.push("Nerf2.1：" + nm[id] + " 价格购买数应 ×1.05");
+      if (!sandbox.ADI_effPcs("a", id).eq(new D(2).div(1.04))) fails.push("Nerf2.1：" + nm[id] + " 有效购买数应 ÷1.04");
+      if (!sandbox.ADI_costPcs("a", id).eq(new D(2).times(1.04))) fails.push("Nerf2.1：" + nm[id] + " 价格购买数应 ×1.04");
     }
     p.ng.points = new D(0);
 

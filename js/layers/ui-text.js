@@ -537,8 +537,8 @@ function ADI_ui_text_ng() {
 		"Nerf1.1 的效果为 A1D–A8D Basecost ×(5×2^维度序号)^NG点；Tickspeed Basecost ×3^NG点",
 		"Nerf1.2 的效果为 IPgain 分母增加 20×NG点²",
 		"Nerf1.3 的效果为 仅 NG1 生效：星系 costPcs ×1.08；NG2 起由 Nerf2.1 取代",
-		"Nerf2.1 的效果为 所有 Buyable 的 effPcs ÷(1 + 0.025×NG点)，costPcs ×(1 + 0.025×NG点)",
-		"Nerf2.2 的效果为 AD/ID/CD/TD/Ts 的 Startcost' = (Startcost×5)^1.25，Basecost' = (Basecost×49)^1.1",
+		"Nerf2.1 的效果为 所有 Buyable 的 effPcs ÷(1 + 0.02×NG点)，costPcs ×(1 + 0.02×NG点)",
+		"Nerf2.2 的效果为 AD/ID/CD/TD/Ts 的 Startcost' = (Startcost×4)^1.25，Basecost' = (Basecost×36)^1.1",
 		"Nerf2.3 的效果为 AD/Ts/A0D 最终倍率 ^(1 ÷(1 + 0.04×NG点))",
 		"Nerf2.4 的效果为 ID 每级倍率 ÷2.5",
 	])

@@ -176,7 +176,7 @@
   }
   p.points = new Decimal(0);
 
-// Nerf2.1：NG2 生效，Nerf1.3 失效；所有 buyable 的 effPcs ÷(1+0.025×NG点)、costPcs ×(1+0.025×NG点)
+// Nerf2.1：NG2 生效，Nerf1.3 失效；所有 buyable 的 effPcs ÷(1+0.02×NG点)、costPcs ×(1+0.02×NG点)
 if (!sandbox.ADI_ngMilestone2()) fails.push("NG2 应达成里程碑 2");
 var ipSnapNg2 = p.inf.points, eRowSnap = p.adiERowUnlocked;
 p.inf.points = new Decimal("1e308");
@@ -196,18 +196,18 @@ p.inf.points = ipSnapNg2;
 p.adiERowUnlocked = eRowSnap;
   p.a.buyables[33] = new Decimal(4);
   p.inf.buyables[21] = new Decimal(4);
-  var n21Mult = new Decimal(1).add(new Decimal(0.025).times(2));  // 1.05
-  if (!sandbox.ADI_costPcs("a", 33).sub(4.2).abs().lt(1e-9)) fails.push("NG2 时 Nerf1.3 应失效、星系价格 pcs 应 4×1.05=4.2，实为 " + sandbox.ADI_costPcs("a", 33).toString());
-  if (!sandbox.ADI_effPcs("a", 33).sub(new Decimal(4).div(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：星系效果 pcs 应 4÷1.05");
+  var n21Mult = new Decimal(1).add(new Decimal(0.02).times(2));  // 1.04
+  if (!sandbox.ADI_costPcs("a", 33).sub(4.16).abs().lt(1e-9)) fails.push("NG2 时 Nerf1.3 应失效、星系价格 pcs 应 4×1.04=4.16，实为 " + sandbox.ADI_costPcs("a", 33).toString());
+  if (!sandbox.ADI_effPcs("a", 33).sub(new Decimal(4).div(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：星系效果 pcs 应 4÷1.04");
   p.ng.points = new Decimal(1);
   var n21PriceI = sandbox.ADI_costPcs("inf", 21), n21EffI = sandbox.ADI_effPcs("inf", 21);
   p.ng.points = new Decimal(2);
-  if (!sandbox.ADI_costPcs("inf", 21).sub(n21PriceI.times(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：ID1 价格 pcs 应 ×1.05");
-  if (!sandbox.ADI_effPcs("inf", 21).sub(n21EffI.div(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：ID1 效果 pcs 应 ÷1.05");
+  if (!sandbox.ADI_costPcs("inf", 21).sub(n21PriceI.times(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：ID1 价格 pcs 应 ×1.04");
+  if (!sandbox.ADI_effPcs("inf", 21).sub(n21EffI.div(n21Mult)).abs().lt(1e-9)) fails.push("Nerf2.1：ID1 效果 pcs 应 ÷1.04");
   p.a.buyables[33] = new Decimal(0);
   p.inf.buyables[21] = new Decimal(0);
 
-  // Nerf2.2：NG2 后所有维度（含 TD）+ Tickspeed，Startcost'=(S×5)^1.25、Basecost'=(B×49)^1.1；NG1 不生效
+  // Nerf2.2：NG2 后所有维度（含 TD）+ Tickspeed，Startcost'=(S×4)^1.25、Basecost'=(B×36)^1.1；NG1 不生效
   p.ng.points = new Decimal(1);
   p.a.buyables[11] = new Decimal(0);
   p.inf.buyables[21] = new Decimal(0);
@@ -217,22 +217,22 @@ p.adiERowUnlocked = eRowSnap;
   var n22A1 = sandbox.ADI_A1Dcost(), n22ID1 = sandbox.ADI_idCost(1), n22CD1 = sandbox.ADI_cdCost(1), n22Ts = sandbox.ADI_tsCost(), n22TD1 = sandbox.ADI_tdCost(1);
   // 带购买数时同时验 Basecost：pcs=2 → 价格 = S'×(B')^2×scale^((2/7)^2)，这里只验首价（pcs=0）的 Startcost
   p.ng.points = new Decimal(2);
-  // (S×5)^1.25 / S = 5^1.25 × S^0.25（只有 S=1 时恰好等于 5^1.25）
-  var n22F = new Decimal(5).pow(1.25);
-  if (!sandbox.ADI_A1Dcost().sub(n22A1.times(n22F).times(new Decimal(10).pow(0.25))).abs().div(n22A1).lt(1e-9)) fails.push("Nerf2.2：A1D 首价应 (10×5)^1.25");
-  if (!sandbox.ADI_idCost(1).sub(n22ID1.times(n22F).times(new Decimal("2e8").pow(0.25))).abs().div(n22ID1).lt(1e-9)) fails.push("Nerf2.2：ID1 首价应 (2e8×5)^1.25");
-  if (!sandbox.ADI_cdCost(1).sub(n22CD1.times(n22F)).abs().div(n22CD1).lt(1e-9)) fails.push("Nerf2.2：CD1 首价应 (1×5)^1.25");
-  if (!sandbox.ADI_tsCost().sub(n22Ts.times(n22F)).abs().div(n22Ts).lt(1e-9)) fails.push("Nerf2.2：Tickspeed 首价应 (1×5)^1.25，NG1=" + n22Ts.toString() + " NG2=" + sandbox.ADI_tsCost().toString());
-  if (!sandbox.ADI_tdCost(1).sub(n22TD1.times(n22F).times(new Decimal(10).pow(0.25))).abs().div(n22TD1).lt(1e-9)) fails.push("Nerf2.2：TD1 首价应 (10×5)^1.25");
-  // Basecost 变换本身：直接测辅助函数（价格分解会被 Nerf2.1 的 costPcs ×1.05 干扰）
+  // (S×4)^1.25 / S = 4^1.25 × S^0.25（只有 S=1 时恰好等于 4^1.25）
+  var n22F = new Decimal(4).pow(1.25);
+  if (!sandbox.ADI_A1Dcost().sub(n22A1.times(n22F).times(new Decimal(10).pow(0.25))).abs().div(n22A1).lt(1e-9)) fails.push("Nerf2.2：A1D 首价应 (10×4)^1.25");
+  if (!sandbox.ADI_idCost(1).sub(n22ID1.times(n22F).times(new Decimal("2e8").pow(0.25))).abs().div(n22ID1).lt(1e-9)) fails.push("Nerf2.2：ID1 首价应 (2e8×4)^1.25");
+  if (!sandbox.ADI_cdCost(1).sub(n22CD1.times(n22F)).abs().div(n22CD1).lt(1e-9)) fails.push("Nerf2.2：CD1 首价应 (1×4)^1.25");
+  if (!sandbox.ADI_tsCost().sub(n22Ts.times(n22F)).abs().div(n22Ts).lt(1e-9)) fails.push("Nerf2.2：Tickspeed 首价应 (1×4)^1.25，NG1=" + n22Ts.toString() + " NG2=" + sandbox.ADI_tsCost().toString());
+  if (!sandbox.ADI_tdCost(1).sub(n22TD1.times(n22F).times(new Decimal(10).pow(0.25))).abs().div(n22TD1).lt(1e-9)) fails.push("Nerf2.2：TD1 首价应 (10×4)^1.25");
+  // Basecost 变换本身：直接测辅助函数（价格分解会被 Nerf2.1 的 costPcs 影响）
   var bBase = new Decimal(100).times(0.95).times(100);   // A1D：Basecost × C5B × Nerf1.1(NG2)=(5×2)^2=100
-  var bWant = bBase.times(49).pow(1.1);
+  var bWant = bBase.times(36).pow(1.1);
   if (!sandbox.ADI_nerf22Base(bBase).sub(bWant).abs().div(bWant).lt(1e-9)) {
-    fails.push("Nerf2.2：Basecost 应 (B×49)^1.1，实为 " + sandbox.ADI_nerf22Base(bBase).toString());
+    fails.push("Nerf2.2：Basecost 应 (B×36)^1.1，实为 " + sandbox.ADI_nerf22Base(bBase).toString());
   }
   var sBase = new Decimal(10);
-  if (!sandbox.ADI_nerf22Start(sBase).sub(sBase.times(5).pow(1.25)).abs().div(sBase).lt(1e-9)) {
-    fails.push("Nerf2.2：Startcost 应 (S×5)^1.25");
+  if (!sandbox.ADI_nerf22Start(sBase).sub(sBase.times(4).pow(1.25)).abs().div(sBase).lt(1e-9)) {
+    fails.push("Nerf2.2：Startcost 应 (S×4)^1.25");
   }
   // DB/TB/G 不是维度也不是 Tickspeed，不受 Nerf2.2 影响
   var n22DbNG2 = sandbox.ADI_dbCost();
@@ -292,7 +292,7 @@ p.adiERowUnlocked = eRowSnap;
   var g2With = sandbox.ADI_geffect2();
   p.pu.upgrades = [11, 12];
   var g2Without = sandbox.ADI_geffect2();
-  // Nerf2.1 使 G effPcs ÷1.05：g2 = 底数^(1/1.05)，开 back 还原底数后差即为 PU1.2 的 +0.009
+  // Nerf2.1 使 G effPcs ÷1.04：g2 = 底数^(1/1.04)，开 back 还原底数后差即为 PU1.2 的 +0.009
   var gPow = sandbox.ADI_effPcs("a", 33);
   var baseWith = Decimal.pow(g2With, new Decimal(1).div(gPow));
   var baseWithout = Decimal.pow(g2Without, new Decimal(1).div(gPow));
@@ -312,11 +312,11 @@ p.adiERowUnlocked = eRowSnap;
   var pu31Add = sandbox.ADI_pu31GalaxyPcsAdd();
   var pu31Want = new Decimal(3).pow(0.5).div(10);
   if (!pu31Add.sub(pu31Want).abs().lt(1e-9)) fails.push("PU2.1 应为 log10(Rep)^0.5/10 = " + pu31Want.toString());
-  // NG2 的 Nerf2.1 会把 effPcs 整体 ÷1.05，所以实际增量是 pu31Add/1.05
-  var pu31EffAdd = pu31Add.div(new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025)));
+  // NG2 的 Nerf2.1 会把 effPcs 整体 ÷1.04，所以实际增量是 pu31Add/1.04
+  var pu31EffAdd = pu31Add.div(new Decimal(1).add(sandbox.ADI_ngPoints().times(0.02)));
   if (!sandbox.ADI_effPcs("a", 33).sub(pu2GalaxyBase.add(pu31EffAdd)).abs().lt(1e-9)) fails.push("PU2.1 应让星系 effPcs +log10(Rep)^0.5/10（经 Nerf2.1）");
   // PU2.2：按 AM 反推额外 effPcs 的 2%（ID 价格^20；TD 价格^5000；无 costPcs 加倍）
-  var pu2Nerf = new Decimal(1).add(sandbox.ADI_ngPoints().times(0.025));
+  var pu2Nerf = new Decimal(1).add(sandbox.ADI_ngPoints().times(0.02));
   p.points = new Decimal("1e300");
   var idEffBase = sandbox.ADI_effPcs("inf", 21);
   p.pu.upgrades = [11, 12, 32];
