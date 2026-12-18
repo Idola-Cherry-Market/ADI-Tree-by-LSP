@@ -38,7 +38,7 @@ const ADI_ET_DEFS = [
 		id: 14, resName: "EP",
 		amt: function () { return ADI_eternityPoints() },
 		spend: function (cost) { player.e.points = ADI_eternityPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(3).pow(new Decimal(2).times(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
+		cost: function (pcs) { return new Decimal(27).pow(new Decimal(2).times(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
 	},
 ]
 const ADI_ET_RESOURCES = ADI_ET_DEFS.map(function (d) { return d.resName })

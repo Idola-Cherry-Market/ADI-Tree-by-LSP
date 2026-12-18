@@ -5,7 +5,7 @@
 
 - **在线游玩**：https://GITHUB_USERNAME.github.io/GITHUB_REPO/（部署后替换成实际地址）
 - 手机单文件版：同上地址加 `index-mobile.html`
-- 当前版本：`2.2.0`
+- 当前版本：`2.2.1`
 
 ## 本地运行
 

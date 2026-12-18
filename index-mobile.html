@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.0",
+	num: "2.2.1",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -10102,7 +10102,7 @@ const ADI_ET_DEFS = [
 		id: 14, resName: "EP",
 		amt: function () { return ADI_eternityPoints() },
 		spend: function (cost) { player.e.points = ADI_eternityPoints().sub(cost) },
-		cost: function (pcs) { return new Decimal(3).pow(new Decimal(2).times(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
+		cost: function (pcs) { return new Decimal(27).pow(new Decimal(2).times(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
 	},
 ]
 const ADI_ET_RESOURCES = ADI_ET_DEFS.map(function (d) { return d.resName })
@@ -11462,7 +11462,7 @@ function ADI_ui_text_er() {
 		"  ET←AM = 1e((16000 + 8000×costPcs ÷ s) × costPcs) AM",
 		"  ET←IP = 1e((60 + 20×costPcs ÷ s) × costPcs) IP",
 		"  ET←CP = 1e((25 + 8×costPcs ÷ s) × costPcs) CP",
-		"  ET←EP = 3^(2×(costPcs ÷ s)^1.5) EP",
+		"  ET←EP = 27^(2×(costPcs ÷ s)^1.5) EP",
 	], [
 		"ER1.1.1 使 s 由 7 改为 8；其余 ER 节点作为简称写入各层公式。",
 	])

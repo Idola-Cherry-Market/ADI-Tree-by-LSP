@@ -665,7 +665,7 @@ function ADI_ui_text_er() {
 		"  ET←AM = 1e((16000 + 8000×costPcs ÷ s) × costPcs) AM",
 		"  ET←IP = 1e((60 + 20×costPcs ÷ s) × costPcs) IP",
 		"  ET←CP = 1e((25 + 8×costPcs ÷ s) × costPcs) CP",
-		"  ET←EP = 3^(2×(costPcs ÷ s)^1.5) EP",
+		"  ET←EP = 27^(2×(costPcs ÷ s)^1.5) EP",
 	], [
 		"ER1.1.1 使 s 由 7 改为 8；其余 ER 节点作为简称写入各层公式。",
 	])

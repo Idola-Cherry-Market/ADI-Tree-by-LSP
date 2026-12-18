@@ -541,7 +541,7 @@
       new Decimal(10).pow(new Decimal(16000).add(etPcs.times(8000).div(sandbox.ADI_costScaleDiv())).times(etPcs)),
       new Decimal(10).pow(new Decimal(60).add(etPcs.times(20).div(sandbox.ADI_costScaleDiv())).times(etPcs)),
       new Decimal(10).pow(new Decimal(25).add(etPcs.times(8).div(sandbox.ADI_costScaleDiv())).times(etPcs)),
-      new Decimal(3).pow(new Decimal(2).times(etPcs.div(sandbox.ADI_costScaleDiv()).pow(1.5))),
+      new Decimal(27).pow(new Decimal(2).times(etPcs.div(sandbox.ADI_costScaleDiv()).pow(1.5))),
     ];
     for (let i = 1; i <= 4; i++) {
       const baseCost = sandbox.ADI_etCost(i);
