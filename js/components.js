@@ -22,7 +22,7 @@ function loadVue() {
 			erHasNow(id) { return !!ADI_erData(this.data, id) && ADI_erShowNow(this.data, id) },
 			erNow(id) { return ADI_erEffectNow(this.data, id) },
 			erHasCost(id) { return ADI_erNodeCost(this.data, id) !== null },
-			erPrice(id) { return "标价 " + format(ADI_erCost(ADI_erNodeBase(this.data, id))) + " + 递增 " + format(ADI_erExtraCost()) + " ET" },
+			erPrice(id) { return "价格：" + format(ADI_erCost(ADI_erNodeBase(this.data, id))) + " +" + format(ADI_erExtraCost()) },
 			erCls(id) {
 				const bought = hasUpgrade(this.data, id)
 				const c = ADI_erNodeCost(this.data, id)

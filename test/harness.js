@@ -474,6 +474,11 @@ if (gameLayers.length === 0) {
     if (chSrcNew.indexOf('new Decimal(4).times(peak.pow(0.75))') < 0 ||
         chSrcNew.indexOf('peak.times(1.5)') >= 0)
       bad.push("EC4/6/8B 奖励应为 4×(峰值)^0.75");
+    // YG 2026-12-19：ER 价格显示统一为「价格：n +n」（组件 + tooltip + 旧 HTML 渲染三处）
+    if (compSrc2.indexOf('erPrice(id) { return "价格：" + format(ADI_erCost(ADI_erNodeBase(this.data, id))) + " +" + format(ADI_erExtraCost()) }') < 0 ||
+        erSrc.indexOf('tooltip() { return "价格：" + format(r1.base) + " +" + format(ADI_erExtraCost()) }') < 0 ||
+        erSrc.indexOf('>价格：" + format(ADI_erCost(ADI_erNodeBase(tableId, id)))') < 0)
+      bad.push("ER 价格显示应为「价格：n +n」（三处同源）");
     // YG 2026-12-19：ER 表格须走组件 v-for（按钮 DOM 稳定可点击），不得回退到 display-text 的 v-html 每帧重建
     if (row4Src.indexOf('["er-table", tableId]') < 0 ||
         row4Src.indexOf('["display-text", function () { return ADI_erTableHtml(tableId) }]') >= 0 ||

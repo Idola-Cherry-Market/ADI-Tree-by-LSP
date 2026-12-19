@@ -134,7 +134,7 @@ const ADI_ER_NODES = {
 		22: { base: 6,  desc: "A1D–A7D 倍率 ×DSMult^0.06" },
 		23: { base: 8,  desc: "连续维度 Mult ×(lg(1e100+DSMult))^8" },
 		24: { base: 14, desc: "ID 每级倍率*(log(1e100+DSmult))^0.5" },
-		25: { base: 20, desc: "TD 每级倍率*(2*log10(log10(1e100+DSMult)))" },
+		25: { base: 20, desc: "TD 每级倍率*(2*log(log(1e100+DSMult)))" },
 		// 第3行（DB 行）
 		32: { base: 7,  desc: "DBMult 以^2的效果对 Tickspeed 生效" },
 		33: { base: 12, desc: "CD和CPB effpcs +1.2*DB effpcs^0.5" },
@@ -166,7 +166,7 @@ const ADI_ER_NODES = {
 		16: { base: 14, desc: "复制速度 ×2880" },
 		// 第1列（直接列）第2~5行
 		21: { base: 4,  desc: "Tickspeed upg ×1.16" },
-		31: { base: 6,  desc: "连续升级所有 log10() ×3" },
+		31: { base: 6,  desc: "连续升级所有 log() ×3" },
 		41: { base: 8,  desc: "ID 每级倍率 ×20" },
 		51: { base: 9,  desc: "EPgain ×(2+ER购买数)^3" },
 		// 第2列（AM）第2~5行
@@ -349,7 +349,7 @@ function ADI_erGrid(layerId) {
 					currencyLayer: "er",
 					currencyDisplayName: "ET",
 					unlocked() { return true },
-					tooltip() { return "标价 " + format(r1.base) + " ET + 递增 " + format(ADI_erExtraCost()) + " ET" },
+					tooltip() { return "价格：" + format(r1.base) + " +" + format(ADI_erExtraCost()) },
 				}
 			} else {
 				out[id] = {
@@ -438,8 +438,8 @@ function ADI_erTableHtml(tableId) {
 			const nameLine = '<span style="font-size:12px;color:var(--muted-foreground);display:block;margin-bottom:2px">' +
 				ADI_erNodeName(tableId, i, j) + '</span>'
 			const price = nodeCost !== null
-				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">标价 " + format(ADI_erCost(ADI_erNodeBase(tableId, id))) +
-					" + 递增 " + format(ADI_erExtraCost()) + " ET</span>") : ""
+				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">价格：" + format(ADI_erCost(ADI_erNodeBase(tableId, id))) +
+					" +" + format(ADI_erExtraCost()) + "</span>") : ""
 			const nowLine = ADI_erData(tableId, id) && ADI_erShowNow(tableId, id)
 				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">当前：" + ADI_erEffectNow(tableId, id) + "</span>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
