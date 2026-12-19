@@ -37,7 +37,7 @@ function ADI_dltU11Mult() {
 	if (!ADI_dltUEffect(11)) return new Decimal(1)
 	const peak = ADI_dltPeakDt()
 	if (peak.lte(0)) return new Decimal(1)
-	return peak.pow(ADI_inDlt() ? 4000 : 600)
+	return peak.pow(ADI_inDlt() ? 1000 : 200)
 }
 function ADI_dltU12Add() {
 	if (!ADI_dltUEffect(12)) return new Decimal(0)
@@ -50,7 +50,7 @@ function ADI_dltU22Mult() {
 	if (!ADI_dltUEffect(22)) return new Decimal(1)
 	const peak = ADI_dltPeakDt()
 	if (peak.lte(0)) return new Decimal(1)
-	return peak.pow(ADI_inDlt() ? 200 : 50)
+	return peak.pow(ADI_inDlt() ? 30 : 5)
 }
 function ADI_dltU23Scale() { return ADI_dltUEffect(23) ? new Decimal(0.9) : new Decimal(1) }
 
@@ -70,9 +70,9 @@ function ADI_dltUpgrades() {
 
 // —— Dlt 购买项 B1.1–B1.3 ——
 const ADI_DTB_DEFS = [
-	{ id: 11, title: "dtB1.1", desc: "根据有效购买数增加 DP 获取",                         cost: (p) => new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(2))) },
-	{ id: 12, title: "dtB1.2", desc: "根据有效购买数增加 dt 生产",                         cost: (p) => new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(2))) },
-	{ id: 13, title: "dtB1.3", desc: "根据有效购买数和最高 dt 增加星系有效购买数",          cost: (p) => new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(1.5)) },
+	{ id: 11, title: "dtB1.1", desc: "根据有效购买数增加 DP 获取",                         cost: (p) => new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(1.5))) },
+	{ id: 12, title: "dtB1.2", desc: "根据有效购买数增加 dt 生产",                         cost: (p) => new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(1.5))) },
+	{ id: 13, title: "dtB1.3", desc: "根据有效购买数和最高 dt 增加星系有效购买数",          cost: (p) => new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(2)) },
 ]
 function ADI_dltCost(id, rawPcs) {
 	const d = ADI_DTB_DEFS.find(function (x) { return x.id === Number(id) })

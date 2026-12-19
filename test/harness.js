@@ -472,6 +472,14 @@ if (gameLayers.length === 0) {
       bad.push("EPB1.3 效果应为 1+0.1×effPcs");
     if (dltSrcNew.indexOf('new Decimal(1).add(ADI_dltEff(13).times(0.1)).times(peak.log10().pow(0.9))') < 0)
       bad.push("dtB1.3 应为 (1+0.1×eff)×lg(峰值dt)^0.9");
+    // YG 2026-12-19：dtB 三条价格指数 + U1.1/U2.2 峰值dt 指数
+    if (dltSrcNew.indexOf('new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(1.5)))') < 0 ||
+        dltSrcNew.indexOf('new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(1.5)))') < 0 ||
+        dltSrcNew.indexOf('new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(2))') < 0)
+      bad.push("dtB1.1/1.2 价格指数应为 ^1.5、dtB1.3 应为 ^2");
+    if (dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 1000 : 200)') < 0 ||
+        dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 30 : 5)') < 0)
+      bad.push("DltU1.1 峰值dt 指数应为 ^200(Dlt内^1000)、U2.2 应为 ^5(Dlt内^30)");
     if (chSrcNew.indexOf('new Decimal(4).times(peak.pow(0.75))') < 0 ||
         chSrcNew.indexOf('peak.times(1.5)') >= 0)
       bad.push("EC4/6/8B 奖励应为 4×(峰值)^0.75");

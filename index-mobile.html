@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.46",
+	num: "2.2.47",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -10769,7 +10769,7 @@ function ADI_dltU11Mult() {
 	if (!ADI_dltUEffect(11)) return new Decimal(1)
 	const peak = ADI_dltPeakDt()
 	if (peak.lte(0)) return new Decimal(1)
-	return peak.pow(ADI_inDlt() ? 4000 : 600)
+	return peak.pow(ADI_inDlt() ? 1000 : 200)
 }
 function ADI_dltU12Add() {
 	if (!ADI_dltUEffect(12)) return new Decimal(0)
@@ -10782,7 +10782,7 @@ function ADI_dltU22Mult() {
 	if (!ADI_dltUEffect(22)) return new Decimal(1)
 	const peak = ADI_dltPeakDt()
 	if (peak.lte(0)) return new Decimal(1)
-	return peak.pow(ADI_inDlt() ? 200 : 50)
+	return peak.pow(ADI_inDlt() ? 30 : 5)
 }
 function ADI_dltU23Scale() { return ADI_dltUEffect(23) ? new Decimal(0.9) : new Decimal(1) }
 
@@ -10802,9 +10802,9 @@ function ADI_dltUpgrades() {
 
 // —— Dlt 购买项 B1.1–B1.3 ——
 const ADI_DTB_DEFS = [
-	{ id: 11, title: "dtB1.1", desc: "根据有效购买数增加 DP 获取",                         cost: (p) => new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(2))) },
-	{ id: 12, title: "dtB1.2", desc: "根据有效购买数增加 dt 生产",                         cost: (p) => new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(2))) },
-	{ id: 13, title: "dtB1.3", desc: "根据有效购买数和最高 dt 增加星系有效购买数",          cost: (p) => new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(1.5)) },
+	{ id: 11, title: "dtB1.1", desc: "根据有效购买数增加 DP 获取",                         cost: (p) => new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(1.5))) },
+	{ id: 12, title: "dtB1.2", desc: "根据有效购买数增加 dt 生产",                         cost: (p) => new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(1.5))) },
+	{ id: 13, title: "dtB1.3", desc: "根据有效购买数和最高 dt 增加星系有效购买数",          cost: (p) => new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(2)) },
 ]
 function ADI_dltCost(id, rawPcs) {
 	const d = ADI_DTB_DEFS.find(function (x) { return x.id === Number(id) })
@@ -11722,18 +11722,18 @@ function ADI_ui_text_dlt() {
 		"  dtB1.2 的效果为 dt 生产速率为 DP × 2^effPcs × DltU1.3(→×TD总effPcs)；Dlt 内 IP ≥ 1.79e308 才开始生产",
 		"  dtB1.3 的效果为 G effPcs + (1 + 0.1×effPcs) × lg(峰值dt)^0.9",
 		"Cost",
-		"  dtB1.1 = 25^costPcs × 3^((costPcs ÷ s)^2) dt",
-		"  dtB1.2 = 10^costPcs × 2^((costPcs ÷ s)^2) dt",
-		"  dtB1.3 = 1024^((costPcs ÷ s)^1.5) dt",
+		"  dtB1.1 = 25^costPcs × 3^((costPcs ÷ s)^1.5) dt",
+		"  dtB1.2 = 10^costPcs × 2^((costPcs ÷ s)^1.5) dt",
+		"  dtB1.3 = 1024^((costPcs ÷ s)^2) dt",
 	], [
 		"进入/退出 Dlt 的重置级别与保留级别均为永恒。",
 	], [
 		"升级",
-		"DltU1.1 的效果为全体 AD（含 A0D）倍率 ×峰值dt^600（Dlt 内 ×峰值dt^4000），膨胀前生效",
+		"DltU1.1 的效果为全体 AD（含 A0D）倍率 ×峰值dt^200（Dlt 内 ×峰值dt^1000），膨胀前生效",
 		"DltU1.2 的效果为 ET 总量 +lg(峰值 dt)",
 		"DltU1.3 的效果为 dt 生产 ×TD 总有效购买数",
 		"DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5，膨胀前生效",
-		"DltU2.2 的效果为 IP 获取 ×峰值dt^50（Dlt 内 ×峰值dt^200），膨胀前生效",
+		"DltU2.2 的效果为 IP 获取 ×峰值dt^5（Dlt 内 ×峰值dt^30），膨胀前生效",
 		"DltU2.3 的效果为 DB、TB、G 的基础价格增长 ×0.9",
 		"",
 		...ADI_challengeLines("dlt"),
