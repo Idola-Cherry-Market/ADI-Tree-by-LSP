@@ -481,6 +481,9 @@ if (gameLayers.length === 0) {
     if (dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 1000 : 200)') < 0 ||
         dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 30 : 5)') < 0)
       bad.push("DltU1.1 峰值dt 指数应为 ^200(Dlt内^1000)、U2.2 应为 ^5(Dlt内^30)");
+    if (dltSrcNew.indexOf('new Decimal(10).pow(v.log10().pow(0.85))') < 0 ||
+        dltSrcNew.indexOf('new Decimal(10).pow(v.log10().pow(0.8))') >= 0)
+      bad.push("Dlt 膨胀指数应为 10^(lg v^0.85)");
     if (chSrcNew.indexOf('new Decimal(4).times(peak.pow(0.5))') < 0 ||
         chSrcNew.indexOf('peak.times(1.5)') >= 0)
       bad.push("EC4/6/8B 奖励应为 4×(峰值)^0.5");

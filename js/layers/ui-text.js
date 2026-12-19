@@ -494,7 +494,7 @@ const ADI_CHALLENGE_TEXT = {
 	},
 	dlt: {
 		"时间膨胀": [
-			"所有维度倍率、Tkspd、IP/CP/EP gain：10^x→10^(x^0.8)；DP 每秒 += 可得DP的5%（持续累积，仅 Dlt 内由 DP 生产 dt）",
+			"所有维度倍率、Tkspd、IP/CP/EP gain：10^x→10^(x^0.85)；DP 每秒 += 可得DP的5%（持续累积，仅 Dlt 内由 DP 生产 dt）",
 			"Dlt 内 IP ≥ 1.79e308 才开始生产 dt；DPgain=(lg(IP)÷30)^2 × 40^(lg(EPgain)^0.5)；DP=DPgain×3^effPcs(dtB1.1)",
 		],
 	},

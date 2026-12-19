@@ -272,7 +272,7 @@ addLayer("dlt", {
 						(ADI_inDlt() ? '　<b style="color:#a89ad6">膨胀中</b>' : '　（未进入）') +
 						'<br>dt <b>' + format(ADI_dltDt()) + '</b>　+ ' + format(ADI_dltDtRate()) + '/s　峰值 ' + format(ADI_dltPeakDt()) +
 						'<br>—— 挑战卡说明（点下方卡片进入/退出，可随时退出）——' +
-						'<br>限制：所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.8)' +
+						'<br>限制：所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.85)' +
 						'<br>目标：进入膨胀（可随时退出）' +
 						'<br>结算：DPgain = (lg(IP)÷30)^2 × 40^(lg(EPgain)^0.5)；DP 每秒 += DPgain×3^effPcs(dtB1.1)×0.05（持续累积）' +
 						'<br>dt：Dlt 内 IP ≥ 1.79e308 才开始生产</div>'

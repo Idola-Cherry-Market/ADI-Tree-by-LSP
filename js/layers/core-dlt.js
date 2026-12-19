@@ -153,7 +153,7 @@ function ADI_dltTick(diff) {
 }
 function ADI_dltExp(v) {
 	if (!ADI_inDlt() || v.lte(0)) return v
-	return new Decimal(10).pow(v.log10().pow(0.8))
+	return new Decimal(10).pow(v.log10().pow(0.85))
 }
 // DPgain = (lg(IP) ÷ 30)^2 × 40^(lg(EPgain)^0.5)（YG 2026-12-19）；IP≤0 或 EPgain≤1 时按 0（避免 lg 非正）
 function ADI_dltDpBase() {

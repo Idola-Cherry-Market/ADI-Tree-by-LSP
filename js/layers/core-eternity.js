@@ -265,7 +265,7 @@ function ADI_eternityGain() {
 	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(3))   // ER5.1（直接→E）：×(5+ER有效数量)^4
 	if (ADI_erHas(1, 55)) v = v.times(new Decimal(1.2).pow(ADI_gPcs()))   // ER5.5（G→E）：×1.4^星系有效数量
 	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10().pow(7.8))   // ER6.5（Rep→E）：EPgain ×(lg(Rep))^7.8
-	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
+	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.85)
 }
 
 // 门槛：IP ≥ 1e308

@@ -362,7 +362,7 @@ function ADI_ec11DimOut(L, id, v, doDlt) {
 	}
 	// doDlt===false 时不做膨胀：A 层要把 DltU1.1(×) 与 DltU2.1(^) 放在膨胀前，膨胀自己最后做
 	if (doDlt === false) return v
-	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
+	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.85)
 }
 // EC11B：每维「挑战内最高倍率（削弱后实际值）^0.25」保留到挑战外，乘进该维倍率
 function ADI_ec11MultReward(L, id) {

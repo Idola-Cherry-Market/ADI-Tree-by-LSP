@@ -5,11 +5,11 @@
  */
 
 // ===== part 1 =====
-  // Dlt：挑战式开关 + 指数 ^0.8 + DP 覆盖
+  // Dlt：挑战式开关 + 指数 ^0.85 + DP 覆盖
   {
     p.dlt.activeChallenge = null;
     if (sandbox.ADI_inDlt()) fails.push("Dlt：初始不应在膨胀中");
-    const dltExp = (v) => Math.pow(10, Math.pow(Math.log10(v), 0.8));
+    const dltExp = (v) => Math.pow(10, Math.pow(Math.log10(v), 0.85));
     // 五个出口：A1D 倍率 / Tickspeed / IP gain / CP gain / EP gain
     p.a.buyables[11] = new Decimal(5);
     p.points = new Decimal("1e400");
@@ -32,9 +32,9 @@
       ep: sandbox.ADI_eternityGain().toNumber(),
     };
     for (const k of ["a1", "ts", "ip", "cp", "ep"]) {
-      if (before[k] <= 1 || after[k] <= 1) continue;   // 值为 1 时 ^0.8 恒为 1，跳过
+      if (before[k] <= 1 || after[k] <= 1) continue;   // 值为 1 时 ^0.85 恒为 1，跳过
       const want = dltExp(before[k]);
-      if (Math.abs(after[k] - want) > Math.abs(want) * 1e-6) fails.push("Dlt：" + k + " 应 10^(lg v^0.8)");
+      if (Math.abs(after[k] - want) > Math.abs(want) * 1e-6) fails.push("Dlt：" + k + " 应 10^(lg v^0.85)");
     }
     // YG 2026-12-19：DPgain=(lg(IP)÷30)^2 × 40^(lg(EPgain)^0.5)；DP 每秒 += ×dtB1.1×0.05（累积）
     const wantDp = Math.pow(Math.log10(1.79e308) / 30, 2) * Math.pow(40, Math.pow(Math.log10(after.ep), 0.5));
@@ -128,24 +128,24 @@
     up.push(11);
     p.dlt.peakDt = new Decimal(1.1); p.dlt.points = new Decimal(0);
     if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adBase * Math.pow(1.1, 200)) > adBase * Math.pow(1.1, 200) * 1e-6) fails.push("DltU1.1：ADMult 应 ×峰值dt^200");
-    // U1.1 在膨胀前：Dlt 内膨胀 dltExp(v)=10^((lg v)^0.8)，×dt^1000 发生在膨胀前。
-    // 未买时 before=dltExp(B) → lgB=(lg before)^(1/0.8)；买后 want=dltExp(B×1.1^1000)。
+    // U1.1 在膨胀前：Dlt 内膨胀 dltExp(v)=10^((lg v)^0.85)，×dt^1000 发生在膨胀前。
+    // 未买时 before=dltExp(B) → lgB=(lg before)^(1/0.85)；买后 want=dltExp(B×1.1^1000)。
     p.dlt.activeChallenge = 11;
     up.splice(up.indexOf(11), 1);
     const adBeforeU11 = sandbox.ADI_dimMult(1).toNumber();
-    const lgB = Math.pow(Math.log10(adBeforeU11), 1 / 0.8);
-    const wantU11 = Math.pow(10, Math.pow(lgB + 1000 * Math.log10(1.1), 0.8));
-    // A0D 同吃 U1.1：膨胀前 ×dt^1000，端到端同样 = 把 1000×lg1.1 加到 lgB 后再 ^0.8
+    const lgB = Math.pow(Math.log10(adBeforeU11), 1 / 0.85);
+    const wantU11 = Math.pow(10, Math.pow(lgB + 1000 * Math.log10(1.1), 0.85));
+    // A0D 同吃 U1.1：膨胀前 ×dt^1000，端到端同样 = 把 1000×lg1.1 加到 lgB 后再 ^0.85
     const a0BeforeU11 = sandbox.ADI_a0Mult().toNumber();
-    const lgB0 = Math.pow(Math.log10(a0BeforeU11), 1 / 0.8);
-    const wantA0U11 = Math.pow(10, Math.pow(lgB0 + 1000 * Math.log10(1.1), 0.8));
+    const lgB0 = Math.pow(Math.log10(a0BeforeU11), 1 / 0.85);
+    const wantA0U11 = Math.pow(10, Math.pow(lgB0 + 1000 * Math.log10(1.1), 0.85));
     up.push(11);
     if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - wantU11) > wantU11 * 1e-6) fails.push("DltU1.1：Dlt 内应在膨胀前 ×峰值dt^1000");
     if (Math.abs(sandbox.ADI_a0Mult().toNumber() - wantA0U11) > wantA0U11 * 1e-6) fails.push("DltU1.1：全体 AD 含 A0D，Dlt 内 A0D 应在膨胀前 ×峰值dt^1000");
     up.splice(up.indexOf(11), 1);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.activeChallenge = null;
     // 顺序验证：U1.1 是倍率，须在 Nerf2.3 指数之前。令 NG=1（nerfExp≠1），
-    // 则 dt^1000 会被 Nerf2.3 指数再作用一次：after=10^(((lg before)^1.25 + E×1000×lg1.1)^0.8)
+    // 则 dt^1000 会被 Nerf2.3 指数再作用一次：after=10^(((lg before)^1.25 + E×1000×lg1.1)^0.85)
     {
       const ngSnap = p.ng.points;
       p.ng.points = new Decimal(1);
@@ -156,8 +156,8 @@
       const beforeA0 = sandbox.ADI_a0Mult().toNumber();
       up.push(11);
       const lgK = E * 1000 * Math.log10(1.1);
-      const wantAD = Math.pow(10, Math.pow(Math.pow(Math.log10(beforeAD), 1 / 0.8) + lgK, 0.8));
-      const wantA0 = Math.pow(10, Math.pow(Math.pow(Math.log10(beforeA0), 1 / 0.8) + lgK, 0.8));
+      const wantAD = Math.pow(10, Math.pow(Math.pow(Math.log10(beforeAD), 1 / 0.85) + lgK, 0.85));
+      const wantA0 = Math.pow(10, Math.pow(Math.pow(Math.log10(beforeA0), 1 / 0.85) + lgK, 0.85));
       if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - wantAD) > wantAD * 1e-6) fails.push("DltU1.1：倍率应在 Nerf2.3 指数之前（AD 端到端不符）");
       if (Math.abs(sandbox.ADI_a0Mult().toNumber() - wantA0) > wantA0 * 1e-6) fails.push("DltU1.1：倍率应在 Nerf2.3 指数之前（A0D 端到端不符）");
       up.splice(up.indexOf(11), 1);
@@ -165,16 +165,16 @@
       p.dlt.peakDt = new Decimal(0); p.dlt.activeChallenge = null;
     }
     // U2.1：乘方在膨胀前，Dlt 内 AD/A0D/Ts ^1.5。
-    // 膨胀后端到端：after=dltExp(B^1.5)=dltExp(B)^(1.5^0.8)=before^(1.5^0.8)。
+    // 膨胀后端到端：after=dltExp(B^1.5)=dltExp(B)^(1.5^0.85)=before^(1.5^0.85)。
     p.dlt.activeChallenge = 11;
     const adBefore = sandbox.ADI_dimMult(1).toNumber();
     const a0Before = sandbox.ADI_a0Mult().toNumber();
     const tsBefore = sandbox.ADI_tsMult().toNumber();
     up.push(21);
-    const u21Ratio = Math.pow(1.5, 0.8);
+    const u21Ratio = Math.pow(1.5, 0.85);
     const chkU21 = (before, after, label) => {
       const want = Math.pow(before, u21Ratio);
-      if (Math.abs(after - want) > want * 1e-6) fails.push("DltU2.1：Dlt 内 " + label + " 应在膨胀前 ^1.5（膨胀后比值=1.5^0.8），before=" + before + " after=" + after + " want=" + want);
+      if (Math.abs(after - want) > want * 1e-6) fails.push("DltU2.1：Dlt 内 " + label + " 应在膨胀前 ^1.5（膨胀后比值=1.5^0.85），before=" + before + " after=" + after + " want=" + want);
     };
     chkU21(adBefore, sandbox.ADI_dimMult(1).toNumber(), "AD");
     chkU21(a0Before, sandbox.ADI_a0Mult().toNumber(), "A0D");
