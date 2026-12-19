@@ -36,8 +36,8 @@
       const want = dltExp(before[k]);
       if (Math.abs(after[k] - want) > Math.abs(want) * 1e-6) fails.push("Dlt：" + k + " 应 10^(lg v^0.8)");
     }
-    // YG 2026-12-19：DPgain=(lg(IP)÷10)^2 × 9^(lg(EPgain)^0.75)；DP 每秒 += ×dtB1.1×0.05（累积）
-    const wantDp = Math.pow(Math.log10(1.79e308) / 10, 2) * Math.pow(9, Math.pow(Math.log10(after.ep), 0.75));
+    // YG 2026-12-19：DPgain=(lg(IP)÷30)^2 × 40^(lg(EPgain)^0.5)；DP 每秒 += ×dtB1.1×0.05（累积）
+    const wantDp = Math.pow(Math.log10(1.79e308) / 30, 2) * Math.pow(40, Math.pow(Math.log10(after.ep), 0.5));
     p.dlt.dp = new Decimal(0);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0);
     sandbox.ADI_dltTick(1);
