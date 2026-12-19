@@ -64,7 +64,7 @@ function ADI_repSpeed() {
 	if (ADI_icDone(6)) v = v.times(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25
 	if (ADI_erHas(2, 16)) v = v.times(2880)   // ER2.6（直接→Rep）：复制速度 ×28
 	if (ADI_erHas(2, 26)) v = v.times(ADI_tsEffPcs().pow(2.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^1.75
-	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制速度 ×49^(Inf PWR 指数)
+	if (ADI_erHas(2, 46)) v = v.times(new Decimal(7).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制速度 ×7^(Inf PWR 指数)
 
 	// —— 第三步：乘方 ——
 	if (ADI_ec(10)) v = v.pow(0.5)   // EC10C：复制速度 ^0.5
@@ -85,19 +85,19 @@ function ADI_repInterval() {
 		.div(ADI_repSpeed())
 }
 
-// ER1.6.1（Rep→直接）平方前的复制能力 = 基础复制能力 ×7.5（未 ^2 的值）。
+// ER1.6.1（Rep→直接）平方前的复制能力 = 基础复制能力（未 ^2 的值，已去掉 ×7.5）。
 // 供 ER 按钮显示「只显示 ^2 带来的倍率」= 平方前的底数（x² 相对 x 的倍率就是 x 本身）。
 function ADI_er161BeforeSquare() {
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
-	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×49^(Inf PWR 的指数)
-	return v.times(7.5)
+	if (ADI_erHas(2, 46)) v = v.times(new Decimal(7).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×7^(Inf PWR 的指数)
+	return v
 }
 // 复制能力 = 1 + 0.04×effPcs
 function ADI_repPower() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
-	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×49^(Inf PWR 的指数)
-	if (ADI_erHas(1, 61)) v = ADI_er161BeforeSquare().pow(2)   // ER6.1（Rep→直接）：复制能力 ×7.5 后 ^2
+	if (ADI_erHas(2, 46)) v = v.times(new Decimal(7).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×7^(Inf PWR 的指数)
+	if (ADI_erHas(1, 61)) v = ADI_er161BeforeSquare().pow(2)   // ER6.1（Rep→直接）：复制能力 ^2（不含 ×7.5）
 	if (ADI_ec(10)) v = v.pow(0.5)   // EC10C：复制能力 ^0.5
 	return v
 }

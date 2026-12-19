@@ -342,7 +342,14 @@
         p.ert1.upgrades = [23];
         const cdWith = sandbox.ADI_cdMult(1);
         p.ert1.upgrades = [];
-        if (!cdWith.sub(cdBase.times(ds.add("1e100").log10().pow(8))).abs().div(cdBase.max(1)).lt(1e-8)) fails.push("ER2.3 应给连续维度 Mult ×(lg(1e100+DSMult))^8");
+        // YG 2026-12-19：ER2.3 已整体移到 CPgain 底数，CD 倍率不再吃它
+        if (!cdWith.sub(cdBase).abs().div(cdBase.max(1)).lt(1e-8)) fails.push("ER2.3 已从 CD 倍率移除，CD 不应再受其影响");
+        const cpBase23 = (function(){ p.ert1.upgrades=[]; return sandbox.ADI_ctnGain() })();
+        const cpWith23 = (function(){ p.ert1.upgrades=[23]; return sandbox.ADI_ctnGain() })();
+        p.ert1.upgrades = [];
+        const wantBaseMult = sandbox.ADI_er123CpBaseMult();
+        if (cpBase23.lte(0) || cpWith23.div(cpBase23).sub(wantBaseMult.pow(sandbox.ADI_cu51A8Exp().times(2))).abs().div(cpBase23.max(1)).gt(1e-6))
+          fails.push("ER2.3 应让 CPgain 底数 ×log(log(1e10+DSMult))（端到端）");
         const idBase23 = sandbox.ADI_ID1mult();
         p.ert1.upgrades = [24];
         const idWith24 = sandbox.ADI_ID1mult();
@@ -409,7 +416,7 @@
         const epWith5 = sandbox.ADI_eternityGain();
         p.ert1.upgrades = [];
         const gpcs = sandbox.ADI_gPcs();
-        if (!epWith5.sub(epBase5.times(new Decimal(1.4).pow(gpcs))).abs().div(epBase5.max(1)).lt(1e-8)) fails.push("ER5.5 应给 EPgain ×1.4^星系有效数量");
+        if (!epWith5.sub(epBase5.times(new Decimal(1.2).pow(gpcs))).abs().div(epBase5.max(1)).lt(1e-8)) fails.push("ER5.5 应给 EPgain ×1.2^星系有效数量");
         p.inf.points = snapIP5;
         p.a.buyables[33] = snapG5; p.a.buyables[31] = snapTs5;
         p.rep.buyables[11] = snapRep5[0]; p.rep.buyables[12] = snapRep5[1];
@@ -461,7 +468,7 @@
         p.ert1.upgrades = [32];
         const tsW = sandbox.ADI_tsMult();
         p.ert1.upgrades = [];
-        if (!tsW.sub(tsB.times(dbm.pow(2))).abs().div(tsB.max(1)).lt(1e-8)) fails.push("ER3.2 应让 DBMult^2 对 Tickspeed 生效");
+        if (!tsW.sub(tsB.times(dbm)).abs().div(tsB.max(1)).lt(1e-8)) fails.push("ER3.2 应让 DBMult 对 Tickspeed 生效（无 ^2）");
         const cdEffB = sandbox.ADI_effPcs("ctn", 11);
         p.ert1.upgrades = [33];
         const cdEffW = sandbox.ADI_effPcs("ctn", 11);
@@ -472,7 +479,7 @@
         p.ert1.upgrades = [34];
         const ipW = sandbox.ADI_infIPGain();
         p.ert1.upgrades = [];
-        if (!ipW.sub(ipB.times(new Decimal(18).pow(5))).abs().div(ipB.max(1)).lt(1e-8)) fails.push("ER3.4 应给 IPgain ×18^DB");
+        if (!ipW.sub(ipB.times(new Decimal(6).pow(5))).abs().div(ipB.max(1)).lt(1e-8)) fails.push("ER3.4 应给 IPgain ×6^DB");
         p.inf.points = p.inf.points || new Decimal(0);
         const snapIP3 = p.inf.points;
         p.inf.points = new Decimal("1e400");

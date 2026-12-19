@@ -105,12 +105,12 @@ function ADI_idMultBase(n) {
 
 	// —— 第二步：乘除 ——
 	let mp = ADI_nerf24IdMultpP(dim.MultpP)
-	if (ADI_erHas(1, 24)) mp = mp.times(new Decimal("1e100").add(ADI_dsMult()).log10().pow(0.5))
-	if (ADI_erHas(2, 41)) mp = mp.times(20)   // ER2.4.1（表2第4行第1列）：IDMultpP ×20
+	if (ADI_erHas(1, 24)) mp = mp.times(new Decimal("1e1024").add(ADI_dsMult()).log10().pow(0.2))
+	if (ADI_erHas(2, 41)) mp = mp.times(8)   // ER2.4.1（表2第4行第1列）：IDMultpP ×20
 	v = v.times(mp.pow(effPcs))
 	// ER2.4.1 已改为 IDMultpP ×20（见上方 multpP 底数）
 	// ER1.24 已改为 ID MultpP ×(lg(1e100+DSMult))^0.5（见上方 multpP 底数）
-	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.012))   // ER6.4（Rep→Inf）：复制品提供的ID倍率 ×Rep^0.02
+	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.06))   // ER6.4（Rep→Inf）：复制品提供的ID倍率 ×Rep^0.06
 
 	return v
 }
@@ -200,7 +200,7 @@ function ADI_powerExp() {
 	let exp = new Decimal(3.2)
 	// —— 第一步：加减 ——
 	if (ADI_icDone(7)) exp = exp.add(0.8)   // IC7B：指数 +0.8
-	if (ADI_erHas(1, 44)) exp = exp.add(new Decimal(0.1).times(ADI_powerTbPcs().pow(0.33)))   // ER4.4（TB→Inf）：指数 +0.1×TB^0.5
+	if (ADI_erHas(1, 44)) exp = exp.add(new Decimal(0.2).times(ADI_powerTbPcs().pow(0.25)))   // ER4.4（TB→Inf）：指数 +0.2×TB^0.25
 	// —— 第二步：乘除 ——
 	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（3.2→0.64）
 	if (ADI_ic(7)) exp = exp.times(0)  // IC7C：指数 ×0（无限力量效果归 1）
@@ -612,7 +612,7 @@ function ADI_infIPGain() {
 	const exp = am.log10().div(divisor)
 	let v = new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4))
 		.times(ADI_cb51IpGainMult()).times(ADI_euEffect(11))
-	if (ADI_erHas(1, 34)) v = v.times(new Decimal(18).pow(ADI_effPcs("a", 32)))
+	if (ADI_erHas(1, 34)) v = v.times(new Decimal(6).pow(ADI_effPcs("a", 32)))
 	v = v.times(ADI_dltU22Mult())   // DltU2.2：乘除项在膨胀前，×dt^50（Dlt 内 dt^200）
 	return ADI_dltExp(v)            // Dlt：膨胀指数最后生效
 }

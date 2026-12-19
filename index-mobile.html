@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.42",
+	num: "2.2.43",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5930,17 +5930,17 @@ const ADI_EFF_ADDS = [
 	// ER5.3（E→DB）：DB 的有效购买数 + (lg(20+永恒次数))^5
 	{ name: "er2.53.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 53), fn: () => ADI_eternityPoints().add("1e16").log10().pow(0.75) },
 	// ER2.33（Ctn→DB）：DB 的有效购买数 + 连续次数^0.75（YG 2026-12-08；原 MultpP ×(3+连续次数) 已移除）
-	{ name: "er2.33.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 33), fn: () => new Decimal(0.25).times(ADI_cResBonus(0).add(100).log10()) },
+	{ name: "er2.33.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 33), fn: () => ADI_cResBonus(0).add(100).log10().pow(0.75) },
 	// ER4.4（Inf→TB）：IU1.3/2.1/3.2 对 TB 再生效一次（IU1.3 在 ADI_tbEff1 里再加一次系数）
 	{ name: "er2.44.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 44), fn: () => ADI_iu21Effect().add(ADI_iu32Effect()).times(1) },
 	// ER5.4（E→TB）：TB 有效购买数 +lg(1e10+EP)^0.75
 	{ name: "er2.54.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 54), fn: () => ADI_eternityPoints().add("1e10").log10().pow(0.75) },
 	// ER5.2（G→AM）：Tickspeed 有效购买数 + 星系有效数量^1.5（YG 2026-12-08：原 2×星系^2）
-	{ name: "er5.2.ts", who: "aTs", op: "add", when: () => ADI_erHas(1, 52), fn: () => new Decimal(32).times(ADI_gPcs()) },
+	{ name: "er5.2.ts", who: "aTs", op: "add", when: () => ADI_erHas(1, 52), fn: () => new Decimal(8).times(ADI_gPcs()) },
 	// ER5.4（G→TB）：复制品升级的有效购买数 + 2×星系有效数量
-	{ name: "er5.4.rep", who: "repUpg", op: "add", when: () => ADI_erHas(1, 54), fn: () => ADI_gPcs().times(0.3) },
+	{ name: "er5.4.rep", who: "repUpg", op: "add", when: () => ADI_erHas(1, 54), fn: () => ADI_gPcs().times(0.15) },
 	// ER2.45（E→G）：G 的有效购买数 +3.5×lg(10+无限次数)（无限次数走效果值口径）
-	{ name: "er2.45.g", who: "aG", op: "add", when: () => ADI_erHas(2, 45), fn: () => ADI_infTimesEff().add(10).log10().times(3.5) },
+	{ name: "er2.45.g", who: "aG", op: "add", when: () => ADI_erHas(2, 45), fn: () => ADI_infTimesEff().add(10).log10().times(2) },
 	// ER4.3（TB→AM）：所有 AD 的 effPcs + 0.5×TB
 	{ name: "er1.42.ad", who: "aDims", op: "add", when: () => ADI_erHas(1, 42), fn: () => new Decimal(1).times(ADI_tbEffPcs()) },
 	// EC4B/EC6B/EC8B：有效购买数 + 挑战中最高主动购买数 ×0.1（永久）
@@ -5979,9 +5979,9 @@ const ADI_EFF_MULS = [
 	// CC5C：IPB 四个升级 + ID1–ID8 的效果数量 ×0.25
 	{ name: "cc5c.ipbId", who: "infIpbId", op: "mul", when: () => ADI_cc(5), fn: () => new Decimal(0.25) },
 	// ER1.2（直接→AM）：A8D 的 effPcs ×1.1
-	{ name: "er12.a8d", who: "a8d", op: "mul", when: () => ADI_erHas(1, 12), fn: () => new Decimal(1.1) },
+	{ name: "er12.a8d", who: "a8d", op: "mul", when: () => ADI_erHas(1, 12), fn: () => new Decimal(1.04) },
 	// ER2.1（直接→AM）：Tickspeed 的 effPcs ×1.25
-	{ name: "er21.ts", who: "aTs", op: "mul", when: () => ADI_erHas(2, 21), fn: () => new Decimal(1.16) },
+	{ name: "er21.ts", who: "aTs", op: "mul", when: () => ADI_erHas(2, 21), fn: () => new Decimal(1.08) },
 // Nerf2.1：2 NG 点里程碑后，所有 buyable 的效果购买数 ÷(1 + 0.02 × NG点)
 	{
 		name: "nerf21.all", who: "all", op: "div", when: () => ADI_ngMilestone2(),
@@ -6648,7 +6648,7 @@ function ADI_ec9EffAdd(L, id) {
 // EC10B：RepU 每维「挑战内最高 effPcs ×0.25」保留到挑战外，加进该 RepU effPcs
 function ADI_ec10EffAdd(id) {
 	if (!ADI_ecDone(10)) return new Decimal(0)
-	return ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).times(0.25)
+	return new Decimal(2).times(ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.75))
 }
 // EC11C：所有维度倍率降低到 min(原倍率, (lg(原倍率))^5 × 原倍率^0.2)；原倍率 ≤1 时 log≤0，cap 退化为原倍率
 // EC11B 是倍率，已放到各层整体指数之前乘入；这里只处理 EC9C、EC11C、Dlt 等整体特殊处理。
@@ -6656,7 +6656,7 @@ function ADI_ec11DimOut(L, id, v, doDlt) {
 	if (ADI_ec(9) && v.gt(0)) v = v.pow(0.5)   // EC9C：所有维度倍率 ^0.5（与第6–8维=0叠加）
 	if (ADI_ec(11)) {
 		if (v.gt(1)) {
-			const cap = v.log10().pow(5).times(v.pow(0.2))
+			const cap = v.log10().pow(2).times(v.pow(0.02))
 			v = v.min(cap)
 		}
 	}
@@ -6668,7 +6668,7 @@ function ADI_ec11DimOut(L, id, v, doDlt) {
 function ADI_ec11MultReward(L, id) {
 	if (!ADI_ecDone(11)) return new Decimal(1)
 	const peak = ADI_ecPeakGet("peakDimMult", L + "_" + id, 1)
-	return peak.lte(0) ? new Decimal(1) : peak.pow(0.25)
+	return peak.lte(0) ? new Decimal(1) : peak.pow(0.5)
 }
 
 // 挑战卡「当前：」奖励效果（概括文案在卡上，公式在说明页）。统一返回带前缀的字符串。
@@ -7538,7 +7538,7 @@ function ADI_tsMult() {
 	// Tkspd_upg_effect^tsEffPcs 也是「来源倍率的幂」→ 归乘除
 	let v = ADI_tsUpgEffect().pow(tsEffPcs).times(ADI_iu22Effect())   // IU2.2：×2^(已完成挑战数)
 	if (ADI_a0Unlocked()) v = v.times(ADI_a0Amt())             // A0D：Tickspeed 倍率 × A0D 数量（PU1.1 解锁后）
-	if (ADI_erHas(1, 32)) v = v.times(ADI_dbDimMult().pow(2))  // ER3.2（DB→AM）：DBMult^2 对 Tickspeed 生效
+	if (ADI_erHas(1, 32)) v = v.times(ADI_dbDimMult())  // ER3.2（DB→AM）：DBMult^2 对 Tickspeed 生效
 
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_nerf23Exp())
@@ -7743,8 +7743,8 @@ function ADI_dsMultGain() {
 	// EC2B：×(1.25×挑战内最高 A8D 数量)^(1.25×挑战内最高 A8D 数量)，在此算进 gain 并献祭时锁定
 	if (ADI_ecDone(2)) v = v.times(ADI_ec2RewardExp())
 	if (ADI_cc(2)) v = v.times(ADI_dbMult())                // CC2C：DB 只加成 DS
-	// ER2.1（表1 直接→DS）：DS gain ×(A8D effPcs)^(2*DB购买数^1.25)（YG 2026-12-08：指数 1.5→1.25）
-	if (ADI_erHas(1, 21)) v = v.times(ADI_effPcs("a", 24).pow(new Decimal(2).times(ADI_pcs("a", ADI_DB_BUYABLE_ID).pow(1.25))))
+	// ER2.1（表1 直接→DS）：DS gain ×(A8D effPcs)^(2*DB有效数量^1.25)
+	if (ADI_erHas(1, 21)) v = v.times(ADI_effPcs("a", 24).pow(new Decimal(2).times(ADI_effPcs("a", ADI_DB_BUYABLE_ID).pow(1.25))))
 	// C8B：每次献祭都吃到 ×(1 + 献祭前 A8D 有效数量)^3（放进 gain，canSacrifice 也用同一口径）
 	if (ADI_chDone(8)) v = v.times(ADI_dimAmt(8).add(1).pow(3))
 
@@ -7752,15 +7752,15 @@ function ADI_dsMultGain() {
 	// 这样献祭后清掉 A1D–A7D prod 也不会让倍率塌陷（YG 2026-12-09：DS 倍率算上所有直接影响它的东西）。
 	if (ADI_erHas(2, 22)) {
 		const p = ADI_erA2to7Product()
-		if (p.gt(0)) v = v.times(p.pow(0.002))
+		if (p.gt(0)) v = v.times(p.pow(0.001))
 	}
 	if (ADI_erHas(2, 32)) {
 		const p = ADI_erCtn5Product()
-		if (p.gt(0)) v = v.times(p.pow(5))
+		if (p.gt(0)) v = v.times(p.pow(4))
 	}
-	if (ADI_erHas(2, 42)) v = v.times(ADI_powerMult().pow(6.5))
-	if (ADI_erHas(2, 52)) v = v.times(ADI_tdAmt(1).pow(new Decimal(0.18).times(new Decimal(10).add(ADI_tsShardEffPcs()).log10())))
-	if (ADI_erHas(2, 12)) v = v.pow(1.3)   // 表2 1.2（直接→DS）：整体幂放在所有倍率之后
+	if (ADI_erHas(2, 42)) v = v.times(ADI_powerMult().pow(2))
+	if (ADI_erHas(2, 52)) v = v.times(ADI_tdAmt(1).pow(new Decimal(0.9).times(new Decimal(10).add(ADI_tsShardEffPcs()).log10())))
+	if (ADI_erHas(2, 12)) v = v.pow(1.15)   // 表2 1.2（直接→DS）：整体幂放在所有倍率之后
 
 	return v
 }
@@ -7817,7 +7817,7 @@ function ADI_dbCost(pcsOverride) {
 	let dbBase = ADI_DB_Basecost
 	// ER3.1（DS→直接）：DB Basescale×0.8，在下方 scale 项实现（原 Basecost −0.45 已移除）
 	let dbStart = ADI_DB_Startcost
-	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(2).times(ADI_infPoints().add(10).log10().pow(0.8)))   // ER4.3（Inf→DB）：Startcost −4×(lg(100+无限次数))^4；Startcost 允许为负，max(0) 作用在最终价格
+	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(ADI_infPoints().add(10).log10().pow(0.75))   // ER2.4.3（Inf→DB）：Startcost −lg(10+IP)^0.75；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	const dbScale = (ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 31) ? 0.8 : 1)   // EC4C ×20；DltU2.3 ×0.9；ER3.1 ×0.8
 	v = v.add(dbScale.times(dbCostPcs.div(ADI_costScaleDiv())).pow(2))
@@ -7832,7 +7832,7 @@ function ADI_dbCost(pcsOverride) {
 // 最终 DB MultpP（每个 DB 的底数，含 CC2B/IPB1.1/ER2.2.3 加成）——供 dbMult 与 ER1.3.5 共用，保证同源
 function ADI_dbFinalMultpP() {
 	let base = ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipbEffect(1))   // CC2B：每个 DB 的基础倍率 +1（3→4）
-	if (ADI_erHas(2, 23)) base = base.times(ADI_tsUpgEffect().pow(0.4))            // ER2.2.3（AM→DB）：MultpP × Tickspeed 每级效果^0.4
+	if (ADI_erHas(2, 23)) base = base.times(ADI_geffect1().add(1))            // ER2.2.3（AM→DB）：MultpP × Tickspeed 每级效果^0.4
 	return base
 }
 function ADI_dbMult() {
@@ -7843,7 +7843,7 @@ function ADI_dbMult() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_dbFinalMultpP().pow(dbEffPcs))
-	if (ADI_erHas(2, 13)) v = v.pow(2)   // ER2.1.3（直接→DB）：DBMult^2
+	if (ADI_erHas(2, 13)) v = v.pow(1.5)   // ER2.1.3（直接→DB）：DBMult^2
 
 	return v
 }
@@ -8126,7 +8126,7 @@ function ADI_tbCost(pcsOverride) {
 	let tbBase = ADI_TB_Basecost
 	// ER4.1（TB→直接）：TB Basescale×0.8，在下方 scale 项实现（原 Basecost −1 已移除）
 	let tbStart = ADI_TB_Startcost
-	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(new Decimal(1.6).times(ADI_tsEffPcs().pow(0.75)))   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.8；Startcost 允许为负，max(0) 作用在最终价格
+	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.75))   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.8；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 41) ? 0.8 : 1)   // EC6C ×10；DltU2.3 ×0.9；ER4.1 ×0.8
 	v = v.add(tbScale.times(tbCostPcs.div(ADI_costScaleDiv())).pow(2))
@@ -8273,6 +8273,10 @@ function ADI_cResBonus(i) {
 function ADI_er163Add() {
 	return new Decimal(1).times(ADI_repAmt().log10().pow(0.5))
 }
+// ER1.2.3（DS→Ctn）：CPgain 公式底数(a8) 的乘数 = lg(lg(1e10+DSMult))（供公式与 ER 按钮显示同源）
+function ADI_er123CpBaseMult() {
+	return new Decimal("1e10").add(ADI_dsMult()).log10().log10()
+}
 // 本次连续重置可得 CP = (A8DeffPcs^e)^(A8DeffPcs^e)，e = 0.5 + CU5.1(0.1)；CU5.1 系数 ×1.1
 // 未满足门槛（A8DeffPcs ≤ 1）返回 0，引擎按钮据此灰显。
 function ADI_ctnGain() {
@@ -8282,6 +8286,7 @@ function ADI_ctnGain() {
 	// —— 第一步：加减 ——
 	let a8 = rawA8
 	if (typeof ADI_erHas === "function" && ADI_erHas(1, 63)) a8 = a8.add(ADI_er163Add())   // ER6.3：公式中的 A8D +1×(lg复制品)^0.5
+	if (typeof ADI_erHas === "function" && ADI_erHas(1, 23)) a8 = a8.times(ADI_er123CpBaseMult())   // ER1.2.3（DS→Ctn）：CPgain 底数 ×log(log(1e10+DSMult))
 	let root = a8.pow(ADI_cu51A8Exp()).times(ADI_cu51CoefMult())
 	const ec3On = (typeof ADI_ec === "function" && ADI_ec(3))
 	const cpExp = ec3On ? root.times(0.6) : root   // EC3C：CP = root^(root×0.6)
@@ -8292,7 +8297,7 @@ function ADI_ctnGain() {
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
 	v = v.times(ADI_iu14Effect()) // IU1.4：IU1.1 效果对 CP gain 生效（未买中性 1）
-	if (ADI_erHas(1, 43)) v = v.times(new Decimal(15).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×7.5^TB
+	if (ADI_erHas(1, 43)) v = v.times(new Decimal(5).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×5^TB
 
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
@@ -8412,9 +8417,8 @@ function ADI_er153Mult() {
 // CD 效果 = (MultpP + CPB1.1加值)^effPcs × CPB4.1倍率 × EU1.1倍率 × IU1.4倍率 × IU2.4倍率
 function ADI_cdMult(i) {
 	// —— 第二步：乘除 ——
-	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd()).times(ADI_erHas(1, 13) ? 5 : 1)   // CPB1.1：MultpP + 0.25×effPcs；ER1.3：底数 MultpP ×14（在 ^effPcs 之前）
+	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd()).times(ADI_erHas(1, 13) ? 3 : 1)   // CPB1.1：MultpP + 0.25×effPcs；ER1.1.3：底数 MultpP ×3（在 ^effPcs 之前）
 	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11)).times(ADI_iu14Effect())   // CPB4.1 + EU1.1 + IU1.4
-	if (ADI_erHas(1, 23)) m = ADI_ec2FlipMul(m, ADI_ec2FlipPow(ADI_dsMult().add("1e100").log10(), new Decimal(8)))   // ER2.3（DS→Ctn）；EC2C 乘→除、^x→^(1/x)
 	if (ADI_erHas(1, 53)) m = m.times(ADI_er153Mult())   // ER5.3（G→Ctn）：G 有效数量个 Tickspeed
 	m = m.times(ADI_ec3Reward())   // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
 	m = m.times(ADI_iu24Effect())  // IU2.4：CD 倍率 ×(log10(IP))^3
@@ -8544,7 +8548,7 @@ function ADI_cbEffPcsSum() {
 // ER2.3（直接→Ctn）：连续层升级效果里所有 log10() 改为 6×log10()（CU + CBuyable 全部，YG 2026-12-08）
 function ADI_cLog10(x) {
 	const v = x.log10()
-	return ADI_erHas(2, 31) ? v.times(3) : v
+	return ADI_erHas(2, 31) ? v.times(2) : v
 }
 
 // 10 个 CU 的效果量（未买则中性值）
@@ -9032,12 +9036,12 @@ function ADI_idMultBase(n) {
 
 	// —— 第二步：乘除 ——
 	let mp = ADI_nerf24IdMultpP(dim.MultpP)
-	if (ADI_erHas(1, 24)) mp = mp.times(new Decimal("1e100").add(ADI_dsMult()).log10().pow(0.5))
-	if (ADI_erHas(2, 41)) mp = mp.times(20)   // ER2.4.1（表2第4行第1列）：IDMultpP ×20
+	if (ADI_erHas(1, 24)) mp = mp.times(new Decimal("1e1024").add(ADI_dsMult()).log10().pow(0.2))
+	if (ADI_erHas(2, 41)) mp = mp.times(8)   // ER2.4.1（表2第4行第1列）：IDMultpP ×20
 	v = v.times(mp.pow(effPcs))
 	// ER2.4.1 已改为 IDMultpP ×20（见上方 multpP 底数）
 	// ER1.24 已改为 ID MultpP ×(lg(1e100+DSMult))^0.5（见上方 multpP 底数）
-	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.012))   // ER6.4（Rep→Inf）：复制品提供的ID倍率 ×Rep^0.02
+	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.06))   // ER6.4（Rep→Inf）：复制品提供的ID倍率 ×Rep^0.06
 
 	return v
 }
@@ -9127,7 +9131,7 @@ function ADI_powerExp() {
 	let exp = new Decimal(3.2)
 	// —— 第一步：加减 ——
 	if (ADI_icDone(7)) exp = exp.add(0.8)   // IC7B：指数 +0.8
-	if (ADI_erHas(1, 44)) exp = exp.add(new Decimal(0.1).times(ADI_powerTbPcs().pow(0.33)))   // ER4.4（TB→Inf）：指数 +0.1×TB^0.5
+	if (ADI_erHas(1, 44)) exp = exp.add(new Decimal(0.2).times(ADI_powerTbPcs().pow(0.25)))   // ER4.4（TB→Inf）：指数 +0.2×TB^0.25
 	// —— 第二步：乘除 ——
 	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（3.2→0.64）
 	if (ADI_ic(7)) exp = exp.times(0)  // IC7C：指数 ×0（无限力量效果归 1）
@@ -9539,7 +9543,7 @@ function ADI_infIPGain() {
 	const exp = am.log10().div(divisor)
 	let v = new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4))
 		.times(ADI_cb51IpGainMult()).times(ADI_euEffect(11))
-	if (ADI_erHas(1, 34)) v = v.times(new Decimal(18).pow(ADI_effPcs("a", 32)))
+	if (ADI_erHas(1, 34)) v = v.times(new Decimal(6).pow(ADI_effPcs("a", 32)))
 	v = v.times(ADI_dltU22Mult())   // DltU2.2：乘除项在膨胀前，×dt^50（Dlt 内 dt^200）
 	return ADI_dltExp(v)            // Dlt：膨胀指数最后生效
 }
@@ -9645,7 +9649,7 @@ function ADI_repSpeed() {
 	if (ADI_icDone(6)) v = v.times(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25
 	if (ADI_erHas(2, 16)) v = v.times(2880)   // ER2.6（直接→Rep）：复制速度 ×28
 	if (ADI_erHas(2, 26)) v = v.times(ADI_tsEffPcs().pow(2.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^1.75
-	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制速度 ×49^(Inf PWR 指数)
+	if (ADI_erHas(2, 46)) v = v.times(new Decimal(7).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制速度 ×7^(Inf PWR 指数)
 
 	// —— 第三步：乘方 ——
 	if (ADI_ec(10)) v = v.pow(0.5)   // EC10C：复制速度 ^0.5
@@ -9666,19 +9670,19 @@ function ADI_repInterval() {
 		.div(ADI_repSpeed())
 }
 
-// ER1.6.1（Rep→直接）平方前的复制能力 = 基础复制能力 ×7.5（未 ^2 的值）。
+// ER1.6.1（Rep→直接）平方前的复制能力 = 基础复制能力（未 ^2 的值，已去掉 ×7.5）。
 // 供 ER 按钮显示「只显示 ^2 带来的倍率」= 平方前的底数（x² 相对 x 的倍率就是 x 本身）。
 function ADI_er161BeforeSquare() {
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
-	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×49^(Inf PWR 的指数)
-	return v.times(7.5)
+	if (ADI_erHas(2, 46)) v = v.times(new Decimal(7).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×7^(Inf PWR 的指数)
+	return v
 }
 // 复制能力 = 1 + 0.04×effPcs
 function ADI_repPower() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
-	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×49^(Inf PWR 的指数)
-	if (ADI_erHas(1, 61)) v = ADI_er161BeforeSquare().pow(2)   // ER6.1（Rep→直接）：复制能力 ×7.5 后 ^2
+	if (ADI_erHas(2, 46)) v = v.times(new Decimal(7).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×7^(Inf PWR 的指数)
+	if (ADI_erHas(1, 61)) v = ADI_er161BeforeSquare().pow(2)   // ER6.1（Rep→直接）：复制能力 ^2（不含 ×7.5）
 	if (ADI_ec(10)) v = v.pow(0.5)   // EC10C：复制能力 ^0.5
 	return v
 }
@@ -9896,7 +9900,7 @@ function ADI_tdProduce(diff) {
 // 该项就是「转换为」的计数频率升级数，加进 Tickspeed 的 effPcs。
 // 时间碎片系数 [20 + ER1.4.5]（ER1.4.5 = TB_effPcs^0.33）；抽出来供说明页显示当前值
 function ADI_tsShardCoef() {
-	return ADI_erHas(1, 45) ? new Decimal(20).add(ADI_tbEffPcs().pow(0.33)) : new Decimal(20)
+	return ADI_erHas(1, 45) ? new Decimal(20).add(new Decimal(3).times(ADI_tbEffPcs().pow(0.25))) : new Decimal(20)
 }
 function ADI_tsShardEffPcs() {
 	// 0 碎片时不加成：否则公式在 0 处不为 0，会白送 Tickspeed 一级（基础机制回归会全动）
@@ -9953,7 +9957,7 @@ const ADI_EB_DEFS = [
 	{
 		id: 31, title: "EPB1.1", desc: "根据有效购买数增加 EP 获取",
 		effect: function () {
-			const base = ADI_erHas(1, 15) ? new Decimal(3.6) : new Decimal(3)   // ER1.5 追加：EPB1.1 底数 +0.6
+			const base = ADI_erHas(1, 15) ? new Decimal(3.4) : new Decimal(3)   // ER1.5 追加：EPB1.1 底数 +0.6
 			return base.pow(ADI_ebPcs(31).pow(0.9))
 		},
 		cost: function (rawPcs) { const pcs = rawPcs === undefined ? ADI_ebCostPcs(31) : ADI_costPcs("e", 31, rawPcs); return new Decimal(25).pow(pcs).times(new Decimal(13).pow(pcs.div(ADI_costScaleDiv()).pow(1.5))) },
@@ -10022,8 +10026,8 @@ function ADI_eternityGain() {
 	// —— 第二步：乘除 ——
 	let v = new Decimal(9).pow(ip.log10().div(300))
 	v = v.times(ADI_euEffect(12)).times(ADI_ebEffect(31))
-	if (ADI_erHas(2, 51)) v = v.times(new Decimal(2).add(ADI_erEffCount()).pow(3))   // ER5.1（直接→E）：×(5+ER有效数量)^4
-	if (ADI_erHas(1, 55)) v = v.times(new Decimal(1.4).pow(ADI_gPcs()))   // ER5.5（G→E）：×1.4^星系有效数量
+	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(3))   // ER5.1（直接→E）：×(5+ER有效数量)^4
+	if (ADI_erHas(1, 55)) v = v.times(new Decimal(1.2).pow(ADI_gPcs()))   // ER5.5（G→E）：×1.4^星系有效数量
 	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10().pow(7.8))   // ER6.5（Rep→E）：EPgain ×(lg(Rep))^7.8
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
@@ -10278,79 +10282,79 @@ const ADI_ER_NODES = {
 	ert1: {
 		// 第1行（直接行）
 		11: { base: 1,  desc: "所有的价格超增长由(costpcs/7)改为(costpcs/8)" },
-		12: { base: 2,  desc: "A8D effPcs ×1.1" },
-		13: { base: 5,  desc: "连续维度每级倍率 ×5" },
+		12: { base: 2,  desc: "A8D effPcs ×1.04" },
+		13: { base: 5,  desc: "连续维度每级倍率 ×3" },
 		14: { base: 8,  desc: "IPgain 中 NG 点系数 −8" },
-		15: { base: 12, desc: "EPB1.1 效果底数 +0.6" },
+		15: { base: 12, desc: "EPB1.1 效果底数 +0.4" },
 		// 第1列（直接列）第2~6行
-		21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(2*DB购买数^1.25)" },
+		21: { base: 3,  desc: "DS gain ×(A8D effPcs)^(2*DB有效数量^1.25)" },
 		31: { base: 4,  desc: "DB Basescale*0.8" },
 		41: { base: 5,  desc: "TB Basescale*0.8" },
 		51: { base: 10, desc: "G 第二效果底数 +0.01" },
-		61: { base: 15, desc: "复制能力*7.5，最终值 ^2（当前显示 ^2 带来的倍率=平方前底数）" },
+		61: { base: 15, desc: "复制能力最终值 ^2（不含×7.5；当前显示 ^2 带来的倍率=平方前底数）" },
 		// 第2行（DS 行）
 		22: { base: 6,  desc: "A1D–A7D 倍率 ×DSMult^0.06" },
-		23: { base: 8,  desc: "连续维度 Mult ×(lg(1e100+DSMult))^8" },
-		24: { base: 14, desc: "ID 每级倍率*(log(1e100+DSmult))^0.5" },
+		23: { base: 8,  desc: "CPgain公式的底数*log(log(1e10+DSMult))" },
+		24: { base: 14, desc: "ID 每级倍率*(log(1e1024+DSmult))^0.2" },
 		25: { base: 20, desc: "TD 每级倍率*(2*log(log(1e100+DSMult)))" },
 		// 第3行（DB 行）
-		32: { base: 7,  desc: "DBMult 以^2的效果对 Tickspeed 生效" },
+		32: { base: 7,  desc: "DBMult 效果对 Tickspeed 生效" },
 		33: { base: 12, desc: "CD和CPB effpcs +1.2*DB effpcs^0.5" },
-		34: { base: 18, desc: "IPgain ×18^DB" },
+		34: { base: 18, desc: "IPgain ×6^DB" },
 		35: { base: 24, desc: "最终DB MultpP^(DB有效数量^0.25)对TD生效" },
 		// 第4行（TB 行）
 		42: { base: 10, desc: "所有 AD effPcs +1×TB有效数量" },
-		43: { base: 15, desc: "CPgain ×15^TB" },
-		44: { base: 27, desc: "Inf PWR 指数 +0.1×TB^0.33" },
-		45: { base: 38, desc: "Time Shards 系数 + TB^0.33" },
+		43: { base: 15, desc: "CPgain ×5^TB" },
+		44: { base: 27, desc: "Inf PWR 指数 +0.2×TB^0.25" },
+		45: { base: 38, desc: "Time Shards 系数 + 3*TB^0.25" },
 		// 第5行（G 行）
-		52: { base: 16, desc: "Tickspeed upg +32*星系有效数量" },
+		52: { base: 16, desc: "Tickspeed upg +8*星系有效数量" },
 		53: { base: 21, desc: "CD倍率 ×TsUpgEffect^(0.21*G有效数量)" },
-		54: { base: 30, desc: "复制品升级 effPcs +0.3×星系有效数量" },
-		55: { base: 40, desc: "EPgain ×1.4^星系有效数量" },
+		54: { base: 30, desc: "复制品升级 effPcs +0.15×星系有效数量" },
+		55: { base: 40, desc: "EPgain ×1.2^星系有效数量" },
 		// 第6行（Rep 行）
 		62: { base: 18, desc: "ADcost ÷ Rep^18" },
 		63: { base: 25, desc: "CPgain公式中的A8D+1×(lg复制品)^0.5" },
-		64: { base: 60, desc: "复制品提供的ID倍率 * 复制品 ^0.012" },
+		64: { base: 60, desc: "复制品提供的ID倍率 * 复制品 ^0.06" },
 		65: { base: 78, desc: "EPgain ×(lg(Rep))^7.8" },
 	},
 	ert2: {
 		// 第1行（直接行）
 		11: { base: 2,  desc: "无限次数获取*星系数量" },
-		12: { base: 3,  desc: "DSMult ^1.3" },
-		13: { base: 5,  desc: "DBMult ^2" },
+		12: { base: 3,  desc: "DSMult ^1.15" },
+		13: { base: 5,  desc: "DBMult ^1.5" },
 		14: { base: 10, desc: "TB 第一效果系数 +3" },
 		15: { base: 12, desc: "G Basescale*0.8" },
 		16: { base: 14, desc: "复制速度 ×2880" },
 		// 第1列（直接列）第2~5行
-		21: { base: 4,  desc: "Tickspeed upg ×1.16" },
-		31: { base: 6,  desc: "连续升级所有 log() ×3" },
-		41: { base: 8,  desc: "ID 每级倍率 ×20" },
-		51: { base: 9,  desc: "EPgain ×(2+ER购买数)^3" },
+		21: { base: 4,  desc: "Tickspeed upg ×1.08" },
+		31: { base: 6,  desc: "连续升级所有 log() ×2" },
+		41: { base: 8,  desc: "ID 每级倍率 ×8" },
+		51: { base: 9,  desc: "EPgain ×(3+ER购买数)^3" },
 		// 第2列（AM）第2~5行
-		22: { base: 6,  desc: "DSMult ×(A2D–A7D 数量连乘)^0.002" },
-		32: { base: 7,  desc: "DSMult ×(Ctn 五资源连乘)^5" },
-		42: { base: 13, desc: "Inf PWR的倍率^6.5对DS生效" },
-		52: { base: 18, desc: "DSMult × T1Damt^(0.18*log(10+Time Shards转换的Tickspeed upg))" },
+		22: { base: 6,  desc: "DSMult ×(A2D–A7D 数量连乘)^0.001" },
+		32: { base: 7,  desc: "DSMult ×(Ctn 五资源连乘)^4" },
+		42: { base: 13, desc: "Inf PWR的倍率^2对DS生效" },
+		52: { base: 18, desc: "DSMult × T1Damt^(0.9*log(10+Time Shards转换的Tickspeed upg))" },
 		// 第3列（DB）第2~5行
-		23: { base: 8,  desc: "DB 每级倍率 × (Tickspeed升级效果)^0.4" },
-		33: { base: 11, desc: "DB 有效购买数+0.25*log(100+CP)" },
-		43: { base: 16, desc: "DB Startcost −2*lg(10+IP)^0.8" },
+		23: { base: 8,  desc: "DB 每级倍率 × (1+星系第一效果)" },
+		33: { base: 11, desc: "DB 有效购买数+log(100+CP)^0.75" },
+		43: { base: 16, desc: "DB Startcost −lg(10+IP)^0.75" },
 		53: { base: 25, desc: "DB 有效购买数 +lg(1e16+EP)^0.75" },
 		// 第4列（TB）第2~5行
-		24: { base: 16, desc: "TB Startcost − 1.6*Tickspeed upg^0.75" },
+		24: { base: 16, desc: "TB Startcost − Tickspeed upg^0.75" },
 		34: { base: 18, desc: "TB 第二效果系数 +CPB总有效购买数^0.5" },
 		44: { base: 20, desc: "IU1.3/2.1/3.2 对 TB 再生效一次" },
 		54: { base: 33, desc: "TB effPcs +lg(1e10+EP)^0.75" },
 		// 第5列（E）第2~5行
 		25: { base: 17, desc: "G 第一效果指数 +0.02×lg(lg(1e10+AM))" },
 		35: { base: 22, desc: "G Startcost −2×所有CD有效购买数总和" },
-		45: { base: 35, desc: "G 有效数量 +3.5*lg(10+无限次数)" },
+		45: { base: 35, desc: "G 有效数量 +2*lg(10+无限次数)" },
 		55: { base: 50, desc: "G 第二效果底数 +0.005×EPB有效数量总和^0.25" },
 		// 第6列（Rep）第2~5行
 		26: { base: 21, desc: "复制速度 ×Tickspeed upg^2.75" },
 		36: { base: 30, desc: "RepU价格/(Ctn5种资源乘积)^3" },
-		46: { base: 49, desc: "复制能力和复制速度 *49^(Inf PWR 指数)" },
+		46: { base: 49, desc: "复制能力和复制速度 *7^(Inf PWR 指数)" },
 		56: { base: 69, desc: "RepU 价格 ÷ EP^69" },
 	},
 }
@@ -10422,63 +10426,63 @@ function ADI_erEffectNow(tableId, id) {
 	const effA = (bid) => ADI_effPcs("a", bid)
 	const t1 = {
 		11: "s=8",
-		12: "×1.1",
-		13: "×5",
+		12: "×1.04",
+		13: "×3",
 		14: "−8",
-		15: "+0.6",
-		21: () => "×" + format(effA(24).pow(D(2).times(pcsA(ADI_DB_BUYABLE_ID).pow(1.25)))),
+		15: "+0.4",
+		21: () => "×" + format(effA(24).pow(D(2).times(effA(ADI_DB_BUYABLE_ID).pow(1.25)))),
 		22: () => "×" + format(ADI_dsMult().pow(0.06)),
-		23: () => "×" + format(D("1e100").add(ADI_dsMult()).log10().pow(8)),
-		24: () => "×" + format(D("1e100").add(ADI_dsMult()).log10().pow(0.5)),
+		23: () => "×" + format(ADI_er123CpBaseMult()),
+		24: () => "×" + format(D("1e1024").add(ADI_dsMult()).log10().pow(0.2)),
 		25: () => "×" + format(D(2).times(D("1e100").add(ADI_dsMult()).log10().log10())),
 		31: "×0.8",
-		32: () => "×" + format(ADI_dbDimMult().pow(2)),
+		32: () => "×" + format(ADI_dbDimMult()),
 		33: () => "+" + format(D(1.2).times(effA(ADI_DB_BUYABLE_ID).pow(0.5))),
-		34: () => "×" + format(D(18).pow(pcsA(ADI_DB_BUYABLE_ID))),
+		34: () => "×" + format(D(6).pow(pcsA(ADI_DB_BUYABLE_ID))),
 		35: () => "×" + format(ADI_er135Mult()),   // ER1.3.5：与实际 TD 公式同源（MultpP^√DBeffPcs），不是 dbDimMult
 		41: "×0.8",
 		42: () => "+" + format(ADI_tbEffPcs()),
-		43: () => "×" + format(D(15).pow(ADI_tbEffPcs())),
-		44: () => "+" + format(D(0.1).times(ADI_powerTbPcs().pow(0.33))),
-		45: () => "+" + format(ADI_tbEffPcs().pow(0.33)),
+		43: () => "×" + format(D(5).pow(ADI_tbEffPcs())),
+		44: () => "+" + format(D(0.2).times(ADI_powerTbPcs().pow(0.25))),
+		45: () => "+" + format(D(3).times(ADI_tbEffPcs().pow(0.25))),
 		51: "+0.01",
-		52: () => "+" + format(D(32).times(ADI_gPcs())),
+		52: () => "+" + format(D(8).times(ADI_gPcs())),
 		53: () => "×" + format(ADI_er153Mult()),   // ER1.5.3：显示计算后的倍率 TsUpgEffect^(0.21×G)，与实际 CD 公式同源
-		54: () => "+" + format(D(0.3).times(ADI_gPcs())),
-		55: () => "×" + format(D(1.4).pow(ADI_gPcs())),
-		61: () => "×" + format(ADI_er161BeforeSquare()),   // ER1.6.1：只显示 ^2 带来的倍率=平方前的底数（含 ×7.5，未 ^2），与实际公式同源
+		54: () => "+" + format(D(0.15).times(ADI_gPcs())),
+		55: () => "×" + format(D(1.2).pow(ADI_gPcs())),
+		61: () => "×" + format(ADI_er161BeforeSquare()),   // ER1.6.1：只显示 ^2 带来的倍率=平方前的底数（不含 ×7.5，未 ^2），与实际公式同源
 		62: () => "÷" + format(ADI_repAmt().pow(18)),
 		63: () => "+" + format(ADI_er163Add()),
-		64: () => "×" + format(ADI_repAmt().pow(0.012)),
+		64: () => "×" + format(ADI_repAmt().pow(0.06)),
 		65: () => "×" + format(ADI_repAmt().log10().pow(7.8)),
 	}
 	const t2 = {
 		11: () => "×" + format(ADI_gPcs()),
-		12: () => "×" + format(ADI_dsMult().pow(1.3)),
-		13: () => "×" + format(ADI_dbDimMult().pow(2)),
+		12: () => "×" + format(ADI_dsMult().pow(1.15)),
+		13: () => "×" + format(ADI_dbDimMult().pow(1.5)),
 		14: "+3",
 		15: "×0.8",
 		16: "×2880",
-		21: "×1.16",
-		22: () => "×" + format(ADI_erA2to7Product().pow(0.002)),
-		23: () => "×" + format(ADI_tsUpgEffect().pow(0.4)),
-		24: () => "−" + format(D(1.6).times(ADI_tsEffPcs().pow(0.75))),
+		21: "×1.08",
+		22: () => "×" + format(ADI_erA2to7Product().pow(0.001)),
+		23: () => "×" + format(ADI_geffect1().add(1)),
+		24: () => "−" + format(ADI_tsEffPcs().pow(0.75)),
 		25: () => "+" + format(D(0.02).times(D("1e10").add(player.points || 0).log10().log10())),
 		26: () => "×" + format(ADI_tsEffPcs().pow(2.75)),
-		31: "×3",
-		32: () => "×" + format(ADI_erCtn5Product().pow(5)),
-		33: () => "+" + format(D(0.25).times(D(100).add(ADI_ctnPoints()).log10())),
+		31: "×2",
+		32: () => "×" + format(ADI_erCtn5Product().pow(4)),
+		33: () => "+" + format(D(100).add(ADI_ctnPoints()).log10().pow(0.75)),
 		34: () => "+" + format(ADI_cbOnlySum().pow(0.5)),
 		35: () => "−" + format(D(2).times(ADI_cdOnlySum())),
 		36: () => "÷" + format(ADI_erCtn5Product().pow(3)),
-		41: "×20",
-		42: () => "×" + format(ADI_powerMult().pow(6.5)),
-		43: () => "−" + format(D(2).times(D(10).add(ADI_infPoints()).log10().pow(0.8))),
+		41: "×8",
+		42: () => "×" + format(ADI_powerMult().pow(2)),
+		43: () => "−" + format(D(10).add(ADI_infPoints()).log10().pow(0.75)),
 		44: () => "+" + format(ADI_iu13TBExtra()),
-		45: () => "+" + format(D(3.5).times(D(10).add(ADI_infTimes()).log10())),
-		46: () => "×" + format(D(49).pow(ADI_powerExp())),
-		51: () => "×" + format(D(2).add(ADI_erEffCount()).pow(3)),
-		52: () => "×" + format(ADI_tdAmt(1).pow(D(0.18).times(D(10).add(ADI_tsShardEffPcs()).log10()))),
+		45: () => "+" + format(D(2).times(D(10).add(ADI_infTimes()).log10())),
+		46: () => "×" + format(D(7).pow(ADI_powerExp())),
+		51: () => "×" + format(D(3).add(ADI_erEffCount()).pow(3)),
+		52: () => "×" + format(ADI_tdAmt(1).pow(D(0.9).times(D(10).add(ADI_tsShardEffPcs()).log10()))),
 		53: () => "+" + format(D("1e16").add(ADI_eternityPoints()).log10().pow(0.75)),
 		54: () => "+" + format(D("1e10").add(ADI_eternityPoints()).log10().pow(0.75)),
 		55: () => "+" + format(D(0.005).times(ADI_ebPcsSum().pow(0.25))),
@@ -11443,11 +11447,11 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC10: [
 			"EC10C：RepU costPcs×2；RepU Cost^3；RepSpeed、RepPower^0.5",
-			"EC10B：RepU effPcs+该维挑战内最高 effPcs×0.25",
+			"EC10B：RepU effPcs+2×该维挑战内最高 effPcs^0.75",
 		],
 		EC11: [
-			"EC11C：AD/ID/CD/TD Mult>1 时 Mult=min(Mult, lg(Mult)^5×Mult^0.2)",
-			"EC11B：每维 Mult×该维挑战内最高 Mult^0.25",
+			"EC11C：AD/ID/CD/TD Mult>1 时 Mult=min(Mult, lg(Mult)^2×Mult^0.02)",
+			"EC11B：每维 Mult×该维挑战内最高 Mult^0.5",
 		],
 	},
 	dlt: {
@@ -11522,8 +11526,8 @@ function ADI_ui_text_ctn() {
 		"CD1–CD4",
 		"costPcs = (0 + pcs) × Nerf2.1",
 		"effPcs = (0 + pcs + ER1.3.3 + EC9B) ÷ Nerf2.1",
-		"Mult = [ (CD_MultpP + CPB1.1(0.2×effPcs^0.75)) × ER1.1.3(×5) ]^effPcs × CPB4.1 × EU1.1 × IU1.4 × ER1.2.3(lg(1e100+DSMult)^8) × ER1.5.3(TsUpgEffect^(0.21×G_effPcs)) × EC3B × IU2.4 × EC11B → EC9C(^0.5) → EC11C → Dlt",
-		"  ER1.2.3 的 DSMult 项在 EC2C 中反转；EC2C：×→÷、^x→^(1÷x)",
+		"Mult = [ (CD_MultpP + CPB1.1(0.2×effPcs^0.75)) × ER1.1.3(×3) ]^effPcs × CPB4.1 × EU1.1 × IU1.4 × ER1.5.3(TsUpgEffect^(0.21×G_effPcs)) × EC3B × IU2.4 × EC11B → EC9C(^0.5) → EC11C → Dlt",
+		"  EC2C：DSMult 相关效果反转（×→÷、^x→^(1÷x)）；ER1.2.3 已移至 CPgain 底数",
 		"  CPB2.1/3.1/4.1/5.1 中的 CP / Continum / Square / Exponent / Circle 在 EC3C 中先 ^0.05",
 		"Cost = Nerf2.2(Start) × Nerf2.2(Base)^costPcs × Scale^((costPcs ÷ s)^2)（花 CP）",
 		"  Startcost/Basecost/Basescale/MultpP",
@@ -11534,7 +11538,7 @@ function ADI_ui_text_ctn() {
 		"  输出资源分别为 Continum / Square / Exponent / Circle",
 		"amt = effPcs",
 		"  res_i += amt × Mult × dt；CC4B：× TsEffPcs^(1 + G_effPcs×0.025)",
-		"CPgain = [((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] ^ [((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3 × EC3C × Dlt",
+		"CPgain = [((A8D × ER1.2.3 + ER1.6.3) ^ CU5.1) × CU5.1系数] ^ [((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3(×5^TB) × EC3C × Dlt",
 		"CtnTimes = 1 × CU2.1",
 	], [
 		"CPB1.1–5.1",
@@ -11596,7 +11600,7 @@ function ADI_ui_text_e() {
 		"  tdProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照）；TD1 的产量进入时间碎片",
 		"时间碎片（TS）= TD1 产量累积；E 级重置清零",
 		"时间碎片项 = [20 + ER1.4.5] × lg(10 +TS) ^0.9 × EPB1.3；TS = 0 时为 0",
-		"  ER1.4.5 = TB_effPcs^0.33；该项即转换出的计数频率升级数，加进 Tickspeed 的 effPcs",
+		"  ER1.4.5 = 3×TB_effPcs^0.25；该项即转换出的计数频率升级数，加进 Tickspeed 的 effPcs",
 		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 × Dlt",
 		"EternityTimes = 1 × EU2.1",
 		"永恒里程碑18（100 次）：被动 CP÷s = CPgain×0.01÷lg(1e10+CPgain)",
@@ -11724,7 +11728,7 @@ function ADI_ui_text_a() {
 		"",
 		"A1D–A8D",
 		"costPcs = (0 + pcs) × C5C × Nerf2.1",
-		"effPcs = [(0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B + EU1.3) × C1C × C7C × ER1.1.2 ÷ Nerf2.1]^(CC1C)",
+		"effPcs = [(0 + pcs + max(Continuum) + CC1B + IU2.1 + ER1.4.2 + EC9B + EU1.3) × C1C × C7C × ER1.1.2(×1.04) ÷ Nerf2.1]^(CC1C)",
 		"  C1C 仅 A1D；C7C 仅奇数维；ER1.1.2 仅 A8D",
 		"MultpP = [Base（C4B→3）^(C4C→0.25) ^(EC1C→0.1) × EC1B] × IPB1.2",
 		"Mult = [ MultpP^effPcs × DSMult × ER1.2.2 × DBMult × PU0.1 × PU0.2 × InfPWR × IU1.1 × IU2.3 ÷ C2C × C3C × C2B × C3B × C7B × C13C × IC8C × CPB2.1 × EC11B ]^IC4C ^IC4B → ×DltU1.1 → ^Nerf2.3 → EC9C → EC11C → ^DltU2.1 → Dlt（膨胀最后）",
@@ -11743,7 +11747,7 @@ function ADI_ui_text_a() {
 		"  A6D: 1e15/1e12/18/2.75",
 		"  A7D: 1e20/1e15/24/2.875",
 		"  A8D: 1e25/1e20/31/3",
-		"DSMult = [ lg(A1Damt ÷ 7)^2 × IC2C × IC2B × CC2C × ER1.2.1 × C8B × ER2.2.2 × ER2.3.2 × ER2.4.2 × ER2.5.2 ]^(ER2.1.2→1.3) × EC2B(在 gain 中锁定) × EC2C",
+		"DSMult = [ lg(A1Damt ÷ 7)^2 × IC2C × IC2B × CC2C × ER1.2.1 × C8B × ER2.2.2(^0.001) × ER2.3.2(^4) × ER2.4.2(^2) × ER2.5.2(^0.9) ]^(ER2.1.2→1.15) × EC2B(在 gain 中锁定) × EC2C",
 	], [
 		"Tickspeed upg",
 		"costPcs = (0 + pcs) × Nerf2.1",
@@ -11756,7 +11760,7 @@ function ADI_ui_text_a() {
 		"DB",
 		"costPcs = (0 + pcs) × IC5C × Nerf2.1",
 		"effPcs = (0 + pcs + IU3.2 + ER2.5.3 + ER2.3.3 + EC4B) × IC2C × IC7C × IC5B ÷ Nerf2.1",
-		"DBMult 的效果为 ([ (3 + CC2B) × IPB1.1 × ER2.2.3(TsUpgEffect^0.4) ]^effPcs) ^(ER2.1.3→2)",
+		"DBMult 的效果为 ([ (3 + CC2B) × IPB1.1 × ER2.2.3(1+Geffect1) ]^effPcs) ^(ER2.1.3→1.5)",
 		"  CC2C 时 DBMult 为 1（只加 DS）；C8C 时 DB 失效",
 		"Cost = max(0, [2 − ER2.4.3(2×lg(10+IP)^0.8) + (1.25 × C6B(0.95))×costPcs + (1.5 × EC4C(20) × DltU2.3(0.9) × ER1.3.1(0.8) × costPcs ÷ s)^2] × C6C(1.5))",
 		"",
@@ -11766,11 +11770,11 @@ function ADI_ui_text_a() {
 		"TB 的效果为 TBeffect1 + TBeffect2",
 		"  TBeffect1 的效果为 C12C 时 0；否则 [4 + ER2.1.4(3) + IU1.3(2) + ER2.4.4(IU1.3 再 +2)] × effPcs",
 		"  TBeffect2 的效果为 [10 + CU2.2(2) + ER2.3.4(√CPB总effPcs) − C12C(6)] × effPcs^(0.75 + CC3B(0.05))",
-		"Cost = max(0, [3 − ER2.2.4(1.6×TsEffPcs^0.75) + (2 × C6B(0.95))×costPcs + (3 × EC6C(10) × DltU2.3(0.9) × ER1.4.1(0.8) × costPcs ÷ s)^2] × C6C(1.5))",
+		"Cost = max(0, [3 − ER2.2.4(TsEffPcs^0.75) + (2 × C6B(0.95))×costPcs + (3 × EC6C(10) × DltU2.3(0.9) × ER1.4.1(0.8) × costPcs ÷ s)^2] × C6C(1.5))",
 		"",
 		"G",
 		"costPcs = (0 + pcs) × IC5C × Nerf1.3 × Nerf2.1",
-		"effPcs = [(0 + pcs + IU3.2 + PU2.1 + ER2.4.5 + EC8B + dtB1.3) × IC2C × CC4C(×lg(10+CP)) × IC5B ÷ Nerf2.1] ^(IC7C→0.5) ^(CC4C→0.25)",
+		"effPcs = [(0 + pcs + IU3.2 + PU2.1 + ER2.4.5(+2×lg) + EC8B + dtB1.3) × IC2C × CC4C(×lg(10+CP)) × IC5B ÷ Nerf2.1] ^(IC7C→0.5) ^(CC4C→0.25)",
 		"Tickspeed upg 的效果为 Geffect1 与 Geffect2 共同作用于底数",
 		"  G' 为 effPcs × C11C",
 		"  Geffect1 的效果为 (0.02 + C11B(0.005)) × (1 + G')^(1.25 + ER2.2.5(0.02×lg(lg(1e10+AM))))",
@@ -11795,7 +11799,7 @@ function ADI_ui_text_inf() {
 		"ID1–ID8",
 		"costPcs = (0 + pcs) × Nerf2.1",
 		"effPcs = (0 + pcs + PU2.2 + EC5B + EC9B) × CC5C ÷ Nerf2.1",
-		"MultpP = [ ID_MultpP × ER1.2.4(lg(1e100+DSMult)^0.5) × ER2.4.1(20) ] ÷ Nerf2.4",
+		"MultpP = [ ID_MultpP × ER1.2.4(lg(1e1024+DSMult)^0.2) × ER2.4.1(8) ] ÷ Nerf2.4",
 		"Mult = [ MultpP^effPcs × RepMult（IC6C→÷RepMult） × ER1.6.4(RepBonus^0.012) × PU0.1(ID) × CU3.2 × EU1.1 × IC1B((lg TsMult)^1.5) × EC11B ]^(EC5C→0.1) → EC9C(第6–8维=0，其余^0.5) → EC11C → Dlt",
 		"  IC1B 只在对应的自动 I n D 开启时生效",
 		"Cost = Nerf2.2(Start) × Base^costPcs × CC5B^costPcs × Nerf2.2^costPcs × Scale^((costPcs ÷ s)^2)",
@@ -11810,7 +11814,7 @@ function ADI_ui_text_inf() {
 		"  ID8: 1e180/1e30/3600/50",
 		"amt = effPcs + idProd",
 		"  idProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照，不吃 Tkspd）；ID1 的产量进入 Infinity Power",
-		"IPgain = [10^(lg(AM) ÷ (300 + Nerf1.2 − 8×ER1.1.4×NG点²)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER1.3.4 × DltU2.2] → Dlt（膨胀最后）",
+		"IPgain = [10^(lg(AM) ÷ (300 + Nerf1.2 − 8×ER1.1.4×NG点²)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER1.3.4(×6^DB) × DltU2.2] → Dlt（膨胀最后）",
 		"InfTimesGain = C13B × ER2.1.1",
 		"InfTimes/s += IU3.3 × InfTimesGain",
 		"PowerExp = (3.2 + IC7B + ER1.4.4) × IC7C × IC8C",
@@ -11856,13 +11860,13 @@ function ADI_ui_text_rep() {
 		"RepU1",
 		"costPcs = (0 + pcs) × Nerf2.1 × EC10C(×2)",
 		"effPcs = (0 + pcs + IC6C(+20) + ER1.5.4 + EC10B) ÷ Nerf2.1",
-		"RepSpeed 的效果为 [1.09^effPcs × (IC6B→TsEffPcs^0.25) × (ER2.1.6→2880) × (ER2.2.6→TsEffPcs^2.75) × (ER2.4.6→49^PowerExp)]^(EC10C→0.5)",
+		"RepSpeed 的效果为 [1.09^effPcs × (IC6B→TsEffPcs^0.25) × (ER2.1.6→2880) × (ER2.2.6→TsEffPcs^2.75) × (ER2.4.6→7^PowerExp)]^(EC10C→0.5)",
 		"Cost = [10^(60 + 12×costPcs + 3×(costPcs ÷ s)^2) ÷ ER2.5.6(EP^69) ÷ ER2.3.6(Ctn5资源乘积^3)]^(EC10C→3)",
 		"",
 		"RepU2",
 		"costPcs = (0 + pcs) × Nerf2.1 × EC10C(×2)",
 		"effPcs = (0 + pcs + IC6C(+20) + ER1.5.4 + EC10B) ÷ Nerf2.1",
-		"RepPower 的效果为 ([1 + 0.04×effPcs + CU4.2(0.03×CLog10(100+Exponent)^0.75)] × (ER1.6.1→7.5) × ER2.4.6(49^PowerExp))^(ER1.6.1→2) ^(EC10C→0.5)",
+		"RepPower 的效果为 ([1 + 0.04×effPcs + CU4.2(0.03×CLog10(100+Exponent)^0.75)] × ER2.4.6(7^PowerExp))^(ER1.6.1→2) ^(EC10C→0.5)",
 		"  CLog10(x) 定义为 lg(x)；ER2.3.1 时 ×3",
 		"Cost = [10^(60 + 6×costPcs + 0.2×(costPcs ÷ s)^1.5) ÷ ER2.5.6(EP^69) ÷ ER2.3.6(Ctn5资源乘积^3)]^(EC10C→3)",
 	], [

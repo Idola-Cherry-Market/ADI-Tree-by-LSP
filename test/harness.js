@@ -455,12 +455,12 @@ if (gameLayers.length === 0) {
         ctnSrc2.indexOf('new Decimal(1).times(ADI_repAmt().log10().pow(0.5))') < 0 ||
         erSrc.indexOf('63: () => "+" + format(ADI_er163Add())') < 0)
       bad.push("ER1.6.3 系数应为 1（公式与显示同源 ADI_er163Add）");
-    if (erSrc.indexOf('13: () => "×" + format(ADI_dbDimMult().pow(2))') < 0 ||
-        aSrc.indexOf('v = v.pow(2)   // ER2.1.3') < 0)
-      bad.push("ER2.1.3 应为 DBMult^2（公式与显示同源）");
-    if (erSrc.indexOf('23: () => "×" + format(ADI_tsUpgEffect().pow(0.4))') < 0 ||
-        aSrc.indexOf('base.times(ADI_tsUpgEffect().pow(0.4))') < 0)
-      bad.push("ER2.2.3 应为 TsUpgEffect^0.4（公式与显示同源）");
+    if (erSrc.indexOf('13: () => "×" + format(ADI_dbDimMult().pow(1.5))') < 0 ||
+        aSrc.indexOf('v = v.pow(1.5)   // ER2.1.3') < 0)
+      bad.push("ER2.1.3 应为 DBMult^1.5（公式与显示同源）");
+    if (erSrc.indexOf('23: () => "×" + format(ADI_geffect1().add(1))') < 0 ||
+        aSrc.indexOf('base.times(ADI_geffect1().add(1))') < 0)
+      bad.push("ER2.2.3 应为 ×(1+Geffect1)（公式与显示同源）");
     // YG 2026-12-19：4 项公式改动（DPgain / EPB1.3 / dtB1.3 / EC4/6/8）须同步
     const dltSrcNew = read("js/layers/core-dlt.js"), chSrcNew = read("js/layers/core-challenges.js");
     if (dltSrcNew.indexOf('ipPart = ip.log10().div(10)') < 0 ||
@@ -474,6 +474,48 @@ if (gameLayers.length === 0) {
     if (chSrcNew.indexOf('new Decimal(4).times(peak.pow(0.75))') < 0 ||
         chSrcNew.indexOf('peak.times(1.5)') >= 0)
       bad.push("EC4/6/8B 奖励应为 4×(峰值)^0.75");
+    // YG 2026-12-19：Excel 大规模回灌（35 处 ER/EC 改动）抽样锚点，防回退
+    {
+      const infSrc2 = read("js/layers/core-inf.js"), repSrc2 = read("js/layers/core-rep.js"), ctnSrc3 = read("js/layers/core-ctn.js");
+      const checks = [
+        [coreSrc.indexOf('new Decimal(1.04) },') >= 0, "ER1.1.2 ×1.04"],
+        [ctnSrc3.indexOf('ADI_erHas(1, 13) ? 3 : 1') >= 0, "ER1.1.3 ×3"],
+        [etSrc.indexOf('new Decimal(3.4) : new Decimal(3)') >= 0, "ER1.1.5 +0.4"],
+        [aSrc.indexOf('ADI_effPcs("a", ADI_DB_BUYABLE_ID).pow(1.25)') >= 0, "ER1.2.1 有效数"],
+        [ctnSrc3.indexOf('function ADI_er123CpBaseMult()') >= 0 && ctnSrc3.indexOf('ADI_erHas(1, 23)) a8 = a8.times(ADI_er123CpBaseMult())') >= 0, "ER1.2.3 移到 CPgain 底数"],
+        [infSrc2.indexOf('new Decimal("1e1024").add(ADI_dsMult()).log10().pow(0.2)') >= 0, "ER1.2.4 1e1024^0.2"],
+        [aSrc.indexOf('v = v.times(ADI_dbDimMult())') >= 0, "ER1.3.2 无^2"],
+        [infSrc2.indexOf('new Decimal(6).pow(ADI_effPcs("a", 32))') >= 0, "ER1.3.4 ×6^DB"],
+        [ctnSrc3.indexOf('new Decimal(5).pow(ADI_tbEffPcs())') >= 0, "ER1.4.3 ×5^TB"],
+        [infSrc2.indexOf('new Decimal(0.2).times(ADI_powerTbPcs().pow(0.25))') >= 0, "ER1.4.4 +0.2×TB^0.25"],
+        [etSrc.indexOf('new Decimal(3).times(ADI_tbEffPcs().pow(0.25))') >= 0, "ER1.4.5 +3×TB^0.25"],
+        [coreSrc.indexOf('new Decimal(8).times(ADI_gPcs())') >= 0, "ER1.5.2 +8×G"],
+        [coreSrc.indexOf('ADI_gPcs().times(0.15)') >= 0, "ER1.5.4 +0.15×G"],
+        [etSrc.indexOf('new Decimal(1.2).pow(ADI_gPcs())') >= 0, "ER1.5.5 ×1.2^G"],
+        [repSrc2.indexOf('return v.times(7.5)') < 0, "ER1.6.1 去×7.5"],
+        [infSrc2.indexOf('ADI_repBonusAmt().pow(0.06)') >= 0, "ER1.6.4 ×Rep^0.06"],
+        [aSrc.indexOf('v = v.pow(1.15)') >= 0, "ER2.1.2 ^1.15"],
+        [aSrc.indexOf('v = v.pow(1.5)   // ER2.1.3') >= 0, "ER2.1.3 ^1.5"],
+        [coreSrc.indexOf('new Decimal(1.08) },') >= 0, "ER2.2.1 ×1.08"],
+        [aSrc.indexOf('p.pow(0.001)') >= 0, "ER2.2.2 ^0.001"],
+        [aSrc.indexOf('base.times(ADI_geffect1().add(1))') >= 0, "ER2.2.3 1+Geffect1"],
+        [aSrc.indexOf('tbStart.sub(ADI_tsEffPcs().pow(0.75))') >= 0, "ER2.2.4 去1.6"],
+        [ctnSrc3.indexOf('v.times(2) : v') >= 0, "ER2.3.1 ×2"],
+        [aSrc.indexOf('p.pow(4)') >= 0, "ER2.3.2 ^4"],
+        [coreSrc.indexOf('add(100).log10().pow(0.75)') >= 0, "ER2.3.3 log^0.75"],
+        [infSrc2.indexOf('mp.times(8)') >= 0, "ER2.4.1 ×8"],
+        [aSrc.indexOf('ADI_powerMult().pow(2))') >= 0, "ER2.4.2 ^2"],
+        [aSrc.indexOf('infPoints().add(10).log10().pow(0.75)') >= 0, "ER2.4.3 −lg^0.75"],
+        [coreSrc.indexOf('log10().times(2) },') >= 0, "ER2.4.5 +2×lg"],
+        [repSrc2.indexOf('new Decimal(7).pow(ADI_powerExp())') >= 0, "ER2.4.6 ×7^PowerExp"],
+        [etSrc.indexOf('new Decimal(3).add(ADI_erEffCount()).pow(3)') >= 0, "ER2.5.1 (3+ER)^3"],
+        [aSrc.indexOf('new Decimal(0.9).times(new Decimal(10).add(ADI_tsShardEffPcs()).log10())') >= 0, "ER2.5.2 ^0.9×log"],
+        [chSrcNew.indexOf('new Decimal(2).times(ADI_ecPeakGet("peakRepEff"') >= 0, "EC10B 2×峰值^0.75"],
+        [chSrcNew.indexOf('v.log10().pow(2).times(v.pow(0.02))') >= 0, "EC11C lg^2×^0.02"],
+        [chSrcNew.indexOf('peak.pow(0.5)') >= 0, "EC11B 峰值^0.5"],
+      ];
+      for (const [ok, label] of checks) if (!ok) bad.push("Excel回灌缺失：" + label);
+    }
     // YG 2026-12-19：ER 价格显示统一为「价格：n +n」（组件 + tooltip + 旧 HTML 渲染三处）
     if (compSrc2.indexOf('erPrice(id) { return "价格：" + format(ADI_erCost(ADI_erNodeBase(this.data, id))) + " +" + format(ADI_erExtraCost()) }') < 0 ||
         erSrc.indexOf('tooltip() { return "价格：" + format(r1.base) + " +" + format(ADI_erExtraCost()) }') < 0 ||

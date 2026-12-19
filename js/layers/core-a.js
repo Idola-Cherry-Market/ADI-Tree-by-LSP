@@ -246,7 +246,7 @@ function ADI_tsMult() {
 	// Tkspd_upg_effect^tsEffPcs 也是「来源倍率的幂」→ 归乘除
 	let v = ADI_tsUpgEffect().pow(tsEffPcs).times(ADI_iu22Effect())   // IU2.2：×2^(已完成挑战数)
 	if (ADI_a0Unlocked()) v = v.times(ADI_a0Amt())             // A0D：Tickspeed 倍率 × A0D 数量（PU1.1 解锁后）
-	if (ADI_erHas(1, 32)) v = v.times(ADI_dbDimMult().pow(2))  // ER3.2（DB→AM）：DBMult^2 对 Tickspeed 生效
+	if (ADI_erHas(1, 32)) v = v.times(ADI_dbDimMult())  // ER3.2（DB→AM）：DBMult^2 对 Tickspeed 生效
 
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_nerf23Exp())
@@ -451,8 +451,8 @@ function ADI_dsMultGain() {
 	// EC2B：×(1.25×挑战内最高 A8D 数量)^(1.25×挑战内最高 A8D 数量)，在此算进 gain 并献祭时锁定
 	if (ADI_ecDone(2)) v = v.times(ADI_ec2RewardExp())
 	if (ADI_cc(2)) v = v.times(ADI_dbMult())                // CC2C：DB 只加成 DS
-	// ER2.1（表1 直接→DS）：DS gain ×(A8D effPcs)^(2*DB购买数^1.25)（YG 2026-12-08：指数 1.5→1.25）
-	if (ADI_erHas(1, 21)) v = v.times(ADI_effPcs("a", 24).pow(new Decimal(2).times(ADI_pcs("a", ADI_DB_BUYABLE_ID).pow(1.25))))
+	// ER2.1（表1 直接→DS）：DS gain ×(A8D effPcs)^(2*DB有效数量^1.25)
+	if (ADI_erHas(1, 21)) v = v.times(ADI_effPcs("a", 24).pow(new Decimal(2).times(ADI_effPcs("a", ADI_DB_BUYABLE_ID).pow(1.25))))
 	// C8B：每次献祭都吃到 ×(1 + 献祭前 A8D 有效数量)^3（放进 gain，canSacrifice 也用同一口径）
 	if (ADI_chDone(8)) v = v.times(ADI_dimAmt(8).add(1).pow(3))
 
@@ -460,15 +460,15 @@ function ADI_dsMultGain() {
 	// 这样献祭后清掉 A1D–A7D prod 也不会让倍率塌陷（YG 2026-12-09：DS 倍率算上所有直接影响它的东西）。
 	if (ADI_erHas(2, 22)) {
 		const p = ADI_erA2to7Product()
-		if (p.gt(0)) v = v.times(p.pow(0.002))
+		if (p.gt(0)) v = v.times(p.pow(0.001))
 	}
 	if (ADI_erHas(2, 32)) {
 		const p = ADI_erCtn5Product()
-		if (p.gt(0)) v = v.times(p.pow(5))
+		if (p.gt(0)) v = v.times(p.pow(4))
 	}
-	if (ADI_erHas(2, 42)) v = v.times(ADI_powerMult().pow(6.5))
-	if (ADI_erHas(2, 52)) v = v.times(ADI_tdAmt(1).pow(new Decimal(0.18).times(new Decimal(10).add(ADI_tsShardEffPcs()).log10())))
-	if (ADI_erHas(2, 12)) v = v.pow(1.3)   // 表2 1.2（直接→DS）：整体幂放在所有倍率之后
+	if (ADI_erHas(2, 42)) v = v.times(ADI_powerMult().pow(2))
+	if (ADI_erHas(2, 52)) v = v.times(ADI_tdAmt(1).pow(new Decimal(0.9).times(new Decimal(10).add(ADI_tsShardEffPcs()).log10())))
+	if (ADI_erHas(2, 12)) v = v.pow(1.15)   // 表2 1.2（直接→DS）：整体幂放在所有倍率之后
 
 	return v
 }
@@ -525,7 +525,7 @@ function ADI_dbCost(pcsOverride) {
 	let dbBase = ADI_DB_Basecost
 	// ER3.1（DS→直接）：DB Basescale×0.8，在下方 scale 项实现（原 Basecost −0.45 已移除）
 	let dbStart = ADI_DB_Startcost
-	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(2).times(ADI_infPoints().add(10).log10().pow(0.8)))   // ER4.3（Inf→DB）：Startcost −4×(lg(100+无限次数))^4；Startcost 允许为负，max(0) 作用在最终价格
+	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(ADI_infPoints().add(10).log10().pow(0.75))   // ER2.4.3（Inf→DB）：Startcost −lg(10+IP)^0.75；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	const dbScale = (ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 31) ? 0.8 : 1)   // EC4C ×20；DltU2.3 ×0.9；ER3.1 ×0.8
 	v = v.add(dbScale.times(dbCostPcs.div(ADI_costScaleDiv())).pow(2))
@@ -540,7 +540,7 @@ function ADI_dbCost(pcsOverride) {
 // 最终 DB MultpP（每个 DB 的底数，含 CC2B/IPB1.1/ER2.2.3 加成）——供 dbMult 与 ER1.3.5 共用，保证同源
 function ADI_dbFinalMultpP() {
 	let base = ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipbEffect(1))   // CC2B：每个 DB 的基础倍率 +1（3→4）
-	if (ADI_erHas(2, 23)) base = base.times(ADI_tsUpgEffect().pow(0.4))            // ER2.2.3（AM→DB）：MultpP × Tickspeed 每级效果^0.4
+	if (ADI_erHas(2, 23)) base = base.times(ADI_geffect1().add(1))            // ER2.2.3（AM→DB）：MultpP × Tickspeed 每级效果^0.4
 	return base
 }
 function ADI_dbMult() {
@@ -551,7 +551,7 @@ function ADI_dbMult() {
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_dbFinalMultpP().pow(dbEffPcs))
-	if (ADI_erHas(2, 13)) v = v.pow(2)   // ER2.1.3（直接→DB）：DBMult^2
+	if (ADI_erHas(2, 13)) v = v.pow(1.5)   // ER2.1.3（直接→DB）：DBMult^2
 
 	return v
 }
@@ -834,7 +834,7 @@ function ADI_tbCost(pcsOverride) {
 	let tbBase = ADI_TB_Basecost
 	// ER4.1（TB→直接）：TB Basescale×0.8，在下方 scale 项实现（原 Basecost −1 已移除）
 	let tbStart = ADI_TB_Startcost
-	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(new Decimal(1.6).times(ADI_tsEffPcs().pow(0.75)))   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.8；Startcost 允许为负，max(0) 作用在最终价格
+	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.75))   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.8；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 41) ? 0.8 : 1)   // EC6C ×10；DltU2.3 ×0.9；ER4.1 ×0.8
 	v = v.add(tbScale.times(tbCostPcs.div(ADI_costScaleDiv())).pow(2))
