@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.35",
+	num: "2.2.36",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -7946,9 +7946,9 @@ function ADI_buyDB() {
 // DB 买满：每次购买都会重置维度（A8D 会被清），所以逐次买并每次重算价格。
 // YG 2026-12-08：去掉「不重置时限 1 次」的误伤——那是自动购买（core-auto.js）防掉帧用的，
 // 手动点买满应买到买不起为止。自动购买每轮限 1 次的逻辑仍在 core-auto.js resetAuto 里。
-function ADI_buyMaxDB() {
+function ADI_buyMaxDB(limit = ADI_BUYMAX_LIMIT) {
 	let n = 0
-	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyDB()) { ADI_buyDB(); n++ }
+	while (n < limit && ADI_canBuyDB()) { ADI_buyDB(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }
@@ -8076,9 +8076,9 @@ function ADI_buyG() {
 
 // G 买满：与 DB 同理（每次重置清 A8D），逐次重算价格。
 // YG 2026-12-08：去掉「不重置时限 1 次」误伤（自动购买限 1 仍在 core-auto.js）。
-function ADI_buyMaxG() {
+function ADI_buyMaxG(limit = ADI_BUYMAX_LIMIT) {
 	let n = 0
-	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyG()) { ADI_buyG(); n++ }
+	while (n < limit && ADI_canBuyG()) { ADI_buyG(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }
@@ -8207,9 +8207,9 @@ function ADI_buyTB() {
 
 // TB 买满：同 DB/G（每次重置清 A8D），逐次重算。
 // YG 2026-12-08：去掉「不重置时限 1 次」误伤（自动购买限 1 仍在 core-auto.js）。
-function ADI_buyMaxTB() {
+function ADI_buyMaxTB(limit = ADI_BUYMAX_LIMIT) {
 	let n = 0
-	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyTB()) { ADI_buyTB(); n++ }
+	while (n < limit && ADI_canBuyTB()) { ADI_buyTB(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }
@@ -8840,21 +8840,19 @@ function ADI_autoTick(diff) {
 	if (player.a.autoTimer < ADI_AUTO_INTERVAL) return
 	player.a.autoTimer -= ADI_AUTO_INTERVAL
 
-	// DB / TB / G：按 G > TB > DB 优先级，各自买到买不起为止。
+	// DB / TB / G：按 G > TB > DB 优先级，统一走 buyMax（与手动买满同一函数）。
 	// 购买会重置维度（G 还清 DB/TB，TB 清 DB），所以高优先级买成就轮不到低优先级。
 	const resetAuto = [
-		[11, ADI_canBuyG, ADI_buyG],
-		[12, ADI_canBuyTB, ADI_buyTB],
-		[10, ADI_canBuyDB, ADI_buyDB],
+		[11, ADI_buyMaxG, 19],
+		[12, ADI_buyMaxTB, 18],
+		[10, ADI_buyMaxDB, 17],
 	]
-	for (const [id, can, buy] of resetAuto) {
+	for (const [id, buyMax, noResetId] of resetAuto) {
 		if (!ADI_autoActive(id)) continue
 		// 「不重置」开启后购买不再扣 A8D，买得起判定不会因为购买而变 false：
 		// 原来每轮跑满 1000 次上限（DB/TB/G 共 3000 次）是高 AM 掉帧主因，改为每轮最多 1 次。
-		const noResetId = id === 11 ? 19 : (id === 12 ? 18 : 17)
 		const limit = ADI_autoActive(noResetId) ? 1 : ADI_AUTO_RESET_LIMIT
-		let guard = 0
-		while (guard++ < limit && can()) buy()
+		buyMax(limit)
 	}
 
 	// IC2B：自动 DS（可献祭时执行一次）；IC2 中已由上方特殊间隔献祭处理，跳过避免重复
@@ -12927,8 +12925,9 @@ for (const tableId of ["ert1", "ert2"]) {
 		layerShown() { return false },
 		startData() { return { unlocked: true } },
 		upgrades: ADI_erGrid(tableId),
+		// 用 er-table 组件渲染（v-for + 稳定 key）：按钮 DOM 不随每帧重建，只 diff 文本/class，玩家可正常点击
 		tabFormat: [
-			["display-text", function () { return ADI_erTableHtml(tableId) }],
+			["er-table", tableId],
 		],
 	})
 }
@@ -14723,6 +14722,62 @@ function loadVue() {
 		template: `
 			<span class="instant" v-html="data"></span>
 		`
+	})
+
+	// ER 研究表：用 v-for + 稳定 key 渲染，Vue 只 diff 变化的文本/class，按钮 DOM 不重建（否则玩家点不到）。
+	// data = tableId（ert1 / ert2）。效果文本/价格/可买状态都走 methods，随 player 响应式更新。
+	Vue.component('er-table', {
+		props: ['layer', 'data'],
+		computed: {
+			erDef() { return ADI_ER_TABLES[this.data] },
+		},
+		methods: {
+			erName(i, j) { return ADI_erNodeName(this.data, i, j) },
+			erDesc(id) { const u = layers[this.data] && layers[this.data].upgrades[id]; return u && u.description ? u.description : "" },
+			erHasNow(id) { return !!ADI_erData(this.data, id) },
+			erNow(id) { return ADI_erEffectNow(this.data, id) },
+			erHasCost(id) { return ADI_erNodeCost(this.data, id) !== null },
+			erPrice(id) { return "标价 " + format(ADI_erCost(ADI_erNodeBase(this.data, id))) + " + 递增 " + format(ADI_erExtraCost()) + " ET" },
+			erCls(id) {
+				const bought = hasUpgrade(this.data, id)
+				const c = ADI_erNodeCost(this.data, id)
+				const afford = !bought && c !== null && ADI_etAvailable().gte(c)
+				return "upg " + this.data + (bought ? " bought" : (afford ? " can" : " locked"))
+			},
+			erBuy(id) { ADI_erBuyResearch(this.data, id) },
+			erRowEc(r) { return ADI_erEcName(r, "row") },
+			erColEc(c) { return ADI_erEcName(c, "col") },
+			erEt() { return format(ADI_etAvailable()) },
+		},
+		template: `
+			<div>
+				<div style="text-align:center;font-size:18px;margin-bottom:8px">你当前拥有 <b style="color:#d59ac4;font-size:26px">{{ erEt() }}</b> 个 ET</div>
+				<table style="border-collapse:separate;border-spacing:4px;margin:0 auto;">
+					<tr>
+						<td style="border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;"></td>
+						<td v-for="c in erDef.cols" :key="'hc'+c" style="border:0;text-align:center;font-size:12px;font-weight:500;">{{ c }}</td>
+						<td style="border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;"></td>
+					</tr>
+					<tr v-for="(r, ri) in erDef.rows" :key="'r'+ri">
+						<td style="border:0;text-align:center;font-size:12px;font-weight:500;">{{ r }}</td>
+						<td v-for="(c, ci) in erDef.cols" :key="'c'+ri+'-'+ci" style="padding:0">
+							<button :id="'upgrade-'+data+'-'+((ri+1)*10+(ci+1))" :class="erCls((ri+1)*10+(ci+1))" style="width:180px;min-height:120px;border-radius:25%;border:2px solid;font-size:13px;line-height:1.35;padding:6px;overflow:visible;" v-on:click="erBuy((ri+1)*10+(ci+1))">
+								<span style="font-size:12px;color:var(--muted-foreground);display:block;margin-bottom:2px">{{ erName(ri+1, ci+1) }}</span>
+								<span v-html="erDesc((ri+1)*10+(ci+1))"></span>
+								<span v-if="erHasNow((ri+1)*10+(ci+1))"><br><span style="font-size:12px;color:var(--muted-foreground)">当前：{{ erNow((ri+1)*10+(ci+1)) }}</span></span>
+								<span v-if="erHasCost((ri+1)*10+(ci+1))"><br><span style="font-size:12px;color:var(--muted-foreground)">{{ erPrice((ri+1)*10+(ci+1)) }}</span></span>
+							</button>
+						</td>
+						<td style="border:0;text-align:center;font-size:12px;font-weight:500;">{{ erRowEc(r) }}</td>
+					</tr>
+					<tr>
+						<td style="border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;"></td>
+						<td v-for="c in erDef.cols" :key="'fc'+c" style="border:0;text-align:center;font-size:12px;font-weight:500;">{{ erColEc(c) }}</td>
+						<td style="border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;"></td>
+					</tr>
+				</table>
+			</div>
+		`,
 	})
 
 // data = a function returning the content (actually HTML)

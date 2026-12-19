@@ -121,21 +121,19 @@ function ADI_autoTick(diff) {
 	if (player.a.autoTimer < ADI_AUTO_INTERVAL) return
 	player.a.autoTimer -= ADI_AUTO_INTERVAL
 
-	// DB / TB / G：按 G > TB > DB 优先级，各自买到买不起为止。
+	// DB / TB / G：按 G > TB > DB 优先级，统一走 buyMax（与手动买满同一函数）。
 	// 购买会重置维度（G 还清 DB/TB，TB 清 DB），所以高优先级买成就轮不到低优先级。
 	const resetAuto = [
-		[11, ADI_canBuyG, ADI_buyG],
-		[12, ADI_canBuyTB, ADI_buyTB],
-		[10, ADI_canBuyDB, ADI_buyDB],
+		[11, ADI_buyMaxG, 19],
+		[12, ADI_buyMaxTB, 18],
+		[10, ADI_buyMaxDB, 17],
 	]
-	for (const [id, can, buy] of resetAuto) {
+	for (const [id, buyMax, noResetId] of resetAuto) {
 		if (!ADI_autoActive(id)) continue
 		// 「不重置」开启后购买不再扣 A8D，买得起判定不会因为购买而变 false：
 		// 原来每轮跑满 1000 次上限（DB/TB/G 共 3000 次）是高 AM 掉帧主因，改为每轮最多 1 次。
-		const noResetId = id === 11 ? 19 : (id === 12 ? 18 : 17)
 		const limit = ADI_autoActive(noResetId) ? 1 : ADI_AUTO_RESET_LIMIT
-		let guard = 0
-		while (guard++ < limit && can()) buy()
+		buyMax(limit)
 	}
 
 	// IC2B：自动 DS（可献祭时执行一次）；IC2 中已由上方特殊间隔献祭处理，跳过避免重复

@@ -654,9 +654,9 @@ function ADI_buyDB() {
 // DB 买满：每次购买都会重置维度（A8D 会被清），所以逐次买并每次重算价格。
 // YG 2026-12-08：去掉「不重置时限 1 次」的误伤——那是自动购买（core-auto.js）防掉帧用的，
 // 手动点买满应买到买不起为止。自动购买每轮限 1 次的逻辑仍在 core-auto.js resetAuto 里。
-function ADI_buyMaxDB() {
+function ADI_buyMaxDB(limit = ADI_BUYMAX_LIMIT) {
 	let n = 0
-	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyDB()) { ADI_buyDB(); n++ }
+	while (n < limit && ADI_canBuyDB()) { ADI_buyDB(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }
@@ -784,9 +784,9 @@ function ADI_buyG() {
 
 // G 买满：与 DB 同理（每次重置清 A8D），逐次重算价格。
 // YG 2026-12-08：去掉「不重置时限 1 次」误伤（自动购买限 1 仍在 core-auto.js）。
-function ADI_buyMaxG() {
+function ADI_buyMaxG(limit = ADI_BUYMAX_LIMIT) {
 	let n = 0
-	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyG()) { ADI_buyG(); n++ }
+	while (n < limit && ADI_canBuyG()) { ADI_buyG(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }
@@ -915,9 +915,9 @@ function ADI_buyTB() {
 
 // TB 买满：同 DB/G（每次重置清 A8D），逐次重算。
 // YG 2026-12-08：去掉「不重置时限 1 次」误伤（自动购买限 1 仍在 core-auto.js）。
-function ADI_buyMaxTB() {
+function ADI_buyMaxTB(limit = ADI_BUYMAX_LIMIT) {
 	let n = 0
-	while (n < ADI_BUYMAX_LIMIT && ADI_canBuyTB()) { ADI_buyTB(); n++ }
+	while (n < limit && ADI_canBuyTB()) { ADI_buyTB(); n++ }
 	if (n > 0) updateBuyableTemp("a")
 	return n > 0
 }

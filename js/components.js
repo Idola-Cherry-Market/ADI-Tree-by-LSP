@@ -9,6 +9,62 @@ function loadVue() {
 		`
 	})
 
+	// ER 研究表：用 v-for + 稳定 key 渲染，Vue 只 diff 变化的文本/class，按钮 DOM 不重建（否则玩家点不到）。
+	// data = tableId（ert1 / ert2）。效果文本/价格/可买状态都走 methods，随 player 响应式更新。
+	Vue.component('er-table', {
+		props: ['layer', 'data'],
+		computed: {
+			erDef() { return ADI_ER_TABLES[this.data] },
+		},
+		methods: {
+			erName(i, j) { return ADI_erNodeName(this.data, i, j) },
+			erDesc(id) { const u = layers[this.data] && layers[this.data].upgrades[id]; return u && u.description ? u.description : "" },
+			erHasNow(id) { return !!ADI_erData(this.data, id) },
+			erNow(id) { return ADI_erEffectNow(this.data, id) },
+			erHasCost(id) { return ADI_erNodeCost(this.data, id) !== null },
+			erPrice(id) { return "标价 " + format(ADI_erCost(ADI_erNodeBase(this.data, id))) + " + 递增 " + format(ADI_erExtraCost()) + " ET" },
+			erCls(id) {
+				const bought = hasUpgrade(this.data, id)
+				const c = ADI_erNodeCost(this.data, id)
+				const afford = !bought && c !== null && ADI_etAvailable().gte(c)
+				return "upg " + this.data + (bought ? " bought" : (afford ? " can" : " locked"))
+			},
+			erBuy(id) { ADI_erBuyResearch(this.data, id) },
+			erRowEc(r) { return ADI_erEcName(r, "row") },
+			erColEc(c) { return ADI_erEcName(c, "col") },
+			erEt() { return format(ADI_etAvailable()) },
+		},
+		template: `
+			<div>
+				<div style="text-align:center;font-size:18px;margin-bottom:8px">你当前拥有 <b style="color:#d59ac4;font-size:26px">{{ erEt() }}</b> 个 ET</div>
+				<table style="border-collapse:separate;border-spacing:4px;margin:0 auto;">
+					<tr>
+						<td style="border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;"></td>
+						<td v-for="c in erDef.cols" :key="'hc'+c" style="border:0;text-align:center;font-size:12px;font-weight:500;">{{ c }}</td>
+						<td style="border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;"></td>
+					</tr>
+					<tr v-for="(r, ri) in erDef.rows" :key="'r'+ri">
+						<td style="border:0;text-align:center;font-size:12px;font-weight:500;">{{ r }}</td>
+						<td v-for="(c, ci) in erDef.cols" :key="'c'+ri+'-'+ci" style="padding:0">
+							<button :id="'upgrade-'+data+'-'+((ri+1)*10+(ci+1))" :class="erCls((ri+1)*10+(ci+1))" style="width:180px;min-height:120px;border-radius:25%;border:2px solid;font-size:13px;line-height:1.35;padding:6px;overflow:visible;" v-on:click="erBuy((ri+1)*10+(ci+1))">
+								<span style="font-size:12px;color:var(--muted-foreground);display:block;margin-bottom:2px">{{ erName(ri+1, ci+1) }}</span>
+								<span v-html="erDesc((ri+1)*10+(ci+1))"></span>
+								<span v-if="erHasNow((ri+1)*10+(ci+1))"><br><span style="font-size:12px;color:var(--muted-foreground)">当前：{{ erNow((ri+1)*10+(ci+1)) }}</span></span>
+								<span v-if="erHasCost((ri+1)*10+(ci+1))"><br><span style="font-size:12px;color:var(--muted-foreground)">{{ erPrice((ri+1)*10+(ci+1)) }}</span></span>
+							</button>
+						</td>
+						<td style="border:0;text-align:center;font-size:12px;font-weight:500;">{{ erRowEc(r) }}</td>
+					</tr>
+					<tr>
+						<td style="border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;"></td>
+						<td v-for="c in erDef.cols" :key="'fc'+c" style="border:0;text-align:center;font-size:12px;font-weight:500;">{{ erColEc(c) }}</td>
+						<td style="border:0;text-align:center;color:var(--muted-foreground);font-size:12px;font-weight:400;"></td>
+					</tr>
+				</table>
+			</div>
+		`,
+	})
+
 // data = a function returning the content (actually HTML)
 	Vue.component('raw-html', {
 			props: ['layer', 'data'],

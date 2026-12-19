@@ -127,8 +127,9 @@ for (const tableId of ["ert1", "ert2"]) {
 		layerShown() { return false },
 		startData() { return { unlocked: true } },
 		upgrades: ADI_erGrid(tableId),
+		// 用 er-table 组件渲染（v-for + 稳定 key）：按钮 DOM 不随每帧重建，只 diff 文本/class，玩家可正常点击
 		tabFormat: [
-			["display-text", function () { return ADI_erTableHtml(tableId) }],
+			["er-table", tableId],
 		],
 	})
 }

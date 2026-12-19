@@ -412,9 +412,18 @@ if (gameLayers.length === 0) {
         puSrc.indexOf('format(ADI_pu32TdExtraPcs(3))') < 0) {
       bad.push("PU2.2 当前效果应显示 ID/TD 各三个 +n");
     }
+    const compSrc2 = read("js/components.js");
     if (erSrc.indexOf("function ADI_erEffectNow(tableId, id)") < 0 ||
-        erSrc.indexOf('当前：" + ADI_erEffectNow(tableId, id)') < 0) {
-      bad.push("ER 按钮应显示当前效果（ADI_erEffectNow + 当前：行）");
+        compSrc2.indexOf("Vue.component('er-table'") < 0 ||
+        compSrc2.indexOf("erNow(id) { return ADI_erEffectNow(this.data, id) }") < 0) {
+      bad.push("ER 按钮应显示当前效果：组件 er-table 调 ADI_erEffectNow（当前：行）");
+    }
+    // YG 2026-12-19：ER 表格须走组件 v-for（按钮 DOM 稳定可点击），不得回退到 display-text 的 v-html 每帧重建
+    if (row4Src.indexOf('["er-table", tableId]') < 0 ||
+        row4Src.indexOf('["display-text", function () { return ADI_erTableHtml(tableId) }]') >= 0 ||
+        compSrc2.indexOf('v-for="(r, ri) in erDef.rows"') < 0 ||
+        compSrc2.indexOf(":key=\"'c'+ri+'-'+ci\"") < 0) {
+      bad.push("ER 表格必须用 er-table 组件（v-for + 稳定 key），不得用 display-text 每帧重建导致按钮点不到");
     }
     if (row2Src.indexOf('"，当前指数 = " + format(ADI_powerExp())') < 0) {
       bad.push("无限力量主页文本后方应显示当前指数");
