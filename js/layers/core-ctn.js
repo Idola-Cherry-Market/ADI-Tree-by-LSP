@@ -18,6 +18,10 @@ function ADI_cResBonus(i) {
 	return (typeof ADI_ec === "function" && ADI_ec(3)) ? raw.pow(0.05) : raw
 }
 
+// ER1.6.3（Rep→Ctn）：CPgain 公式中 A8D 的加项 = 1×(lg复制品)^0.5（供公式与 ER 按钮显示同源）
+function ADI_er163Add() {
+	return new Decimal(1).times(ADI_repAmt().log10().pow(0.5))
+}
 // 本次连续重置可得 CP = (A8DeffPcs^e)^(A8DeffPcs^e)，e = 0.5 + CU5.1(0.1)；CU5.1 系数 ×1.1
 // 未满足门槛（A8DeffPcs ≤ 1）返回 0，引擎按钮据此灰显。
 function ADI_ctnGain() {
@@ -26,7 +30,7 @@ function ADI_ctnGain() {
 
 	// —— 第一步：加减 ——
 	let a8 = rawA8
-	if (typeof ADI_erHas === "function" && ADI_erHas(1, 63)) a8 = a8.add(new Decimal(0.5).times(ADI_repAmt().log10().pow(0.5)))   // ER6.3：公式中的 A8D +0.5×(lg复制品)^0.5
+	if (typeof ADI_erHas === "function" && ADI_erHas(1, 63)) a8 = a8.add(ADI_er163Add())   // ER6.3：公式中的 A8D +1×(lg复制品)^0.5
 	let root = a8.pow(ADI_cu51A8Exp()).times(ADI_cu51CoefMult())
 	const ec3On = (typeof ADI_ec === "function" && ADI_ec(3))
 	const cpExp = ec3On ? root.times(0.6) : root   // EC3C：CP = root^(root×0.6)
@@ -150,13 +154,17 @@ function ADI_cdEffPcs(i) {
 	return ADI_effPcs("ctn", ADI_cdBuyableId(i))
 }
 
+// ER1.5.3（G→Ctn）：CD 倍率 × TsUpgEffect^(0.21×G_effPcs)（供公式与 ER 按钮显示同源）
+function ADI_er153Mult() {
+	return ADI_tsUpgEffect().pow(new Decimal(0.21).times(ADI_gPcs()))
+}
 // CD 效果 = (MultpP + CPB1.1加值)^effPcs × CPB4.1倍率 × EU1.1倍率 × IU1.4倍率 × IU2.4倍率
 function ADI_cdMult(i) {
 	// —— 第二步：乘除 ——
 	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd()).times(ADI_erHas(1, 13) ? 5 : 1)   // CPB1.1：MultpP + 0.25×effPcs；ER1.3：底数 MultpP ×14（在 ^effPcs 之前）
 	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11)).times(ADI_iu14Effect())   // CPB4.1 + EU1.1 + IU1.4
 	if (ADI_erHas(1, 23)) m = ADI_ec2FlipMul(m, ADI_ec2FlipPow(ADI_dsMult().add("1e100").log10(), new Decimal(8)))   // ER2.3（DS→Ctn）；EC2C 乘→除、^x→^(1/x)
-	if (ADI_erHas(1, 53)) m = m.times(ADI_tsUpgEffect().pow(new Decimal(0.21).times(ADI_gPcs())))   // ER5.3（G→Ctn）：G 有效数量个 Tickspeed
+	if (ADI_erHas(1, 53)) m = m.times(ADI_er153Mult())   // ER5.3（G→Ctn）：G 有效数量个 Tickspeed
 	m = m.times(ADI_ec3Reward())   // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
 	m = m.times(ADI_iu24Effect())  // IU2.4：CD 倍率 ×(log10(IP))^3
 	m = m.times(ADI_ec11MultReward("ctn", ADI_cdBuyableId(i)))   // EC11B：在整体指数之前生效

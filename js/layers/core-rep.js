@@ -85,12 +85,19 @@ function ADI_repInterval() {
 		.div(ADI_repSpeed())
 }
 
+// ER1.6.1（Rep→直接）平方前的复制能力 = 基础复制能力 ×7.5（未 ^2 的值）。
+// 供 ER 按钮显示「只显示 ^2 带来的倍率」= 平方前的底数（x² 相对 x 的倍率就是 x 本身）。
+function ADI_er161BeforeSquare() {
+	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
+	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×49^(Inf PWR 的指数)
+	return v.times(7.5)
+}
 // 复制能力 = 1 + 0.04×effPcs
 function ADI_repPower() {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
 	if (ADI_erHas(2, 46)) v = v.times(new Decimal(49).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制能力 ×49^(Inf PWR 的指数)
-	if (ADI_erHas(1, 61)) v = v.times(7.5).pow(2)   // ER6.1（Rep→直接）：复制能力 ×7.5 后 ^2
+	if (ADI_erHas(1, 61)) v = ADI_er161BeforeSquare().pow(2)   // ER6.1（Rep→直接）：复制能力 ×7.5 后 ^2
 	if (ADI_ec(10)) v = v.pow(0.5)   // EC10C：复制能力 ^0.5
 	return v
 }

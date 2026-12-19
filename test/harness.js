@@ -429,14 +429,38 @@ if (gameLayers.length === 0) {
         erSrc.indexOf('.log10().pow(0.75)),') < 0) {
       bad.push("ER2.5.4 描述与当前效果应为 +lg(1e10+EP)^0.75");
     }
-    // YG 2026-12-19：ER1.3.5 显示必须与 TD 实际公式同源（MultpP^√DBeffPcs），不得用 dbDimMult
-    const etSrc = read("js/layers/core-eternity.js");
+    // YG 2026-12-19：ER1.3.5 显示必须与实际 TD 公式同源（最终 DB MultpP^(DB_effPcs^0.25)），不得用 dbDimMult
+    const etSrc = read("js/layers/core-eternity.js"), aSrc = read("js/layers/core-a.js"), ctnSrc2 = read("js/layers/core-ctn.js"), repSrc = read("js/layers/core-rep.js"), coreSrc = read("js/layers/core.js");
     if (erSrc.indexOf('35: () => "×" + format(ADI_er135Mult())') < 0 ||
         erSrc.indexOf('35: () => "×" + format(ADI_dbDimMult().pow(effA(ADI_DB_BUYABLE_ID).pow(0.5)))') >= 0 ||
         etSrc.indexOf('function ADI_er135Mult()') < 0 ||
-        etSrc.indexOf('v = v.times(ADI_er135Mult())') < 0) {
-      bad.push("ER1.3.5 按钮显示须与实际 TD 公式同源（ADI_er135Mult=MultpP^√DBeffPcs），不得用 dbDimMult");
+        etSrc.indexOf('return ADI_dbFinalMultpP().pow(ADI_effPcs("a", ADI_DB_BUYABLE_ID).pow(0.25))') < 0 ||
+        aSrc.indexOf('function ADI_dbFinalMultpP()') < 0 ||
+        aSrc.indexOf('v = v.times(ADI_dbFinalMultpP().pow(dbEffPcs))') < 0) {
+      bad.push("ER1.3.5 按钮显示须与实际 TD 公式同源（最终 DB MultpP^(DB_effPcs^0.25)），不得用 dbDimMult");
     }
+    // YG 2026-12-19：7 项 ER 数值/显示改动须同步（公式与显示同源）
+    if (coreSrc.indexOf('new Decimal(1.2).times(ADI_effPcs("a", 32).pow(0.5))') < 0 ||
+        erSrc.indexOf('33: () => "+" + format(D(1.2).times(effA(ADI_DB_BUYABLE_ID).pow(0.5)))') < 0)
+      bad.push("ER1.3.3 系数应为 1.2（公式与显示同源）");
+    if (erSrc.indexOf('53: () => "×" + format(ADI_er153Mult())') < 0 ||
+        ctnSrc2.indexOf('function ADI_er153Mult()') < 0 ||
+        ctnSrc2.indexOf('m = m.times(ADI_er153Mult())') < 0)
+      bad.push("ER1.5.3 应显示计算后的倍率 TsUpgEffect^(0.21×G)（ADI_er153Mult 同源）");
+    if (erSrc.indexOf('61: () => "×" + format(ADI_er161BeforeSquare())') < 0 ||
+        repSrc.indexOf('function ADI_er161BeforeSquare()') < 0 ||
+        repSrc.indexOf('v = ADI_er161BeforeSquare().pow(2)') < 0)
+      bad.push("ER1.6.1 应只显示 ^2 带来的倍率（平方前底数 ADI_er161BeforeSquare 同源）");
+    if (ctnSrc2.indexOf('function ADI_er163Add()') < 0 ||
+        ctnSrc2.indexOf('new Decimal(1).times(ADI_repAmt().log10().pow(0.5))') < 0 ||
+        erSrc.indexOf('63: () => "+" + format(ADI_er163Add())') < 0)
+      bad.push("ER1.6.3 系数应为 1（公式与显示同源 ADI_er163Add）");
+    if (erSrc.indexOf('13: () => "×" + format(ADI_dbDimMult().pow(2))') < 0 ||
+        aSrc.indexOf('v = v.pow(2)   // ER2.1.3') < 0)
+      bad.push("ER2.1.3 应为 DBMult^2（公式与显示同源）");
+    if (erSrc.indexOf('23: () => "×" + format(ADI_tsUpgEffect().pow(0.4))') < 0 ||
+        aSrc.indexOf('base.times(ADI_tsUpgEffect().pow(0.4))') < 0)
+      bad.push("ER2.2.3 应为 TsUpgEffect^0.4（公式与显示同源）");
     // YG 2026-12-19：ER 表格须走组件 v-for（按钮 DOM 稳定可点击），不得回退到 display-text 的 v-html 每帧重建
     if (row4Src.indexOf('["er-table", tableId]') < 0 ||
         row4Src.indexOf('["display-text", function () { return ADI_erTableHtml(tableId) }]') >= 0 ||

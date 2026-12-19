@@ -68,10 +68,10 @@ function ADI_tdAddProdAmt(i, x) {
 	const key = "tdProd" + i
 	player.e[key] = ADI_tdProdAmt(i).add(x)
 }
-// ER1.3.5（DB→TD）倍率：DB 基础倍率 MultpP(=3)^(DB 有效购买数^0.5)。
+// ER1.3.5（DB→TD）倍率：最终 DB MultpP（含 CC2B/IPB1.1/ER2.2.3 加成）^(DB 有效购买数^0.25)。
 // 显示为实际公式同源（曾误用 dbDimMult^√DBeffPcs 导致按钮显示天文倍率但 TD 没吃到）。
 function ADI_er135Mult() {
-	return ADI_DB_MultpP.pow(ADI_effPcs("a", ADI_DB_BUYABLE_ID).pow(0.5))
+	return ADI_dbFinalMultpP().pow(ADI_effPcs("a", ADI_DB_BUYABLE_ID).pow(0.25))
 }
 function ADI_tdAmt(i) {
 	let v = ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i))

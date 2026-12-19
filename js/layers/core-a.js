@@ -537,6 +537,12 @@ function ADI_dbCost(pcsOverride) {
 }
 
 // DBMult = MultpP^effpcs（乘在所有维度倍率上）
+// 最终 DB MultpP（每个 DB 的底数，含 CC2B/IPB1.1/ER2.2.3 加成）——供 dbMult 与 ER1.3.5 共用，保证同源
+function ADI_dbFinalMultpP() {
+	let base = ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipbEffect(1))   // CC2B：每个 DB 的基础倍率 +1（3→4）
+	if (ADI_erHas(2, 23)) base = base.times(ADI_tsUpgEffect().pow(0.4))            // ER2.2.3（AM→DB）：MultpP × Tickspeed 每级效果^0.4
+	return base
+}
 function ADI_dbMult() {
 	const dbEffPcs = ADI_effPcs("a", ADI_DB_BUYABLE_ID)
 
@@ -544,10 +550,8 @@ function ADI_dbMult() {
 	let v = new Decimal(1)
 
 	// —— 第二步：乘除 ——
-	let base = ADI_DB_MultpP.add(ADI_ccDone(2) ? 1 : 0).times(ADI_ipbEffect(1))   // CC2B：每个 DB 的基础倍率 +1（3→4）
-	if (ADI_erHas(2, 23)) base = base.times(ADI_tsUpgEffect().pow(1.2))                    // ER2.3（AM→DB）：MultpP × Tickspeed 每级效果
-	v = v.times(base.pow(dbEffPcs))
-	if (ADI_erHas(2, 13)) v = v.pow(2.5)   // ER2.3（直接→DB）：DBMult^2.5
+	v = v.times(ADI_dbFinalMultpP().pow(dbEffPcs))
+	if (ADI_erHas(2, 13)) v = v.pow(2)   // ER2.1.3（直接→DB）：DBMult^2
 
 	return v
 }

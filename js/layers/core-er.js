@@ -129,7 +129,7 @@ const ADI_ER_NODES = {
 		31: { base: 4,  desc: "DB Basescale*0.8" },
 		41: { base: 5,  desc: "TB Basescale*0.8" },
 		51: { base: 10, desc: "G 第二效果底数 +0.01" },
-		61: { base: 15, desc: "复制能力*7.5，最终值 ^2" },
+		61: { base: 15, desc: "复制能力*7.5，最终值 ^2（当前显示 ^2 带来的倍率=平方前底数）" },
 		// 第2行（DS 行）
 		22: { base: 6,  desc: "A1D–A7D 倍率 ×DSMult^0.06" },
 		23: { base: 8,  desc: "连续维度 Mult ×(lg(1e100+DSMult))^8" },
@@ -137,9 +137,9 @@ const ADI_ER_NODES = {
 		25: { base: 20, desc: "TD 每级倍率*(2*log10(log10(1e100+DSMult)))" },
 		// 第3行（DB 行）
 		32: { base: 7,  desc: "DBMult 以^2的效果对 Tickspeed 生效" },
-		33: { base: 12, desc: "CD和CPB effpcs +0.12*DB effpcs^0.5" },
+		33: { base: 12, desc: "CD和CPB effpcs +1.2*DB effpcs^0.5" },
 		34: { base: 18, desc: "IPgain ×18^DB" },
-		35: { base: 24, desc: "DB有效数量^0.5对应的倍率对TD生效" },
+		35: { base: 24, desc: "最终DB MultpP^(DB有效数量^0.25)对TD生效" },
 		// 第4行（TB 行）
 		42: { base: 10, desc: "所有 AD effPcs +1×TB有效数量" },
 		43: { base: 15, desc: "CPgain ×15^TB" },
@@ -147,12 +147,12 @@ const ADI_ER_NODES = {
 		45: { base: 38, desc: "Time Shards 系数 + TB^0.33" },
 		// 第5行（G 行）
 		52: { base: 16, desc: "Tickspeed upg +32*星系有效数量" },
-		53: { base: 21, desc: "0.21*G 有效数量个 Tickspeed升级效果对 CD 生效" },
+		53: { base: 21, desc: "CD倍率 ×TsUpgEffect^(0.21*G有效数量)" },
 		54: { base: 30, desc: "复制品升级 effPcs +0.3×星系有效数量" },
 		55: { base: 40, desc: "EPgain ×1.4^星系有效数量" },
 		// 第6行（Rep 行）
 		62: { base: 18, desc: "ADcost ÷ Rep^18" },
-		63: { base: 25, desc: "CPgain公式中的A8D+0.5×(lg复制品)^0.5" },
+		63: { base: 25, desc: "CPgain公式中的A8D+1×(lg复制品)^0.5" },
 		64: { base: 60, desc: "复制品提供的ID倍率 * 复制品 ^0.012" },
 		65: { base: 78, desc: "EPgain ×(lg(Rep))^7.8" },
 	},
@@ -160,7 +160,7 @@ const ADI_ER_NODES = {
 		// 第1行（直接行）
 		11: { base: 2,  desc: "无限次数获取*星系数量" },
 		12: { base: 3,  desc: "DSMult ^1.3" },
-		13: { base: 5,  desc: "DBMult ^2.5" },
+		13: { base: 5,  desc: "DBMult ^2" },
 		14: { base: 10, desc: "TB 第一效果系数 +3" },
 		15: { base: 12, desc: "G Basescale*0.8" },
 		16: { base: 14, desc: "复制速度 ×2880" },
@@ -175,7 +175,7 @@ const ADI_ER_NODES = {
 		42: { base: 13, desc: "Inf PWR的倍率^6.5对DS生效" },
 		52: { base: 18, desc: "DSMult × T1Damt^(0.18*log(10+Time Shards转换的Tickspeed upg))" },
 		// 第3列（DB）第2~5行
-		23: { base: 8,  desc: "DB 每级倍率 × (Tickspeed升级效果)^1.2" },
+		23: { base: 8,  desc: "DB 每级倍率 × (Tickspeed升级效果)^0.4" },
 		33: { base: 11, desc: "DB 有效购买数+0.25*log(100+CP)" },
 		43: { base: 16, desc: "DB Startcost −2*lg(10+IP)^0.8" },
 		53: { base: 25, desc: "DB 有效购买数 +lg(1e16+EP)^0.75" },
@@ -275,7 +275,7 @@ function ADI_erEffectNow(tableId, id) {
 		25: () => "×" + format(D(2).times(D("1e100").add(ADI_dsMult()).log10().log10())),
 		31: "×0.8",
 		32: () => "×" + format(ADI_dbDimMult().pow(2)),
-		33: () => "+" + format(D(0.12).times(effA(ADI_DB_BUYABLE_ID).pow(0.5))),
+		33: () => "+" + format(D(1.2).times(effA(ADI_DB_BUYABLE_ID).pow(0.5))),
 		34: () => "×" + format(D(18).pow(pcsA(ADI_DB_BUYABLE_ID))),
 		35: () => "×" + format(ADI_er135Mult()),   // ER1.3.5：与实际 TD 公式同源（MultpP^√DBeffPcs），不是 dbDimMult
 		41: "×0.8",
@@ -285,25 +285,25 @@ function ADI_erEffectNow(tableId, id) {
 		45: () => "+" + format(ADI_tbEffPcs().pow(0.33)),
 		51: "+0.01",
 		52: () => "+" + format(D(32).times(ADI_gPcs())),
-		53: () => "×TsUpg^" + format(D(0.21).times(ADI_gPcs())),
+		53: () => "×" + format(ADI_er153Mult()),   // ER1.5.3：显示计算后的倍率 TsUpgEffect^(0.21×G)，与实际 CD 公式同源
 		54: () => "+" + format(D(0.3).times(ADI_gPcs())),
 		55: () => "×" + format(D(1.4).pow(ADI_gPcs())),
-		61: () => "×" + format(D(7.5).pow(2)),
+		61: () => "×" + format(ADI_er161BeforeSquare()),   // ER1.6.1：只显示 ^2 带来的倍率=平方前的底数（含 ×7.5，未 ^2），与实际公式同源
 		62: () => "÷" + format(ADI_repAmt().pow(18)),
-		63: () => "+" + format(D(0.5).times(ADI_repAmt().log10().pow(0.5))),
+		63: () => "+" + format(ADI_er163Add()),
 		64: () => "×" + format(ADI_repAmt().pow(0.012)),
 		65: () => "×" + format(ADI_repAmt().log10().pow(7.8)),
 	}
 	const t2 = {
 		11: () => "×" + format(ADI_gPcs()),
 		12: () => "×" + format(ADI_dsMult().pow(1.3)),
-		13: () => "×" + format(ADI_dbDimMult().pow(2.5)),
+		13: () => "×" + format(ADI_dbDimMult().pow(2)),
 		14: "+3",
 		15: "×0.8",
 		16: "×2880",
 		21: "×1.16",
 		22: () => "×" + format(ADI_erA2to7Product().pow(0.002)),
-		23: () => "×" + format(ADI_tsUpgEffect().pow(1.2)),
+		23: () => "×" + format(ADI_tsUpgEffect().pow(0.4)),
 		24: () => "−" + format(D(1.6).times(ADI_tsEffPcs().pow(0.75))),
 		25: () => "+" + format(D(0.02).times(D("1e10").add(player.points || 0).log10().log10())),
 		26: () => "×" + format(ADI_tsEffPcs().pow(2.75)),
