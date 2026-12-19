@@ -288,13 +288,19 @@ function ADI_eResetLayers() {
 // 永恒里程碑 6/7：25/50 次把 ctnTimes/infTimes 保留级别提到 E，E 重置保留 times。
 function ADI_eResetKeep(id) {
 	const keep = []
+	// 永恒里程碑：AM/Ctn/I 三层里程碑数组的保留级别提到 E 后，E 重置不再清对应 milestones
+	if (id === "a") {
+		if (!ADI_isResetBy("aMilestones", ADI_E_RESET_LEVEL)) keep.push("milestones")
+	}
 	if (id === "ctn") {
 		if (!ADI_isResetBy("cu", ADI_E_RESET_LEVEL)) keep.push("upgrades")
 		if (!ADI_isResetBy("ctnTimes", ADI_E_RESET_LEVEL)) keep.push("times")
+		if (!ADI_isResetBy("ctnMilestones", ADI_E_RESET_LEVEL)) keep.push("milestones")
 	}
 	if (id === "inf") {
 		if (!ADI_isResetBy("iu", ADI_E_RESET_LEVEL)) keep.push("upgrades")
 		if (!ADI_isResetBy("infTimes", ADI_E_RESET_LEVEL)) keep.push("times")
+		if (!ADI_isResetBy("infMilestones", ADI_E_RESET_LEVEL)) keep.push("milestones")
 	}
 	return keep
 }

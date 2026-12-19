@@ -30,6 +30,8 @@ addLayer("e", {
 	layerShown() { return ADI_eternityRowShown() },
 	update(diff) { ADI_tdProduce(diff) },
 
+	// 永恒里程碑按永恒次数从小到大排列（YG 2026-12-19）；id 与存档映射保持不变，
+	// 显示顺序由 tabFormat 里的 milestones data 数组显式指定。
 	milestones: {
 		11: {
 			requirementDescription: "永恒次数达到 1",
@@ -51,15 +53,30 @@ addLayer("e", {
 			effectDescription: "连续升级的保留级别提升到 E；自动购买 CD 和 CPB",
 			done() { return ADI_eternityTimes().gte(7) },
 		},
+		19: {
+			requirementDescription: "永恒次数达到 10",
+			effectDescription: "反物质（AM）里程碑的保留级别提升到 E",
+			done() { return ADI_eternityTimes().gte(10) },
+		},
 		15: {
 			requirementDescription: "永恒次数达到 15",
 			effectDescription: "无限升级的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(15) },
 		},
+		20: {
+			requirementDescription: "永恒次数达到 20",
+			effectDescription: "连续（Ctn）里程碑的保留级别提升到 E",
+			done() { return ADI_eternityTimes().gte(20) },
+		},
 		16: {
 			requirementDescription: "永恒次数达到 25",
 			effectDescription: "连续次数的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(25) },
+		},
+		21: {
+			requirementDescription: "永恒次数达到 40",
+			effectDescription: "无限（I）里程碑的保留级别提升到 E",
+			done() { return ADI_eternityTimes().gte(40) },
 		},
 		17: {
 			requirementDescription: "永恒次数达到 50",
@@ -99,7 +116,8 @@ addLayer("e", {
 				}],
 				"blank",
 				"prestige-button",
-				"milestones",
+				// 按永恒次数从小到大显示：1,2,4,7,10,15,20,25,40,50,100（id 见各行）
+				["milestones", [11, 12, 13, 14, 19, 15, 20, 16, 21, 17, 18]],
 				"blank",
 				["row", [1, 2, 3, 4].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
 				["row", [5, 6, 7, 8].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],

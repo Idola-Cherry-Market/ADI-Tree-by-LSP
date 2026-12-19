@@ -93,6 +93,8 @@ function ADI_resetCtnContent(resetLevel) {
 		if (!ADI_isResetBy("ctnTimes", resetLevel)) keep.push("times")
 		// 永恒里程碑4：CU 保留级别提到 E(7) 后，DB/TB/G/I 及以下重置都不清连续升级
 		if (!ADI_isResetBy("cu", resetLevel)) keep.push("upgrades")
+		// 永恒里程碑20：Ctn 里程碑保留级别提到 E(7) 后，DB/TB/G/I 重置都不清 Ctn 里程碑
+		if (!ADI_isResetBy("ctnMilestones", resetLevel)) keep.push("milestones")
 		layerDataReset("ctn", keep)
 		updateBuyableTemp("ctn")
 	}

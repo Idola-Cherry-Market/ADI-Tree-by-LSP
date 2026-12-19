@@ -171,6 +171,8 @@ const ADI_RESET_LEVELS = {
 	rep: "g", repBuyables: "i",
 	// 连续升级 CU / 无限升级 IU：基础保留级别 = 所属层，永恒里程碑 4/5 提到 E(7)
 	cu: "ctn", iu: "i",
+	// a/ctn/inf 三层的里程碑数组：基础保留级别 = 各自层（AD~G / Ctn / I），永恒里程碑 10/20/40 提到 E(7)
+	aMilestones: "g", ctnMilestones: "ctn", infMilestones: "i",
 	// 侧栏四层：链外（99），任何层级重置都碰不到；NG 点只有 NG 自己改
 	ng: "off", pu: "off", auto: "off", stat: "off",
 	// 三类挑战：保留级别 = I
@@ -200,10 +202,14 @@ const ADI_KEEP_BOOSTS = [
 	{ who: "cc", to: "e", when: () => ADI_eternityTimes().gte(1) },
 	{ who: "ch", to: "e", when: () => ADI_eternityTimes().gte(2) },
 	{ who: "ic", to: "e", when: () => ADI_eternityTimes().gte(4) },
+	// 永恒里程碑按次数从小到大排列（YG 2026-12-19）
 	{ who: "cu", to: "e", when: () => ADI_eternityTimes().gte(7) },
+	// 永恒里程碑：10 次→AM(a)里程碑保留级别 E；20 次→Ctn里程碑保留级别 E；40 次→I(inf)里程碑保留级别 E
+	{ who: "aMilestones", to: "e", when: () => ADI_eternityTimes().gte(10) },
 	{ who: "iu", to: "e", when: () => ADI_eternityTimes().gte(15) },
-	// 永恒里程碑6/7（YG 2026-12-11）：25 次→连续次数保留级别 E；50 次→无限次数保留级别 E
+	{ who: "ctnMilestones", to: "e", when: () => ADI_eternityTimes().gte(20) },
 	{ who: "ctnTimes", to: "e", when: () => ADI_eternityTimes().gte(25) },
+	{ who: "infMilestones", to: "e", when: () => ADI_eternityTimes().gte(40) },
 	{ who: "infTimes", to: "e", when: () => ADI_eternityTimes().gte(50) },
 ]
 

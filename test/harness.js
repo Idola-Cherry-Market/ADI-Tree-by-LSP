@@ -328,7 +328,7 @@ if (gameLayers.length === 0) {
     ["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.5", "→ ×DltU1.1 → ^Nerf2.3", "→ Dlt（膨胀最后）"]],
     ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²", "× DltU2.2] → Dlt（膨胀最后）"]],
     ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost", "× IU2.4", "0.25 + IU3.4", "CU5.1系数"]],
-    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.9", "计数频率升级数"]],
+    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.9", "计数频率升级数", "10 次：反物质（AM）里程碑保留级别提升到 E", "20 次：连续（Ctn）里程碑保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
     ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(lg(EPgain))", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
@@ -567,6 +567,29 @@ if (gameLayers.length === 0) {
     }
     if (uiSrc.indexOf("单轮每种上限 1e10 次") < 0) {
       bad.push("QoL 说明页自动购买上限文案应为 1e10 次");
+    }
+  }
+  // YG 2026-12-19：永恒里程碑 10/20/40 的 AM/Ctn/I 里程碑保留级别 + 按次数排序显示
+  {
+    const ngSrc = read("js/layers/core-ng.js"), etSrc = read("js/layers/core-eternity.js"), row4Src = read("js/layers/row4.js");
+    for (const anchor of [
+      'aMilestones: "g", ctnMilestones: "ctn", infMilestones: "i"',
+      '{ who: "aMilestones", to: "e", when: () => ADI_eternityTimes().gte(10) }',
+      '{ who: "ctnMilestones", to: "e", when: () => ADI_eternityTimes().gte(20) }',
+      '{ who: "infMilestones", to: "e", when: () => ADI_eternityTimes().gte(40) }',
+    ]) {
+      if (ngSrc.indexOf(anchor) < 0) bad.push("core-ng.js 缺永恒里程碑保留级别锚点：" + anchor);
+    }
+    if (etSrc.indexOf('if (!ADI_isResetBy("aMilestones", ADI_E_RESET_LEVEL)) keep.push("milestones")') < 0 ||
+        etSrc.indexOf('if (!ADI_isResetBy("ctnMilestones", ADI_E_RESET_LEVEL)) keep.push("milestones")') < 0 ||
+        etSrc.indexOf('if (!ADI_isResetBy("infMilestones", ADI_E_RESET_LEVEL)) keep.push("milestones")') < 0) {
+      bad.push("E 重置未按 aMilestones/ctnMilestones/infMilestones 判定保留 milestones");
+    }
+    if (row4Src.indexOf('["milestones", [11, 12, 13, 14, 19, 15, 20, 16, 21, 17, 18]]') < 0) {
+      bad.push("E 主页里程碑显示顺序未按永恒次数从小到大排列");
+    }
+    for (const anchor of ['requirementDescription: "永恒次数达到 10"', 'requirementDescription: "永恒次数达到 20"', 'requirementDescription: "永恒次数达到 40"']) {
+      if (row4Src.indexOf(anchor) < 0) bad.push("E 层缺里程碑节点：" + anchor);
     }
   }
   // 挑战卡：概括文案（不含具体公式）+ 当前奖励效果（rewardDisplay）；公式只在说明页

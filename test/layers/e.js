@@ -70,6 +70,38 @@
       fails.push("永恒里程碑5：IU 保留级别应提到 E(7) 且 E 重置保留无限升级");
     p.e.times = emSnapTimes;
   }
+  // 永恒里程碑 10/20/40（YG 2026-12-19）：AM/Ctn/I 三层里程碑数组保留级别提到 E(7)
+  {
+    var emSnap = { times: p.e.times, ms: p.e.milestones.slice() };
+    p.e.milestones = [];
+    p.e.times = new Decimal(0);
+    // 基础保留级别：aMilestones=G(5)、ctnMilestones=Ctn(2)、infMilestones=I(6)
+    if (sandbox.ADI_keepLevel("aMilestones") !== 5 || sandbox.ADI_keepLevel("ctnMilestones") !== 2 ||
+        sandbox.ADI_keepLevel("infMilestones") !== 6)
+      fails.push("永恒 0 次时 AM/Ctn/I 里程碑保留级别应为 G(5)/Ctn(2)/I(6)");
+    if (sandbox.layers.e.milestones[19].done() || sandbox.layers.e.milestones[20].done() ||
+        sandbox.layers.e.milestones[21].done())
+      fails.push("永恒 0 次时 10/20/40 次里程碑不该达成");
+    // 10 次：AM 里程碑保留级别 → E，I 级(6)重置不再清 a.milestones
+    p.e.times = new Decimal(10);
+    if (!sandbox.layers.e.milestones[19].done() || sandbox.layers.e.milestones[20].done())
+      fails.push("永恒 10 次应达成里程碑19（AM 里程碑保留→E），不该达成 20");
+    if (sandbox.ADI_keepLevel("aMilestones") !== 7) fails.push("永恒 10 次后 AM 里程碑保留级别应为 E(7)");
+    if (sandbox.ADI_isResetBy("aMilestones", 6)) fails.push("AM 里程碑保留提到 E 后 I 级重置不该清");
+    if (sandbox.ADI_eResetKeep("a").indexOf("milestones") < 0) fails.push("AM 里程碑保留提到 E 后 E 重置应保留 a.milestones");
+    // 20 次：Ctn 里程碑保留级别 → E
+    p.e.times = new Decimal(20);
+    if (!sandbox.layers.e.milestones[20].done() || sandbox.layers.e.milestones[21].done())
+      fails.push("永恒 20 次应达成里程碑20（Ctn 里程碑保留→E），不该达成 21");
+    if (sandbox.ADI_keepLevel("ctnMilestones") !== 7) fails.push("永恒 20 次后 Ctn 里程碑保留级别应为 E(7)");
+    if (sandbox.ADI_eResetKeep("ctn").indexOf("milestones") < 0) fails.push("Ctn 里程碑保留提到 E 后 E 重置应保留 ctn.milestones");
+    // 40 次：I 里程碑保留级别 → E
+    p.e.times = new Decimal(40);
+    if (!sandbox.layers.e.milestones[21].done()) fails.push("永恒 40 次应达成里程碑21（I 里程碑保留→E）");
+    if (sandbox.ADI_keepLevel("infMilestones") !== 7) fails.push("永恒 40 次后 I 里程碑保留级别应为 E(7)");
+    if (sandbox.ADI_eResetKeep("inf").indexOf("milestones") < 0) fails.push("I 里程碑保留提到 E 后 E 重置应保留 inf.milestones");
+    p.e.times = emSnap.times; p.e.milestones = emSnap.ms;
+  }
   // 永恒里程碑18（YG 2026-12-18）：100 次解锁被动 CP（同 C13B 系数）/ 连续次数（同 IU3.3 的 10%）
   {
     var em18Snap = { times: p.e.times, ms: p.e.milestones.slice(), ct: p.ctn.times };

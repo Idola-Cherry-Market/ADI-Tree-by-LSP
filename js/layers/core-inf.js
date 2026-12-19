@@ -40,7 +40,11 @@ function ADI_iResetContent(keepMilestones) {
 	player.adiAmFree = false
 
 	ADI_resetInfTimer()   // 先记录本次时长/峰值，再清 a 层
-	layerDataReset("a", keepMilestones ? ["milestones"] : [])   // 维度次数 / 生产累积 / dsMult / dsCount / Tkspd / DB / 星系 全部回 startData
+	// 维度次数 / 生产累积 / dsMult / dsCount / Tkspd / DB / 星系 全部回 startData。
+	// a 层里程碑：挑战进出(keepMilestones)必保留；否则按保留级别判定——永恒里程碑10达成后 aMilestones 提到 E，I 级重置不再清。
+	const aKeep = []
+	if (keepMilestones || !ADI_isResetBy("aMilestones", ADI_RESET_LEVELS.i)) aKeep.push("milestones")
+	layerDataReset("a", aKeep)
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
 	// 重置链 I 在最高级：连带清 Ctn 全部（CP+CD+res）；core-ctn.js 在 core-inf.js 之前加载，函数已定义
