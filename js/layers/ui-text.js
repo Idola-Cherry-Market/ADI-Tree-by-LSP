@@ -637,8 +637,7 @@ function ADI_ui_text_e() {
 		"amt = (effPcs + tdProd) × ER1.3.5(DB_MultpP^(DB_effPcs^0.5))",
 		"  tdProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照）；TD1 的产量进入时间碎片",
 		"时间碎片（TS）= TD1 产量累积；E 级重置清零",
-		"时间碎片项 = [20 + ER1.4.5] × lg(10 +TS) ^0.9 × EPB1.3；TS = 0 时为 0" +
-			"【当前系数 [20+ER1.4.5] = " + format(ADI_tsShardCoef()) + "，转换出 " + format(ADI_tsShardEffPcs()) + " 个】",
+		"时间碎片项 = [20 + ER1.4.5] × lg(10 +TS) ^0.9 × EPB1.3；TS = 0 时为 0",
 		"  ER1.4.5 = TB_effPcs^0.33；该项即转换出的计数频率升级数，加进 Tickspeed 的 effPcs",
 		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 × Dlt",
 		"EternityTimes = 1 × EU2.1",
@@ -856,7 +855,7 @@ function ADI_ui_text_inf() {
 		"IPgain = [10^(lg(AM) ÷ (300 + Nerf1.2 − 8×ER1.1.4×NG点²)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER1.3.4 × DltU2.2] → Dlt（膨胀最后）",
 		"InfTimesGain = C13B × ER2.1.1",
 		"InfTimes/s += IU3.3 × InfTimesGain",
-		"PowerExp = (3.2 + IC7B + ER1.4.4) × IC7C × IC8C【当前指数 = " + format(ADI_powerExp()) + "，效果 = " + format(ADI_powerMult()) + "】",
+		"PowerExp = (3.2 + IC7B + ER1.4.4) × IC7C × IC8C",
 	], [
 		"IPB1.1–1.4",
 		"costPcs = (0 + pcs) × Nerf2.1",

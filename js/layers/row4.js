@@ -94,7 +94,7 @@ addLayer("e", {
 						formatWhole(ADI_eternityTimes()) + "</b> 永恒次数<br>" +
 						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" +
 						format(ADI_timeShards()) + "</b> 时间碎片，转换为 <b style=\"color:" + color + ";font-size:1.6em\">" +
-						format(ADI_tsShardEffPcs()) + "</b> 个计数频率升级" +
+						format(ADI_tsShardEffPcs()) + "</b> 个计数频率升级，当前系数 = " + format(ADI_tsShardCoef()) +
 						"</div>"
 				}],
 				"blank",

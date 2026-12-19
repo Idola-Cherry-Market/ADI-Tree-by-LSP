@@ -326,9 +326,9 @@ if (gameLayers.length === 0) {
   }
   const uiPageSpecs = [
     ["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.5", "→ ×DltU1.1 → ^Nerf2.3", "→ Dlt（膨胀最后）"]],
-    ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²", "× DltU2.2] → Dlt（膨胀最后）", "当前指数 = ", "format(ADI_powerExp())"]],
+    ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²", "× DltU2.2] → Dlt（膨胀最后）"]],
     ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost", "× IU2.4", "0.25 + IU3.4", "CU5.1系数"]],
-    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.9", "计数频率升级数", "当前系数 [20+ER1.4.5] = ", "format(ADI_tsShardCoef())"]],
+    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.9", "计数频率升级数"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
     ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(√(lg(EPgain)))", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
@@ -416,9 +416,11 @@ if (gameLayers.length === 0) {
         erSrc.indexOf('当前：" + ADI_erEffectNow(tableId, id)') < 0) {
       bad.push("ER 按钮应显示当前效果（ADI_erEffectNow + 当前：行）");
     }
-    if (uiSrc.indexOf("当前指数 = \" + format(ADI_powerExp())") < 0 ||
-        uiSrc.indexOf("当前系数 [20+ER1.4.5] = \" + format(ADI_tsShardCoef())") < 0) {
-      bad.push("无限力量/时间碎片说明页文本应显示当前指数/系数");
+    if (row2Src.indexOf('"，当前指数 = " + format(ADI_powerExp())') < 0) {
+      bad.push("无限力量主页文本后方应显示当前指数");
+    }
+    if (row4Src.indexOf('个计数频率升级，当前系数 = " + format(ADI_tsShardCoef())') < 0) {
+      bad.push("时间碎片主页文本后方应显示当前系数");
     }
   }
   // 描述/按钮文本须与代码公式同步：EU1.2 与 CPB2.1/3.1 曾因改公式漏改文本

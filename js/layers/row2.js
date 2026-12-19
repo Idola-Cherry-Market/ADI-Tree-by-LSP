@@ -89,6 +89,7 @@ addLayer("inf", {
 						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" + format(ADI_infPoints()) + "</b> 无限点数<br>" +
 						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" + formatWhole(ADI_infTimes()) + "</b> 无限次数<br>" +
 						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" + format(ADI_infPower()) + "</b> 无限力量，使所有维度的倍率 ×" + format(ADI_powerMult()) +
+						"，当前指数 = " + format(ADI_powerExp()) +
 						"</div>"
 				}],
 				"blank",
