@@ -331,7 +331,7 @@ if (gameLayers.length === 0) {
     ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.9", "计数频率升级数", "10 次：反物质（AM）里程碑保留级别提升到 E", "20 次：连续（Ctn）里程碑保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
-    ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(lg(EPgain))", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
+    ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(lg(EPgain)^0.75)", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
     ["pu", ["永久升级（PU）", "升级", "PU0.1"]],
     ["ng", ["Nerf1.1", "Nerf1.2", "Nerf1.3", "Nerf2.1", "Nerf2.2", "Nerf2.3", "Nerf2.4"]],
   ];
@@ -464,9 +464,10 @@ if (gameLayers.length === 0) {
     // YG 2026-12-19：4 项公式改动（DPgain / EPB1.3 / dtB1.3 / EC4/6/8）须同步
     const dltSrcNew = read("js/layers/core-dlt.js"), chSrcNew = read("js/layers/core-challenges.js");
     if (dltSrcNew.indexOf('ipPart = ip.log10().div(10)') < 0 ||
-        dltSrcNew.indexOf('new Decimal(9).pow(epGain.log10())') < 0 ||
+        dltSrcNew.indexOf('new Decimal(9).pow(epGain.log10().pow(0.75))') < 0 ||
+        dltSrcNew.indexOf('new Decimal(9).pow(epGain.log10())') >= 0 ||
         dltSrcNew.indexOf('9^(√(lg(EPgain)))') >= 0)
-      bad.push("DPgain 应为 (lg(IP)÷10)^2 × 9^(lg(EPgain))（无 sqrt）");
+      bad.push("DPgain 应为 (lg(IP)÷10)^2 × 9^(lg(EPgain)^0.75)");
     if (etSrc.indexOf('ADI_ebPcs(33).times(0.1).add(1)') < 0)
       bad.push("EPB1.3 效果应为 1+0.1×effPcs");
     if (dltSrcNew.indexOf('new Decimal(1).add(ADI_dltEff(13).times(0.1)).times(peak.log10().pow(0.9))') < 0)
