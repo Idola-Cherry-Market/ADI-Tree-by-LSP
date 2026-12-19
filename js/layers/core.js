@@ -78,7 +78,7 @@ const ADI_EFF_ADDS = [
 	{ name: "ic6c.add20", who: "repUpg", op: "add", when: () => ADI_ic(6), fn: () => new Decimal(20) },
 	// Continuum（QoL 开关）：取 max(已购, 由当前反物质反解的 pcs)
 	{ name: "continuum.max", who: "aDimsTs", op: "max", fn: (c) => ADI_continuumRealPcs(c.layer, c.id) },
-	// 时间碎片：Tickspeed 的 effPcs + [20 + ER1.4.5]×(lg(10 + 时间碎片))^0.9×EPB1.3
+	// 时间碎片：Tickspeed 的 effPcs + [12 + ER1.4.5]×(lg(10 + 时间碎片))^0.8×EPB1.3
 	{ name: "timeShards.ts", who: "aTs", op: "add", fn: () => ADI_tsShardEffPcs() },
 	// EU2.3：Inf Buyable 的 effPcs + (lg(100+EP))^0.75
 	{ name: "eu23.ipb", who: "infIpb123", op: "add", fn: () => ADI_euEffect(23) },
@@ -123,7 +123,7 @@ const ADI_EFF_ADDS = [
 	{ name: "ec10.repEff", who: "repUpg", op: "add", fn: (c) => ADI_ec10EffAdd(c.id) },
 	// EU1.3：A8D effPcs += 3×(按当前 IP 用原 A8D 价格公式反解的购买数)
 	{ name: "eu13.a8d", who: "a8d", op: "add", when: () => ADI_euEffect(13), fn: () => ADI_eu13A8EffPcs() },
-	// dtB1.3：星系 effPcs += (1+0.1×eff13)×(lg(峰值dt))^0.9
+	// dtB1.3：星系 effPcs += (1+0.1×eff13)×(lg(峰值dt))^0.8
 	{ name: "dlt13.galaxy", who: "aG", op: "add", fn: () => ADI_dltGalaxyPcsAdd() },
 ]
 

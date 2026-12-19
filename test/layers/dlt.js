@@ -76,10 +76,10 @@
     p.inf.points = new Decimal("1e308");
     if (!sandbox.ADI_dltDtRate().eq(0)) fails.push("Dlt：IP<1.79e308 时不应生产 dt");
     p.inf.points = ipGateSnap;
-    // B1.3：星系 effPcs += (1+0.1×eff13)×(lg峰值dt)^0.9
+    // B1.3：星系 effPcs += (1+0.1×eff13)×(lg峰值dt)^0.8
     p.dlt.buyables[13] = new Decimal(4);
     const gAdd = sandbox.ADI_dltGalaxyPcsAdd().toNumber();
-    const gWant = (1 + 0.1 * 4) * Math.pow(Math.log10(p.dlt.peakDt.toNumber()), 0.9);
+    const gWant = (1 + 0.1 * 4) * Math.pow(Math.log10(p.dlt.peakDt.toNumber()), 0.8);
     if (Math.abs(gAdd - gWant) > Math.abs(gWant) * 1e-6) fails.push("dtB1.3：星系 effPcs 加值公式不符");
     const gEffWith = sandbox.ADI_effPcs("a", 33).toNumber();
     const peakSnap = p.dlt.peakDt;

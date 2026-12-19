@@ -16,8 +16,8 @@
     if (!sandbox.ADI_timeShards().eq(0)) fails.push("时间碎片初值应为 0");
     if (!sandbox.ADI_tsShardEffPcs().eq(0)) fails.push("0 碎片时 Tickspeed 不该吃到加成");
     p.e.shards = new Decimal(90);
-    const want = new Decimal(2).pow(0.9).times(20);
-    if (!sandbox.ADI_tsShardEffPcs().sub(want).abs().lt(1e-9)) fails.push("碎片加成应为 20×(lg(10+TS))^0.9");
+    const want = new Decimal(2).pow(0.8).times(12);
+    if (!sandbox.ADI_tsShardEffPcs().sub(want).abs().lt(1e-9)) fails.push("碎片加成应为 12×(lg(10+TS))^0.8");
     p.a.buyables[31] = new Decimal(0);
     if (!sandbox.ADI_effPcs("a", 31).sub(want).abs().lt(1e-9)) fails.push("Ts 效果 pcs 应加碎片加成");
     // TD 链式（MultpP^effPcs，YG 2026-12-07）：TD2 买 2 → effPcs2 倍率 4^2=16、产出 2×16=32 → TD1 收到 32

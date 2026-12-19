@@ -134,7 +134,7 @@ function ADI_dltDtRate() {
 function ADI_dltGalaxyPcsAdd() {
 	const peak = ADI_dltPeakDt()
 	if (peak.lte(1)) return new Decimal(0)
-	return new Decimal(1).add(ADI_dltEff(13).times(0.1)).times(peak.log10().pow(0.9))
+	return new Decimal(1).add(ADI_dltEff(13).times(0.1)).times(peak.log10().pow(0.8))
 }
 // 可得 DP 速率（每秒可得 DP 的 5%）：DPgain × dtB1.1倍率 × 0.05
 // DPgain = (lg(IP) ÷ 10)^2 × 9^(lg(EPgain)^0.75)（YG 2026-12-19）

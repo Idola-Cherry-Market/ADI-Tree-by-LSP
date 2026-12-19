@@ -328,7 +328,7 @@ if (gameLayers.length === 0) {
     ["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.5", "→ ×DltU1.1 → ^Nerf2.3", "→ Dlt（膨胀最后）"]],
     ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²", "× DltU2.2] → Dlt（膨胀最后）"]],
     ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost", "× IU2.4", "0.25 + IU3.4", "CU5.1系数"]],
-    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.9", "计数频率升级数", "10 次：反物质（AM）里程碑保留级别提升到 E", "20 次：连续（Ctn）里程碑保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
+    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.8", "[12 + ER1.4.5]", "计数频率升级数", "10 次：反物质（AM）里程碑保留级别提升到 E", "20 次：连续（Ctn）里程碑保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
     ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(lg(EPgain)^0.75)", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
@@ -470,8 +470,8 @@ if (gameLayers.length === 0) {
       bad.push("DPgain 应为 (lg(IP)÷10)^2 × 9^(lg(EPgain)^0.75)");
     if (etSrc.indexOf('ADI_ebPcs(33).times(0.1).add(1)') < 0)
       bad.push("EPB1.3 效果应为 1+0.1×effPcs");
-    if (dltSrcNew.indexOf('new Decimal(1).add(ADI_dltEff(13).times(0.1)).times(peak.log10().pow(0.9))') < 0)
-      bad.push("dtB1.3 应为 (1+0.1×eff)×lg(峰值dt)^0.9");
+    if (dltSrcNew.indexOf('new Decimal(1).add(ADI_dltEff(13).times(0.1)).times(peak.log10().pow(0.8))') < 0)
+      bad.push("dtB1.3 应为 (1+0.1×eff)×lg(峰值dt)^0.8");
     // YG 2026-12-19：dtB 三条价格指数 + U1.1/U2.2 峰值dt 指数
     if (dltSrcNew.indexOf('new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(1.5)))') < 0 ||
         dltSrcNew.indexOf('new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(1.5)))') < 0 ||
@@ -600,6 +600,14 @@ if (gameLayers.length === 0) {
     for (const anchor of ['requirementDescription: "永恒次数达到 10"', 'requirementDescription: "永恒次数达到 20"', 'requirementDescription: "永恒次数达到 40"']) {
       if (row4Src.indexOf(anchor) < 0) bad.push("E 层缺里程碑节点：" + anchor);
     }
+  }
+  // YG 2026-12-19：时间碎片指数 ^0.8 / 系数初值 12
+  {
+    const etSrcNew = read("js/layers/core-eternity.js");
+    if (etSrcNew.indexOf('v = v.pow(0.8).times(coef).times(ADI_ebEffect(33))') < 0)
+      bad.push("时间碎片项指数应为 ^0.8");
+    if (etSrcNew.indexOf('new Decimal(12).add(new Decimal(3).times(ADI_tbEffPcs().pow(0.25))) : new Decimal(12)') < 0)
+      bad.push("时间碎片系数初值应为 12（ER1.4.5 时 12+3×TB^0.25）");
   }
   // 挑战卡：概括文案（不含具体公式）+ 当前奖励效果（rewardDisplay）；公式只在说明页
   {

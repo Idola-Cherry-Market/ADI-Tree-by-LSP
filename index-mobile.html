@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.47",
+	num: "2.2.48",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5910,7 +5910,7 @@ const ADI_EFF_ADDS = [
 	{ name: "ic6c.add20", who: "repUpg", op: "add", when: () => ADI_ic(6), fn: () => new Decimal(20) },
 	// Continuum（QoL 开关）：取 max(已购, 由当前反物质反解的 pcs)
 	{ name: "continuum.max", who: "aDimsTs", op: "max", fn: (c) => ADI_continuumRealPcs(c.layer, c.id) },
-	// 时间碎片：Tickspeed 的 effPcs + [20 + ER1.4.5]×(lg(10 + 时间碎片))^0.9×EPB1.3
+	// 时间碎片：Tickspeed 的 effPcs + [12 + ER1.4.5]×(lg(10 + 时间碎片))^0.8×EPB1.3
 	{ name: "timeShards.ts", who: "aTs", op: "add", fn: () => ADI_tsShardEffPcs() },
 	// EU2.3：Inf Buyable 的 effPcs + (lg(100+EP))^0.75
 	{ name: "eu23.ipb", who: "infIpb123", op: "add", fn: () => ADI_euEffect(23) },
@@ -5955,7 +5955,7 @@ const ADI_EFF_ADDS = [
 	{ name: "ec10.repEff", who: "repUpg", op: "add", fn: (c) => ADI_ec10EffAdd(c.id) },
 	// EU1.3：A8D effPcs += 3×(按当前 IP 用原 A8D 价格公式反解的购买数)
 	{ name: "eu13.a8d", who: "a8d", op: "add", when: () => ADI_euEffect(13), fn: () => ADI_eu13A8EffPcs() },
-	// dtB1.3：星系 effPcs += (1+0.1×eff13)×(lg(峰值dt))^0.9
+	// dtB1.3：星系 effPcs += (1+0.1×eff13)×(lg(峰值dt))^0.8
 	{ name: "dlt13.galaxy", who: "aG", op: "add", fn: () => ADI_dltGalaxyPcsAdd() },
 ]
 
@@ -9908,11 +9908,11 @@ function ADI_tdProduce(diff) {
 		(gain) => { player.e.shards = ADI_timeShards().add(gain) }
 	)
 }
-// 时间碎片项（YG 2026-12-19）：[20 + ER1.4.5] × (lg(10 + 时间碎片))^0.9 × EPB1.3；TS=0 时为 0。
+// 时间碎片项（YG 2026-12-19）：[12 + ER1.4.5] × (lg(10 + 时间碎片))^0.8 × EPB1.3；TS=0 时为 0。
 // 该项就是「转换为」的计数频率升级数，加进 Tickspeed 的 effPcs。
-// 时间碎片系数 [20 + ER1.4.5]（ER1.4.5 = TB_effPcs^0.33）；抽出来供说明页显示当前值
+// 时间碎片系数 [12 + ER1.4.5]（ER1.4.5 = 3×TB_effPcs^0.25）；抽出来供说明页显示当前值
 function ADI_tsShardCoef() {
-	return ADI_erHas(1, 45) ? new Decimal(20).add(new Decimal(3).times(ADI_tbEffPcs().pow(0.25))) : new Decimal(20)
+	return ADI_erHas(1, 45) ? new Decimal(12).add(new Decimal(3).times(ADI_tbEffPcs().pow(0.25))) : new Decimal(12)
 }
 function ADI_tsShardEffPcs() {
 	// 0 碎片时不加成：否则公式在 0 处不为 0，会白送 Tickspeed 一级（基础机制回归会全动）
@@ -9923,7 +9923,7 @@ function ADI_tsShardEffPcs() {
 	// —— 第二步：乘除 ——
 	v = v.log10()
 	// —— 第三步：乘方 ——
-	v = v.pow(0.9).times(coef).times(ADI_ebEffect(33))
+	v = v.pow(0.8).times(coef).times(ADI_ebEffect(33))
 	return v
 }
 
@@ -10866,7 +10866,7 @@ function ADI_dltDtRate() {
 function ADI_dltGalaxyPcsAdd() {
 	const peak = ADI_dltPeakDt()
 	if (peak.lte(1)) return new Decimal(0)
-	return new Decimal(1).add(ADI_dltEff(13).times(0.1)).times(peak.log10().pow(0.9))
+	return new Decimal(1).add(ADI_dltEff(13).times(0.1)).times(peak.log10().pow(0.8))
 }
 // 可得 DP 速率（每秒可得 DP 的 5%）：DPgain × dtB1.1倍率 × 0.05
 // DPgain = (lg(IP) ÷ 10)^2 × 9^(lg(EPgain)^0.75)（YG 2026-12-19）
@@ -11617,7 +11617,7 @@ function ADI_ui_text_e() {
 		"amt = (effPcs + tdProd) × ER1.3.5(最终DB_MultpP^(DB_effPcs^0.25))",
 		"  tdProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照）；TD1 的产量进入时间碎片",
 		"时间碎片（TS）= TD1 产量累积；E 级重置清零",
-		"时间碎片项 = [20 + ER1.4.5] × lg(10 +TS) ^0.9 × EPB1.3；TS = 0 时为 0",
+		"时间碎片项 = [12 + ER1.4.5] × lg(10 +TS) ^0.8 × EPB1.3；TS = 0 时为 0",
 		"  ER1.4.5 = 3×TB_effPcs^0.25；该项即转换出的计数频率升级数，加进 Tickspeed 的 effPcs",
 		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 × Dlt",
 		"EternityTimes = 1 × EU2.1",
@@ -11720,7 +11720,7 @@ function ADI_ui_text_dlt() {
 		"  dtB1.1 的效果为 DPgain × 3^effPcs",
 		"  DPgain 为 (lg(IP)÷10)^2 × 9^(lg(EPgain)^0.75)；DP 每秒 += DPgain×(dtB1.1倍率)×0.05（持续累积，仅 Dlt 内由 DP 生产 dt）",
 		"  dtB1.2 的效果为 dt 生产速率为 DP × 2^effPcs × DltU1.3(→×TD总effPcs)；Dlt 内 IP ≥ 1.79e308 才开始生产",
-		"  dtB1.3 的效果为 G effPcs + (1 + 0.1×effPcs) × lg(峰值dt)^0.9",
+		"  dtB1.3 的效果为 G effPcs + (1 + 0.1×effPcs) × lg(峰值dt)^0.8",
 		"Cost",
 		"  dtB1.1 = 25^costPcs × 3^((costPcs ÷ s)^1.5) dt",
 		"  dtB1.2 = 10^costPcs × 2^((costPcs ÷ s)^1.5) dt",
