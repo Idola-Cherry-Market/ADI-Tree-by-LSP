@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.49",
+	num: "2.2.50",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5955,7 +5955,7 @@ const ADI_EFF_ADDS = [
 	{ name: "ec10.repEff", who: "repUpg", op: "add", fn: (c) => ADI_ec10EffAdd(c.id) },
 	// EU1.3：A8D effPcs += 3×(按当前 IP 用原 A8D 价格公式反解的购买数)
 	{ name: "eu13.a8d", who: "a8d", op: "add", when: () => ADI_euEffect(13), fn: () => ADI_eu13A8EffPcs() },
-	// dtB1.3：星系 effPcs += (1+0.1×eff13)×(lg(峰值dt))^0.8
+	// dtB1.3：星系 effPcs += 7×(1+0.1×eff13)×[log(log(峰值dt))]^4，整体<0 时为 0
 	{ name: "dlt13.galaxy", who: "aG", op: "add", fn: () => ADI_dltGalaxyPcsAdd() },
 ]
 
@@ -10863,10 +10863,13 @@ function ADI_dltDtRate() {
 	if (ADI_infPoints().lt(ADI_DLT_DT_IP_REQUIREMENT)) return new Decimal(0)   // IP 未达 1.79e308 不生产 dt
 	return ADI_dltPoints().times(new Decimal(2).pow(ADI_dltEff(12))).times(ADI_dltU13Mult())
 }
+// dtB1.3：G effPcs += 7×(1+0.1×eff13)×[log(log(峰值dt))]^4；整体<0（即 log(log(peak))≤0，peak≤10）时为 0
 function ADI_dltGalaxyPcsAdd() {
 	const peak = ADI_dltPeakDt()
-	if (peak.lte(1)) return new Decimal(0)
-	return new Decimal(1).add(ADI_dltEff(13).times(0.1)).times(peak.log10().pow(0.8))
+	if (peak.lte(1)) return new Decimal(0)            // log10(peak)≤0，二次 log 无定义
+	const inner = peak.log10().log10()                 // log(log(峰值dt))，显示层 log 即 log10
+	if (inner.lte(0)) return new Decimal(0)            // 整体小于 0 时为 0
+	return new Decimal(7).times(new Decimal(1).add(ADI_dltEff(13).times(0.1))).times(inner.pow(4))
 }
 // 可得 DP 速率（每秒可得 DP 的 5%）：DPgain × dtB1.1倍率 × 0.05
 // DPgain = (lg(IP) ÷ 30)^2 × 40^(lg(EPgain)^0.5)（YG 2026-12-19）
@@ -11720,7 +11723,7 @@ function ADI_ui_text_dlt() {
 		"  dtB1.1 的效果为 DPgain × 3^effPcs",
 		"  DPgain 为 (lg(IP)÷30)^2 × 40^(lg(EPgain)^0.5)；DP 每秒 += DPgain×(dtB1.1倍率)×0.05（持续累积，仅 Dlt 内由 DP 生产 dt）",
 		"  dtB1.2 的效果为 dt 生产速率为 DP × 2^effPcs × DltU1.3(→×TD总effPcs)；Dlt 内 IP ≥ 1.79e308 才开始生产",
-		"  dtB1.3 的效果为 G effPcs + (1 + 0.1×effPcs) × lg(峰值dt)^0.8",
+		"  dtB1.3 的效果为 G effPcs + 7 × (1 + 0.1×effPcs) × log(log(峰值dt))^4，整体小于 0 时为 0",
 		"Cost",
 		"  dtB1.1 = 25^costPcs × 3^((costPcs ÷ s)^1.5) dt",
 		"  dtB1.2 = 10^costPcs × 2^((costPcs ÷ s)^1.5) dt",

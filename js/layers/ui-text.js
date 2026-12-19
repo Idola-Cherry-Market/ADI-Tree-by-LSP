@@ -740,7 +740,7 @@ function ADI_ui_text_dlt() {
 		"  dtB1.1 的效果为 DPgain × 3^effPcs",
 		"  DPgain 为 (lg(IP)÷30)^2 × 40^(lg(EPgain)^0.5)；DP 每秒 += DPgain×(dtB1.1倍率)×0.05（持续累积，仅 Dlt 内由 DP 生产 dt）",
 		"  dtB1.2 的效果为 dt 生产速率为 DP × 2^effPcs × DltU1.3(→×TD总effPcs)；Dlt 内 IP ≥ 1.79e308 才开始生产",
-		"  dtB1.3 的效果为 G effPcs + (1 + 0.1×effPcs) × lg(峰值dt)^0.8",
+		"  dtB1.3 的效果为 G effPcs + 7 × (1 + 0.1×effPcs) × log(log(峰值dt))^4，整体小于 0 时为 0",
 		"Cost",
 		"  dtB1.1 = 25^costPcs × 3^((costPcs ÷ s)^1.5) dt",
 		"  dtB1.2 = 10^costPcs × 2^((costPcs ÷ s)^1.5) dt",
