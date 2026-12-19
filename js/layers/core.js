@@ -123,7 +123,7 @@ const ADI_EFF_ADDS = [
 	{ name: "ec10.repEff", who: "repUpg", op: "add", fn: (c) => ADI_ec10EffAdd(c.id) },
 	// EU1.3：A8D effPcs += 3×(按当前 IP 用原 A8D 价格公式反解的购买数)
 	{ name: "eu13.a8d", who: "a8d", op: "add", when: () => ADI_euEffect(13), fn: () => ADI_eu13A8EffPcs() },
-	// dtB1.3：星系 effPcs += (1+0.05×eff13)×(lg(峰值dt))^0.85
+	// dtB1.3：星系 effPcs += (1+0.1×eff13)×(lg(峰值dt))^0.9
 	{ name: "dlt13.galaxy", who: "aG", op: "add", fn: () => ADI_dltGalaxyPcsAdd() },
 ]
 

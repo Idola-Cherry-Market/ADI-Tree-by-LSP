@@ -36,8 +36,8 @@
       const want = dltExp(before[k]);
       if (Math.abs(after[k] - want) > Math.abs(want) * 1e-6) fails.push("Dlt：" + k + " 应 10^(lg v^0.8)");
     }
-    // YG 2026-12-19：DPgain=(lg(IP)÷30)^2 × 9^(√(lg(EPgain)))；DP 每秒 += ×dtB1.1×0.05（累积）
-    const wantDp = Math.pow(Math.log10(1.79e308) / 30, 2) * Math.pow(9, Math.sqrt(Math.log10(after.ep)));
+    // YG 2026-12-19：DPgain=(lg(IP)÷10)^2 × 9^(lg(EPgain))；DP 每秒 += ×dtB1.1×0.05（累积）
+    const wantDp = Math.pow(Math.log10(1.79e308) / 10, 2) * Math.pow(9, Math.log10(after.ep));
     p.dlt.dp = new Decimal(0);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0);
     sandbox.ADI_dltTick(1);
@@ -76,10 +76,10 @@
     p.inf.points = new Decimal("1e308");
     if (!sandbox.ADI_dltDtRate().eq(0)) fails.push("Dlt：IP<1.79e308 时不应生产 dt");
     p.inf.points = ipGateSnap;
-    // B1.3：星系 effPcs += (1+0.05×eff13)×(lg峰值dt)^0.85
+    // B1.3：星系 effPcs += (1+0.1×eff13)×(lg峰值dt)^0.9
     p.dlt.buyables[13] = new Decimal(4);
     const gAdd = sandbox.ADI_dltGalaxyPcsAdd().toNumber();
-    const gWant = (1 + 0.05 * 4) * Math.pow(Math.log10(p.dlt.peakDt.toNumber()), 0.85);
+    const gWant = (1 + 0.1 * 4) * Math.pow(Math.log10(p.dlt.peakDt.toNumber()), 0.9);
     if (Math.abs(gAdd - gWant) > Math.abs(gWant) * 1e-6) fails.push("dtB1.3：星系 effPcs 加值公式不符");
     const gEffWith = sandbox.ADI_effPcs("a", 33).toNumber();
     const peakSnap = p.dlt.peakDt;

@@ -103,7 +103,7 @@
     for (const id of [31, 32, 33]) p.e.buyables[id] = new Decimal(1);
     if (!sandbox.ADI_ebEffect(31).eq(3)) fails.push("EPB1.1 一级应 ×3^(1^0.9)=3");
     if (!sandbox.ADI_ebEffect(32).sub(0.05).abs().lt(1e-9)) fails.push("EPB1.2 一级应给 IPB1.3 底数 +0.05");
-    if (!sandbox.ADI_ebEffect(33).sub(1.05).abs().lt(1e-9)) fails.push("EPB1.3 一级应 ×1.05");
+    if (!sandbox.ADI_ebEffect(33).sub(1.1).abs().lt(1e-9)) fails.push("EPB1.3 一级应 ×1.1（1+0.1×effPcs）");
     if (!sandbox.ADI_ebCost(33).sub(new Decimal(10).pow(new Decimal(2.5).add(new Decimal(2).pow(new Decimal(1).div(sandbox.ADI_costScaleDiv()))))).abs().lt(1e-6)) fails.push("EPB1.3 一级价格应为 10^(2.5+2^(1/7))");
     p.e.buyables[11] = new Decimal(0);
     if (!sandbox.ADI_tdCost(1).eq(10)) fails.push("T1D 首价应为 10，实为 " + sandbox.ADI_tdCost(1).toString());

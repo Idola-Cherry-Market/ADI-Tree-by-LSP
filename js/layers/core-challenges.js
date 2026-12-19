@@ -320,11 +320,11 @@ function ADI_ec3Reward() {
 	const peak = (player.ec && player.ec.peakCP) ? new Decimal(player.ec.peakCP) : new Decimal(0)
 	return peak.pow(0.25)
 }
-// EC4B/EC6B/EC8B：有效购买数 + 挑战内最高有效购买数 ×1.5
+// EC4B/EC6B/EC8B：有效购买数 + 4×(挑战内最高有效购买数)^0.75（YG 2026-12-19）
 function ADI_ecBuyableReward(id, peakKey) {
 	if (!ADI_ecDone(id)) return new Decimal(0)
 	const peak = (player.ec && player.ec[peakKey]) ? new Decimal(player.ec[peakKey]) : new Decimal(0)
-	return peak.times(1.5)
+	return new Decimal(4).times(peak.pow(0.75))
 }
 // EC5B：ID 与 IPB 的 effPcs +3×(lg(挑战内最高IP))^0.5
 function ADI_ec5EffAdd() {

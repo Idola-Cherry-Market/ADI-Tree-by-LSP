@@ -140,13 +140,16 @@
     if (sandbox.ADI_gCost().lte(gCostN)) fails.push("EC8C：G 价格应因 Basescale×5 变贵（价格×3 已删）");
     p.ec.activeChallenge = null;
     p.a.buyables[32] = dbSnap; p.a.buyables[34] = tbSnap; p.a.buyables[33] = gSnap;
-    // EC4/6/8B：effPcs +峰值×1.5
+    // EC4/6/8B：effPcs +4×(挑战内最高 effPcs)^0.75（YG 2026-12-19）
     for (const [ch, key, id, num] of [[21,"peakDbPcs",32,4],[23,"peakTbPcs",34,6],[32,"peakGPcs",33,8]]) {
       p.ec.challenges[ch] = 0;
       p.ec[key] = new Decimal(10);
       const effN = sandbox.ADI_effPcs("a", id).toNumber();
       p.ec.challenges[ch] = 1;
       const effB = sandbox.ADI_effPcs("a", id).toNumber();
+      const wantAdd = 4 * Math.pow(10, 0.75);
+      if (Math.abs(effB - effN - wantAdd) > Math.abs(wantAdd) * 1e-6)
+        fails.push("EC" + num + "B：effPcs 应 +4×(峰值)^0.75（peak=10 → +" + wantAdd + "），实为 +" + (effB - effN));
       p.ec.challenges[ch] = 0;
       p.ec[key] = new Decimal(0);
     }

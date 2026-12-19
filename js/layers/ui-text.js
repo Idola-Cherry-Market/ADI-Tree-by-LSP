@@ -461,7 +461,7 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC4: [
 			"EC4C：DB Basescale×20",
-			"EC4B：DB effPcs+挑战内最高 DB effPcs×1.5",
+			"EC4B：DB effPcs+4×(挑战内最高 DB effPcs)^0.75",
 		],
 		EC5: [
 			"EC5C：最终 IDMult^0.1；IPB1.1–1.4 effPcs×0.1",
@@ -469,7 +469,7 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC6: [
 			"EC6C：TB Basescale×10",
-			"EC6B：TB effPcs+挑战内最高 TB effPcs×1.5",
+			"EC6B：TB effPcs+4×(挑战内最高 TB effPcs)^0.75",
 		],
 		EC7: [
 			"EC7C：TDMult^0.05",
@@ -477,7 +477,7 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC8: [
 			"EC8C：G Basescale×5",
-			"EC8B：G effPcs+挑战内最高 G effPcs×1.5",
+			"EC8B：G effPcs+4×(挑战内最高 G effPcs)^0.75",
 		],
 		EC9: [
 			"EC9C：AD/ID/TD 第6–8维 Mult=0；AD/ID/CD/TD Mult^0.5",
@@ -495,7 +495,7 @@ const ADI_CHALLENGE_TEXT = {
 	dlt: {
 		"时间膨胀": [
 			"所有维度倍率、Tkspd、IP/CP/EP gain：10^x→10^(x^0.8)；DP 每秒 += 可得DP的5%（持续累积，仅 Dlt 内由 DP 生产 dt）",
-			"Dlt 内 IP ≥ 1.79e308 才开始生产 dt；DPgain=(lg(IP)÷30)^2 × 9^(√(lg(EPgain)))；DP=DPgain×3^effPcs(dtB1.1)",
+			"Dlt 内 IP ≥ 1.79e308 才开始生产 dt；DPgain=(lg(IP)÷10)^2 × 9^(lg(EPgain))；DP=DPgain×3^effPcs(dtB1.1)",
 		],
 	},
 }
@@ -650,7 +650,7 @@ function ADI_ui_text_e() {
 		"效果：",
 		"  EPB1.1 的效果为 EPgain × (3 + ER1.1.5)^(effPcs^0.9)",
 		"  EPB1.2 的效果为 IPB1.3 底数 + 0.05×effPcs^0.5",
-		"  EPB1.3 的效果为 Time Shards 效果系数 × (1 + 0.05×effPcs)",
+		"  EPB1.3 的效果为 Time Shards 效果系数 × (1 + 0.1×effPcs)",
 		"Cost",
 		"  EPB1.1 = 25^costPcs × 13^((costPcs ÷ s)^1.5) EP",
 		"  EPB1.2 = 50^costPcs × 1e4^((costPcs ÷ s)^2) EP",
@@ -733,9 +733,9 @@ function ADI_ui_text_dlt() {
 		"effPcs = (0 + pcs) ÷ Nerf2.1",
 		"效果：",
 		"  dtB1.1 的效果为 DPgain × 3^effPcs",
-		"  DPgain 为 (lg(IP)÷30)^2 × 9^(√(lg(EPgain)))；DP 每秒 += DPgain×(dtB1.1倍率)×0.05（持续累积，仅 Dlt 内由 DP 生产 dt）",
+		"  DPgain 为 (lg(IP)÷10)^2 × 9^(lg(EPgain))；DP 每秒 += DPgain×(dtB1.1倍率)×0.05（持续累积，仅 Dlt 内由 DP 生产 dt）",
 		"  dtB1.2 的效果为 dt 生产速率为 DP × 2^effPcs × DltU1.3(→×TD总effPcs)；Dlt 内 IP ≥ 1.79e308 才开始生产",
-		"  dtB1.3 的效果为 G effPcs + (1 + 0.05×effPcs) × lg(峰值dt)^0.85",
+		"  dtB1.3 的效果为 G effPcs + (1 + 0.1×effPcs) × lg(峰值dt)^0.9",
 		"Cost",
 		"  dtB1.1 = 25^costPcs × 3^((costPcs ÷ s)^2) dt",
 		"  dtB1.2 = 10^costPcs × 2^((costPcs ÷ s)^2) dt",

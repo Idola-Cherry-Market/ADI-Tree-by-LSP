@@ -205,7 +205,7 @@ const ADI_EB_DEFS = [
 	},
 	{
 		id: 33, title: "EPB1.3", desc: "根据有效购买数增加时间碎片效果系数",
-		effect: function () { return ADI_ebPcs(33).times(0.05).add(1) },
+		effect: function () { return ADI_ebPcs(33).times(0.1).add(1) },
 		cost: function (rawPcs) {
 			const pcs = rawPcs === undefined ? ADI_ebCostPcs(33) : ADI_costPcs("e", 33, rawPcs)
 			return new Decimal(10).pow(pcs.times(2.5).add(new Decimal(2).pow(pcs.div(ADI_costScaleDiv()))))
