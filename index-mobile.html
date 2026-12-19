@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.43",
+	num: "2.2.44",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6024,9 +6024,9 @@ function ADI_costScaleDiv() { return ADI_erHas(1, 11) ? new Decimal(8) : new Dec
 // 扣费只算这最贵的一次（前面各级累计忽略不计）；免费模式不扣费但仍要买得起。
 // costAt(n) = 买第 n+1 个的价格（n = 当前已购数）；balance = 余额（Decimal）；free = 是否免费。
 // 返回 { target, spent, bought }：target=买满后 pcs，spent=实际扣费，bought=是否买到。
-const ADI_BUYMAX_LIMIT = 1e6     // DB/TB/G 逐次买满与免费上限（防死循环）
-const ADI_FREE_MAX_BOUND = 1e6
-const ADI_BULK_MAX_BOUND = 1e9   // 二分搜索上界（防价格增长极慢时无限扩张）
+const ADI_BUYMAX_LIMIT = 1e10    // DB/TB/G 逐次买满与免费上限（防死循环）
+const ADI_FREE_MAX_BOUND = 1e10
+const ADI_BULK_MAX_BOUND = 1e10  // 二分搜索上界（防价格增长极慢时无限扩张）
 function ADI_bulkMax(costAt, curPcs, balance, free) {
 	const cur = Math.floor(typeof curPcs.toNumber === "function" ? curPcs.toNumber() : Number(curPcs))
 	const points = new Decimal(balance)
@@ -8829,7 +8829,7 @@ function ADI_autoClickable(n) {
 }
 
 const ADI_AUTO_INTERVAL = 0.05       // 重置类 / DS / ID 自动化的检查间隔（秒）
-const ADI_AUTO_RESET_LIMIT = 1000    // 单轮 DB/TB/G 每种最多购买次数（防死循环）
+const ADI_AUTO_RESET_LIMIT = 1e10    // 单轮 DB/TB/G 每种最多购买次数（防死循环）
 
 // DB/TB/G 自动买满（不重置开启时）：价格照常按 pcs 计算、买不起即停，一次性把 pcs 设到当前 A8D 能买到的最高级。
 // 因为「不重置」开启时购买不扣 A8D（余额恒定），可用二分避免逐次上千次循环掉帧；与手动 buyMax 同一价格口径。
@@ -11477,7 +11477,7 @@ function ADI_ui_text_auto() {
 		"",
 		"执行频率：",
 		"维度 / Tkspd：每帧买满",
-		"重置类 / DS / ID：每 0.05 秒一轮；单轮每种上限 1000 次",
+		"重置类 / DS / ID：每 0.05 秒一轮；单轮每种上限 1e10 次",
 		"DB / TB / G 顺序：G > TB > DB",
 		"",
 		"DS 不重置（完成 IC2 解锁）也在本页开关；关闭后献祭照常重置 A1D–A7D 生产累积。",

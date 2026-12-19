@@ -192,9 +192,9 @@ function ADI_costScaleDiv() { return ADI_erHas(1, 11) ? new Decimal(8) : new Dec
 // 扣费只算这最贵的一次（前面各级累计忽略不计）；免费模式不扣费但仍要买得起。
 // costAt(n) = 买第 n+1 个的价格（n = 当前已购数）；balance = 余额（Decimal）；free = 是否免费。
 // 返回 { target, spent, bought }：target=买满后 pcs，spent=实际扣费，bought=是否买到。
-const ADI_BUYMAX_LIMIT = 1e6     // DB/TB/G 逐次买满与免费上限（防死循环）
-const ADI_FREE_MAX_BOUND = 1e6
-const ADI_BULK_MAX_BOUND = 1e9   // 二分搜索上界（防价格增长极慢时无限扩张）
+const ADI_BUYMAX_LIMIT = 1e10    // DB/TB/G 逐次买满与免费上限（防死循环）
+const ADI_FREE_MAX_BOUND = 1e10
+const ADI_BULK_MAX_BOUND = 1e10  // 二分搜索上界（防价格增长极慢时无限扩张）
 function ADI_bulkMax(costAt, curPcs, balance, free) {
 	const cur = Math.floor(typeof curPcs.toNumber === "function" ? curPcs.toNumber() : Number(curPcs))
 	const points = new Decimal(balance)

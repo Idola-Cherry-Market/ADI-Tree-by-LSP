@@ -556,6 +556,19 @@ if (gameLayers.length === 0) {
       bad.push("不重置开启时 DB/TB/G 自动应走二分买满（ADI_autoResetBuyMax + 价格函数 pcsOverride）");
     }
   }
+  // YG 2026-12-19：所有买满/自动购买上限统一为 1e10
+  {
+    const coreSrc = read("js/layers/core.js"), autoSrc = read("js/layers/core-auto.js");
+    if (coreSrc.indexOf("const ADI_BUYMAX_LIMIT = 1e10") < 0 ||
+        coreSrc.indexOf("const ADI_FREE_MAX_BOUND = 1e10") < 0 ||
+        coreSrc.indexOf("const ADI_BULK_MAX_BOUND = 1e10") < 0 ||
+        autoSrc.indexOf("const ADI_AUTO_RESET_LIMIT = 1e10") < 0) {
+      bad.push("买满/自动购买上限应统一为 1e10（BUYMAX/FREE_MAX/BULK_MAX/AUTO_RESET）");
+    }
+    if (uiSrc.indexOf("单轮每种上限 1e10 次") < 0) {
+      bad.push("QoL 说明页自动购买上限文案应为 1e10 次");
+    }
+  }
   // 挑战卡：概括文案（不含具体公式）+ 当前奖励效果（rewardDisplay）；公式只在说明页
   {
     const chSrc = read("js/layers/core-challenges.js"), compSrc = read("js/components.js");

@@ -94,7 +94,7 @@ function ADI_autoClickable(n) {
 }
 
 const ADI_AUTO_INTERVAL = 0.05       // 重置类 / DS / ID 自动化的检查间隔（秒）
-const ADI_AUTO_RESET_LIMIT = 1000    // 单轮 DB/TB/G 每种最多购买次数（防死循环）
+const ADI_AUTO_RESET_LIMIT = 1e10    // 单轮 DB/TB/G 每种最多购买次数（防死循环）
 
 // DB/TB/G 自动买满（不重置开启时）：价格照常按 pcs 计算、买不起即停，一次性把 pcs 设到当前 A8D 能买到的最高级。
 // 因为「不重置」开启时购买不扣 A8D（余额恒定），可用二分避免逐次上千次循环掉帧；与手动 buyMax 同一价格口径。
