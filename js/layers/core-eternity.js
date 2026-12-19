@@ -82,10 +82,10 @@ function ADI_tdAmt(i) {
 function ADI_tdMult(i) {
 	if (ADI_ec(9) && i >= 6) return new Decimal(0)
 	let mp = ADI_TD_INFO[i - 1].multpP
-	if (ADI_erHas(1, 25)) mp = mp.times(new Decimal("1e100").add(ADI_dsMult()).log10().log10().times(2))
+	if (ADI_erHas(1, 25)) mp = mp.times(new Decimal("1e100").add(ADI_dsMult()).log10().log10())
 	let v = mp.pow(ADI_effPcs("e", ADI_tdBuyableId(i))).times(ADI_euEffect(22))
 	v = v.times(ADI_ec11MultReward("e", ADI_tdBuyableId(i)))   // EC11B：在整体指数之前生效
-	if (ADI_ec(7)) v = v.pow(0.05)
+	if (ADI_ec(7)) v = v.pow(0.01)
 	v = v.times(ADI_ec7Reward())
 	return ADI_ec11DimOut("e", ADI_tdBuyableId(i), v)
 }
@@ -136,7 +136,7 @@ function ADI_tdProduce(diff) {
 // 该项就是「转换为」的计数频率升级数，加进 Tickspeed 的 effPcs。
 // 时间碎片系数 [12 + ER1.4.5]（ER1.4.5 = 3×TB_effPcs^0.25）；抽出来供说明页显示当前值
 function ADI_tsShardCoef() {
-	return ADI_erHas(1, 45) ? new Decimal(12).add(new Decimal(3).times(ADI_tbEffPcs().pow(0.25))) : new Decimal(12)
+	return ADI_erHas(1, 45) ? new Decimal(12).add(ADI_tbEffPcs().pow(0.25)) : new Decimal(12)
 }
 function ADI_tsShardEffPcs() {
 	// 0 碎片时不加成：否则公式在 0 处不为 0，会白送 Tickspeed 一级（基础机制回归会全动）

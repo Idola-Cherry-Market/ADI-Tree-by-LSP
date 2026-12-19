@@ -310,7 +310,7 @@ function ADI_ec2ForceSacrifice() {
 // 已按统一口径放进 ADI_dsMultGain()：献祭时算进 gain 并锁进 player.a.dsMult；ADI_dsMult() 只返回存档值。
 function ADI_ec2RewardExp() {
 	if (!ADI_ecDone(2)) return new Decimal(1)
-	const x = new Decimal(1.25).times(ADI_ec2Peak())
+	const x = ADI_ec2Peak()
 	if (x.lte(0)) return new Decimal(1)   // 峰值为 0 时避免 0^0
 	return x.pow(x)   // EC2B：×(1.25×peakA8D)^(1.25×peakA8D)
 }
@@ -318,20 +318,20 @@ function ADI_ec2RewardExp() {
 function ADI_ec3Reward() {
 	if (!ADI_ecDone(3)) return new Decimal(1)
 	const peak = (player.ec && player.ec.peakCP) ? new Decimal(player.ec.peakCP) : new Decimal(0)
-	return peak.pow(0.25)
+	return peak.pow(0.15)
 }
 // EC4B/EC6B/EC8B：有效购买数 + 4×(挑战内最高有效购买数)^0.75（YG 2026-12-19）
 function ADI_ecBuyableReward(id, peakKey) {
 	if (!ADI_ecDone(id)) return new Decimal(0)
 	const peak = (player.ec && player.ec[peakKey]) ? new Decimal(player.ec[peakKey]) : new Decimal(0)
-	return new Decimal(4).times(peak.pow(0.75))
+	return new Decimal(4).times(peak.pow(0.5))
 }
 // EC5B：ID 与 IPB 的 effPcs +3×(lg(挑战内最高IP))^0.5
 function ADI_ec5EffAdd() {
 	if (!ADI_ecDone(5)) return new Decimal(0)
 	const peak = (player.ec && player.ec.peakIP) ? new Decimal(player.ec.peakIP) : new Decimal(0)
 	if (peak.lte(0)) return new Decimal(0)
-	return new Decimal(3).times(peak.log10().pow(0.5))
+	return new Decimal(5).times(peak.log10().pow(0.25))
 }
 // EC7B：TDMult ×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/50)
 function ADI_ec7Reward() {
@@ -343,20 +343,20 @@ function ADI_ec7Reward() {
 // EC9B：每维「挑战内最高 effPcs ×0.1」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
 function ADI_ec9EffAdd(L, id) {
 	if (!ADI_ecDone(9)) return new Decimal(0)
-	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.1)
+	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.05)
 }
 // EC10B：RepU 每维「挑战内最高 effPcs ×0.25」保留到挑战外，加进该 RepU effPcs
 function ADI_ec10EffAdd(id) {
 	if (!ADI_ecDone(10)) return new Decimal(0)
-	return new Decimal(2).times(ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.75))
+	return new Decimal(2).times(ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.5))
 }
 // EC11C：所有维度倍率降低到 min(原倍率, (lg(原倍率))^5 × 原倍率^0.2)；原倍率 ≤1 时 log≤0，cap 退化为原倍率
 // EC11B 是倍率，已放到各层整体指数之前乘入；这里只处理 EC9C、EC11C、Dlt 等整体特殊处理。
 function ADI_ec11DimOut(L, id, v, doDlt) {
-	if (ADI_ec(9) && v.gt(0)) v = v.pow(0.5)   // EC9C：所有维度倍率 ^0.5（与第6–8维=0叠加）
+	if (ADI_ec(9) && v.gt(0)) v = v.pow(0.25)   // EC9C：所有维度倍率 ^0.5（与第6–8维=0叠加）
 	if (ADI_ec(11)) {
 		if (v.gt(1)) {
-			const cap = v.log10().pow(2).times(v.pow(0.02))
+			const cap = v.log10().times(v.pow(0.01))
 			v = v.min(cap)
 		}
 	}

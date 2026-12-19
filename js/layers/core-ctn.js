@@ -15,12 +15,12 @@ function ADI_ctnPoints() {
 // 只用于加成公式（不作为价格/门槛/扣费）；i=0 为 CP，i=1..4 为 res1..4。
 function ADI_cResBonus(i) {
 	const raw = i === 0 ? ADI_ctnPoints() : ADI_cdRes(i)
-	return (typeof ADI_ec === "function" && ADI_ec(3)) ? raw.pow(0.05) : raw
+	return (typeof ADI_ec === "function" && ADI_ec(3)) ? raw.pow(0.01) : raw
 }
 
 // ER1.6.3（Rep→Ctn）：CPgain 公式中 A8D 的加项 = 1×(lg复制品)^0.5（供公式与 ER 按钮显示同源）
 function ADI_er163Add() {
-	return new Decimal(1).times(ADI_repAmt().log10().pow(0.5))
+	return new Decimal(0.5).times(ADI_repAmt().log10().pow(0.5))
 }
 // ER1.2.3（DS→Ctn）：CPgain 公式底数(a8) 的乘数 = lg(lg(1e10+DSMult))（供公式与 ER 按钮显示同源）
 function ADI_er123CpBaseMult() {
@@ -38,7 +38,7 @@ function ADI_ctnGain() {
 	if (typeof ADI_erHas === "function" && ADI_erHas(1, 23)) a8 = a8.times(ADI_er123CpBaseMult())   // ER1.2.3（DS→Ctn）：CPgain 底数 ×log(log(1e10+DSMult))
 	let root = a8.pow(ADI_cu51A8Exp()).times(ADI_cu51CoefMult())
 	const ec3On = (typeof ADI_ec === "function" && ADI_ec(3))
-	const cpExp = ec3On ? root.times(0.6) : root   // EC3C：CP = root^(root×0.6)
+	const cpExp = ec3On ? root.times(0.25) : root   // EC3C：CP = root^(root×0.6)
 
 	// —— 第二步：乘除 ——
 	let v = new Decimal(1).times(root.pow(cpExp))
@@ -163,12 +163,12 @@ function ADI_cdEffPcs(i) {
 
 // ER1.5.3（G→Ctn）：CD 倍率 × TsUpgEffect^(0.21×G_effPcs)（供公式与 ER 按钮显示同源）
 function ADI_er153Mult() {
-	return ADI_tsUpgEffect().pow(new Decimal(0.21).times(ADI_gPcs()))
+	return ADI_tsUpgEffect().pow(new Decimal(0.1).times(ADI_gPcs()))
 }
 // CD 效果 = (MultpP + CPB1.1加值)^effPcs × CPB4.1倍率 × EU1.1倍率 × IU1.4倍率 × IU2.4倍率
 function ADI_cdMult(i) {
 	// —— 第二步：乘除 ——
-	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd()).times(ADI_erHas(1, 13) ? 3 : 1)   // CPB1.1：MultpP + 0.25×effPcs；ER1.1.3：底数 MultpP ×3（在 ^effPcs 之前）
+	const base = ADI_CD_INFO[i - 1].multpP.add(ADI_cb11MultpPAdd()).times(ADI_erHas(1, 13) ? 2.5 : 1)   // CPB1.1：MultpP + 0.25×effPcs；ER1.1.3：底数 MultpP ×3（在 ^effPcs 之前）
 	let m = base.pow(ADI_cdEffPcs(i)).times(ADI_cb41CdMult()).times(ADI_euEffect(11)).times(ADI_iu14Effect())   // CPB4.1 + EU1.1 + IU1.4
 	if (ADI_erHas(1, 53)) m = m.times(ADI_er153Mult())   // ER5.3（G→Ctn）：G 有效数量个 Tickspeed
 	m = m.times(ADI_ec3Reward())   // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1

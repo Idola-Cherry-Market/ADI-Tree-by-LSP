@@ -110,11 +110,11 @@ function ADI_idMultBase(n) {
 	// —— 第二步：乘除 ——
 	let mp = ADI_nerf24IdMultpP(dim.MultpP)
 	if (ADI_erHas(1, 24)) mp = mp.times(new Decimal("1e1024").add(ADI_dsMult()).log10().pow(0.2))
-	if (ADI_erHas(2, 41)) mp = mp.times(8)   // ER2.4.1（表2第4行第1列）：IDMultpP ×20
+	if (ADI_erHas(2, 41)) mp = mp.times(5)   // ER2.4.1（表2第4行第1列）：IDMultpP ×20
 	v = v.times(mp.pow(effPcs))
 	// ER2.4.1 已改为 IDMultpP ×20（见上方 multpP 底数）
 	// ER1.24 已改为 ID MultpP ×(lg(1e100+DSMult))^0.5（见上方 multpP 底数）
-	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.06))   // ER6.4（Rep→Inf）：复制品提供的ID倍率 ×Rep^0.06
+	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.006))   // ER6.4（Rep→Inf）：复制品提供的ID倍率 ×Rep^0.06
 
 	return v
 }
@@ -152,7 +152,7 @@ function ADI_idMult(i) {
 		if (tsLog.gt(0)) v = v.times(tsLog.pow(1.5))   // IC1B：×(lg TsMult)^1.5；lg=0 时跳过避免归零
 	}
 	v = v.times(ADI_ec11MultReward("inf", 20 + i))   // EC11B：在整体指数之前生效
-	if (ADI_ec(5)) v = v.pow(0.1)
+	if (ADI_ec(5)) v = v.pow(0.01)
 	return ADI_ec11DimOut("inf", 20 + i, v)
 }
 
@@ -204,7 +204,7 @@ function ADI_powerExp() {
 	let exp = new Decimal(3.2)
 	// —— 第一步：加减 ——
 	if (ADI_icDone(7)) exp = exp.add(0.8)   // IC7B：指数 +0.8
-	if (ADI_erHas(1, 44)) exp = exp.add(new Decimal(0.2).times(ADI_powerTbPcs().pow(0.25)))   // ER4.4（TB→Inf）：指数 +0.2×TB^0.25
+	if (ADI_erHas(1, 44)) exp = exp.add(new Decimal(0.1).times(ADI_powerTbPcs().pow(0.25)))   // ER4.4（TB→Inf）：指数 +0.2×TB^0.25
 	// —— 第二步：乘除 ——
 	if (ADI_ic(8)) exp = exp.div(5)   // IC8C：指数 ÷5（3.2→0.64）
 	if (ADI_ic(7)) exp = exp.times(0)  // IC7C：指数 ×0（无限力量效果归 1）
@@ -611,7 +611,7 @@ const ADI_INF_IPGainNGCoef = new Decimal(20)
 function ADI_infIPGain() {
 	const am = (player && player.points) ? player.points : new Decimal(0)
 	if (am.lte(0) || ADI_inAnyChallenge()) return new Decimal(0)
-	const ngCoef = ADI_erHas(1, 14) ? ADI_INF_IPGainNGCoef.sub(8) : ADI_INF_IPGainNGCoef
+	const ngCoef = ADI_erHas(1, 14) ? ADI_INF_IPGainNGCoef.sub(4) : ADI_INF_IPGainNGCoef
 	const divisor = ADI_INF_IPGainBase.add(ngCoef.times(ADI_ngPoints().pow(2)))
 	const exp = am.log10().div(divisor)
 	let v = new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4))

@@ -297,9 +297,9 @@
           p.inf.points = new Decimal("1e400"); p.points = new Decimal("1e400");
           const tbB54 = sandbox.ADI_effPcs("a", 34);
           p.ert2.upgrades = [54];
-          const want54 = new Decimal("1e10").add(sandbox.ADI_eternityPoints()).log10().pow(0.75);
+          const want54 = new Decimal("1e10").add(sandbox.ADI_eternityPoints()).log10().pow(0.5);
           if (!sandbox.ADI_effPcs("a", 34).sub(tbB54.add(want54)).abs().lt(tbB54.times(1e-6).add(1)))
-            fails.push("ER2.54：TB effPcs 应 +lg(1e10+EP)^0.75，实为 " + sandbox.ADI_effPcs("a", 34).sub(tbB54).toString());
+            fails.push("ER2.54：TB effPcs 应 +lg(1e10+EP)^0.5，实为 " + sandbox.ADI_effPcs("a", 34).sub(tbB54).toString());
           p.ert2.upgrades = [];
           p.inf.points = snapEP54[0]; p.points = snapEP54[1];
         }
@@ -374,7 +374,7 @@
         p.ert1.upgrades = [42];
         const adWith = sandbox.ADI_effPcs("a", 11);
         p.ert1.upgrades = [];
-        if (!adWith.sub(adBase).sub(new Decimal(1).times(tb4)).abs().lt(1e-9)) fails.push("ER4.2 应给所有 AD effPcs +1×TB");
+        if (!adWith.sub(adBase).sub(new Decimal(0.5).times(tb4)).abs().lt(1e-9)) fails.push("ER4.2 应给所有 AD effPcs +0.5×TB");
         const cpBase = sandbox.ADI_ctnGain();
         p.ert1.upgrades = [43];
         const cpWith = sandbox.ADI_ctnGain();

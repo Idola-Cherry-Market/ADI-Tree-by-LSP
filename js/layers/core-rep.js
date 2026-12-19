@@ -48,7 +48,7 @@ function ADI_repCost(id, rawPcs) {
 	}
 
 	// —— 第三步：乘方 ——
-	if (ADI_ec(10)) v = v.pow(3)   // EC10C：价格整体 ^3（pcs×3 已在 costPcs 规则表）
+	if (ADI_ec(10)) v = v.pow(5)   // EC10C：价格整体 ^5（pcs×3 已在 costPcs 规则表）
 
 	return v
 }

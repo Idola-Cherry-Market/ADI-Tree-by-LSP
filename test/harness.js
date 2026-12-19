@@ -425,9 +425,9 @@ if (gameLayers.length === 0) {
         compSrc2.indexOf("!!ADI_erData(this.data, id) && ADI_erShowNow(this.data, id)") < 0) {
       bad.push("指定 ER 节点应隐藏当前效果（ADI_ER_NOW_HIDDEN + 组件 erHasNow 判断）");
     }
-    if (erSrc.indexOf('54: { base: 33, desc: "TB effPcs +lg(1e10+EP)^0.75" }') < 0 ||
-        erSrc.indexOf('.log10().pow(0.75)),') < 0) {
-      bad.push("ER2.5.4 描述与当前效果应为 +lg(1e10+EP)^0.75");
+    if (erSrc.indexOf('54: { base: 33, desc: "TB effPcs +lg(1e10+EP)^0.5" }') < 0 ||
+        erSrc.indexOf('.log10().pow(0.5)),') < 0) {
+      bad.push("ER2.5.4 描述与当前效果应为 +lg(1e10+EP)^0.5");
     }
     // YG 2026-12-19：ER1.3.5 显示必须与实际 TD 公式同源（最终 DB MultpP^(DB_effPcs^0.25)），不得用 dbDimMult
     const etSrc = read("js/layers/core-eternity.js"), aSrc = read("js/layers/core-a.js"), ctnSrc2 = read("js/layers/core-ctn.js"), repSrc = read("js/layers/core-rep.js"), coreSrc = read("js/layers/core.js");
@@ -440,21 +440,21 @@ if (gameLayers.length === 0) {
       bad.push("ER1.3.5 按钮显示须与实际 TD 公式同源（最终 DB MultpP^(DB_effPcs^0.25)），不得用 dbDimMult");
     }
     // YG 2026-12-19：7 项 ER 数值/显示改动须同步（公式与显示同源）
-    if (coreSrc.indexOf('new Decimal(1.2).times(ADI_effPcs("a", 32).pow(0.5))') < 0 ||
-        erSrc.indexOf('33: () => "+" + format(D(1.2).times(effA(ADI_DB_BUYABLE_ID).pow(0.5)))') < 0)
-      bad.push("ER1.3.3 系数应为 1.2（公式与显示同源）");
+    if (coreSrc.indexOf('new Decimal(0.6).times(ADI_effPcs("a", 32).pow(0.5))') < 0 ||
+        erSrc.indexOf('33: () => "+" + format(D(0.6).times(effA(ADI_DB_BUYABLE_ID).pow(0.5)))') < 0)
+      bad.push("ER1.3.3 系数应为 0.6（公式与显示同源）");
     if (erSrc.indexOf('53: () => "×" + format(ADI_er153Mult())') < 0 ||
         ctnSrc2.indexOf('function ADI_er153Mult()') < 0 ||
         ctnSrc2.indexOf('m = m.times(ADI_er153Mult())') < 0)
-      bad.push("ER1.5.3 应显示计算后的倍率 TsUpgEffect^(0.21×G)（ADI_er153Mult 同源）");
+      bad.push("ER1.5.3 应显示计算后的倍率 TsUpgEffect^(0.1×G)（ADI_er153Mult 同源）");
     if (erSrc.indexOf('61: () => "×" + format(ADI_er161BeforeSquare())') < 0 ||
         repSrc.indexOf('function ADI_er161BeforeSquare()') < 0 ||
         repSrc.indexOf('v = ADI_er161BeforeSquare().pow(2)') < 0)
       bad.push("ER1.6.1 应只显示 ^2 带来的倍率（平方前底数 ADI_er161BeforeSquare 同源）");
     if (ctnSrc2.indexOf('function ADI_er163Add()') < 0 ||
-        ctnSrc2.indexOf('new Decimal(1).times(ADI_repAmt().log10().pow(0.5))') < 0 ||
+        ctnSrc2.indexOf('new Decimal(0.5).times(ADI_repAmt().log10().pow(0.5))') < 0 ||
         erSrc.indexOf('63: () => "+" + format(ADI_er163Add())') < 0)
-      bad.push("ER1.6.3 系数应为 1（公式与显示同源 ADI_er163Add）");
+      bad.push("ER1.6.3 系数应为 0.5（公式与显示同源 ADI_er163Add）");
     if (erSrc.indexOf('13: () => "×" + format(ADI_dbDimMult().pow(1.5))') < 0 ||
         aSrc.indexOf('v = v.pow(1.5)   // ER2.1.3') < 0)
       bad.push("ER2.1.3 应为 DBMult^1.5（公式与显示同源）");
@@ -481,15 +481,15 @@ if (gameLayers.length === 0) {
     if (dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 1000 : 200)') < 0 ||
         dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 30 : 5)') < 0)
       bad.push("DltU1.1 峰值dt 指数应为 ^200(Dlt内^1000)、U2.2 应为 ^5(Dlt内^30)");
-    if (chSrcNew.indexOf('new Decimal(4).times(peak.pow(0.75))') < 0 ||
+    if (chSrcNew.indexOf('new Decimal(4).times(peak.pow(0.5))') < 0 ||
         chSrcNew.indexOf('peak.times(1.5)') >= 0)
-      bad.push("EC4/6/8B 奖励应为 4×(峰值)^0.75");
+      bad.push("EC4/6/8B 奖励应为 4×(峰值)^0.5");
     // YG 2026-12-19：Excel 大规模回灌（35 处 ER/EC 改动）抽样锚点，防回退
     {
       const infSrc2 = read("js/layers/core-inf.js"), repSrc2 = read("js/layers/core-rep.js"), ctnSrc3 = read("js/layers/core-ctn.js");
       const checks = [
         [coreSrc.indexOf('new Decimal(1.04) },') >= 0, "ER1.1.2 ×1.04"],
-        [ctnSrc3.indexOf('ADI_erHas(1, 13) ? 3 : 1') >= 0, "ER1.1.3 ×3"],
+        [ctnSrc3.indexOf('ADI_erHas(1, 13) ? 2.5 : 1') >= 0, "ER1.1.3 ×2.5"],
         [etSrc.indexOf('new Decimal(3.4) : new Decimal(3)') >= 0, "ER1.1.5 +0.4"],
         [aSrc.indexOf('ADI_effPcs("a", ADI_DB_BUYABLE_ID).pow(1.25)') >= 0, "ER1.2.1 有效数"],
         [ctnSrc3.indexOf('function ADI_er123CpBaseMult()') >= 0 && ctnSrc3.indexOf('ADI_erHas(1, 23)) a8 = a8.times(ADI_er123CpBaseMult())') >= 0, "ER1.2.3 移到 CPgain 底数"],
@@ -497,31 +497,31 @@ if (gameLayers.length === 0) {
         [aSrc.indexOf('v = v.times(ADI_dbDimMult())') >= 0, "ER1.3.2 无^2"],
         [infSrc2.indexOf('new Decimal(6).pow(ADI_effPcs("a", 32))') >= 0, "ER1.3.4 ×6^DB"],
         [ctnSrc3.indexOf('new Decimal(5).pow(ADI_tbEffPcs())') >= 0, "ER1.4.3 ×5^TB"],
-        [infSrc2.indexOf('new Decimal(0.2).times(ADI_powerTbPcs().pow(0.25))') >= 0, "ER1.4.4 +0.2×TB^0.25"],
-        [etSrc.indexOf('new Decimal(3).times(ADI_tbEffPcs().pow(0.25))') >= 0, "ER1.4.5 +3×TB^0.25"],
-        [coreSrc.indexOf('new Decimal(8).times(ADI_gPcs())') >= 0, "ER1.5.2 +8×G"],
-        [coreSrc.indexOf('ADI_gPcs().times(0.15)') >= 0, "ER1.5.4 +0.15×G"],
+        [infSrc2.indexOf('new Decimal(0.1).times(ADI_powerTbPcs().pow(0.25))') >= 0, "ER1.4.4 +0.1×TB^0.25"],
+        [etSrc.indexOf('ADI_tbEffPcs().pow(0.25)) : new Decimal(12)') >= 0, "ER1.4.5 +TB^0.25"],
+        [coreSrc.indexOf('new Decimal(4).times(ADI_gPcs())') >= 0, "ER1.5.2 +4×G"],
+        [coreSrc.indexOf('ADI_gPcs().times(0.1)') >= 0, "ER1.5.4 +0.1×G"],
         [etSrc.indexOf('new Decimal(1.2).pow(ADI_gPcs())') >= 0, "ER1.5.5 ×1.2^G"],
         [repSrc2.indexOf('return v.times(7.5)') < 0, "ER1.6.1 去×7.5"],
-        [infSrc2.indexOf('ADI_repBonusAmt().pow(0.06)') >= 0, "ER1.6.4 ×Rep^0.06"],
-        [aSrc.indexOf('v = v.pow(1.15)') >= 0, "ER2.1.2 ^1.15"],
+        [infSrc2.indexOf('ADI_repBonusAmt().pow(0.006)') >= 0, "ER1.6.4 ×Rep^0.006"],
+        [aSrc.indexOf('v = v.pow(1.06)') >= 0, "ER2.1.2 ^1.06"],
         [aSrc.indexOf('v = v.pow(1.5)   // ER2.1.3') >= 0, "ER2.1.3 ^1.5"],
-        [coreSrc.indexOf('new Decimal(1.08) },') >= 0, "ER2.2.1 ×1.08"],
-        [aSrc.indexOf('p.pow(0.001)') >= 0, "ER2.2.2 ^0.001"],
+        [coreSrc.indexOf('new Decimal(1.04) },') >= 0, "ER2.2.1 ×1.04"],
+        [aSrc.indexOf('p.pow(0.0002)') >= 0, "ER2.2.2 ^0.0002"],
         [aSrc.indexOf('base.times(ADI_geffect1().add(1))') >= 0, "ER2.2.3 1+Geffect1"],
-        [aSrc.indexOf('tbStart.sub(ADI_tsEffPcs().pow(0.75))') >= 0, "ER2.2.4 去1.6"],
+        [aSrc.indexOf('tbStart.sub(ADI_tsEffPcs().pow(0.5))') >= 0, "ER2.2.4 ^0.5"],
         [ctnSrc3.indexOf('v.times(2) : v') >= 0, "ER2.3.1 ×2"],
-        [aSrc.indexOf('p.pow(4)') >= 0, "ER2.3.2 ^4"],
-        [coreSrc.indexOf('add(100).log10().pow(0.75)') >= 0, "ER2.3.3 log^0.75"],
-        [infSrc2.indexOf('mp.times(8)') >= 0, "ER2.4.1 ×8"],
-        [aSrc.indexOf('ADI_powerMult().pow(2))') >= 0, "ER2.4.2 ^2"],
-        [aSrc.indexOf('infPoints().add(10).log10().pow(0.75)') >= 0, "ER2.4.3 −lg^0.75"],
-        [coreSrc.indexOf('log10().times(2) },') >= 0, "ER2.4.5 +2×lg"],
+        [aSrc.indexOf('p.pow(3)') >= 0, "ER2.3.2 ^3"],
+        [coreSrc.indexOf('add(100).log10().pow(0.5)') >= 0, "ER2.3.3 log^0.5"],
+        [infSrc2.indexOf('mp.times(5)') >= 0, "ER2.4.1 ×5"],
+        [aSrc.indexOf('ADI_powerMult())') >= 0, "ER2.4.2 去^2"],
+        [aSrc.indexOf('infPoints().add(10).log10().pow(0.5)') >= 0, "ER2.4.3 −lg^0.5"],
+        [coreSrc.indexOf('log10() },') >= 0, "ER2.4.5 +lg"],
         [repSrc2.indexOf('new Decimal(7).pow(ADI_powerExp())') >= 0, "ER2.4.6 ×7^PowerExp"],
         [etSrc.indexOf('new Decimal(3).add(ADI_erEffCount()).pow(3)') >= 0, "ER2.5.1 (3+ER)^3"],
-        [aSrc.indexOf('new Decimal(0.9).times(new Decimal(10).add(ADI_tsShardEffPcs()).log10())') >= 0, "ER2.5.2 ^0.9×log"],
+        [aSrc.indexOf('new Decimal(2).times(new Decimal(10).add(ADI_tsShardEffPcs()).log10())') >= 0, "ER2.5.2 ^2×log"],
         [chSrcNew.indexOf('new Decimal(2).times(ADI_ecPeakGet("peakRepEff"') >= 0, "EC10B 2×峰值^0.75"],
-        [chSrcNew.indexOf('v.log10().pow(2).times(v.pow(0.02))') >= 0, "EC11C lg^2×^0.02"],
+        [chSrcNew.indexOf('v.log10().times(v.pow(0.01))') >= 0, "EC11C lg×^0.01"],
         [chSrcNew.indexOf('peak.pow(0.5)') >= 0, "EC11B 峰值^0.5"],
       ];
       for (const [ok, label] of checks) if (!ok) bad.push("Excel回灌缺失：" + label);
@@ -607,8 +607,8 @@ if (gameLayers.length === 0) {
     const etSrcNew = read("js/layers/core-eternity.js");
     if (etSrcNew.indexOf('v = v.pow(0.8).times(coef).times(ADI_ebEffect(33))') < 0)
       bad.push("时间碎片项指数应为 ^0.8");
-    if (etSrcNew.indexOf('new Decimal(12).add(new Decimal(3).times(ADI_tbEffPcs().pow(0.25))) : new Decimal(12)') < 0)
-      bad.push("时间碎片系数初值应为 12（ER1.4.5 时 12+3×TB^0.25）");
+    if (etSrcNew.indexOf('new Decimal(12).add(ADI_tbEffPcs().pow(0.25)) : new Decimal(12)') < 0)
+      bad.push("时间碎片系数初值应为 12（ER1.4.5 时 12+TB^0.25）");
   }
   // 挑战卡：概括文案（不含具体公式）+ 当前奖励效果（rewardDisplay）；公式只在说明页
   {
@@ -668,7 +668,7 @@ if (gameLayers.length === 0) {
     ["ch", ["挑战内容与奖励", "C1", "内容：C1C：A1Damt ^0.66", "奖励：C1B：自动A1D", "C13"]],
     ["ic", ["挑战内容与奖励", "IC1", "内容：IC1C：同时启用", "奖励：IC1B：自动I1D", "IC8"]],
     ["cc", ["挑战内容与奖励", "CC1", "内容：CC1C：A1D–A8DeffPcs ^0.6", "奖励：CC1B：解锁Continuum", "CC5"]],
-    ["ec", ["挑战内容与奖励", "EC1", "内容：EC1C：AD每级倍率 ^0.1；Tickspeed升级效果 ^0.1", "奖励：EC1B：AD每级倍率", "×lg(挑战内最高A1D倍率)", "EC11"]],
+    ["ec", ["挑战内容与奖励", "EC1", "内容：EC1C：AD每级倍率 ^0.05；Tickspeed升级效果 ^0.05", "奖励：EC1B：AD每级倍率", "×lg(挑战内最高A1D倍率)", "EC11"]],
     ["dlt", ["挑战内容与奖励", "时间膨胀", "DP每秒 +=可得DP的5%", "奖励：Dlt内IP ≥1.79e308", "DPgain =(lg(IP) ÷30) ^2"]],
   ]) {
     const txt = String(sandbox["ADI_ui_text_" + layerId]());

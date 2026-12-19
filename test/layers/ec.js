@@ -11,8 +11,8 @@
     const ch4Normal = sandbox.ADI_ch4Base(1).toNumber();
     const tsNormal = sandbox.ADI_tsUpgEffect().toNumber();
     p.ec.activeChallenge = 11;
-    if (Math.abs(sandbox.ADI_ch4Base(1).toNumber() - Math.pow(ch4Normal, 0.1)) > 1e-9) fails.push("EC1C：ADMultpP 底数应 ^0.1");
-    if (Math.abs(sandbox.ADI_tsUpgEffect().toNumber() - Math.pow(tsNormal, 0.1)) > 1e-9) fails.push("EC1C：Tickspeed 每级倍率底数应 ^0.1");
+    if (Math.abs(sandbox.ADI_ch4Base(1).toNumber() - Math.pow(ch4Normal, 0.05)) > 1e-9) fails.push("EC1C：ADMultpP 底数应 ^0.05");
+    if (Math.abs(sandbox.ADI_tsUpgEffect().toNumber() - Math.pow(tsNormal, 0.05)) > 1e-9) fails.push("EC1C：Tickspeed 每级倍率底数应 ^0.05");
     // 峰值追踪：进挑战且达到永恒要求后由 update 记录，再退出
     const ipSnap1 = p.inf.points;
     p.inf.points = new Decimal("1e308");
@@ -101,8 +101,8 @@
     const cpNormal = sandbox.ADI_cResBonus(0).toNumber();
     const r1Normal = sandbox.ADI_cResBonus(1).toNumber();
     p.ec.activeChallenge = 13;
-    if (Math.abs(sandbox.ADI_cResBonus(0).toNumber() - Math.pow(cpNormal, 0.05)) > 1e-9) fails.push("EC3C：CP 加成应 ^0.05");
-    if (Math.abs(sandbox.ADI_cResBonus(1).toNumber() - Math.pow(r1Normal, 0.05)) > 1e-9) fails.push("EC3C：res 加成应 ^0.05");
+    if (Math.abs(sandbox.ADI_cResBonus(0).toNumber() - Math.pow(cpNormal, 0.01)) > 1e-9) fails.push("EC3C：CP 加成应 ^0.01");
+    if (Math.abs(sandbox.ADI_cResBonus(1).toNumber() - Math.pow(r1Normal, 0.01)) > 1e-9) fails.push("EC3C：res 加成应 ^0.01");
     p.ec.activeChallenge = null;
     // EC3C：CP = root^(root×0.75)（对比 root^root）
     {
@@ -147,9 +147,9 @@
       const effN = sandbox.ADI_effPcs("a", id).toNumber();
       p.ec.challenges[ch] = 1;
       const effB = sandbox.ADI_effPcs("a", id).toNumber();
-      const wantAdd = 4 * Math.pow(10, 0.75);
+      const wantAdd = 4 * Math.pow(10, 0.5);
       if (Math.abs(effB - effN - wantAdd) > Math.abs(wantAdd) * 1e-6)
-        fails.push("EC" + num + "B：effPcs 应 +4×(峰值)^0.75（peak=10 → +" + wantAdd + "），实为 +" + (effB - effN));
+        fails.push("EC" + num + "B：effPcs 应 +4×(峰值)^0.5（peak=10 → +" + wantAdd + "），实为 +" + (effB - effN));
       p.ec.challenges[ch] = 0;
       p.ec[key] = new Decimal(0);
     }
