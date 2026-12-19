@@ -442,6 +442,17 @@ if (gameLayers.length === 0) {
         ctnSrc.indexOf('3: "根据有效购买数与 Square 增加 Tickspeed 每级倍率"') < 0)
       bad.push("CPB2.1/3.1 按钮描述应为根据有效购买数增加对应倍率");
   }
+  // YG 2026-12-19：不重置开启时 DB/TB/G 自动应二分买满（价格函数须支持 pcsOverride 供二分用）
+  {
+    const aSrc = read("js/layers/core-a.js"), autoSrc = read("js/layers/core-auto.js");
+    if (autoSrc.indexOf("function ADI_autoResetBuyMax(") < 0 ||
+        autoSrc.indexOf("ADI_autoResetBuyMax(buyId, costFn)") < 0 ||
+        aSrc.indexOf("function ADI_dbCost(pcsOverride)") < 0 ||
+        aSrc.indexOf("function ADI_gCost(pcsOverride)") < 0 ||
+        aSrc.indexOf("function ADI_tbCost(pcsOverride)") < 0) {
+      bad.push("不重置开启时 DB/TB/G 自动应走二分买满（ADI_autoResetBuyMax + 价格函数 pcsOverride）");
+    }
+  }
   // 挑战卡：概括文案（不含具体公式）+ 当前奖励效果（rewardDisplay）；公式只在说明页
   {
     const chSrc = read("js/layers/core-challenges.js"), compSrc = read("js/components.js");

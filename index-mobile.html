@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.36",
+	num: "2.2.37",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -7810,8 +7810,8 @@ const ADI_DB_Basecost = new Decimal(1.25)
 const ADI_DB_Scalebase = new Decimal(1.5)
 
 // DBcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
-function ADI_dbCost() {
-	const dbCostPcs = ADI_costPcs("a", ADI_DB_BUYABLE_ID)
+function ADI_dbCost(pcsOverride) {
+	const dbCostPcs = ADI_costPcs("a", ADI_DB_BUYABLE_ID, pcsOverride)
 
 	// —— 第一步：加减 ——
 	let dbBase = ADI_DB_Basecost
@@ -7970,8 +7970,8 @@ function ADI_gPcs() {
 }
 
 // Gcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
-function ADI_gCost() {
-	const gCostPcs = ADI_costPcs("a", ADI_G_BUYABLE_ID)
+function ADI_gCost(pcsOverride) {
+	const gCostPcs = ADI_costPcs("a", ADI_G_BUYABLE_ID, pcsOverride)
 
 	// —— 第一步：加减 ——
 	let gBase = ADI_G_Basecost
@@ -8115,8 +8115,8 @@ function ADI_tbEffPcs() {
 }
 
 // TBcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
-function ADI_tbCost() {
-	const tbCostPcs = ADI_costPcs("a", ADI_TB_BUYABLE_ID)
+function ADI_tbCost(pcsOverride) {
+	const tbCostPcs = ADI_costPcs("a", ADI_TB_BUYABLE_ID, pcsOverride)
 
 	// —— 第一步：加减 ——
 	let tbBase = ADI_TB_Basecost
@@ -8815,6 +8815,22 @@ function ADI_autoClickable(n) {
 const ADI_AUTO_INTERVAL = 0.05       // 重置类 / DS / ID 自动化的检查间隔（秒）
 const ADI_AUTO_RESET_LIMIT = 1000    // 单轮 DB/TB/G 每种最多购买次数（防死循环）
 
+// DB/TB/G 自动买满（不重置开启时）：价格照常按 pcs 计算、买不起即停，一次性把 pcs 设到当前 A8D 能买到的最高级。
+// 因为「不重置」开启时购买不扣 A8D（余额恒定），可用二分避免逐次上千次循环掉帧；与手动 buyMax 同一价格口径。
+function ADI_autoResetBuyMax(id, costFn) {
+	const need = ADI_c(6) ? 6 : 8
+	const balance = ADI_dimAmt(need)
+	const cur = ADI_pcs("a", id)
+	const curN = Math.floor(typeof cur.toNumber === "function" ? cur.toNumber() : Number(cur))
+	const target = ADI_freeMaxPcs((n) => costFn(n), curN, balance)
+	if (target <= curN) return false
+	setBuyableAmount("a", id, new Decimal(target))
+	// DB 峰值追踪（C13B）：与 ADI_buyDBOnce 同源，按买满后的最终 pcs 记录
+	if (id === ADI_DB_BUYABLE_ID && target > (player.a.peakDimBoost || 0)) player.a.peakDimBoost = new Decimal(target)
+	updateBuyableTemp("a")
+	return true
+}
+
 function ADI_autoTick(diff) {
 	if (!player.a) return
 	// YG 2026-12-18：IC2C 不再关闭自动购买——保留 0.2×max(1,DS次数) 秒的特殊自动献祭，
@@ -8840,19 +8856,18 @@ function ADI_autoTick(diff) {
 	if (player.a.autoTimer < ADI_AUTO_INTERVAL) return
 	player.a.autoTimer -= ADI_AUTO_INTERVAL
 
-	// DB / TB / G：按 G > TB > DB 优先级，统一走 buyMax（与手动买满同一函数）。
-	// 购买会重置维度（G 还清 DB/TB，TB 清 DB），所以高优先级买成就轮不到低优先级。
+	// DB / TB / G：按 G > TB > DB 优先级。购买会重置维度（G 还清 DB/TB，TB 清 DB），高优先级买成就轮不到低优先级。
+	// 「不重置」开启时购买不扣 A8D（余额恒定）：用二分一次买满到当前 A8D 买得起的最高级（价格照算、买不起停）。
+	// 「不重置」关闭时每次买都重置清 A8D：仍走逐次 buyMax，买满上限防掉帧。
 	const resetAuto = [
-		[11, ADI_buyMaxG, 19],
-		[12, ADI_buyMaxTB, 18],
-		[10, ADI_buyMaxDB, 17],
+		[11, ADI_buyMaxG, 19, ADI_G_BUYABLE_ID, ADI_gCost],
+		[12, ADI_buyMaxTB, 18, ADI_TB_BUYABLE_ID, ADI_tbCost],
+		[10, ADI_buyMaxDB, 17, ADI_DB_BUYABLE_ID, ADI_dbCost],
 	]
-	for (const [id, buyMax, noResetId] of resetAuto) {
+	for (const [id, buyMax, noResetId, buyId, costFn] of resetAuto) {
 		if (!ADI_autoActive(id)) continue
-		// 「不重置」开启后购买不再扣 A8D，买得起判定不会因为购买而变 false：
-		// 原来每轮跑满 1000 次上限（DB/TB/G 共 3000 次）是高 AM 掉帧主因，改为每轮最多 1 次。
-		const limit = ADI_autoActive(noResetId) ? 1 : ADI_AUTO_RESET_LIMIT
-		buyMax(limit)
+		if (ADI_autoActive(noResetId)) ADI_autoResetBuyMax(buyId, costFn)
+		else buyMax(ADI_AUTO_RESET_LIMIT)
 	}
 
 	// IC2B：自动 DS（可献祭时执行一次）；IC2 中已由上方特殊间隔献祭处理，跳过避免重复

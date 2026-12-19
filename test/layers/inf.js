@@ -139,15 +139,24 @@
     if (!sandbox.ADI_dimAmt(8).eq(gA8Before) || !p.a.buyables[33].eq(gPcsBefore.add(1)))
       fails.push("QoL「G 不重置」开启时买星系不该扣 A8D");
 
-    // 性能回归：「不重置」开启时购买不扣 A8D，自动每轮只能买 1 次（原 1000×3 次/tick 是掉帧主因）
+    // YG 2026-12-19：「不重置」开启时购买不扣 A8D（余额恒定），自动用二分一次买满到买不起为止。
     p.auto.owned = { db: 1, tb: 1, g: 1, dbNoReset: 1, tbNoReset: 1, gNoReset: 1 };
     p.auto.enabled = Object.assign({}, p.auto.owned);
     p.a.prod8 = new Decimal("1e1000000");
     p.a.buyables[32] = new Decimal(0); p.a.buyables[33] = new Decimal(0); p.a.buyables[34] = new Decimal(0);
     p.a.autoTimer = 0;
     sandbox.ADI_autoTick(0.05);
-    if (!p.a.buyables[32].eq(1) || !p.a.buyables[33].eq(1) || !p.a.buyables[34].eq(1))
-      fails.push("「不重置」开启时自动 DB/TB/G 每轮应最多各买 1 次（防止高 AM 掉帧）");
+    // 二分买满：每个都应远超 1 级（买满），且价格口径=买第 pcs+1 个 ≤ 当前 A8D、下一级 > A8D
+    if (p.a.buyables[32].lte(1) || p.a.buyables[33].lte(1) || p.a.buyables[34].lte(1))
+      fails.push("「不重置」开启时自动 DB/TB/G 应二分买满（>1 级）");
+    {
+      const need = sandbox.ADI_c(6) ? 6 : 8, bal = sandbox.ADI_dimAmt(need);
+      for (const [bid, costFn] of [[32, sandbox.ADI_dbCost], [33, sandbox.ADI_gCost], [34, sandbox.ADI_tbCost]]) {
+        const pcs = Number(p.a.buyables[bid].toString());
+        if (costFn(pcs).gt(bal) || costFn(pcs - 1).gt(bal))
+          fails.push("买满后最高级价格应 ≤ A8D（bid " + bid + "），实为 pcs=" + pcs);
+      }
+    }
 
     p.ch.challenges = snapCh; p.cc.challenges = snapCc; p.auto.owned = snapOwned; p.auto.enabled = snapEnabled;
     p.a.prod8 = snapA8.prod; p.a.buyables[24] = snapA8.buy24; p.a.buyables[32] = snapA8.buy32;

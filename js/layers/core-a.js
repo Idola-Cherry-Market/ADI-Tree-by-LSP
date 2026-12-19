@@ -518,8 +518,8 @@ const ADI_DB_Basecost = new Decimal(1.25)
 const ADI_DB_Scalebase = new Decimal(1.5)
 
 // DBcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
-function ADI_dbCost() {
-	const dbCostPcs = ADI_costPcs("a", ADI_DB_BUYABLE_ID)
+function ADI_dbCost(pcsOverride) {
+	const dbCostPcs = ADI_costPcs("a", ADI_DB_BUYABLE_ID, pcsOverride)
 
 	// —— 第一步：加减 ——
 	let dbBase = ADI_DB_Basecost
@@ -678,8 +678,8 @@ function ADI_gPcs() {
 }
 
 // Gcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
-function ADI_gCost() {
-	const gCostPcs = ADI_costPcs("a", ADI_G_BUYABLE_ID)
+function ADI_gCost(pcsOverride) {
+	const gCostPcs = ADI_costPcs("a", ADI_G_BUYABLE_ID, pcsOverride)
 
 	// —— 第一步：加减 ——
 	let gBase = ADI_G_Basecost
@@ -823,8 +823,8 @@ function ADI_tbEffPcs() {
 }
 
 // TBcost = Startcost + Basecost × costPcs + (Scalebase × costPcs)^2
-function ADI_tbCost() {
-	const tbCostPcs = ADI_costPcs("a", ADI_TB_BUYABLE_ID)
+function ADI_tbCost(pcsOverride) {
+	const tbCostPcs = ADI_costPcs("a", ADI_TB_BUYABLE_ID, pcsOverride)
 
 	// —— 第一步：加减 ——
 	let tbBase = ADI_TB_Basecost
