@@ -19,7 +19,7 @@ function loadVue() {
 		methods: {
 			erName(i, j) { return ADI_erNodeName(this.data, i, j) },
 			erDesc(id) { const u = layers[this.data] && layers[this.data].upgrades[id]; return u && u.description ? u.description : "" },
-			erHasNow(id) { return !!ADI_erData(this.data, id) },
+			erHasNow(id) { return !!ADI_erData(this.data, id) && ADI_erShowNow(this.data, id) },
 			erNow(id) { return ADI_erEffectNow(this.data, id) },
 			erHasCost(id) { return ADI_erNodeCost(this.data, id) !== null },
 			erPrice(id) { return "标价 " + format(ADI_erCost(ADI_erNodeBase(this.data, id))) + " + 递增 " + format(ADI_erExtraCost()) + " ET" },

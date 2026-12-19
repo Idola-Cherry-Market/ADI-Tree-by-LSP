@@ -101,8 +101,8 @@ const ADI_EFF_ADDS = [
 	{ name: "er2.33.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 33), fn: () => new Decimal(0.25).times(ADI_cResBonus(0).add(100).log10()) },
 	// ER4.4（Inf→TB）：IU1.3/2.1/3.2 对 TB 再生效一次（IU1.3 在 ADI_tbEff1 里再加一次系数）
 	{ name: "er2.44.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 44), fn: () => ADI_iu21Effect().add(ADI_iu32Effect()).times(1) },
-	// ER5.4（E→TB）：TB 有效购买数 +lg(1e10+EP)
-	{ name: "er2.54.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 54), fn: () => ADI_eternityPoints().add("1e10").log10().times(1) },
+	// ER5.4（E→TB）：TB 有效购买数 +lg(1e10+EP)^0.75
+	{ name: "er2.54.tb", who: "aTb", op: "add", when: () => ADI_erHas(2, 54), fn: () => ADI_eternityPoints().add("1e10").log10().pow(0.75) },
 	// ER5.2（G→AM）：Tickspeed 有效购买数 + 星系有效数量^1.5（YG 2026-12-08：原 2×星系^2）
 	{ name: "er5.2.ts", who: "aTs", op: "add", when: () => ADI_erHas(1, 52), fn: () => new Decimal(32).times(ADI_gPcs()) },
 	// ER5.4（G→TB）：复制品升级的有效购买数 + 2×星系有效数量

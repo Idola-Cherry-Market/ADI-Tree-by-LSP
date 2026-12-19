@@ -183,7 +183,7 @@ const ADI_ER_NODES = {
 		24: { base: 16, desc: "TB Startcost − 1.6*Tickspeed upg^0.75" },
 		34: { base: 18, desc: "TB 第二效果系数 +CPB总有效购买数^0.5" },
 		44: { base: 20, desc: "IU1.3/2.1/3.2 对 TB 再生效一次" },
-		54: { base: 33, desc: "TB effPcs +lg(1e10+EP)" },
+		54: { base: 33, desc: "TB effPcs +lg(1e10+EP)^0.75" },
 		// 第5列（E）第2~5行
 		25: { base: 17, desc: "G 第一效果指数 +0.02×lg(lg(1e10+AM))" },
 		35: { base: 22, desc: "G Startcost −2×所有CD有效购买数总和" },
@@ -243,6 +243,18 @@ function ADI_erEcSurcharge() {
 function ADI_erCost(base) { return new Decimal(base).add(ADI_erEcSurcharge()) }
 // YG 2026-12-16：ER 节点简称统一为 ER[表序号].[行号].[列号]（如 ER1.5.1），按钮/说明页/文档/断言同源
 function ADI_erNodeName(tableId, i, j) { return "ER" + (tableId === "ert1" ? "1" : "2") + "." + i + "." + j }
+
+// 不显示「当前效果」行的节点（YG 2026-12-19）：常量型或用户指定不显示。
+// ER1.1.1–1.1.5、ER1.3.1–1.5.1（ert1 的 11–15 / 31,41,51）；
+// ER2.2.1–2.4.1、ER2.1.4–2.1.6、ER2.4.4（ert2 的 21,31,41 / 14,15,16 / 44）。
+const ADI_ER_NOW_HIDDEN = {
+	ert1: [11, 12, 13, 14, 15, 31, 41, 51],
+	ert2: [21, 31, 41, 14, 15, 16, 44],
+}
+function ADI_erShowNow(tableId, id) {
+	const list = ADI_ER_NOW_HIDDEN[tableId]
+	return !(list && list.indexOf(id) >= 0)
+}
 
 // ER 节点当前效果（显示在 ER 按钮上）：按节点返回该效果当前的数值文本。
 // 与 desc 同源，desc 是公式说明，这里是实时数值；改公式时两处都要同步。
@@ -310,7 +322,7 @@ function ADI_erEffectNow(tableId, id) {
 		51: () => "×" + format(D(2).add(ADI_erEffCount()).pow(3)),
 		52: () => "×" + format(ADI_tdAmt(1).pow(D(0.18).times(D(10).add(ADI_tsShardEffPcs()).log10()))),
 		53: () => "+" + format(D("1e16").add(ADI_eternityPoints()).log10().pow(0.75)),
-		54: () => "+" + format(D("1e10").add(ADI_eternityPoints()).log10()),
+		54: () => "+" + format(D("1e10").add(ADI_eternityPoints()).log10().pow(0.75)),
 		55: () => "+" + format(D(0.005).times(ADI_ebPcsSum().pow(0.25))),
 		56: () => "÷" + format(ADI_eternityPoints().pow(69)),
 	}
@@ -428,7 +440,7 @@ function ADI_erTableHtml(tableId) {
 			const price = nodeCost !== null
 				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">标价 " + format(ADI_erCost(ADI_erNodeBase(tableId, id))) +
 					" + 递增 " + format(ADI_erExtraCost()) + " ET</span>") : ""
-			const nowLine = ADI_erData(tableId, id)
+			const nowLine = ADI_erData(tableId, id) && ADI_erShowNow(tableId, id)
 				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">当前：" + ADI_erEffectNow(tableId, id) + "</span>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:13px;line-height:1.35;padding:6px;overflow:visible;" onclick="ADI_erBuyResearch(\'' + tableId + '\',' + id + ')">' +

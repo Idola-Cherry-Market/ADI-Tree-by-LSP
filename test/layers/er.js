@@ -277,6 +277,18 @@
         if (!sandbox.ADI_effPcs("a", 33).gt(gPcsBase)) fails.push("ER2.45 应给 G 有效数量 +lg(10+无限次数)");
         p.ert2.upgrades = [55];
         if (!sandbox.ADI_geffect2().gt(e2Base)) fails.push("ER2.55 应抬 G 第二效果底数（EPB有效数>0）");
+        // ER2.54（E→TB）：TB effPcs +lg(1e10+EP)^0.75（YG 2026-12-19）
+        {
+          const snapEP54 = [p.inf.points, p.points];
+          p.inf.points = new Decimal("1e400"); p.points = new Decimal("1e400");
+          const tbB54 = sandbox.ADI_effPcs("a", 34);
+          p.ert2.upgrades = [54];
+          const want54 = new Decimal("1e10").add(sandbox.ADI_eternityPoints()).log10().pow(0.75);
+          if (!sandbox.ADI_effPcs("a", 34).sub(tbB54.add(want54)).abs().lt(tbB54.times(1e-6).add(1)))
+            fails.push("ER2.54：TB effPcs 应 +lg(1e10+EP)^0.75，实为 " + sandbox.ADI_effPcs("a", 34).sub(tbB54).toString());
+          p.ert2.upgrades = [];
+          p.inf.points = snapEP54[0]; p.points = snapEP54[1];
+        }
         p.ert2.upgrades = [];
         p.a.buyables[33] = snapG55;
         p.points = snapAM25;

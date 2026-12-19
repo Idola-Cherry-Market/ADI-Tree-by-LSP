@@ -418,6 +418,17 @@ if (gameLayers.length === 0) {
         compSrc2.indexOf("erNow(id) { return ADI_erEffectNow(this.data, id) }") < 0) {
       bad.push("ER 按钮应显示当前效果：组件 er-table 调 ADI_erEffectNow（当前：行）");
     }
+    // YG 2026-12-19：指定 ER 节点不显示当前效果；ER2.5.4 效果 +lg(1e10+EP)^0.75
+    if (erSrc.indexOf("const ADI_ER_NOW_HIDDEN = {") < 0 ||
+        erSrc.indexOf("ert1: [11, 12, 13, 14, 15, 31, 41, 51]") < 0 ||
+        erSrc.indexOf("ert2: [21, 31, 41, 14, 15, 16, 44]") < 0 ||
+        compSrc2.indexOf("!!ADI_erData(this.data, id) && ADI_erShowNow(this.data, id)") < 0) {
+      bad.push("指定 ER 节点应隐藏当前效果（ADI_ER_NOW_HIDDEN + 组件 erHasNow 判断）");
+    }
+    if (erSrc.indexOf('54: { base: 33, desc: "TB effPcs +lg(1e10+EP)^0.75" }') < 0 ||
+        erSrc.indexOf('.log10().pow(0.75)),') < 0) {
+      bad.push("ER2.5.4 描述与当前效果应为 +lg(1e10+EP)^0.75");
+    }
     // YG 2026-12-19：ER 表格须走组件 v-for（按钮 DOM 稳定可点击），不得回退到 display-text 的 v-html 每帧重建
     if (row4Src.indexOf('["er-table", tableId]') < 0 ||
         row4Src.indexOf('["display-text", function () { return ADI_erTableHtml(tableId) }]') >= 0 ||
