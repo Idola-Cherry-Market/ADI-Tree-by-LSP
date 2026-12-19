@@ -187,7 +187,8 @@ const ADI_PU_DEFS = [
 		id: 32, title: "PU2.2 反物质映射", cost: ADI_PU32_Price, currencyLayer: "e", currencyDisplayName: "EP",
 		unlocked: () => ADI_ngMilestone2(),
 		description: "根据当前 AM 增加 I1D–I3D / T1D–T3D 的有效购买数",
-		effectDisplay: () => "I1D +" + format(ADI_pu32IdExtraPcs(1)) + "，T1D +" + format(ADI_pu32TdExtraPcs(1)),
+		effectDisplay: () => "ID +" + format(ADI_pu32IdExtraPcs(1)) + "/" + format(ADI_pu32IdExtraPcs(2)) + "/" + format(ADI_pu32IdExtraPcs(3)) +
+			"，TD +" + format(ADI_pu32TdExtraPcs(1)) + "/" + format(ADI_pu32TdExtraPcs(2)) + "/" + format(ADI_pu32TdExtraPcs(3)),
 	},
 ]
 

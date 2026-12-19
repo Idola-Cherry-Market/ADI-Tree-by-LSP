@@ -129,11 +129,15 @@ function ADI_tdProduce(diff) {
 }
 // 时间碎片项（YG 2026-12-19）：[20 + ER1.4.5] × (lg(10 + 时间碎片))^0.9 × EPB1.3；TS=0 时为 0。
 // 该项就是「转换为」的计数频率升级数，加进 Tickspeed 的 effPcs。
+// 时间碎片系数 [20 + ER1.4.5]（ER1.4.5 = TB_effPcs^0.33）；抽出来供说明页显示当前值
+function ADI_tsShardCoef() {
+	return ADI_erHas(1, 45) ? new Decimal(20).add(ADI_tbEffPcs().pow(0.33)) : new Decimal(20)
+}
 function ADI_tsShardEffPcs() {
 	// 0 碎片时不加成：否则公式在 0 处不为 0，会白送 Tickspeed 一级（基础机制回归会全动）
 	if (ADI_timeShards().lte(0)) return new Decimal(0)
 	// —— 第一步：加减 ——
-	const coef = ADI_erHas(1, 45) ? new Decimal(20).add(ADI_tbEffPcs().pow(0.33)) : new Decimal(20)   // ER1.4.5（TB→E）：+ TB_effPcs^0.33
+	const coef = ADI_tsShardCoef()
 	let v = new Decimal(10).add(ADI_timeShards())
 	// —— 第二步：乘除 ——
 	v = v.log10()

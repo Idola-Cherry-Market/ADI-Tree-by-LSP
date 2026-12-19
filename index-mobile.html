@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.33",
+	num: "2.2.34",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6971,7 +6971,8 @@ const ADI_PU_DEFS = [
 		id: 32, title: "PU2.2 反物质映射", cost: ADI_PU32_Price, currencyLayer: "e", currencyDisplayName: "EP",
 		unlocked: () => ADI_ngMilestone2(),
 		description: "根据当前 AM 增加 I1D–I3D / T1D–T3D 的有效购买数",
-		effectDisplay: () => "I1D +" + format(ADI_pu32IdExtraPcs(1)) + "，T1D +" + format(ADI_pu32TdExtraPcs(1)),
+		effectDisplay: () => "ID +" + format(ADI_pu32IdExtraPcs(1)) + "/" + format(ADI_pu32IdExtraPcs(2)) + "/" + format(ADI_pu32IdExtraPcs(3)) +
+			"，TD +" + format(ADI_pu32TdExtraPcs(1)) + "/" + format(ADI_pu32TdExtraPcs(2)) + "/" + format(ADI_pu32TdExtraPcs(3)),
 	},
 ]
 
@@ -9856,11 +9857,15 @@ function ADI_tdProduce(diff) {
 }
 // 时间碎片项（YG 2026-12-19）：[20 + ER1.4.5] × (lg(10 + 时间碎片))^0.9 × EPB1.3；TS=0 时为 0。
 // 该项就是「转换为」的计数频率升级数，加进 Tickspeed 的 effPcs。
+// 时间碎片系数 [20 + ER1.4.5]（ER1.4.5 = TB_effPcs^0.33）；抽出来供说明页显示当前值
+function ADI_tsShardCoef() {
+	return ADI_erHas(1, 45) ? new Decimal(20).add(ADI_tbEffPcs().pow(0.33)) : new Decimal(20)
+}
 function ADI_tsShardEffPcs() {
 	// 0 碎片时不加成：否则公式在 0 处不为 0，会白送 Tickspeed 一级（基础机制回归会全动）
 	if (ADI_timeShards().lte(0)) return new Decimal(0)
 	// —— 第一步：加减 ——
-	const coef = ADI_erHas(1, 45) ? new Decimal(20).add(ADI_tbEffPcs().pow(0.33)) : new Decimal(20)   // ER1.4.5（TB→E）：+ TB_effPcs^0.33
+	const coef = ADI_tsShardCoef()
 	let v = new Decimal(10).add(ADI_timeShards())
 	// —— 第二步：乘除 ——
 	v = v.log10()
@@ -10360,6 +10365,82 @@ function ADI_erCost(base) { return new Decimal(base).add(ADI_erEcSurcharge()) }
 // YG 2026-12-16：ER 节点简称统一为 ER[表序号].[行号].[列号]（如 ER1.5.1），按钮/说明页/文档/断言同源
 function ADI_erNodeName(tableId, i, j) { return "ER" + (tableId === "ert1" ? "1" : "2") + "." + i + "." + j }
 
+// ER 节点当前效果（显示在 ER 按钮上）：按节点返回该效果当前的数值文本。
+// 与 desc 同源，desc 是公式说明，这里是实时数值；改公式时两处都要同步。
+function ADI_erEffectNow(tableId, id) {
+	const D = (x) => new Decimal(x)
+	const pcsA = (bid) => ADI_pcs("a", bid)
+	const effA = (bid) => ADI_effPcs("a", bid)
+	const t1 = {
+		11: "s=8",
+		12: "×1.1",
+		13: "×5",
+		14: "−8",
+		15: "+0.6",
+		21: () => "×" + format(effA(24).pow(D(2).times(pcsA(ADI_DB_BUYABLE_ID).pow(1.25)))),
+		22: () => "×" + format(ADI_dsMult().pow(0.06)),
+		23: () => "×" + format(D("1e100").add(ADI_dsMult()).log10().pow(8)),
+		24: () => "×" + format(D("1e100").add(ADI_dsMult()).log10().pow(0.5)),
+		25: () => "×" + format(D(2).times(D("1e100").add(ADI_dsMult()).log10().log10())),
+		31: "×0.8",
+		32: () => "×" + format(ADI_dbDimMult().pow(2)),
+		33: () => "+" + format(D(0.12).times(effA(ADI_DB_BUYABLE_ID).pow(0.5))),
+		34: () => "×" + format(D(18).pow(pcsA(ADI_DB_BUYABLE_ID))),
+		35: () => "×" + format(ADI_dbDimMult().pow(effA(ADI_DB_BUYABLE_ID).pow(0.5))),
+		41: "×0.8",
+		42: () => "+" + format(ADI_tbEffPcs()),
+		43: () => "×" + format(D(15).pow(ADI_tbEffPcs())),
+		44: () => "+" + format(D(0.1).times(ADI_powerTbPcs().pow(0.33))),
+		45: () => "+" + format(ADI_tbEffPcs().pow(0.33)),
+		51: "+0.01",
+		52: () => "+" + format(D(32).times(ADI_gPcs())),
+		53: () => "×TsUpg^" + format(D(0.21).times(ADI_gPcs())),
+		54: () => "+" + format(D(0.3).times(ADI_gPcs())),
+		55: () => "×" + format(D(1.4).pow(ADI_gPcs())),
+		61: () => "×" + format(D(7.5).pow(2)),
+		62: () => "÷" + format(ADI_repAmt().pow(18)),
+		63: () => "+" + format(D(0.5).times(ADI_repAmt().log10().pow(0.5))),
+		64: () => "×" + format(ADI_repAmt().pow(0.012)),
+		65: () => "×" + format(ADI_repAmt().log10().pow(7.8)),
+	}
+	const t2 = {
+		11: () => "×" + format(ADI_gPcs()),
+		12: () => "×" + format(ADI_dsMult().pow(1.3)),
+		13: () => "×" + format(ADI_dbDimMult().pow(2.5)),
+		14: "+3",
+		15: "×0.8",
+		16: "×2880",
+		21: "×1.16",
+		22: () => "×" + format(ADI_erA2to7Product().pow(0.002)),
+		23: () => "×" + format(ADI_tsUpgEffect().pow(1.2)),
+		24: () => "−" + format(D(1.6).times(ADI_tsEffPcs().pow(0.75))),
+		25: () => "+" + format(D(0.02).times(D("1e10").add(player.points || 0).log10().log10())),
+		26: () => "×" + format(ADI_tsEffPcs().pow(2.75)),
+		31: "×3",
+		32: () => "×" + format(ADI_erCtn5Product().pow(5)),
+		33: () => "+" + format(D(0.25).times(D(100).add(ADI_ctnPoints()).log10())),
+		34: () => "+" + format(ADI_cbOnlySum().pow(0.5)),
+		35: () => "−" + format(D(2).times(ADI_cdOnlySum())),
+		36: () => "÷" + format(ADI_erCtn5Product().pow(3)),
+		41: "×20",
+		42: () => "×" + format(ADI_powerMult().pow(6.5)),
+		43: () => "−" + format(D(2).times(D(10).add(ADI_infPoints()).log10().pow(0.8))),
+		44: () => "+" + format(ADI_iu13TBExtra()),
+		45: () => "+" + format(D(3.5).times(D(10).add(ADI_infTimes()).log10())),
+		46: () => "×" + format(D(49).pow(ADI_powerExp())),
+		51: () => "×" + format(D(2).add(ADI_erEffCount()).pow(3)),
+		52: () => "×" + format(ADI_tdAmt(1).pow(D(0.18).times(D(10).add(ADI_tsShardEffPcs()).log10()))),
+		53: () => "+" + format(D("1e16").add(ADI_eternityPoints()).log10().pow(0.75)),
+		54: () => "+" + format(D("1e10").add(ADI_eternityPoints()).log10()),
+		55: () => "+" + format(D(0.005).times(ADI_ebPcsSum().pow(0.25))),
+		56: () => "÷" + format(ADI_eternityPoints().pow(69)),
+	}
+	const m = tableId === "ert1" ? t1 : t2
+	const v = m[id]
+	if (v === undefined) return "—"
+	return typeof v === "function" ? v() : v
+}
+
 function ADI_erGrid(layerId) {
 	const def = ADI_ER_TABLES[layerId]
 	const out = { rows: def.rows.length, cols: def.cols.length }
@@ -10468,9 +10549,11 @@ function ADI_erTableHtml(tableId) {
 			const price = nodeCost !== null
 				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">标价 " + format(ADI_erCost(ADI_erNodeBase(tableId, id))) +
 					" + 递增 " + format(ADI_erExtraCost()) + " ET</span>") : ""
+			const nowLine = ADI_erData(tableId, id)
+				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">当前：" + ADI_erEffectNow(tableId, id) + "</span>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:13px;line-height:1.35;padding:6px;overflow:visible;" onclick="ADI_erBuyResearch(\'' + tableId + '\',' + id + ')">' +
-				nameLine + detail + price + '</button></td>'
+				nameLine + detail + nowLine + price + '</button></td>'
 		}
 		h += '<td style="' + lab + '">' + ADI_erEcName(r, "row") + '</td></tr>'
 	}
@@ -11463,7 +11546,8 @@ function ADI_ui_text_e() {
 		"amt = (effPcs + tdProd) × ER1.3.5(DB_MultpP^(DB_effPcs^0.5))",
 		"  tdProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照）；TD1 的产量进入时间碎片",
 		"时间碎片（TS）= TD1 产量累积；E 级重置清零",
-		"时间碎片项 = [20 + ER1.4.5] × lg(10 +TS) ^0.9 × EPB1.3；TS = 0 时为 0",
+		"时间碎片项 = [20 + ER1.4.5] × lg(10 +TS) ^0.9 × EPB1.3；TS = 0 时为 0" +
+			"【当前系数 [20+ER1.4.5] = " + format(ADI_tsShardCoef()) + "，转换出 " + format(ADI_tsShardEffPcs()) + " 个】",
 		"  ER1.4.5 = TB_effPcs^0.33；该项即转换出的计数频率升级数，加进 Tickspeed 的 effPcs",
 		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 × Dlt",
 		"EternityTimes = 1 × EU2.1",
@@ -11681,7 +11765,7 @@ function ADI_ui_text_inf() {
 		"IPgain = [10^(lg(AM) ÷ (300 + Nerf1.2 − 8×ER1.1.4×NG点²)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER1.3.4 × DltU2.2] → Dlt（膨胀最后）",
 		"InfTimesGain = C13B × ER2.1.1",
 		"InfTimes/s += IU3.3 × InfTimesGain",
-		"PowerExp = (3.2 + IC7B + ER1.4.4) × IC7C × IC8C",
+		"PowerExp = (3.2 + IC7B + ER1.4.4) × IC7C × IC8C【当前指数 = " + format(ADI_powerExp()) + "，效果 = " + format(ADI_powerMult()) + "】",
 	], [
 		"IPB1.1–1.4",
 		"costPcs = (0 + pcs) × Nerf2.1",

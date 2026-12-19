@@ -244,6 +244,82 @@ function ADI_erCost(base) { return new Decimal(base).add(ADI_erEcSurcharge()) }
 // YG 2026-12-16：ER 节点简称统一为 ER[表序号].[行号].[列号]（如 ER1.5.1），按钮/说明页/文档/断言同源
 function ADI_erNodeName(tableId, i, j) { return "ER" + (tableId === "ert1" ? "1" : "2") + "." + i + "." + j }
 
+// ER 节点当前效果（显示在 ER 按钮上）：按节点返回该效果当前的数值文本。
+// 与 desc 同源，desc 是公式说明，这里是实时数值；改公式时两处都要同步。
+function ADI_erEffectNow(tableId, id) {
+	const D = (x) => new Decimal(x)
+	const pcsA = (bid) => ADI_pcs("a", bid)
+	const effA = (bid) => ADI_effPcs("a", bid)
+	const t1 = {
+		11: "s=8",
+		12: "×1.1",
+		13: "×5",
+		14: "−8",
+		15: "+0.6",
+		21: () => "×" + format(effA(24).pow(D(2).times(pcsA(ADI_DB_BUYABLE_ID).pow(1.25)))),
+		22: () => "×" + format(ADI_dsMult().pow(0.06)),
+		23: () => "×" + format(D("1e100").add(ADI_dsMult()).log10().pow(8)),
+		24: () => "×" + format(D("1e100").add(ADI_dsMult()).log10().pow(0.5)),
+		25: () => "×" + format(D(2).times(D("1e100").add(ADI_dsMult()).log10().log10())),
+		31: "×0.8",
+		32: () => "×" + format(ADI_dbDimMult().pow(2)),
+		33: () => "+" + format(D(0.12).times(effA(ADI_DB_BUYABLE_ID).pow(0.5))),
+		34: () => "×" + format(D(18).pow(pcsA(ADI_DB_BUYABLE_ID))),
+		35: () => "×" + format(ADI_dbDimMult().pow(effA(ADI_DB_BUYABLE_ID).pow(0.5))),
+		41: "×0.8",
+		42: () => "+" + format(ADI_tbEffPcs()),
+		43: () => "×" + format(D(15).pow(ADI_tbEffPcs())),
+		44: () => "+" + format(D(0.1).times(ADI_powerTbPcs().pow(0.33))),
+		45: () => "+" + format(ADI_tbEffPcs().pow(0.33)),
+		51: "+0.01",
+		52: () => "+" + format(D(32).times(ADI_gPcs())),
+		53: () => "×TsUpg^" + format(D(0.21).times(ADI_gPcs())),
+		54: () => "+" + format(D(0.3).times(ADI_gPcs())),
+		55: () => "×" + format(D(1.4).pow(ADI_gPcs())),
+		61: () => "×" + format(D(7.5).pow(2)),
+		62: () => "÷" + format(ADI_repAmt().pow(18)),
+		63: () => "+" + format(D(0.5).times(ADI_repAmt().log10().pow(0.5))),
+		64: () => "×" + format(ADI_repAmt().pow(0.012)),
+		65: () => "×" + format(ADI_repAmt().log10().pow(7.8)),
+	}
+	const t2 = {
+		11: () => "×" + format(ADI_gPcs()),
+		12: () => "×" + format(ADI_dsMult().pow(1.3)),
+		13: () => "×" + format(ADI_dbDimMult().pow(2.5)),
+		14: "+3",
+		15: "×0.8",
+		16: "×2880",
+		21: "×1.16",
+		22: () => "×" + format(ADI_erA2to7Product().pow(0.002)),
+		23: () => "×" + format(ADI_tsUpgEffect().pow(1.2)),
+		24: () => "−" + format(D(1.6).times(ADI_tsEffPcs().pow(0.75))),
+		25: () => "+" + format(D(0.02).times(D("1e10").add(player.points || 0).log10().log10())),
+		26: () => "×" + format(ADI_tsEffPcs().pow(2.75)),
+		31: "×3",
+		32: () => "×" + format(ADI_erCtn5Product().pow(5)),
+		33: () => "+" + format(D(0.25).times(D(100).add(ADI_ctnPoints()).log10())),
+		34: () => "+" + format(ADI_cbOnlySum().pow(0.5)),
+		35: () => "−" + format(D(2).times(ADI_cdOnlySum())),
+		36: () => "÷" + format(ADI_erCtn5Product().pow(3)),
+		41: "×20",
+		42: () => "×" + format(ADI_powerMult().pow(6.5)),
+		43: () => "−" + format(D(2).times(D(10).add(ADI_infPoints()).log10().pow(0.8))),
+		44: () => "+" + format(ADI_iu13TBExtra()),
+		45: () => "+" + format(D(3.5).times(D(10).add(ADI_infTimes()).log10())),
+		46: () => "×" + format(D(49).pow(ADI_powerExp())),
+		51: () => "×" + format(D(2).add(ADI_erEffCount()).pow(3)),
+		52: () => "×" + format(ADI_tdAmt(1).pow(D(0.18).times(D(10).add(ADI_tsShardEffPcs()).log10()))),
+		53: () => "+" + format(D("1e16").add(ADI_eternityPoints()).log10().pow(0.75)),
+		54: () => "+" + format(D("1e10").add(ADI_eternityPoints()).log10()),
+		55: () => "+" + format(D(0.005).times(ADI_ebPcsSum().pow(0.25))),
+		56: () => "÷" + format(ADI_eternityPoints().pow(69)),
+	}
+	const m = tableId === "ert1" ? t1 : t2
+	const v = m[id]
+	if (v === undefined) return "—"
+	return typeof v === "function" ? v() : v
+}
+
 function ADI_erGrid(layerId) {
 	const def = ADI_ER_TABLES[layerId]
 	const out = { rows: def.rows.length, cols: def.cols.length }
@@ -352,9 +428,11 @@ function ADI_erTableHtml(tableId) {
 			const price = nodeCost !== null
 				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">标价 " + format(ADI_erCost(ADI_erNodeBase(tableId, id))) +
 					" + 递增 " + format(ADI_erExtraCost()) + " ET</span>") : ""
+			const nowLine = ADI_erData(tableId, id)
+				? ("<br><span style=\"font-size:12px;color:var(--muted-foreground)\">当前：" + ADI_erEffectNow(tableId, id) + "</span>") : ""
 			h += '<td style="padding:0"><button id="upgrade-' + tableId + '-' + id + '" class="' + cls +
 				'" style="width:' + cellW + 'px;min-height:120px;border-radius:25%;border:2px solid;font-size:13px;line-height:1.35;padding:6px;overflow:visible;" onclick="ADI_erBuyResearch(\'' + tableId + '\',' + id + ')">' +
-				nameLine + detail + price + '</button></td>'
+				nameLine + detail + nowLine + price + '</button></td>'
 		}
 		h += '<td style="' + lab + '">' + ADI_erEcName(r, "row") + '</td></tr>'
 	}
