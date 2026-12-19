@@ -5737,7 +5737,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.52",
+	num: "2.2.53",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6662,7 +6662,7 @@ function ADI_ec11DimOut(L, id, v, doDlt) {
 	}
 	// doDlt===false 时不做膨胀：A 层要把 DltU1.1(×) 与 DltU2.1(^) 放在膨胀前，膨胀自己最后做
 	if (doDlt === false) return v
-	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.85)
+	return ADI_dltExp(v, 0.75)   // Dlt：10^x → 10^(x^0.75)
 }
 // EC11B：每维「挑战内最高倍率（削弱后实际值）^0.25」保留到挑战外，乘进该维倍率
 function ADI_ec11MultReward(L, id) {
@@ -7514,7 +7514,7 @@ function ADI_a0Mult() {
 	v = v.times(ADI_dltU11Mult())     // DltU1.1：倍率（乘除项）在 Nerf2.3 之前，对全体 AD（含 A0D）×dt^600（Dlt 内 dt^4000）
 	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
 	v = v.pow(ADI_dltU21Exp())        // DltU2.1：乘方项在膨胀前，Dlt 内 A0D ^1.5
-	return ADI_dltExp(v)              // Dlt：膨胀指数最后生效 10^x → 10^(x^0.85)
+	return ADI_dltExp(v, 0.75)              // Dlt：膨胀指数最后生效 10^x → 10^(x^0.75)
 }
 function ADI_a0Produce(diff) {
 	if (!ADI_a0Unlocked() || !player.a) return
@@ -7550,7 +7550,7 @@ function ADI_tsMult() {
 	v = v.pow(ADI_nerf23Exp())
 
 	v = v.pow(ADI_dltU21Exp())   // DltU2.1：乘方项在膨胀前，Dlt 内 Tickspeed ^1.5
-	return ADI_dltExp(v)         // Dlt：膨胀指数最后生效 10^x → 10^(x^0.85)
+	return ADI_dltExp(v, 0.75)         // Dlt：膨胀指数最后生效 10^x → 10^(x^0.75)
 }
 
 // Tkspd 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
@@ -7614,7 +7614,7 @@ function ADI_dimMult(i) {
 	v = v.pow(ADI_nerf23Exp())
 	v = ADI_ec11DimOut("a", ADI_dimBuyableId(i), v, false)   // EC9C / EC11C；膨胀留到最后做
 	v = v.pow(ADI_dltU21Exp())      // DltU2.1：乘方项在膨胀前，Dlt 内 AD ^1.5
-	return ADI_dltExp(v)            // Dlt：膨胀指数最后生效 10^x → 10^(x^0.85)
+	return ADI_dltExp(v, 0.75)            // Dlt：膨胀指数最后生效 10^x → 10^(x^0.75)
 }
 
 // —— 产量 ——
@@ -10872,7 +10872,7 @@ function ADI_dltGalaxyPcsAdd() {
 	return new Decimal(7).times(new Decimal(1).add(ADI_dltEff(13).times(0.1))).times(inner.pow(4))
 }
 // 可得 DP 速率（每秒可得 DP 的 5%）：DPgain × dtB1.1倍率 × 0.05
-// DPgain = (lg(IP) ÷ 30)^2 × 40^(lg(EPgain)^0.5)（YG 2026-12-19）
+// DPgain = (lg(IP) ÷ 30)^1.5 × 9^(lg(EPgain)^0.5)（YG 2026-12-19）
 function ADI_dltDpGain() { return ADI_dltDpBase().times(ADI_dltDpMult()).times(0.05) }
 function ADI_dltTick(diff) {
 	if (!ADI_inDlt() || !player.dlt) return
@@ -10883,17 +10883,18 @@ function ADI_dltTick(diff) {
 	player.dlt.points = ADI_dltDt().add(rate.times(diff))
 	if (player.dlt.points.gt(ADI_dltPeakDt())) player.dlt.peakDt = player.dlt.points
 }
-function ADI_dltExp(v) {
+function ADI_dltExp(v, exp) {
 	if (!ADI_inDlt() || v.lte(0)) return v
-	return new Decimal(10).pow(v.log10().pow(0.85))
+	// 维度倍率与 Tickspeed 传 exp=0.75；IP/CP/EP gain 走默认 0.85
+	return new Decimal(10).pow(v.log10().pow(exp === undefined ? 0.85 : exp))
 }
-// DPgain = (lg(IP) ÷ 30)^2 × 40^(lg(EPgain)^0.5)（YG 2026-12-19）；IP≤0 或 EPgain≤1 时按 0（避免 lg 非正）
+// DPgain = (lg(IP) ÷ 30)^1.5 × 9^(lg(EPgain)^0.5)（YG 2026-12-19）；IP≤0 或 EPgain≤1 时按 0（避免 lg 非正）
 function ADI_dltDpBase() {
 	const ip = ADI_infPoints()
 	const epGain = ADI_eternityGain()
 	if (ip.lte(0) || epGain.lte(1)) return new Decimal(0)
 	const ipPart = ip.log10().div(30)
-	return ipPart.pow(2).times(new Decimal(40).pow(epGain.log10().pow(0.5)))
+	return ipPart.pow(1.5).times(new Decimal(9).pow(epGain.log10().pow(0.5)))
 }
 // YG 2026-12-18：DP 不再在永恒重置时一次性结算，改为 dltTick 每秒累积；保留此函数做兼容（按 1 秒累积）
 function ADI_dltSettle() {
@@ -11477,8 +11478,8 @@ const ADI_CHALLENGE_TEXT = {
 	},
 	dlt: {
 		"时间膨胀": [
-			"所有维度倍率、Tkspd、IP/CP/EP gain：10^x→10^(x^0.85)；DP 每秒 += 可得DP的5%（持续累积，仅 Dlt 内由 DP 生产 dt）",
-			"Dlt 内 IP ≥ 1.79e308 才开始生产 dt；DPgain=(lg(IP)÷30)^2 × 40^(lg(EPgain)^0.5)；DP=DPgain×3^effPcs(dtB1.1)",
+			"所有维度倍率、Tkspd：10^x→10^(x^0.75)；IP/CP/EP gain：10^x→10^(x^0.85)；DP 每秒 += 可得DP的5%（持续累积，仅 Dlt 内由 DP 生产 dt）",
+			"Dlt 内 IP ≥ 1.79e308 才开始生产 dt；DPgain=(lg(IP)÷30)^1.5 × 9^(lg(EPgain)^0.5)；DP=DPgain×3^effPcs(dtB1.1)",
 		],
 	},
 }
@@ -11721,7 +11722,7 @@ function ADI_ui_text_dlt() {
 		"effPcs = (0 + pcs) ÷ Nerf2.1",
 		"效果：",
 		"  dtB1.1 的效果为 DPgain × 3^effPcs",
-		"  DPgain 为 (lg(IP)÷30)^2 × 40^(lg(EPgain)^0.5)；DP 每秒 += DPgain×(dtB1.1倍率)×0.05（持续累积，仅 Dlt 内由 DP 生产 dt）",
+		"  DPgain 为 (lg(IP)÷30)^1.5 × 9^(lg(EPgain)^0.5)；DP 每秒 += DPgain×(dtB1.1倍率)×0.05（持续累积，仅 Dlt 内由 DP 生产 dt）",
 		"  dtB1.2 的效果为 dt 生产速率为 DP × 2^effPcs × DltU1.3(→×TD总effPcs)；Dlt 内 IP ≥ 1.79e308 才开始生产",
 		"  dtB1.3 的效果为 G effPcs + 7 × (1 + 0.1×effPcs) × log(log(峰值dt))^4，整体小于 0 时为 0",
 		"Cost",
@@ -13151,9 +13152,9 @@ addLayer("dlt", {
 						(ADI_inDlt() ? '　<b style="color:#a89ad6">膨胀中</b>' : '　（未进入）') +
 						'<br>dt <b>' + format(ADI_dltDt()) + '</b>　+ ' + format(ADI_dltDtRate()) + '/s　峰值 ' + format(ADI_dltPeakDt()) +
 						'<br>—— 挑战卡说明（点下方卡片进入/退出，可随时退出）——' +
-						'<br>限制：所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.85)' +
+						'<br>限制：所有维度倍率/Tickspeed 从 10^x 变 10^(x^0.75)；IP/CP/EP gain 从 10^x 变 10^(x^0.85)' +
 						'<br>目标：进入膨胀（可随时退出）' +
-						'<br>结算：DPgain = (lg(IP)÷30)^2 × 40^(lg(EPgain)^0.5)；DP 每秒 += DPgain×3^effPcs(dtB1.1)×0.05（持续累积）' +
+						'<br>结算：DPgain = (lg(IP)÷30)^1.5 × 9^(lg(EPgain)^0.5)；DP 每秒 += DPgain×3^effPcs(dtB1.1)×0.05（持续累积）' +
 						'<br>dt：Dlt 内 IP ≥ 1.79e308 才开始生产</div>'
 				}],
 				"blank",

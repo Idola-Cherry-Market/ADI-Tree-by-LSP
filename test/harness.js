@@ -331,7 +331,7 @@ if (gameLayers.length === 0) {
     ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.8", "[12 + ER1.4.5]", "计数频率升级数", "10 次：反物质（AM）里程碑保留级别提升到 E", "20 次：连续（Ctn）里程碑保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
-    ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "40^(lg(EPgain)^0.5)", "7 × (1 + 0.1×effPcs) × log(log(峰值dt))^4", "整体小于 0 时为 0", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
+    ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(lg(EPgain)^0.5)", "7 × (1 + 0.1×effPcs) × log(log(峰值dt))^4", "整体小于 0 时为 0", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
     ["pu", ["永久升级（PU）", "升级", "PU0.1"]],
     ["ng", ["Nerf1.1", "Nerf1.2", "Nerf1.3", "Nerf2.1", "Nerf2.2", "Nerf2.3", "Nerf2.4"]],
   ];
@@ -400,7 +400,7 @@ if (gameLayers.length === 0) {
   if (row4Src.indexOf("时间碎片，转换为") < 0 || row4Src.indexOf("EP gain = 9^(lg(IP)/300)") >= 0) {
     bad.push("永恒主页顶端应换成时间碎片/计数频率升级一行，并删掉旧 EP gain 行");
   }
-  if (row4Src.indexOf("DPgain = (lg(IP)÷30)^2") < 0 || row4Src.indexOf("IP ≥ 1.79e308") < 0 || row4Src.indexOf("DP = 5^") >= 0) {
+  if (row4Src.indexOf("DPgain = (lg(IP)÷30)^1.5") < 0 || row4Src.indexOf("IP ≥ 1.79e308") < 0 || row4Src.indexOf("DP = 5^") >= 0) {
     bad.push("Dlt 主页应显示新 DPgain 与 IP 门槛，且无旧 DP=5^ 文案");
   }
   // YG 2026-12-19：PU2.2 显示三个 ID/TD；ER 按钮显示当前效果；无限力量/时间碎片文本显示当前指数/系数
@@ -464,9 +464,10 @@ if (gameLayers.length === 0) {
     // YG 2026-12-19：4 项公式改动（DPgain / EPB1.3 / dtB1.3 / EC4/6/8）须同步
     const dltSrcNew = read("js/layers/core-dlt.js"), chSrcNew = read("js/layers/core-challenges.js");
     if (dltSrcNew.indexOf('ipPart = ip.log10().div(30)') < 0 ||
-        dltSrcNew.indexOf('new Decimal(40).pow(epGain.log10().pow(0.5))') < 0 ||
-        dltSrcNew.indexOf('new Decimal(9).pow(epGain.log10().pow(0.75))') >= 0)
-      bad.push("DPgain 应为 (lg(IP)÷30)^2 × 40^(lg(EPgain)^0.5)");
+        dltSrcNew.indexOf('ipPart.pow(1.5)') < 0 ||
+        dltSrcNew.indexOf('new Decimal(9).pow(epGain.log10().pow(0.5))') < 0 ||
+        dltSrcNew.indexOf('new Decimal(40).pow(epGain.log10().pow(0.5))') >= 0)
+      bad.push("DPgain 应为 (lg(IP)÷30)^1.5 × 9^(lg(EPgain)^0.5)");
     if (etSrc.indexOf('ADI_ebPcs(33).times(0.1).add(1)') < 0)
       bad.push("EPB1.3 效果应为 1+0.1×effPcs");
     if (dltSrcNew.indexOf('new Decimal(7).times(new Decimal(1).add(ADI_dltEff(13).times(0.1))).times(inner.pow(4))') < 0 ||
@@ -481,9 +482,10 @@ if (gameLayers.length === 0) {
     if (dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 1000 : 200)') < 0 ||
         dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 30 : 5)') < 0)
       bad.push("DltU1.1 峰值dt 指数应为 ^200(Dlt内^1000)、U2.2 应为 ^5(Dlt内^30)");
-    if (dltSrcNew.indexOf('new Decimal(10).pow(v.log10().pow(0.85))') < 0 ||
-        dltSrcNew.indexOf('new Decimal(10).pow(v.log10().pow(0.8))') >= 0)
-      bad.push("Dlt 膨胀指数应为 10^(lg v^0.85)");
+    if (dltSrcNew.indexOf('v.log10().pow(exp === undefined ? 0.85 : exp)') < 0 ||
+        read('js/layers/core-a.js').indexOf('ADI_dltExp(v, 0.75)') < 0 ||
+        read('js/layers/core-challenges.js').indexOf('ADI_dltExp(v, 0.75)') < 0)
+      bad.push("Dlt 膨胀指数应为维度/Ts ^0.75（exp=0.75 传参）、IP/CP/EP gain 默认 ^0.85");
     if (chSrcNew.indexOf('new Decimal(4).times(peak.pow(0.5))') < 0 ||
         chSrcNew.indexOf('peak.times(1.5)') >= 0)
       bad.push("EC4/6/8B 奖励应为 4×(峰值)^0.5");
@@ -672,7 +674,7 @@ if (gameLayers.length === 0) {
     ["ic", ["挑战内容与奖励", "IC1", "内容：IC1C：同时启用", "奖励：IC1B：自动I1D", "IC8"]],
     ["cc", ["挑战内容与奖励", "CC1", "内容：CC1C：A1D–A8DeffPcs ^0.6", "奖励：CC1B：解锁Continuum", "CC5"]],
     ["ec", ["挑战内容与奖励", "EC1", "内容：EC1C：AD每级倍率 ^0.05；Tickspeed升级效果 ^0.05", "奖励：EC1B：AD每级倍率", "×lg(挑战内最高A1D倍率)", "EC11"]],
-    ["dlt", ["挑战内容与奖励", "时间膨胀", "DP每秒 +=可得DP的5%", "奖励：Dlt内IP ≥1.79e308", "DPgain =(lg(IP) ÷30) ^2"]],
+    ["dlt", ["挑战内容与奖励", "时间膨胀", "DP每秒 +=可得DP的5%", "奖励：Dlt内IP ≥1.79e308", "DPgain =(lg(IP) ÷30) ^1.5"]],
   ]) {
     const txt = String(sandbox["ADI_ui_text_" + layerId]());
     for (const s of anchors) {

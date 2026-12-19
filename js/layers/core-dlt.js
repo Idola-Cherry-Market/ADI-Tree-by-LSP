@@ -140,7 +140,7 @@ function ADI_dltGalaxyPcsAdd() {
 	return new Decimal(7).times(new Decimal(1).add(ADI_dltEff(13).times(0.1))).times(inner.pow(4))
 }
 // 可得 DP 速率（每秒可得 DP 的 5%）：DPgain × dtB1.1倍率 × 0.05
-// DPgain = (lg(IP) ÷ 30)^2 × 40^(lg(EPgain)^0.5)（YG 2026-12-19）
+// DPgain = (lg(IP) ÷ 30)^1.5 × 9^(lg(EPgain)^0.5)（YG 2026-12-19）
 function ADI_dltDpGain() { return ADI_dltDpBase().times(ADI_dltDpMult()).times(0.05) }
 function ADI_dltTick(diff) {
 	if (!ADI_inDlt() || !player.dlt) return
@@ -151,17 +151,18 @@ function ADI_dltTick(diff) {
 	player.dlt.points = ADI_dltDt().add(rate.times(diff))
 	if (player.dlt.points.gt(ADI_dltPeakDt())) player.dlt.peakDt = player.dlt.points
 }
-function ADI_dltExp(v) {
+function ADI_dltExp(v, exp) {
 	if (!ADI_inDlt() || v.lte(0)) return v
-	return new Decimal(10).pow(v.log10().pow(0.85))
+	// 维度倍率与 Tickspeed 传 exp=0.75；IP/CP/EP gain 走默认 0.85
+	return new Decimal(10).pow(v.log10().pow(exp === undefined ? 0.85 : exp))
 }
-// DPgain = (lg(IP) ÷ 30)^2 × 40^(lg(EPgain)^0.5)（YG 2026-12-19）；IP≤0 或 EPgain≤1 时按 0（避免 lg 非正）
+// DPgain = (lg(IP) ÷ 30)^1.5 × 9^(lg(EPgain)^0.5)（YG 2026-12-19）；IP≤0 或 EPgain≤1 时按 0（避免 lg 非正）
 function ADI_dltDpBase() {
 	const ip = ADI_infPoints()
 	const epGain = ADI_eternityGain()
 	if (ip.lte(0) || epGain.lte(1)) return new Decimal(0)
 	const ipPart = ip.log10().div(30)
-	return ipPart.pow(2).times(new Decimal(40).pow(epGain.log10().pow(0.5)))
+	return ipPart.pow(1.5).times(new Decimal(9).pow(epGain.log10().pow(0.5)))
 }
 // YG 2026-12-18：DP 不再在永恒重置时一次性结算，改为 dltTick 每秒累积；保留此函数做兼容（按 1 秒累积）
 function ADI_dltSettle() {
