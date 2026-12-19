@@ -277,7 +277,7 @@ function ADI_erEffectNow(tableId, id) {
 		32: () => "×" + format(ADI_dbDimMult().pow(2)),
 		33: () => "+" + format(D(0.12).times(effA(ADI_DB_BUYABLE_ID).pow(0.5))),
 		34: () => "×" + format(D(18).pow(pcsA(ADI_DB_BUYABLE_ID))),
-		35: () => "×" + format(ADI_dbDimMult().pow(effA(ADI_DB_BUYABLE_ID).pow(0.5))),
+		35: () => "×" + format(ADI_er135Mult()),   // ER1.3.5：与实际 TD 公式同源（MultpP^√DBeffPcs），不是 dbDimMult
 		41: "×0.8",
 		42: () => "+" + format(ADI_tbEffPcs()),
 		43: () => "×" + format(D(15).pow(ADI_tbEffPcs())),

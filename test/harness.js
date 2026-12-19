@@ -429,6 +429,14 @@ if (gameLayers.length === 0) {
         erSrc.indexOf('.log10().pow(0.75)),') < 0) {
       bad.push("ER2.5.4 描述与当前效果应为 +lg(1e10+EP)^0.75");
     }
+    // YG 2026-12-19：ER1.3.5 显示必须与 TD 实际公式同源（MultpP^√DBeffPcs），不得用 dbDimMult
+    const etSrc = read("js/layers/core-eternity.js");
+    if (erSrc.indexOf('35: () => "×" + format(ADI_er135Mult())') < 0 ||
+        erSrc.indexOf('35: () => "×" + format(ADI_dbDimMult().pow(effA(ADI_DB_BUYABLE_ID).pow(0.5)))') >= 0 ||
+        etSrc.indexOf('function ADI_er135Mult()') < 0 ||
+        etSrc.indexOf('v = v.times(ADI_er135Mult())') < 0) {
+      bad.push("ER1.3.5 按钮显示须与实际 TD 公式同源（ADI_er135Mult=MultpP^√DBeffPcs），不得用 dbDimMult");
+    }
     // YG 2026-12-19：ER 表格须走组件 v-for（按钮 DOM 稳定可点击），不得回退到 display-text 的 v-html 每帧重建
     if (row4Src.indexOf('["er-table", tableId]') < 0 ||
         row4Src.indexOf('["display-text", function () { return ADI_erTableHtml(tableId) }]') >= 0 ||

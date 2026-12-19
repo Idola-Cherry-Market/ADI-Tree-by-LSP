@@ -167,6 +167,20 @@
       p.ert1.upgrades = [13];
       if (!sandbox.ADI_cdMult(1).sub(cdBase.times(new Decimal(14).pow(sandbox.ADI_cdEffPcs(1)))).abs().div(cdBase).lt(1e-9)) fails.push("ER1.3 应给连续维度 MultpP 底数 ×14");
       p.ert1.upgrades = [];
+      // YG 2026-12-19：ER1.3.5 显示须与实际 TD 倍率同源（MultpP^√DBeffPcs，不是 dbDimMult）
+      {
+        const savedDb = p.a.buyables[32];
+        p.a.buyables[32] = new Decimal(9);
+        const er135 = sandbox.ADI_er135Mult();
+        const want135 = new Decimal(3).pow(new Decimal(9).pow(0.5));   // ADI_DB_MultpP=3（const 未暴露到 sandbox）
+        if (!er135.sub(want135).abs().div(want135).lt(1e-9)) fails.push("ER1.3.5 倍率应为 MultpP^(DB effPcs^0.5)（3^3=27），实为 " + er135.toString());
+        const tdBase = (function(){ p.ert1.upgrades=[]; return sandbox.ADI_tdAmt(1) })();
+        p.ert1.upgrades = [35];
+        const tdOn = sandbox.ADI_tdAmt(1);
+        if (!tdOn.sub(tdBase.times(er135)).abs().div(tdBase.max(1)).lt(1e-9)) fails.push("ER1.3.5 实际 TD 倍率应等于显示值 ADI_er135Mult");
+        p.ert1.upgrades = [];
+        p.a.buyables[32] = savedDb;
+      }
       // 表2 第1行六项（逐个购买比对前后）
       const snapERT2 = p.ert2.upgrades.slice();
       function withER2(id, fn) { p.ert2.upgrades = [id]; const r = fn(); p.ert2.upgrades = []; return r }
