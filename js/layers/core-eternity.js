@@ -136,7 +136,7 @@ function ADI_tdProduce(diff) {
 // 该项就是「转换为」的计数频率升级数，加进 Tickspeed 的 effPcs。
 // 时间碎片系数 [12 + ER1.4.5]（ER1.4.5 = 3×TB_effPcs^0.25）；抽出来供说明页显示当前值
 function ADI_tsShardCoef() {
-	return ADI_erHas(1, 45) ? new Decimal(12).add(ADI_tbEffPcs().pow(0.25)) : new Decimal(12)
+	return ADI_erHas(1, 45) ? new Decimal(12).add(new Decimal(1.5).times(ADI_tbEffPcs().pow(0.25))) : new Decimal(12)
 }
 function ADI_tsShardEffPcs() {
 	// 0 碎片时不加成：否则公式在 0 处不为 0，会白送 Tickspeed 一级（基础机制回归会全动）

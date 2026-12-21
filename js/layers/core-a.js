@@ -460,14 +460,14 @@ function ADI_dsMultGain() {
 	// 这样献祭后清掉 A1D–A7D prod 也不会让倍率塌陷（YG 2026-12-09：DS 倍率算上所有直接影响它的东西）。
 	if (ADI_erHas(2, 22)) {
 		const p = ADI_erA2to7Product()
-		if (p.gt(0)) v = v.times(p.pow(0.0002))
+		if (p.gt(0)) v = v.times(p.pow(0.001))
 	}
 	if (ADI_erHas(2, 32)) {
 		const p = ADI_erCtn5Product()
 		if (p.gt(0)) v = v.times(p.pow(3))
 	}
 	if (ADI_erHas(2, 42)) v = v.times(ADI_powerMult())
-	if (ADI_erHas(2, 52)) v = v.times(ADI_tdAmt(1).pow(new Decimal(2).times(new Decimal(10).add(ADI_tsShardEffPcs()).log10())))
+	if (ADI_erHas(2, 52)) v = v.times(ADI_tdAmt(1).pow(new Decimal(10).add(ADI_tsShardEffPcs()).log10().pow(2)))
 	if (ADI_erHas(2, 12)) v = v.pow(1.06)   // 表2 1.2（直接→DS）：整体幂放在所有倍率之后
 
 	return v
@@ -525,7 +525,7 @@ function ADI_dbCost(pcsOverride) {
 	let dbBase = ADI_DB_Basecost
 	// ER3.1（DS→直接）：DB Basescale×0.8，在下方 scale 项实现（原 Basecost −0.45 已移除）
 	let dbStart = ADI_DB_Startcost
-	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(ADI_infPoints().add(10).log10().pow(0.5))   // ER2.4.3（Inf→DB）：Startcost −lg(10+IP)^0.75；Startcost 允许为负，max(0) 作用在最终价格
+	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(ADI_infPoints().add(10).log10().pow(0.75))   // ER2.4.3（Inf→DB）：Startcost −lg(10+IP)^0.75；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	const dbScale = (ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 31) ? 0.8 : 1)   // EC4C ×20；DltU2.3 ×0.9；ER3.1 ×0.8
 	v = v.add(dbScale.times(dbCostPcs.div(ADI_costScaleDiv())).pow(2))
@@ -689,7 +689,7 @@ function ADI_gCost(pcsOverride) {
 	let gBase = ADI_G_Basecost
 	// ER2.5（直接→G）：G Basescale×0.8，在下方 scale 项实现（原 Basecost −2 已移除）
 	let gStart = ADI_G_Startcost
-	if (ADI_erHas(2, 35)) gStart = gStart.sub(ADI_cdOnlySum())   // ER2.35（E→G）：Startcost −2.5×所有CD有效购买数总和；Startcost 允许为负，max(0) 作用在最终价格
+	if (ADI_erHas(2, 35)) gStart = gStart.sub(ADI_cdOnlySum().add(ADI_cbEffPcsSum()).times(3))   // ER2.35（E→G）：Startcost −3×所有CD和CPB有效购买数总和；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
 	const gScale = (ADI_ec(8) ? ADI_G_Scalebase.times(5) : ADI_G_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(2, 15) ? 0.8 : 1)   // EC8C ×5；DltU2.3 ×0.9；ER2.5 ×0.8
 	v = v.add(gScale.times(gCostPcs.div(ADI_costScaleDiv())).pow(2))
@@ -834,7 +834,7 @@ function ADI_tbCost(pcsOverride) {
 	let tbBase = ADI_TB_Basecost
 	// ER4.1（TB→直接）：TB Basescale×0.8，在下方 scale 项实现（原 Basecost −1 已移除）
 	let tbStart = ADI_TB_Startcost
-	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.5))   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.8；Startcost 允许为负，max(0) 作用在最终价格
+	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.75))   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.75；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 41) ? 0.8 : 1)   // EC6C ×10；DltU2.3 ×0.9；ER4.1 ×0.8
 	v = v.add(tbScale.times(tbCostPcs.div(ADI_costScaleDiv())).pow(2))

@@ -18,9 +18,9 @@ function ADI_cResBonus(i) {
 	return (typeof ADI_ec === "function" && ADI_ec(3)) ? raw.pow(0.01) : raw
 }
 
-// ER1.6.3（Rep→Ctn）：CPgain 公式中 A8D 的加项 = 1×(lg复制品)^0.5（供公式与 ER 按钮显示同源）
+// ER1.6.3（Rep→Ctn）：CPgain 公式中 A8D 的加项 = 20×(lg复制品)^0.5（供公式与 ER 按钮显示同源）
 function ADI_er163Add() {
-	return new Decimal(0.5).times(ADI_repAmt().log10().pow(0.5))
+	return new Decimal(20).times(ADI_repAmt().log10().pow(0.5))
 }
 // ER1.2.3（DS→Ctn）：CPgain 公式底数(a8) 的乘数 = lg(lg(1e10+DSMult))（供公式与 ER 按钮显示同源）
 function ADI_er123CpBaseMult() {

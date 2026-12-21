@@ -63,7 +63,7 @@ function ADI_repSpeed() {
 	v = v.times(new Decimal(1.09).pow(ADI_effPcs("rep", ADI_REP_INTERVAL_ID)))
 	if (ADI_icDone(6)) v = v.times(ADI_tsEffPcs().pow(0.25).max(1))   // IC6B：复制速度 ×Ts有效数量^0.25
 	if (ADI_erHas(2, 16)) v = v.times(2880)   // ER2.6（直接→Rep）：复制速度 ×28
-	if (ADI_erHas(2, 26)) v = v.times(ADI_tsEffPcs().pow(2.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^1.75
+	if (ADI_erHas(2, 26)) v = v.times(ADI_tsEffPcs().pow(1.75).max(1))   // ER2.26（AM→Rep）：复制速度 ×Ts有效数量^1.75
 	if (ADI_erHas(2, 46)) v = v.times(new Decimal(7).pow(ADI_powerExp()))   // ER2.46（Inf→Rep）：复制速度 ×7^(Inf PWR 指数)
 
 	// —— 第三步：乘方 ——
