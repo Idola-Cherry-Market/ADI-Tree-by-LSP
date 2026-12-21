@@ -320,18 +320,18 @@ function ADI_ec3Reward() {
 	const peak = (player.ec && player.ec.peakCP) ? new Decimal(player.ec.peakCP) : new Decimal(0)
 	return peak.pow(0.15)
 }
-// EC4B/EC6B/EC8B：有效购买数 + 4×(挑战内最高有效购买数)^0.75（YG 2026-12-19）
+// EC4B/EC6B/EC8B：有效购买数 + 2×(挑战内最高有效购买数)^0.75（YG 2026-12-21）
 function ADI_ecBuyableReward(id, peakKey) {
 	if (!ADI_ecDone(id)) return new Decimal(0)
 	const peak = (player.ec && player.ec[peakKey]) ? new Decimal(player.ec[peakKey]) : new Decimal(0)
-	return new Decimal(4).times(peak.pow(0.5))
+	return new Decimal(2).times(peak.pow(0.75))
 }
-// EC5B：ID 与 IPB 的 effPcs +3×(lg(挑战内最高IP))^0.5
+// EC5B：ID 与 IPB 的 effPcs +2×(lg(挑战内最高IP))^0.5（YG 2026-12-21）
 function ADI_ec5EffAdd() {
 	if (!ADI_ecDone(5)) return new Decimal(0)
 	const peak = (player.ec && player.ec.peakIP) ? new Decimal(player.ec.peakIP) : new Decimal(0)
 	if (peak.lte(0)) return new Decimal(0)
-	return new Decimal(5).times(peak.log10().pow(0.25))
+	return new Decimal(2).times(peak.log10().pow(0.5))
 }
 // EC7B：TDMult ×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/50)
 function ADI_ec7Reward() {
@@ -343,20 +343,20 @@ function ADI_ec7Reward() {
 // EC9B：每维「挑战内最高 effPcs ×0.1」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
 function ADI_ec9EffAdd(L, id) {
 	if (!ADI_ecDone(9)) return new Decimal(0)
-	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.05)
+	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.1)
 }
 // EC10B：RepU 每维「挑战内最高 effPcs ×0.25」保留到挑战外，加进该 RepU effPcs
 function ADI_ec10EffAdd(id) {
 	if (!ADI_ecDone(10)) return new Decimal(0)
 	return new Decimal(2).times(ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.5))
 }
-// EC11C：所有维度倍率降低到 min(原倍率, (lg(原倍率))^5 × 原倍率^0.2)；原倍率 ≤1 时 log≤0，cap 退化为原倍率
+// EC11C：所有维度倍率降低到 min(原倍率, lg(原倍率) × 原倍率^0.02)；原倍率 ≤1 时 log≤0，cap 退化为原倍率（YG 2026-12-21）
 // EC11B 是倍率，已放到各层整体指数之前乘入；这里只处理 EC9C、EC11C、Dlt 等整体特殊处理。
 function ADI_ec11DimOut(L, id, v, doDlt) {
 	if (ADI_ec(9) && v.gt(0)) v = v.pow(0.25)   // EC9C：所有维度倍率 ^0.5（与第6–8维=0叠加）
 	if (ADI_ec(11)) {
 		if (v.gt(1)) {
-			const cap = v.log10().times(v.pow(0.01))
+			const cap = v.log10().times(v.pow(0.02))
 			v = v.min(cap)
 		}
 	}
@@ -364,11 +364,11 @@ function ADI_ec11DimOut(L, id, v, doDlt) {
 	if (doDlt === false) return v
 	return ADI_dltExp(v, 0.75)   // Dlt：10^x → 10^(x^0.75)
 }
-// EC11B：每维「挑战内最高倍率（削弱后实际值）^0.25」保留到挑战外，乘进该维倍率
+// EC11B：每维「挑战内最高倍率（削弱后实际值）」保留到挑战外，乘进该维倍率（YG 2026-12-21 去 ^0.5）
 function ADI_ec11MultReward(L, id) {
 	if (!ADI_ecDone(11)) return new Decimal(1)
 	const peak = ADI_ecPeakGet("peakDimMult", L + "_" + id, 1)
-	return peak.lte(0) ? new Decimal(1) : peak.pow(0.5)
+	return peak.lte(0) ? new Decimal(1) : peak
 }
 
 // 挑战卡「当前：」奖励效果（概括文案在卡上，公式在说明页）。统一返回带前缀的字符串。

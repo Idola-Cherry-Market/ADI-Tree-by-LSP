@@ -5741,7 +5741,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.57",
+	num: "2.2.58",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6624,18 +6624,18 @@ function ADI_ec3Reward() {
 	const peak = (player.ec && player.ec.peakCP) ? new Decimal(player.ec.peakCP) : new Decimal(0)
 	return peak.pow(0.15)
 }
-// EC4B/EC6B/EC8B：有效购买数 + 4×(挑战内最高有效购买数)^0.75（YG 2026-12-19）
+// EC4B/EC6B/EC8B：有效购买数 + 2×(挑战内最高有效购买数)^0.75（YG 2026-12-21）
 function ADI_ecBuyableReward(id, peakKey) {
 	if (!ADI_ecDone(id)) return new Decimal(0)
 	const peak = (player.ec && player.ec[peakKey]) ? new Decimal(player.ec[peakKey]) : new Decimal(0)
-	return new Decimal(4).times(peak.pow(0.5))
+	return new Decimal(2).times(peak.pow(0.75))
 }
-// EC5B：ID 与 IPB 的 effPcs +3×(lg(挑战内最高IP))^0.5
+// EC5B：ID 与 IPB 的 effPcs +2×(lg(挑战内最高IP))^0.5（YG 2026-12-21）
 function ADI_ec5EffAdd() {
 	if (!ADI_ecDone(5)) return new Decimal(0)
 	const peak = (player.ec && player.ec.peakIP) ? new Decimal(player.ec.peakIP) : new Decimal(0)
 	if (peak.lte(0)) return new Decimal(0)
-	return new Decimal(5).times(peak.log10().pow(0.25))
+	return new Decimal(2).times(peak.log10().pow(0.5))
 }
 // EC7B：TDMult ×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/50)
 function ADI_ec7Reward() {
@@ -6647,20 +6647,20 @@ function ADI_ec7Reward() {
 // EC9B：每维「挑战内最高 effPcs ×0.1」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
 function ADI_ec9EffAdd(L, id) {
 	if (!ADI_ecDone(9)) return new Decimal(0)
-	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.05)
+	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.1)
 }
 // EC10B：RepU 每维「挑战内最高 effPcs ×0.25」保留到挑战外，加进该 RepU effPcs
 function ADI_ec10EffAdd(id) {
 	if (!ADI_ecDone(10)) return new Decimal(0)
 	return new Decimal(2).times(ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.5))
 }
-// EC11C：所有维度倍率降低到 min(原倍率, (lg(原倍率))^5 × 原倍率^0.2)；原倍率 ≤1 时 log≤0，cap 退化为原倍率
+// EC11C：所有维度倍率降低到 min(原倍率, lg(原倍率) × 原倍率^0.02)；原倍率 ≤1 时 log≤0，cap 退化为原倍率（YG 2026-12-21）
 // EC11B 是倍率，已放到各层整体指数之前乘入；这里只处理 EC9C、EC11C、Dlt 等整体特殊处理。
 function ADI_ec11DimOut(L, id, v, doDlt) {
 	if (ADI_ec(9) && v.gt(0)) v = v.pow(0.25)   // EC9C：所有维度倍率 ^0.5（与第6–8维=0叠加）
 	if (ADI_ec(11)) {
 		if (v.gt(1)) {
-			const cap = v.log10().times(v.pow(0.01))
+			const cap = v.log10().times(v.pow(0.02))
 			v = v.min(cap)
 		}
 	}
@@ -6668,11 +6668,11 @@ function ADI_ec11DimOut(L, id, v, doDlt) {
 	if (doDlt === false) return v
 	return ADI_dltExp(v, 0.75)   // Dlt：10^x → 10^(x^0.75)
 }
-// EC11B：每维「挑战内最高倍率（削弱后实际值）^0.25」保留到挑战外，乘进该维倍率
+// EC11B：每维「挑战内最高倍率（削弱后实际值）」保留到挑战外，乘进该维倍率（YG 2026-12-21 去 ^0.5）
 function ADI_ec11MultReward(L, id) {
 	if (!ADI_ecDone(11)) return new Decimal(1)
 	const peak = ADI_ecPeakGet("peakDimMult", L + "_" + id, 1)
-	return peak.lte(0) ? new Decimal(1) : peak.pow(0.5)
+	return peak.lte(0) ? new Decimal(1) : peak
 }
 
 // 挑战卡「当前：」奖励效果（概括文案在卡上，公式在说明页）。统一返回带前缀的字符串。
@@ -11459,15 +11459,15 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC4: [
 			"EC4C：DB Basescale×20",
-			"EC4B：DB effPcs+4×(挑战内最高 DB effPcs)^0.5",
+			"EC4B：DB effPcs+2×(挑战内最高 DB effPcs)^0.75",
 		],
 		EC5: [
 			"EC5C：最终 IDMult^0.01；IPB1.1–1.4 effPcs×0.05",
-			"EC5B：ID / IPB effPcs+5×lg(挑战内最高 IP)^0.25",
+			"EC5B：ID / IPB effPcs+2×lg(挑战内最高 IP)^0.5",
 		],
 		EC6: [
 			"EC6C：TB Basescale×10",
-			"EC6B：TB effPcs+4×(挑战内最高 TB effPcs)^0.5",
+			"EC6B：TB effPcs+2×(挑战内最高 TB effPcs)^0.75",
 		],
 		EC7: [
 			"EC7C：TDMult^0.01",
@@ -11475,19 +11475,19 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC8: [
 			"EC8C：G Basescale×5",
-			"EC8B：G effPcs+4×(挑战内最高 G effPcs)^0.5",
+			"EC8B：G effPcs+2×(挑战内最高 G effPcs)^0.75",
 		],
 		EC9: [
 			"EC9C：AD/ID/TD 第6–8维 Mult=0；AD/ID/CD/TD Mult^0.25",
-			"EC9B：AD/ID/CD/TD 每维 effPcs+该维挑战内最高 effPcs×0.05",
+			"EC9B：AD/ID/CD/TD 每维 effPcs+该维挑战内最高 effPcs×0.1",
 		],
 		EC10: [
 			"EC10C：RepU costPcs×3；RepU Cost^5；RepSpeed、RepPower^0.5",
 			"EC10B：RepU effPcs+2×该维挑战内最高 effPcs^0.5",
 		],
 		EC11: [
-			"EC11C：AD/ID/CD/TD Mult>1 时 Mult=min(Mult, lg(Mult)×Mult^0.01)",
-			"EC11B：每维 Mult×该维挑战内最高 Mult^0.5",
+			"EC11C：AD/ID/CD/TD Mult>1 时 Mult=min(Mult, lg(Mult)×Mult^0.02)",
+			"EC11B：每维 Mult×该维挑战内最高 Mult",
 		],
 	},
 	dlt: {
@@ -11773,7 +11773,7 @@ function ADI_ui_text_a() {
 		"  C1C 仅 A1D；C7C 仅奇数维；ER1.1.2 仅 A8D",
 		"MultpP = [Base（C4B→3）^(C4C→0.25) ^(EC1C→0.1) × EC1B] × IPB1.2",
 		"Mult = [ MultpP^effPcs × DSMult × ER1.2.2 × DBMult × PU0.1 × PU0.2 × InfPWR × IU1.1 × IU2.3 ÷ C2C × C3C × C2B × C3B × C7B × C13C × IC8C × CPB2.1 × EC11B ]^IC4C ^IC4B → ×DltU1.1 → ^Nerf2.3 → EC9C → EC11C → ^DltU2.1 → Dlt（膨胀最后）",
-		"  C6C：A7D/A8D Mult = 0；EC9C：A6D–A8D Mult = 0，其余 Mult ^0.5；EC11C：Mult = min(Mult, lg(Mult)^5 × Mult^0.2)；EC2C：DSMult 系列效果反转",
+		"  C6C：A7D/A8D Mult = 0；EC9C：A6D–A8D Mult = 0，其余 Mult ^0.5；EC11C：Mult = min(Mult, lg(Mult) × Mult^0.02)；EC2C：DSMult 系列效果反转",
 		"  Start' = Nerf2.2(Start) ÷ C1B；Base' = Nerf2.2(Base × C5B × Nerf1.1)",
 		"Cost = (Start' × Base'^costPcs × Scale^((costPcs ÷ s)^2) × IU1.2 ÷ C10C(→DBMult) ÷ ER1.6.2(→Rep^6)) ^(CU4.1→0.98)",
 		"amt = (effPcs + prod) ^(C1C，A1D→0.66) ^(C7C，奇数维→0.75)",

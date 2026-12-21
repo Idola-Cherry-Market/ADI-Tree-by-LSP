@@ -140,16 +140,16 @@
     if (sandbox.ADI_gCost().lte(gCostN)) fails.push("EC8C：G 价格应因 Basescale×5 变贵（价格×3 已删）");
     p.ec.activeChallenge = null;
     p.a.buyables[32] = dbSnap; p.a.buyables[34] = tbSnap; p.a.buyables[33] = gSnap;
-    // EC4/6/8B：effPcs +4×(挑战内最高 effPcs)^0.75（YG 2026-12-19）
+    // EC4/6/8B：effPcs +2×(挑战内最高 effPcs)^0.75（YG 2026-12-21）
     for (const [ch, key, id, num] of [[21,"peakDbPcs",32,4],[23,"peakTbPcs",34,6],[32,"peakGPcs",33,8]]) {
       p.ec.challenges[ch] = 0;
       p.ec[key] = new Decimal(10);
       const effN = sandbox.ADI_effPcs("a", id).toNumber();
       p.ec.challenges[ch] = 1;
       const effB = sandbox.ADI_effPcs("a", id).toNumber();
-      const wantAdd = 4 * Math.pow(10, 0.5);
+      const wantAdd = 2 * Math.pow(10, 0.75);
       if (Math.abs(effB - effN - wantAdd) > Math.abs(wantAdd) * 1e-6)
-        fails.push("EC" + num + "B：effPcs 应 +4×(峰值)^0.5（peak=10 → +" + wantAdd + "），实为 +" + (effB - effN));
+        fails.push("EC" + num + "B：effPcs 应 +2×(峰值)^0.75（peak=10 → +" + wantAdd + "），实为 +" + (effB - effN));
       p.ec.challenges[ch] = 0;
       p.ec[key] = new Decimal(0);
     }
@@ -175,7 +175,7 @@
     if (!sandbox.ADI_ec5EffAdd().eq(0)) fails.push("EC5B：未完成时 eff 加值应为 0");
     p.ec.challenges[22] = 1;
     p.ec.peakIP = new Decimal(1e6);
-    const want5 = 0.5 * Math.pow(6, 0.5);
+    const want5 = 2 * Math.pow(6, 0.5);
     // ID 与 IPB effPcs 都吃到（对比未完成时基准）
     p.ec.challenges[22] = 0;
     const idEffN = sandbox.ADI_effPcs("inf", 21).toNumber();
@@ -252,20 +252,20 @@
     p.ec.challenges[41] = 0; p.ec.peakRepEff = {};
   }
 
-  // EC11C：维度倍率 min(原, (lg原)^5 × 原^0.2)；EC11B：×峰值^0.25
+  // EC11C：维度倍率 min(原, lg原 × 原^0.02)；EC11B：×峰值（YG 2026-12-21）
   {
     p.ec.activeChallenge = null;
     p.a.buyables[11] = new Decimal(5);
     const raw = sandbox.ADI_dimMult(1).toNumber();
-    const wantCap = Math.min(raw, Math.pow(Math.log10(raw), 5) * Math.pow(raw, 0.15));
+    const wantCap = Math.min(raw, Math.log10(raw) * Math.pow(raw, 0.02));
     p.ec.activeChallenge = 42;   // EC11
     p.ec.activeChallenge = null;
-    // EC11B：完成后 ×峰值^0.25（用非 EC11 的基准 × 奖励）
+    // EC11B：完成后 ×峰值（无指数，用非 EC11 的基准 × 奖励）
     p.ec.challenges[42] = 0;
     const base = sandbox.ADI_dimMult(1).toNumber();
     p.ec.challenges[42] = 1;
     p.ec.peakDimMult = { "a_11": new Decimal(1e10) };
-    const want11 = base * Math.pow(1e10, 0.2);
+    const want11 = base * 1e10;
     p.ec.challenges[42] = 0; p.ec.peakDimMult = {};
     p.a.buyables[11] = new Decimal(0);
   }

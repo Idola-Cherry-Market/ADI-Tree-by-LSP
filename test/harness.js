@@ -496,9 +496,9 @@ if (gameLayers.length === 0) {
         read('js/layers/core-a.js').indexOf('ADI_dltExp(v, 0.75)') < 0 ||
         read('js/layers/core-challenges.js').indexOf('ADI_dltExp(v, 0.75)') < 0)
       bad.push("Dlt 膨胀指数应为维度/Ts ^0.75（exp=0.75 传参）、IP/CP/EP gain 默认 ^0.85");
-    if (chSrcNew.indexOf('new Decimal(4).times(peak.pow(0.5))') < 0 ||
-        chSrcNew.indexOf('peak.times(1.5)') >= 0)
-      bad.push("EC4/6/8B 奖励应为 4×(峰值)^0.5");
+    if (chSrcNew.indexOf('new Decimal(2).times(peak.pow(0.75))') < 0 ||
+        chSrcNew.indexOf('new Decimal(4).times(peak.pow(0.5))') >= 0)
+      bad.push("EC4/6/8B 奖励应为 2×(峰值)^0.75（YG 2026-12-21）");
     // YG 2026-12-19：Excel 大规模回灌（35 处 ER/EC 改动）抽样锚点，防回退
     {
       const infSrc2 = read("js/layers/core-inf.js"), repSrc2 = read("js/layers/core-rep.js"), ctnSrc3 = read("js/layers/core-ctn.js");
@@ -536,8 +536,8 @@ if (gameLayers.length === 0) {
         [etSrc.indexOf('new Decimal(3).add(ADI_erEffCount()).pow(3)') >= 0, "ER2.5.1 (3+ER)^3"],
         [aSrc.indexOf('new Decimal(10).add(ADI_tsShardEffPcs()).log10().pow(2)') >= 0, "ER2.5.2 (lg)^2"],
         [chSrcNew.indexOf('new Decimal(2).times(ADI_ecPeakGet("peakRepEff"') >= 0, "EC10B 2×峰值^0.75"],
-        [chSrcNew.indexOf('v.log10().times(v.pow(0.01))') >= 0, "EC11C lg×^0.01"],
-        [chSrcNew.indexOf('peak.pow(0.5)') >= 0, "EC11B 峰值^0.5"],
+        [chSrcNew.indexOf('v.log10().times(v.pow(0.02))') >= 0, "EC11C lg×^0.02"],
+        [chSrcNew.indexOf('return peak.lte(0) ? new Decimal(1) : peak') >= 0, "EC11B 峰值(无指数)"],
       ];
       for (const [ok, label] of checks) if (!ok) bad.push("Excel回灌缺失：" + label);
     }

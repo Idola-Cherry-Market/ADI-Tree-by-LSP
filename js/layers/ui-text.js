@@ -461,15 +461,15 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC4: [
 			"EC4C：DB Basescale×20",
-			"EC4B：DB effPcs+4×(挑战内最高 DB effPcs)^0.5",
+			"EC4B：DB effPcs+2×(挑战内最高 DB effPcs)^0.75",
 		],
 		EC5: [
 			"EC5C：最终 IDMult^0.01；IPB1.1–1.4 effPcs×0.05",
-			"EC5B：ID / IPB effPcs+5×lg(挑战内最高 IP)^0.25",
+			"EC5B：ID / IPB effPcs+2×lg(挑战内最高 IP)^0.5",
 		],
 		EC6: [
 			"EC6C：TB Basescale×10",
-			"EC6B：TB effPcs+4×(挑战内最高 TB effPcs)^0.5",
+			"EC6B：TB effPcs+2×(挑战内最高 TB effPcs)^0.75",
 		],
 		EC7: [
 			"EC7C：TDMult^0.01",
@@ -477,19 +477,19 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC8: [
 			"EC8C：G Basescale×5",
-			"EC8B：G effPcs+4×(挑战内最高 G effPcs)^0.5",
+			"EC8B：G effPcs+2×(挑战内最高 G effPcs)^0.75",
 		],
 		EC9: [
 			"EC9C：AD/ID/TD 第6–8维 Mult=0；AD/ID/CD/TD Mult^0.25",
-			"EC9B：AD/ID/CD/TD 每维 effPcs+该维挑战内最高 effPcs×0.05",
+			"EC9B：AD/ID/CD/TD 每维 effPcs+该维挑战内最高 effPcs×0.1",
 		],
 		EC10: [
 			"EC10C：RepU costPcs×3；RepU Cost^5；RepSpeed、RepPower^0.5",
 			"EC10B：RepU effPcs+2×该维挑战内最高 effPcs^0.5",
 		],
 		EC11: [
-			"EC11C：AD/ID/CD/TD Mult>1 时 Mult=min(Mult, lg(Mult)×Mult^0.01)",
-			"EC11B：每维 Mult×该维挑战内最高 Mult^0.5",
+			"EC11C：AD/ID/CD/TD Mult>1 时 Mult=min(Mult, lg(Mult)×Mult^0.02)",
+			"EC11B：每维 Mult×该维挑战内最高 Mult",
 		],
 	},
 	dlt: {
@@ -775,7 +775,7 @@ function ADI_ui_text_a() {
 		"  C1C 仅 A1D；C7C 仅奇数维；ER1.1.2 仅 A8D",
 		"MultpP = [Base（C4B→3）^(C4C→0.25) ^(EC1C→0.1) × EC1B] × IPB1.2",
 		"Mult = [ MultpP^effPcs × DSMult × ER1.2.2 × DBMult × PU0.1 × PU0.2 × InfPWR × IU1.1 × IU2.3 ÷ C2C × C3C × C2B × C3B × C7B × C13C × IC8C × CPB2.1 × EC11B ]^IC4C ^IC4B → ×DltU1.1 → ^Nerf2.3 → EC9C → EC11C → ^DltU2.1 → Dlt（膨胀最后）",
-		"  C6C：A7D/A8D Mult = 0；EC9C：A6D–A8D Mult = 0，其余 Mult ^0.5；EC11C：Mult = min(Mult, lg(Mult)^5 × Mult^0.2)；EC2C：DSMult 系列效果反转",
+		"  C6C：A7D/A8D Mult = 0；EC9C：A6D–A8D Mult = 0，其余 Mult ^0.5；EC11C：Mult = min(Mult, lg(Mult) × Mult^0.02)；EC2C：DSMult 系列效果反转",
 		"  Start' = Nerf2.2(Start) ÷ C1B；Base' = Nerf2.2(Base × C5B × Nerf1.1)",
 		"Cost = (Start' × Base'^costPcs × Scale^((costPcs ÷ s)^2) × IU1.2 ÷ C10C(→DBMult) ÷ ER1.6.2(→Rep^6)) ^(CU4.1→0.98)",
 		"amt = (effPcs + prod) ^(C1C，A1D→0.66) ^(C7C，奇数维→0.75)",
