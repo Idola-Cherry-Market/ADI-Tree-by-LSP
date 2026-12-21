@@ -227,11 +227,11 @@
         const idB = sandbox.ADI_ID1mult();
         const epB = sandbox.ADI_eternityGain();
         p.ert1.upgrades = [62];
-        if (!sandbox.ADI_dimCost(1).sub(adCostB.div(new Decimal(100).pow(14))).abs().div(adCostB.max(1)).lt(1e-9)) fails.push("ER6.2 应让 ADcost ÷ Rep^14");
+        if (!sandbox.ADI_dimCost(1).sub(adCostB.div(new Decimal(100).pow(3))).abs().div(adCostB.max(1)).lt(1e-9)) fails.push("ER6.2 应让 ADcost ÷ Rep^3");
         p.ert1.upgrades = [63];
         p.ert1.upgrades = [64];
         p.ert1.upgrades = [65];
-        if (!sandbox.ADI_eternityGain().sub(epB.times(new Decimal(2).pow(7.8))).abs().div(epB.max(1)).lt(1e-9)) fails.push("ER6.5 应让 EPgain ×(lg(Rep))^7.8");
+        if (!sandbox.ADI_eternityGain().sub(epB.times(new Decimal(2).pow(3))).abs().div(epB.max(1)).lt(1e-9)) fails.push("ER6.5 应让 EPgain ×(lg(Rep))^3");
         p.ert1.upgrades = [];
         p.rep.points = snapRep6; p.a.buyables[24] = snapA86; p.inf.points = snapIP6;
       }
@@ -297,9 +297,9 @@
           p.inf.points = new Decimal("1e400"); p.points = new Decimal("1e400");
           const tbB54 = sandbox.ADI_effPcs("a", 34);
           p.ert2.upgrades = [54];
-          const want54 = new Decimal(5).times(new Decimal("1e10").add(sandbox.ADI_eternityPoints()).log10().pow(0.5));
+          const want54 = new Decimal(9).times(new Decimal("1e10").add(sandbox.ADI_eternityPoints()).log10().pow(0.5));
           if (!sandbox.ADI_effPcs("a", 34).sub(tbB54.add(want54)).abs().lt(tbB54.times(1e-6).add(1)))
-            fails.push("ER2.54：TB effPcs 应 +5×lg(1e10+EP)^0.5，实为 " + sandbox.ADI_effPcs("a", 34).sub(tbB54).toString());
+            fails.push("ER2.54：TB effPcs 应 +9×lg(1e10+EP)^0.5，实为 " + sandbox.ADI_effPcs("a", 34).sub(tbB54).toString());
           p.ert2.upgrades = [];
           p.inf.points = snapEP54[0]; p.points = snapEP54[1];
         }
@@ -417,7 +417,7 @@
         const epWith5 = sandbox.ADI_eternityGain();
         p.ert1.upgrades = [];
         const gpcs = sandbox.ADI_gPcs();
-        if (!epWith5.sub(epBase5.times(new Decimal(1.2).pow(gpcs))).abs().div(epBase5.max(1)).lt(1e-8)) fails.push("ER5.5 应给 EPgain ×1.2^星系有效数量");
+        if (!epWith5.sub(epBase5.times(new Decimal(4).pow(gpcs.pow(0.5)))).abs().div(epBase5.max(1)).lt(1e-8)) fails.push("ER5.5 应给 EPgain ×4^(星系有效数量^0.5)");
         p.inf.points = snapIP5;
         p.a.buyables[33] = snapG5; p.a.buyables[31] = snapTs5;
         p.rep.buyables[11] = snapRep5[0]; p.rep.buyables[12] = snapRep5[1];

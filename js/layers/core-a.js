@@ -110,7 +110,7 @@ function ADI_dimCostAt(n, rawPcs) {
 	let v = ADI_dimStdCost(start, base, dim.Basescale, costPcs)
 		.times(ADI_iu12Effect())
 		.div(ADI_ch10CostDiv(n))
-	if (ADI_erHas(1, 62)) v = v.div(ADI_repAmt().pow(6))
+	if (ADI_erHas(1, 62)) v = v.div(ADI_repAmt().pow(3))
 	return v.pow(ADI_cu41AdCostPow())
 }
 
@@ -468,7 +468,7 @@ function ADI_dsMultGain() {
 	}
 	if (ADI_erHas(2, 42)) v = v.times(ADI_powerMult())
 	if (ADI_erHas(2, 52)) v = v.times(ADI_tdAmt(1).pow(new Decimal(10).add(ADI_tsShardEffPcs()).log10().pow(2)))
-	if (ADI_erHas(2, 12)) v = v.pow(1.06)   // 表2 1.2（直接→DS）：整体幂放在所有倍率之后
+	if (ADI_erHas(2, 12)) v = v.pow(1.12)   // 表2 1.2（直接→DS）：整体幂放在所有倍率之后（YG 2026-12-21 ^1.12）
 
 	return v
 }
@@ -525,7 +525,7 @@ function ADI_dbCost(pcsOverride) {
 	let dbBase = ADI_DB_Basecost
 	// ER3.1（DS→直接）：DB Basescale×0.8，在下方 scale 项实现（原 Basecost −0.45 已移除）
 	let dbStart = ADI_DB_Startcost
-	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(ADI_infPoints().add(10).log10().pow(0.75))   // ER2.4.3（Inf→DB）：Startcost −lg(10+IP)^0.75；Startcost 允许为负，max(0) 作用在最终价格
+	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(4).times(ADI_infPoints().add(10).log10().pow(0.75)))   // ER2.4.3（Inf→DB）：Startcost −4×lg(10+IP)^0.75（YG 2026-12-21）；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
 	const dbScale = (ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 31) ? 0.8 : 1)   // EC4C ×20；DltU2.3 ×0.9；ER3.1 ×0.8
 	v = v.add(dbScale.times(dbCostPcs.div(ADI_costScaleDiv())).pow(2))
@@ -710,7 +710,7 @@ function ADI_geffect1() {
 	let coef = ADI_G_Eff1Coef.add(ADI_chDone(11) ? 0.005 : 0)   // C11B：系数 +0.005（公式 0.02 + C11B）
 	let base = new Decimal(1).add(G)
 	let exp = ADI_G_Eff1Exp
-	if (ADI_erHas(2, 25)) exp = exp.add(new Decimal(0.02).times(new Decimal(1e10).add(player.points || 0).log10().log10()))   // ER2.25（E→G）：第一效果指数 +0.05×lg(lg(1e10+AM))
+	if (ADI_erHas(2, 25)) exp = exp.add(new Decimal(0.04).times(new Decimal(1e10).add(player.points || 0).log10().log10().pow(1.5)))   // ER2.25（E→G）：第一效果指数 +0.04×[lg(lg(1e10+AM))]^1.5（YG 2026-12-21）
 
 	// —— 第二步：乘除 ——
 	v = v.times(coef.times(base.pow(exp)))
@@ -834,7 +834,7 @@ function ADI_tbCost(pcsOverride) {
 	let tbBase = ADI_TB_Basecost
 	// ER4.1（TB→直接）：TB Basescale×0.8，在下方 scale 项实现（原 Basecost −1 已移除）
 	let tbStart = ADI_TB_Startcost
-	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.75))   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.75；Startcost 允许为负，max(0) 作用在最终价格
+	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(new Decimal(4).times(ADI_tsEffPcs().pow(0.75)))   // ER2.24（AM→TB）：Startcost −4×Tickspeed effPcs^0.75（YG 2026-12-21）；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
 	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(1, 41) ? 0.8 : 1)   // EC6C ×10；DltU2.3 ×0.9；ER4.1 ×0.8
 	v = v.add(tbScale.times(tbCostPcs.div(ADI_costScaleDiv())).pow(2))

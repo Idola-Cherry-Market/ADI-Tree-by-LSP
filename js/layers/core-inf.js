@@ -611,7 +611,7 @@ const ADI_INF_IPGainNGCoef = new Decimal(20)
 function ADI_infIPGain() {
 	const am = (player && player.points) ? player.points : new Decimal(0)
 	if (am.lte(0) || ADI_inAnyChallenge()) return new Decimal(0)
-	const ngCoef = ADI_erHas(1, 14) ? ADI_INF_IPGainNGCoef.sub(4) : ADI_INF_IPGainNGCoef
+	const ngCoef = ADI_erHas(1, 14) ? ADI_INF_IPGainNGCoef.sub(8) : ADI_INF_IPGainNGCoef
 	const divisor = ADI_INF_IPGainBase.add(ngCoef.times(ADI_ngPoints().pow(2)))
 	const exp = am.log10().div(divisor)
 	let v = new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4))
