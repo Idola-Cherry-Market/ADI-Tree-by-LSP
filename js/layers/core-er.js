@@ -132,7 +132,7 @@ const ADI_ER_NODES = {
 		61: { base: 15, desc: "复制能力最终值 ^2（当前显示 ^2 带来的倍率=平方前底数）" },
 		// 第2行（DS 行）
 		22: { base: 6,  desc: "A1D–A7D 倍率 ×DSMult^0.03" },
-		23: { base: 8,  desc: "CPgain公式乘方外*log(log(1e10+DSMult))" },
+		23: { base: 8,  desc: "CPgain公式的底数*log(log(1e10+DSMult))" },
 		24: { base: 14, desc: "ID 每级倍率*(log(1e1024+DSmult))^0.25" },
 		25: { base: 20, desc: "TD 每级倍率*log(log(1e100+DSMult))" },
 		// 第3行（DB 行）

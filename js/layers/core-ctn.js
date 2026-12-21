@@ -22,7 +22,7 @@ function ADI_cResBonus(i) {
 function ADI_er163Add() {
 	return new Decimal(20).times(ADI_repAmt().log10().pow(0.5))
 }
-// ER1.2.3（DS→Ctn）：CPgain 公式乘方外的乘数 = lg(lg(1e10+DSMult))（供公式与 ER 按钮显示同源）
+// ER1.2.3（DS→Ctn）：CPgain 公式底数的乘数 = lg(lg(1e10+DSMult))（供公式与 ER 按钮显示同源）
 function ADI_er123CpBaseMult() {
 	return new Decimal("1e10").add(ADI_dsMult()).log10().log10()
 }
@@ -36,12 +36,13 @@ function ADI_ctnGain() {
 	let a8 = rawA8
 	if (typeof ADI_erHas === "function" && ADI_erHas(1, 63)) a8 = a8.add(ADI_er163Add())   // ER6.3：公式中的 A8D +1×(lg复制品)^0.5
 	let root = a8.pow(ADI_cu51A8Exp()).times(ADI_cu51CoefMult())
+	let cpBase = root
+	if (typeof ADI_erHas === "function" && ADI_erHas(1, 23)) cpBase = cpBase.times(ADI_er123CpBaseMult())   // ER1.2.3（DS→Ctn）：CPgain 底数 ×log(log(1e10+DSMult))
 	const ec3On = (typeof ADI_ec === "function" && ADI_ec(3))
 	const cpExp = ec3On ? root.times(0.25) : root   // EC3C：CP = root^(root×0.6)
 
 	// —— 第二步：乘除 ——
-	let v = new Decimal(1).times(root.pow(cpExp))
-	if (typeof ADI_erHas === "function" && ADI_erHas(1, 23)) v = v.times(ADI_er123CpBaseMult())   // ER1.2.3（DS→Ctn）：CPgain 乘方外 ×log(log(1e10+DSMult))
+	let v = new Decimal(1).times(cpBase.pow(cpExp))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+0.25×连续次数)^4
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2

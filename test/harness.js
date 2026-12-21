@@ -507,7 +507,7 @@ if (gameLayers.length === 0) {
         [ctnSrc3.indexOf('ADI_erHas(1, 13) ? 2.5 : 1') >= 0, "ER1.1.3 ×2.5"],
         [etSrc.indexOf('new Decimal(3.4) : new Decimal(3)') >= 0, "ER1.1.5 +0.4"],
         [aSrc.indexOf('ADI_effPcs("a", ADI_DB_BUYABLE_ID).pow(1.25)') >= 0, "ER1.2.1 有效数"],
-        [ctnSrc3.indexOf('function ADI_er123CpBaseMult()') >= 0 && ctnSrc3.indexOf('ADI_erHas(1, 23)) v = v.times(ADI_er123CpBaseMult())') >= 0, "ER1.2.3 在 CPgain 乘方外"],
+        [ctnSrc3.indexOf('function ADI_er123CpBaseMult()') >= 0 && ctnSrc3.indexOf('ADI_erHas(1, 23)) cpBase = cpBase.times(ADI_er123CpBaseMult())') >= 0, "ER1.2.3 在 CPgain 底数"],
         [infSrc2.indexOf('new Decimal("1e1024").add(ADI_dsMult()).log10().pow(0.25)') >= 0, "ER1.2.4 1e1024^0.25"],
         [aSrc.indexOf('v = v.times(ADI_dbDimMult())') >= 0, "ER1.3.2 无^2"],
         [aSrc.indexOf('gStart = gStart.sub(ADI_cbEffPcsSum().times(3))') >= 0, "ER2.3.5 所有CD和CPB只计一次"],

@@ -565,7 +565,7 @@ function ADI_ui_text_ctn() {
 		"costPcs = (0 + pcs) × Nerf2.1",
 		"effPcs = (0 + pcs + ER1.3.3 + EC9B) ÷ Nerf2.1",
 		"Mult = [ (CD_MultpP + CPB1.1(0.2×effPcs^0.75)) × ER1.1.3(×2.5) ]^effPcs × CPB4.1 × EU1.1 × IU1.4 × ER1.5.3(TsUpgEffect^(0.1×G_effPcs)) × EC3B × IU2.4 × EC11B → EC9C(^0.25) → EC11C → Dlt",
-		"  EC2C：DSMult 相关效果反转（×→÷、^x→^(1÷x)）；ER1.2.3 在 CPgain 乘方外",
+		"  EC2C：DSMult 相关效果反转（×→÷、^x→^(1÷x)）；ER1.2.3 在 CPgain 底数",
 		"  EC3C：CP / Continum / Square / Exponent / Circle 在加成计算中先 ^0.01；CP 公式指数 ×0.25",
 		"Cost = Nerf2.2(Start) × Nerf2.2(Base)^costPcs × Scale^((costPcs ÷ s)^2)（花 CP）",
 		"  Startcost/Basecost/Basescale/MultpP",
@@ -576,7 +576,7 @@ function ADI_ui_text_ctn() {
 		"  输出资源分别为 Continum / Square / Exponent / Circle",
 		"amt = effPcs",
 		"  res_i += amt × Mult × dt；CC4B：× TsEffPcs^(1 + G_effPcs×0.025)",
-		"CPgain = [((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] ^ ([((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] × (EC3C→0.25)) × ER1.2.3 × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3(×5^TB) × Dlt",
+		"CPgain = [((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数 × ER1.2.3] ^ ([((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] × (EC3C→0.25)) × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3(×5^TB) × Dlt",
 		"CtnTimes = 1 × CU2.1",
 	], [
 		"CPB1.1–5.1",

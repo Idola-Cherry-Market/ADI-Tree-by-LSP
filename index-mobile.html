@@ -5741,7 +5741,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.60",
+	num: "2.2.61",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -8283,7 +8283,7 @@ function ADI_cResBonus(i) {
 function ADI_er163Add() {
 	return new Decimal(20).times(ADI_repAmt().log10().pow(0.5))
 }
-// ER1.2.3（DS→Ctn）：CPgain 公式乘方外的乘数 = lg(lg(1e10+DSMult))（供公式与 ER 按钮显示同源）
+// ER1.2.3（DS→Ctn）：CPgain 公式底数的乘数 = lg(lg(1e10+DSMult))（供公式与 ER 按钮显示同源）
 function ADI_er123CpBaseMult() {
 	return new Decimal("1e10").add(ADI_dsMult()).log10().log10()
 }
@@ -8297,12 +8297,13 @@ function ADI_ctnGain() {
 	let a8 = rawA8
 	if (typeof ADI_erHas === "function" && ADI_erHas(1, 63)) a8 = a8.add(ADI_er163Add())   // ER6.3：公式中的 A8D +1×(lg复制品)^0.5
 	let root = a8.pow(ADI_cu51A8Exp()).times(ADI_cu51CoefMult())
+	let cpBase = root
+	if (typeof ADI_erHas === "function" && ADI_erHas(1, 23)) cpBase = cpBase.times(ADI_er123CpBaseMult())   // ER1.2.3（DS→Ctn）：CPgain 底数 ×log(log(1e10+DSMult))
 	const ec3On = (typeof ADI_ec === "function" && ADI_ec(3))
 	const cpExp = ec3On ? root.times(0.25) : root   // EC3C：CP = root^(root×0.6)
 
 	// —— 第二步：乘除 ——
-	let v = new Decimal(1).times(root.pow(cpExp))
-	if (typeof ADI_erHas === "function" && ADI_erHas(1, 23)) v = v.times(ADI_er123CpBaseMult())   // ER1.2.3（DS→Ctn）：CPgain 乘方外 ×log(log(1e10+DSMult))
+	let v = new Decimal(1).times(cpBase.pow(cpExp))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+0.25×连续次数)^4
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
@@ -10316,7 +10317,7 @@ const ADI_ER_NODES = {
 		61: { base: 15, desc: "复制能力最终值 ^2（当前显示 ^2 带来的倍率=平方前底数）" },
 		// 第2行（DS 行）
 		22: { base: 6,  desc: "A1D–A7D 倍率 ×DSMult^0.03" },
-		23: { base: 8,  desc: "CPgain公式乘方外*log(log(1e10+DSMult))" },
+		23: { base: 8,  desc: "CPgain公式的底数*log(log(1e10+DSMult))" },
 		24: { base: 14, desc: "ID 每级倍率*(log(1e1024+DSmult))^0.25" },
 		25: { base: 20, desc: "TD 每级倍率*log(log(1e100+DSMult))" },
 		// 第3行（DB 行）
@@ -11563,7 +11564,7 @@ function ADI_ui_text_ctn() {
 		"costPcs = (0 + pcs) × Nerf2.1",
 		"effPcs = (0 + pcs + ER1.3.3 + EC9B) ÷ Nerf2.1",
 		"Mult = [ (CD_MultpP + CPB1.1(0.2×effPcs^0.75)) × ER1.1.3(×2.5) ]^effPcs × CPB4.1 × EU1.1 × IU1.4 × ER1.5.3(TsUpgEffect^(0.1×G_effPcs)) × EC3B × IU2.4 × EC11B → EC9C(^0.25) → EC11C → Dlt",
-		"  EC2C：DSMult 相关效果反转（×→÷、^x→^(1÷x)）；ER1.2.3 在 CPgain 乘方外",
+		"  EC2C：DSMult 相关效果反转（×→÷、^x→^(1÷x)）；ER1.2.3 在 CPgain 底数",
 		"  EC3C：CP / Continum / Square / Exponent / Circle 在加成计算中先 ^0.01；CP 公式指数 ×0.25",
 		"Cost = Nerf2.2(Start) × Nerf2.2(Base)^costPcs × Scale^((costPcs ÷ s)^2)（花 CP）",
 		"  Startcost/Basecost/Basescale/MultpP",
@@ -11574,7 +11575,7 @@ function ADI_ui_text_ctn() {
 		"  输出资源分别为 Continum / Square / Exponent / Circle",
 		"amt = effPcs",
 		"  res_i += amt × Mult × dt；CC4B：× TsEffPcs^(1 + G_effPcs×0.025)",
-		"CPgain = [((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] ^ ([((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] × (EC3C→0.25)) × ER1.2.3 × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3(×5^TB) × Dlt",
+		"CPgain = [((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数 × ER1.2.3] ^ ([((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] × (EC3C→0.25)) × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3(×5^TB) × Dlt",
 		"CtnTimes = 1 × CU2.1",
 	], [
 		"CPB1.1–5.1",

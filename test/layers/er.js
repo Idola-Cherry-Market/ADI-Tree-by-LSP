@@ -348,8 +348,9 @@
         const cpWith23 = (function(){ p.ert1.upgrades=[23]; return sandbox.ADI_ctnGain() })();
         p.ert1.upgrades = [];
         const wantBaseMult = sandbox.ADI_er123CpBaseMult();
-        if (cpBase23.lte(0) || cpWith23.div(cpBase23).sub(wantBaseMult).abs().div(cpBase23.max(1)).gt(1e-6))
-          fails.push("ER2.3 应让 CPgain 乘方外 ×log(log(1e10+DSMult))（端到端）");
+        const cpRoot23 = sandbox.ADI_effPcs("a", 24).pow(sandbox.ADI_cu51A8Exp()).times(sandbox.ADI_cu51CoefMult());
+        if (cpBase23.lte(0) || cpWith23.div(cpBase23).sub(wantBaseMult.pow(cpRoot23)).abs().div(cpBase23.max(1)).gt(1e-6))
+          fails.push("ER2.3 应让 CPgain 底数 ×log(log(1e10+DSMult))，不进入 A8D 乘方（端到端）");
         const idBase23 = sandbox.ADI_ID1mult();
         p.ert1.upgrades = [24];
         const idWith24 = sandbox.ADI_ID1mult();
