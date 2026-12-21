@@ -479,9 +479,11 @@ if (gameLayers.length === 0) {
         dltSrcNew.indexOf('new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(1.5)))') < 0 ||
         dltSrcNew.indexOf('new Decimal(1024).pow(p.div(ADI_costScaleDiv()).pow(2))') < 0)
       bad.push("dtB1.1/1.2 价格指数应为 ^1.5、dtB1.3 应为 ^2");
-    if (dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 1000 : 200)') < 0 ||
-        dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 30 : 5)') < 0)
-      bad.push("DltU1.1 峰值dt 指数应为 ^200(Dlt内^1000)、U2.2 应为 ^5(Dlt内^30)");
+    if (dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 2000 : 800)') < 0 ||
+        dltSrcNew.indexOf('return peak.pow(ADI_inDlt() ? 150 : 50)') < 0)
+      bad.push("DltU1.1 峰值dt 指数应为 ^800(Dlt内^2000)、U2.2 应为 ^50(Dlt内^150)");
+    if (dltSrcNew.indexOf('peak.log10().times(2)') < 0)
+      bad.push("DltU1.2 应为 +2×lg(峰值dt)");
     if (dltSrcNew.indexOf('v.log10().pow(exp === undefined ? 0.85 : exp)') < 0 ||
         read('js/layers/core-a.js').indexOf('ADI_dltExp(v, 0.75)') < 0 ||
         read('js/layers/core-challenges.js').indexOf('ADI_dltExp(v, 0.75)') < 0)

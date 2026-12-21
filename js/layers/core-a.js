@@ -213,7 +213,7 @@ function ADI_a0Mult() {
 	if (ADI_puHas(ADI_PU_UPG_PU11)) v = v.times(ADI_pu11AllFactor())   // PU0.1 第二个部分（全体项；需买 PU0.1）
 	v = v.pow(0.3)                    // 全部以 ^0.3 效果作用于 A0D
 	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.3 之后再 ^1.05）
-	v = v.times(ADI_dltU11Mult())     // DltU1.1：倍率（乘除项）在 Nerf2.3 之前，对全体 AD（含 A0D）×dt^600（Dlt 内 dt^4000）
+	v = v.times(ADI_dltU11Mult())     // DltU1.1：倍率（乘除项）在 Nerf2.3 之前，对全体 AD（含 A0D）×dt^800（Dlt 内 dt^2000）
 	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
 	v = v.pow(ADI_dltU21Exp())        // DltU2.1：乘方项在膨胀前，Dlt 内 A0D ^1.5
 	return ADI_dltExp(v, 0.75)              // Dlt：膨胀指数最后生效 10^x → 10^(x^0.75)
@@ -312,7 +312,7 @@ function ADI_dimMult(i) {
 	if (typeof ADI_ec === "function" && ADI_ec(9) && i >= 6) return new Decimal(0)   // EC9C：A6D–A8D 倍率=0
 	if (!ADI_AD_DIMS[i - 1]) return new Decimal(1)       // 越界与旧行为一致
 	let v = ADI_dimMultBase(i)
-	v = v.times(ADI_dltU11Mult())   // DltU1.1：倍率（乘除项）在所有指数之前，×dt^600（Dlt 内 dt^4000）
+	v = v.times(ADI_dltU11Mult())   // DltU1.1：倍率（乘除项）在所有指数之前，×dt^800（Dlt 内 dt^2000）
 	v = v.pow(ADI_nerf23Exp())
 	v = ADI_ec11DimOut("a", ADI_dimBuyableId(i), v, false)   // EC9C / EC11C；膨胀留到最后做
 	v = v.pow(ADI_dltU21Exp())      // DltU2.1：乘方项在膨胀前，Dlt 内 AD ^1.5

@@ -37,12 +37,12 @@ function ADI_dltU11Mult() {
 	if (!ADI_dltUEffect(11)) return new Decimal(1)
 	const peak = ADI_dltPeakDt()
 	if (peak.lte(0)) return new Decimal(1)
-	return peak.pow(ADI_inDlt() ? 1000 : 200)
+	return peak.pow(ADI_inDlt() ? 2000 : 800)
 }
 function ADI_dltU12Add() {
 	if (!ADI_dltUEffect(12)) return new Decimal(0)
 	const peak = ADI_dltPeakDt()
-	return peak.lte(1) ? new Decimal(0) : peak.log10()
+	return peak.lte(1) ? new Decimal(0) : peak.log10().times(2)
 }
 function ADI_dltU13Mult() { return ADI_dltUEffect(13) ? ADI_tdEffTotal() : new Decimal(1) }
 function ADI_dltU21Exp() { return (ADI_inDlt() && ADI_dltUEffect(21)) ? new Decimal(1.5) : new Decimal(1) }
@@ -50,7 +50,7 @@ function ADI_dltU22Mult() {
 	if (!ADI_dltUEffect(22)) return new Decimal(1)
 	const peak = ADI_dltPeakDt()
 	if (peak.lte(0)) return new Decimal(1)
-	return peak.pow(ADI_inDlt() ? 30 : 5)
+	return peak.pow(ADI_inDlt() ? 150 : 50)
 }
 function ADI_dltU23Scale() { return ADI_dltUEffect(23) ? new Decimal(0.9) : new Decimal(1) }
 

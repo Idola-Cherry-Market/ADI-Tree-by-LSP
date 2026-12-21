@@ -4,7 +4,7 @@
 function ADI_eternityTheorems() {
 	let v = new Decimal(0)
 	for (let i = 11; i <= 14; i++) v = v.add(ADI_effPcs("er", i))
-	v = v.add(ADI_dltU12Add())   // DltU1.2：ET 总数 +lg(峰值dt)
+	v = v.add(ADI_dltU12Add())   // DltU1.2：ET 总数 +2×lg(峰值dt)
 	return v
 }
 // 已花费 ET 存在 player.er.points；可用 ET = 总量 − 已花费

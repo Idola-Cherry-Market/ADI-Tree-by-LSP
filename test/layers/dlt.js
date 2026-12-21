@@ -112,7 +112,7 @@
     if (!p.dlt.points.eq(0)) fails.push("Dlt：进出膨胀应清 dt");
     if (!p.dlt.peakDt.eq(1234)) fails.push("Dlt：进出膨胀不应清 peakDt（历史最高）");
     p.dlt.upgrades.push(12);
-    if (!sandbox.ADI_dltU12Add().eq(new Decimal(1234).log10())) fails.push("DltU1.2：退出膨胀后 ET 加值应仍为 lg(峰值dt)");
+    if (!sandbox.ADI_dltU12Add().eq(new Decimal(1234).log10().times(2))) fails.push("DltU1.2：退出膨胀后 ET 加值应仍为 2×lg(峰值dt)");
     p.dlt.upgrades.length = 0;
     p.dlt.buyables[13] = new Decimal(4);
     if (!sandbox.ADI_dltGalaxyPcsAdd().gt(0)) fails.push("dtB1.3：退出膨胀后仍应按历史峰值给星系加值");
@@ -123,31 +123,31 @@
   // DltU1.1–U2.3：六个升级效果
   {
     const up = p.dlt.upgrades;
-    // U1.1：ADMult ×峰值dt^200（Dlt 内 峰值dt^1000）；当前 dt 归零也不影响效果
+    // U1.1：ADMult ×峰值dt^800（Dlt 内 峰值dt^2000）；当前 dt 归零也不影响效果
     p.a.buyables[11] = new Decimal(3);
     p.dlt.activeChallenge = null;
     const adBase = sandbox.ADI_dimMult(1).toNumber();
     up.push(11);
     p.dlt.peakDt = new Decimal(1.1); p.dlt.points = new Decimal(0);
-    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adBase * Math.pow(1.1, 200)) > adBase * Math.pow(1.1, 200) * 1e-6) fails.push("DltU1.1：ADMult 应 ×峰值dt^200");
-    // U1.1 在膨胀前：Dlt 内膨胀 dltExp(v)=10^((lg v)^0.75)，×dt^1000 发生在膨胀前。
-    // 未买时 before=dltExp(B) → lgB=(lg before)^(1/0.75)；买后 want=dltExp(B×1.1^1000)。
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adBase * Math.pow(1.1, 800)) > adBase * Math.pow(1.1, 800) * 1e-6) fails.push("DltU1.1：ADMult 应 ×峰值dt^800");
+    // U1.1 在膨胀前：Dlt 内膨胀 dltExp(v)=10^((lg v)^0.75)，×dt^2000 发生在膨胀前。
+    // 未买时 before=dltExp(B) → lgB=(lg before)^(1/0.75)；买后 want=dltExp(B×1.1^2000)。
     p.dlt.activeChallenge = 11;
     up.splice(up.indexOf(11), 1);
     const adBeforeU11 = sandbox.ADI_dimMult(1).toNumber();
     const lgB = Math.pow(Math.log10(adBeforeU11), 1 / 0.75);
-    const wantU11 = Math.pow(10, Math.pow(lgB + 1000 * Math.log10(1.1), 0.75));
-    // A0D 同吃 U1.1：膨胀前 ×dt^1000，端到端同样 = 把 1000×lg1.1 加到 lgB 后再 ^0.75
+    const wantU11 = Math.pow(10, Math.pow(lgB + 2000 * Math.log10(1.1), 0.75));
+    // A0D 同吃 U1.1：膨胀前 ×dt^2000，端到端同样 = 把 2000×lg1.1 加到 lgB 后再 ^0.75
     const a0BeforeU11 = sandbox.ADI_a0Mult().toNumber();
     const lgB0 = Math.pow(Math.log10(a0BeforeU11), 1 / 0.75);
-    const wantA0U11 = Math.pow(10, Math.pow(lgB0 + 1000 * Math.log10(1.1), 0.75));
+    const wantA0U11 = Math.pow(10, Math.pow(lgB0 + 2000 * Math.log10(1.1), 0.75));
     up.push(11);
-    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - wantU11) > wantU11 * 1e-6) fails.push("DltU1.1：Dlt 内应在膨胀前 ×峰值dt^1000");
-    if (Math.abs(sandbox.ADI_a0Mult().toNumber() - wantA0U11) > wantA0U11 * 1e-6) fails.push("DltU1.1：全体 AD 含 A0D，Dlt 内 A0D 应在膨胀前 ×峰值dt^1000");
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - wantU11) > wantU11 * 1e-6) fails.push("DltU1.1：Dlt 内应在膨胀前 ×峰值dt^2000");
+    if (Math.abs(sandbox.ADI_a0Mult().toNumber() - wantA0U11) > wantA0U11 * 1e-6) fails.push("DltU1.1：全体 AD 含 A0D，Dlt 内 A0D 应在膨胀前 ×峰值dt^2000");
     up.splice(up.indexOf(11), 1);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.activeChallenge = null;
     // 顺序验证：U1.1 是倍率，须在 Nerf2.3 指数之前。令 NG=1（nerfExp≠1），
-    // 则 dt^1000 会被 Nerf2.3 指数再作用一次：after=10^(((lg before)^1.25 + E×1000×lg1.1)^0.75)
+    // 则 dt^2000 会被 Nerf2.3 指数再作用一次：after=10^(((lg before)^1.25 + E×2000×lg1.1)^0.75)
     {
       const ngSnap = p.ng.points;
       p.ng.points = new Decimal(1);
@@ -157,7 +157,7 @@
       const beforeAD = sandbox.ADI_dimMult(1).toNumber();
       const beforeA0 = sandbox.ADI_a0Mult().toNumber();
       up.push(11);
-      const lgK = E * 1000 * Math.log10(1.1);
+      const lgK = E * 2000 * Math.log10(1.1);
       const wantAD = Math.pow(10, Math.pow(Math.pow(Math.log10(beforeAD), 1 / 0.75) + lgK, 0.75));
       const wantA0 = Math.pow(10, Math.pow(Math.pow(Math.log10(beforeA0), 1 / 0.75) + lgK, 0.75));
       if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - wantAD) > wantAD * 1e-6) fails.push("DltU1.1：倍率应在 Nerf2.3 指数之前（AD 端到端不符）");
@@ -186,11 +186,11 @@
     const adDltOut = sandbox.ADI_dimMult(1).toNumber();
     up.splice(up.indexOf(21), 1);
     if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adDltOut) > 1e-6) fails.push("DltU2.1：Dlt 外 AD 不该 ^1.5");
-    // U1.2：ET（ER 永恒定理）总数 +lg(峰值dt)
+    // U1.2：ET（ER 永恒定理）总数 +2×lg(峰值dt)
     const etBefore = sandbox.ADI_eternityTheorems().toNumber();
     p.dlt.peakDt = new Decimal(1e6);
     up.push(12);
-    if (Math.abs(sandbox.ADI_eternityTheorems().toNumber() - etBefore - 6) > 1e-6) fails.push("DltU1.2：ET 总数应 +lg(峰值dt)");
+    if (Math.abs(sandbox.ADI_eternityTheorems().toNumber() - etBefore - 12) > 1e-6) fails.push("DltU1.2：ET 总数应 +2×lg(峰值dt)");
     if (Math.abs(sandbox.ADI_etAvailable().toNumber() - (sandbox.ADI_eternityTheorems().toNumber() - sandbox.ADI_etSpent().toNumber())) > 1e-6) fails.push("DltU1.2：可用 ET 应同步吃到加值");
     up.splice(up.indexOf(12), 1); p.dlt.peakDt = new Decimal(0);
     // U2.3：DB/TB/G Basescale ×0.9（价格应更便宜）
@@ -200,7 +200,7 @@
     if (!(sandbox.ADI_dbCost().toNumber() < dbN && sandbox.ADI_tbCost().toNumber() < tbN && sandbox.ADI_gCost().toNumber() < gN)) fails.push("DltU2.3：DB/TB/G 价格应变便宜（Basescale×0.9）");
     up.splice(up.indexOf(23), 1);
     p.a.buyables[32] = new Decimal(0); p.a.buyables[33] = new Decimal(0); p.a.buyables[34] = new Decimal(0);
-    // U1.3 + U2.2：dt 速率 ×TD总eff；IPgain ×dt^5/30
+    // U1.3 + U2.2：dt 速率 ×TD总eff；IPgain ×dt^50/150
     p.inf.points = new Decimal("1.79e308");
     p.dlt.dp = new Decimal(2); p.dlt.activeChallenge = 11;
     up.push(13);
@@ -213,7 +213,7 @@
     p.dlt.points = new Decimal(0); p.dlt.activeChallenge = null;
     const ipBase = sandbox.ADI_infIPGain().toNumber();
     p.dlt.peakDt = new Decimal(1.1); p.dlt.points = new Decimal(0); up.push(22);
-    if (Math.abs(sandbox.ADI_infIPGain().toNumber() - ipBase * Math.pow(1.1, 5)) > ipBase * Math.pow(1.1, 5) * 1e-6) fails.push("DltU2.2：IPgain 应 ×峰值dt^5");
+    if (Math.abs(sandbox.ADI_infIPGain().toNumber() - ipBase * Math.pow(1.1, 50)) > ipBase * Math.pow(1.1, 50) * 1e-6) fails.push("DltU2.2：IPgain 应 ×峰值dt^50");
     up.splice(up.indexOf(22), 1);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.dp = new Decimal(0); p.inf.points = new Decimal(0);
     p.a.buyables[11] = new Decimal(0);

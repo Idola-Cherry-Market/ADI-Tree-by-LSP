@@ -617,7 +617,7 @@ function ADI_infIPGain() {
 	let v = new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4))
 		.times(ADI_cb51IpGainMult()).times(ADI_euEffect(11))
 	if (ADI_erHas(1, 34)) v = v.times(new Decimal(6).pow(ADI_effPcs("a", 32)))
-	v = v.times(ADI_dltU22Mult())   // DltU2.2：乘除项在膨胀前，×dt^50（Dlt 内 dt^200）
+	v = v.times(ADI_dltU22Mult())   // DltU2.2：乘除项在膨胀前，×dt^50（Dlt 内 dt^150）
 	return ADI_dltExp(v)            // Dlt：膨胀指数最后生效
 }
 
