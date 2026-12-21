@@ -296,8 +296,8 @@ function ADI_erEffectNow(tableId, id) {
 	}
 	const t2 = {
 		11: () => "×" + format(ADI_gPcs()),
-		12: () => "×" + format(ADI_dsMult().pow(1.06)),
-		13: () => "×" + format(ADI_dbDimMult().pow(1.5)),
+		12: () => "×" + format(ADI_dsMult()),   // ER2.1.2 的 ^1.06 已内置于 ADI_dsMultGain/ADI_dsMult，不得重复乘
+		13: () => "×" + format(ADI_dbDimMult()),   // ER2.1.3 的 ^1.5 已内置于 ADI_dbMult/ADI_dbDimMult，不得重复乘
 		14: "+3",
 		15: "×0.8",
 		16: "×2880",

@@ -455,9 +455,15 @@ if (gameLayers.length === 0) {
         ctnSrc2.indexOf('new Decimal(20).times(ADI_repAmt().log10().pow(0.5))') < 0 ||
         erSrc.indexOf('63: () => "+" + format(ADI_er163Add())') < 0)
       bad.push("ER1.6.3 系数应为 20（公式与显示同源 ADI_er163Add）");
-    if (erSrc.indexOf('13: () => "×" + format(ADI_dbDimMult().pow(1.5))') < 0 ||
+    // YG 2026-12-21：ER2.1.3/2.1.2 加成已内置于最终值函数（dbMult/dsMultGain），显示不得重复乘第二遍
+    if (erSrc.indexOf('13: () => "×" + format(ADI_dbDimMult())') < 0 ||
+        erSrc.indexOf('13: () => "×" + format(ADI_dbDimMult().pow(1.5))') >= 0 ||
         aSrc.indexOf('v = v.pow(1.5)   // ER2.1.3') < 0)
-      bad.push("ER2.1.3 应为 DBMult^1.5（公式与显示同源）");
+      bad.push("ER2.1.3 的 ^1.5 已内置于 ADI_dbMult，按钮显示应为最终生效值 ADI_dbDimMult()（不得重复乘）");
+    if (erSrc.indexOf('12: () => "×" + format(ADI_dsMult())') < 0 ||
+        erSrc.indexOf('12: () => "×" + format(ADI_dsMult().pow(1.06))') >= 0 ||
+        aSrc.indexOf('v = v.pow(1.06)') < 0)
+      bad.push("ER2.1.2 的 ^1.06 已内置于 ADI_dsMultGain，按钮显示应为最终生效值 ADI_dsMult()（不得重复乘）");
     if (erSrc.indexOf('23: () => "×" + format(ADI_geffect1().add(1))') < 0 ||
         aSrc.indexOf('base.times(ADI_geffect1().add(1))') < 0)
       bad.push("ER2.2.3 应为 ×(1+Geffect1)（公式与显示同源）");
