@@ -256,6 +256,16 @@ function ADI_erShowNow(tableId, id) {
 	return !(list && list.indexOf(id) >= 0)
 }
 
+// 乘方型研究的「当前效果」= 乘方后 ÷ 乘方前 = 该研究带来的倍率增量（YG 2026-12-21）。
+// 生效值 dbDimMult/dsMult 里已内置该乘方（core-a.js），故用 final^(1-1/exp) 反推增量，
+// 保证公式与显示同源、且不重复乘方。未购买时该研究不生效，返回 1。
+function ADI_erPowGain(tableId, id) {
+	const exp = id === 12 ? 1.06 : 1.5
+	if (!ADI_erHas(tableId, id)) return new Decimal(1)
+	const final = id === 12 ? ADI_dsMult() : ADI_dbDimMult()
+	return final.pow(new Decimal(1).sub(new Decimal(1).div(exp)))
+}
+
 // ER 节点当前效果（显示在 ER 按钮上）：按节点返回该效果当前的数值文本。
 // 与 desc 同源，desc 是公式说明，这里是实时数值；改公式时两处都要同步。
 function ADI_erEffectNow(tableId, id) {
@@ -296,8 +306,8 @@ function ADI_erEffectNow(tableId, id) {
 	}
 	const t2 = {
 		11: () => "×" + format(ADI_gPcs()),
-		12: () => "×" + format(ADI_dsMult()),   // ER2.1.2 的 ^1.06 已内置于 ADI_dsMultGain/ADI_dsMult，不得重复乘
-		13: () => "×" + format(ADI_dbDimMult()),   // ER2.1.3 的 ^1.5 已内置于 ADI_dbMult/ADI_dbDimMult，不得重复乘
+		12: () => "×" + format(ADI_erPowGain("ert2", 12)),   // ER2.1.2：^1.06 带来的增量倍率（乘方后÷乘方前）
+		13: () => "×" + format(ADI_erPowGain("ert2", 13)),   // ER2.1.3：^1.5 带来的增量倍率（乘方后÷乘方前）
 		14: "+3",
 		15: "×0.8",
 		16: "×2880",
