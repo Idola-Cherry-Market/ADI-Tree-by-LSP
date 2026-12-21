@@ -145,7 +145,7 @@ const ADI_CH_INFO = {
 	32: { name: "c8", desc: "DB、TB、星系失效；献祭不再要求倍率高于当前值", reward: "自动购买 A8D；献祭前 A8D 越多，献祭倍率越高" },
 	33: { name: "c9", desc: "Tickspeed upg 降低一半", reward: "自动购买 Tickspeed upg；每级倍率底数提高 0.01" },
 	41: { name: "c10", desc: "DB 不再提高 AD 倍率，改为降低 AD 价格", reward: "自动购买 DB；DB 可保留到 TB 层" },
-	42: { name: "c11", desc: "星系有效购买数降低到 20%", reward: "自动购买星系；星系第一效果底数提高 0.005" },
+	42: { name: "c11", desc: "星系有效购买数降低到 20%", reward: "自动购买星系；星系第一效果系数提高 0.005" },
 	43: { name: "c12", desc: "TB 第一效果失效，第二效果系数降低 6", reward: "自动购买 TB；TB 可保留到星系层" },
 	51: { name: "c13", desc: "偶数 AD 不产出；奇数 AD 只向低两维生产；IU 失效", reward: "持续获得 IP；无限次数获取随最高 DB 购买数提高" },
 }
@@ -188,16 +188,16 @@ function ADI_ccReset() {
 // 保留级别 = E(7)：与永恒层级相同，E 重置同级保留（不清），只有 NG 清；进出挑战按 E 级重置 I 及以下。
 const ADI_EC_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42]
 const ADI_EC_INFO = {
-	11: { name: "EC1", desc: "AD 与 Tickspeed 每级倍率底数削弱到 0.1 次方", reward: "AD 倍率底数随最高 A1D 倍率提高" },
+	11: { name: "EC1", desc: "AD 与 Tickspeed 每级倍率底数削弱到 0.05 次方", reward: "AD 倍率底数随最高 A1D 倍率提高" },
 	12: { name: "EC2", desc: "强制献祭；DS 倍率效果反转", reward: "DS 倍率随最高 A8D 数量大幅提高" },
-	13: { name: "EC3", desc: "连续层资源效果削弱到 0.05 次方", reward: "连续维度倍率随最高连续点提高" },
+	13: { name: "EC3", desc: "连续层资源效果削弱到 0.01 次方", reward: "连续维度倍率随最高连续点提高" },
 	21: { name: "EC4", desc: "DB 价格提高 20 倍", reward: "DB 效果购买数随最高 DB 有效购买数提高" },
-	22: { name: "EC5", desc: "ID 与 IPB 效果降低到 10%", reward: "ID、IPB 效果购买数随最高 IP 提高" },
+	22: { name: "EC5", desc: "ID 倍率 ^0.01；IPB 效果 ×0.05", reward: "ID、IPB 效果购买数随最高 IP 提高" },
 	23: { name: "EC6", desc: "TB 价格提高 10 倍", reward: "TB 效果购买数随最高 TB 有效购买数提高" },
-	31: { name: "EC7", desc: "TD 倍率削弱到 0.05 次方", reward: "TD 倍率随最高 Tickspeed 倍率提高" },
+	31: { name: "EC7", desc: "TD 倍率削弱到 0.01 次方", reward: "TD 倍率随最高 Tickspeed 倍率提高" },
 	32: { name: "EC8", desc: "星系价格提高 5 倍", reward: "星系效果购买数随最高星系有效购买数提高" },
-	33: { name: "EC9", desc: "高维 AD、ID、TD 倍率归零；其余维度倍率降到平方根", reward: "四类维度每维保留 10% 的最高效果购买数" },
-	41: { name: "EC10", desc: "RepU 价格提高；复制速度与复制能力降低到平方根", reward: "RepU 效果购买数保留 25% 的最高值" },
+	33: { name: "EC9", desc: "高维 AD、ID、TD 倍率归零；其余维度倍率 ^0.25", reward: "四类维度每维保留 10% 的最高效果购买数" },
+	41: { name: "EC10", desc: "RepU 价格提高；复制速度与复制能力降低到平方根", reward: "RepU 效果购买数增加 2×最高 effPcs^0.5" },
 	42: { name: "EC11", desc: "所有维度倍率被压低", reward: "每维获得最高倍率对应的额外加成" },
 }
 function ADI_ecId(n) { return ADI_EC_IDS[n - 1] }

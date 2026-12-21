@@ -321,7 +321,7 @@ function ADI_erEffectNow(tableId, id) {
 		32: () => "×" + format(ADI_erCtn5Product().pow(3)),
 		33: () => "+" + format(D(0.6).times(D(100).add(ADI_ctnPoints()).log10().pow(0.5))),
 		34: () => "+" + format(ADI_cbOnlySum().pow(0.5)),
-		35: () => "−" + format(ADI_cdOnlySum().add(ADI_cbEffPcsSum()).times(3)),
+		35: () => "−" + format(ADI_cbEffPcsSum().times(3)),
 		36: () => "÷" + format(ADI_erCtn5Product().pow(3)),
 		41: "×5",
 		42: () => "×" + format(ADI_powerMult()),

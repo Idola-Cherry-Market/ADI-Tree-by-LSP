@@ -689,7 +689,7 @@ function ADI_gCost(pcsOverride) {
 	let gBase = ADI_G_Basecost
 	// ER2.5（直接→G）：G Basescale×0.8，在下方 scale 项实现（原 Basecost −2 已移除）
 	let gStart = ADI_G_Startcost
-	if (ADI_erHas(2, 35)) gStart = gStart.sub(ADI_cdOnlySum().add(ADI_cbEffPcsSum()).times(3))   // ER2.35（E→G）：Startcost −3×所有CD和CPB有效购买数总和；Startcost 允许为负，max(0) 作用在最终价格
+	if (ADI_erHas(2, 35)) gStart = gStart.sub(ADI_cbEffPcsSum().times(3))   // ER2.35（E→G）：Startcost −3×所有CD和CPB有效购买数总和；Startcost 允许为负，max(0) 作用在最终价格
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
 	const gScale = (ADI_ec(8) ? ADI_G_Scalebase.times(5) : ADI_G_Scalebase).times(ADI_dltU23Scale()).times(ADI_erHas(2, 15) ? 0.8 : 1)   // EC8C ×5；DltU2.3 ×0.9；ER2.5 ×0.8
 	v = v.add(gScale.times(gCostPcs.div(ADI_costScaleDiv())).pow(2))

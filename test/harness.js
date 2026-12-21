@@ -326,7 +326,7 @@ if (gameLayers.length === 0) {
   }
   const uiPageSpecs = [
     ["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.5", "→ ×DltU1.1 → ^Nerf2.3", "→ Dlt（膨胀最后）"]],
-    ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²", "× DltU2.2] → Dlt（膨胀最后）"]],
+    ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "4×ER1.1.4×NG点²", "× DltU2.2] → Dlt（膨胀最后）"]],
     ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost", "× IU2.4", "0.25 + IU3.4", "CU5.1系数"]],
     ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.8", "[12 + ER1.4.5]", "计数频率升级数", "10 次：反物质（AM）里程碑保留级别提升到 E", "20 次：连续（Ctn）里程碑保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
@@ -510,6 +510,7 @@ if (gameLayers.length === 0) {
         [ctnSrc3.indexOf('function ADI_er123CpBaseMult()') >= 0 && ctnSrc3.indexOf('ADI_erHas(1, 23)) a8 = a8.times(ADI_er123CpBaseMult())') >= 0, "ER1.2.3 移到 CPgain 底数"],
         [infSrc2.indexOf('new Decimal("1e1024").add(ADI_dsMult()).log10().pow(0.25)') >= 0, "ER1.2.4 1e1024^0.25"],
         [aSrc.indexOf('v = v.times(ADI_dbDimMult())') >= 0, "ER1.3.2 无^2"],
+        [aSrc.indexOf('gStart = gStart.sub(ADI_cbEffPcsSum().times(3))') >= 0, "ER2.3.5 所有CD和CPB只计一次"],
         [infSrc2.indexOf('new Decimal(6).pow(ADI_effPcs("a", 32))') >= 0, "ER1.3.4 ×6^DB"],
         [ctnSrc3.indexOf('new Decimal(5).pow(ADI_tbEffPcs())') >= 0, "ER1.4.3 ×5^TB"],
         [infSrc2.indexOf('new Decimal(0.2).times(ADI_powerTbPcs().pow(0.25))') >= 0, "ER1.4.4 +0.2×TB^0.25"],
