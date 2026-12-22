@@ -313,7 +313,7 @@ p.adiERowUnlocked = eRowSnap;
     p.ng.points = new Decimal(2);
   }
 
-  // Nerf3.2（NG3）：所有 Buyable 的 costPcs 添加 extracost = 0.01×costPcs^1.5
+  // Nerf3.2（NG3）：所有 Buyable 的 costPcs 先加 extracost = 0.01×costPcs^1.5（加值），再走 costPcs 倍率
   {
     p.ng.points = new Decimal(2);
     if (!sandbox.ADI_nerf32ExtraCost(10).eq(0)) fails.push("Nerf3.2：NG2 时不应生效");
@@ -327,15 +327,19 @@ p.adiERowUnlocked = eRowSnap;
       ["TD1", "e", 11], ["EB3.1", "e", 31], ["dltB1.1", "dlt", 11], ["RepU", "rep", 11], ["ET1", "er", 11],
     ];
     const n32Orig = sandbox.ADI_nerf32ExtraCost;
-    sandbox.ADI_nerf32ExtraCost = function () { return new Decimal(0) };
+    const n32Raw = new Decimal(10);
     for (const [label, L, id] of n32Targets) {
+      const snap = getBuyableAmount(L, id);
+      setBuyableAmount(L, id, n32Raw);
+      sandbox.ADI_nerf32ExtraCost = function () { return new Decimal(0) };
       const base = sandbox.ADI_costPcs(L, id);
       sandbox.ADI_nerf32ExtraCost = n32Orig;
       const got = sandbox.ADI_costPcs(L, id);
-      const want = base.add(n32Want(base));
+      const mult = base.div(n32Raw);
+      const want = n32Raw.add(n32Want(n32Raw)).times(mult);
       if (!got.sub(want).abs().div(want.max(1)).lt(1e-9))
-        fails.push("Nerf3.2：" + label + " 的 costPcs 应加 extracost");
-      sandbox.ADI_nerf32ExtraCost = function () { return new Decimal(0) };
+        fails.push("Nerf3.2：" + label + " 的 extracost 应在 costPcs 倍率前作为加值生效");
+      setBuyableAmount(L, id, snap);
     }
     sandbox.ADI_nerf32ExtraCost = n32Orig;
     // ER 是研究升级（非 Buyable），价格走 ADI_erNodeCost，不受 Nerf3.2 的 costPcs extracost 影响

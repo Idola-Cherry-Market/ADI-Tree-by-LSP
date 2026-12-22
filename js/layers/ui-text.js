@@ -543,7 +543,7 @@ function ADI_ui_text_ng() {
 		"Nerf2.3 的效果为 AD/Ts/A0D 最终倍率 ^(1 ÷(1 + 0.04×NG点))",
 		"Nerf2.4 的效果为 ID 每级倍率 ÷2.5",
 		"Nerf3.1 的效果为 NG3 起将 Nerf2.3 的范围扩展到所有维度/Ts/IP/CP/EP/dt 获取量 ^(1 ÷(1 + 0.04×NG点))（同指数，不叠加）",
-		"Nerf3.2 的效果为 NG3 起所有 Buyable 的 costPcs 添加 extracost = 0.01×costPcs^1.5",
+		"Nerf3.2 的效果为 NG3 起所有 Buyable 的 costPcs 添加 extracost = 0.01×costPcs^1.5（加值，在 costPcs 倍率之前生效）",
 	])
 }
 

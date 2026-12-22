@@ -660,11 +660,12 @@ if (gameLayers.length === 0) {
         ngSrc32.indexOf('return new Decimal(costPcs).pow(1.5).times(0.01)') < 0 ||
         ngSrc32.indexOf('if (!ADI_ngMilestone3()) return new Decimal(0)') < 0)
       bad.push("Nerf3.2 应为 NG3 解锁、extracost = 0.01×costPcs^1.5");
-    if (coreSrc32.indexOf('v = v.add(ADI_nerf32ExtraCost(v))') < 0 ||
-        coreSrc32.indexOf('function ADI_costPcs(layer, id, rawOverride)') < 0)
-      bad.push("Nerf3.2 应统一在 ADI_costPcs 出口添加 extracost");
-    if (uiSrc32.indexOf('Nerf3.2 的效果为 NG3 起所有 Buyable 的 costPcs 添加 extracost = 0.01×costPcs^1.5') < 0)
-      bad.push("说明页缺 Nerf3.2 条目");
+    const p32Extra = coreSrc32.indexOf('v = v.add(ADI_nerf32ExtraCost(v))');
+    const p32Muls = coreSrc32.indexOf('v = ADI_applyRules(v, ctx, ADI_COST_MULS)');
+    if (p32Extra < 0 || p32Muls < 0 || p32Extra >= p32Muls)
+      bad.push("Nerf3.2 的 extracost 应在 ADI_costPcs 乘除规则之前作为加值生效");
+    if (uiSrc32.indexOf('Nerf3.2 的效果为 NG3 起所有 Buyable 的 costPcs 添加 extracost = 0.01×costPcs^1.5（加值，在 costPcs 倍率之前生效）') < 0)
+      bad.push("说明页缺 Nerf3.2 条目或顺序说明");
   }
   // YG 2026-12-19：时间碎片指数 ^0.8 / 系数初值 12
   {

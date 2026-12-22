@@ -36,7 +36,7 @@
 // 四类数量（不可混用）：
 //   ① pcs      购买次数 = player[layer].buyables[id]（只增不减，重置清零），只用来定位「买到第几个」
 //   ② effPcs   有效购买数：pcs 依次「加减 → 乘除 → 乘方」，用于升级/效果
-//   ③ costPcs  价格购买数：同样的顺序，用于价格增长；末尾再加 Nerf3.2 的 extracost
+//   ③ costPcs  价格购买数：pcs 先加 Nerf3.2 的 extracost，再走乘除规则，用于价格增长
 //   ④ amt      数量 = effPcs + 生产累积，只有它进生产公式
 // 引擎没有 ②③，必须自造；① 读写走 getBuyableAmount / setBuyableAmount / addBuyables，写完要 updateBuyableTemp；
 // ④ 各层自存（如 player.a.prod1…8），不能塞进 buyables。
@@ -423,17 +423,17 @@ function ADI_effPcs(layer, id) {
 	return v
 }
 
-// ③ 价格购买数：pcs 起算，先加减 → 后乘除 → 再乘方（目前只有乘除段）→ 末尾加 Nerf3.2 extracost
+// ③ 价格购买数：pcs 起算 → 先加 Nerf3.2 extracost → 再走乘除规则（目前只有乘除段）
 function ADI_costPcs(layer, id, rawOverride) {
 	id = Number(id)   // 同 effPcs：引擎注入的 buyable.id 是字符串
 	const ctx = { layer, id, pcs: rawOverride === undefined ? ADI_pcs(layer, id) : new Decimal(rawOverride), dim: ADI_dimIndex(layer, id) }
 	let v = new Decimal(0).add(ctx.pcs)
 
+	// —— Nerf3.2（NG3）：所有 Buyable 的 costPcs 先添加 extracost = 0.01×costPcs^1.5，在 costPcs 倍率之前生效 ——
+	v = v.add(ADI_nerf32ExtraCost(v))
+
 	// —— 第二步：乘除 ——
 	v = ADI_applyRules(v, ctx, ADI_COST_MULS)
-
-	// —— Nerf3.2（NG3）：所有 Buyable 的 costPcs 添加 extracost = 0.01×costPcs^1.5 ——
-	v = v.add(ADI_nerf32ExtraCost(v))
 
 	return v
 }

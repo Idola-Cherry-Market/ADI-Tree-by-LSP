@@ -308,8 +308,8 @@ function ADI_nerf31Exp() {
 	return ADI_nerf23Exp()
 }
 
-// Nerf3.2（NG3 解锁）：所有 Buyable 的 costPcs 额外加 extracost = 0.01 × costPcs^1.5。
-// 统一在 ADI_costPcs() 出口处加上（全项目所有 buyable 价格都走该入口）；未到 NG3 返回 0。
+// Nerf3.2（NG3 解锁）：所有 Buyable 的 costPcs 额外加 extracost = 0.01 × costPcs^1.5（加值）。
+// 统一在 ADI_costPcs() 乘除规则之前加上（全项目所有 buyable 价格都走该入口），故 extracost 本身也会吃到后续 costPcs 倍率；未到 NG3 返回 0。
 function ADI_nerf32ExtraCost(costPcs) {
 	if (!ADI_ngMilestone3()) return new Decimal(0)
 	return new Decimal(costPcs).pow(1.5).times(0.01)
