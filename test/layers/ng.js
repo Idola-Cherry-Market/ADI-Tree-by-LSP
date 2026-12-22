@@ -260,6 +260,53 @@ p.adiERowUnlocked = eRowSnap;
     if (!sandbox.ADI_nerf24IdMultpP(base).eq(new Decimal(base).div(2.5))) fails.push("Nerf2.4：NG2 时 ID MultpP " + base + " 应 ÷2.5");
   }
 
+  // Nerf3.1（NG3）：Nerf2.3 同指数 1/(1+0.04×NG点) 扩展到 ID/CD/TD 与 IP/CP/EP/dt 获取量，与 Nerf2.3 不叠加
+  {
+    p.ng.points = new Decimal(2);
+    if (!sandbox.ADI_nerf31Exp().eq(1)) fails.push("Nerf3.1：NG2 时不应生效（指数=1）");
+    p.ng.points = new Decimal(3);
+    var n31Exp3 = new Decimal(1).div(1.12);
+    if (!sandbox.ADI_nerf31Exp().sub(n31Exp3).abs().lt(1e-9)) fails.push("Nerf3.1：NG3 指数应 1/1.12");
+    var n31Orig = sandbox.ADI_nerf31Exp;
+    var n31Off = function () { return new Decimal(1) };
+    var n31GainTargets = [
+      ["ID", function () { return sandbox.ADI_idMult(1) }],
+      ["CD", function () { return sandbox.ADI_cdMult(1) }],
+      ["TD", function () { return sandbox.ADI_tdMult(1) }],
+      ["IPgain", function () { return sandbox.ADI_infIPGain() }],
+      ["CPgain", function () { return sandbox.ADI_ctnGain() }],
+      ["EPgain", function () { return sandbox.ADI_eternityGain() }],
+      ["dt速率", function () { return sandbox.ADI_dltDtRate() }],
+    ];
+    for (var ti = 0; ti < n31GainTargets.length; ti++) {
+      var label = n31GainTargets[ti][0], fn = n31GainTargets[ti][1];
+      var withNerf = fn();
+      sandbox.ADI_nerf31Exp = n31Off;
+      var base = fn();
+      sandbox.ADI_nerf31Exp = n31Orig;
+      if (base.gt(0)) {
+        var want = base.pow(n31Exp3);
+        if (withNerf.sub(want).abs().div(want.max(1)).gt(1e-6))
+          fails.push("Nerf3.1：NG3 时 " + label + " 应 ^(1/1.12)");
+      }
+    }
+    // AD/Ts/A0D 仍只走 Nerf2.3 一次，不受 Nerf3.1 叠加
+    var n31KeepTargets = [
+      ["AD", function () { return sandbox.ADI_dimMult(1) }],
+      ["Ts", function () { return sandbox.ADI_tsMult() }],
+      ["A0D", function () { return sandbox.ADI_a0Mult() }],
+    ];
+    for (var ki = 0; ki < n31KeepTargets.length; ki++) {
+      var kLabel = n31KeepTargets[ki][0], kFn = n31KeepTargets[ki][1];
+      var kW = kFn();
+      sandbox.ADI_nerf31Exp = n31Off;
+      var kB = kFn();
+      sandbox.ADI_nerf31Exp = n31Orig;
+      if (!kW.eq(kB)) fails.push("Nerf3.1：AD/Ts/A0D 不应叠加（" + kLabel + "）");
+    }
+    p.ng.points = new Decimal(2);
+  }
+
   // Continuum（QoL 开关）：默认关；开启后 A1D / Ts 的 effPcs 由当前 AM 反解，价格与购买数不变
   if (sandbox.ADI_continuumOn()) fails.push("Continuum 默认应关闭");
   var contPtsOld = p.points;

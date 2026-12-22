@@ -48,6 +48,7 @@ function ADI_ctnGain() {
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
 	v = v.times(ADI_iu14Effect()) // IU1.4：IU1.1 效果对 CP gain 生效（未买中性 1）
 	if (ADI_erHas(1, 43)) v = v.times(new Decimal(5).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×5^TB
+	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：CPgain 与 Nerf2.3 同指数，在膨胀前
 
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.85)
 }
@@ -175,6 +176,7 @@ function ADI_cdMult(i) {
 	m = m.times(ADI_ec3Reward())   // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
 	m = m.times(ADI_iu24Effect())  // IU2.4：CD 倍率 ×(log10(IP))^3
 	m = m.times(ADI_ec11MultReward("ctn", ADI_cdBuyableId(i)))   // EC11B：在整体指数之前生效
+	m = m.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：与 Nerf2.3 同指数，在整体指数/膨胀前
 	return ADI_ec11DimOut("ctn", ADI_cdBuyableId(i), m)   // 整体特殊处理（EC9C / EC11C / Dlt）
 }
 

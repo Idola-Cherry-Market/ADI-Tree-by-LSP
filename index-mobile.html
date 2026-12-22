@@ -5741,7 +5741,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.63",
+	num: "2.2.64",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -7130,9 +7130,10 @@ function ADI_doNGReset() {
 }
 
 // —— NG 里程碑 ——
-// 里程碑按 NG 点判定（只增不减）：1 点开无限/复制品/IC、Nerf1.1–1.3 与 PU1.1/1.2；2 点开 Nerf2.x 并让 Nerf1.3 失效。
+// 里程碑按 NG 点判定（只增不减）：1 点开无限/复制品/IC、Nerf1.1–1.3 与 PU1.1/1.2；2 点开 Nerf2.x 并让 Nerf1.3 失效；3 点开 Nerf3.1。
 const ADI_NG_MILESTONE_1 = new Decimal(1)
 const ADI_NG_MILESTONE_2 = new Decimal(2)
+const ADI_NG_MILESTONE_3 = new Decimal(3)
 
 function ADI_ngMilestone1() {
 	return ADI_ngPoints().gte(ADI_NG_MILESTONE_1)
@@ -7140,6 +7141,10 @@ function ADI_ngMilestone1() {
 
 function ADI_ngMilestone2() {
 	return ADI_ngPoints().gte(ADI_NG_MILESTONE_2)
+}
+
+function ADI_ngMilestone3() {
+	return ADI_ngPoints().gte(ADI_NG_MILESTONE_3)
 }
 
 // —— 重置级别 / 保留级别通用框架（YG 2026-12-02 定）——
@@ -7295,6 +7300,15 @@ function ADI_nerf23Exp() {
 
 function ADI_nerf24IdMultpP(multpP) {
 	return ADI_ngMilestone2() ? new Decimal(multpP).div(2.5) : new Decimal(multpP)
+}
+
+// Nerf3.1（NG3 解锁）：将 Nerf2.3 的指数范围扩展到所有维度/Ts/IP/CP/EP/dt 获取量。
+// 指数同 Nerf2.3 = 1/(1+0.04×NG点)，但不与 Nerf2.3 叠加——AD/Ts/A0D 仍只走 Nerf2.3 一次，
+// Nerf3.1 只加到原本未吃 Nerf2.3 的 ID/CD/TD 与 IPgain/CPgain/EPgain/dt 速率上。
+// 未到 NG3 返回 1（不削弱）。
+function ADI_nerf31Exp() {
+	if (!ADI_ngMilestone3()) return new Decimal(1)
+	return ADI_nerf23Exp()
 }
 
 </script>
@@ -8309,6 +8323,7 @@ function ADI_ctnGain() {
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
 	v = v.times(ADI_iu14Effect()) // IU1.4：IU1.1 效果对 CP gain 生效（未买中性 1）
 	if (ADI_erHas(1, 43)) v = v.times(new Decimal(5).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×5^TB
+	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：CPgain 与 Nerf2.3 同指数，在膨胀前
 
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.85)
 }
@@ -8436,6 +8451,7 @@ function ADI_cdMult(i) {
 	m = m.times(ADI_ec3Reward())   // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
 	m = m.times(ADI_iu24Effect())  // IU2.4：CD 倍率 ×(log10(IP))^3
 	m = m.times(ADI_ec11MultReward("ctn", ADI_cdBuyableId(i)))   // EC11B：在整体指数之前生效
+	m = m.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：与 Nerf2.3 同指数，在整体指数/膨胀前
 	return ADI_ec11DimOut("ctn", ADI_cdBuyableId(i), m)   // 整体特殊处理（EC9C / EC11C / Dlt）
 }
 
@@ -9097,6 +9113,7 @@ function ADI_idMult(i) {
 	}
 	v = v.times(ADI_ec11MultReward("inf", 20 + i))   // EC11B：在整体指数之前生效
 	if (ADI_ec(5)) v = v.pow(0.01)
+	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：与 Nerf2.3 同指数，在整体指数/膨胀前
 	return ADI_ec11DimOut("inf", 20 + i, v)
 }
 
@@ -9562,6 +9579,7 @@ function ADI_infIPGain() {
 		.times(ADI_cb51IpGainMult()).times(ADI_euEffect(11))
 	if (ADI_erHas(1, 34)) v = v.times(new Decimal(6).pow(ADI_effPcs("a", 32)))
 	v = v.times(ADI_dltU22Mult())   // DltU2.2：乘除项在膨胀前，×dt^50（Dlt 内 dt^150）
+	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：IPgain 与 Nerf2.3 同指数，在膨胀前
 	return ADI_dltExp(v)            // Dlt：膨胀指数最后生效
 }
 
@@ -9868,6 +9886,7 @@ function ADI_tdMult(i) {
 	v = v.times(ADI_ec11MultReward("e", ADI_tdBuyableId(i)))   // EC11B：在整体指数之前生效
 	if (ADI_ec(7)) v = v.pow(0.01)
 	v = v.times(ADI_ec7Reward())
+	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：与 Nerf2.3 同指数，在整体指数/膨胀前
 	return ADI_ec11DimOut("e", ADI_tdBuyableId(i), v)
 }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
@@ -10046,6 +10065,7 @@ function ADI_eternityGain() {
 	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(3))   // ER5.1（直接→E）：×(5+ER有效数量)^4
 	if (ADI_erHas(1, 55)) v = v.times(new Decimal(4).pow(ADI_gPcs().pow(0.5)))   // ER5.5（G→E）：×4^(星系有效数量^0.5)（YG 2026-12-21）
 	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10().pow(3))   // ER6.5（Rep→E）：EPgain ×(lg(Rep))^3（YG 2026-12-21）
+	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：EPgain 与 Nerf2.3 同指数，在膨胀前
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.85)
 }
 
@@ -10876,7 +10896,7 @@ function ADI_dltDpMult() { return new Decimal(3).pow(ADI_dltEff(11)) }
 function ADI_dltDtRate() {
 	if (!ADI_inDlt()) return new Decimal(0)
 	if (ADI_infPoints().lt(ADI_DLT_DT_IP_REQUIREMENT)) return new Decimal(0)   // IP 未达 1.79e308 不生产 dt
-	return ADI_dltPoints().times(new Decimal(2).pow(ADI_dltEff(12))).times(ADI_dltU13Mult())
+	return ADI_dltPoints().times(new Decimal(2).pow(ADI_dltEff(12))).times(ADI_dltU13Mult()).pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：dt 速率与 Nerf2.3 同指数
 }
 // dtB1.3：G effPcs += 5×(1+0.1×eff13)×[log(log(峰值dt))]^6；整体<0（即 log(log(peak))≤0，peak≤10）时为 0
 function ADI_dltGalaxyPcsAdd() {
@@ -11533,7 +11553,7 @@ function ADI_ui_text_ng() {
 		"复制品（Rep）",
 		"无限挑战（IC）",
 		"",
-		"Nerf：NG1 解锁 Nerf1.1–1.3；NG2 解锁 Nerf2.1–2.4。",
+		"Nerf：NG1 解锁 Nerf1.1–1.3；NG2 解锁 Nerf2.1–2.4；NG3 解锁 Nerf3.1。",
 		"Nerf1.1 的效果为 A1D–A8D Basecost ×(5×2^维度序号)^NG点；Tickspeed Basecost ×3^NG点",
 		"Nerf1.2 的效果为 IPgain 分母增加 20×NG点²",
 		"Nerf1.3 的效果为 仅 NG1 生效：星系 costPcs ×1.08；NG2 起由 Nerf2.1 取代",
@@ -11541,6 +11561,7 @@ function ADI_ui_text_ng() {
 		"Nerf2.2 的效果为 AD/ID/CD/TD/Ts 的 Startcost' = (Startcost×4)^1.25，Basecost' = (Basecost×36)^1.1",
 		"Nerf2.3 的效果为 AD/Ts/A0D 最终倍率 ^(1 ÷(1 + 0.04×NG点))",
 		"Nerf2.4 的效果为 ID 每级倍率 ÷2.5",
+		"Nerf3.1 的效果为 NG3 起将 Nerf2.3 的范围扩展到所有维度/Ts/IP/CP/EP/dt 获取量 ^(1 ÷(1 + 0.04×NG点))（同指数，不叠加）",
 	])
 }
 
@@ -11563,7 +11584,7 @@ function ADI_ui_text_ctn() {
 		"CD1–CD4",
 		"costPcs = (0 + pcs) × Nerf2.1",
 		"effPcs = (0 + pcs + ER1.3.3 + EC9B) ÷ Nerf2.1",
-		"Mult = [ (CD_MultpP + CPB1.1(0.2×effPcs^0.75)) × ER1.1.3(×2.5) ]^effPcs × CPB4.1 × EU1.1 × IU1.4 × ER1.5.3(TsUpgEffect^(0.1×G_effPcs)) × EC3B × IU2.4 × EC11B → EC9C(^0.25) → EC11C → Dlt",
+		"Mult = [ (CD_MultpP + CPB1.1(0.2×effPcs^0.75)) × ER1.1.3(×2.5) ]^effPcs × CPB4.1 × EU1.1 × IU1.4 × ER1.5.3(TsUpgEffect^(0.1×G_effPcs)) × EC3B × IU2.4 × EC11B → ^Nerf3.1 → EC9C(^0.25) → EC11C → Dlt",
 		"  EC2C：DSMult 相关效果反转（×→÷、^x→^(1÷x)）；ER1.2.3 在 CPgain 底数",
 		"  EC3C：CP / Continum / Square / Exponent / Circle 在加成计算中先 ^0.01；CP 公式指数 ×0.25",
 		"Cost = Nerf2.2(Start) × Nerf2.2(Base)^costPcs × Scale^((costPcs ÷ s)^2)（花 CP）",
@@ -11575,7 +11596,7 @@ function ADI_ui_text_ctn() {
 		"  输出资源分别为 Continum / Square / Exponent / Circle",
 		"amt = effPcs",
 		"  res_i += amt × Mult × dt；CC4B：× TsEffPcs^(1 + G_effPcs×0.025)",
-		"CPgain = [((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数 × ER1.2.3] ^ ([((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] × (EC3C→0.25)) × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3(×5^TB) × Dlt",
+		"CPgain = [((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数 × ER1.2.3] ^ ([((A8D + ER1.6.3) ^ CU5.1) × CU5.1系数] × (EC3C→0.25)) × CU1.1 × CU1.2 × EU1.1 × IU1.4 × ER1.4.3(×5^TB) → ^Nerf3.1 → Dlt",
 		"CtnTimes = 1 × CU2.1",
 	], [
 		"CPB1.1–5.1",
@@ -11622,7 +11643,7 @@ function ADI_ui_text_e() {
 		"TD1–TD8",
 		"costPcs = (0 + pcs) × Nerf2.1",
 		"effPcs = (0 + pcs + PU2.2 + EC9B) ÷ Nerf2.1",
-		"Mult = [ (MultpP × ER1.2.5(lg(lg(1e100+DSMult))))^effPcs × EU2.2 × EC11B ]^(EC7C→0.01) × EC7B → EC9C(第6–8维=0，其余^0.25) → EC11C → Dlt",
+		"Mult = [ (MultpP × ER1.2.5(lg(lg(1e100+DSMult))))^effPcs × EU2.2 × EC11B ]^(EC7C→0.01) × EC7B → ^Nerf3.1 → EC9C(第6–8维=0，其余^0.25) → EC11C → Dlt",
 		"Cost = Nerf2.2(Start) × Nerf2.2(Base)^costPcs × Scale^((costPcs ÷ s)^2)（花 EP）",
 		"  Startcost/Basecost/Basescale/MultpP",
 		"  TD1: 10/5/2/3",
@@ -11638,7 +11659,7 @@ function ADI_ui_text_e() {
 		"时间碎片（TS）= TD1 产量累积；E 级重置清零",
 		"时间碎片项 = [12 + ER1.4.5] × lg(10 +TS) ^0.8 × EPB1.3；TS = 0 时为 0",
 		"  ER1.4.5 = 1.5×TB_effPcs^0.25；该项即转换出的计数频率升级数，加进 Tickspeed 的 effPcs",
-		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 × Dlt",
+		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 → ^Nerf3.1 → Dlt",
 		"EternityTimes = 1 × EU2.1",
 		"永恒里程碑（按次数从小到大）：1 次连续挑战 / 2 次挑战 / 4 次无限挑战 / 7 次连续升级保留级别提升到 E",
 		"10 次：反物质（AM）里程碑保留级别提升到 E；15 次：无限升级保留级别提升到 E",
@@ -11738,7 +11759,7 @@ function ADI_ui_text_dlt() {
 		"效果：",
 		"  dtB1.1 的效果为 DPgain × 3^effPcs",
 		"  DPgain 为 (lg(IP)÷30)^1.5 × 9^(lg(EPgain)^0.5)；DP 每秒 += DPgain×(dtB1.1倍率)×0.05（持续累积，仅 Dlt 内由 DP 生产 dt）",
-		"  dtB1.2 的效果为 dt 生产速率为 DP × 2^effPcs × DltU1.3(→×TD总effPcs)；Dlt 内 IP ≥ 1.79e308 才开始生产",
+		"  dtB1.2 的效果为 dt 生产速率为 DP × 2^effPcs × DltU1.3(→×TD总effPcs) → ^Nerf3.1；Dlt 内 IP ≥ 1.79e308 才开始生产",
 		"  dtB1.3 的效果为 G effPcs + 5 × (1 + 0.1×effPcs) × log(log(峰值dt))^6，整体小于 0 时为 0",
 		"Cost",
 		"  dtB1.1 = 25^costPcs × 3^((costPcs ÷ s)^1.5) dt",
@@ -11842,7 +11863,7 @@ function ADI_ui_text_inf() {
 		"costPcs = (0 + pcs) × Nerf2.1",
 		"effPcs = (0 + pcs + PU2.2 + EC5B + EC9B) × CC5C ÷ Nerf2.1",
 		"MultpP = [ ID_MultpP × ER1.2.4(lg(1e1024+DSMult)^0.25) × ER2.4.1(5) ] ÷ Nerf2.4",
-		"Mult = [ MultpP^effPcs × RepMult（IC6C→÷RepMult） × ER1.6.4(RepBonus^0.006) × PU0.1(ID) × CU3.2 × EU1.1 × IC1B((lg TsMult)^1.5) × EC11B ]^(EC5C→0.1) → EC9C(第6–8维=0，其余^0.25) → EC11C → Dlt",
+		"Mult = [ MultpP^effPcs × RepMult（IC6C→÷RepMult） × ER1.6.4(RepBonus^0.006) × PU0.1(ID) × CU3.2 × EU1.1 × IC1B((lg TsMult)^1.5) × EC11B ]^(EC5C→0.1) → ^Nerf3.1 → EC9C(第6–8维=0，其余^0.25) → EC11C → Dlt",
 		"  IC1B 只在对应的自动 I n D 开启时生效",
 		"Cost = Nerf2.2(Start) × Base^costPcs × CC5B^costPcs × Nerf2.2^costPcs × Scale^((costPcs ÷ s)^2)",
 		"  Startcost/Basecost/Basescale/MultpP",
@@ -11856,7 +11877,7 @@ function ADI_ui_text_inf() {
 		"  ID8: 1e180/1e30/3600/50",
 		"amt = effPcs + idProd",
 		"  idProd_n += amt_{n+1} × Mult_{n+1} × dt（同 tick 快照，不吃 Tkspd）；ID1 的产量进入 Infinity Power",
-		"IPgain = [10^(lg(AM) ÷ (300 + Nerf1.2 − 4×ER1.1.4×NG点²)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER1.3.4(×6^DB) × DltU2.2] → Dlt（膨胀最后）",
+		"IPgain = [10^(lg(AM) ÷ (300 + Nerf1.2 − 8×ER1.1.4×NG点²)) × IPB1.3 × IPB1.4 × CPB5.1 × EU1.1 × ER1.3.4(×6^DB) × DltU2.2] → ^Nerf3.1 → Dlt（膨胀最后）",
 		"InfTimesGain = C13B × ER2.1.1",
 		"InfTimes/s += IU3.3 × InfTimesGain",
 		"PowerExp = (3.2 + IC7B + ER1.4.4) × IC7C × IC8C",

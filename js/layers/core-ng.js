@@ -127,9 +127,10 @@ function ADI_doNGReset() {
 }
 
 // —— NG 里程碑 ——
-// 里程碑按 NG 点判定（只增不减）：1 点开无限/复制品/IC、Nerf1.1–1.3 与 PU1.1/1.2；2 点开 Nerf2.x 并让 Nerf1.3 失效。
+// 里程碑按 NG 点判定（只增不减）：1 点开无限/复制品/IC、Nerf1.1–1.3 与 PU1.1/1.2；2 点开 Nerf2.x 并让 Nerf1.3 失效；3 点开 Nerf3.1。
 const ADI_NG_MILESTONE_1 = new Decimal(1)
 const ADI_NG_MILESTONE_2 = new Decimal(2)
+const ADI_NG_MILESTONE_3 = new Decimal(3)
 
 function ADI_ngMilestone1() {
 	return ADI_ngPoints().gte(ADI_NG_MILESTONE_1)
@@ -137,6 +138,10 @@ function ADI_ngMilestone1() {
 
 function ADI_ngMilestone2() {
 	return ADI_ngPoints().gte(ADI_NG_MILESTONE_2)
+}
+
+function ADI_ngMilestone3() {
+	return ADI_ngPoints().gte(ADI_NG_MILESTONE_3)
 }
 
 // —— 重置级别 / 保留级别通用框架（YG 2026-12-02 定）——
@@ -292,4 +297,13 @@ function ADI_nerf23Exp() {
 
 function ADI_nerf24IdMultpP(multpP) {
 	return ADI_ngMilestone2() ? new Decimal(multpP).div(2.5) : new Decimal(multpP)
+}
+
+// Nerf3.1（NG3 解锁）：将 Nerf2.3 的指数范围扩展到所有维度/Ts/IP/CP/EP/dt 获取量。
+// 指数同 Nerf2.3 = 1/(1+0.04×NG点)，但不与 Nerf2.3 叠加——AD/Ts/A0D 仍只走 Nerf2.3 一次，
+// Nerf3.1 只加到原本未吃 Nerf2.3 的 ID/CD/TD 与 IPgain/CPgain/EPgain/dt 速率上。
+// 未到 NG3 返回 1（不削弱）。
+function ADI_nerf31Exp() {
+	if (!ADI_ngMilestone3()) return new Decimal(1)
+	return ADI_nerf23Exp()
 }

@@ -87,6 +87,7 @@ function ADI_tdMult(i) {
 	v = v.times(ADI_ec11MultReward("e", ADI_tdBuyableId(i)))   // EC11B：在整体指数之前生效
 	if (ADI_ec(7)) v = v.pow(0.01)
 	v = v.times(ADI_ec7Reward())
+	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：与 Nerf2.3 同指数，在整体指数/膨胀前
 	return ADI_ec11DimOut("e", ADI_tdBuyableId(i), v)
 }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
@@ -265,6 +266,7 @@ function ADI_eternityGain() {
 	if (ADI_erHas(2, 51)) v = v.times(new Decimal(3).add(ADI_erEffCount()).pow(3))   // ER5.1（直接→E）：×(5+ER有效数量)^4
 	if (ADI_erHas(1, 55)) v = v.times(new Decimal(4).pow(ADI_gPcs().pow(0.5)))   // ER5.5（G→E）：×4^(星系有效数量^0.5)（YG 2026-12-21）
 	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10().pow(3))   // ER6.5（Rep→E）：EPgain ×(lg(Rep))^3（YG 2026-12-21）
+	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：EPgain 与 Nerf2.3 同指数，在膨胀前
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.85)
 }
 

@@ -326,14 +326,14 @@ if (gameLayers.length === 0) {
   }
   const uiPageSpecs = [
     ["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.5", "→ ×DltU1.1 → ^Nerf2.3", "→ Dlt（膨胀最后）"]],
-    ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "4×ER1.1.4×NG点²", "× DltU2.2] → Dlt（膨胀最后）"]],
+    ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²", "× DltU2.2] → ^Nerf3.1 → Dlt（膨胀最后）"]],
     ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost", "× IU2.4", "0.25 + IU3.4", "CU5.1系数"]],
     ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.8", "[12 + ER1.4.5]", "计数频率升级数", "10 次：反物质（AM）里程碑保留级别提升到 E", "20 次：连续（Ctn）里程碑保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
     ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(lg(EPgain)^0.5)", "5 × (1 + 0.1×effPcs) × log(log(峰值dt))^6", "整体小于 0 时为 0", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
     ["pu", ["永久升级（PU）", "升级", "PU0.1"]],
-    ["ng", ["Nerf1.1", "Nerf1.2", "Nerf1.3", "Nerf2.1", "Nerf2.2", "Nerf2.3", "Nerf2.4"]],
+    ["ng", ["Nerf1.1", "Nerf1.2", "Nerf1.3", "Nerf2.1", "Nerf2.2", "Nerf2.3", "Nerf2.4", "Nerf3.1", "NG3 解锁"]],
   ];
   if (uiSrc.indexOf('"维度"') < 0 || uiSrc.indexOf('"Buyable"') < 0) {
     bad.push("说明页统一渲染器缺「维度 / Buyable」分组标题");
@@ -617,6 +617,32 @@ if (gameLayers.length === 0) {
     for (const anchor of ['requirementDescription: "永恒次数达到 10"', 'requirementDescription: "永恒次数达到 20"', 'requirementDescription: "永恒次数达到 40"']) {
       if (row4Src.indexOf(anchor) < 0) bad.push("E 层缺里程碑节点：" + anchor);
     }
+  }
+  // YG 2026-12-22：Nerf3.1（NG3 解锁，Nerf2.3 同指数扩展到 ID/CD/TD 与 IP/CP/EP/dt 获取量，不叠加）
+  {
+    const ngSrc31 = read("js/layers/core-ng.js"), infSrc31 = read("js/layers/core-inf.js"),
+          ctnSrc31 = read("js/layers/core-ctn.js"), etSrc31 = read("js/layers/core-eternity.js"),
+          dltSrc31 = read("js/layers/core-dlt.js"), uiSrc31 = read("js/layers/ui-text.js");
+    const n31Anchors = [
+      [ngSrc31, 'const ADI_NG_MILESTONE_3 = new Decimal(3)'],
+      [ngSrc31, 'function ADI_ngMilestone3()'],
+      [ngSrc31, 'function ADI_nerf31Exp()'],
+      [ngSrc31, 'return ADI_nerf23Exp()'],
+      [infSrc31, 'v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：与 Nerf2.3 同指数，在整体指数/膨胀前'],
+      [infSrc31, 'v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：IPgain 与 Nerf2.3 同指数，在膨胀前'],
+      [ctnSrc31, 'm = m.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：与 Nerf2.3 同指数，在整体指数/膨胀前'],
+      [ctnSrc31, 'v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：CPgain 与 Nerf2.3 同指数，在膨胀前'],
+      [etSrc31, 'v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：与 Nerf2.3 同指数，在整体指数/膨胀前'],
+      [etSrc31, 'v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：EPgain 与 Nerf2.3 同指数，在膨胀前'],
+      [dltSrc31, '.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：dt 速率与 Nerf2.3 同指数'],
+      [uiSrc31, 'Nerf3.1 的效果为 NG3 起将 Nerf2.3 的范围扩展到所有维度/Ts/IP/CP/EP/dt 获取量'],
+    ];
+    for (const [src, anchor] of n31Anchors) {
+      if (src.indexOf(anchor) < 0) bad.push("Nerf3.1 缺锚点：" + anchor);
+    }
+    const aSrc31 = read("js/layers/core-a.js");
+    if (ngSrc31.indexOf('ADI_nerf23Exp()') < 0 || (aSrc31.match(/v = v\.pow\(ADI_nerf23Exp\(\)\)/g) || []).length < 3)
+      bad.push("Nerf2.3 对 AD/Ts/A0D 的幂不得被 Nerf3.1 取代");
   }
   // YG 2026-12-19：时间碎片指数 ^0.8 / 系数初值 12
   {

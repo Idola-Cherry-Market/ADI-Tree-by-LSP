@@ -153,6 +153,7 @@ function ADI_idMult(i) {
 	}
 	v = v.times(ADI_ec11MultReward("inf", 20 + i))   // EC11B：在整体指数之前生效
 	if (ADI_ec(5)) v = v.pow(0.01)
+	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：与 Nerf2.3 同指数，在整体指数/膨胀前
 	return ADI_ec11DimOut("inf", 20 + i, v)
 }
 
@@ -618,6 +619,7 @@ function ADI_infIPGain() {
 		.times(ADI_cb51IpGainMult()).times(ADI_euEffect(11))
 	if (ADI_erHas(1, 34)) v = v.times(new Decimal(6).pow(ADI_effPcs("a", 32)))
 	v = v.times(ADI_dltU22Mult())   // DltU2.2：乘除项在膨胀前，×dt^50（Dlt 内 dt^150）
+	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：IPgain 与 Nerf2.3 同指数，在膨胀前
 	return ADI_dltExp(v)            // Dlt：膨胀指数最后生效
 }
 

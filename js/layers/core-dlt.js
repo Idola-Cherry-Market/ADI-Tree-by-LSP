@@ -129,7 +129,7 @@ function ADI_dltDpMult() { return new Decimal(3).pow(ADI_dltEff(11)) }
 function ADI_dltDtRate() {
 	if (!ADI_inDlt()) return new Decimal(0)
 	if (ADI_infPoints().lt(ADI_DLT_DT_IP_REQUIREMENT)) return new Decimal(0)   // IP 未达 1.79e308 不生产 dt
-	return ADI_dltPoints().times(new Decimal(2).pow(ADI_dltEff(12))).times(ADI_dltU13Mult())
+	return ADI_dltPoints().times(new Decimal(2).pow(ADI_dltEff(12))).times(ADI_dltU13Mult()).pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：dt 速率与 Nerf2.3 同指数
 }
 // dtB1.3：G effPcs += 5×(1+0.1×eff13)×[log(log(峰值dt))]^6；整体<0（即 log(log(peak))≤0，peak≤10）时为 0
 function ADI_dltGalaxyPcsAdd() {
