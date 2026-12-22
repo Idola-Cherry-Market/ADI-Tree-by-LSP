@@ -534,7 +534,7 @@ function ADI_ui_text_ng() {
 		"复制品（Rep）",
 		"无限挑战（IC）",
 		"",
-		"Nerf：NG1 解锁 Nerf1.1–1.3；NG2 解锁 Nerf2.1–2.4；NG3 解锁 Nerf3.1。",
+		"Nerf：NG1 解锁 Nerf1.1–1.3；NG2 解锁 Nerf2.1–2.4；NG3 解锁 Nerf3.1–3.2。",
 		"Nerf1.1 的效果为 A1D–A8D Basecost ×(5×2^维度序号)^NG点；Tickspeed Basecost ×3^NG点",
 		"Nerf1.2 的效果为 IPgain 分母增加 20×NG点²",
 		"Nerf1.3 的效果为 仅 NG1 生效：星系 costPcs ×1.08；NG2 起由 Nerf2.1 取代",
@@ -543,6 +543,7 @@ function ADI_ui_text_ng() {
 		"Nerf2.3 的效果为 AD/Ts/A0D 最终倍率 ^(1 ÷(1 + 0.04×NG点))",
 		"Nerf2.4 的效果为 ID 每级倍率 ÷2.5",
 		"Nerf3.1 的效果为 NG3 起将 Nerf2.3 的范围扩展到所有维度/Ts/IP/CP/EP/dt 获取量 ^(1 ÷(1 + 0.04×NG点))（同指数，不叠加）",
+		"Nerf3.2 的效果为 NG3 起所有 Buyable 的 costPcs 添加 extracost = 0.01×costPcs^1.5",
 	])
 }
 

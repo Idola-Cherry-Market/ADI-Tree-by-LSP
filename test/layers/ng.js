@@ -313,6 +313,34 @@ p.adiERowUnlocked = eRowSnap;
     p.ng.points = new Decimal(2);
   }
 
+  // Nerf3.2（NG3）：所有 Buyable 的 costPcs 添加 extracost = 0.01×costPcs^1.5
+  {
+    p.ng.points = new Decimal(2);
+    if (!sandbox.ADI_nerf32ExtraCost(10).eq(0)) fails.push("Nerf3.2：NG2 时不应生效");
+    p.ng.points = new Decimal(3);
+    const n32Want = (c) => new Decimal(c).pow(1.5).times(0.01);
+    if (!sandbox.ADI_nerf32ExtraCost(10).sub(n32Want(10)).abs().lt(1e-9))
+      fails.push("Nerf3.2：extracost 应为 0.01×costPcs^1.5");
+    const n32Targets = [
+      ["A1D", "a", 11], ["Ts", "a", 31], ["DB", "a", 32], ["TB", "a", 34], ["G", "a", 33],
+      ["ID1", "inf", 21], ["IPB1.1", "inf", 11], ["CD1", "ctn", 11], ["CPB1.1", "ctn", 21],
+      ["TD1", "e", 11], ["EB3.1", "e", 31], ["dltB1.1", "dlt", 11], ["RepU", "rep", 11], ["ER", "er", 11],
+    ];
+    const n32Orig = sandbox.ADI_nerf32ExtraCost;
+    sandbox.ADI_nerf32ExtraCost = function () { return new Decimal(0) };
+    for (const [label, L, id] of n32Targets) {
+      const base = sandbox.ADI_costPcs(L, id);
+      sandbox.ADI_nerf32ExtraCost = n32Orig;
+      const got = sandbox.ADI_costPcs(L, id);
+      const want = base.add(n32Want(base));
+      if (!got.sub(want).abs().div(want.max(1)).lt(1e-9))
+        fails.push("Nerf3.2：" + label + " 的 costPcs 应加 extracost");
+      sandbox.ADI_nerf32ExtraCost = function () { return new Decimal(0) };
+    }
+    sandbox.ADI_nerf32ExtraCost = n32Orig;
+    p.ng.points = new Decimal(2);
+  }
+
   // Continuum（QoL 开关）：默认关；开启后 A1D / Ts 的 effPcs 由当前 AM 反解，价格与购买数不变
   if (sandbox.ADI_continuumOn()) fails.push("Continuum 默认应关闭");
   var contPtsOld = p.points;

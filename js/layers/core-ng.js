@@ -127,7 +127,7 @@ function ADI_doNGReset() {
 }
 
 // —— NG 里程碑 ——
-// 里程碑按 NG 点判定（只增不减）：1 点开无限/复制品/IC、Nerf1.1–1.3 与 PU1.1/1.2；2 点开 Nerf2.x 并让 Nerf1.3 失效；3 点开 Nerf3.1。
+// 里程碑按 NG 点判定（只增不减）：1 点开无限/复制品/IC、Nerf1.1–1.3 与 PU1.1/1.2；2 点开 Nerf2.x 并让 Nerf1.3 失效；3 点开 Nerf3.1/Nerf3.2。
 const ADI_NG_MILESTONE_1 = new Decimal(1)
 const ADI_NG_MILESTONE_2 = new Decimal(2)
 const ADI_NG_MILESTONE_3 = new Decimal(3)
@@ -306,4 +306,11 @@ function ADI_nerf24IdMultpP(multpP) {
 function ADI_nerf31Exp() {
 	if (!ADI_ngMilestone3()) return new Decimal(1)
 	return ADI_nerf23Exp()
+}
+
+// Nerf3.2（NG3 解锁）：所有 Buyable 的 costPcs 额外加 extracost = 0.01 × costPcs^1.5。
+// 统一在 ADI_costPcs() 出口处加上（全项目所有 buyable 价格都走该入口）；未到 NG3 返回 0。
+function ADI_nerf32ExtraCost(costPcs) {
+	if (!ADI_ngMilestone3()) return new Decimal(0)
+	return new Decimal(costPcs).pow(1.5).times(0.01)
 }

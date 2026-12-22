@@ -653,6 +653,19 @@ if (gameLayers.length === 0) {
     if ((sideSrc31.match(/effectDescription: "解锁很多新的内容"/g) || []).length < 3)
       bad.push("NG 里程碑 1/2/3 的效果描述应一致");
   }
+  // YG 2026-12-22：Nerf3.2（NG3 起所有 Buyable 的 costPcs 添加 extracost = 0.01×costPcs^1.5）
+  {
+    const ngSrc32 = read("js/layers/core-ng.js"), coreSrc32 = read("js/layers/core.js"), uiSrc32 = read("js/layers/ui-text.js");
+    if (ngSrc32.indexOf('function ADI_nerf32ExtraCost(costPcs)') < 0 ||
+        ngSrc32.indexOf('return new Decimal(costPcs).pow(1.5).times(0.01)') < 0 ||
+        ngSrc32.indexOf('if (!ADI_ngMilestone3()) return new Decimal(0)') < 0)
+      bad.push("Nerf3.2 应为 NG3 解锁、extracost = 0.01×costPcs^1.5");
+    if (coreSrc32.indexOf('v = v.add(ADI_nerf32ExtraCost(v))') < 0 ||
+        coreSrc32.indexOf('function ADI_costPcs(layer, id, rawOverride)') < 0)
+      bad.push("Nerf3.2 应统一在 ADI_costPcs 出口添加 extracost");
+    if (uiSrc32.indexOf('Nerf3.2 的效果为 NG3 起所有 Buyable 的 costPcs 添加 extracost = 0.01×costPcs^1.5') < 0)
+      bad.push("说明页缺 Nerf3.2 条目");
+  }
   // YG 2026-12-19：时间碎片指数 ^0.8 / 系数初值 12
   {
     const etSrcNew = read("js/layers/core-eternity.js");
