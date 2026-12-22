@@ -643,6 +643,15 @@ if (gameLayers.length === 0) {
     const aSrc31 = read("js/layers/core-a.js");
     if (ngSrc31.indexOf('ADI_nerf23Exp()') < 0 || (aSrc31.match(/v = v\.pow\(ADI_nerf23Exp\(\)\)/g) || []).length < 3)
       bad.push("Nerf2.3 对 AD/Ts/A0D 的幂不得被 Nerf3.1 取代");
+    // NG 里程碑节点：1/2/3 NG 点，效果描述统一
+    const sideSrc31 = read("js/layers/side.js");
+    for (const [req, done] of [['1 NG 点', 'ADI_ngMilestone1()'], ['2 NG 点', 'ADI_ngMilestone2()'], ['3 NG 点', 'ADI_ngMilestone3()']]) {
+      if (sideSrc31.indexOf('requirementDescription: "' + req + '"') < 0 ||
+          sideSrc31.indexOf('done() { return ' + done + ' }') < 0)
+        bad.push("NG 里程碑节点缺失：" + req);
+    }
+    if ((sideSrc31.match(/effectDescription: "解锁很多新的内容"/g) || []).length < 3)
+      bad.push("NG 里程碑 1/2/3 的效果描述应一致");
   }
   // YG 2026-12-19：时间碎片指数 ^0.8 / 系数初值 12
   {

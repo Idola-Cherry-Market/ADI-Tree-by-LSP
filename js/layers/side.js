@@ -200,6 +200,11 @@ addLayer("ng", {
 			effectDescription: "解锁很多新的内容",
 			done() { return ADI_ngMilestone2() },
 		},
+		31: {
+			requirementDescription: "3 NG 点",
+			effectDescription: "解锁很多新的内容",
+			done() { return ADI_ngMilestone3() },
+		},
 	},
 
 	tabFormat: {

@@ -264,7 +264,13 @@ p.adiERowUnlocked = eRowSnap;
   {
     p.ng.points = new Decimal(2);
     if (!sandbox.ADI_nerf31Exp().eq(1)) fails.push("Nerf3.1：NG2 时不应生效（指数=1）");
+    if (sandbox.ADI_ngMilestone3()) fails.push("NG2 时不该达成里程碑 3");
     p.ng.points = new Decimal(3);
+    if (!sandbox.ADI_ngMilestone3()) fails.push("NG3 应达成里程碑 3");
+    if (layers.ng && layers.ng.milestones && layers.ng.milestones[31] &&
+        (layers.ng.milestones[31].requirementDescription !== "3 NG 点" ||
+         layers.ng.milestones[31].effectDescription !== "解锁很多新的内容"))
+      fails.push("NG 里程碑 31 文案应与 1/2 保持一致");
     var n31Exp3 = new Decimal(1).div(1.12);
     if (!sandbox.ADI_nerf31Exp().sub(n31Exp3).abs().lt(1e-9)) fails.push("Nerf3.1：NG3 指数应 1/1.12");
     var n31Orig = sandbox.ADI_nerf31Exp;
