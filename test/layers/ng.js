@@ -324,7 +324,7 @@ p.adiERowUnlocked = eRowSnap;
     const n32Targets = [
       ["A1D", "a", 11], ["Ts", "a", 31], ["DB", "a", 32], ["TB", "a", 34], ["G", "a", 33],
       ["ID1", "inf", 21], ["IPB1.1", "inf", 11], ["CD1", "ctn", 11], ["CPB1.1", "ctn", 21],
-      ["TD1", "e", 11], ["EB3.1", "e", 31], ["dltB1.1", "dlt", 11], ["RepU", "rep", 11], ["ER", "er", 11],
+      ["TD1", "e", 11], ["EB3.1", "e", 31], ["dltB1.1", "dlt", 11], ["RepU", "rep", 11], ["ET1", "er", 11],
     ];
     const n32Orig = sandbox.ADI_nerf32ExtraCost;
     sandbox.ADI_nerf32ExtraCost = function () { return new Decimal(0) };
@@ -338,6 +338,14 @@ p.adiERowUnlocked = eRowSnap;
       sandbox.ADI_nerf32ExtraCost = function () { return new Decimal(0) };
     }
     sandbox.ADI_nerf32ExtraCost = n32Orig;
+    // ER 是研究升级（非 Buyable），价格走 ADI_erNodeCost，不受 Nerf3.2 的 costPcs extracost 影响
+    if (typeof sandbox.ADI_erNodeCost === "function") {
+      const erCostOn = sandbox.ADI_erNodeCost("ert1", 11);
+      sandbox.ADI_nerf32ExtraCost = function () { return new Decimal(0) };
+      const erCostOff = sandbox.ADI_erNodeCost("ert1", 11);
+      sandbox.ADI_nerf32ExtraCost = n32Orig;
+      if (!erCostOn.eq(erCostOff)) fails.push("Nerf3.2：ER 研究升级不该受 extracost 影响");
+    }
     p.ng.points = new Decimal(2);
   }
 
