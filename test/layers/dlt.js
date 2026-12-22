@@ -82,7 +82,7 @@
     p.dlt.buyables[13] = new Decimal(4);
     const gAdd = sandbox.ADI_dltGalaxyPcsAdd().toNumber();
     const _gInner = Math.log10(Math.log10(p.dlt.peakDt.toNumber()));
-    const gWant = _gInner <= 0 ? 0 : 7 * (1 + 0.1 * 4) * Math.pow(_gInner, 4);
+    const gWant = _gInner <= 0 ? 0 : 5 * (1 + 0.1 * 4) * Math.pow(_gInner, 6);
     if (Math.abs(gAdd - gWant) > Math.abs(gWant) * 1e-6) fails.push("dtB1.3：星系 effPcs 加值公式不符");
     const gEffWith = sandbox.ADI_effPcs("a", 33).toNumber();
     const peakSnap = p.dlt.peakDt;

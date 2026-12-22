@@ -331,7 +331,7 @@ if (gameLayers.length === 0) {
     ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.8", "[12 + ER1.4.5]", "计数频率升级数", "10 次：反物质（AM）里程碑保留级别提升到 E", "20 次：连续（Ctn）里程碑保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
-    ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(lg(EPgain)^0.5)", "7 × (1 + 0.1×effPcs) × log(log(峰值dt))^4", "整体小于 0 时为 0", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
+    ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(lg(EPgain)^0.5)", "5 × (1 + 0.1×effPcs) × log(log(峰值dt))^6", "整体小于 0 时为 0", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
     ["pu", ["永久升级（PU）", "升级", "PU0.1"]],
     ["ng", ["Nerf1.1", "Nerf1.2", "Nerf1.3", "Nerf2.1", "Nerf2.2", "Nerf2.3", "Nerf2.4"]],
   ];
@@ -478,10 +478,10 @@ if (gameLayers.length === 0) {
       bad.push("DPgain 应为 (lg(IP)÷30)^1.5 × 9^(lg(EPgain)^0.5)");
     if (etSrc.indexOf('ADI_ebPcs(33).times(0.1).add(1)') < 0)
       bad.push("EPB1.3 效果应为 1+0.1×effPcs");
-    if (dltSrcNew.indexOf('new Decimal(7).times(new Decimal(1).add(ADI_dltEff(13).times(0.1))).times(inner.pow(4))') < 0 ||
+    if (dltSrcNew.indexOf('new Decimal(5).times(new Decimal(1).add(ADI_dltEff(13).times(0.1))).times(inner.pow(6))') < 0 ||
         dltSrcNew.indexOf('const inner = peak.log10().log10()') < 0 ||
         dltSrcNew.indexOf('if (inner.lte(0)) return new Decimal(0)') < 0)
-      bad.push("dtB1.3 应为 7×(1+0.1×eff)×[log(log(峰值dt))]^4，inner≤0 时为 0");
+      bad.push("dtB1.3 应为 5×(1+0.1×eff)×[log(log(峰值dt))]^6，inner≤0 时为 0");
     // YG 2026-12-19：dtB 三条价格指数 + U1.1/U2.2 峰值dt 指数
     if (dltSrcNew.indexOf('new Decimal(25).pow(p).times(new Decimal(3).pow(p.div(ADI_costScaleDiv()).pow(1.5)))') < 0 ||
         dltSrcNew.indexOf('new Decimal(10).pow(p).times(new Decimal(2).pow(p.div(ADI_costScaleDiv()).pow(1.5)))') < 0 ||

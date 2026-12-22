@@ -131,13 +131,13 @@ function ADI_dltDtRate() {
 	if (ADI_infPoints().lt(ADI_DLT_DT_IP_REQUIREMENT)) return new Decimal(0)   // IP 未达 1.79e308 不生产 dt
 	return ADI_dltPoints().times(new Decimal(2).pow(ADI_dltEff(12))).times(ADI_dltU13Mult())
 }
-// dtB1.3：G effPcs += 7×(1+0.1×eff13)×[log(log(峰值dt))]^4；整体<0（即 log(log(peak))≤0，peak≤10）时为 0
+// dtB1.3：G effPcs += 5×(1+0.1×eff13)×[log(log(峰值dt))]^6；整体<0（即 log(log(peak))≤0，peak≤10）时为 0
 function ADI_dltGalaxyPcsAdd() {
 	const peak = ADI_dltPeakDt()
 	if (peak.lte(1)) return new Decimal(0)            // log10(peak)≤0，二次 log 无定义
 	const inner = peak.log10().log10()                 // log(log(峰值dt))，显示层 log 即 log10
 	if (inner.lte(0)) return new Decimal(0)            // 整体小于 0 时为 0
-	return new Decimal(7).times(new Decimal(1).add(ADI_dltEff(13).times(0.1))).times(inner.pow(4))
+	return new Decimal(5).times(new Decimal(1).add(ADI_dltEff(13).times(0.1))).times(inner.pow(6))
 }
 // 可得 DP 速率（每秒可得 DP 的 5%）：DPgain × dtB1.1倍率 × 0.05
 // DPgain = (lg(IP) ÷ 30)^1.5 × 9^(lg(EPgain)^0.5)（YG 2026-12-19）
