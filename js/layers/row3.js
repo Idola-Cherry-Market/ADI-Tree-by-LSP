@@ -40,9 +40,9 @@ addLayer("ctn", {
 	},
 
 	// 四个独立 CD：每 tick 各自产出自己的资源（不链式）
-	// 永恒里程碑18：被动 CP 由引擎 passiveGeneration 入账；被动连续次数（CT）在这里入账。
+	// CC4B：被动 CP 由引擎 passiveGeneration 入账；永恒里程碑18：被动连续次数（CT）在这里入账。
 	update(diff) { ADI_cdProduce(diff); ADI_ctnPassiveTimes(diff) },
-	passiveGeneration() { return ADI_ctnPassiveOn() ? ADI_ctnPassiveRate() : false },
+	passiveGeneration() { return ADI_ctnPointsPassiveOn() ? ADI_ctnPassiveRate() : false },
 
 	// Ctn 保留级别里程碑（YG 2026-12-02）：当前 CP 实时判定，掉回门槛以下则回退
 	milestones: {

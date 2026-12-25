@@ -50,7 +50,7 @@ addLayer("e", {
 		},
 		14: {
 			requirementDescription: "永恒次数达到 7",
-			effectDescription: "连续升级的保留级别提升到 E；自动购买 CD 和 CPB",
+			effectDescription: "连续升级的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(7) },
 		},
 		19: {
@@ -85,7 +85,7 @@ addLayer("e", {
 		},
 		18: {
 			requirementDescription: "永恒次数达到 100",
-			effectDescription: "被动生成 CP 和连续次数（公式同 C13B 被动 IP）",
+			effectDescription: "被动生成连续次数（公式同 IU3.3 的 10%）",
 			done() { return ADI_eternityTimes().gte(100) },
 		},
 	},

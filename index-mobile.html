@@ -5741,7 +5741,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.71",
+	num: "2.2.72",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6293,7 +6293,7 @@ function ADI_ruleStats() {
 	return { total: all.length, zero: zero }
 }
 
-// 被动生成系数：C13B 被动 IP 与永恒里程碑18 被动 CP / 连续次数共用。
+// 被动生成系数：C13B 被动 IP 与 CC4B 被动 CP 共用；永恒里程碑18 被动连续次数另按 IU3.3 口径。
 // 每秒获得量 = 本次可获得量 × 0.01 ÷ lg(1e10 + 本次可获得量)。
 function ADI_passiveRate(gain) {
 	return new Decimal(0.01).div(new Decimal("1e10").add(gain).log10())
@@ -6365,7 +6365,7 @@ const ADI_CC_INFO = {
 	11: { name: "CC1", desc: "AD 效果数量削弱到 0.6 次方", goal: "2 个 A8D", reward: "解锁 Continuum；AD 效果数量随前一维数量提高" },
 	12: { name: "CC2", desc: "DB 只提高 DS 倍率，不再提高 AD 倍率", goal: "8 个 A8D", reward: "解锁「DB 不重置」；DB 基础倍率底数提高 1" },
 	13: { name: "CC3", desc: "Tickspeed upg 降低到 20%", goal: "15 个 A8D", reward: "解锁「TB 不重置」；TB 第二效果系数提高 0.05" },
-	21: { name: "CC4", desc: "星系效果削弱到 0.25 次方", goal: "70 个 A8D", reward: "解锁「G 不重置」；连续层保留到无限层；连续维度产量提高" },
+	21: { name: "CC4", desc: "星系效果削弱到 0.25 次方", goal: "70 个 A8D", reward: "解锁 QoL「G 不重置」、被动生成 CP、自动 CPB 与自动 CD；CD 产量×TsEffPcs^(1+GeffPcs×0.025)" },
 	22: { name: "CC5", desc: "复制品加成削弱；IPB 与 ID 效果降低到 25%", goal: "500 个 A8D", reward: "自动购买 IPB 与复制品升级；ID 基础价格增长降低 10%" },
 }
 function ADI_ccId(n) { return ADI_CC_IDS[n - 1] }
@@ -6388,7 +6388,7 @@ function ADI_ccChallenge(n) {
 		onComplete() {
 			if (n === 2) ADI_unlockAuto(17)
 			if (n === 3) ADI_unlockAuto(18)
-			if (n === 4) ADI_unlockAuto(19)
+			if (n === 4) { ADI_unlockAuto(19); ADI_unlockAuto(20); ADI_unlockAuto(21) }
 			if (n === 5) { ADI_unlockAuto(15); ADI_unlockAuto(16) }
 		},
 	}
@@ -8349,9 +8349,9 @@ function ADI_ctnTimesGain() {
 	return new Decimal(1).times(ADI_cu21Mult())
 }
 
-// 永恒里程碑18（永恒次数 100）QoL：被动生成 CP 与连续次数（CT）。
-// CP 系数同 C13B 被动 IP = 0.01 ÷ lg(1e10 + 本次可获得量)，共用 ADI_passiveRate；
-// 连续次数改为与 IU3.3 相同：每秒自动获得「本次可获得的连续次数」的 10%。
+// CC4B QoL：被动生成 CP；系数同 C13B 被动 IP = 0.01 ÷ lg(1e10 + 本次可获得量)，共用 ADI_passiveRate。
+function ADI_ctnPointsPassiveOn() { return ADI_ccDone(4) }
+// 永恒里程碑18（永恒次数 100）QoL：被动生成连续次数（CT），与 IU3.3 相同：每秒自动获得「本次可获得的连续次数」的 10%。
 function ADI_ctnPassiveOn() { return hasMilestone("e", 18) }
 // CP：引擎按 tmp.ctn.resetGain(=ADI_ctnGain()) × 本系数 × diff 入账。
 function ADI_ctnPassiveRate() {
@@ -8789,8 +8789,8 @@ const ADI_AUTO_EXTRA = {
 	17: { key: "dbNoReset", name: "DB 不重置",          desc: "DB 不再重置任何东西，购买也不扣 A8D（CC2 奖励）", clickId: 203, done: () => ADI_ccDone(2),  src: () => "CC2" },
 	18: { key: "tbNoReset", name: "TB 不重置",          desc: "TB 不再重置任何东西，购买也不扣 A8D（CC3 奖励）", clickId: 204, done: () => ADI_ccDone(3),  src: () => "CC3" },
 	19: { key: "gNoReset",  name: "G 不重置",           desc: "G 不再重置任何东西，购买也不扣 A8D（CC4 奖励）",  clickId: 205, done: () => ADI_ccDone(4),  src: () => "CC4" },
-	20: { key: "cd",        name: "自动 CD",            desc: "可买时自动买满 CD1–CD4（永恒里程碑4 奖励）",     clickId: 206, done: () => ADI_eternityTimes().gte(7), src: () => "永恒里程碑4" },
-	21: { key: "ctnb",      name: "自动 CPB",          desc: "可买时自动买满 CPB1.1–5.1（永恒里程碑4 奖励）", clickId: 207, done: () => ADI_eternityTimes().gte(7), src: () => "永恒里程碑4" },
+	20: { key: "cd",        name: "自动 CD",            desc: "可买时自动买满 CD1–CD4（CC4 奖励）",     clickId: 206, done: () => ADI_ccDone(4), src: () => "CC4" },
+	21: { key: "ctnb",      name: "自动 CPB",          desc: "可买时自动买满 CPB1.1–5.1（CC4 奖励）", clickId: 207, done: () => ADI_ccDone(4), src: () => "CC4" },
 	22: { key: "dsNoReset", name: "DS 不重置",          desc: "DS 不再重置任何东西（完成 IC2 解锁）",          clickId: 208, done: () => ADI_icDone(2),  src: () => "IC2" },
 }
 const ADI_AUTO_DEFS = Object.assign({}, ADI_AUTO_EXTRA)
@@ -8941,7 +8941,7 @@ function ADI_autoTick(diff) {
 	}
 	if (infBought) updateBuyableTemp("inf")
 
-	// 永恒里程碑4：自动买满 CD1–CD4 与 CPB1.1–5.1（单次购买不刷 tmp，末尾统一刷一次）
+	// CC4B：自动买满 CD1–CD4 与 CPB1.1–5.1（单次购买不刷 tmp，末尾统一刷一次）
 	let ctnBought = false
 	if (ADI_autoActive(20)) {
 		for (let i = 1; i <= ADI_CD_COUNT; i++) {
@@ -9459,7 +9459,7 @@ function ADI_infTimesGain() {
 }
 
 // C13B 的被动 IP 属于自动化（开关开启即生效，跨 NG 保留）
-// 每秒 IP = 可获得IP × 0.01 / log10(1e10 + 可获得IP)；系数与永恒里程碑18 共用 ADI_passiveRate。
+// 每秒 IP = 可获得IP × 0.01 / log10(1e10 + 可获得IP)；系数与 CC4B 被动 CP 共用 ADI_passiveRate。
 // 本函数返回「系数」，由引擎 passiveGeneration 按 resetGain(=ADI_infGain()) × 系数 × diff 入账。
 function ADI_ch13PassiveIPRate() {
 	if (!ADI_infRowShown()) return new Decimal(0)
@@ -11468,7 +11468,7 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		CC4: [
 			"CC4C：G effPcs×lg(10+CP) 后^0.25",
-			"CC4B：解锁 QoL「G 不重置」；Ctn 保留级别→I(6)；CD 产量×TsEffPcs^(1+G effPcs×0.025)",
+			"CC4B：解锁 QoL「G 不重置」、被动生成 CP、自动 CPB 与自动 CD；CD 产量×TsEffPcs^(1+G effPcs×0.025)",
 		],
 		CC5: [
 			"CC5C：Rep 数量（用于加成）^0.2；IPB1.1–1.4 与 ID1–ID8 effPcs×0.25",
@@ -11677,8 +11677,8 @@ function ADI_ui_text_e() {
 		"20 次：连续（Ctn）里程碑保留级别提升到 E；25 次：连续次数保留级别提升到 E",
 		"40 次：无限（I）里程碑保留级别提升到 E；50 次：无限次数保留级别提升到 E",
 		"保留级别提升到 E 后，E 级及以下重置不再清除对应里程碑",
-		"永恒里程碑18（100 次）：被动 CP÷s = CPgain×0.01÷lg(1e10+CPgain)",
-		"被动连续次数÷s = CTgain×0.1（CTgain=1×CU2.1；同 IU3.3：每秒自动获得本次可获次数的 10%）",
+		"CC4B（完成 CC4）：被动 CP÷s = CPgain×0.01÷lg(1e10+CPgain)",
+		"永恒里程碑18（100 次）：被动连续次数÷s = CTgain×0.1（CTgain=1×CU2.1；同 IU3.3：每秒自动获得本次可获次数的 10%）",
 	], [
 		"EPB1.1–1.3",
 		"costPcs = (0 + pcs) × Nerf2.1",
@@ -12792,9 +12792,9 @@ addLayer("ctn", {
 	},
 
 	// 四个独立 CD：每 tick 各自产出自己的资源（不链式）
-	// 永恒里程碑18：被动 CP 由引擎 passiveGeneration 入账；被动连续次数（CT）在这里入账。
+	// CC4B：被动 CP 由引擎 passiveGeneration 入账；永恒里程碑18：被动连续次数（CT）在这里入账。
 	update(diff) { ADI_cdProduce(diff); ADI_ctnPassiveTimes(diff) },
-	passiveGeneration() { return ADI_ctnPassiveOn() ? ADI_ctnPassiveRate() : false },
+	passiveGeneration() { return ADI_ctnPointsPassiveOn() ? ADI_ctnPassiveRate() : false },
 
 	// Ctn 保留级别里程碑（YG 2026-12-02）：当前 CP 实时判定，掉回门槛以下则回退
 	milestones: {
@@ -12982,7 +12982,7 @@ addLayer("e", {
 		},
 		14: {
 			requirementDescription: "永恒次数达到 7",
-			effectDescription: "连续升级的保留级别提升到 E；自动购买 CD 和 CPB",
+			effectDescription: "连续升级的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(7) },
 		},
 		19: {
@@ -13017,7 +13017,7 @@ addLayer("e", {
 		},
 		18: {
 			requirementDescription: "永恒次数达到 100",
-			effectDescription: "被动生成 CP 和连续次数（公式同 C13B 被动 IP）",
+			effectDescription: "被动生成连续次数（公式同 IU3.3 的 10%）",
 			done() { return ADI_eternityTimes().gte(100) },
 		},
 	},

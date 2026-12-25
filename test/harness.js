@@ -352,6 +352,16 @@ if (gameLayers.length === 0) {
   for (const s of ["只有和 PU 相关的量永远不会重置", "QoL 解锁后永不重置", "重置要求：购买当前所有 PU", "买断制，任何重置都不清", "挑战进入和退出的重置级别为无限", "ICnC = 进行中限制"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("无量纲/Buyable 层的说明页缺说明文字：「" + s + "」");
   }
+  // CC4B QoL 归属文案（自动 CD / CPB、被动 CP 由 CC4B 解锁，不再属于永恒里程碑4/18）
+  const cc4bText = "CC4B：解锁 QoL「G 不重置」、被动生成 CP、自动 CPB 与自动 CD；CD 产量×TsEffPcs^(1+G effPcs×0.025)";
+  if (uiSrc.indexOf(cc4bText) < 0) bad.push("说明页 CC4B 文案未同步");
+  if (uiSrc.indexOf("CC4B（完成 CC4）：被动 CP÷s = CPgain×0.01÷lg(1e10+CPgain)") < 0) {
+    bad.push("永恒说明页缺 CC4B 被动 CP 公式");
+  }
+  const cc4Row4Src = fs.readFileSync(path.join(root, "js", "layers", "row4.js"), "utf8");
+  for (const stale of ["Ctn 保留级别→I(6)", "连续升级的保留级别提升到 E；自动购买 CD 和 CPB", "被动生成 CP 和连续次数"]) {
+    if (uiSrc.indexOf(stale) >= 0 || cc4Row4Src.indexOf(stale) >= 0) bad.push("仍残留旧文案「" + stale + "」");
+  }
   // 所有 buyable 必须挂 buyMax（Shift+点击/自动化共用）；用 vm 里的层定义直接查。
   for (const layerId of Object.keys(layers)) {
     const def = layers[layerId];

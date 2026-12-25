@@ -221,7 +221,7 @@
   // QoL（原自动化，层 id / 函数 / 存档字段仍为 auto）：完成挑战永久解锁开关；NG 清 ch 不清 auto；倍率奖励仍随 NG 失效
   if (layers.auto.name !== "QoL" || layers.auto.symbol !== "QoL") fails.push("auto 层显示名应为 QoL（层 id 不变）");
   if (sandbox.ADI_ngResetLayers().indexOf("auto") >= 0) fails.push("auto 层不该被 NG 重置");
-  if (Object.keys(layers.auto.clickables).length !== 31) fails.push("自动化页应有 31 个开关（含 Continuum / CC5 三项 / CC2–CC4 三项 / 永恒里程碑4 两项 / IC2 的 DS 不重置）");
+  if (Object.keys(layers.auto.clickables).length !== 31) fails.push("自动化页应有 31 个开关（含 Continuum / CC5 三项 / CC2–CC4 三项不重置 / CC4 自动 CD 与 CPB 两项 / IC2 的 DS 不重置）");
   p.auto.owned = {};
   p.auto.enabled = {};
   if (sandbox.ADI_autoOwned(1)) fails.push("未完成时不该已解锁自动化");

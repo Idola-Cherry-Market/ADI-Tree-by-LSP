@@ -102,22 +102,18 @@
     if (sandbox.ADI_eResetKeep("inf").indexOf("milestones") < 0) fails.push("I 里程碑保留提到 E 后 E 重置应保留 inf.milestones");
     p.e.times = emSnap.times; p.e.milestones = emSnap.ms;
   }
-  // 永恒里程碑18（YG 2026-12-18）：100 次解锁被动 CP（同 C13B 系数）/ 连续次数（同 IU3.3 的 10%）
+  // 永恒里程碑18：100 次解锁被动连续次数（同 IU3.3 的 10%）；被动 CP 已迁至 CC4B
   {
     var em18Snap = { times: p.e.times, ms: p.e.milestones.slice(), ct: p.ctn.times };
     p.e.milestones = [];
     p.e.times = new Decimal(99);
     if (sandbox.layers.e.milestones[18].done()) fails.push("永恒次数 99 不该达成里程碑18");
-    if (sandbox.ADI_ctnPassiveOn()) fails.push("里程碑18 未达成不该解锁被动 CP/连续次数");
+    if (sandbox.ADI_ctnPassiveOn()) fails.push("里程碑18 未达成不该解锁被动连续次数");
     p.e.times = new Decimal(100);
     if (!sandbox.layers.e.milestones[18].done()) fails.push("永恒次数 100 应达成里程碑18");
     if (sandbox.ADI_ctnPassiveOn()) fails.push("里程碑 done 但未登记时不应解锁（引擎按 hasMilestone）");
     p.e.milestones.push(18);
-    if (!sandbox.ADI_ctnPassiveOn()) fails.push("里程碑18 登记后应解锁被动 CP/连续次数");
-    var cpGain18 = sandbox.ADI_ctnGain();
-    var cpRate18 = new Decimal(0.01).div(cpGain18.add("1e10").log10());
-    if (sandbox.ADI_ctnPassiveRate().sub(cpRate18).abs().gt(cpRate18.times(1e-12)))
-      fails.push("被动 CP 系数应同 C13B：0.01÷lg(1e10+CPgain)");
+    if (!sandbox.ADI_ctnPassiveOn()) fails.push("里程碑18 登记后应解锁被动连续次数");
     var ctGain18 = sandbox.ADI_ctnTimesGain();
     var ctRate18 = ctGain18.times(0.1);
     if (sandbox.ADI_ctnTimesPassiveRate().sub(ctRate18).abs().gt(ctRate18.times(1e-12)))

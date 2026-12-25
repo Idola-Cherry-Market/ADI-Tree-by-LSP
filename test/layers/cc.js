@@ -81,6 +81,8 @@
     p.cc.challenges[13] = 1;
     if (!sandbox.ADI_tbEffect().gt(tbBase)) fails.push("CC3B：TB 第二效果指数应 +0.05");
     if (sandbox.ADI_keepLevel("ctn") !== 2) fails.push("CC4 未完成时 Ctn 保留级别仍应为 2");
+    if (sandbox.ADI_autoDone(20) || sandbox.ADI_autoDone(21) || sandbox.ADI_ctnPointsPassiveOn())
+      fails.push("CC4 未完成不该解锁自动 CD / CPB 与被动生成 CP");
 
     const gBefore4 = sandbox.ADI_effPcs("a", 33);
     p.cc.activeChallenge = 21;
@@ -92,6 +94,16 @@
     p.cc.activeChallenge = null;
     p.cc.challenges[21] = 1;
     if (sandbox.ADI_keepLevel("ctn") !== 6) fails.push("CC4B：Ctn 保留级别应提高到 I(6)");
+    if (!sandbox.ADI_autoOwned(20) || !sandbox.ADI_autoOwned(21))
+      fails.push("CC4B：完成 CC4 应解锁自动 CPB 与自动 CD");
+    if (!sandbox.ADI_ctnPointsPassiveOn()) fails.push("CC4B：完成 CC4 应解锁被动生成 CP");
+    {
+      const cpGain4 = sandbox.ADI_ctnGain();
+      const cpRate4 = new Decimal(0.01).div(cpGain4.add("1e10").log10());
+      const gen4 = layers.ctn.passiveGeneration();
+      if (gen4 === false || gen4.sub(cpRate4).abs().gt(cpRate4.times(1e-12)))
+        fails.push("CC4B：被动 CP 系数应同 C13B：0.01÷lg(1e10+CPgain)");
+    }
     {
       const cd1Id = sandbox.ADI_cdBuyableId(1), snapCd1 = p.ctn.buyables[cd1Id];
       p.ctn.buyables[cd1Id] = new Decimal(1);

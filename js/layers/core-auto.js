@@ -15,8 +15,8 @@ const ADI_AUTO_EXTRA = {
 	17: { key: "dbNoReset", name: "DB 不重置",          desc: "DB 不再重置任何东西，购买也不扣 A8D（CC2 奖励）", clickId: 203, done: () => ADI_ccDone(2),  src: () => "CC2" },
 	18: { key: "tbNoReset", name: "TB 不重置",          desc: "TB 不再重置任何东西，购买也不扣 A8D（CC3 奖励）", clickId: 204, done: () => ADI_ccDone(3),  src: () => "CC3" },
 	19: { key: "gNoReset",  name: "G 不重置",           desc: "G 不再重置任何东西，购买也不扣 A8D（CC4 奖励）",  clickId: 205, done: () => ADI_ccDone(4),  src: () => "CC4" },
-	20: { key: "cd",        name: "自动 CD",            desc: "可买时自动买满 CD1–CD4（永恒里程碑4 奖励）",     clickId: 206, done: () => ADI_eternityTimes().gte(7), src: () => "永恒里程碑4" },
-	21: { key: "ctnb",      name: "自动 CPB",          desc: "可买时自动买满 CPB1.1–5.1（永恒里程碑4 奖励）", clickId: 207, done: () => ADI_eternityTimes().gte(7), src: () => "永恒里程碑4" },
+	20: { key: "cd",        name: "自动 CD",            desc: "可买时自动买满 CD1–CD4（CC4 奖励）",     clickId: 206, done: () => ADI_ccDone(4), src: () => "CC4" },
+	21: { key: "ctnb",      name: "自动 CPB",          desc: "可买时自动买满 CPB1.1–5.1（CC4 奖励）", clickId: 207, done: () => ADI_ccDone(4), src: () => "CC4" },
 	22: { key: "dsNoReset", name: "DS 不重置",          desc: "DS 不再重置任何东西（完成 IC2 解锁）",          clickId: 208, done: () => ADI_icDone(2),  src: () => "IC2" },
 }
 const ADI_AUTO_DEFS = Object.assign({}, ADI_AUTO_EXTRA)
@@ -167,7 +167,7 @@ function ADI_autoTick(diff) {
 	}
 	if (infBought) updateBuyableTemp("inf")
 
-	// 永恒里程碑4：自动买满 CD1–CD4 与 CPB1.1–5.1（单次购买不刷 tmp，末尾统一刷一次）
+	// CC4B：自动买满 CD1–CD4 与 CPB1.1–5.1（单次购买不刷 tmp，末尾统一刷一次）
 	let ctnBought = false
 	if (ADI_autoActive(20)) {
 		for (let i = 1; i <= ADI_CD_COUNT; i++) {

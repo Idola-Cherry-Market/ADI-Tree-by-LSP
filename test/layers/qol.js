@@ -36,13 +36,13 @@
   sandbox.ADI_autoTick(0.05);
   if (!p.a.buyables[32].eq(1)) fails.push("只剩 DB 可用时应买 DB");
 
-  // 永恒里程碑4（永恒次数 7）：解锁自动 CD / CPB，并在 tick 里买满
+  // CC4B：完成 CC4 解锁自动 CD / CPB，并在 tick 里买满
   {
-    var emQolSnapTimes = p.e.times;
-    p.e.times = new Decimal(0);
-    if (sandbox.ADI_autoOwned(20) || sandbox.ADI_autoOwned(21)) fails.push("永恒次数 0 不该解锁自动 CD / CPB");
-    p.e.times = new Decimal(7);
-    if (!sandbox.ADI_autoOwned(20) || !sandbox.ADI_autoOwned(21)) fails.push("永恒次数 7 应解锁自动 CD / CPB");
+    var emQolSnapCC4 = p.cc.challenges[21];
+    p.cc.challenges[21] = 0;
+    if (sandbox.ADI_autoOwned(20) || sandbox.ADI_autoOwned(21)) fails.push("未完成 CC4 不该解锁自动 CD / CPB");
+    p.cc.challenges[21] = 1;
+    if (!sandbox.ADI_autoOwned(20) || !sandbox.ADI_autoOwned(21)) fails.push("完成 CC4 应解锁自动 CD / CPB");
     if (sandbox.ADI_autoClickId(20) !== 206 || sandbox.ADI_autoClickId(21) !== 207)
       fails.push("自动 CD / CPB 开关 id 应为 206/207");
     var snapOwned = Object.assign({}, p.auto.owned), snapEnabled = Object.assign({}, p.auto.enabled);
@@ -56,7 +56,7 @@
     p.a.autoTimer = 0;
     sandbox.ADI_autoTick(0.05);
     if (p.ctn.buyables[11].lte(0) || p.ctn.buyables[21].lte(0)) fails.push("自动 CD / CPB 应在 tick 内买满");
-    p.auto.owned = snapOwned; p.auto.enabled = snapEnabled; p.e.times = emQolSnapTimes;
+    p.auto.owned = snapOwned; p.auto.enabled = snapEnabled; p.cc.challenges[21] = emQolSnapCC4;
     p.ctn.points = snapCtnPoints;
     for (var qi = 1; qi <= 4; qi++) { p.ctn["res" + qi] = snapCtnRes[qi - 1]; p.ctn.buyables[10 + qi] = snapCPBuy[qi - 1]; }
     p.ctn.buyables[21] = snapCPB;
