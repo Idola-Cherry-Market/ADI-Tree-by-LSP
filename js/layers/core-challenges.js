@@ -58,7 +58,7 @@ const ADI_CC_INFO = {
 	11: { name: "CC1", desc: "AD 效果数量削弱到 0.6 次方", goal: "2 个 A8D", reward: "解锁 Continuum；AD 效果数量随前一维数量提高" },
 	12: { name: "CC2", desc: "DB 只提高 DS 倍率，不再提高 AD 倍率", goal: "8 个 A8D", reward: "解锁「DB 不重置」；DB 基础倍率底数提高 1" },
 	13: { name: "CC3", desc: "Tickspeed upg 降低到 20%", goal: "15 个 A8D", reward: "解锁「TB 不重置」；TB 第二效果系数提高 0.05" },
-	21: { name: "CC4", desc: "星系效果削弱到 0.25 次方", goal: "70 个 A8D", reward: "解锁 QoL「G 不重置」、被动生成 CP、自动 CPB 与自动 CD；CD 产量×TsEffPcs^(1+GeffPcs×0.025)" },
+	21: { name: "CC4", desc: "星系效果削弱到 0.25 次方", goal: "70 个 A8D", reward: "解锁 QoL「G 不重置」、自动 CPB 与自动 CD；CD 产量×TsEffPcs^(1+GeffPcs×0.025)" },
 	22: { name: "CC5", desc: "复制品加成削弱；IPB 与 ID 效果降低到 25%", goal: "500 个 A8D", reward: "自动购买 IPB 与复制品升级；ID 基础价格增长降低 10%" },
 }
 function ADI_ccId(n) { return ADI_CC_IDS[n - 1] }

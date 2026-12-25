@@ -457,7 +457,7 @@ function ADI_ruleStats() {
 	return { total: all.length, zero: zero }
 }
 
-// 被动生成系数：C13B 被动 IP 与 CC4B 被动 CP 共用；永恒里程碑18 被动连续次数另按 IU3.3 口径。
+// 被动生成系数：C13B 被动 IP 共用；永恒次数达到 4（id 13）被动连续次数另按 IU3.3 口径。
 // 每秒获得量 = 本次可获得量 × 0.01 ÷ lg(1e10 + 本次可获得量)。
 function ADI_passiveRate(gain) {
 	return new Decimal(0.01).div(new Decimal("1e10").add(gain).log10())

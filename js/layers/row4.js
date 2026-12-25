@@ -45,13 +45,8 @@ addLayer("e", {
 		},
 		13: {
 			requirementDescription: "永恒次数达到 4",
-			effectDescription: "无限挑战的保留级别提升到 E",
+			effectDescription: "无限挑战的保留级别提升到 E；Ctn 保留级别提高到 I；被动生成连续次数（公式同 IU3.3 的 10%）",
 			done() { return ADI_eternityTimes().gte(4) },
-		},
-		14: {
-			requirementDescription: "永恒次数达到 7",
-			effectDescription: "连续升级的保留级别提升到 E",
-			done() { return ADI_eternityTimes().gte(7) },
 		},
 		19: {
 			requirementDescription: "永恒次数达到 10",
@@ -83,11 +78,6 @@ addLayer("e", {
 			effectDescription: "无限次数的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(50) },
 		},
-		18: {
-			requirementDescription: "永恒次数达到 100",
-			effectDescription: "被动生成连续次数（公式同 IU3.3 的 10%）",
-			done() { return ADI_eternityTimes().gte(100) },
-		},
 	},
 
 	upgrades: ADI_eUpgrades(),
@@ -116,8 +106,8 @@ addLayer("e", {
 				}],
 				"blank",
 				"prestige-button",
-				// 按永恒次数从小到大显示：1,2,4,7,10,15,20,25,40,50,100（id 见各行）
-				["milestones", [11, 12, 13, 14, 19, 15, 20, 16, 21, 17, 18]],
+				// 按永恒次数从小到大显示：1,2,4,10,15,20,25,40,50（id 见各行）
+				["milestones", [11, 12, 13, 19, 15, 20, 16, 21, 17]],
 				"blank",
 				["row", [1, 2, 3, 4].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
 				["row", [5, 6, 7, 8].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],

@@ -197,7 +197,8 @@ function ADI_baseKeepLevel(id) {
 // 保留级别的动态提升：每条 = 一个奖励 / 里程碑，达成条件就把该实体的保留级别提到某层。
 // 多条同时成立取最高；加一条只加一行（与 effPcs 的规则表同一套思路）。
 const ADI_KEEP_BOOSTS = [
-	{ who: "ctn", to: "i", when: () => ADI_ccDone(4) },
+	// 永恒次数达到 4（永恒里程碑 id 13）：Ctn 保留级别提高到 I(6)
+	{ who: "ctn", to: "i", when: () => ADI_eternityTimes().gte(4) },
 	{ who: "ctn", to: "g", when: () => ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_2) },
 	{ who: "ctn", to: "tb", when: () => ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_1) },
 	{ who: "db", to: "g", when: () => ADI_dbKeepGMilestone() },
@@ -207,8 +208,6 @@ const ADI_KEEP_BOOSTS = [
 	{ who: "cc", to: "e", when: () => ADI_eternityTimes().gte(1) },
 	{ who: "ch", to: "e", when: () => ADI_eternityTimes().gte(2) },
 	{ who: "ic", to: "e", when: () => ADI_eternityTimes().gte(4) },
-	// 永恒里程碑按次数从小到大排列（YG 2026-12-19）
-	{ who: "cu", to: "e", when: () => ADI_eternityTimes().gte(7) },
 	// 永恒里程碑：10 次→AM(a)里程碑保留级别 E；20 次→Ctn里程碑保留级别 E；40 次→I(inf)里程碑保留级别 E
 	{ who: "aMilestones", to: "e", when: () => ADI_eternityTimes().gte(10) },
 	{ who: "iu", to: "e", when: () => ADI_eternityTimes().gte(15) },

@@ -285,9 +285,9 @@ function ADI_eResetLayers() {
 	return out
 }
 
-// E 级重置时同层内部要保留的字段：永恒里程碑 4/5 把 CU/IU 保留级别提到 E(7)，
-// 于是 E 重置虽然清 ctn/inf 层，却保留它们的 upgrades（其余字段照常清）。
-// 永恒里程碑 6/7：25/50 次把 ctnTimes/infTimes 保留级别提到 E，E 重置保留 times。
+// E 级重置时同层内部要保留的字段：永恒次数 15（里程碑 id 15）把 IU 保留级别提到 E(7)，
+// 于是 E 重置虽然清 inf 层，却保留它的 upgrades（其余字段照常清）。
+// 永恒次数 25/50：把 ctnTimes/infTimes 保留级别提到 E，E 重置保留 times。
 function ADI_eResetKeep(id) {
 	const keep = []
 	// 永恒里程碑：AM/Ctn/I 三层里程碑数组的保留级别提到 E 后，E 重置不再清对应 milestones
@@ -295,7 +295,6 @@ function ADI_eResetKeep(id) {
 		if (!ADI_isResetBy("aMilestones", ADI_E_RESET_LEVEL)) keep.push("milestones")
 	}
 	if (id === "ctn") {
-		if (!ADI_isResetBy("cu", ADI_E_RESET_LEVEL)) keep.push("upgrades")
 		if (!ADI_isResetBy("ctnTimes", ADI_E_RESET_LEVEL)) keep.push("times")
 		if (!ADI_isResetBy("ctnMilestones", ADI_E_RESET_LEVEL)) keep.push("milestones")
 	}

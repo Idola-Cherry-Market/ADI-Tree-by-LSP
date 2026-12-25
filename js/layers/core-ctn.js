@@ -64,14 +64,8 @@ function ADI_ctnTimesGain() {
 	return new Decimal(1).times(ADI_cu21Mult())
 }
 
-// CC4B QoL：被动生成 CP；系数同 C13B 被动 IP = 0.01 ÷ lg(1e10 + 本次可获得量)，共用 ADI_passiveRate。
-function ADI_ctnPointsPassiveOn() { return ADI_ccDone(4) }
-// 永恒里程碑18（永恒次数 100）QoL：被动生成连续次数（CT），与 IU3.3 相同：每秒自动获得「本次可获得的连续次数」的 10%。
-function ADI_ctnPassiveOn() { return hasMilestone("e", 18) }
-// CP：引擎按 tmp.ctn.resetGain(=ADI_ctnGain()) × 本系数 × diff 入账。
-function ADI_ctnPassiveRate() {
-	return ADI_passiveRate(ADI_ctnGain())
-}
+// 永恒次数达到 4（永恒里程碑 id 13）QoL：被动生成连续次数（CT），与 IU3.3 相同：每秒自动获得「本次可获得的连续次数」的 10%。
+function ADI_ctnPassiveOn() { return hasMilestone("e", 13) }
 // 连续次数：引擎只加层 points，times 由 Ctn 的 update 按 IU3.3 口径自行入账。
 function ADI_ctnTimesPassiveRate() {
 	return ADI_ctnTimesGain().times(0.1)

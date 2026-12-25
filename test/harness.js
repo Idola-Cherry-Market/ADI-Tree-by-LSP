@@ -328,7 +328,7 @@ if (gameLayers.length === 0) {
     ["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.5", "→ ×DltU1.1 → ^Nerf2.3", "→ Dlt（膨胀最后）"]],
     ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²", "× DltU2.2] → ^Nerf3.1 → Dlt（膨胀最后）"]],
     ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost", "× IU2.4", "0.25 + IU3.4", "CU5.1系数"]],
-    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒里程碑18", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.8", "[12 + ER1.4.5]", "计数频率升级数", "10 次：反物质（AM）里程碑保留级别提升到 E", "20 次：连续（Ctn）里程碑保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
+    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒次数达到 4", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.8", "[12 + ER1.4.5]", "计数频率升级数", "4 次无限挑战保留级别提升到 E，Ctn 保留级别提高到 I，被动生成连续次数", "10 次：反物质（AM）里程碑保留级别提升到 E", "20 次：连续（Ctn）里程碑保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
     ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(lg(EPgain)^0.5)", "5 × (1 + 0.1×effPcs) × log(log(峰值dt))^6", "整体小于 0 时为 0", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
@@ -352,12 +352,10 @@ if (gameLayers.length === 0) {
   for (const s of ["只有和 PU 相关的量永远不会重置", "QoL 解锁后永不重置", "重置要求：购买当前所有 PU", "买断制，任何重置都不清", "挑战进入和退出的重置级别为无限", "ICnC = 进行中限制"]) {
     if (uiSrc.indexOf(s) < 0) bad.push("无量纲/Buyable 层的说明页缺说明文字：「" + s + "」");
   }
-  // CC4B QoL 归属文案（自动 CD / CPB、被动 CP 由 CC4B 解锁，不再属于永恒里程碑4/18）
-  const cc4bText = "CC4B：解锁 QoL「G 不重置」、被动生成 CP、自动 CPB 与自动 CD；CD 产量×TsEffPcs^(1+G effPcs×0.025)";
+  // CC4B QoL 归属文案（自动 CD / CPB 由 CC4B 解锁；被动 CP 已删除，连续次数生成属永恒次数达到 4 的里程碑）
+  const cc4bText = "CC4B：解锁 QoL「G 不重置」、自动 CPB 与自动 CD；CD 产量×TsEffPcs^(1+G effPcs×0.025)";
   if (uiSrc.indexOf(cc4bText) < 0) bad.push("说明页 CC4B 文案未同步");
-  if (uiSrc.indexOf("CC4B（完成 CC4）：被动 CP÷s = CPgain×0.01÷lg(1e10+CPgain)") < 0) {
-    bad.push("永恒说明页缺 CC4B 被动 CP 公式");
-  }
+  if (uiSrc.indexOf("CC4B（完成 CC4）：被动 CP") >= 0) bad.push("说明页仍残留已删除的 CC4B 被动 CP 公式");
   const cc4Row4Src = fs.readFileSync(path.join(root, "js", "layers", "row4.js"), "utf8");
   for (const stale of ["Ctn 保留级别→I(6)", "连续升级的保留级别提升到 E；自动购买 CD 和 CPB", "被动生成 CP 和连续次数"]) {
     if (uiSrc.indexOf(stale) >= 0 || cc4Row4Src.indexOf(stale) >= 0) bad.push("仍残留旧文案「" + stale + "」");
@@ -621,11 +619,19 @@ if (gameLayers.length === 0) {
         etSrc.indexOf('if (!ADI_isResetBy("infMilestones", ADI_E_RESET_LEVEL)) keep.push("milestones")') < 0) {
       bad.push("E 重置未按 aMilestones/ctnMilestones/infMilestones 判定保留 milestones");
     }
-    if (row4Src.indexOf('["milestones", [11, 12, 13, 14, 19, 15, 20, 16, 21, 17, 18]]') < 0) {
+    if (row4Src.indexOf('["milestones", [11, 12, 13, 19, 15, 20, 16, 21, 17]]') < 0) {
       bad.push("E 主页里程碑显示顺序未按永恒次数从小到大排列");
     }
-    for (const anchor of ['requirementDescription: "永恒次数达到 10"', 'requirementDescription: "永恒次数达到 20"', 'requirementDescription: "永恒次数达到 40"']) {
+    for (const anchor of ['requirementDescription: "永恒次数达到 10"', 'requirementDescription: "永恒次数达到 20"', 'requirementDescription: "永恒次数达到 40"',
+      'effectDescription: "无限挑战的保留级别提升到 E；Ctn 保留级别提高到 I；被动生成连续次数（公式同 IU3.3 的 10%）"']) {
       if (row4Src.indexOf(anchor) < 0) bad.push("E 层缺里程碑节点：" + anchor);
+    }
+    for (const stale of ['requirementDescription: "永恒次数达到 7"', 'requirementDescription: "永恒次数达到 100"',
+      "连续升级的保留级别提升到 E", "who: \"cu\", to: \"e\""]) {
+      if (row4Src.indexOf(stale) >= 0 || ngSrc.indexOf(stale) >= 0) bad.push("仍残留已删除的永恒里程碑内容：" + stale);
+    }
+    if (read("js/layers/core-ctn.js").indexOf('function ADI_ctnPassiveOn() { return hasMilestone("e", 13) }') < 0) {
+      bad.push("被动连续次数应挂在永恒次数达到 4 的里程碑（id 13）");
     }
   }
   // YG 2026-12-22：Nerf3.1（NG3 解锁，Nerf2.3 同指数扩展到 ID/CD/TD 与 IP/CP/EP/dt 获取量，不叠加）

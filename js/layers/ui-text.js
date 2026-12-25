@@ -439,7 +439,7 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		CC4: [
 			"CC4C：G effPcs×lg(10+CP) 后^0.25",
-			"CC4B：解锁 QoL「G 不重置」、被动生成 CP、自动 CPB 与自动 CD；CD 产量×TsEffPcs^(1+G effPcs×0.025)",
+			"CC4B：解锁 QoL「G 不重置」、自动 CPB 与自动 CD；CD 产量×TsEffPcs^(1+G effPcs×0.025)",
 		],
 		CC5: [
 			"CC5C：Rep 数量（用于加成）^0.2；IPB1.1–1.4 与 ID1–ID8 effPcs×0.25",
@@ -643,13 +643,12 @@ function ADI_ui_text_e() {
 		"  ER1.4.5 = 1.5×TB_effPcs^0.25；该项即转换出的计数频率升级数，加进 Tickspeed 的 effPcs",
 		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 → ^Nerf3.1 → Dlt",
 		"EternityTimes = 1 × EU2.1",
-		"永恒里程碑（按次数从小到大）：1 次连续挑战 / 2 次挑战 / 4 次无限挑战 / 7 次连续升级保留级别提升到 E",
+		"永恒里程碑（按次数从小到大）：1 次连续挑战 / 2 次挑战 / 4 次无限挑战保留级别提升到 E，Ctn 保留级别提高到 I，被动生成连续次数",
 		"10 次：反物质（AM）里程碑保留级别提升到 E；15 次：无限升级保留级别提升到 E",
 		"20 次：连续（Ctn）里程碑保留级别提升到 E；25 次：连续次数保留级别提升到 E",
 		"40 次：无限（I）里程碑保留级别提升到 E；50 次：无限次数保留级别提升到 E",
 		"保留级别提升到 E 后，E 级及以下重置不再清除对应里程碑",
-		"CC4B（完成 CC4）：被动 CP÷s = CPgain×0.01÷lg(1e10+CPgain)",
-		"永恒里程碑18（100 次）：被动连续次数÷s = CTgain×0.1（CTgain=1×CU2.1；同 IU3.3：每秒自动获得本次可获次数的 10%）",
+		"永恒次数达到 4（里程碑 id 13）：被动连续次数÷s = CTgain×0.1（CTgain=1×CU2.1；同 IU3.3：每秒自动获得本次可获次数的 10%）",
 	], [
 		"EPB1.1–1.3",
 		"costPcs = (0 + pcs) × Nerf2.1",
