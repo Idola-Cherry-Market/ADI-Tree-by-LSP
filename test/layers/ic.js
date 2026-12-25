@@ -6,10 +6,10 @@
 
 // ===== part 1 =====
   // 无限挑战 IC1–IC8（YG 给定数值）
-  var icGoalWant = [new Decimal("1e308"), new Decimal("1e2000"), new Decimal("1e3200"), new Decimal("1e7500"), new Decimal("1e12345"), new Decimal("1e29000")];
+  var icGoalWant = [new Decimal("1e308"), new Decimal("1e2000"), new Decimal("1e3200"), new Decimal("1e7500"), new Decimal("1e7891"), new Decimal("1e29000")];
   var icGoalGot = [sandbox.ADI_icGoal(1), sandbox.ADI_icGoal(2), sandbox.ADI_icGoal(3), sandbox.ADI_icGoal(5), sandbox.ADI_icGoal(7), sandbox.ADI_icGoal(8)];
   for (let k = 0; k < icGoalWant.length; k++) {
-    if (!icGoalGot[k].sub(icGoalWant[k]).abs().div(icGoalWant[k]).lt(1e-9)) fails.push("IC 目标应为 1e(308n²)（IC2 特例 1e2000、IC3 特例 1e3200、IC5 特例 1e7500、IC7 特例 1e12345、IC8 特例 1e29000）（第 " + k + " 项实为 " + icGoalGot[k].toString() + "）");
+    if (!icGoalGot[k].sub(icGoalWant[k]).abs().div(icGoalWant[k]).lt(1e-9)) fails.push("IC 目标应为 1e(308n²)（IC2 特例 1e2000、IC3 特例 1e3200、IC5 特例 1e7500、IC7 特例 1e7891、IC8 特例 1e29000）（第 " + k + " 项实为 " + icGoalGot[k].toString() + "）");
   }
   p.ic.challenges = {};
   p.ic.activeChallenge = null;

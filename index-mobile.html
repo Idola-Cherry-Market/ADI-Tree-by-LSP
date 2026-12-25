@@ -5741,7 +5741,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.69",
+	num: "2.2.70",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6348,12 +6348,12 @@ function ADI_inAnyChallenge() {
 	for (let n = 1; n <= 5; n++) if (ADI_cc(n)) return true
 	return false
 }
-// 目标：1e(308×n²) 反物质；IC2 特例 1e2000、IC3 特例 1e3200、IC5 特例 1e7500、IC7 特例 1e12345、IC8 特例 1e29000
+// 目标：1e(308×n²) 反物质；IC2 特例 1e2000、IC3 特例 1e3200、IC5 特例 1e7500、IC7 特例 1e7891、IC8 特例 1e29000
 function ADI_icGoal(n) {
 	if (n === 2) return new Decimal(10).pow(2000)   // IC2C：目标改为 e2000 AM
 	if (n === 3) return new Decimal(10).pow(3200)   // IC3：目标改为 e3200 AM
 	if (n === 5) return new Decimal(10).pow(7500)   // IC5：目标改为 e7500 AM
-	if (n === 7) return new Decimal(10).pow(12345)   // IC7：目标 1e12345 AM（直接写法，不再对调）
+	if (n === 7) return new Decimal(10).pow(7891)   // IC7：目标 1e7891 AM（直接写法，不再对调）
 	if (n === 8) return new Decimal(10).pow(29000)   // IC8：目标 1e29000 AM（直接写法，不再对调）
 	return new Decimal(10).pow(308 * n * n)
 }
@@ -12725,7 +12725,7 @@ addLayer("ic", {
 		21: ADI_icChallenge(4, "1e4928"),
 		22: ADI_icChallenge(5, "1e7500"),
 		23: ADI_icChallenge(6, "1e11088"),
-		31: ADI_icChallenge(7, "1e12345"),
+		31: ADI_icChallenge(7, "1e7891"),
 		32: ADI_icChallenge(8, "1e29000"),
 	},
 
