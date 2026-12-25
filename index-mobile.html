@@ -5741,7 +5741,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.68",
+	num: "2.2.69",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -9656,8 +9656,8 @@ function ADI_repCost(id, rawPcs) {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const expBase = id === ADI_REP_INTERVAL_ID
-		? new Decimal(60).add(repPcs.times(12))
-		: new Decimal(60).add(repPcs.times(6))
+		? new Decimal(55).add(repPcs.times(12))
+		: new Decimal(55).add(repPcs.times(6))
 
 	// —— 第二步：乘除 ——
 	const divPart = repPcs.div(ADI_costScaleDiv())
@@ -11935,14 +11935,14 @@ function ADI_ui_text_rep() {
 		"costPcs = (0 + pcs) × Nerf2.1 × EC10C(×3)",
 		"effPcs = (0 + pcs + IC6C(+20) + ER1.5.4 + EC10B) ÷ Nerf2.1",
 		"RepSpeed 的效果为 [1.09^effPcs × (IC6B→TsEffPcs^0.25) × (ER2.1.6→2880) × (ER2.2.6→TsEffPcs^1.75) × (ER2.4.6→7^PowerExp)]^(EC10C→0.5)",
-		"Cost = [10^(60 + 12×costPcs + 3×(costPcs ÷ s)^2) ÷ ER2.5.6(EP^69) ÷ ER2.3.6(Ctn5资源乘积^3)]^(EC10C→5)",
+		"Cost = [10^(55 + 12×costPcs + 3×(costPcs ÷ s)^2) ÷ ER2.5.6(EP^69) ÷ ER2.3.6(Ctn5资源乘积^3)]^(EC10C→5)",
 		"",
 		"RepU2",
 		"costPcs = (0 + pcs) × Nerf2.1 × EC10C(×3)",
 		"effPcs = (0 + pcs + IC6C(+20) + ER1.5.4 + EC10B) ÷ Nerf2.1",
 		"RepPower 的效果为 ([1 + 0.04×effPcs + CU4.2(0.03×CLog10(100+Exponent)^0.75)] × ER2.4.6(7^PowerExp))^(ER1.6.1→2) ^(EC10C→0.5)",
 		"  CLog10(x) 定义为 lg(x)；ER2.3.1 时 ×2",
-		"Cost = [10^(60 + 6×costPcs + 0.2×(costPcs ÷ s)^1.5) ÷ ER2.5.6(EP^69) ÷ ER2.3.6(Ctn5资源乘积^3)]^(EC10C→5)",
+		"Cost = [10^(55 + 6×costPcs + 0.2×(costPcs ÷ s)^1.5) ÷ ER2.5.6(EP^69) ÷ ER2.3.6(Ctn5资源乘积^3)]^(EC10C→5)",
 	], [
 		"IC6C 时 Rep 倍率改为除数，进入时 Rep 数量重置为 1。",
 		"ER2.5.6 / ER2.3.6 的分母为 0 时该除项按 1（避免价格 NaN）。",

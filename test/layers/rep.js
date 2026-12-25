@@ -11,8 +11,8 @@
   p.rep.buyables[11] = new Decimal(0);
   p.rep.buyables[12] = new Decimal(0);
   if (!sandbox.ADI_repAmt().eq(1)) fails.push("复制品初值应为 1");
-  if (!sandbox.ADI_repCost(11).eq(new Decimal(10).pow(60))) fails.push("RepU1 首价应为 10^60");
-  if (!sandbox.ADI_repCost(12).eq(new Decimal(10).pow(60))) fails.push("RepU2 首价应为 10^60");
+  if (!sandbox.ADI_repCost(11).eq(new Decimal(10).pow(55))) fails.push("RepU1 首价应为 10^55");
+  if (!sandbox.ADI_repCost(12).eq(new Decimal(10).pow(55))) fails.push("RepU2 首价应为 10^55");
   // ER2.36/2.56 分母为 0 时该除项按 1，避免价格 NaN
   {
     var repErSnap = p.ert2.upgrades.slice(), repCtnSnap = p.ctn.points, repEpSnap = p.e.points;
@@ -20,14 +20,14 @@
     p.ctn.points = new Decimal(0); p.e.points = new Decimal(0);
     p.rep.buyables[11] = new Decimal(0);
     var repCostGuard = sandbox.ADI_repCost(11);
-    if (!repCostGuard.isFinite() || !repCostGuard.eq(new Decimal(10).pow(60)))
+    if (!repCostGuard.isFinite() || !repCostGuard.eq(new Decimal(10).pow(55)))
       fails.push("ER2.36/2.56 分母为 0 时 RepU 价格应按中性 1，实为 " + repCostGuard.toString());
     p.ert2.upgrades = repErSnap; p.ctn.points = repCtnSnap; p.e.points = repEpSnap;
   }
   p.rep.buyables[11] = new Decimal(1);
   p.rep.buyables[12] = new Decimal(1);
-  var rc11 = new Decimal(10).pow(new Decimal(60).add(12).add(new Decimal(3).times(new Decimal(1).div(7).pow(2))));
-  var rc12 = new Decimal(10).pow(new Decimal(60).add(6).add(new Decimal(0.2).times(new Decimal(1).div(7).pow(1.5))));
+  var rc11 = new Decimal(10).pow(new Decimal(55).add(12).add(new Decimal(3).times(new Decimal(1).div(7).pow(2))));
+  var rc12 = new Decimal(10).pow(new Decimal(55).add(6).add(new Decimal(0.2).times(new Decimal(1).div(7).pow(1.5))));
   // 间隔：1.2 × (1+0.001×lg2) × 2.5^((lg2/5000)^1.5) ÷ 1.09^1；能力 = 1.04
   p.rep.points = new Decimal(2);
   var repLr = new Decimal(2).log10();
@@ -66,7 +66,7 @@
   var repIpBefore = sandbox.ADI_infPoints();
   if (!sandbox.ADI_buyRep(11)) fails.push("IP 充足时应能买 RepU1");
   if (!p.rep.buyables[11].eq(1)) fails.push("买 RepU1 后 pcs 应为 1");
-  if (!sandbox.ADI_infPoints().eq(repIpBefore.sub(new Decimal(10).pow(60)))) fails.push("买 RepU1 应扣 10^60 IP");
+  if (!sandbox.ADI_infPoints().eq(repIpBefore.sub(new Decimal(10).pow(55)))) fails.push("买 RepU1 应扣 10^55 IP");
   // 无限重置：清数量与计时，等级保留
   // 先把 IP 降回小值：1e60 + 个位数收益会被 Decimal 精度吞掉，后面「IP 应增加」的断言会假失败
   p.inf.points = new Decimal(0);
