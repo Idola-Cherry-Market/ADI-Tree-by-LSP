@@ -464,11 +464,15 @@ function ADI_erTableHtml(tableId) {
 	return h
 }
 
-// —— ER 场景预设（常规 / EC1–EC11 / Dlt）——
-const ADI_ER_PRESET_KEY_LIST = ["none", "ec1", "ec2", "ec3", "ec4", "ec5", "ec6", "ec7", "ec8", "ec9", "ec10", "ec11", "dlt"]
+// —— ER 场景预设（AM / IP / CP / EP / EC1–EC11 / Dlt）——
+// key "none" 沿用存档映射，显示名改为 AM；ip/cp/ep 为新增的三组预设。
+const ADI_ER_PRESET_KEY_LIST = ["none", "ip", "cp", "ep", "ec1", "ec2", "ec3", "ec4", "ec5", "ec6", "ec7", "ec8", "ec9", "ec10", "ec11", "dlt"]
 function ADI_erPresetKeys() { return ADI_ER_PRESET_KEY_LIST.slice() }
 function ADI_erPresetLabel(key) {
-	if (key === "none") return "常规"
+	if (key === "none") return "AM"
+	if (key === "ip") return "IP"
+	if (key === "cp") return "CP"
+	if (key === "ep") return "EP"
 	if (key === "dlt") return "Dlt"
 	return "EC" + String(key).slice(2)
 }
@@ -528,16 +532,23 @@ function ADI_erPresetButtonsHtml() {
 	let h = '<div style="max-width:660px;margin:0 auto 6px">'
 	h += '<div style="text-align:center;font-size:13px;color:var(--muted-foreground);margin-bottom:4px">'
 	h += 'ER 预设：保存=记录当前 ER；读取=按当前 ET 从便宜到贵买回（仅手动；进出 EC/Dlt 会重置 ER）</div>'
-	h += '<table style="border-collapse:collapse;margin:0 auto;font-size:12px">'
-	for (const key of ADI_erPresetKeys()) {
-		const snap = player.er && player.er.presets ? player.er.presets[key] : undefined
-		const count = snap ? ((snap.t1 || []).length + (snap.t2 || []).length) : 0
-		const active = player.er && player.er.curScene === key
+	h += '<table style="border-collapse:separate;border-spacing:4px;margin:0 auto;font-size:12px">'
+	const keys = ADI_erPresetKeys()
+	for (let i = 0; i < keys.length; i += 2) {
 		h += '<tr>'
-		h += '<td style="padding:2px 10px;text-align:right;font-weight:600">' + ADI_erPresetLabel(key) + (active ? ' ✓' : '') + '</td>'
-		h += '<td style="padding:2px 10px;text-align:center;color:var(--muted-foreground)">已存 ' + count + ' 项</td>'
-		h += '<td style="padding:2px"><button style="' + btnStyle + '" onclick="ADI_erPresetSaveKey(\'' + key + '\')">保存预设</button></td>'
-		h += '<td style="padding:2px"><button style="' + btnStyle + '" onclick="ADI_erPresetLoadKey(\'' + key + '\')">读取预设</button></td>'
+		for (let j = 0; j < 2; j++) {
+			const key = keys[i + j]
+			if (key === undefined) { h += '<td></td>'; continue }
+			const snap = player.er && player.er.presets ? player.er.presets[key] : undefined
+			const count = snap ? ((snap.t1 || []).length + (snap.t2 || []).length) : 0
+			const active = player.er && player.er.curScene === key
+			h += '<td style="border:1px solid var(--muted-foreground);border-radius:8px;padding:3px 6px;white-space:nowrap">'
+			h += '<span style="font-weight:600;margin-right:6px">' + ADI_erPresetLabel(key) + (active ? ' ✓' : '') + '</span>'
+			h += '<span style="color:var(--muted-foreground);margin-right:6px">已存 ' + count + ' 项</span>'
+			h += '<button style="' + btnStyle + '" onclick="ADI_erPresetSaveKey(\'' + key + '\')">保存预设</button> '
+			h += '<button style="' + btnStyle + '" onclick="ADI_erPresetLoadKey(\'' + key + '\')">读取预设</button>'
+			h += '</td>'
+		}
 		h += '</tr>'
 	}
 	h += '</table></div>'

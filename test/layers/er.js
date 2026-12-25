@@ -683,17 +683,38 @@
     p.e.times = es.times; p.e.points = es.ep; p.ec.activeChallenge = es.ec; p.dlt.activeChallenge = es.dlt;
   }
 
-  // ER 主页 13 组预设按钮（仅手动保存/读取；不再随挑战进出自动存档/切场景）
+  // ER 主页 16 组预设按钮（AM/IP/CP/EP/EC1–EC11/Dlt；两列排列；仅手动保存/读取）
   {
     var ks = sandbox.ADI_erPresetKeys();
-    if (ks.length !== 13 || ks[0] !== "none" || ks[1] !== "ec1" || ks[11] !== "ec11" || ks[12] !== "dlt")
-      fails.push("ER 预设应有 13 组 key：常规/EC1–EC11/Dlt，实为 " + ks);
+    if (ks.length !== 16 || ks[0] !== "none" || ks[1] !== "ip" || ks[2] !== "cp" || ks[3] !== "ep" ||
+        ks[4] !== "ec1" || ks[14] !== "ec11" || ks[15] !== "dlt")
+      fails.push("ER 预设应有 16 组 key：AM/IP/CP/EP/EC1–EC11/Dlt，实为 " + ks);
+    var labels = ks.map(function (k) { return sandbox.ADI_erPresetLabel(k); });
+    if (labels[0] !== "AM" || labels[1] !== "IP" || labels[2] !== "CP" || labels[3] !== "EP" ||
+        labels[14] !== "EC11" || labels[15] !== "Dlt")
+      fails.push("ER 预设标签应为 AM/IP/CP/EP/EC11/Dlt，实为 " + labels.join(","));
     var html = sandbox.ADI_erPresetButtonsHtml();
     var saveCount = html.split("保存预设").length - 1, loadCount = html.split("读取预设").length - 1;
-    if (saveCount !== 13 || loadCount !== 13)
-      fails.push("ER 主页应有 13 组保存/读取按钮，实为 " + saveCount + "/" + loadCount);
-    if (html.indexOf("常规") < 0 || html.indexOf("EC11") < 0 || html.indexOf("Dlt") < 0)
-      fails.push("ER 预设按钮缺 常规/EC11/Dlt 标签");
+    if (saveCount !== 16 || loadCount !== 16)
+      fails.push("ER 主页应有 16 组保存/读取按钮，实为 " + saveCount + "/" + loadCount);
+    if (html.indexOf(">AM") < 0 || html.indexOf(">IP") < 0 || html.indexOf(">CP") < 0 || html.indexOf(">EP") < 0 ||
+        html.indexOf("EC11") < 0 || html.indexOf("Dlt") < 0 || html.indexOf("常规") >= 0)
+      fails.push("ER 预设按钮缺 AM/IP/CP/EP/EC11/Dlt 标签或残留 常规");
+    if ((html.match(/<tr>/g) || []).length !== 8 || html.indexOf("border-spacing:4px") < 0)
+      fails.push("ER 预设应按两列排列（8 行 × 2 列）");
+    // 新增的 ip/cp/ep 预设应可独立保存/读取
+    var pSnap = { presets: p.er.presets, cur: p.er.curScene, t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(), spent: p.er.points };
+    p.er.presets = {}; p.er.curScene = "none"; p.ert1.upgrades = [11]; p.ert2.upgrades = []; p.er.points = new Decimal(1);
+    sandbox.ADI_erPresetSaveKey("ip"); p.ert1.upgrades = []; p.ert2.upgrades = [12]; p.er.points = new Decimal(0);
+    sandbox.ADI_erPresetSaveKey("cp"); p.ert1.upgrades = [13]; p.ert2.upgrades = []; p.er.points = new Decimal(0);
+    sandbox.ADI_erPresetSaveKey("ep"); p.ert1.upgrades = []; p.ert2.upgrades = []; p.er.points = new Decimal(0);
+    sandbox.ADI_erPresetLoadKey("ip");
+    if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 11) fails.push("IP 预设读取应恢复保存的 ER");
+    sandbox.ADI_erPresetLoadKey("cp");
+    if (p.ert2.upgrades.length !== 1 || p.ert2.upgrades[0] !== 12) fails.push("CP 预设读取应恢复保存的 ER");
+    sandbox.ADI_erPresetLoadKey("ep");
+    if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 13) fails.push("EP 预设读取应恢复保存的 ER");
+    p.er.presets = pSnap.presets; p.er.curScene = pSnap.cur; p.ert1.upgrades = pSnap.t1; p.ert2.upgrades = pSnap.t2; p.er.points = pSnap.spent;
 
     var s0 = { presets: p.er.presets, cur: p.er.curScene, t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(),
       spent: p.er.points, et: p.er.buyables[11], ec: p.ec.activeChallenge, dlt: p.dlt.activeChallenge };

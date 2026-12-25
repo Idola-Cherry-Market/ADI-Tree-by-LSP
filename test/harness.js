@@ -636,6 +636,18 @@ if (gameLayers.length === 0) {
       bad.push("被动连续次数应挂在永恒次数达到 7 的里程碑（id 14）");
     }
   }
+  // YG 2026-12-26：ER 主页预设 AM/IP/CP/EP + EC1–EC11/Dlt 共 16 组，两列排列
+  {
+    const erSrc = read("js/layers/core-er.js");
+    for (const anchor of [
+      'const ADI_ER_PRESET_KEY_LIST = ["none", "ip", "cp", "ep", "ec1", "ec2", "ec3", "ec4", "ec5", "ec6", "ec7", "ec8", "ec9", "ec10", "ec11", "dlt"]',
+      'if (key === "none") return "AM"', 'if (key === "ip") return "IP"', 'if (key === "cp") return "CP"', 'if (key === "ep") return "EP"',
+      'for (let i = 0; i < keys.length; i += 2)', 'for (let j = 0; j < 2; j++)',
+    ]) {
+      if (erSrc.indexOf(anchor) < 0) bad.push("core-er.js 缺 ER 预设两列/标签锚点：" + anchor);
+    }
+    if (erSrc.indexOf('return "常规"') >= 0) bad.push("ER 预设仍残留旧标签「常规」");
+  }
   // YG 2026-12-22：Nerf3.1（NG3 解锁，Nerf2.3 同指数扩展到 ID/CD/TD 与 IP/CP/EP/dt 获取量，不叠加）
   {
     const ngSrc31 = read("js/layers/core-ng.js"), infSrc31 = read("js/layers/core-inf.js"),
