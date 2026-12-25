@@ -647,6 +647,12 @@ if (gameLayers.length === 0) {
       if (erSrc.indexOf(anchor) < 0) bad.push("core-er.js 缺 ER 预设两列/标签锚点：" + anchor);
     }
     if (erSrc.indexOf('return "常规"') >= 0) bad.push("ER 预设仍残留旧标签「常规」");
+    if (erSrc.indexOf("\tADI_erResetPreset()\n\tADI_erPresetApply(player.er.presets[key])") < 0) {
+      bad.push("读取 ER 预设时应先执行一次永恒重置（ADI_erResetPreset）");
+    }
+    if (erSrc.indexOf('读取=先执行一次永恒重置（清 I 及以下、不给 EP、不涨永恒次数）') < 0) {
+      bad.push("ER 预设说明未同步「读取前永恒重置」");
+    }
   }
   // YG 2026-12-22：Nerf3.1（NG3 解锁，Nerf2.3 同指数扩展到 ID/CD/TD 与 IP/CP/EP/dt 获取量，不叠加）
   {

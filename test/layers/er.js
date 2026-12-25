@@ -702,19 +702,25 @@
       fails.push("ER 预设按钮缺 AM/IP/CP/EP/EC11/Dlt 标签或残留 常规");
     if ((html.match(/<tr>/g) || []).length !== 8 || html.indexOf("border-spacing:4px") < 0)
       fails.push("ER 预设应按两列排列（8 行 × 2 列）");
-    // 新增的 ip/cp/ep 预设应可独立保存/读取
-    var pSnap = { presets: p.er.presets, cur: p.er.curScene, t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(), spent: p.er.points };
+    // 新增的 ip/cp/ep 预设应可独立保存/读取，且读取前执行一次永恒重置（清 I 及以下、不给 EP/不涨次数）
+    var pSnap = { presets: p.er.presets, cur: p.er.curScene, t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(), spent: p.er.points,
+      a11: new Decimal(p.a.buyables[11] || 0), eTimes: new Decimal(p.e.times), ePoints: new Decimal(p.e.points) };
     p.er.presets = {}; p.er.curScene = "none"; p.ert1.upgrades = [11]; p.ert2.upgrades = []; p.er.points = new Decimal(1);
     sandbox.ADI_erPresetSaveKey("ip"); p.ert1.upgrades = []; p.ert2.upgrades = [12]; p.er.points = new Decimal(0);
     sandbox.ADI_erPresetSaveKey("cp"); p.ert1.upgrades = [13]; p.ert2.upgrades = []; p.er.points = new Decimal(0);
     sandbox.ADI_erPresetSaveKey("ep"); p.ert1.upgrades = []; p.ert2.upgrades = []; p.er.points = new Decimal(0);
+    p.a.buyables[11] = new Decimal(5);
     sandbox.ADI_erPresetLoadKey("ip");
     if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 11) fails.push("IP 预设读取应恢复保存的 ER");
+    if (!new Decimal(p.a.buyables[11] || 0).eq(0)) fails.push("读取预设应先执行永恒重置（清 I 及以下）");
+    if (!new Decimal(p.e.times).eq(pSnap.eTimes) || !new Decimal(p.e.points).eq(pSnap.ePoints))
+      fails.push("读取预设的永恒重置不应给 EP 或涨永恒次数");
     sandbox.ADI_erPresetLoadKey("cp");
     if (p.ert2.upgrades.length !== 1 || p.ert2.upgrades[0] !== 12) fails.push("CP 预设读取应恢复保存的 ER");
     sandbox.ADI_erPresetLoadKey("ep");
     if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 13) fails.push("EP 预设读取应恢复保存的 ER");
     p.er.presets = pSnap.presets; p.er.curScene = pSnap.cur; p.ert1.upgrades = pSnap.t1; p.ert2.upgrades = pSnap.t2; p.er.points = pSnap.spent;
+    p.a.buyables[11] = pSnap.a11; p.e.times = pSnap.eTimes; p.e.points = pSnap.ePoints;
 
     var s0 = { presets: p.er.presets, cur: p.er.curScene, t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(),
       spent: p.er.points, et: p.er.buyables[11], ec: p.ec.activeChallenge, dlt: p.dlt.activeChallenge };

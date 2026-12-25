@@ -525,13 +525,15 @@ function ADI_erPresetLoadKey(key) {
 	if (!player.er || ADI_erPresetKeys().indexOf(key) < 0) return
 	player.er.presets = player.er.presets || {}
 	if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetBlank()
+	// YG 2026-12-26：读取预设前先执行一次永恒重置（E 级重置内容：清 I 及以下、不给 EP、不涨永恒次数、ER 还原正常值）
+	ADI_erResetPreset()
 	ADI_erPresetApply(player.er.presets[key])
 }
 function ADI_erPresetButtonsHtml() {
 	const btnStyle = "padding:4px 10px;border-radius:8px;border:1px solid var(--muted-foreground);background:transparent;color:inherit;cursor:pointer;font-size:12px;"
 	let h = '<div style="max-width:660px;margin:0 auto 6px">'
 	h += '<div style="text-align:center;font-size:13px;color:var(--muted-foreground);margin-bottom:4px">'
-	h += 'ER 预设：保存=记录当前 ER；读取=按当前 ET 从便宜到贵买回（仅手动；进出 EC/Dlt 会重置 ER）</div>'
+	h += 'ER 预设：保存=记录当前 ER；读取=先执行一次永恒重置（清 I 及以下、不给 EP、不涨永恒次数），再按当前 ET 从便宜到贵买回（仅手动；进出 EC/Dlt 会重置 ER）</div>'
 	h += '<table style="border-collapse:separate;border-spacing:4px;margin:0 auto;font-size:12px">'
 	const keys = ADI_erPresetKeys()
 	for (let i = 0; i < keys.length; i += 2) {
