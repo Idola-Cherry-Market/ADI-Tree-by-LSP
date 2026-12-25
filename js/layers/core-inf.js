@@ -489,7 +489,7 @@ function ADI_infTimesGain() {
 }
 
 // C13B 的被动 IP 属于自动化（开关开启即生效，跨 NG 保留）
-// 每秒 IP = 可获得IP × 0.01 / log10(1e10 + 可获得IP)；C13B 被动 IP 系数。
+// 每秒 IP = 可获得IP × 0.01 / log10(1e10 + 可获得IP)；系数与 CC4B 被动 CP 共用 ADI_passiveRate。
 // 本函数返回「系数」，由引擎 passiveGeneration 按 resetGain(=ADI_infGain()) × 系数 × diff 入账。
 function ADI_ch13PassiveIPRate() {
 	if (!ADI_infRowShown()) return new Decimal(0)
