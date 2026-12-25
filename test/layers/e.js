@@ -39,10 +39,10 @@
     if (sandbox.ADI_eResetKeep("ctn").length || sandbox.ADI_eResetKeep("inf").length)
       fails.push("永恒次数 0 时 E 重置不该保留 ctn/inf 的 upgrades");
     if (sandbox.layers.e.milestones[11].done() || sandbox.layers.e.milestones[12].done() ||
-        sandbox.layers.e.milestones[13].done() || sandbox.layers.e.milestones[15].done())
-      fails.push("永恒次数 0 时四个永恒里程碑都不该达成");
-    if (sandbox.layers.e.milestones[14] || sandbox.layers.e.milestones[18])
-      fails.push("已删除的永恒里程碑 14（7 次）/18（100 次）不该存在");
+        sandbox.layers.e.milestones[13].done() || sandbox.layers.e.milestones[14].done() || sandbox.layers.e.milestones[15].done())
+      fails.push("永恒次数 0 时五个永恒里程碑都不该达成");
+    if (sandbox.layers.e.milestones[18])
+      fails.push("已删除的永恒里程碑 18（100 次）不该存在");
     for (const id of ["cc", "ch", "ic"]) {
       if (sandbox.ADI_eResetLayers().indexOf(id) < 0) fails.push("E 重置默认应清 " + id);
     }
@@ -58,15 +58,15 @@
     p.e.times = new Decimal(4);
     if (sandbox.ADI_keepLevel("ic") !== 7 || !sandbox.layers.e.milestones[13].done())
       fails.push("永恒次数 4：IC 保留级别应提到 E(7)");
-    if (sandbox.ADI_keepLevel("ctn") !== 6 || sandbox.ADI_eResetKeep("ctn").indexOf("upgrades") < 0)
-      fails.push("永恒次数 4：Ctn 保留级别应提高到 I(6) 且 E 重置保留连续升级");
-    if (sandbox.ADI_keepLevel("cu") !== 2) fails.push("永恒次数 4 不该提高 CU 保留级别");
+    if (sandbox.ADI_keepLevel("ctn") !== 2) fails.push("永恒次数 4 不该提高 Ctn 保留级别");
     for (const id of ["cc", "ch", "ic"]) {
       if (sandbox.ADI_eResetLayers().indexOf(id) >= 0) fails.push("三个里程碑都达成后 E 重置不该清 " + id);
     }
     p.e.times = new Decimal(7);
+    if (sandbox.ADI_keepLevel("ctn") !== 6 || !sandbox.layers.e.milestones[14].done() ||
+        sandbox.ADI_eResetKeep("ctn").indexOf("upgrades") < 0)
+      fails.push("永恒次数 7：Ctn 保留级别应提高到 I(6) 且 E 重置保留连续升级");
     if (sandbox.ADI_keepLevel("cu") !== 2) fails.push("已删除连续升级保留级别提升到 E：7 次时 CU 保留级别应仍为基础 I(2)");
-    if (!sandbox.layers.e.milestones[14]) fails.push("永恒次数 7 的里程碑节点应已删除");
     p.e.times = new Decimal(15);
     if (sandbox.ADI_keepLevel("iu") !== 7 || !sandbox.layers.e.milestones[15].done() ||
         sandbox.ADI_eResetKeep("inf").indexOf("upgrades") < 0)
@@ -105,32 +105,32 @@
     if (sandbox.ADI_eResetKeep("inf").indexOf("milestones") < 0) fails.push("I 里程碑保留提到 E 后 E 重置应保留 inf.milestones");
     p.e.times = emSnap.times; p.e.milestones = emSnap.ms;
   }
-  // 永恒次数达到 4（里程碑 id 13）：解锁被动连续次数（同 IU3.3 的 10%）；100 次里程碑已删除
+  // 永恒次数达到 7（里程碑 id 14）：解锁被动连续次数（同 IU3.3 的 10%）；100 次里程碑已删除
   {
-    var em13Snap = { times: p.e.times, ms: p.e.milestones.slice(), ct: p.ctn.times };
+    var em14Snap = { times: p.e.times, ms: p.e.milestones.slice(), ct: p.ctn.times };
     p.e.milestones = [];
-    p.e.times = new Decimal(3);
-    if (sandbox.layers.e.milestones[13].done()) fails.push("永恒次数 3 不该达成里程碑13");
-    if (sandbox.ADI_ctnPassiveOn()) fails.push("里程碑13 未达成不该解锁被动连续次数");
-    p.e.times = new Decimal(4);
-    if (!sandbox.layers.e.milestones[13].done()) fails.push("永恒次数 4 应达成里程碑13");
+    p.e.times = new Decimal(6);
+    if (sandbox.layers.e.milestones[14].done()) fails.push("永恒次数 6 不该达成里程碑14");
+    if (sandbox.ADI_ctnPassiveOn()) fails.push("里程碑14 未达成不该解锁被动连续次数");
+    p.e.times = new Decimal(7);
+    if (!sandbox.layers.e.milestones[14].done()) fails.push("永恒次数 7 应达成里程碑14");
     if (sandbox.ADI_ctnPassiveOn()) fails.push("里程碑 done 但未登记时不应解锁（引擎按 hasMilestone）");
-    p.e.milestones.push(13);
-    if (!sandbox.ADI_ctnPassiveOn()) fails.push("里程碑13 登记后应解锁被动连续次数");
-    var ctGain13 = sandbox.ADI_ctnTimesGain();
-    var ctRate13 = ctGain13.times(0.1);
-    if (sandbox.ADI_ctnTimesPassiveRate().sub(ctRate13).abs().gt(ctRate13.times(1e-12)))
+    p.e.milestones.push(14);
+    if (!sandbox.ADI_ctnPassiveOn()) fails.push("里程碑14 登记后应解锁被动连续次数");
+    var ctGain14 = sandbox.ADI_ctnTimesGain();
+    var ctRate14 = ctGain14.times(0.1);
+    if (sandbox.ADI_ctnTimesPassiveRate().sub(ctRate14).abs().gt(ctRate14.times(1e-12)))
       fails.push("被动连续次数应同 IU3.3：每秒获得本次可获连续次数的 10%");
-    var ctBefore13 = sandbox.ADI_ctnTimes();
+    var ctBefore14 = sandbox.ADI_ctnTimes();
     sandbox.ADI_ctnPassiveTimes(2);
-    if (!p.ctn.times.eq(ctBefore13.add(ctGain13.times(ctRate13).times(2))))
+    if (!p.ctn.times.eq(ctBefore14.add(ctGain14.times(ctRate14).times(2))))
       fails.push("被动连续次数 2 秒入账应为 CTgain×系数×2，实为 " + p.ctn.times.toString());
     p.e.milestones = [];
-    var ctLocked13 = sandbox.ADI_ctnTimes();
+    var ctLocked14 = sandbox.ADI_ctnTimes();
     sandbox.ADI_ctnPassiveTimes(5);
-    if (!p.ctn.times.eq(ctLocked13)) fails.push("里程碑13 未登记时不该被动加连续次数");
+    if (!p.ctn.times.eq(ctLocked14)) fails.push("里程碑14 未登记时不该被动加连续次数");
     if (sandbox.layers.e.milestones[18]) fails.push("永恒次数 100 的里程碑应已删除");
-    p.e.times = em13Snap.times; p.e.milestones = em13Snap.ms; p.ctn.times = em13Snap.ct;
+    p.e.times = em14Snap.times; p.e.milestones = em14Snap.ms; p.ctn.times = em14Snap.ct;
   }
   // EP gain：IP=1e300 → 9^1=9；IP=1e600 → 9^2=81
   p.inf.points = new Decimal("1e300");

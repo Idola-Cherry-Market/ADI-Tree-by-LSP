@@ -5741,7 +5741,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.72",
+	num: "2.2.74",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -6293,7 +6293,7 @@ function ADI_ruleStats() {
 	return { total: all.length, zero: zero }
 }
 
-// 被动生成系数：C13B 被动 IP 与 CC4B 被动 CP 共用；永恒次数达到 4（id 13）被动连续次数另按 IU3.3 口径。
+// 被动生成系数：C13B 被动 IP 与 CC4B 被动 CP 共用；永恒次数达到 7（id 14）被动连续次数另按 IU3.3 口径。
 // 每秒获得量 = 本次可获得量 × 0.01 ÷ lg(1e10 + 本次可获得量)。
 function ADI_passiveRate(gain) {
 	return new Decimal(0.01).div(new Decimal("1e10").add(gain).log10())
@@ -7203,8 +7203,8 @@ function ADI_baseKeepLevel(id) {
 // 保留级别的动态提升：每条 = 一个奖励 / 里程碑，达成条件就把该实体的保留级别提到某层。
 // 多条同时成立取最高；加一条只加一行（与 effPcs 的规则表同一套思路）。
 const ADI_KEEP_BOOSTS = [
-	// 永恒次数达到 4（永恒里程碑 id 13）：Ctn 保留级别提高到 I(6)
-	{ who: "ctn", to: "i", when: () => ADI_eternityTimes().gte(4) },
+	// 永恒次数达到 7（永恒里程碑 id 14）：Ctn 保留级别提高到 I(6)
+	{ who: "ctn", to: "i", when: () => ADI_eternityTimes().gte(7) },
 	{ who: "ctn", to: "g", when: () => ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_2) },
 	{ who: "ctn", to: "tb", when: () => ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_1) },
 	{ who: "db", to: "g", when: () => ADI_dbKeepGMilestone() },
@@ -8350,8 +8350,8 @@ function ADI_ctnTimesGain() {
 
 // CC4B QoL：被动生成 CP；系数同 C13B 被动 IP = 0.01 ÷ lg(1e10 + 本次可获得量)，共用 ADI_passiveRate。
 function ADI_ctnPointsPassiveOn() { return ADI_ccDone(4) }
-// 永恒次数达到 4（永恒里程碑 id 13）QoL：被动生成连续次数（CT），与 IU3.3 相同：每秒自动获得「本次可获得的连续次数」的 10%。
-function ADI_ctnPassiveOn() { return hasMilestone("e", 13) }
+// 永恒次数达到 7（永恒里程碑 id 14）QoL：被动生成连续次数（CT），与 IU3.3 相同：每秒自动获得「本次可获得的连续次数」的 10%。
+function ADI_ctnPassiveOn() { return hasMilestone("e", 14) }
 // CP：引擎按 tmp.ctn.resetGain(=ADI_ctnGain()) × 本系数 × diff 入账。
 function ADI_ctnPassiveRate() {
 	return ADI_passiveRate(ADI_ctnGain())
@@ -11670,13 +11670,13 @@ function ADI_ui_text_e() {
 		"  ER1.4.5 = 1.5×TB_effPcs^0.25；该项即转换出的计数频率升级数，加进 Tickspeed 的 effPcs",
 		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 → ^Nerf3.1 → Dlt",
 		"EternityTimes = 1 × EU2.1",
-		"永恒里程碑（按次数从小到大）：1 次连续挑战 / 2 次挑战 / 4 次无限挑战保留级别提升到 E，Ctn 保留级别提高到 I，被动生成连续次数",
+		"永恒里程碑（按次数从小到大）：1 次连续挑战 / 2 次挑战 / 4 次无限挑战保留级别提升到 E；7 次 Ctn 保留级别提高到 I，被动生成连续次数",
 		"10 次：反物质（AM）里程碑保留级别提升到 E；15 次：无限升级保留级别提升到 E",
 		"20 次：连续（Ctn）里程碑保留级别提升到 E；25 次：连续次数保留级别提升到 E",
 		"40 次：无限（I）里程碑保留级别提升到 E；50 次：无限次数保留级别提升到 E",
 		"保留级别提升到 E 后，E 级及以下重置不再清除对应里程碑",
 		"CC4B（完成 CC4）：被动 CP÷s = CPgain×0.01÷lg(1e10+CPgain)",
-		"永恒次数达到 4（里程碑 id 13）：被动连续次数÷s = CTgain×0.1（CTgain=1×CU2.1；同 IU3.3：每秒自动获得本次可获次数的 10%）",
+		"永恒次数达到 7（里程碑 id 14）：被动连续次数÷s = CTgain×0.1（CTgain=1×CU2.1；同 IU3.3：每秒自动获得本次可获次数的 10%）",
 	], [
 		"EPB1.1–1.3",
 		"costPcs = (0 + pcs) × Nerf2.1",
@@ -12790,7 +12790,7 @@ addLayer("ctn", {
 	},
 
 	// 四个独立 CD：每 tick 各自产出自己的资源（不链式）
-	// CC4B：被动 CP 由引擎 passiveGeneration 入账；永恒次数达到 4（id 13）：被动连续次数（CT）在这里入账。
+	// CC4B：被动 CP 由引擎 passiveGeneration 入账；永恒次数达到 7（id 14）：被动连续次数（CT）在这里入账。
 	update(diff) { ADI_cdProduce(diff); ADI_ctnPassiveTimes(diff) },
 	passiveGeneration() { return ADI_ctnPointsPassiveOn() ? ADI_ctnPassiveRate() : false },
 
@@ -12975,8 +12975,13 @@ addLayer("e", {
 		},
 		13: {
 			requirementDescription: "永恒次数达到 4",
-			effectDescription: "无限挑战的保留级别提升到 E；Ctn 保留级别提高到 I；被动生成连续次数（公式同 IU3.3 的 10%）",
+			effectDescription: "无限挑战的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(4) },
+		},
+		14: {
+			requirementDescription: "永恒次数达到 7",
+			effectDescription: "Ctn 保留级别提高到 I；被动生成连续次数（公式同 IU3.3 的 10%）",
+			done() { return ADI_eternityTimes().gte(7) },
 		},
 		19: {
 			requirementDescription: "永恒次数达到 10",
@@ -13036,8 +13041,8 @@ addLayer("e", {
 				}],
 				"blank",
 				"prestige-button",
-				// 按永恒次数从小到大显示：1,2,4,10,15,20,25,40,50（id 见各行）
-				["milestones", [11, 12, 13, 19, 15, 20, 16, 21, 17]],
+				// 按永恒次数从小到大显示：1,2,4,7,10,15,20,25,40,50（id 见各行）
+				["milestones", [11, 12, 13, 14, 19, 15, 20, 16, 21, 17]],
 				"blank",
 				["row", [1, 2, 3, 4].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
 				["row", [5, 6, 7, 8].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],

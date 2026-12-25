@@ -40,7 +40,7 @@ addLayer("ctn", {
 	},
 
 	// 四个独立 CD：每 tick 各自产出自己的资源（不链式）
-	// CC4B：被动 CP 由引擎 passiveGeneration 入账；永恒次数达到 4（id 13）：被动连续次数（CT）在这里入账。
+	// CC4B：被动 CP 由引擎 passiveGeneration 入账；永恒次数达到 7（id 14）：被动连续次数（CT）在这里入账。
 	update(diff) { ADI_cdProduce(diff); ADI_ctnPassiveTimes(diff) },
 	passiveGeneration() { return ADI_ctnPointsPassiveOn() ? ADI_ctnPassiveRate() : false },
 
