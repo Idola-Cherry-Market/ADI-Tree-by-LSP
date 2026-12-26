@@ -70,10 +70,14 @@
     p.e.times = new Decimal(15);
     if (sandbox.ADI_keepLevel("iu") !== 7 || !sandbox.layers.e.milestones[15].done() ||
         sandbox.ADI_eResetKeep("inf").indexOf("upgrades") < 0)
-      fails.push("永恒里程碑5：IU 保留级别应提到 E(7) 且 E 重置保留无限升级");
+      fails.push("永恒 15 次：IU 保留级别应提到 E(7) 且 E 重置保留无限升级");
+    if (sandbox.ADI_keepLevel("cu") !== 7 || sandbox.ADI_eResetKeep("ctn").indexOf("upgrades") < 0)
+      fails.push("永恒 15 次：CU 保留级别应提到 E(7) 且 E 重置保留连续升级");
+    if (sandbox.ADI_keepLevel("ctnMilestones") !== 7 || sandbox.ADI_eResetKeep("ctn").indexOf("milestones") < 0)
+      fails.push("永恒 15 次：Ctn 里程碑保留级别应提到 E(7) 且 E 重置保留 ctn.milestones");
     p.e.times = emSnapTimes;
   }
-  // 永恒里程碑 10/20/40（YG 2026-12-19）：AM/Ctn/I 三层里程碑数组保留级别提到 E(7)
+  // 永恒里程碑 10/15/40（20 次已删除）：AM/Ctn/I 三层里程碑数组保留级别提到 E(7)
   {
     var emSnap = { times: p.e.times, ms: p.e.milestones.slice() };
     p.e.milestones = [];
@@ -82,22 +86,19 @@
     if (sandbox.ADI_keepLevel("aMilestones") !== 5 || sandbox.ADI_keepLevel("ctnMilestones") !== 2 ||
         sandbox.ADI_keepLevel("infMilestones") !== 6)
       fails.push("永恒 0 次时 AM/Ctn/I 里程碑保留级别应为 G(5)/Ctn(2)/I(6)");
-    if (sandbox.layers.e.milestones[19].done() || sandbox.layers.e.milestones[20].done() ||
-        sandbox.layers.e.milestones[21].done())
-      fails.push("永恒 0 次时 10/20/40 次里程碑不该达成");
+    if (sandbox.layers.e.milestones[19].done() || sandbox.layers.e.milestones[21].done())
+      fails.push("永恒 0 次时 10/40 次里程碑不该达成");
+    if (sandbox.layers.e.milestones[20]) fails.push("永恒 20 次里程碑节点应已删除");
     // 10 次：AM 里程碑保留级别 → E，I 级(6)重置不再清 a.milestones
     p.e.times = new Decimal(10);
-    if (!sandbox.layers.e.milestones[19].done() || sandbox.layers.e.milestones[20].done())
-      fails.push("永恒 10 次应达成里程碑19（AM 里程碑保留→E），不该达成 20");
+    if (!sandbox.layers.e.milestones[19].done())
+      fails.push("永恒 10 次应达成里程碑19（AM 里程碑保留→E）");
     if (sandbox.ADI_keepLevel("aMilestones") !== 7) fails.push("永恒 10 次后 AM 里程碑保留级别应为 E(7)");
     if (sandbox.ADI_isResetBy("aMilestones", 6)) fails.push("AM 里程碑保留提到 E 后 I 级重置不该清");
     if (sandbox.ADI_eResetKeep("a").indexOf("milestones") < 0) fails.push("AM 里程碑保留提到 E 后 E 重置应保留 a.milestones");
-    // 20 次：Ctn 里程碑保留级别 → E
+    // 20 次里程碑已删除，其内容并入 15 次
     p.e.times = new Decimal(20);
-    if (!sandbox.layers.e.milestones[20].done() || sandbox.layers.e.milestones[21].done())
-      fails.push("永恒 20 次应达成里程碑20（Ctn 里程碑保留→E），不该达成 21");
-    if (sandbox.ADI_keepLevel("ctnMilestones") !== 7) fails.push("永恒 20 次后 Ctn 里程碑保留级别应为 E(7)");
-    if (sandbox.ADI_eResetKeep("ctn").indexOf("milestones") < 0) fails.push("Ctn 里程碑保留提到 E 后 E 重置应保留 ctn.milestones");
+    if (sandbox.layers.e.milestones[20]) fails.push("永恒 20 次不该有里程碑节点");
     // 40 次：I 里程碑保留级别 → E
     p.e.times = new Decimal(40);
     if (!sandbox.layers.e.milestones[21].done()) fails.push("永恒 40 次应达成里程碑21（I 里程碑保留→E）");

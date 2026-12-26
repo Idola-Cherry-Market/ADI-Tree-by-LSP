@@ -60,13 +60,8 @@ addLayer("e", {
 		},
 		15: {
 			requirementDescription: "永恒次数达到 15",
-			effectDescription: "无限升级的保留级别提升到 E",
+			effectDescription: "无限升级的保留级别提升到 E；连续升级的保留级别提升到 E；连续（Ctn）里程碑的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(15) },
-		},
-		20: {
-			requirementDescription: "永恒次数达到 20",
-			effectDescription: "连续（Ctn）里程碑的保留级别提升到 E",
-			done() { return ADI_eternityTimes().gte(20) },
 		},
 		16: {
 			requirementDescription: "永恒次数达到 25",
@@ -111,8 +106,8 @@ addLayer("e", {
 				}],
 				"blank",
 				"prestige-button",
-				// 按永恒次数从小到大显示：1,2,4,7,10,15,20,25,40,50（id 见各行）
-				["milestones", [11, 12, 13, 14, 19, 15, 20, 16, 21, 17]],
+				// 按永恒次数从小到大显示：1,2,4,7,10,15,25,40,50（id 见各行）
+				["milestones", [11, 12, 13, 14, 19, 15, 16, 21, 17]],
 				"blank",
 				["row", [1, 2, 3, 4].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
 				["row", [5, 6, 7, 8].map(function (i) { return ["buyable", ADI_tdBuyableId(i)] })],
