@@ -212,6 +212,8 @@ const ADI_KEEP_BOOSTS = [
 	{ who: "aMilestones", to: "e", when: () => ADI_eternityTimes().gte(10) },
 	{ who: "iu", to: "e", when: () => ADI_eternityTimes().gte(15) },
 	{ who: "ctnMilestones", to: "e", when: () => ADI_eternityTimes().gte(20) },
+	// Ctn 里程碑 13（1e100 CP）：CP 里程碑的保留级别提高到 E(7)
+	{ who: "ctnMilestones", to: "e", when: () => ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_3) },
 	{ who: "ctnTimes", to: "e", when: () => ADI_eternityTimes().gte(25) },
 	{ who: "infMilestones", to: "e", when: () => ADI_eternityTimes().gte(40) },
 	{ who: "infTimes", to: "e", when: () => ADI_eternityTimes().gte(50) },
@@ -237,6 +239,7 @@ function ADI_isResetBy(id, resetLevel) {
 
 const ADI_CTN_KEEP_MILESTONE_1 = new Decimal(100)
 const ADI_CTN_KEEP_MILESTONE_2 = new Decimal("1e10")
+const ADI_CTN_KEEP_MILESTONE_3 = new Decimal("1e100")
 
 // —— Nerf（削弱）：NG 解锁的反向效果，达成「1 NG 点」里程碑后开始生效 ——
 // Nerf：NG 解锁的反向效果。编号与 PU 是两套（Nerf1.1 ≠ PU1.1），全部接在各计算函数里。

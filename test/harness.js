@@ -612,6 +612,7 @@ if (gameLayers.length === 0) {
       'aMilestones: "g", ctnMilestones: "ctn", infMilestones: "i"',
       '{ who: "aMilestones", to: "e", when: () => ADI_eternityTimes().gte(10) }',
       '{ who: "ctnMilestones", to: "e", when: () => ADI_eternityTimes().gte(20) }',
+      '{ who: "ctnMilestones", to: "e", when: () => ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_3) }',
       '{ who: "infMilestones", to: "e", when: () => ADI_eternityTimes().gte(40) }',
     ]) {
       if (ngSrc.indexOf(anchor) < 0) bad.push("core-ng.js 缺永恒里程碑保留级别锚点：" + anchor);
@@ -634,6 +635,28 @@ if (gameLayers.length === 0) {
     }
     if (read("js/layers/core-ctn.js").indexOf('function ADI_ctnPassiveOn() { return hasMilestone("e", 14) }') < 0) {
       bad.push("被动连续次数应挂在永恒次数达到 7 的里程碑（id 14）");
+    }
+  }
+  // YG 2026-12-26：IU3.4 的 CPB4.1 costPcs 改 ÷1.05；Ctn 里程碑 13（1e100 CP → CP 里程碑保留级别 E）
+  {
+    const coreSrc = read("js/layers/core.js"), uiSrc26 = read("js/layers/ui-text.js"),
+          ngSrc26 = read("js/layers/core-ng.js"), row3Src26 = read("js/layers/row3.js");
+    for (const anchor of [
+      '{ name: "iu34.cpb41CostPcs", who: "ctnCpb41", op: "div", when: () => ADI_iuOn(34), fn: () => new Decimal(1.05) }',
+    ]) {
+      if (coreSrc.indexOf(anchor) < 0) bad.push("core.js 缺 IU3.4 ÷1.05 锚点：" + anchor);
+    }
+    if (uiSrc26.indexOf("IU3.4 的效果为 CPB4.1 指数系数 +0.1，且 CPB4.1 的 costPcs ÷1.05") < 0 ||
+        uiSrc26.indexOf("CPB4.1 买 IU3.4 后额外 ÷1.05") < 0) {
+      bad.push("说明页 IU3.4 文案未同步 ÷1.05");
+    }
+    if (ngSrc26.indexOf('const ADI_CTN_KEEP_MILESTONE_3 = new Decimal("1e100")') < 0 ||
+        row3Src26.indexOf('requirementDescription: "拥有 1e100 CP"') < 0 ||
+        row3Src26.indexOf('effectDescription: "CP 里程碑的保留级别提高到 E"') < 0) {
+      bad.push("Ctn 里程碑 13（1e100 CP → CP 里程碑保留级别 E）缺锚点");
+    }
+    if (coreSrc.indexOf('op: "mul", when: () => ADI_iuOn(34), fn: () => new Decimal(0.9)') >= 0) {
+      bad.push("IU3.4 仍残留 ×0.9 写法");
     }
   }
   // YG 2026-12-26：ER 主页预设 AM/IP/CP/EP + EC1–EC11/Dlt 共 16 组，两列排列

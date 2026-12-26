@@ -582,7 +582,7 @@ function ADI_ui_text_ctn() {
 		"CtnTimes = 1 × CU2.1",
 	], [
 		"CPB1.1–5.1",
-		"costPcs = (0 + pcs) × Nerf2.1（CPB4.1 买 IU3.4 后额外 ×0.9）",
+		"costPcs = (0 + pcs) × Nerf2.1（CPB4.1 买 IU3.4 后额外 ÷1.05）",
 		"effPcs = (0 + pcs + ER1.3.3) ÷ Nerf2.1",
 		"效果：",
 		"  CPB1.1 的效果为 所有 CD 的每级倍率 + 0.2×effPcs^0.75",
@@ -892,7 +892,7 @@ function ADI_ui_text_inf() {
 		"IU3.1 的效果为 Tickspeed升级效果 ×(1 + 0.015×星系有效数量)",
 		"IU3.2 的效果为 DB、TB、G 的有效购买数 +2×(log(10 + IP))^0.25",
 		"IU3.3 的效果为 每秒自动获得本次无限可获得无限次数的 10%",
-		"IU3.4 的效果为 CPB4.1 指数系数 +0.1，且 CPB4.1 的 costPcs ×0.9",
+		"IU3.4 的效果为 CPB4.1 指数系数 +0.1，且 CPB4.1 的 costPcs ÷1.05",
 		"IU1.4、IU2.4、IU3.4 在 NG2 解锁。",
 	])
 }
