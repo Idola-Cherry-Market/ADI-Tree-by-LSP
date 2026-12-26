@@ -5741,7 +5741,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.79",
+	num: "2.2.80",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5916,7 +5916,7 @@ const ADI_EFF_ADDS = [
 	{ name: "continuum.max", who: "aDimsTs", op: "max", fn: (c) => ADI_continuumRealPcs(c.layer, c.id) },
 	// 时间碎片：Tickspeed 的 effPcs + [12 + ER1.4.5]×(lg(10 + 时间碎片))^0.8×EPB1.3
 	{ name: "timeShards.ts", who: "aTs", op: "add", fn: () => ADI_tsShardEffPcs() },
-	// EU2.3：Inf Buyable 的 effPcs + (lg(100+EP))^0.75
+	// EU2.3：Inf Buyable 的 effPcs + 5×(lg(10000+EP))^0.5
 	{ name: "eu23.ipb", who: "infIpb123", op: "add", fn: () => ADI_euEffect(23) },
 	// CC1 奖励：AD 按「前一种维度数量」反解额外 effPcs（价格公式同 AM，此方式 costPcs×5）
 	{ name: "cc1.prevDim", who: "aDims", op: "add", when: () => ADI_ccDone(1), fn: (c) => ADI_cc1PrevDimPcs(c.dim) },
@@ -5953,9 +5953,9 @@ const ADI_EFF_ADDS = [
 	{ name: "ec8.gEff", who: "aG", op: "add", fn: () => ADI_ecBuyableReward(8, "peakGPcs") },
 	// EC5B：ID 与 IPB（1.1–1.4）的 effPcs +0.15×(lg(挑战内最高IP))^0.5
 	{ name: "ec5.idIpbEff", who: "infIpbId", op: "add", fn: () => ADI_ec5EffAdd() },
-	// EC9B：四类维度每维 effPcs + 该维挑战内最高 effPcs ×0.01（永久）
+	// EC9B：四类维度每维 effPcs + 该维挑战内最高 effPcs ×0.05（永久）
 	{ name: "ec9.dimEff", who: "ec9Dims", op: "add", fn: (c) => ADI_ec9EffAdd(c.layer, c.id) },
-	// EC10B：RepU 每维 effPcs + 该维挑战内最高 effPcs ×0.1（永久）
+	// EC10B：RepU 每维 effPcs + 3×该维挑战内最高 effPcs^0.5（永久）
 	{ name: "ec10.repEff", who: "repUpg", op: "add", fn: (c) => ADI_ec10EffAdd(c.id) },
 	// EU1.3：A8D effPcs += 3×(按当前 IP 用原 A8D 价格公式反解的购买数)
 	{ name: "eu13.a8d", who: "a8d", op: "add", when: () => ADI_euEffect(13), fn: () => ADI_eu13A8EffPcs() },
@@ -6503,8 +6503,8 @@ const ADI_EC_INFO = {
 	23: { name: "EC6", desc: "TB 价格提高 10 倍", reward: "TB 效果购买数随最高 TB 有效购买数提高" },
 	31: { name: "EC7", desc: "TD 倍率削弱到 0.01 次方", reward: "TD 倍率随最高 Tickspeed 倍率提高" },
 	32: { name: "EC8", desc: "星系价格提高 5 倍", reward: "星系效果购买数随最高星系有效购买数提高" },
-	33: { name: "EC9", desc: "高维 AD、ID、TD 倍率归零；其余维度倍率 ^0.25", reward: "四类维度每维保留 10% 的最高效果购买数" },
-	41: { name: "EC10", desc: "RepU 价格提高；复制速度与复制能力降低到平方根", reward: "RepU 效果购买数增加 2×最高 effPcs^0.5" },
+	33: { name: "EC9", desc: "高维 AD、ID、TD 倍率归零；其余维度倍率 ^0.25", reward: "四类维度每维保留 5% 的最高效果购买数" },
+	41: { name: "EC10", desc: "RepU 价格提高；复制速度与复制能力降低到平方根", reward: "RepU 效果购买数增加 3×最高 effPcs^0.5" },
 	42: { name: "EC11", desc: "所有维度倍率被压低", reward: "每维获得最高倍率对应的额外加成" },
 }
 function ADI_ecId(n) { return ADI_EC_IDS[n - 1] }
@@ -6598,12 +6598,15 @@ function ADI_ecTrackPeak() {
 }
 function ADI_ec1Peak() { return (player.ec && player.ec.peakA1D) ? new Decimal(player.ec.peakA1D) : new Decimal(1) }
 function ADI_ec2Peak() { return (player.ec && player.ec.peakA8D) ? new Decimal(player.ec.peakA8D) : new Decimal(0) }
-// EC1B 完成奖励：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.5
+// EC1B 完成奖励：所有 AD 的 MultpP 底数 ×[lg(lg(挑战内最高A1D倍率))]^4 ×[lg(挑战内最高A1D倍率)]^0.25
 function ADI_ec1Reward() {
 	if (!ADI_ecDone(1)) return new Decimal(1)
 	const peak = ADI_ec1Peak()
 	if (peak.lte(1)) return new Decimal(1)   // 峰值为 1 时 log10=0，按中性 1 处理
-	return peak.log10().pow(0.5)
+	const lg = peak.log10()
+	const inner = lg.log10()
+	if (inner.lte(0)) return new Decimal(1)   // lg(lg(峰值))≤0 时按中性 1（避免归零/负底数）
+	return inner.pow(4).times(lg.pow(0.25))
 }
 // EC2C：活跃标记、DSMult 反转（×→÷、+→−、^x→^(1/x)）与强制献祭
 function ADI_ec2Active() { return ADI_ec(2) }
@@ -6647,15 +6650,15 @@ function ADI_ec7Reward() {
 	if (peak.lte(0)) return new Decimal(1)
 	return new Decimal(8).pow(peak.log10().pow(0.5).div(50))
 }
-// EC9B：每维「挑战内最高 effPcs ×0.1」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
+// EC9B：每维「挑战内最高 effPcs ×0.05」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
 function ADI_ec9EffAdd(L, id) {
 	if (!ADI_ecDone(9)) return new Decimal(0)
-	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.1)
+	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.05)
 }
-// EC10B：RepU 每维「挑战内最高 effPcs ×0.25」保留到挑战外，加进该 RepU effPcs
+// EC10B：RepU 每维「3×挑战内最高 effPcs^0.5」保留到挑战外，加进该 RepU effPcs
 function ADI_ec10EffAdd(id) {
 	if (!ADI_ecDone(10)) return new Decimal(0)
-	return new Decimal(2).times(ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.5))
+	return new Decimal(3).times(ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.5))
 }
 // EC11C：所有维度倍率降低到 min(原倍率, lg(原倍率) × 原倍率^0.02)；原倍率 ≤1 时 log≤0，cap 退化为原倍率（YG 2026-12-21）
 // EC11B 是倍率，已放到各层整体指数之前乘入；这里只处理 EC9C、EC11C、Dlt 等整体特殊处理。
@@ -9996,7 +9999,7 @@ const ADI_EU_DEFS = [
 	{
 		id: 23, title: "EU2.3", cost: new Decimal("1e25"), neutral: new Decimal(0),
 		desc: "根据 EP 增加无限层 Buyable 的有效购买数",
-		effect: function () { return new Decimal(100).add(ADI_eternityPoints()).log10().pow(0.75) },
+		effect: function () { return new Decimal(10000).add(ADI_eternityPoints()).log10().pow(0.5).times(5) },
 	},
 ]
 
@@ -10020,7 +10023,7 @@ const ADI_EB_DEFS = [
 		effect: function () { return ADI_ebPcs(33).times(0.1).add(1) },
 		cost: function (rawPcs) {
 			const pcs = rawPcs === undefined ? ADI_ebCostPcs(33) : ADI_costPcs("e", 33, rawPcs)
-			return new Decimal(10).pow(pcs.times(2.5).add(new Decimal(2).pow(pcs.div(ADI_costScaleDiv()))))
+			return new Decimal(10).pow(pcs.times(2.5).add(new Decimal("1.2").pow(pcs.div(ADI_costScaleDiv()))))
 		},
 	},
 ]
@@ -11493,7 +11496,7 @@ const ADI_CHALLENGE_TEXT = {
 	ec: {
 		EC1: [
 			"EC1C：AD每级倍率^0.05；Tickspeed升级效果^0.05",
-			"EC1B：AD每级倍率×lg(挑战内最高 A1D 倍率)^0.5",
+			"EC1B：AD每级倍率×[lg(lg(挑战内最高 A1D 倍率))]^4×[lg(挑战内最高 A1D 倍率)]^0.25；lg(lg(峰值))≤0 时按中性 1",
 		],
 		EC2: [
 			"EC2C：每 tick 强制献祭；DSMult 相关效果反转（×→÷、+→−、^x→^(1÷x)）",
@@ -11525,11 +11528,11 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC9: [
 			"EC9C：AD/ID/TD 第6–8维 Mult=0；AD/ID/CD/TD Mult^0.25",
-			"EC9B：AD/ID/CD/TD 每维 effPcs+该维挑战内最高 effPcs×0.1",
+			"EC9B：AD/ID/CD/TD 每维 effPcs+该维挑战内最高 effPcs×0.05",
 		],
 		EC10: [
 			"EC10C：RepU costPcs×3；RepU Cost^5；RepSpeed、RepPower^0.5",
-			"EC10B：RepU effPcs+2×该维挑战内最高 effPcs^0.5",
+			"EC10B：RepU effPcs+3×该维挑战内最高 effPcs^0.5",
 		],
 		EC11: [
 			"EC11C：AD/ID/CD/TD Mult>1 时 Mult=min(Mult, lg(Mult)×Mult^0.02)",
@@ -11705,7 +11708,7 @@ function ADI_ui_text_e() {
 		"Cost",
 		"  EPB1.1 = 25^costPcs × 13^((costPcs ÷ s)^1.5) EP",
 		"  EPB1.2 = 50^costPcs × 1e4^((costPcs ÷ s)^2) EP",
-		"  EPB1.3 = 10^(2.5×costPcs + 2^(costPcs ÷ s)) EP",
+		"  EPB1.3 = 10^(2.5×costPcs + 1.2^(costPcs ÷ s)) EP",
 	], [
 		"EPB1.3 已计入本页时间碎片项；时间碎片项见上方。",
 	], [
@@ -11715,7 +11718,7 @@ function ADI_ui_text_e() {
 		"EU1.3 的效果为 A8D 有效购买数 +3×(按当前 IP 反解的 A8D 购买数)",
 		"EU2.1 的效果为 永恒次数获取 ×lg(100 + 无限次数)",
 		"EU2.2 的效果为 TD 倍率 ×游玩小时数 ×永恒次数",
-		"EU2.3 的效果为 无限层 Buyable 有效购买数 +(lg(100 + EP))^0.75",
+		"EU2.3 的效果为 无限层 Buyable 有效购买数 +5×(lg(10000 + EP))^0.5",
 	])
 }
 

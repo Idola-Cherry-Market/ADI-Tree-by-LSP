@@ -449,7 +449,7 @@ const ADI_CHALLENGE_TEXT = {
 	ec: {
 		EC1: [
 			"EC1C：AD每级倍率^0.05；Tickspeed升级效果^0.05",
-			"EC1B：AD每级倍率×lg(挑战内最高 A1D 倍率)^0.5",
+			"EC1B：AD每级倍率×[lg(lg(挑战内最高 A1D 倍率))]^4×[lg(挑战内最高 A1D 倍率)]^0.25；lg(lg(峰值))≤0 时按中性 1",
 		],
 		EC2: [
 			"EC2C：每 tick 强制献祭；DSMult 相关效果反转（×→÷、+→−、^x→^(1÷x)）",
@@ -481,11 +481,11 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC9: [
 			"EC9C：AD/ID/TD 第6–8维 Mult=0；AD/ID/CD/TD Mult^0.25",
-			"EC9B：AD/ID/CD/TD 每维 effPcs+该维挑战内最高 effPcs×0.1",
+			"EC9B：AD/ID/CD/TD 每维 effPcs+该维挑战内最高 effPcs×0.05",
 		],
 		EC10: [
 			"EC10C：RepU costPcs×3；RepU Cost^5；RepSpeed、RepPower^0.5",
-			"EC10B：RepU effPcs+2×该维挑战内最高 effPcs^0.5",
+			"EC10B：RepU effPcs+3×该维挑战内最高 effPcs^0.5",
 		],
 		EC11: [
 			"EC11C：AD/ID/CD/TD Mult>1 时 Mult=min(Mult, lg(Mult)×Mult^0.02)",
@@ -661,7 +661,7 @@ function ADI_ui_text_e() {
 		"Cost",
 		"  EPB1.1 = 25^costPcs × 13^((costPcs ÷ s)^1.5) EP",
 		"  EPB1.2 = 50^costPcs × 1e4^((costPcs ÷ s)^2) EP",
-		"  EPB1.3 = 10^(2.5×costPcs + 2^(costPcs ÷ s)) EP",
+		"  EPB1.3 = 10^(2.5×costPcs + 1.2^(costPcs ÷ s)) EP",
 	], [
 		"EPB1.3 已计入本页时间碎片项；时间碎片项见上方。",
 	], [
@@ -671,7 +671,7 @@ function ADI_ui_text_e() {
 		"EU1.3 的效果为 A8D 有效购买数 +3×(按当前 IP 反解的 A8D 购买数)",
 		"EU2.1 的效果为 永恒次数获取 ×lg(100 + 无限次数)",
 		"EU2.2 的效果为 TD 倍率 ×游玩小时数 ×永恒次数",
-		"EU2.3 的效果为 无限层 Buyable 有效购买数 +(lg(100 + EP))^0.75",
+		"EU2.3 的效果为 无限层 Buyable 有效购买数 +5×(lg(10000 + EP))^0.5",
 	])
 }
 

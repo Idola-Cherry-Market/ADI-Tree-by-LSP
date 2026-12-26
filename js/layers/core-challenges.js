@@ -196,8 +196,8 @@ const ADI_EC_INFO = {
 	23: { name: "EC6", desc: "TB 价格提高 10 倍", reward: "TB 效果购买数随最高 TB 有效购买数提高" },
 	31: { name: "EC7", desc: "TD 倍率削弱到 0.01 次方", reward: "TD 倍率随最高 Tickspeed 倍率提高" },
 	32: { name: "EC8", desc: "星系价格提高 5 倍", reward: "星系效果购买数随最高星系有效购买数提高" },
-	33: { name: "EC9", desc: "高维 AD、ID、TD 倍率归零；其余维度倍率 ^0.25", reward: "四类维度每维保留 10% 的最高效果购买数" },
-	41: { name: "EC10", desc: "RepU 价格提高；复制速度与复制能力降低到平方根", reward: "RepU 效果购买数增加 2×最高 effPcs^0.5" },
+	33: { name: "EC9", desc: "高维 AD、ID、TD 倍率归零；其余维度倍率 ^0.25", reward: "四类维度每维保留 5% 的最高效果购买数" },
+	41: { name: "EC10", desc: "RepU 价格提高；复制速度与复制能力降低到平方根", reward: "RepU 效果购买数增加 3×最高 effPcs^0.5" },
 	42: { name: "EC11", desc: "所有维度倍率被压低", reward: "每维获得最高倍率对应的额外加成" },
 }
 function ADI_ecId(n) { return ADI_EC_IDS[n - 1] }
@@ -291,12 +291,15 @@ function ADI_ecTrackPeak() {
 }
 function ADI_ec1Peak() { return (player.ec && player.ec.peakA1D) ? new Decimal(player.ec.peakA1D) : new Decimal(1) }
 function ADI_ec2Peak() { return (player.ec && player.ec.peakA8D) ? new Decimal(player.ec.peakA8D) : new Decimal(0) }
-// EC1B 完成奖励：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.5
+// EC1B 完成奖励：所有 AD 的 MultpP 底数 ×[lg(lg(挑战内最高A1D倍率))]^4 ×[lg(挑战内最高A1D倍率)]^0.25
 function ADI_ec1Reward() {
 	if (!ADI_ecDone(1)) return new Decimal(1)
 	const peak = ADI_ec1Peak()
 	if (peak.lte(1)) return new Decimal(1)   // 峰值为 1 时 log10=0，按中性 1 处理
-	return peak.log10().pow(0.5)
+	const lg = peak.log10()
+	const inner = lg.log10()
+	if (inner.lte(0)) return new Decimal(1)   // lg(lg(峰值))≤0 时按中性 1（避免归零/负底数）
+	return inner.pow(4).times(lg.pow(0.25))
 }
 // EC2C：活跃标记、DSMult 反转（×→÷、+→−、^x→^(1/x)）与强制献祭
 function ADI_ec2Active() { return ADI_ec(2) }
@@ -340,15 +343,15 @@ function ADI_ec7Reward() {
 	if (peak.lte(0)) return new Decimal(1)
 	return new Decimal(8).pow(peak.log10().pow(0.5).div(50))
 }
-// EC9B：每维「挑战内最高 effPcs ×0.1」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
+// EC9B：每维「挑战内最高 effPcs ×0.05」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
 function ADI_ec9EffAdd(L, id) {
 	if (!ADI_ecDone(9)) return new Decimal(0)
-	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.1)
+	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.05)
 }
-// EC10B：RepU 每维「挑战内最高 effPcs ×0.25」保留到挑战外，加进该 RepU effPcs
+// EC10B：RepU 每维「3×挑战内最高 effPcs^0.5」保留到挑战外，加进该 RepU effPcs
 function ADI_ec10EffAdd(id) {
 	if (!ADI_ecDone(10)) return new Decimal(0)
-	return new Decimal(2).times(ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.5))
+	return new Decimal(3).times(ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.5))
 }
 // EC11C：所有维度倍率降低到 min(原倍率, lg(原倍率) × 原倍率^0.02)；原倍率 ≤1 时 log≤0，cap 退化为原倍率（YG 2026-12-21）
 // EC11B 是倍率，已放到各层整体指数之前乘入；这里只处理 EC9C、EC11C、Dlt 等整体特殊处理。

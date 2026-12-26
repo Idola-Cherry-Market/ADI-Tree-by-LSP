@@ -185,7 +185,7 @@ const ADI_EU_DEFS = [
 	{
 		id: 23, title: "EU2.3", cost: new Decimal("1e25"), neutral: new Decimal(0),
 		desc: "根据 EP 增加无限层 Buyable 的有效购买数",
-		effect: function () { return new Decimal(100).add(ADI_eternityPoints()).log10().pow(0.75) },
+		effect: function () { return new Decimal(10000).add(ADI_eternityPoints()).log10().pow(0.5).times(5) },
 	},
 ]
 
@@ -209,7 +209,7 @@ const ADI_EB_DEFS = [
 		effect: function () { return ADI_ebPcs(33).times(0.1).add(1) },
 		cost: function (rawPcs) {
 			const pcs = rawPcs === undefined ? ADI_ebCostPcs(33) : ADI_costPcs("e", 33, rawPcs)
-			return new Decimal(10).pow(pcs.times(2.5).add(new Decimal(2).pow(pcs.div(ADI_costScaleDiv()))))
+			return new Decimal(10).pow(pcs.times(2.5).add(new Decimal("1.2").pow(pcs.div(ADI_costScaleDiv()))))
 		},
 	},
 ]

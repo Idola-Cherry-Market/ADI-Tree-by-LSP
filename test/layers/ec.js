@@ -6,7 +6,7 @@
 
 // ===== part 1 =====
   // EC1C：ADMultpP 底数 ^0.1（ch4Base）、Tickspeed 每级倍率底数 ^0.1（tsUpgEffect）
-  // EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.5（ch4Base，随后进 ^effPcs）
+  // EC1B：所有 AD 的 MultpP 底数 ×[lg(lg(挑战内最高A1D倍率))]^4×[lg(挑战内最高A1D倍率)]^0.25
   {
     const ch4Normal = sandbox.ADI_ch4Base(1).toNumber();
     const tsNormal = sandbox.ADI_tsUpgEffect().toNumber();
@@ -25,7 +25,10 @@
     p.ec.challenges[11] = 1;
     p.ec.peakA1D = new Decimal(peak);
     // EC1B 乘在 MultpP 底数 ch4Base 上（not 最终 ADMult）
-    const factor = Math.pow(Math.log10(peak), 0.25);
+    const lgPeak = Math.log10(peak), lgLgPeak = Math.log10(lgPeak);
+    const factor = lgLgPeak <= 0 ? 1 : Math.pow(lgLgPeak, 4) * Math.pow(lgPeak, 0.25);
+    if (Math.abs(sandbox.ADI_ec1Reward().toNumber() - factor) > 1e-6 * Math.max(1, factor))
+      fails.push("EC1B：奖励应为 [lg(lg(峰值))]^4×[lg(峰值)]^0.25，实为 " + sandbox.ADI_ec1Reward().toString());
     // 确认不再是「乘在最终倍率」的旧行为：ch4Base 已含因子，最终倍率应 = 基础倍率×factor^effPcs
     p.ec.peakA1D = new Decimal(1);
     if (!sandbox.ADI_ec1Reward().eq(1)) fails.push("EC1B：峰值 A1D 倍率为 1 时奖励应按中性 1（避免 lg1=0 归零）");
@@ -214,11 +217,13 @@
       .some((v) => Math.abs(v - 0) > 1e-12)) fails.push("EC9C：AD/ID/TD 第8维倍率应为 0");
     p.ec.activeChallenge = null;
     if (!(n6[0] > 1 || n8[0] > 1)) fails.push("EC9C：前提失效——非挑战时第6/8维倍率应 >1");
-    // EC9B：每维 effPcs + 峰值×0.1
+    // EC9B：每维 effPcs + 峰值×0.05
     p.ec.challenges[33] = 0;
     const effN = sandbox.ADI_effPcs("a", 11).toNumber();
     p.ec.challenges[33] = 1;
     p.ec.peakEffPcs = { "a_11": new Decimal(100) };
+    if (Math.abs(sandbox.ADI_effPcs("a", 11).toNumber() - (effN + 5)) > 1e-9)
+      fails.push("EC9B：峰值 100 应给 A1D effPcs +5（×0.05）");
     const effOtherN = sandbox.ADI_effPcs("a", 12).toNumber();
     p.ec.peakEffPcs["a_11"] = new Decimal(0);
     if (Math.abs(sandbox.ADI_effPcs("a", 12).toNumber() - effOtherN) > 1e-9) fails.push("EC9B：其他维不该吃到 A1D 峰值");
@@ -244,11 +249,13 @@
     if (Math.abs(sandbox.ADI_repPower().toNumber() - Math.pow(powerN, 0.75)) > 1e-6) fails.push("EC10C：复制能力应 ^0.75");
     p.ec.activeChallenge = null;
     p.rep.buyables[11] = repPcsSnap;
-    // EC10B：每维 effPcs + 峰值×0.25
+    // EC10B：RepU effPcs + 3×峰值^0.5
     p.ec.challenges[41] = 0;
     const repEffN = sandbox.ADI_effPcs("rep", 11).toNumber();
     p.ec.challenges[41] = 1;
     p.ec.peakRepEff = { "rep_11": new Decimal(10) };
+    if (Math.abs(sandbox.ADI_effPcs("rep", 11).toNumber() - (repEffN + 3 * Math.sqrt(10))) > 1e-9)
+      fails.push("EC10B：峰值 10 应给 RepU1 effPcs +3×√10");
     p.ec.challenges[41] = 0; p.ec.peakRepEff = {};
   }
 

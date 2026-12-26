@@ -546,7 +546,7 @@ if (gameLayers.length === 0) {
         [repSrc2.indexOf('new Decimal(7).pow(ADI_powerExp())') >= 0, "ER2.4.6 ×7^PowerExp"],
         [etSrc.indexOf('new Decimal(3).add(ADI_erEffCount()).pow(3)') >= 0, "ER2.5.1 (3+ER)^3"],
         [aSrc.indexOf('new Decimal(10).add(ADI_tsShardEffPcs()).log10().pow(2)') >= 0, "ER2.5.2 (lg)^2"],
-        [chSrcNew.indexOf('new Decimal(2).times(ADI_ecPeakGet("peakRepEff"') >= 0, "EC10B 2×峰值^0.75"],
+        [chSrcNew.indexOf('new Decimal(3).times(ADI_ecPeakGet("peakRepEff"') >= 0, "EC10B 3×峰值^0.5"],
         [chSrcNew.indexOf('v.log10().times(v.pow(0.02))') >= 0, "EC11C lg×^0.02"],
         [chSrcNew.indexOf('return peak.lte(0) ? new Decimal(1) : peak') >= 0, "EC11B 峰值(无指数)"],
       ];
@@ -639,6 +639,33 @@ if (gameLayers.length === 0) {
     }
     if (read("js/layers/core-ctn.js").indexOf('function ADI_ctnPassiveOn() { return hasMilestone("e", 14) }') < 0) {
       bad.push("被动连续次数应挂在永恒次数达到 7 的里程碑（id 14）");
+    }
+  }
+  // YG 2026-12-26：EU2.3 / EPB1.3 / EC9B / EC10B / EC1B 五项公式改动
+  {
+    const etSrc26 = read("js/layers/core-eternity.js"), chSrc26 = read("js/layers/core-challenges.js"),
+          uiSrc26b = read("js/layers/ui-text.js");
+    for (const anchor of [
+      'new Decimal(10000).add(ADI_eternityPoints()).log10().pow(0.5).times(5)',
+      'new Decimal("1.2").pow(pcs.div(ADI_costScaleDiv()))',
+    ]) {
+      if (etSrc26.indexOf(anchor) < 0) bad.push("core-eternity.js 缺 EU2.3/EPB1.3 锚点：" + anchor);
+    }
+    for (const anchor of [
+      'return inner.pow(4).times(lg.pow(0.25))',
+      'return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.05)',
+      'return new Decimal(3).times(ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.5))',
+    ]) {
+      if (chSrc26.indexOf(anchor) < 0) bad.push("core-challenges.js 缺 EC1B/EC9B/EC10B 锚点：" + anchor);
+    }
+    for (const anchor of [
+      "EU2.3 的效果为 无限层 Buyable 有效购买数 +5×(lg(10000 + EP))^0.5",
+      "EPB1.3 = 10^(2.5×costPcs + 1.2^(costPcs ÷ s)) EP",
+      "EC9B：AD/ID/CD/TD 每维 effPcs+该维挑战内最高 effPcs×0.05",
+      "EC10B：RepU effPcs+3×该维挑战内最高 effPcs^0.5",
+      "EC1B：AD每级倍率×[lg(lg(挑战内最高 A1D 倍率))]^4×[lg(挑战内最高 A1D 倍率)]^0.25",
+    ]) {
+      if (uiSrc26b.indexOf(anchor) < 0) bad.push("说明页缺五项公式文案：" + anchor);
     }
   }
   // YG 2026-12-26：IU3.4 的 CPB4.1 costPcs 改 ÷1.05；Ctn 里程碑 13（1e100 CP → Ctn 里程碑保留级别 E）
@@ -796,7 +823,7 @@ if (gameLayers.length === 0) {
     ["ch", ["挑战内容与奖励", "C1", "内容：C1C：A1Damt ^0.66", "奖励：C1B：自动A1D", "C13"]],
     ["ic", ["挑战内容与奖励", "IC1", "内容：IC1C：同时启用", "奖励：IC1B：自动I1D", "IC8"]],
     ["cc", ["挑战内容与奖励", "CC1", "内容：CC1C：A1D–A8DeffPcs ^0.6", "奖励：CC1B：解锁Continuum", "CC5"]],
-    ["ec", ["挑战内容与奖励", "EC1", "内容：EC1C：AD每级倍率 ^0.05；Tickspeed升级效果 ^0.05", "奖励：EC1B：AD每级倍率", "×lg(挑战内最高A1D倍率)", "EC11"]],
+    ["ec", ["挑战内容与奖励", "EC1", "内容：EC1C：AD每级倍率 ^0.05；Tickspeed升级效果 ^0.05", "奖励：EC1B：AD每级倍率", "×[lg(lg(挑战内最高A1D倍率))] ^4 ×[lg(挑战内最高A1D倍率)] ^0.25", "EC11"]],
     ["dlt", ["挑战内容与奖励", "时间膨胀", "DP每秒 +=可得DP的5%", "奖励：Dlt内IP ≥1.79e308", "DPgain =(lg(IP) ÷30) ^1.5"]],
   ]) {
     const txt = String(sandbox["ADI_ui_text_" + layerId]());

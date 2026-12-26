@@ -80,7 +80,7 @@ const ADI_EFF_ADDS = [
 	{ name: "continuum.max", who: "aDimsTs", op: "max", fn: (c) => ADI_continuumRealPcs(c.layer, c.id) },
 	// 时间碎片：Tickspeed 的 effPcs + [12 + ER1.4.5]×(lg(10 + 时间碎片))^0.8×EPB1.3
 	{ name: "timeShards.ts", who: "aTs", op: "add", fn: () => ADI_tsShardEffPcs() },
-	// EU2.3：Inf Buyable 的 effPcs + (lg(100+EP))^0.75
+	// EU2.3：Inf Buyable 的 effPcs + 5×(lg(10000+EP))^0.5
 	{ name: "eu23.ipb", who: "infIpb123", op: "add", fn: () => ADI_euEffect(23) },
 	// CC1 奖励：AD 按「前一种维度数量」反解额外 effPcs（价格公式同 AM，此方式 costPcs×5）
 	{ name: "cc1.prevDim", who: "aDims", op: "add", when: () => ADI_ccDone(1), fn: (c) => ADI_cc1PrevDimPcs(c.dim) },
@@ -117,9 +117,9 @@ const ADI_EFF_ADDS = [
 	{ name: "ec8.gEff", who: "aG", op: "add", fn: () => ADI_ecBuyableReward(8, "peakGPcs") },
 	// EC5B：ID 与 IPB（1.1–1.4）的 effPcs +0.15×(lg(挑战内最高IP))^0.5
 	{ name: "ec5.idIpbEff", who: "infIpbId", op: "add", fn: () => ADI_ec5EffAdd() },
-	// EC9B：四类维度每维 effPcs + 该维挑战内最高 effPcs ×0.01（永久）
+	// EC9B：四类维度每维 effPcs + 该维挑战内最高 effPcs ×0.05（永久）
 	{ name: "ec9.dimEff", who: "ec9Dims", op: "add", fn: (c) => ADI_ec9EffAdd(c.layer, c.id) },
-	// EC10B：RepU 每维 effPcs + 该维挑战内最高 effPcs ×0.1（永久）
+	// EC10B：RepU 每维 effPcs + 3×该维挑战内最高 effPcs^0.5（永久）
 	{ name: "ec10.repEff", who: "repUpg", op: "add", fn: (c) => ADI_ec10EffAdd(c.id) },
 	// EU1.3：A8D effPcs += 3×(按当前 IP 用原 A8D 价格公式反解的购买数)
 	{ name: "eu13.a8d", who: "a8d", op: "add", when: () => ADI_euEffect(13), fn: () => ADI_eu13A8EffPcs() },
