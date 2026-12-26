@@ -328,7 +328,7 @@ if (gameLayers.length === 0) {
     ["a", ["A0D", "A1D–A8D", "costPcs =", "effPcs =", "Mult =", "Cost =", "amt =", "Tickspeed upg", "DB", "TB", "G", "的效果为", "IC7C→0.5", "→ ×DltU1.1 → ^Nerf2.3", "→ Dlt（膨胀最后）"]],
     ["inf", ["ID1–ID8", "IPB1.1–1.4", "Mult =", "amt =", "效果：", "升级", "Cost", "8×ER1.1.4×NG点²", "× DltU2.2] → ^Nerf3.1 → Dlt（膨胀最后）"]],
     ["ctn", ["CD1–CD4", "CPB1.1–5.1", "Mult =", "amt =", "效果", "升级", "Cost", "× IU2.4", "0.25 + IU3.4", "CU5.1系数"]],
-    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒次数达到 7", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.8", "[12 + ER1.4.5]", "计数频率升级数", "7 次 Ctn 保留级别提高到 I，被动生成连续次数", "10 次：反物质（AM）里程碑保留级别提升到 E", "15 次：无限升级、连续升级保留级别提升到 E，连续（Ctn）里程碑保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
+    ["e", ["TD1–TD8", "EPB1.1–1.3", "Mult =", "amt =", "效果", "升级", "Cost", "永恒次数达到 7", "被动连续次数", "时间碎片项", "lg(10 +TS) ^0.8", "[12 + ER1.4.5]", "计数频率升级数", "7 次 Ctn 保留级别提高到 I，被动生成连续次数", "10 次：反物质（AM）里程碑保留级别提升到 E", "15 次：无限升级、连续升级保留级别提升到 E", "40 次：无限（I）里程碑保留级别提升到 E"]],
     ["rep", ["复制间隔 =", "RepU1", "RepU2", "effPcs =", "的效果为", "Cost =", "1.79e308"]],
     ["er", ["ET 购买项", "effPcs =", "效果", "Cost"]],
     ["dlt", ["dtB1.1–1.3", "effPcs =", "效果", "升级", "Cost", "峰值dt", "1.79e308", "9^(lg(EPgain)^0.5)", "5 × (1 + 0.1×effPcs) × log(log(峰值dt))^6", "整体小于 0 时为 0", "DltU1.1 的效果为全体 AD（含 A0D）倍率", "DltU2.1 的效果为 Dlt 内 AD（含 A0D）与 Tickspeed ^1.5", "膨胀前生效"]],
@@ -605,7 +605,7 @@ if (gameLayers.length === 0) {
       bad.push("QoL 说明页自动购买上限文案应为 1e10 次");
     }
   }
-  // YG 2026-12-26：永恒 15 次里程碑含 IU/CU 保留级别→E 与 Ctn 里程碑保留级别→E；删除 20 次里程碑；按次数排序显示
+  // YG 2026-12-26：永恒 15 次里程碑含 IU/CU 保留级别→E；删除 20 次里程碑；按次数排序显示
   {
     const ngSrc = read("js/layers/core-ng.js"), etSrc = read("js/layers/core-eternity.js"), row4Src = read("js/layers/row4.js");
     for (const anchor of [
@@ -613,7 +613,6 @@ if (gameLayers.length === 0) {
       '{ who: "aMilestones", to: "e", when: () => ADI_eternityTimes().gte(10) }',
       '{ who: "iu", to: "e", when: () => ADI_eternityTimes().gte(15) }',
       '{ who: "cu", to: "e", when: () => ADI_eternityTimes().gte(15) }',
-      '{ who: "ctnMilestones", to: "e", when: () => ADI_eternityTimes().gte(15) }',
       '{ who: "ctnMilestones", to: "e", when: () => ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_3) }',
       '{ who: "infMilestones", to: "e", when: () => ADI_eternityTimes().gte(40) }',
     ]) {
@@ -630,18 +629,19 @@ if (gameLayers.length === 0) {
     }
     for (const anchor of ['requirementDescription: "永恒次数达到 10"', 'requirementDescription: "永恒次数达到 15"',
       'requirementDescription: "永恒次数达到 40"',
-      'effectDescription: "无限升级的保留级别提升到 E；连续升级的保留级别提升到 E；连续（Ctn）里程碑的保留级别提升到 E"',
+      'effectDescription: "无限升级的保留级别提升到 E；连续升级的保留级别提升到 E"',
       'effectDescription: "Ctn 保留级别提高到 I；被动生成连续次数（公式同 IU3.3 的 10%）"']) {
       if (row4Src.indexOf(anchor) < 0) bad.push("E 层缺里程碑节点：" + anchor);
     }
-    for (const stale of ['requirementDescription: "永恒次数达到 20"', 'requirementDescription: "永恒次数达到 100"']) {
+    for (const stale of ['requirementDescription: "永恒次数达到 20"', 'requirementDescription: "永恒次数达到 100"',
+      'who: "ctnMilestones", to: "e", when: () => ADI_eternityTimes().gte(15)']) {
       if (row4Src.indexOf(stale) >= 0 || ngSrc.indexOf(stale) >= 0) bad.push("仍残留已删除的永恒里程碑内容：" + stale);
     }
     if (read("js/layers/core-ctn.js").indexOf('function ADI_ctnPassiveOn() { return hasMilestone("e", 14) }') < 0) {
       bad.push("被动连续次数应挂在永恒次数达到 7 的里程碑（id 14）");
     }
   }
-  // YG 2026-12-26：IU3.4 的 CPB4.1 costPcs 改 ÷1.05；Ctn 里程碑 13（1e100 CP → CP 里程碑保留级别 E）
+  // YG 2026-12-26：IU3.4 的 CPB4.1 costPcs 改 ÷1.05；Ctn 里程碑 13（1e100 CP → Ctn 里程碑保留级别 E）
   {
     const coreSrc = read("js/layers/core.js"), uiSrc26 = read("js/layers/ui-text.js"),
           ngSrc26 = read("js/layers/core-ng.js"), row3Src26 = read("js/layers/row3.js");
@@ -656,8 +656,8 @@ if (gameLayers.length === 0) {
     }
     if (ngSrc26.indexOf('const ADI_CTN_KEEP_MILESTONE_3 = new Decimal("1e100")') < 0 ||
         row3Src26.indexOf('requirementDescription: "拥有 1e100 CP"') < 0 ||
-        row3Src26.indexOf('effectDescription: "CP 里程碑的保留级别提高到 E"') < 0) {
-      bad.push("Ctn 里程碑 13（1e100 CP → CP 里程碑保留级别 E）缺锚点");
+        row3Src26.indexOf('effectDescription: "Ctn 里程碑的保留级别提高到 E"') < 0) {
+      bad.push("Ctn 里程碑 13（1e100 CP → Ctn 里程碑保留级别 E）缺锚点");
     }
     if (coreSrc.indexOf('op: "mul", when: () => ADI_iuOn(34), fn: () => new Decimal(0.9)') >= 0) {
       bad.push("IU3.4 仍残留 ×0.9 写法");

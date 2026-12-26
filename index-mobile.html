@@ -5741,7 +5741,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "2.2.78",
+	num: "2.2.79",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -7214,12 +7214,11 @@ const ADI_KEEP_BOOSTS = [
 	{ who: "cc", to: "e", when: () => ADI_eternityTimes().gte(1) },
 	{ who: "ch", to: "e", when: () => ADI_eternityTimes().gte(2) },
 	{ who: "ic", to: "e", when: () => ADI_eternityTimes().gte(4) },
-	// 永恒里程碑：10 次→AM(a)里程碑保留级别 E；15 次→IU/CU 保留级别 E、Ctn里程碑保留级别 E；40 次→I(inf)里程碑保留级别 E
+	// 永恒里程碑：10 次→AM(a)里程碑保留级别 E；15 次→IU/CU 保留级别 E；40 次→I(inf)里程碑保留级别 E
 	{ who: "aMilestones", to: "e", when: () => ADI_eternityTimes().gte(10) },
 	{ who: "iu", to: "e", when: () => ADI_eternityTimes().gte(15) },
 	{ who: "cu", to: "e", when: () => ADI_eternityTimes().gte(15) },
-	{ who: "ctnMilestones", to: "e", when: () => ADI_eternityTimes().gte(15) },
-	// Ctn 里程碑 13（1e100 CP）：CP 里程碑的保留级别提高到 E(7)
+	// Ctn 里程碑 13（1e100 CP）：Ctn 里程碑的保留级别提高到 E(7)
 	{ who: "ctnMilestones", to: "e", when: () => ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_3) },
 	{ who: "ctnTimes", to: "e", when: () => ADI_eternityTimes().gte(25) },
 	{ who: "infMilestones", to: "e", when: () => ADI_eternityTimes().gte(40) },
@@ -11689,7 +11688,7 @@ function ADI_ui_text_e() {
 		"EPgain = 9^(lg(IP) ÷ 300) × EU1.2 × EPB1.1 × ER2.5.1 × ER1.5.5 × ER1.6.5 → ^Nerf3.1 → Dlt",
 		"EternityTimes = 1 × EU2.1",
 		"永恒里程碑（按次数从小到大）：1 次连续挑战 / 2 次挑战 / 4 次无限挑战保留级别提升到 E；7 次 Ctn 保留级别提高到 I，被动生成连续次数",
-		"10 次：反物质（AM）里程碑保留级别提升到 E；15 次：无限升级、连续升级保留级别提升到 E，连续（Ctn）里程碑保留级别提升到 E",
+		"10 次：反物质（AM）里程碑保留级别提升到 E；15 次：无限升级、连续升级保留级别提升到 E",
 		"25 次：连续次数保留级别提升到 E",
 		"40 次：无限（I）里程碑保留级别提升到 E；50 次：无限次数保留级别提升到 E",
 		"保留级别提升到 E 后，E 级及以下重置不再清除对应里程碑",
@@ -12826,7 +12825,7 @@ addLayer("ctn", {
 		},
 		13: {
 			requirementDescription: "拥有 1e100 CP",
-			effectDescription: "CP 里程碑的保留级别提高到 E",
+			effectDescription: "Ctn 里程碑的保留级别提高到 E",
 			done() { return ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_3) },
 		},
 	},
@@ -13013,7 +13012,7 @@ addLayer("e", {
 		},
 		15: {
 			requirementDescription: "永恒次数达到 15",
-			effectDescription: "无限升级的保留级别提升到 E；连续升级的保留级别提升到 E；连续（Ctn）里程碑的保留级别提升到 E",
+			effectDescription: "无限升级的保留级别提升到 E；连续升级的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(15) },
 		},
 		16: {

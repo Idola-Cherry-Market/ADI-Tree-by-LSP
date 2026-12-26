@@ -208,12 +208,11 @@ const ADI_KEEP_BOOSTS = [
 	{ who: "cc", to: "e", when: () => ADI_eternityTimes().gte(1) },
 	{ who: "ch", to: "e", when: () => ADI_eternityTimes().gte(2) },
 	{ who: "ic", to: "e", when: () => ADI_eternityTimes().gte(4) },
-	// 永恒里程碑：10 次→AM(a)里程碑保留级别 E；15 次→IU/CU 保留级别 E、Ctn里程碑保留级别 E；40 次→I(inf)里程碑保留级别 E
+	// 永恒里程碑：10 次→AM(a)里程碑保留级别 E；15 次→IU/CU 保留级别 E；40 次→I(inf)里程碑保留级别 E
 	{ who: "aMilestones", to: "e", when: () => ADI_eternityTimes().gte(10) },
 	{ who: "iu", to: "e", when: () => ADI_eternityTimes().gte(15) },
 	{ who: "cu", to: "e", when: () => ADI_eternityTimes().gte(15) },
-	{ who: "ctnMilestones", to: "e", when: () => ADI_eternityTimes().gte(15) },
-	// Ctn 里程碑 13（1e100 CP）：CP 里程碑的保留级别提高到 E(7)
+	// Ctn 里程碑 13（1e100 CP）：Ctn 里程碑的保留级别提高到 E(7)
 	{ who: "ctnMilestones", to: "e", when: () => ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_3) },
 	{ who: "ctnTimes", to: "e", when: () => ADI_eternityTimes().gte(25) },
 	{ who: "infMilestones", to: "e", when: () => ADI_eternityTimes().gte(40) },

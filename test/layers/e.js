@@ -73,8 +73,8 @@
       fails.push("永恒 15 次：IU 保留级别应提到 E(7) 且 E 重置保留无限升级");
     if (sandbox.ADI_keepLevel("cu") !== 7 || sandbox.ADI_eResetKeep("ctn").indexOf("upgrades") < 0)
       fails.push("永恒 15 次：CU 保留级别应提到 E(7) 且 E 重置保留连续升级");
-    if (sandbox.ADI_keepLevel("ctnMilestones") !== 7 || sandbox.ADI_eResetKeep("ctn").indexOf("milestones") < 0)
-      fails.push("永恒 15 次：Ctn 里程碑保留级别应提到 E(7) 且 E 重置保留 ctn.milestones");
+    if (sandbox.ADI_keepLevel("ctnMilestones") !== 2 || sandbox.ADI_eResetKeep("ctn").indexOf("milestones") >= 0)
+      fails.push("永恒 15 次不该再提高 Ctn 里程碑保留级别（已移到 1e100 CP 里程碑）");
     p.e.times = emSnapTimes;
   }
   // 永恒里程碑 10/15/40（20 次已删除）：AM/Ctn/I 三层里程碑数组保留级别提到 E(7)

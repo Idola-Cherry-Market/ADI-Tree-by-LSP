@@ -60,7 +60,7 @@ addLayer("e", {
 		},
 		15: {
 			requirementDescription: "永恒次数达到 15",
-			effectDescription: "无限升级的保留级别提升到 E；连续升级的保留级别提升到 E；连续（Ctn）里程碑的保留级别提升到 E",
+			effectDescription: "无限升级的保留级别提升到 E；连续升级的保留级别提升到 E",
 			done() { return ADI_eternityTimes().gte(15) },
 		},
 		16: {

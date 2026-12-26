@@ -177,16 +177,16 @@
   seedCtn("1e10"); sandbox.ADI_doTBReset(); ctnKept("TB");
   seedCtn("1e10"); sandbox.ADI_doGalaxyReset(); ctnKept("G");   // 同级保留：保留级别 G(5)，G 重置也不清
   seedCtn("1e10"); p.points = new Decimal("1.79e308"); sandbox.ADI_doInfReset(); ctnCleared("I");   // I=6 高于 G 级保留
-  // Ctn 里程碑 13（1e100 CP）：CP 里程碑保留级别提高到 E(7)（排除永恒里程碑 20 次干扰）
+  // Ctn 里程碑 13（1e100 CP）：Ctn 里程碑保留级别提高到 E(7)
   {
     const msSnap = { times: p.e.times, cp: new Decimal(p.ctn.points) };
     p.e.times = new Decimal(0);
     seedCtn("1e10");
     if (sandbox.ADI_keepLevel("ctnMilestones") !== 2 || sandbox.layers.ctn.milestones[13].done())
-      fails.push("1e10 CP 不该达成 Ctn 里程碑13 或提高 CP 里程碑保留级别");
+      fails.push("1e10 CP 不该达成 Ctn 里程碑13 或提高 Ctn 里程碑保留级别");
     seedCtn("1e100");
     if (!sandbox.layers.ctn.milestones[13].done()) fails.push("1e100 CP 应达成 Ctn 里程碑13");
-    if (sandbox.ADI_keepLevel("ctnMilestones") !== 7) fails.push("1e100 CP 后 CP 里程碑保留级别应为 E(7)");
+    if (sandbox.ADI_keepLevel("ctnMilestones") !== 7) fails.push("1e100 CP 后 Ctn 里程碑保留级别应为 E(7)");
     if (sandbox.ADI_eResetKeep("ctn").indexOf("milestones") < 0) fails.push("1e100 CP 后 E 重置应保留 ctn.milestones");
     p.e.times = msSnap.times; p.ctn.points = msSnap.cp;
   }

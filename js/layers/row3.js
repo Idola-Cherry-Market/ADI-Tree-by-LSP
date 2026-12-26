@@ -58,7 +58,7 @@ addLayer("ctn", {
 		},
 		13: {
 			requirementDescription: "拥有 1e100 CP",
-			effectDescription: "CP 里程碑的保留级别提高到 E",
+			effectDescription: "Ctn 里程碑的保留级别提高到 E",
 			done() { return ADI_ctnPoints().gte(ADI_CTN_KEEP_MILESTONE_3) },
 		},
 	},
