@@ -457,19 +457,19 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC3: [
 			"EC3C：CP、Continum、Square、Exponent、Circle 在加成计算中^0.01；CP=root^(root×0.25)",
-			"EC3B：CDMult×挑战内最高 CP^0.15",
+			"EC3B：CDMult×挑战内最高 CP^0.1",
 		],
 		EC4: [
 			"EC4C：DB Basescale×20",
-			"EC4B：DB effPcs+2×(挑战内最高 DB effPcs)^0.75",
+			"EC4B：DB effPcs+(挑战内最高 DB effPcs)^0.75",
 		],
 		EC5: [
 			"EC5C：最终 IDMult^0.01；IPB1.1–1.4 effPcs×0.05",
-			"EC5B：ID / IPB effPcs+2×lg(挑战内最高 IP)^0.5",
+			"EC5B：ID / IPB effPcs+2*lg(挑战内最高 IP)^0.5",
 		],
 		EC6: [
 			"EC6C：TB Basescale×10",
-			"EC6B：TB effPcs+2×(挑战内最高 TB effPcs)^0.75",
+			"EC6B：TB effPcs+=(挑战内最高 TB effPcs)^0.75",
 		],
 		EC7: [
 			"EC7C：TDMult^0.01",
@@ -477,7 +477,7 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC8: [
 			"EC8C：G Basescale×5",
-			"EC8B：G effPcs+2×(挑战内最高 G effPcs)^0.75",
+			"EC8B：G effPcs+=(挑战内最高 G effPcs)^0.75",
 		],
 		EC9: [
 			"EC9C：AD/ID/TD 第6–8维 Mult=0；AD/ID/CD/TD Mult^0.25",
@@ -485,10 +485,10 @@ const ADI_CHALLENGE_TEXT = {
 		],
 		EC10: [
 			"EC10C：RepU costPcs×3；RepU Cost^5；RepSpeed、RepPower^0.5",
-			"EC10B：RepU effPcs+3×该维挑战内最高 effPcs^0.5",
+			"EC10B：RepU effPcs+该维挑战内最高 effPcs^0.75",
 		],
 		EC11: [
-			"EC11C：AD/ID/CD/TD Mult>1 时 Mult=min(Mult, lg(Mult)×Mult^0.02)",
+			"EC11C：AD/ID/CD/TD Mult>1 时 Mult=min(Mult, lg(Mult)×Mult^0.01)",
 			"EC11B：每维 Mult×该维挑战内最高 Mult",
 		],
 	},

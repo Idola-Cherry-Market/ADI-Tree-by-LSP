@@ -150,9 +150,9 @@
       const effN = sandbox.ADI_effPcs("a", id).toNumber();
       p.ec.challenges[ch] = 1;
       const effB = sandbox.ADI_effPcs("a", id).toNumber();
-      const wantAdd = 2 * Math.pow(10, 0.75);
+      const wantAdd = Math.pow(10, 0.75);
       if (Math.abs(effB - effN - wantAdd) > Math.abs(wantAdd) * 1e-6)
-        fails.push("EC" + num + "B：effPcs 应 +2×(峰值)^0.75（peak=10 → +" + wantAdd + "），实为 +" + (effB - effN));
+        fails.push("EC" + num + "B：effPcs 应 +(峰值)^0.75（peak=10 → +" + wantAdd + "），实为 +" + (effB - effN));
       p.ec.challenges[ch] = 0;
       p.ec[key] = new Decimal(0);
     }
@@ -249,13 +249,13 @@
     if (Math.abs(sandbox.ADI_repPower().toNumber() - Math.pow(powerN, 0.75)) > 1e-6) fails.push("EC10C：复制能力应 ^0.75");
     p.ec.activeChallenge = null;
     p.rep.buyables[11] = repPcsSnap;
-    // EC10B：RepU effPcs + 3×峰值^0.5
+    // EC10B：RepU effPcs + 峰值^0.75
     p.ec.challenges[41] = 0;
     const repEffN = sandbox.ADI_effPcs("rep", 11).toNumber();
     p.ec.challenges[41] = 1;
     p.ec.peakRepEff = { "rep_11": new Decimal(10) };
-    if (Math.abs(sandbox.ADI_effPcs("rep", 11).toNumber() - (repEffN + 3 * Math.sqrt(10))) > 1e-9)
-      fails.push("EC10B：峰值 10 应给 RepU1 effPcs +3×√10");
+    if (Math.abs(sandbox.ADI_effPcs("rep", 11).toNumber() - (repEffN + Math.pow(10, 0.75))) > 1e-9)
+      fails.push("EC10B：峰值 10 应给 RepU1 effPcs +10^0.75");
     p.ec.challenges[41] = 0; p.ec.peakRepEff = {};
   }
 

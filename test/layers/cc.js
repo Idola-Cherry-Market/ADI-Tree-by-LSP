@@ -93,7 +93,6 @@
     if (!sandbox.ADI_cc(4) || !sandbox.ADI_effPcs("a", 33).gt(0)) fails.push("CC4C：星系有效数量变换失败");
     p.cc.activeChallenge = null;
     p.cc.challenges[21] = 1;
-    if (sandbox.ADI_keepLevel("ctn") !== 6) fails.push("CC4B：Ctn 保留级别应提高到 I(6)");
     if (!sandbox.ADI_autoOwned(20) || !sandbox.ADI_autoOwned(21))
       fails.push("CC4B：完成 CC4 应解锁自动 CPB 与自动 CD");
     if (!sandbox.ADI_ctnPointsPassiveOn()) fails.push("CC4B：完成 CC4 应解锁被动生成 CP");

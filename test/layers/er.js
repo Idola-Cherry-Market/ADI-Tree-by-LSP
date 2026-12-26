@@ -98,7 +98,7 @@
     }
     if (!sandbox.ADI_euEffect(21).sub(new Decimal(109).log10()).abs().lt(1e-9)) fails.push("EU2.1 应 ×lg(100+无限次数)");
     if (!sandbox.ADI_euEffect(22).eq(4)) fails.push("EU2.2 应 ×游玩小时2×永恒次数2=4");
-    if (!sandbox.ADI_euEffect(23).sub(new Decimal(10100).log10().pow(0.5).times(5)).abs().lt(1e-9)) fails.push("EU2.3 应 +5×(lg(10000+EP))^0.5");
+    if (!sandbox.ADI_euEffect(23).sub(new Decimal(11000).log10().pow(0.5).times(5)).abs().lt(1e-9)) fails.push("EU2.3 应 +5×(lg(10000+EP))^0.5");
     p.e.upgrades = [];
     for (const id of [31, 32, 33]) p.e.buyables[id] = new Decimal(1);
     if (!sandbox.ADI_ebEffect(31).eq(3)) fails.push("EPB1.1 一级应 ×3^(1^0.9)=3");
@@ -231,7 +231,7 @@
         p.ert1.upgrades = [63];
         p.ert1.upgrades = [64];
         p.ert1.upgrades = [65];
-        if (!sandbox.ADI_eternityGain().sub(epB.times(new Decimal(2).pow(3))).abs().div(epB.max(1)).lt(1e-9)) fails.push("ER6.5 应让 EPgain ×(lg(Rep))^3");
+        if (!sandbox.ADI_eternityGain().sub(epB.times(new Decimal(2).pow(5))).abs().div(epB.max(1)).lt(1e-9)) fails.push("ER6.5 应让 EPgain ×(lg(Rep))^5");
         p.ert1.upgrades = [];
         p.rep.points = snapRep6; p.a.buyables[24] = snapA86; p.inf.points = snapIP6;
       }
@@ -297,9 +297,9 @@
           p.inf.points = new Decimal("1e400"); p.points = new Decimal("1e400");
           const tbB54 = sandbox.ADI_effPcs("a", 34);
           p.ert2.upgrades = [54];
-          const want54 = new Decimal(9).times(new Decimal("1e10").add(sandbox.ADI_eternityPoints()).log10().pow(0.5));
+          const want54 = new Decimal(10).times(new Decimal("1e10").add(sandbox.ADI_eternityPoints()).log10().pow(0.5));
           if (!sandbox.ADI_effPcs("a", 34).sub(tbB54.add(want54)).abs().lt(tbB54.times(1e-6).add(1)))
-            fails.push("ER2.54：TB effPcs 应 +9×lg(1e10+EP)^0.5，实为 " + sandbox.ADI_effPcs("a", 34).sub(tbB54).toString());
+            fails.push("ER2.54：TB effPcs 应 +10×lg(1e10+EP)^0.5，实为 " + sandbox.ADI_effPcs("a", 34).sub(tbB54).toString());
           p.ert2.upgrades = [];
           p.inf.points = snapEP54[0]; p.points = snapEP54[1];
         }
@@ -375,7 +375,7 @@
         p.ert1.upgrades = [42];
         const adWith = sandbox.ADI_effPcs("a", 11);
         p.ert1.upgrades = [];
-        if (!adWith.sub(adBase).sub(new Decimal(0.5).times(tb4)).abs().lt(1e-9)) fails.push("ER4.2 应给所有 AD effPcs +0.5×TB");
+        if (!adWith.sub(adBase).sub(tb4).abs().lt(1e-9)) fails.push("ER4.2 应给所有 AD effPcs +TB有效数量");
         const cpBase = sandbox.ADI_ctnGain();
         p.ert1.upgrades = [43];
         const cpWith = sandbox.ADI_ctnGain();
@@ -469,7 +469,7 @@
         p.ert1.upgrades = [32];
         const tsW = sandbox.ADI_tsMult();
         p.ert1.upgrades = [];
-        if (!tsW.sub(tsB.times(dbm)).abs().div(tsB.max(1)).lt(1e-8)) fails.push("ER3.2 应让 DBMult 对 Tickspeed 生效（无 ^2）");
+        if (!tsW.sub(tsB.times(dbm.pow(2))).abs().div(tsB.max(1)).lt(1e-8)) fails.push("ER3.2 应让 DBMult 效果^2 对 Tickspeed 生效");
         const cdEffB = sandbox.ADI_effPcs("ctn", 11);
         p.ert1.upgrades = [33];
         const cdEffW = sandbox.ADI_effPcs("ctn", 11);
@@ -480,7 +480,7 @@
         p.ert1.upgrades = [34];
         const ipW = sandbox.ADI_infIPGain();
         p.ert1.upgrades = [];
-        if (!ipW.sub(ipB.times(new Decimal(6).pow(5))).abs().div(ipB.max(1)).lt(1e-8)) fails.push("ER3.4 应给 IPgain ×6^DB");
+        if (!ipW.sub(ipB.times(new Decimal(3).pow(5))).abs().div(ipB.max(1)).lt(1e-8)) fails.push("ER3.4 应给 IPgain ×3^DB");
         p.inf.points = p.inf.points || new Decimal(0);
         const snapIP3 = p.inf.points;
         p.inf.points = new Decimal("1e400");
@@ -524,7 +524,7 @@
       p.a.buyables[34] = new Decimal(0);
       p.a.buyables[33] = new Decimal(3);
       const ge2Base = sandbox.ADI_geffect2();
-      if (!withER1(51, sandbox.ADI_geffect2).gt(ge2Base)) fails.push("ER5.1 应提高 G 第二效果底数");
+      if (!withER1(51, sandbox.ADI_geffect1).gt(sandbox.ADI_geffect1())) fails.push("ER5.1 应提高 G 第一效果底数");
       p.a.buyables[33] = new Decimal(0);
       const rpBase = sandbox.ADI_repPower();
       // 1.4 替换：NG 点系数 −5（分母变小 → IPgain 变大）；挑战中 IPgain 恒 0，故显式清挑战状态
@@ -704,7 +704,9 @@
       fails.push("ER 预设应按两列排列（8 行 × 2 列）");
     // 新增的 ip/cp/ep 预设应可独立保存/读取，且读取前执行一次永恒重置（清 I 及以下、不给 EP/不涨次数）
     var pSnap = { presets: p.er.presets, cur: p.er.curScene, t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(), spent: p.er.points,
-      a11: new Decimal(p.a.buyables[11] || 0), eTimes: new Decimal(p.e.times), ePoints: new Decimal(p.e.points) };
+      a11: new Decimal(p.a.buyables[11] || 0), eTimes: new Decimal(p.e.times), ePoints: new Decimal(p.e.points),
+      et: new Decimal(p.er.buyables[11] || 0) };
+    p.er.buyables[11] = new Decimal(50);
     p.er.presets = {}; p.er.curScene = "none"; p.ert1.upgrades = [11]; p.ert2.upgrades = []; p.er.points = new Decimal(1);
     sandbox.ADI_erPresetSaveKey("ip"); p.ert1.upgrades = []; p.ert2.upgrades = [12]; p.er.points = new Decimal(0);
     sandbox.ADI_erPresetSaveKey("cp"); p.ert1.upgrades = [13]; p.ert2.upgrades = []; p.er.points = new Decimal(0);
@@ -720,7 +722,7 @@
     sandbox.ADI_erPresetLoadKey("ep");
     if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 13) fails.push("EP 预设读取应恢复保存的 ER");
     p.er.presets = pSnap.presets; p.er.curScene = pSnap.cur; p.ert1.upgrades = pSnap.t1; p.ert2.upgrades = pSnap.t2; p.er.points = pSnap.spent;
-    p.a.buyables[11] = pSnap.a11; p.e.times = pSnap.eTimes; p.e.points = pSnap.ePoints;
+    p.a.buyables[11] = pSnap.a11; p.e.times = pSnap.eTimes; p.e.points = pSnap.ePoints; p.er.buyables[11] = pSnap.et;
 
     var s0 = { presets: p.er.presets, cur: p.er.curScene, t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(),
       spent: p.er.points, et: p.er.buyables[11], ec: p.ec.activeChallenge, dlt: p.dlt.activeChallenge };

@@ -114,7 +114,7 @@ function ADI_idMultBase(n) {
 	v = v.times(mp.pow(effPcs))
 	// ER2.4.1 已改为 IDMultpP ×20（见上方 multpP 底数）
 	// ER1.24 已改为 ID MultpP ×(lg(1e1024+DSMult))^0.25（见上方 multpP 底数）
-	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.006))   // ER6.4（Rep→Inf）：复制品提供的ID倍率 ×Rep^0.06
+	if (ADI_erHas(1, 64)) v = v.times(ADI_repBonusAmt().pow(0.02))   // ER6.4（Rep→Inf）：复制品提供的ID倍率 ×Rep^0.06
 
 	return v
 }
@@ -617,7 +617,7 @@ function ADI_infIPGain() {
 	const exp = am.log10().div(divisor)
 	let v = new Decimal(10).pow(exp).times(ADI_ipbEffect(3)).times(ADI_ipbEffect(4))
 		.times(ADI_cb51IpGainMult()).times(ADI_euEffect(11))
-	if (ADI_erHas(1, 34)) v = v.times(new Decimal(6).pow(ADI_effPcs("a", 32)))
+	if (ADI_erHas(1, 34)) v = v.times(new Decimal(3).pow(ADI_effPcs("a", 32)))
 	v = v.times(ADI_dltU22Mult())   // DltU2.2：乘除项在膨胀前，×dt^50（Dlt 内 dt^150）
 	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：IPgain 与 Nerf2.3 同指数，在膨胀前
 	return ADI_dltExp(v)            // Dlt：膨胀指数最后生效

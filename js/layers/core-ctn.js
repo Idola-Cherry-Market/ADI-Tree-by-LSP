@@ -20,7 +20,7 @@ function ADI_cResBonus(i) {
 
 // ER1.6.3（Rep→Ctn）：CPgain 公式中 A8D 的加项 = 20×(lg复制品)^0.5（供公式与 ER 按钮显示同源）
 function ADI_er163Add() {
-	return new Decimal(20).times(ADI_repAmt().log10().pow(0.5))
+	return new Decimal(25).times(ADI_repAmt().log10().pow(0.5))
 }
 // ER1.2.3（DS→Ctn）：CPgain 公式底数的乘数 = lg(lg(1e10+DSMult))（供公式与 ER 按钮显示同源）
 function ADI_er123CpBaseMult() {
@@ -47,7 +47,7 @@ function ADI_ctnGain() {
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
 	v = v.times(ADI_iu14Effect()) // IU1.4：IU1.1 效果对 CP gain 生效（未买中性 1）
-	if (ADI_erHas(1, 43)) v = v.times(new Decimal(5).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×5^TB
+	if (ADI_erHas(1, 43)) v = v.times(new Decimal(2.5).pow(ADI_tbEffPcs()))   // ER1.4.3（TB→Ctn）：CPgain ×2.5^TB
 	v = v.pow(ADI_nerf31Exp())   // Nerf3.1（NG3）：CPgain 与 Nerf2.3 同指数，在膨胀前
 
 	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.85)
@@ -165,7 +165,7 @@ function ADI_cdEffPcs(i) {
 
 // ER1.5.3（G→Ctn）：CD 倍率 × TsUpgEffect^(0.21×G_effPcs)（供公式与 ER 按钮显示同源）
 function ADI_er153Mult() {
-	return ADI_tsUpgEffect().pow(new Decimal(0.1).times(ADI_gPcs()))
+	return ADI_tsUpgEffect().pow(new Decimal(0.05).times(ADI_gPcs()))
 }
 // CD 效果 = (MultpP + CPB1.1加值)^effPcs × CPB4.1倍率 × EU1.1倍率 × IU1.4倍率 × IU2.4倍率
 function ADI_cdMult(i) {

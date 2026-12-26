@@ -197,7 +197,7 @@ const ADI_EC_INFO = {
 	31: { name: "EC7", desc: "TD 倍率削弱到 0.01 次方", reward: "TD 倍率随最高 Tickspeed 倍率提高" },
 	32: { name: "EC8", desc: "星系价格提高 5 倍", reward: "星系效果购买数随最高星系有效购买数提高" },
 	33: { name: "EC9", desc: "高维 AD、ID、TD 倍率归零；其余维度倍率 ^0.25", reward: "四类维度每维保留 5% 的最高效果购买数" },
-	41: { name: "EC10", desc: "RepU 价格提高；复制速度与复制能力降低到平方根", reward: "RepU 效果购买数增加 3×最高 effPcs^0.5" },
+	41: { name: "EC10", desc: "RepU 价格提高；复制速度与复制能力降低到平方根", reward: "RepU 效果购买数增加最高 effPcs^0.75" },
 	42: { name: "EC11", desc: "所有维度倍率被压低", reward: "每维获得最高倍率对应的额外加成" },
 }
 function ADI_ecId(n) { return ADI_EC_IDS[n - 1] }
@@ -321,13 +321,13 @@ function ADI_ec2RewardExp() {
 function ADI_ec3Reward() {
 	if (!ADI_ecDone(3)) return new Decimal(1)
 	const peak = (player.ec && player.ec.peakCP) ? new Decimal(player.ec.peakCP) : new Decimal(0)
-	return peak.pow(0.15)
+	return peak.pow(0.1)
 }
-// EC4B/EC6B/EC8B：有效购买数 + 2×(挑战内最高有效购买数)^0.75（YG 2026-12-21）
+// EC4B/EC6B/EC8B：有效购买数 + (挑战内最高有效购买数)^0.75（YG 2026-12-21）
 function ADI_ecBuyableReward(id, peakKey) {
 	if (!ADI_ecDone(id)) return new Decimal(0)
 	const peak = (player.ec && player.ec[peakKey]) ? new Decimal(player.ec[peakKey]) : new Decimal(0)
-	return new Decimal(2).times(peak.pow(0.75))
+	return peak.pow(0.75)
 }
 // EC5B：ID 与 IPB 的 effPcs +2×(lg(挑战内最高IP))^0.5（YG 2026-12-21）
 function ADI_ec5EffAdd() {
@@ -351,7 +351,7 @@ function ADI_ec9EffAdd(L, id) {
 // EC10B：RepU 每维「3×挑战内最高 effPcs^0.5」保留到挑战外，加进该 RepU effPcs
 function ADI_ec10EffAdd(id) {
 	if (!ADI_ecDone(10)) return new Decimal(0)
-	return new Decimal(3).times(ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.5))
+	return ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).pow(0.75)
 }
 // EC11C：所有维度倍率降低到 min(原倍率, lg(原倍率) × 原倍率^0.02)；原倍率 ≤1 时 log≤0，cap 退化为原倍率（YG 2026-12-21）
 // EC11B 是倍率，已放到各层整体指数之前乘入；这里只处理 EC9C、EC11C、Dlt 等整体特殊处理。
@@ -359,7 +359,7 @@ function ADI_ec11DimOut(L, id, v, doDlt) {
 	if (ADI_ec(9) && v.gt(0)) v = v.pow(0.25)   // EC9C：所有维度倍率 ^0.5（与第6–8维=0叠加）
 	if (ADI_ec(11)) {
 		if (v.gt(1)) {
-			const cap = v.log10().times(v.pow(0.02))
+			const cap = v.log10().times(v.pow(0.01))
 			v = v.min(cap)
 		}
 	}

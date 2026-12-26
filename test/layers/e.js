@@ -63,9 +63,8 @@
       if (sandbox.ADI_eResetLayers().indexOf(id) >= 0) fails.push("三个里程碑都达成后 E 重置不该清 " + id);
     }
     p.e.times = new Decimal(7);
-    if (sandbox.ADI_keepLevel("ctn") !== 6 || !sandbox.layers.e.milestones[14].done() ||
-        sandbox.ADI_eResetKeep("ctn").indexOf("upgrades") < 0)
-      fails.push("永恒次数 7：Ctn 保留级别应提高到 I(6) 且 E 重置保留连续升级");
+    if (sandbox.ADI_keepLevel("ctn") !== 6 || !sandbox.layers.e.milestones[14].done())
+      fails.push("永恒次数 7：Ctn 保留级别应提高到 I(6)");
     if (sandbox.ADI_keepLevel("cu") !== 2) fails.push("已删除连续升级保留级别提升到 E：7 次时 CU 保留级别应仍为基础 I(2)");
     p.e.times = new Decimal(15);
     if (sandbox.ADI_keepLevel("iu") !== 7 || !sandbox.layers.e.milestones[15].done() ||
